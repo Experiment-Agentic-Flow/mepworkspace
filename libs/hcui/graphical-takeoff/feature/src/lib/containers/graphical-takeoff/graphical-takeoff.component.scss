@@ -1,5 +1,8 @@
 @import '../../../../styles.scss';
 
+#drawingCanvasContainer {
+  overflow: hidden;
+}
 .disabled {
   pointer-events: none;
 }
@@ -56,17 +59,20 @@
 }
 
 .bottom-open {
-  height: 344px;
+  height: 100%;
  // bottom: 296px !important;
 }
 
 #takeoffBottom {
+  //border: 3px solid orange;
   transition: 0.3s;
   position: relative;
+  height: 100%;
   //height: 80px !important ;
 
   bottom: 0px;
   z-index: 1501;
+  overflow: hidden;
 }
 
 #takeoff-toolbar {
@@ -85,4 +91,6 @@
 
 #graphicalTakeoffContainer {
   overflow: hidden;
+  height: 100%;
+  //border: 5px solid #00c6ff
 }
