@@ -17,7 +17,7 @@
 * Trimble Inc.
 */
 
-export enum PortalPage {
+export enum PortalPageName {
   Unspecified = 'Unspecified',
   Ads = 'Ads',
   ItemSearch = 'ItemSearch',
