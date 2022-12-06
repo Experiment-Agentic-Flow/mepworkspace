@@ -23,11 +23,8 @@ namespace analyticsPortal_e2e.Helper
     public string GetDataSetting(string role, string settingRequested)
     {
       RoleDataRoot roledata = ReadRoleData();
-      string result = "";
-      result = roledata.Roles[role].GetType().GetProperty(settingRequested).GetValue(roledata.Roles[role], null).ToString();
-
+      string result = roledata.Roles[role].GetType().GetProperty(settingRequested).GetValue(roledata.Roles[role], null).ToString();
       return result;
     }
-
   }
 }
