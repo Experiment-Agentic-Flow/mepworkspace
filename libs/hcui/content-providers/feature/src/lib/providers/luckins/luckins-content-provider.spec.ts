@@ -85,7 +85,6 @@ describe('LuckinsContentProvider', () => {
 
       it('should display the Size column', () => {
         const subject = TestBed.inject(LuckinsContentProvider);
-        console.log('ccc', subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions)
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
