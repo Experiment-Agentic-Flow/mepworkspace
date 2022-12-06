@@ -130,8 +130,9 @@ export class ProjectMemberComponent {
         data.title = this.translation.translate('projects.projectMember.removeTitle');
         data.paragraphs = [this.translation.translate('projects.projectMember.removePara')];
 
-        data.inputLabel = this.translation.translate('projects.projectMember.removeLabel');
-        data.confirmText = this.translation.translate('projects.projectMember.removeText');
+        const keywordToType = this.translation.translate("projects.projectMember.keywordToType");
+        data.inputLabel = this.translation.translate("projects.projectMember.removeLabel", { keywordToType: keywordToType });
+        data.confirmText = keywordToType;
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
             return true;

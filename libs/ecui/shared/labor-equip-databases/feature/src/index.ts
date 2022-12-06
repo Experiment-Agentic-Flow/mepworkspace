@@ -5,3 +5,4 @@ export * from './lib/containers/labeqratetable/labeqratetable.component';
 export * from './lib/resolvers/database.resolver';
 export * from './lib/components/labeqdb/labeqdb.component';
 export * from './lib/containers/db-container/labeqdb.container';
+export * from './lib/resolvers/database-tables.resolver';

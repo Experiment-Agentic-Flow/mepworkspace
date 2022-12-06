@@ -14,6 +14,8 @@ import { ErrorService } from '../services/error.service';
 import { ToastService } from '../services/toast.service';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
+import { InternalNotificationService } from '../services/internal-notification.service';
+import { PortalPageName } from '../models/portal-page-name';
 
 @Component({
   selector: 'app-alerts',
@@ -39,6 +41,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
      public toastService: ToastService,
      public customerService: CustomerService,
      public errorService: ErrorService,
+     public internalNotificationService: InternalNotificationService,
      public router: Router) { }
 
   public get showSelectedItem(): boolean {
@@ -120,6 +123,14 @@ export class AlertsComponent implements OnInit, OnDestroy {
   initiateCreationProcess(){
     this.isCreating = true;
     this.selectedItem = new AlertViewModel();
+  }
+
+  public sendMarketingEmail(){
+    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(PortalPageName.Alerts).subscribe(() => {
+    },
+    (error) => {
+      this.errorService.navigateToErrorPage('Error sending premium account request');
+    }));
   }
 
   disableEditorComponent(alert: AlertViewModel){

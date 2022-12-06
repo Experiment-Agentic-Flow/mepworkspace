@@ -8,7 +8,9 @@ import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { LogService } from '../../../services/log.service';
-import { EmailService } from '../../../services/email.service';
+import { InternalNotificationService } from '../../../services/internal-notification.service';
+import { ErrorService } from '../../../services/error.service';
+import { PortalPageName } from '../../../models/portal-page-name';
 
 @Component({
   selector: 'app-home-manufacturer',
@@ -37,7 +39,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     public logService: LogService,
     public stateService: StateService,
     public customerService: CustomerService,
-    public emailService: EmailService) { }
+    public errorService: ErrorService,
+    public internalNotificationService: InternalNotificationService) { }
 
   public get isInternalRoleSelected(): boolean {
     return this.stateService.effectiveRole === CustomerRole.internal;
@@ -49,7 +52,9 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       this.initReportsInternal();
     }
     else {
-      this.initReportsExternal();
+      if (!this.lockPremium){
+        this.initReportsExternal();
+      }
     }
   }
 
@@ -86,11 +91,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       {title: 'Downloads', name: 'downloads',
         premium: false, report: null, element: null,
         buttonLink: '/reports/downloads'},
-      {title: 'Quote Wins', name: 'quoteWins',
-        premium: true, report: null, element: null,
-        buttonLink: '/reports/quotes'},
-      {title: 'Quote Losses', name: 'quoteLosses',
-        premium: true, report: null, element: null,
+      {title: 'Quotes', name: 'quotes',
+        premium: false, report: null, element: null,
         buttonLink: '/reports/quotes'},
       {title: 'Analytics Score', name: 'score',
         premium: true, report: null, element: null,
@@ -138,9 +140,13 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
   }
 
-  // public sendMarketingEmail(){
-  //   this.emailService.sendInternalEmails('DASHBOARD').subscribe();
-  // }
+  public sendMarketingEmail(){
+    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(PortalPageName.Dashboard).subscribe(() => {
+    },
+    (error) => {
+      this.errorService.navigateToErrorPage('Error sending premium account request');
+    }));
+  }
 
   public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, element: any, minutesToRefresh = -1){
     const currentTime = Date.now();

@@ -11,7 +11,7 @@ import { LabEqDbDto } from '../models/dto/labeqdbdto';
 export class DatabaseService {
   private requestOptions = { headers: {} };
   private baseUrl = this.config.laborEquipDatabasesURI + '/db';
-  
+
   constructor(
     private httpClient: HttpClient,
     private config: LaborEquipDatabasesConfig
