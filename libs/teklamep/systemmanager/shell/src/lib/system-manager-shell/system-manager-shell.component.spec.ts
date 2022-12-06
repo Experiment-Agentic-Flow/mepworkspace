@@ -358,7 +358,7 @@ describe('SystemManagerShellComponent', () => {
       expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
       expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
-      expect(window[component.boundObjectName].SetContent).toHaveBeenCalledTimes(1);
+      expect(window[component.boundObjectName].setContent).toHaveBeenCalledTimes(1);
     });
 
   it('deleteWarningConfirmation - confirmation is true without bound object', () => {
