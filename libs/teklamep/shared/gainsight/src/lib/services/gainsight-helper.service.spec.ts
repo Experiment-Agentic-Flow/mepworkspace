@@ -123,16 +123,16 @@ describe('GainsightHelperService', () => {
 
   it('setupDataSharing consent call bound object method', () => {
     window[mockedBoundObject] = {
-      SetDataSharingConsent(param: string) {
+      setDataSharingConsent(param: string) {
         return param;
       },
     };
-    spyOn(window[mockedBoundObject], 'SetDataSharingConsent');
+    spyOn(window[mockedBoundObject], 'setDataSharingConsent');
     (service as any).dataSharingService.consent = new BehaviorSubject(false);
 
     service.setupDataSharing(gsKey, gsAccount, 'false', mockedBoundObject);
 
-    expect(window[mockedBoundObject].SetDataSharingConsent).toHaveBeenCalledTimes(1);
+    expect(window[mockedBoundObject].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   it('setupGainsight', () => {
