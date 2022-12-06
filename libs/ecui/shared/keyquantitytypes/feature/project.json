@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/keyquantitytypes/feature",
   "sourceRoot": "libs/ecui/shared/keyquantitytypes/feature/src",
   "prefix": "twineworkspace",
   "targets": {

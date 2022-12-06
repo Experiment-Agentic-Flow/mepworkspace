@@ -15,6 +15,7 @@
       [closeOnSelect]="true"
       [class.no-scale-set]="!_selectedScaleId"
       [disabled]="isScaleSelectorDisabled || disabled"
+      (close)="onScaleSelectorClosed()"
     >
       <ng-template ng-loadingspinner-tmp>
         <span></span>

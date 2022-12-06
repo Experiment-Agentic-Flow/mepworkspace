@@ -22,7 +22,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
 import { Bom } from '../models/bom.model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateExportService', () => {
   let estimateExportStateServiceStub: StateService;

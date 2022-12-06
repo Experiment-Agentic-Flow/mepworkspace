@@ -16,6 +16,7 @@ export * from './lib/+state/costlibraries/costlibraries.effects';
 export * from './lib/+state/costlibraries/costlibraries.actions';
 export * from './lib/+state/costlibraries/costlibraries.facade';
 export * from './lib/+state/costlibraries/costlibraries.selectors';
+export * from './lib/+state/costlibraries/costlibraries.reducer';
 export * from './lib/+state/systemwbses/systemwbses.facade';
 export * from './lib/+state/systemwbses/systemwbses.selectors';
 export * from './lib/+state/systemwbses/systemwbses.effects';

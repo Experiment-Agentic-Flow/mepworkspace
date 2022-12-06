@@ -24,6 +24,7 @@ describe('Annotations Selectors', () => {
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
+        isMeasurementReportInProgress: false,
       } as AnnotationsState,
     };
   });
@@ -125,8 +126,13 @@ describe('Annotations Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it('getIsEstimationFilteringToggled() should return isEstimationFilteringToggled value', () => {
+    it('getIsEstimatingFilteringEnabled() should return isEstimationFilteringToggled value', () => {
       const result = annotationsQuery.getIsEstimatingFilteringEnabled(storeState);
+      expect(result).toBe(false);
+    });
+
+    it('getIsMeasurementReportInProgress() should return isMeasurementReportInProgress value', () => {
+      const result = annotationsQuery.getIsMeasurementReportInProgress(storeState);
       expect(result).toBe(false);
     });
   });

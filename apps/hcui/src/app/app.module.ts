@@ -30,23 +30,27 @@ import {
   StateService as EstimateExportStateService,
 } from '@hcworkspace/hcui/estimate-export/data-access';
 import {
-  HcuiEstimateTakeoffDataAccessModule,
+  HcuiTakeoffEstimateDataAccessModule,
   StateService as EstimateTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+} from '@hcworkspace/takeoff/estimate/data-access';
 import {
-  HcuiEstimateTakeoffFeatureModule,
+  HcuiTakeoffEstimateFeatureModule,
   StateService as EstimateTakeoffStateServiceInterface,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
 } from '@hcworkspace/hcui/estimates/feature';
+
+import { 
+  HcuiTakeoffHvacFeatureModule,
+  StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import {
-  HcuiGraphicalTakeoffDataAccessModule,
+  HcuiTakeoffGraphicalDataAccessModule,
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/hcui/graphical-takeoff/data-access';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+} from '@hcworkspace/takeoff/graphical/data-access';
+import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/feature';
 import {
   HcuiItemManagerDataAccessModule,
   StateService as ItemManagerDataAccessStateServiceInterface,
@@ -151,7 +155,10 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HcuiLicenseDataAccessModule } from '@hcworkspace/hcui/hcui-license/data-access';
 import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationShellFeatureModule,
+} from '@hcworkspace/shared/application/shell/feature';
 import {
   ProjectsConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
@@ -264,6 +271,7 @@ import { EstimateExportStateService as EstimateExportStateServiceInterface } fro
 import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
+import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.service';
 import { GraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
@@ -305,7 +313,7 @@ import { SharedEstimatesDataAccessStateService } from './module-services/shared-
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
-import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
@@ -336,6 +344,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: TakeoffHvacStateServiceInterface, useExisting: TakeoffHvacStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerStateService },
@@ -525,8 +534,8 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     SharedSitesDataAccessModule.forRoot(sitesConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiApplicationSettingsDataAccessModule,
-    HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
-    HcuiEstimateTakeoffFeatureModule,
+    HcuiTakeoffEstimateDataAccessModule.forRoot(estimateTakeoffConfig),
+    HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule,
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
@@ -534,7 +543,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    HcuiGraphicalTakeoffDataAccessModule,
+    HcuiTakeoffGraphicalDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

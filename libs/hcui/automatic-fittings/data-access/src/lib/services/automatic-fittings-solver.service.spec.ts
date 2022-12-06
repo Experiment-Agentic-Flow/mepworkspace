@@ -5,7 +5,9 @@ import { AutomaticFittingsSolverService } from './automatic-fittings-solver.serv
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { StateService } from '../application-services/state.service';
+import { MockService } from 'ng-mocks';
 
 describe('AutomaticFittingsSolverService', () => {
   const translocoServiceStub: TranslocoService = <any>{

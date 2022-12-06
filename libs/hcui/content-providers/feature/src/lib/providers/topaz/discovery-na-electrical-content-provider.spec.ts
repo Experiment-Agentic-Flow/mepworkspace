@@ -240,14 +240,9 @@ describe('Discovery NA Electrical Content Provider', () => {
         expect(resultFilterFields[0].fieldDescription).toEqual('manufacturer');
       });
 
-      it('should configure "Size" to filter the search results', () => {
-        expect(resultFilterFields[1].fieldKey).toEqual('componentName');
-        expect(resultFilterFields[1].fieldDescription).toEqual('size');
-      });
-
       it('should configure "Item Type" to filter the search results', () => {
-        expect(resultFilterFields[2].fieldKey).toEqual('productClass');
-        expect(resultFilterFields[2].fieldDescription).toEqual('itemType');
+        expect(resultFilterFields[1].fieldKey).toEqual('productClass');
+        expect(resultFilterFields[1].fieldDescription).toEqual('itemType');
       });
     });
   });

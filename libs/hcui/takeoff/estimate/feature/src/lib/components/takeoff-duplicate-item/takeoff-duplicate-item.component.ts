@@ -1,0 +1,222 @@
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { Guid } from 'guid-typescript';
+import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+
+@Component({
+  selector: 'mep-takeoff-duplicate-item',
+  templateUrl: './takeoff-duplicate-item.component.html',
+  styleUrls: ['./takeoff-duplicate-item.component.scss'],
+})
+export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestroy {
+  @Input() isOpen = false;
+  @Output() isOpenChange = new EventEmitter<boolean>();
+  @Input() duplicateItem: EstimateLineItem;
+  @Input() topPosition: string;
+  @Input() isDrawingSelectionEnabled = false;
+  @Output() duplicationSuccess = new EventEmitter();
+
+  itemDetails: TakeoffItemBasicDetail;
+  priceLabor: PriceLaborQuantity;
+  currencySymbol$: Observable<string>;
+  duplicateAuditTrailForm: FormGroup;
+  selectedWbsNode$: Observable<WbsNode>;
+  isSelectedWbsNodeSet = false;
+  showBusy = false;
+  itemChange$ = new ReplaySubject<EstimateLineItem>(1);
+  itemBasicDetails$: Observable<TakeoffItemBasicDetail>;
+  unsubscribe$ = new Subject();
+  isFormDisabled = false;
+  selectedItems: WbsNode[];
+
+  get quantity() {
+    return this.duplicateAuditTrailForm.get('quantity');
+  }
+
+  get duplicateDisabled() {
+    return this.duplicateAuditTrailForm.invalid || this.isFormDisabled || this.quantity.value === null;
+  }
+
+  constructor(
+    private stateService: StateService,
+    private formBuilder: FormBuilder,
+    private cd: ChangeDetectorRef,
+    private takeoffWbsService: TakeoffWbsBuilderService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {
+    this.duplicateAuditTrailForm = this.formBuilder.group({});
+  }
+
+  ngOnChanges(changes) {
+    if (changes.duplicateItem && changes.duplicateItem.currentValue) {
+      this.itemChange$.next(this.duplicateItem);
+    }
+  }
+
+  ngOnInit(): void {
+    this.itemChange$
+      .pipe(
+        map((item) => this.mapItemPriceLabor(item)),
+        tap(() => (this.showBusy = false)),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(
+        (priceLabor) => {
+          this.priceLabor = priceLabor;
+          this.cd.markForCheck();
+        },
+        (err) => {
+          this.isFormDisabled = true;
+          this.showBusy = false;
+          this.cd.markForCheck();
+        }
+      );
+
+    this.itemBasicDetails$ = this.itemChange$.pipe(
+      distinctUntilChanged(),
+      map((item) => this.mapItemDetails(item))
+    );
+
+    this.currencySymbol$ = this.stateService.currencySymbol$;
+    this.duplicateAuditTrailForm.addControl(
+      'quantity',
+      new FormControl(this.duplicateItem.quantity, [Validators.min(-9999999999.999), Validators.max(9999999999.999)])
+    );
+
+    this.stateService.customerWbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
+      if (!this.isSelectedWbsNodeSet) {
+        if (this.duplicateItem.wbsMetadata != null) {
+          this.selectedItems = wbsNodes.filter(
+            (node) =>
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown1']?.nodeId ||
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown2']?.nodeId ||
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown3']?.nodeId ||
+              node.id === this.duplicateItem.wbsMetadata['workBreakdown4']?.nodeId
+          );
+        }
+        this.duplicateAuditTrailForm.addControl('workBreakdowns', new FormGroup({}));
+        this.isSelectedWbsNodeSet = true;
+      }
+    });
+
+  }
+
+  onCancelButtonClicked() {
+    this.closePanel();
+  }
+
+  onDuplicateButtonClicked() {
+    this.showBusy = true;
+    this.updateDuplicateLineItem(this.duplicateItem);
+    this.estimateTakeoffFacade.duplicateEstimateLineItem(this.duplicateItem);
+    this.estimateLineItemDuplicateSuccess();
+    this.estimateLineItemDuplicateFailure();
+  }
+
+  onSliderPanelClosed() {
+    this.closePanel();
+  }
+
+  onQuantityChanged(e: { value: number }) {
+    this.quantity.setValue(e.value);
+    this.duplicateItem.quantity = e.value;
+    this.itemChange$.next(this.duplicateItem);
+  }
+
+  onDrawingSelectionChanged(selectedDrawing) {
+    this.duplicateItem.drawingId = selectedDrawing.id;
+    this.duplicateItem.drawingName = selectedDrawing.name;
+    this.duplicateItem.children?.forEach((item) => {
+      item.drawingId = selectedDrawing.id;
+      item.drawingName = selectedDrawing.name;
+    });
+  }
+
+  private closePanel() {
+    this.isOpen = false;
+    this.isOpenChange.emit(this.isOpen);
+  }
+
+  private mapItemDetails(item: EstimateLineItem) {
+    return {
+      description: item.itemDescription,
+      catalogNumber: item.catalogNumber,
+      size: item.sizeString,
+    };
+  }
+
+  private mapItemPriceLabor(item: EstimateLineItem) {
+    item.quantity = item.quantity || 0;
+    return {
+      price: {
+        price: item.unitPrice,
+        totalPrice: item.priceTotal,
+      },
+      labor: {
+        labor: item.labor,
+        totalLabor: item.laborTotal,
+      },
+      quantity: item.quantity,
+      priceUnit: item.priceQuantity,
+      laborUnit: item.laborQuantity,
+    };
+  }
+
+  private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
+    estimateLineItem.id = Guid.create().toString();
+    estimateLineItem.annotationGroupId = null;
+    estimateLineItem.origin = Origin.Manual;
+
+    //reset wbs values for the duplicated item
+    this.initializeWbsFields(estimateLineItem);
+
+    let wbsNodes: WbsNodeExtended[] = [];
+    if (this.duplicateAuditTrailForm.value.workBreakdowns != null) {
+      wbsNodes = Object.values(this.duplicateAuditTrailForm.value.workBreakdowns);
+    }
+    //set any wbs tags on estimate line item
+    this.takeoffWbsService.setWbsPropertiesForLineItem(estimateLineItem, wbsNodes);
+  }
+
+  //reset the metdatada and workbreakdowns properties
+  private initializeWbsFields(lineItem: EstimateLineItem) {
+    lineItem.wbsMetadata = {};
+    lineItem.workBreakdown1 = lineItem.workBreakdown2 = lineItem.workBreakdown3 = lineItem.workBreakdown4 = null;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  private estimateLineItemDuplicateSuccess() {
+    this.estimateTakeoffFacade.isLineItemDuplicated$
+      .pipe(
+        filter((success) => success),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.closePanel();
+        this.duplicationSuccess.emit();
+      });
+  }
+
+  private estimateLineItemDuplicateFailure() {
+    this.estimateTakeoffFacade.isLineItemError$
+      .pipe(
+        filter((error) => error),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.showBusy = false;
+        this.cd.markForCheck();
+      });
+  }
+}
