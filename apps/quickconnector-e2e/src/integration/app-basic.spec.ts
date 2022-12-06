@@ -94,9 +94,11 @@ test.describe('Quick connector App - basic tests', () => {
   });
 
   test('Test 11 - should not display the loading panel', async () => {
-    const loadingPanel = await pageObject.getLoadingPanel();
+    const loadingPanel = await pageObject.getLoadingPanelHidden();
 
-    await expect(loadingPanel).toBeHidden();
+    await pageObject.waitTimeout(sleepTime);
+
+    await expect(loadingPanel).toBeUndefined();
   });
 
   test('Test 12 - should not display web3d panel', async () => {

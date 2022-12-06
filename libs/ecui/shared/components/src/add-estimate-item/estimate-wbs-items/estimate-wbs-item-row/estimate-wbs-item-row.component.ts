@@ -70,13 +70,13 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   }
 
-  getPaddingBasedOnLevels(levelNo: number): number {
-    const indexLevelNo = levelNo - 1;
-    return indexLevelNo * 5;
+  getRowPadding(wbs: BrowserListWbsItem): number {
+    const levelIndex = wbs ? wbs.levelNumber - 1 : 0;
+    return levelIndex * 5;
   }
 
-  getBackgroundColor(levelNo: number): string {
-    switch (levelNo) {
+  getBackgroundColor(levelNumber: number): string {
+    switch (levelNumber) {
       case 1:
         return '#E0E0E0';
       case 2:

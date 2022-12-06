@@ -76,16 +76,16 @@ namespace hcui_e2e.Pages.Contacts
     public void EnterZipPostalCode(string zipPostalCode) => ActionsHelper.ClearAndSendKeys(_zipPostalCodeTextbox, zipPostalCode);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
     public void SelectCountry(string country) => ActionsHelper.ClickSpecificRecord(_countryToSelect, country);
-    public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
+    public void WaitForCreateButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(By.Id("createNewContact"));
     public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), Times.ONE_SECOND);
-    public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
+    public void WaitForSaveButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(By.Id("createNewContact"));
+    public void WaitForYesDeleteButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(By.Id("modalSubmit"));
     public string NameDisplayedValue()
     {
-      ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-field=\"name\"]"));
       return ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));
     }
-    public void WaitForCreateContactToBeVisible() => ActionsHelper.IsElementVisible(_byCreateContact);
-    public void WaitForMenuContactsIsVisible() => ActionsHelper.IsElementVisible(_byMenuContacts);
+    public void WaitForCreateContactToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateContact);
+    public void WaitForMenuContactsIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuContacts);
   }
 }
