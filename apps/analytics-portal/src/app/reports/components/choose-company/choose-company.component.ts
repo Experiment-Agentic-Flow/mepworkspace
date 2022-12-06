@@ -67,8 +67,8 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
 
     const model = {
       roleFriendlyName: this.stateService.effectiveRole,
-      parentCustomerId: +this.stateService.effectiveParentCustomerId,
-      childCustomerId: +this.stateService.effectiveChildCustomerId,
+      parentCustomerId: +this.stateService.effectiveParentCustomer,
+      childCustomerId: +this.stateService.effectiveChildCustomer,
     } as ChooseCompanyViewModel;
     this.user = user;
 

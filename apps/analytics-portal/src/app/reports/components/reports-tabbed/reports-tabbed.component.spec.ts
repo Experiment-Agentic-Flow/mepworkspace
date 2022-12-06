@@ -184,7 +184,7 @@ describe('ReportsTabbedComponent', () => {
     const mockReports = MockFactory.getMockAllReports();
     const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
     component.user = MockFactory.getMockUserManufacturer();
-    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
     component.initReportDisplay(mockReports, mockCustomers);
     expect(component.showChooseCompanyButton).toEqual(true);
   });
@@ -193,8 +193,8 @@ describe('ReportsTabbedComponent', () => {
     const mockReports = MockFactory.getMockAllReports();
     const mockCustomers = [MockFactory.getMockCustomerDistributor()];
     component.user = MockFactory.getMockUserManufacturer();
-    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
-    component.stateService.setEffectiveChildCustomerId('999');
+    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
+    component.stateService.setEffectiveChildCustomer('999');
     component.initReportDisplay(mockReports, mockCustomers);
     expect(component.showChooseCompanyButton).toEqual(true);
   });

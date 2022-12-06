@@ -160,7 +160,7 @@ describe('ReportsDefaultComponent', () => {
     const mockReports = MockFactory.getMockAllReports();
     const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
     component.user = MockFactory.getMockUserManufacturer();
-    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
     component.initReportDisplay(mockReports, mockCustomers);
     expect(component.showChooseCompanyButton).toEqual(true);
   });

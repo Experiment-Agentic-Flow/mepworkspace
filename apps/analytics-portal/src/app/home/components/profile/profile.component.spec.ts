@@ -360,27 +360,27 @@ describe('ProfileComponent', () => {
     component.user = MockFactory.getMockUserInternal();
     component.changeCustomer(CustomerRole.manufacturer, 123, 456);
 
-    expect(component.stateService.effectiveParentCustomerId).toEqual('123');
-    expect(component.stateService.effectiveChildCustomerId).toEqual('456');
+    expect(component.stateService.effectiveParentCustomer).toEqual('123');
+    expect(component.stateService.effectiveChildCustomer).toEqual('456');
   });
 
   it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
     component.user = MockFactory.getMockUserInternal();
     component.changeCustomer(CustomerRole.manufacturer, 123, 456);
 
-    expect(component.stateService.effectiveParentCustomerId).toEqual('123');
-    expect(component.stateService.effectiveChildCustomerId).toEqual('456');
+    expect(component.stateService.effectiveParentCustomer).toEqual('123');
+    expect(component.stateService.effectiveChildCustomer).toEqual('456');
   });
 
   it('should set only the child customer id as passed if the user is external', () => {
     component.user = MockFactory.getMockUserManufacturer();
     //because of mock, need to set this explicitly
-    component.stateService.setEffectiveParentCustomerId(component.user.customerId.toString());
+    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
 
     component.changeCustomer(CustomerRole.manufacturer, 123, 456);
 
-    expect(component.stateService.effectiveParentCustomerId).toEqual(component.user.customerId.toString());
-    expect(component.stateService.effectiveChildCustomerId).toEqual('456');
+    expect(component.stateService.effectiveParentCustomer).toEqual(component.user.customerId.toString());
+    expect(component.stateService.effectiveChildCustomer).toEqual('456');
   });
 
   it('should set the value to change whether the choose customer menu is shown', () => {

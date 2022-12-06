@@ -57,11 +57,9 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
   @HostBinding('class') class = 'modus-content-rows';
   @ViewChild('reportElement', { read: ElementRef }) reportElement: ElementRef;
 
-  public childCustomers: CustomerViewModel[];
   public isBookmarkStateSet = false;
   public isPageBookmarked = false;
   public reports: ReportViewModel[] = [];
-  public showChooseCompanyButton = false;
   public showError = false;
   public showInvalidCustomerError = false;
   public supportEmailAddress = environment.environment.supportEmailAddress;
@@ -96,16 +94,12 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
   }
 
   public get isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
 
   public get isUserParent(): boolean {
-    return (this.user.customerId.toString() === this.stateService.effectiveParentCustomerId) && !this.isInternalRoleSelected;
+    return (this.user.customerId === this.stateService.effectiveParentCustomer.id) && !this.isInternalRoleSelected;
   }
-  public get showBookmarkButtons(): boolean {
-    return this.isBookmarkStateSet && !this.isUserInternal;
-  }
-
   public get role(): string {
     return this.customerService.getCustomerRoleFromString(
       this.stateService.effectiveRole
@@ -141,13 +135,12 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
     // Get Reports List and Child Customer List
     const fetchReportsForRole = this.isUserInternal ? CustomerRole.internal : this.user.customerRole;
     const reportsObservable = this.reportsService.getAllReports(fetchReportsForRole, this.user.customerIsPremium);
-    const childObservable = this.customerService.getAllChildrenForCustomer(+this.stateService.effectiveParentCustomerId);
-    const joinObservable = forkJoin([reportsObservable, childObservable])
+    const joinObservable = forkJoin([reportsObservable])
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
 
     this.subscriptions.push(
       joinObservable.subscribe(result => {
-        this.initReportDisplay(result[0], result[1]);
+        this.initReportDisplay(result[0]);
       },
         async () => {
           this.errorService.navigateToErrorPage('An error was encountered while fetching the report list');
@@ -155,38 +148,11 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
     );
   }
 
-  public initReportDisplay(reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
+  public initReportDisplay(reports: ReportViewModel[]): void {
     this.reports = reports;
-    this.childCustomers = childCustomers;
-    this.showChooseCompanyButton = this.isUserParent && this.childCustomers.length > 1;
     this.displayReport();
   }
 
-  public showChooseCompany(): void {
-    this.bsModalRef = this.modalService.show(ChooseCompanyComponent, ModalSize.medium);
-    this.bsModalRef.content.initForm(this.user, this.reports, this.childCustomers);
-
-    this.subscriptions.push(
-      this.bsModalRef.content.closeEvent.subscribe(() => {
-        this.modalService.hide(this.bsModalRef);
-      })
-    );
-
-    this.subscriptions.push(
-      this.bsModalRef.content.saveEvent.subscribe((viewModel: ChooseCompanyViewModel) => {
-        this.changeCustomer(viewModel.childCustomerId);
-        this.modalService.hide(this.bsModalRef);
-      })
-    );
-  }
-
-  public changeCustomer(childCustomerId: number) {
-    this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
-    if (this.isUserInternal) {
-      this.reportId = this.getReportIdForRole(this.role);
-    }
-    this.displayReport();
-  };
 
   public handleWindowResize(): void {
     const newLayoutType = this.getReportLayoutType(window.innerWidth);
@@ -204,9 +170,8 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
 
     if (this.isUserInternal) {
       this.embedPowerBIReportInternal();
-    } else if (this.isChildCustomerSelected) {
-      this.embedPowerBIReportChild();
-    } else {
+    }
+    else {
       this.embedPowerBIReport();
     }
 
@@ -264,7 +229,7 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
 
   public embedPowerBIReportChild(): void {
     this.subscriptions.push(this.reportsService
-      .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomerId, this.reportId)
+      .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomer.id.toString(), this.reportId)
       .pipe(take(1))
       .subscribe(
         (embedReport: EmbedReportViewModel) => {
@@ -284,8 +249,8 @@ export class ReportsDefaultComponent implements OnInit, OnDestroy {
   public embedPowerBIReportInternal(): void {
     const customerId = this.isInternalRoleSelected ? '' :
       this.isChildCustomerSelected ?
-        this.stateService.effectiveChildCustomerId :
-        this.stateService.effectiveParentCustomerId;
+        this.stateService.effectiveChildCustomer.id.toString() :
+        this.stateService.effectiveParentCustomer.id.toString();
 
     this.subscriptions.push(this.reportsService
       .getInternalEmbedReport(customerId, this.reportId, this.role)

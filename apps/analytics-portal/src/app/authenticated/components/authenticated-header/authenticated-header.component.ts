@@ -21,6 +21,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ProfileComponent } from '../../../../../src/app/home/components/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { ModalService, ModalSize } from '../../../../../src/app/services/modal.service';
+import { StateService } from '../../../services/state.service';
 
 @Component({
   selector: 'app-authenticated-header',
@@ -32,7 +33,9 @@ export class AuthenticatedHeaderComponent implements OnInit {
   @Input() isSidebarOpen: boolean;
   public bsModalRef: BsModalRef;
 
-  constructor(public identityService: IdentityService, public modalService: ModalService) { }
+  constructor(public identityService: IdentityService,
+    public modalService: ModalService,
+    public stateService: StateService) { }
 
   ngOnInit(): void {
   }
@@ -55,5 +58,17 @@ export class AuthenticatedHeaderComponent implements OnInit {
   public toggleSidebar(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
     this.sidebarOpenEvent.emit(this.isSidebarOpen);
+  }
+
+  public parentCustomerName(): string {
+    return this.stateService.effectiveParentCustomer.name;
+  }
+
+  public childCustomerName(): string {
+    return this.stateService.effectiveChildCustomer.name;
+  }
+
+  public childIsSelected(): boolean {
+    return this.parentCustomerName() !== this.childCustomerName();
   }
 }

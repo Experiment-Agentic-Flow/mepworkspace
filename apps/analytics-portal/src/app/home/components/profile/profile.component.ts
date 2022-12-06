@@ -35,6 +35,8 @@ import { forkJoin } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { StorageService } from '../../../services/storage.service';
 import { Router } from '@angular/router';
+import { CompanyRole } from '../../../models/company-role';
+import { CompanyViewModel } from '../../../models/company-view-model';
 
 @Component({
   selector: 'app-profile',
@@ -96,8 +98,8 @@ export class ProfileComponent implements OnInit {
 
     this.chooseCompanyViewModel = {
       roleFriendlyName: this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole),
-      parentCustomerId: +this.stateService.effectiveParentCustomerId,
-      childCustomerId: +this.stateService.effectiveChildCustomerId
+      parentCustomerId: +this.stateService.effectiveParentCustomer,
+      childCustomerId: +this.stateService.effectiveChildCustomer
     } as ChooseCompanyViewModel;
 
     this.customerForm = new FormGroup({
@@ -295,24 +297,37 @@ export class ProfileComponent implements OnInit {
   }
 
   public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childCustomerId: number) {
-    this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
+    const newParentCustomer = {
+      id: parentCustomerId,
+      name: 'test parent',
+      role: CustomerRole[roleFriendlyName]
+    } as CompanyViewModel;
+    const newChildCustomer = {
+      id: childCustomerId,
+      name: 'test child',
+      role: CustomerRole[roleFriendlyName]
+    } as CompanyViewModel;
+
+    this.stateService.setEffectiveChildCustomer(newChildCustomer);
     const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
 
     if (!this.isUserExternal) {
       this.stateService.setEffectiveRole(role);
       if (roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()) {
-        this.stateService.setEffectiveParentCustomerId(this.user.customerId.toString());
-        this.stateService.setEffectiveChildCustomerId(this.user.customerId.toString());
+        this.stateService.setEffectiveParentCustomer(null);
+        this.stateService.setEffectiveChildCustomer(null);
       }
       else {
-        this.stateService.setEffectiveParentCustomerId(parentCustomerId.toString());
-        this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
+        this.stateService.setEffectiveParentCustomer(newParentCustomer);
+        this.stateService.setEffectiveChildCustomer(newChildCustomer);
       }
 
       // Apply persistent options to session storage
       this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
-      this.storageService.setReportParentCustomerId(this.stateService.effectiveParentCustomerId);
-      this.storageService.setReportChildCustomerId(this.stateService.effectiveChildCustomerId);
+      this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
+       this.stateService.effectiveParentCustomer.name);
+      this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
+        this.stateService.effectiveChildCustomer.name);
     }
   };
 

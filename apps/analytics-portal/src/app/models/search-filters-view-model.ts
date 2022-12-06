@@ -17,10 +17,9 @@
 */
 
 import { CatalogViewModel } from './catalog-view-model';
-import { CompanyViewModel } from './company-view-model';
 
 
 export class SearchFiltersViewModel {
-  public companies: CompanyViewModel[];
+  public companies: any[];
   public catalogs: CatalogViewModel[];
 }

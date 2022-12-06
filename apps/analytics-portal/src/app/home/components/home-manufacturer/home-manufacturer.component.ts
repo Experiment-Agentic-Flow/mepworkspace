@@ -124,8 +124,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     const customerId = this.isInternalRoleSelected ? '' :
       this.isChildCustomerSelected() ?
-        this.stateService.effectiveChildCustomerId.toString() :
-        this.stateService.effectiveParentCustomerId.toString();
+        this.stateService.effectiveChildCustomer.id.toString() :
+        this.stateService.effectiveParentCustomer.id.toString();
 
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
@@ -137,7 +137,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
 
   public sendMarketingEmail(){
@@ -170,8 +170,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
             const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
             const customerId = this.isInternalRoleSelected ? '' :
             this.isChildCustomerSelected() ?
-              this.stateService.effectiveChildCustomerId.toString() :
-              this.stateService.effectiveParentCustomerId.toString();
+              this.stateService.effectiveChildCustomer.id.toString() :
+              this.stateService.effectiveParentCustomer.id.toString();
             this.subscriptions.push(
               this.reportService.getInternalEmbedReport(customerId, reportId, role)
               .subscribe((x: EmbedReportViewModel) => {
