@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Split an unlinked length on point Group 1 - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -12,7 +12,7 @@
   },
   {
     // Scenario : Split an unlinked length on point Group 2 - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -23,7 +23,7 @@
   },
   {
     // Scenario : Split an unlinked length on segment Group 1 - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -34,7 +34,7 @@
   },
   {
     // Scenario : Split an unlinked length on segment Group 2 - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
