@@ -2,12 +2,10 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 import { EMPTY, of } from 'rxjs';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
-import { Component, Directive, Input } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('HvacTakeoffComponent', () => {
@@ -45,7 +43,7 @@ describe('HvacTakeoffComponent', () => {
     const fixture = TestBed.createComponent(HvacTakeoffComponent);
     fixture.detectChanges();
 
-    const panel = fixture.debugElement.query(By.css('#contentSearchContainer')).nativeElement as HTMLDivElement;
+    const panel = fixture.debugElement.query(By.css('#hvacSearchAndTakeoffContainer')).nativeElement as HTMLDivElement;
     expect(panel.style.height).toEqual('calc(100vh - 86px)');
   });
 

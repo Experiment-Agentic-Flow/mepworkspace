@@ -2,6 +2,7 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnDestroy,
   OnInit,
   Output,
 } from '@angular/core';
@@ -14,7 +15,7 @@ import { distinctUntilChanged } from 'rxjs/operators';
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
 })
-export class TakeoffPanelComponent implements OnInit {
+export class TakeoffPanelComponent implements OnInit, OnDestroy {
   
 
   @Input() panelHeight: string = 'calc(100vh - 86px)';
@@ -27,8 +28,6 @@ export class TakeoffPanelComponent implements OnInit {
   isOpen = false;
   
   constructor(private sharedTakeoffPanelFacade: TakeoffPanelFacade ) {
-    //State should be set to panel closed when first initialised
-    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
   }
 
   ngOnInit(): void {
@@ -62,5 +61,9 @@ export class TakeoffPanelComponent implements OnInit {
   }
 
   onCommit() {}
+
+  ngOnDestroy(): void {
+    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
+  }
   
 }
