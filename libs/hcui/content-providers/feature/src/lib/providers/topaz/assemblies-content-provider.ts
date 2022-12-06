@@ -28,7 +28,7 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.translocoService.events$
       .pipe(
@@ -64,13 +64,13 @@ export class AssembliesContentProvider implements ContentProvider {
         }
         return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
       }),
-      map(([assembly]) => {
+      map((assembly) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children:this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -82,17 +82,15 @@ export class AssembliesContentProvider implements ContentProvider {
           catalog: Catalog.Assemblies,
         };
 
-
         const assemblyType =
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-              ? AssemblyType.Length
-              : (item.assemblyType as string) === 'Length & Count'
-                ? AssemblyType.LengthAndCount
-                : item.assemblyType;
+            ? AssemblyType.Length
+            : (item.assemblyType as string) === 'Length & Count'
+            ? AssemblyType.LengthAndCount
+            : item.assemblyType;
         item.assemblyType = assemblyType;
-
 
         switch (item.assemblyType) {
           case undefined:
