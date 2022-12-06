@@ -106,10 +106,23 @@ describe(ViewManagerComponent.name, () => {
     expect(component.takeoffItem).toBeDefined();
     expect(spy).toHaveBeenCalled();
 
+    expect(component.visibleSubItems.length).toBe(3);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
+    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
+    expect(component.visibleSubItems[2].key).toBe(MoreKeys.Pin);
+
     const section = new ViewSection();
     section.focused = true;
     expect(section.backColor).toBe('#e2e2e7');
   });
+
+  it('should not show default view for ItemTotalsByWbs', () => {
+    testNgOnChange([ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs)]);
+    component.ngOnInit();
+    expect(component.visibleSubItems.length).toBe(2);
+    expect(component.visibleSubItems[0].key).toBe(MoreKeys.Duplicate);
+    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Pin);
+ });
 
   it('Should focus properly', () => {
     testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
@@ -437,6 +450,10 @@ describe(ViewManagerComponent.name, () => {
     component.selectedValue = undefined
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
     fixture.detectChanges();
+
+    const ItemTotalsByWbs = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs)];
+    component.selectedItem = ItemTotalsByWbs[0]
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
   }
 
   function getSectionTitle() {

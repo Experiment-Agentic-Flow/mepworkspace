@@ -27,24 +27,16 @@ describe('DrawingCompareSnackbarService', () => {
         content: 'translatedContent',
         type: 'snack-info',
         icon: 'fa fa-check-circle',
-        okBtnText: 'translatedOk',
-        cancelBtnText: 'translatedCancel',
       };
 
       const service: DrawingCompareSnackbarService = TestBed.inject(DrawingCompareSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedOk',
-        'translatedCancel'
-      );
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues('translatedContent');
 
       service.toggleManualAlignStepOne(true);
 
       expect(service.manualAlignStepOneConfig).toEqual(expected);
       expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.drawingCompare.firstManualAlignToastMsg');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.drawingCompare.next');
-      expect(translateSpy.calls.all()[2].args[0]).toEqual('sharedAnnotations.drawingCompare.cancelButton');
     });
 
     it(`should set the manual align step one config to null if argument is false`, () => {
@@ -66,24 +58,16 @@ describe('DrawingCompareSnackbarService', () => {
         content: 'translatedContent',
         type: 'snack-info',
         icon: 'fa fa-check-circle',
-        okBtnText: 'translatedOk',
-        cancelBtnText: 'translatedCancel',
       };
 
       const service: DrawingCompareSnackbarService = TestBed.inject(DrawingCompareSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedOk',
-        'translatedCancel'
-      );
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues('translatedContent');
 
       service.toggleManualAlignStepTwo(true);
 
       expect(service.manualAlignStepTwoConfig).toEqual(expected);
       expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.drawingCompare.secondManualAlignToastMsg');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.drawingCompare.next');
-      expect(translateSpy.calls.all()[2].args[0]).toEqual('sharedAnnotations.drawingCompare.cancelButton');
     });
 
     it(`should set the manual align step two config to null if argument is false`, () => {
