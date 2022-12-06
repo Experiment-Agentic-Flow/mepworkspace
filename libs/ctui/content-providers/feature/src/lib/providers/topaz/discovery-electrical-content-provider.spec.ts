@@ -4,7 +4,6 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -19,7 +18,6 @@ describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
   beforeEach(() => {
     translationLoaded = false;
-    isSplitPriceLaborEnabledSubject = new BehaviorSubject(false);
     const translocoServiceStub = MockService(TranslocoService, <any>{
       selectTranslate(key) {
         let translation: string;
@@ -58,10 +56,6 @@ describe('Discovery NA Electrical Content Provider', () => {
       },
     });
 
-    const stateServiceStub = MockService(StateService, {
-      isSplitPriceLaborEnabled$: isSplitPriceLaborEnabledSubject.asObservable(),
-    });
-
     const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -77,7 +71,6 @@ describe('Discovery NA Electrical Content Provider', () => {
         DiscoveryElectricalContentProvider,
         { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
