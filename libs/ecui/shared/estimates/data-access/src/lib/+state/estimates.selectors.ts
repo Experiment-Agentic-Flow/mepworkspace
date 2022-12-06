@@ -43,6 +43,10 @@ const getUpdated = createSelector(
 
 const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
 
+const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
+  const target = estimates.find((pkp) => pkp['id'] === id);
+  return target ? target.measurementSystem : undefined;
+});
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -52,4 +56,5 @@ export const estimatesQuery = {
   getCreatedEstimateId,
   getUpdated,
   getSelectedId,
+  getSelectedEstimateMeasurementSystem
 };

@@ -1,5 +1,4 @@
 {
-  "root": "libs/shared/legacy/logger",
   "sourceRoot": "libs/shared/legacy/logger/src",
   "projectType": "library",
   "prefix": "hcworkspace",

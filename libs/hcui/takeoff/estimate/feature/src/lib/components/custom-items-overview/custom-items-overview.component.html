@@ -1,0 +1,58 @@
+<div class="custom-item-grid-container" [style.height]="panelHeight">
+  <mep-custom-item-grid
+    [dataSource]="itemsDataSource"
+    [deselectRow]="shouldDeselectRow"
+    [gridStoreKey]="gridStoreKey"
+    (createCustomItem)="onCreateCustomItemClicked()"
+    (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
+    (replaceSelectedRowClicked)="onCustomItemGridReplaceRowClicked($event)"
+  ></mep-custom-item-grid>
+</div>
+
+<!-- Takeoff New Custom Item -->
+<mep-takeoff-create-custom-item
+  *ngIf="isTakeoffCreateCustomItemSliderOpened"
+  id="takeoffAddCustomItem"
+  [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
+  [annotationGroupId]="annotationGroupId"
+  [(isOpen)]="isTakeoffCreateCustomItemSliderOpened"
+  [panelHeight]="'calc(100% - 86px)'"
+  [panelTopPosition]="'39px'"
+  [showAutomaticFittings]="showAutomaticFittings"
+  [isQuantityReadOnly]="isQuantityReadOnly"
+  (componentReady)="onCreateTakeoffPanelComponentReady($event)"
+  (isOpenChange)="onCreateTakeoffPanelOpenChange($event)"
+  (quantityCleared)="onCreateTakeoffQuantityCleared($event)"
+  (measureTypeChanged)="onCreateTakeoffMeasureTypeChanged($event)"
+  (takeoffCommitSuccess)="onCreateTakeoffCommitted($event)"
+  (takeoffCancelled)="onCreateTakeoffCancelled()"
+>
+</mep-takeoff-create-custom-item>
+
+<!-- Takeoff Existing Custom Item -->
+<mep-takeoff-item
+  *ngIf="isTakeoffItemSliderOpened"
+  [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
+  [annotationGroupId]="annotationGroupId"
+  [(isOpen)]="isTakeoffItemSliderOpened"
+  [panelHeight]="'calc(100% - 86px)'"
+  [panelTopPosition]="'39px'"
+  [showAutomaticFittings]="showAutomaticFittings"
+  [isQuantityReadOnly]="isQuantityReadOnly"
+  (componentReady)="onTakeoffPanelComponentReady($event)"
+  (isOpenChange)="onTakeoffPanelOpenChange($event)"
+  (quantityCleared)="onTakeoffQuantityCleared($event)"
+  (measureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+  (takeoffCommitted)="onTakeoffCommitted($event)"
+  (takeoffCancelled)="onTakeoffCancelled()"
+>
+</mep-takeoff-item>
+
+<mep-takeoff-replace-item
+  *ngIf="isReplaceTakeoffPanelOpen"
+  [itemToReplace]="itemToReplace"
+  [(isOpen)]="isReplaceTakeoffPanelOpen"
+  [isReplaceOnCustomItem]="true"
+  (isOpenChange)="onReplaceCustomItemPanelOpenChange($event)"
+  (replacementSuccess)="onReplacementSuccess()"
+></mep-takeoff-replace-item>
