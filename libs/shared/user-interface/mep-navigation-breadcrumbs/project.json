@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-navigation-breadcrumbs",
   "sourceRoot": "libs/shared/user-interface/mep-navigation-breadcrumbs/src",
   "prefix": "hcworkspace",
   "targets": {

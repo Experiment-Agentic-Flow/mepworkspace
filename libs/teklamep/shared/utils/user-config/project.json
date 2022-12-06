@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/shared/utils/user-config",
   "sourceRoot": "libs/teklamep/shared/utils/user-config/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -19,14 +18,9 @@
         "main": "libs/teklamep/shared/utils/user-config/src/test.ts",
         "tsConfig": "libs/teklamep/shared/utils/user-config/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/utils/user-config/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/teklamep-shared-utils-user-config"
-      ]
+      "outputs": ["testreports/teklamep-shared-utils-user-config"]
     }
   },
   "generators": {

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-snackbar",
   "sourceRoot": "libs/shared/user-interface/mep-snackbar/src",
   "prefix": "mep",
   "targets": {
@@ -11,9 +10,7 @@
         "tsConfig": "libs/shared/user-interface/mep-snackbar/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/mep-snackbar/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-user-interface-mep-snackbar"
-      ]
+      "outputs": ["testreports/shared-user-interface-mep-snackbar"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
