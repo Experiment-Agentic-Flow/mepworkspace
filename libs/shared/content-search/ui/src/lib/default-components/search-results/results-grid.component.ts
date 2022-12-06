@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output, Type, ViewChild } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ContentHostDirective } from '../../directives/content-host.directive';
-import { GridColumn } from '../../interfaces/grid-column';
-import { ResultsComponentConfig } from '../../interfaces/results-component-config';
-import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
+import { GridColumn } from '../../models/grid-column';
+import { ResultsComponentConfig } from '../../models/results-component-config';
+import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 
 @Component({
   selector: 'mep-content-search-results',
