@@ -82,12 +82,11 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   ) {
     this.setFormData();
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
-      this.cdRef.markForCheck();
   }
 
   setFormData() {
     this.createCustomItemViewModel =
-      this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
