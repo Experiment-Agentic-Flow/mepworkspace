@@ -1,4 +1,4 @@
-import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -15,7 +15,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -553,7 +553,7 @@ describe('EstimateTakeoffStateService', () => {
     const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
     const selectedProject: ProjectResponse = <any>{
       id: 'id',
-      name: 'project name'
+      name: 'project name',
     };
     spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(selectedProject));
 

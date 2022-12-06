@@ -1,4 +1,4 @@
-import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/takeoff/estimate/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
@@ -26,8 +26,6 @@ import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-
-
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

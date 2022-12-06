@@ -1,5 +1,4 @@
 {
-  "root": "libs/ecui/utils-common",
   "sourceRoot": "libs/ecui/utils-common/src",
   "projectType": "library",
   "prefix": "mep",

@@ -12,6 +12,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import {
   DiscoveryItemResponse,
+  DiscoveryPropertyFilter,
   DiscoverySearchFilter,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -27,7 +28,18 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm);
+    let filters: Array<DiscoveryPropertyFilter> = [];
+
+    if (pagedSearchParams.resultFilters?.length > 0) {
+      filters.push(
+        ...pagedSearchParams.resultFilters.map((filter) => ({
+          property: filter.filterKey,
+          values: filter.filterItems,
+        }))
+      );
+    }
+
+    const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
     return this.discoverySearchService
       .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, searchOptions)
@@ -64,12 +76,15 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     return this.discoverySearchService.getResultFilters(fields, searchOptions).pipe(
       map((response) => {
         const resultFilters: Array<ResultFilterCategory> = response.items.map((item) => ({
+          filterKey: item.identifier,
           filterTitle: this.resultFilterFields.find((field) => field.fieldKey === item.identifier).fieldDescription,
-          filterItems: item.item.valueCounts.map((valueCount) =>
-            item.identifier.toLocaleLowerCase() === 'componentname'
-              ? discoveryItemMapper.componentSize({ componentName: valueCount.value } as DiscoveryItemResponse)
-              : valueCount.value
-          ).sort(),
+          filterItems: item.item.valueCounts
+            .map((valueCount) =>
+              item.identifier.toLocaleLowerCase() === 'componentname'
+                ? discoveryItemMapper.componentSize({ componentName: valueCount.value } as DiscoveryItemResponse)
+                : valueCount.value
+            )
+            .sort(),
         }));
 
         return resultFilters;
@@ -84,8 +99,8 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     );
   }
 
-  private getSearchOptions(searchText: string) {
-    return <DiscoverySearchFilter>{
+  private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
+    return {
       filters: [
         {
           property: 'ContinentCode',
@@ -95,11 +110,12 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
           property: 'TradeDisciplines',
           values: ['electrical'],
         },
+        ...resultFilters,
       ],
       search: {
         mode: 'end',
         text: searchText,
       },
-    };
+    } as DiscoverySearchFilter;
   }
 }

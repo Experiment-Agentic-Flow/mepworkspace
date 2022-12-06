@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
@@ -20,12 +21,17 @@ describe('AssembliesStateService', () => {
       },
     } as ApplicationSettingsFacade;
 
+    const licenseFacade = <any>{
+      featureFlagData$: of(),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AssembliesStateService,
         { provide: AssembliesContentProviderFactory, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacade }
       ]
     });
   });
@@ -52,4 +58,17 @@ describe('AssembliesStateService', () => {
       expect(emits[0]).toEqual({});
     });
   });
+
+  describe('access3DViewer$', () => {
+    [true, false].forEach((value) =>
+      it('should provide value (${value}) based on CT_Access3DViewer feature flag', () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
+        const subject = TestBed.inject(AssembliesStateService);
+
+        expect(subject.access3DViewer$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
 });

@@ -210,11 +210,9 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(component.selectedKeyQuantityType).toBeFalsy();
   });
 
-  it("should setEmptyState", () => {
-    component.setEmptyState(true);
-    expect(component.emptyStateData).toBeTruthy();
-    component.setEmptyState(false);
-    expect(component.emptyStateData).toBeFalsy();
+  it("should initializeEmptyState", () => {
+    component.initializeEmptyState();
+    expect(component.emptyStateData.title).toBeTruthy();
   });
 
   it("should execute findState and validateInputField methods", () => {

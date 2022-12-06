@@ -8,7 +8,7 @@ import { ColumnInfo, DataType, FieldUtils, TranslationLanguageChanged, ValueToTe
 import { Guid } from 'guid-typescript';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
+import { AutoCompleteComponent, EmptyStateData } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 //import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
@@ -54,7 +54,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   selectedVariable: Variable;
   selectedVariableIsNew = false;
   editVariableId = "variable";
-
+  emptyStateData: EmptyStateData;
   isVariableAddDisabled = false;
   nameMax = FormulaDto.constraints.name.maxLength;
   deleteDefinedVariable: Variable;
@@ -72,11 +72,10 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     //private formulaService: FormulaService,
     private route: ActivatedRoute)
   {
-    //this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
-
     this.variableUtilities = new VariableUtilities(translation);
-      this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-      this.focusHelper = new FocusHelper()
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.focusHelper = new FocusHelper();
+    this.initializeEmptyState()    
   }
 
   onVariableCheckbox() {
@@ -133,6 +132,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.createColumnInfos();
     this.loadVariableMoreMenuItems();
     this.setBreadcrumbs();
+    this.initializeEmptyState();
   }
 
   loadVariableMoreMenuItems() {
@@ -234,6 +234,14 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
+
+  initializeEmptyState() {
+    this.emptyStateData = new EmptyStateData();
+    this.emptyStateData.icon = "empty-variable-member.svg";
+    this.emptyStateData.title = this.translation.translate("editFormula.emptyCard.noVariable1");
+    this.emptyStateData.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+  }  
+
 
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
@@ -480,10 +488,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
         this.translation.translate('costLibrary.deleteVariableModalPopup.' + messageKey)
       ];
 
-      data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText)
-      });
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', { keywordToType: keywordToType });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');

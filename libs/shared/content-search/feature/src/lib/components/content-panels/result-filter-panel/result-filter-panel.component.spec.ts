@@ -4,7 +4,7 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { ResultFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ResultFilterPanelComponent } from './result-filter-panel.component';
-import { IResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { IResultFilterPanelComponent, ResultFilterCategory } from '@hcworkspace/shared/content-search/ui';
 import { MockService } from 'ng-mocks';
 import { EventEmitter } from '@angular/core';
 
@@ -15,6 +15,7 @@ describe('ResultFilterPanelComponent', () => {
     resultFilterComponentMock = {
       filterCategories: [],
       isLoading: false,
+      resultFiltersApplied: new EventEmitter<Array<ResultFilterCategory>>(),
       close: new EventEmitter<void>(),
     };
 
@@ -29,6 +30,7 @@ describe('ResultFilterPanelComponent', () => {
     });
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
+      filterCategories$: EMPTY,
       isPanelOpen$: EMPTY,
       isResultFiltersLoading$: EMPTY,
       closeResultFilterPanel() {},
@@ -101,13 +103,20 @@ describe('ResultFilterPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultFilterComponentMock);
 
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      const expected = [{ filterTitle: 'Item Type', filterItems: ['cable'] }];
-      resultFilterFacade.filterCategories$ = of(expected);
+      resultFilterFacade.filterCategories$ = of([
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+      ]);
 
       const fixture = TestBed.createComponent(ResultFilterPanelComponent);
       fixture.detectChanges();
 
-      expect(resultFilterComponentMock.filterCategories).toEqual(expected);
+      expect(resultFilterComponentMock.filterCategories).toEqual([
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: false }],
+        },
+      ]);
     });
 
     describe('Busy spinner', () => {
@@ -152,6 +161,39 @@ describe('ResultFilterPanelComponent', () => {
   });
 
   describe('Result Filter Panel Component Outputs', () => {
+    it('should apply result filters when component emit apply result filters action', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      spyOn(resultFilterFacade, 'resultFiltersApplied');
+      resultFilterFacade.filterCategories$ = of([]);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultFilterComponentMock);
+
+      const fixture = TestBed.createComponent(ResultFilterPanelComponent);
+      fixture.detectChanges();
+
+      // Act
+      resultFilterComponentMock.resultFiltersApplied.emit([
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: [{ description: 'cable', isSelected: true }],
+        },
+      ]);
+
+      // Assert
+      expect(resultFilterFacade.resultFiltersApplied).toHaveBeenCalledWith([
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: ['cable'],
+        },
+      ]);
+    });
+
     it('should close result filter panel when component emit close action', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });

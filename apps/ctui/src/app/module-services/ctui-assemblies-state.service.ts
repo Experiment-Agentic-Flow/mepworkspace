@@ -14,16 +14,18 @@ export class CtuiAssembliesStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
-
+  access3DViewer$: Observable<boolean>;
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade
   ) {
     super();
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
+    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
   }
 }
