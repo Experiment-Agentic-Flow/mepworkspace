@@ -214,32 +214,28 @@ export class StateService {
   }
 
   private get currentUserCustomer(): CustomerModel{
-    const ret = {
+    return {
       id: this.currentUser.customerId,
       name: this.currentUser.customerCName,
       role:
         this.customerService.getCustomerRoleFromString(this.currentUser.customerRole) as CustomerRole
     } as CustomerModel;
-
-    return ret;
   }
 
   private get parentCustomerFromStorage(): CustomerModel{
-    const ret = {
-      id: this.
+    return {
+      id: +this.storageService.getParentCustomerId(),
+      name: this.storageService.getParentCustomerName(),
+      role: this.storageService.getReportRoleChoice()
     } as CustomerModel;
-    ret.id = +this.storageService.getParentCustomerId();
-    ret.name = this.storageService.getParentCustomerName();
-    ret.role = CustomerRole[this.storageService.getReportRoleChoice()];
-    return ret;
   }
 
-  private get childCustomerFromStorage(): CustomerViewModel{
-    const ret = new CustomerViewModel();
-    ret.id = +this.storageService.getChildCustomerId();
-    ret.name = this.storageService.getChildCustomerName();
-    ret.role =  CustomerRole[this.storageService.getReportRoleChoice()];
-    return ret;
+  private get childCustomerFromStorage(): CustomerModel{
+    return {
+      id: +this.storageService.getChildCustomerId(),
+      name: this.storageService.getChildCustomerName(),
+      role: this.storageService.getReportRoleChoice()
+    } as CustomerModel;
   }
 
   public updateConversationReadStatus(conversationId: number): void {
@@ -369,11 +365,11 @@ export class StateService {
     this.subjectSelectedRole.next(role);
   }
 
-  public setEffectiveParentCustomer(parentCustomer: CustomerViewModel){
+  public setEffectiveParentCustomer(parentCustomer: CustomerModel){
     this.subjectSelectedParentCustomer.next(parentCustomer);
   }
 
-  public setEffectiveChildCustomer(childCustomer: CustomerViewModel){
+  public setEffectiveChildCustomer(childCustomer: CustomerModel){
     this.subjectSelectedChildCustomer.next(childCustomer);
   }
 

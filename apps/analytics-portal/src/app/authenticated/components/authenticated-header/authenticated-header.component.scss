@@ -13,11 +13,19 @@
 
   div#menuButton,
   div#profileButton,
-  div#logoutButton {
+  div#logoutButton
+  {
     flex-basis: 48px;
     flex-grow: 0;
     flex-shrink: 0;
     height: 48px;
+  }
+
+  h1 {
+    width: min-content;
+    white-space: nowrap;
+    margin: 0px;
+    padding-left: 8px;
   }
 
   div#logoLink {
