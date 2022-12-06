@@ -9,10 +9,6 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-//import { SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { LabEqDbRowComponent } from './components/labeqdbrow/labeqdb-row.component';
-import { LabEqDbTablesComponent } from './containers/labeqdbtables/labeqdbtables.component';
-import { LabEqTableRowComponent } from './components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from './containers/labeqratetable/labeqratetable.component';
 import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { LabEqDbTableComponent } from './components/labeqdb/labeqdb.component';
@@ -36,9 +32,6 @@ import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/d
   declarations: [
     TradePieceListSidePanelComponent,
     LabEqDbTableComponent,
-    LabEqDbRowComponent, 
-    LabEqDbTablesComponent, 
-    LabEqTableRowComponent, 
     LabEqRateTableComponent,
     LabEqDatabasesContainer,
     LabEqDatabaseTablesContainer]

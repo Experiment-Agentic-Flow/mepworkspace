@@ -1,12 +1,23 @@
 <div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews">
-  <!-- <twineworkspace-labor-equipment-dbs 
-  [databases$]="databases$"
-  [table]="databaseTable"
-  (createItem)="OnCreateItem($event)"
-  (updateItem)="OnUpdateItem($event)"
-  (deleteItem)="OnDeleteItem($event)"
-  (selectedId)="OnSelectedIdChanged($event)"
-  ></twineworkspace-labor-equipment-dbs> -->
-
-  Tables
+  <twineworkspace-labor-equipment-dbs 
+  id="trades-table"
+  [databases$]="trades$"
+  [table]="tradesTable"
+  [tableType]="tradeTableType"
+  (createItem)="OnTradeCreateItem($event)"
+  (updateItem)="OnTradeUpdateItem($event)"
+  (deleteItem)="OnTradeDeleteItem($event)"
+  (selectedId)="OnTradeSelectedIdChanged($event)"
+  ></twineworkspace-labor-equipment-dbs>
+  
+  <twineworkspace-labor-equipment-dbs 
+  id="crews-table"
+  [databases$]="crews$"
+  [table]="crewsTable"
+  [tableType]="crewsTableType"
+  (createItem)="OnCrewCreateItem($event)"
+  (updateItem)="OnCrewUpdateItem($event)"
+  (deleteItem)="OnCrewDeleteItem($event)"
+  (selectedId)="OnCrewSelectedIdChanged($event)"
+  ></twineworkspace-labor-equipment-dbs>
 </div>
