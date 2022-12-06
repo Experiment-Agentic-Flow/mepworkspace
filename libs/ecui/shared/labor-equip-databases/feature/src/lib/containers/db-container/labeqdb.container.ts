@@ -21,7 +21,8 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   databaseTable: LabEqDbTableDefinition;
-
+  tableType = TableId.databases;
+  
   codeLabel: string = "Code";
   nameLabel: string = "Name";
   lastModifiedLabel: string = "Last Modified";

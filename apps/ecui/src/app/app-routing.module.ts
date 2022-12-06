@@ -26,8 +26,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { LabEqRateTableComponent, DatabaseResolver, LabEqDatabasesContainer, DatabaseTablesResolver } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LabEqDbTablesComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqRateTableComponent, DatabaseResolver, LabEqDatabasesContainer, DatabaseTablesResolver, LabEqDatabaseTablesContainer } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
@@ -77,7 +76,7 @@ const appRoutes: Routes = [
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
-  { path: 'labor/tables/:databaseId', component: LabEqDbTablesComponent, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
+  { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
   { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards] },
   {
     path: 'libraries/cost/keyquantitytypetable',

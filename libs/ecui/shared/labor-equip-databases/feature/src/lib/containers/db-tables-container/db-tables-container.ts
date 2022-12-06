@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -20,8 +20,15 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
 
-  databases$ = this.labEqDbsFacade.databases$;
-  databaseTable: LabEqDbTableDefinition;
+  trades$ = this.labEqDbsFacade.allTrades$;
+  tradesTable: LabEqDbTableDefinition;
+  tradeTableType = TableId.trades;
+
+  crews$ = this.labEqDbsFacade.allCrews$;
+  crewsTable: LabEqDbTableDefinition;
+  crewsTableType = TableId.crews;
+
+  currentDbId: string;
 
   codeLabel: string = "Code";
   nameLabel: string = "Name";
@@ -43,15 +50,25 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
         });
       });
     }
-    
+
+    this.labEqDbsFacade.selectedDbId$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDbId => {
+      console.log("database id :" , this.currentDbId);
+
+      this.currentDbId = currentDbId;
+    });
+
   }
   ngOnInit(): void {
     this.initTables();
   }
 
   initTables() {
-    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, LabEquipHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
-    this.loadMemberMoreMenuItems(this.databaseTable);
+    this.tradesTable = new LabEqDbTableDefinition(TableId.trades, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);    
+    this.loadMemberMoreMenuItems(this.tradesTable);
+
+    this.crewsTable = new LabEqDbTableDefinition(TableId.crews, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.loadMemberMoreMenuItems(this.crewsTable);
+
   }
 
   loadMemberMoreMenuItems(table: LabEqDbTableDefinition) {
@@ -82,20 +99,41 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.unsubscribe.next();
   }
 
-  OnCreateItem(item: LabEqItem) {
-    this.labEqDbsFacade.createLabEqDb(item as LabEqDbDto);
+  OnTradeCreateItem(item: LabEqItem) {
+    const updatedItem = item as LabEqTradeDto;
+    updatedItem.databaseId= this.currentDbId;
+
+    this.labEqDbsFacade.createTrade(updatedItem);
   }
 
-  OnUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateLabEqDb(item as LabEqDbDto);
+  OnTradeUpdateItem(item: LabEqItem) {
+    this.labEqDbsFacade.updateTrade(item as LabEqTradeDto);
   }
 
-  OnDeleteItem(id: string) {
-    this.labEqDbsFacade.deleteLabEqDb(id);
+  OnTradeDeleteItem(id: string) {
+    this.labEqDbsFacade.deleteTrade(id);
   }
 
-  OnSelectedIdChanged(id: string) {
-    this.labEqDbsFacade.setSelectedDbId(id);
-    this.router.navigate(["labor/tables/" + id]);
+  OnTradeSelectedIdChanged(id: string) {
+
+  }
+
+  OnCrewCreateItem(item: LabEqItem) {
+    const updatedItem = item as LabEqCrewDto;
+    updatedItem.databaseId= this.currentDbId;
+
+    this.labEqDbsFacade.createLabEqCrew(updatedItem);
+  }
+
+  OnCrewUpdateItem(item: LabEqItem) {
+    this.labEqDbsFacade.updateLabEqCrew(item as LabEqCrewDto);
+  }
+
+  OnCrewDeleteItem(id: string) {
+    this.labEqDbsFacade.deleteLabEqCrewById(id);
+  }
+
+  OnCrewSelectedIdChanged(id: string) {
+
   }
 }

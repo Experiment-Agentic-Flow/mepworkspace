@@ -11,14 +11,9 @@ import {
   TableComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  MoreKeys,
-  DropdownItem
-} from '@hcworkspace/ecui/ui-common';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { Router } from '@angular/router';
+  MoreKeys} from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableId } from '../../models/tablels'
-import { LabEquipHelper } from '../../utils/table.helper';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 
 @Component({
@@ -29,6 +24,7 @@ import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 export class LabEqDbTableComponent implements OnInit, OnDestroy {
   @Input() databases$: Observable<LabEqDbDto[]>;
   @Input() table: LabEqDbTableDefinition;
+  @Input() tableType: TableId;
 
   @ViewChild("newRecordModal") newRecordModal: BsComponentModalComponent;
 
@@ -63,25 +59,28 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
   initData() {
     this.table.isLoading = true;
-    this.databases$?.pipe(takeUntil(this.unsubscribe)).subscribe((allLabEqDbs) => {
+    this.databases$?.pipe(takeUntil(this.unsubscribe)).subscribe((items) => {
       this.table.items = [];
-      allLabEqDbs.forEach(labEqDbDto => {
-        let newLabEqItem = new LabEqItemRow(TableId.databases, labEqDbDto);
+
+      items.forEach(labEqDbDto => {
+        let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto);
         this.table.items.push(newLabEqItem);
       });
 
-      let labEqDbDto = allLabEqDbs.firstOrDefault(dto => dto.id == TableId.databases);
-      if (labEqDbDto) {
-        this.labEqDbDto = labEqDbDto;
-      } else {
-        this.isNewLabEqDb = true;
-        this.labEqDbDto.name = "";
-        this.labEqDbDto.type = LabEqType.Labor;
-        this.labEqDbDto.id = TableId.databases;
-      }
+      if (this.tableType === TableId.databases) {
+        let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
+        if (labEqDbDto) {
+          this.labEqDbDto = labEqDbDto;
+        } else {
+          this.isNewLabEqDb = true;
+          this.labEqDbDto.name = "";
+          this.labEqDbDto.type = LabEqType.Labor;
+          this.labEqDbDto.id = this.tableType;
+        }
 
-      this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
-      this.existingOtherLabEqDbNames = allLabEqDbs.filter(dto => dto.id !== TableId.databases).map(rec => rec.name ?? "");
+        this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
+        this.existingOtherLabEqDbNames = items.filter(dto => dto.id !== this.tableType).map(rec => rec.name ?? "");
+      }
       this.table.isLoading = false;
     });
   }
@@ -243,7 +242,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
     this.focusHelper.requestFocusOnId(codeElementId);
 
-    table.setEmptyState();
+    //table.setEmptyState();
 
     return newLabEqItemRow;
   }
@@ -323,7 +322,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
       if (index >= 0)
         table.selectedId = table.items[index].id;
 
-      table.setEmptyState();
+      //table.setEmptyState();
     }
   }
 
@@ -352,12 +351,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   }
 
   updateFieldToService(row: LabEqItemRow, fieldName: string, newValue: string) {
-    const patch = new JsonPatch();
     row.labEqItem.lastModified = new Date();
-    patch.replace(fieldName, newValue);
-    patch.replace(FieldPath.nameof<LabEqItemRow>("lastModified"), row.labEqItem.lastModified);
-
-    //this.patchToFacade(row.labEqItem, row.tableId, patch);
     this.updateItem.emit(row.labEqItem)
   }
 
