@@ -184,6 +184,7 @@ export function estCompBeforeEachAsync() {
       return of({ value: { addItemsToEstimateBrowser: undefined, settings: {} } });
     },
     saveUserSettings: () => {},
+    clearSelectedAnnotationGroup: () => {},
   };
 
   const estimateItemFacadeStub = <any>{
