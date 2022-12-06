@@ -17,10 +17,14 @@ describe('Result Filter Reducer', () => {
         ...initialResultFilterState,
         selectedFilterCategories: [],
       };
-      const action = ResultFilterActions.resultFiltersApplied({filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]});
+      const action = ResultFilterActions.resultFiltersApplied({
+        filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+      });
       const newState = resultFilterReducer(initialState, action);
 
-      expect(newState.selectedFilterCategories).toEqual([{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]);
+      expect(newState.selectedFilterCategories).toEqual([
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+      ]);
     });
 
     it('should close panel when appling result filters', () => {
@@ -28,13 +32,14 @@ describe('Result Filter Reducer', () => {
         ...initialResultFilterState,
         isPanelOpen: true,
       };
-      const action = ResultFilterActions.resultFiltersApplied({filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]});
+      const action = ResultFilterActions.resultFiltersApplied({
+        filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+      });
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.isPanelOpen).toBeFalsy();
     });
   });
-
 
   describe('openResultFilterPanel', () => {
     it('should open the result filter panel', () => {
@@ -195,37 +200,18 @@ describe('Result Filter Reducer', () => {
       });
 
       describe('clearSearchTerm', () => {
-        it('should clear filter categories when clearing search term', () => {
+        it('should assign initial value if search term is cleared', () => {
           const initialState: ResultFilterState = {
             ...initialResultFilterState,
             filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
-          };
-          const action = SearchActions.searchTermUpdated({ searchTerm: '' });
-          const newState = resultFilterReducer(initialState, action);
-
-          expect(newState.filterCategories).toEqual([]);
-        });
-
-        it('should stop spinner when clearing search term', () => {
-          const initialState: ResultFilterState = {
-            ...initialResultFilterState,
             isResultFiltersLoading: true,
-          };
-          const action = SearchActions.searchTermUpdated({ searchTerm: '' });
-          const newState = resultFilterReducer(initialState, action);
-
-          expect(newState.isResultFiltersLoading).toBeFalsy();
-        });
-
-        it('should close result filter panel when clearing search term', () => {
-          const initialState: ResultFilterState = {
-            ...initialResultFilterState,
             isPanelOpen: true,
+            selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
           };
           const action = SearchActions.searchTermUpdated({ searchTerm: '' });
           const newState = resultFilterReducer(initialState, action);
-
-          expect(newState.isPanelOpen).toBeFalsy();
+  
+          expect(newState).toEqual(initialResultFilterState);
         });
       });
     });
@@ -237,6 +223,7 @@ describe('Result Filter Reducer', () => {
           filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
           isResultFiltersLoading: true,
           isPanelOpen: true,
+          selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
         const action = SearchActions.clearState();
         const newState = resultFilterReducer(initialState, action);
@@ -252,6 +239,7 @@ describe('Result Filter Reducer', () => {
           filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
           isResultFiltersLoading: true,
           isPanelOpen: true,
+          selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
         const action = SearchActions.cancelSearch();
         const newState = resultFilterReducer(initialState, action);
@@ -269,6 +257,7 @@ describe('Result Filter Reducer', () => {
           filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
           isResultFiltersLoading: true,
           isPanelOpen: true,
+          selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
         const action = SearchProviderActions.searchProviderSelected({ providerId: 'provider-id-1' });
         const newState = resultFilterReducer(initialState, action);

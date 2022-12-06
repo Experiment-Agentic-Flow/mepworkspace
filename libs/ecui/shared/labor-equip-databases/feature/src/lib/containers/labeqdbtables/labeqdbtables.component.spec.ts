@@ -8,10 +8,10 @@ import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqTradesFacade, LabEqType, MockLabEqRateTableDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, MockLabEqRateTableDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LaborEquipTradesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {  MoreKeys, SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
@@ -100,7 +100,14 @@ describe(LabEqDbTablesComponent.name, () => {
       <LabEqDbDto>{ id: 'test-1', name: 'sample-db-1' },
       <LabEqDbDto>{ id: 'test-2', name: 'sample-db-2' },
     ];
-
+    const trades = <LabEqTradeDto[]>[
+      <LabEqTradeDto>{ id: 'test-1', name: 'sample-trade-1',databaseId:"DBID" },
+      <LabEqTradeDto>{ id: 'test-2', name: 'sample-trade-2',databaseId:"DBID" },
+    ];
+    const crews = <LabEqCrewDto[]>[
+      <LabEqCrewDto>{ id: 'test-1', name: 'sample-crew-1',databaseId:"DBID" },
+      <LabEqCrewDto>{ id: 'test-2', name: 'sample-crew-2',databaseId:"DBID" },
+    ];
     const labEqDbsFacadeStub = <any>{
       get databases$() {
         return of(dbs);
@@ -138,6 +145,56 @@ describe(LabEqDbTablesComponent.name, () => {
       get restoredLabEqDbId$() {
         return of(undefined);
       },
+      get allTrades$() {
+        return of(trades);
+      },
+      get tradesLoaded$() {
+        return of(true);
+      },
+      get tradesError$() {
+        return of({});
+      },
+      get createdTradeId$() {
+        return of(undefined);
+      },
+      get getCreatedTrade$() {
+        return of(undefined);
+      },
+      get getUpdatedTrade$() {
+        return of(undefined);
+      },
+      get updateTradeError$() {
+        return of(undefined);
+      },
+      get deletedTrade$() {
+        return of(undefined);
+      },
+
+      
+      get allCrews$() {
+        return of(crews);
+      },
+      get crewsLoaded$() {
+        return of(true);
+      },
+      get crewsError$() {
+        return of({});
+      },
+      get getCreatedCrew$() {
+        return of(undefined);
+      },
+      get createdCrewId$() {
+        return of(undefined);
+      },
+      get getUpdatedCrew$() {
+        return of(undefined);
+      },
+      get updateCrewError$() {
+        return of(undefined);
+      },
+      get deletedCrew$() {
+        return of(undefined);
+      },
       createLabEqDb: (LabEqDb: LabEqDbDto) => { },
       updateLabEqDb: () => { },
       loadAllLabEqDbs: (labEqType: LabEqType) => { },
@@ -150,6 +207,14 @@ describe(LabEqDbTablesComponent.name, () => {
       clearDuplicatedLabEqDb: () => { },
       clearCreatedLabEqDb: () => { },
       setSelectedDbId: () => { },
+      createTrade:(LabEqTrade: LabEqTradeDto)=>{ },
+      updateTrade:()=>{ },
+      loadAllTrades:(dbId:string)=>{},
+      deleteTrade:()=>{},
+      loadAllLabEqCrews:(databaseId: string)=>{},    
+      createLabEqCrew:(LabEqCrew: LabEqCrewDto)=> {},    
+      updateLabEqCrew:(crew: LabEqCrewDto)=> {},    
+      deleteLabEqCrewById:(id: string)=> {}
     };
 
     const snackBarServiceStub = <any>{
@@ -186,8 +251,8 @@ describe(LabEqDbTablesComponent.name, () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
-        { provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
-        { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrades' } },
+        //{ provide: LabEqTradesFacade, useFactory: () => labEqTradesFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrades' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }
       ]
@@ -922,14 +987,11 @@ describe(LabEqDbTablesComponent.name, () => {
     component.editLabEqItemRow(row0);
   });
 
-  it("should setEmptyState", () => {
+  it("should initializeEmptyState", () => {
     let table = component.getTable(TableId.trades);
 
-    table.setEmptyState();
-    expect(table.emptyStateData).toBeTruthy();
-    table.items = trades.map(item => new LabEqItemRow(TableId.trades, item, true));
-    table.setEmptyState();
-    expect(table.emptyStateData).toBeFalsy();
+    table.initializeEmptyState();
+    expect(table.emptyStateData.title).toBeTruthy();
   });
 
   it("should execute findState and validateInputField methods", () => {

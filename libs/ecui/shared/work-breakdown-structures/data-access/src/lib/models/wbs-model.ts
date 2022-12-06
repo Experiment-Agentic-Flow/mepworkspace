@@ -20,14 +20,15 @@ export class EditingWbsRow {
   nameInput: TextInputComponent;
   keyQuantityTypeAutoComplete: AutoCompleteComponent;
   unitAutoComplete: AutoCompleteComponent;
-  levelNo: number;
+  levelNumber: number;
   isExpanded = false;
   isRowSelected: boolean;
   dirty = false;
   children: EditingWbsRow[] = [];
-  isCreateSave: boolean = false;
-  isUpdateSave: boolean = false;
+  isCreateSaving: boolean = false;
+  isUpdateSaving: boolean = false;
   lastFocusElement: HTMLElement;
+  isNewWbsRow: boolean = false;
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -61,17 +62,12 @@ export class EditingWbsRow {
     return '';
   }
 
-  get isNewParentWbs(): boolean {
-    return this.wbs == undefined || this.wbs.id == undefined;
-  }
-
   get wbsHasError(): boolean {
     return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
   }
 
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {
     let editingWbsRow: EditingWbsRow;
-
     if (wbs) {
       editingWbsRow = new EditingWbsRow();
       editingWbsRow.wbs = wbs;
@@ -85,9 +81,7 @@ export class EditingWbsRow {
   }
 
   toWbsVM(): WbsVM {
-    let wbs = new WbsVM();
-
-    wbs = this.wbs;
+    let wbs = this.wbs;
     wbs.code = this.code;
     wbs.name = this.name;
     wbs.unit = this.unit ?? "";
@@ -123,10 +117,12 @@ export class EditingWbsRow {
 export class HierarchyLevel {
   nameLogic: TextInputLogic = new TextInputLogic();
   id: string;
-  levelNo: number;
-  get label(): string {
-    return 'Hierarchy Level ' + this.levelNo;
-  }
+  levelNumber: number;
+  
+  // this is not used (and if it was it would need localization)
+  // get label(): string {
+  //   return 'Hierarchy Level ' + this.levelNumber;
+  // }
 
   get name() {
     return this.nameLogic.hasValue ? this.nameLogic.value.trim() : undefined;
