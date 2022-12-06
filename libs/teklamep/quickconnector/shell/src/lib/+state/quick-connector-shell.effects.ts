@@ -51,6 +51,11 @@ export class QCEffects {
           })
         );
 
+        //No solutions to load description -> close loading screen
+        if(ids.length == 0){
+          this.store$.dispatch(actions.retrievingSolutionsShowLoadingScreen({ showRetrievingSolutionsLoading: false }));
+        }
+
         return this.discoveryService.getComponents(ids).pipe(
           map((entities) => actions.loadDescriptions({ entities })),
           catchError((err) => of(actions.error({ error: err })))
