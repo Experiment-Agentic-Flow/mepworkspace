@@ -296,9 +296,6 @@
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
-      "@hcworkspace/shared/user-interface/mep-autofocus-directive": [
-        "libs/shared/user-interface/mep-autofocus-directive/src/index.ts"
-      ],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
