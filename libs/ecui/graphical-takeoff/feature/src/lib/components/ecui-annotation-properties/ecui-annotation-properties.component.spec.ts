@@ -313,6 +313,18 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     expect(component.isOpen).toBeFalsy();
     expect(component.showAnnotationDetails).toBeFalsy();
 
+    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+
+    stateService.selectedAnnotationGroup$ = of(undefined);
+
+    component.estimateItemAddInProgress = true;
+    component.keepAnnotationSelected = true;
+    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
+    let spy = spyOn(canvasManager,'selectObjectsByGroupId');
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+
   });
 
   it("message service should get all messages",()=>{
