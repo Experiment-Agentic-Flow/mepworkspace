@@ -839,8 +839,8 @@ describe('AssembliesGridComponent', () => {
       );
       expect(component.toolbarItems[1]).toEqual(
         jasmine.objectContaining({
-            location: 'before', 
-            cssClass: 'displayFolderName', 
+            location: 'before',
+            cssClass: 'displayFolderName',
             text: 'assemblies.assembliesGrid.viewAssemblyInFolder'
         })
       );
@@ -880,29 +880,6 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onDragStart', () => {
-    it('should call deleteRow from mepGrid instance and set globally dragged row index', () => {
-      initializeComponent();
-
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getDataSource: () => {},
-            selectRows: () => {},
-          },
-        },
-      } as any;
-      const dataSource = { items: () => {} };
-      dataSource.items = jasmine.createSpy().and.returnValue([{ id: '123' }, { id: '12345' }]);
-      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
-      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-      component.draggedRowIndex = 0;
-
-      component.onDragStart({ fromIndex: 1 });
-
-      expect(selectRowsSpy).toHaveBeenCalledWith(['12345'], false);
-      expect(component.draggedRowIndex).toEqual(1);
-    });
-
     it('should call selectAssembly from assembliesFacade', () => {
       initializeComponent();
       component.mepGrid = {

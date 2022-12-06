@@ -202,7 +202,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   onDragStart = (e) => {
     this.draggedRowIndex = e.fromIndex;
     const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
-    this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
     this.assembliesFacade.selectAssembly(assembly);
   };
 

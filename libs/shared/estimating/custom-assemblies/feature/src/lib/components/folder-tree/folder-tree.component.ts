@@ -271,7 +271,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
       if (
         !Boolean(destinationFolderId) ||
-        //cancel drop when destination foder is itself or its parent
+        //cancel drop when destination folder is itself or its parent
         destinationFolderId === e.itemData.id ||
         destinationFolderId === e.itemData.parentId
       ) {
@@ -281,6 +281,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolderId);
       this.treeList.instance.expandRow(destinationFolderId);
+      //dragged folder not selected in the UI on failure
+      this.treeList.instance.refresh();
     } else {
       console.log('eror on drop, unknown item type');
     }
