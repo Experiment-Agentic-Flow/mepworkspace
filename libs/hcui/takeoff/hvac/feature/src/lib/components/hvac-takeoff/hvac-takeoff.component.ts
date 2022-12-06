@@ -20,15 +20,12 @@ export class HvacTakeoffComponent implements OnInit {
     private stateService: StateService, 
     private translocoService: TranslocoService,
     private sharedTakeoffFacade: SharedTakeoffFacade,
-   
-    ) {}
+  ) {}
 
     onContentSearchReady(options: ContentSearchOptions) {
       options?.api?.events.searchItemAdded$.subscribe((e) => {
         const searchedItem = e.data as any;
   
-        // ! Dispatch "startTakeoff" command containing basic content details. Details will be saved to the shared "activeTakeoff" state.
-        // This will result in a "takeoffStarted" event to be published that consumers such as this library or graphical can subscribe to
         this.sharedTakeoffFacade.startTakeoff();  
       });
     }

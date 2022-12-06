@@ -1,4 +1,4 @@
-<div class="px-0" id="contentSearchContainer" [style.height]="panelHeight">
+<div class="px-0" id="hvacSearchAndTakeoffContainer" [style.height]="panelHeight">
   <mep-content-search
     id="hvacTakeoffSearch"
     data-test="hvac-search"
@@ -6,16 +6,15 @@
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 
-  <mep-shared-takeoff-panel
+  <mep-takeoff-panel
     id="hvacTakeoffPanel"
     [title]="'HVAC Takeoff'"
     [panelHeight]="panelHeight"
     [panelTopPosition]="'39px'"
     [showBusy]="false"
     (isOpenChange)="onTakeoffPanelOpenChange($event)"
-    (formReady)="onTakeoffPanelFormReady($event)"
   >
       <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
    
-  </mep-shared-takeoff-panel>
+  </mep-takeoff-panel>
 </div>

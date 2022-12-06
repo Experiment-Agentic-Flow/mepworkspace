@@ -2,7 +2,7 @@ import { SharedTakeoffPartialState, SharedTakeoffState } from './shared-takeoff.
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { SharedTakeoffPanelFacade } from './shared-takeoff-panel.facade';
+import { TakeoffPanelFacade } from './takeoff-panel.facade';
 import * as TakeoffActions from './shared-takeoff.actions';
 import { sharedTakeoffQuery } from './shared-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
@@ -18,7 +18,7 @@ describe('SharedTakeoffPanelFacade', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        SharedTakeoffPanelFacade,
+        TakeoffPanelFacade,
         provideMockStore({
           initialState,
         }),
@@ -35,7 +35,7 @@ describe('SharedTakeoffPanelFacade', () => {
       return EMPTY;
     });
 
-    const sharedTakeoffPanelFacade = new SharedTakeoffPanelFacade(store);
+    const sharedTakeoffPanelFacade = new TakeoffPanelFacade(store);
     
     let isTakeoffPanelOpenStatus;
     sharedTakeoffPanelFacade.isTakeoffPanelOpen$.subscribe(
@@ -46,7 +46,7 @@ describe('SharedTakeoffPanelFacade', () => {
 
   it('takeoffPanelClosed() should dispatch takeoff panel closed action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new SharedTakeoffPanelFacade(store);
+    const sharedTakeoffFacade = new TakeoffPanelFacade(store);
 
     sharedTakeoffFacade.takeoffPanelClosed();
     const action = dispatchSpy.calls.first().args[0];
