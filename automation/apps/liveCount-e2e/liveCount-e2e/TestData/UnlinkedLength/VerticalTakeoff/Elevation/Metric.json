@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Draw unlinked 3 segment run with elevation - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "elevation": "-30.33",
     "layer": "Default",
     "linkedState": "Unlinked",
