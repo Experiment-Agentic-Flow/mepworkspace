@@ -3,3 +3,4 @@ export * from './lib/components/labeqdbrow/labeqdb-row.component';
 export * from './lib/containers/labeqdbtables/labeqdbtables.component';
 export * from './lib/containers/labeqratetable/labeqratetable.component';
 export * from './lib/resolvers/database.resolver';
+export * from './lib/resolvers/database-tables.resolver';

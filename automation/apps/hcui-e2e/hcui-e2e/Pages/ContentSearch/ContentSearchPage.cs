@@ -77,9 +77,7 @@ namespace hcui_e2e.Pages.ContentSearch
     public void EnterDataInCountTextbox(string data) =>  ActionsHelper.SendKeys(_countTxtBox, data);
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_lengthTxtBox, data);
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickSpecificRecord(_allContentSourcesDisplayed, contentSource);
-    public void WaitForSpinnerIconToBeInvisible() => ActionsHelper.IsElementInvisible(_bySpinner);  
-    public void WaitForPriceFieldToBeVisible() => ActionsHelper.IsElementVisible(_byPriceField,50);
-    public bool WaitFortoprow() => ActionsHelper.IsElementDisplayed(_allUSCatalogNumbersDisplayed.ElementAt(0));
-    
+    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);  
+    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField,50);    
   }
 }

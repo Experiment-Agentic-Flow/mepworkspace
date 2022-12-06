@@ -10,9 +10,11 @@ import {
   UnlinkTakeoffId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -2243,8 +2245,14 @@ describe('Annotations Reducer', () => {
   });
 
   it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
-    const drawingsIds = ['1', '2'];
-    const action = annotationsActions.getMeasurementReportData('estimateId', 'estimateName', drawingsIds);
+    const measurementReportRequestObject: MeasurementReportRequest = {
+      estimateId: '1234',
+      drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+      layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+      measurementSystem: MeasurementSystem.MetricScale
+    };
+
+    const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isMeasurementReportInProgress).toBe(true);
   });

@@ -7,4 +7,5 @@ export abstract class StateService {
   abstract selectedCustomerId$: Observable<string>;
   abstract applicationSettings$: Observable<ApplicationSettings>;
   abstract isSplitPriceLaborEnabled$: Observable<boolean>;
+  abstract access3DViewer$: Observable<boolean>;
 }

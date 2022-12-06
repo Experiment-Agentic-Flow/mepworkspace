@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
   AutoCompleteCustomEditor,
@@ -207,7 +207,6 @@ import {
   LabEqRateTableDto,
   MockLabEqRateTableDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -402,6 +401,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
   closedDrawingsTabId: string;
+  addNewEstimateItemMsgQueue: Message[] = [];
+  addItemInProgress = false;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -485,7 +486,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
-    private unitsFacade: UnitsFacade
+    private unitsFacade: UnitsFacade,
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -1111,20 +1112,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
 
-    this.multiWindowService.onMessage().subscribe((value: Message) => {
+    this.multiWindowService.onMessage().pipe(distinctUntilChanged()).subscribe((value: Message) => {
       if(value.event === "AddNewEstimateItem") {
-        this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item)=>{
-          let browserItem = BrowserListItem.createFromItemDto(item[0], value.data.costCenterId);
-          const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
-            browserItem,
-            value.data.costLibraryId,
-            (id: string, itemGotDeleted: boolean) => this.estimateAddItem.lookupItemByIdAndClone(id, itemGotDeleted)
-          );
-          addEstimateTakeoffItem.code = browserItem.code;
-          addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
-          this.linkVariablePending = true;
-          this.closeEstimateAddItemPopup([[addEstimateTakeoffItem], []], true);
-        });
+      this.addNewEstimateItemMsgQueue.push(value);
+        if(this.addNewEstimateItemMsgQueue.filter(message => message.messageId === value.messageId).length === 1 && !this.addItemInProgress){
+          this.addItemInProgress = true;
+          this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item)=>{
+            let browserItem = BrowserListItem.createFromItemDto(item[0], value.data.costCenterId);
+            const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
+              browserItem,
+              value.data.costLibraryId,
+              (id: string, itemGotDeleted: boolean) => this.estimateAddItem.lookupItemByIdAndClone(id, itemGotDeleted)
+            );
+            addEstimateTakeoffItem.code = browserItem.code;
+            addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
+            this.linkVariablePending = true;
+            this.closeEstimateAddItemPopup([[addEstimateTakeoffItem],[]], true);
+          });
+        }
       }
       if(value.event === 'tabClosed'){
         this.closedDrawingsTabId = value.data;
@@ -1367,7 +1372,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private get estimateDataAccess(): EstimateDataAccess {
     let estimateDataAccess: EstimateDataAccess;
-    if (this.estimateViewRecManager) estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
+    if (this.estimateViewRecManager) 
+      estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
 
     return estimateDataAccess;
   }
@@ -1655,6 +1661,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
 
     this.destroying = true;
@@ -1863,7 +1870,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItemParentFooter.description = `(${this.translation.translate("estimates.estimate.endAssembly")}: ${
           ei.description
         })`;
-        
+
         estimateItemParentFooter.assemblyHeaderId = estimateItemAssemblyHeaderId;
         estimateItemParentHeader.afterIdsLoaded();        
         estimateItemParentFooter.order = this.estimate.getNextEstimateItemOrder();
@@ -1954,7 +1961,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
-    if (calculateTotalsPage) this.estimateViewRecManager.calculateTotalsPage();
+    if (calculateTotalsPage) 
+      this.estimateViewRecManager.calculateTotalsPage();
 
     if (estItems.length) {
       // Give it time to add (to server AND grid)
@@ -1969,7 +1977,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           }
           this.linkVariablePending = false;
           this.emptyRowSelected = false;
-          this.sendMessage("estimateAddedSuccessfully");
+          this.addItemInProgress = false;
+          this.sendMessage("estimateItemAddedSuccessfully");
         }
       }, 1000);
     }
@@ -2040,7 +2049,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   canDeactivate() {
-    if (!this.viewHasBeenEdited) return true;
+    if (!this.viewHasBeenEdited) 
+      return true;
 
     this.deactivating = true;
     this.onPromptSaveView(undefined);
@@ -2915,7 +2925,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       localStorage.setItem("emptyItemSelected", "false");
       this.emptyRowSelected = false;
     }
-    else if(!this.emptyRowSelected){
+    else if(!this.emptyRowSelected && this.estimate){
       this.sendMessage('emptyItemSelected', this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
       localStorage.setItem("estimate", JSON.stringify(this.estimate));
@@ -2938,10 +2948,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {
     const estimateItem = this.takeoffCalculatorEstimateItem;
+    let result: FormulaResult;
     if (!estimateItem) {
       return;
     }
-    const result = this.takeoffCalculator.takeoffCalculatorState.result;
+    if(this.takeoffCalculator){
+      result = this.takeoffCalculator.takeoffCalculatorState.result;
+    }
 
     try {
       // this is mainly for easy testing, and a future where we might allow a user to type in result directly...
@@ -3519,7 +3532,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   navigateToDrawingsPage() {
     const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-    localStorage.setItem("parentTabId", this.multiWindowService.id);
+    localStorage.setItem("estimateId",this.estimate.id);
+    localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
     let currentWindowId = this.multiWindowService.id;
     let knownWindowsList = this.getKnownWindowsList(currentWindowId);
     let tabPresentForCurrentEstimate = knownWindowsList.filter((tab) => tab.name === this.estimate.id);
@@ -3632,6 +3646,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
 
       estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
+
+      this.estimateItemFacade.selectEstimateItem(estimateItem);
+
+      this.sendMessage('estimateItemSelected', estimateItem);
 
       this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
