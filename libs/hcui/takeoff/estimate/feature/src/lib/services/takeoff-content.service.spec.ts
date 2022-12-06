@@ -196,7 +196,6 @@ describe('TakeoffContentService', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 10,
-          priceLaborUnit: 1,
           priceLaborUnitMeasure: 'item-price-labor-unit-measure',
           quantity: 1,
           size: 'item-size',
@@ -284,8 +283,6 @@ describe('TakeoffContentService', () => {
                   manufacturer: 'item-manufacturer',
                   material: 'item-material',
                   measureType: ItemMeasureType.Count,
-                  priceLaborUnit: 0,
-                  priceLaborUnitDisplayValue: '',
                   quantity: 1,
                   unitPrice: 3,
                   sizeString: 'item-size',
@@ -322,125 +319,6 @@ describe('TakeoffContentService', () => {
             jasmine.objectContaining<EstimateLineItem>({
               priceQuantity: 1,
               laborQuantity: 1,
-            })
-          );
-        });
-      });
-
-      describe('Combined Price and Labor', () => {
-        it('should map the content item details, with combined price & labor units', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of(getMockContentItem());
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
-              catalog: Catalog.Topaz,
-              catalogNumber: 'item-catalog-number',
-              itemDescription: 'item-description',
-              itemId: 'item-id',
-              itemType: 'item-type',
-              labor: 0.03,
-              manufacturer: 'item-manufacturer',
-              material: 'item-material',
-              measureType: ItemMeasureType.Count,
-              origin: Origin.Manual,
-              quantity: 1,
-              unitPrice: 3,
-              sizeString: 'item-size',
-              isAssembly: false,
-              assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
-            })
-          );
-        });
-
-        it('should map assembly content details, with combined price & labor units', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of({
-                  ...getMockContentItem(),
-                  quantity: 0,
-                  catalog: Catalog.Assemblies,
-                  children: [{ ...getMockContentItem() }],
-                });
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              quantity: undefined, // 0 quantity for asemblies is not allowed.
-              isAssembly: true,
-              children: jasmine.arrayContaining([
-                jasmine.objectContaining({
-                  catalog: Catalog.Topaz,
-                  catalogNumber: 'item-catalog-number',
-                  itemDescription: 'item-description',
-                  itemId: 'item-id',
-                  itemType: 'item-type',
-                  labor: 0.03,
-                  manufacturer: 'item-manufacturer',
-                  material: 'item-material',
-                  measureType: ItemMeasureType.Count,
-                  priceLaborUnit: 1,
-                  priceLaborUnitDisplayValue: '1 item-price-labor-unit-measure',
-                  quantity: 1,
-                  unitPrice: 3,
-                  sizeString: 'item-size',
-                  isAssembly: false,
-                  assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
-                }),
-              ]),
-            })
-          );
-        });
-
-        it('should default price and labor quantities to 0', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of({
-                  ...getMockContentItem(),
-                  priceQuantity: 100,
-                  laborQuantity: 10,
-                });
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              priceQuantity: 0,
-              laborQuantity: 0,
             })
           );
         });
