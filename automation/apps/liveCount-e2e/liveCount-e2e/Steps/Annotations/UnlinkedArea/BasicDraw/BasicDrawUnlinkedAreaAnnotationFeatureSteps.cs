@@ -84,7 +84,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for Imperial \(feet, inches\)")]
+    [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
     {
       switch (unitOfMeasure)
@@ -154,7 +154,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
-    [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for Imperial \(feet, inches\)")]
+    [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
     {
       switch (unitOfMeasure)
@@ -196,5 +196,3 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     }
   }
 }
-
-
