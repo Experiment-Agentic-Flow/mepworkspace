@@ -66,8 +66,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "2mb",
+              "maximumError": "5mb"
             },
             {
               "type": "anyComponentStyle",
@@ -95,8 +95,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "6mb",
+              "maximumError": "7mb"
             },
             {
               "type": "anyComponentStyle",
@@ -124,7 +124,7 @@
             {
               "type": "initial",
               "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumError": "7mb"
             },
             {
               "type": "anyComponentStyle",
