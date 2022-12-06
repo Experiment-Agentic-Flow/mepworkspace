@@ -290,7 +290,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       );
     });
 
-    [{ splitPriceAndLaborUnitEnabled: true }, { splitPriceAndLaborUnitEnabled: false }].forEach((testcase) => {
+    [{ splitPriceAndLaborUnitEnabled: true }].forEach((testcase) => {
       it('should add an item into the selected Assembly', () => {
         const stateService: StateService = TestBed.inject(StateService);
         const toastService: ToastService = TestBed.inject(ToastService);
@@ -306,7 +306,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         ];
         stateService.selectedEstimateId$ = of('estimate-1');
         stateService.contentProviders$ = of(contentProviders);
-      //  stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -343,17 +342,16 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: 'estimate-1',
           drawingName: undefined,
         };
-      //  expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
         expect(options.api?.clearSelectedResults).toHaveBeenCalled();
       });
     });
 
     [
-      { selectedDrawing: null, expectedId: 'estimate42', expectedName: undefined, splitPriceAndLaborUnitEnabled: false },
-      { selectedDrawing: { id: null, name: 'asdf' }, expectedId: 'estimate42', expectedName: 'asdf', splitPriceAndLaborUnitEnabled: true },
-      { selectedDrawing: { name: 'qwerty' }, expectedId: 'estimate42', expectedName: 'qwerty', splitPriceAndLaborUnitEnabled: true },
-    ].forEach(({ selectedDrawing, expectedId, expectedName, splitPriceAndLaborUnitEnabled }) => {
+      { selectedDrawing: null, expectedId: 'estimate42', expectedName: undefined },
+      { selectedDrawing: { id: null, name: 'asdf' }, expectedId: 'estimate42', expectedName: 'asdf' },
+      { selectedDrawing: { name: 'qwerty' }, expectedId: 'estimate42', expectedName: 'qwerty' },
+    ].forEach(({ selectedDrawing, expectedId, expectedName }) => {
       it('should set drawingId to the estimateId when adding item to assembly and drawing info is missing', () => {
         const stateService: StateService = TestBed.inject(StateService);
         const toastService: ToastService = TestBed.inject(ToastService);
@@ -370,7 +368,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         stateService.selectedEstimateId$ = of(expectedId);
         stateService.contentProviders$ = of(contentProviders);
         stateService.selectedDrawing$ = of(<any>selectedDrawing);
-      //  stateService.splitPriceAndLaborUnitEnabled$ = of(splitPriceAndLaborUnitEnabled);
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -720,7 +717,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         ];
         stateService.selectedEstimateId$ = of('estimate-1');
         stateService.contentProviders$ = of(contentProviders);
-      //  stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
         const addItemSubject = new Subject();
         const options = new ContentSearchOptions();
         options.api = <any>{
@@ -759,7 +755,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: 'estimate-1',
           drawingName: undefined,
         };
-      //  expect(addSpy).toHaveBeenCalledWith(expectedCreationConfig, testcase.splitPriceAndLaborUnitEnabled);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
         expect(options.api?.clearSelectedResults).toHaveBeenCalled();
         expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(response);
@@ -841,7 +836,6 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const stateService: StateService = TestBed.inject(StateService);
         const selectedDrawing = <any>{ id: '1', name: 'Level 1' };
         stateService.selectedDrawing$ = of(selectedDrawing);
-      //  stateService.splitPriceAndLaborUnitEnabled$ = of(testcase.splitPriceAndLaborUnitEnabled);
 
         const expectedId = '112';
         Guid.create = jasmine.createSpy('create').and.returnValue(expectedId);
