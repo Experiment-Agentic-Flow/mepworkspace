@@ -127,7 +127,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
             this.labEqDbDto.id = FieldUtils.createGuidString();
 
           if (this.isNewLabEqDb) {
-            this.isNewLabEqDb = false;);
+            this.isNewLabEqDb = false;
             this.createItem.emit(this.labEqDbDto);
           } else {
             this.updateItem.emit(this.labEqDbDto);

@@ -16,11 +16,15 @@ import { LabEquipHelper } from '../../utils/table.helper';
   templateUrl: './labeqdb.container.html',
   styleUrls: ['./labeqdb.container.scss']
 })
-export class LabEqDatabasesContainer implements OnDestroy {
+export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   databases$ = this.labEqDbsFacade.databases$;
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
-  table: LabEqDbTableDefinition;
+  databaseTable: LabEqDbTableDefinition;
+
+  codeLabel: string = "Code";
+  nameLabel: string = "Name";
+  lastModifiedLabel: string = "Last Modified";
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
@@ -38,11 +42,15 @@ export class LabEqDatabasesContainer implements OnDestroy {
         });
       });
     }
+    
+  }
+  ngOnInit(): void {
+    this.initTables();
   }
 
   initTables() {
-    this.table = new LabEqDbTableDefinition(TableId.databases, LabEquipHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
-    this.loadMemberMoreMenuItems(this.table);
+    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, LabEquipHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.loadMemberMoreMenuItems(this.databaseTable);
   }
 
   loadMemberMoreMenuItems(table: LabEqDbTableDefinition) {
