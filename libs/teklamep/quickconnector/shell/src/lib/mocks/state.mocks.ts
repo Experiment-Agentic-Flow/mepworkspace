@@ -20,6 +20,10 @@ export class StateMocks {
     ];
   }
 
+  static get noSolutions(): NodeSolution[] {
+    return [];
+  }
+
   static get solutionsWithArticleData(): NodeSolution[] {
     return [
       {
@@ -157,6 +161,10 @@ export class StateMocks {
           },
           trimbnail: ''
       }];
+  }
+
+  static get noEntities(): Entity[] {
+    return [];
   }
 
   static get entitiesWithoutDiameters(): Entity[] {
