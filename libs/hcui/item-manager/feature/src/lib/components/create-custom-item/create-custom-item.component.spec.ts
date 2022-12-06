@@ -821,12 +821,7 @@ describe('CreateCustomItemComponent', () => {
       );
     });
 
-    xdescribe('Format Price and Labor Unit', () => {
-      // beforeEach(() => {
-      //   priceAndLaborUnitFeatureEnabledSubject.next(true);
-      //   fixture.detectChanges();
-      // });
-
+    describe('Format Price and Labor Unit', () => {
       it('should change price unit value is 1 if entered price unit value is not valid', () => {
         const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'))
           .nativeElement as HTMLInputElement;

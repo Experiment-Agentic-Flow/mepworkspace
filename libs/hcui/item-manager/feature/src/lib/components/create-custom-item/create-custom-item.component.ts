@@ -54,7 +54,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
     { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' },
   ];
-  isPriceAndLaborUnitFeatureEnabled = false;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CustomItemFormModel>{
@@ -121,10 +120,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     const { sizeOne, sizeTwo, sizeThree } = this.customItemForm.value;
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];
     this.customItemForm.value.selectedSize = sizeOne;
-
-    if (this.isPriceAndLaborUnitFeatureEnabled) {
-      this.customItemForm.value.pricePer = this.customItemForm.value.priceQuantity;
-    }
+    this.customItemForm.value.pricePer = this.customItemForm.value.priceQuantity;
 
     //trim white space from the back and front of strings that make up list items
     for (const prop of ['material', 'itemType', 'manufacturer', 'catalogNumber']) {
