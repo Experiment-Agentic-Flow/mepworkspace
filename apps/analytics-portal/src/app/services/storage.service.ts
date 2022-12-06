@@ -25,10 +25,11 @@ import { StorageType } from '../models/storage-type';
 export class StorageService {
 
   public readonly keyReportRoleChoice: string = 'reportRoleChoice';
-  public readonly keyReportParentCustomerId: string = 'reportParentCustomerId';
+  public readonly keyParentCustomerId: string = 'parentCustomerId';
+  public readonly keyParentCustomerName: string = 'parentCustomerName';
   public readonly keyRedirectUrl: string = 'redirectUrl';
-  public readonly keyReportChildCustomerId: string = 'reportChildCustomerId';
-
+  public readonly keyChildCustomerId: string = 'childCustomerId';
+  public readonly keyChildCustomerName: string = 'childCustomerName';
   public isClientStorageSupported = false;
 
   constructor() {
@@ -51,30 +52,42 @@ export class StorageService {
 
   // ReportParentCustomerId
 
-  public getReportParentCustomerId(): string {
-    return this.read(this.keyReportParentCustomerId, StorageType.session);
+  public getParentCustomerId(): string {
+    return this.read(this.keyParentCustomerId, StorageType.session);
   }
 
-  public setReportParentCustomerId(value: string): void {
-    this.write(this.keyReportParentCustomerId, value, StorageType.session);
+  public getParentCustomerName(): string {
+    return this.read(this.keyParentCustomerName, StorageType.session);
   }
 
-  public clearReportParentCustomerId(): void {
-    this.clear(this.keyReportParentCustomerId, StorageType.session);
+  public setParentCustomer(id: string, name: string): void {
+    this.write(this.keyParentCustomerId, id, StorageType.session);
+    this.write(this.keyParentCustomerName, name, StorageType.session);
+  }
+
+  public clearParentCustomer(): void {
+    this.clear(this.keyParentCustomerId, StorageType.session);
+    this.clear(this.keyParentCustomerName, StorageType.session);
   }
 
   // ReportChildCustomerId
 
-  public getReportChildCustomerId(): string {
-    return this.read(this.keyReportChildCustomerId, StorageType.session);
+  public getChildCustomerId(): string {
+    return this.read(this.keyChildCustomerId, StorageType.session);
   }
 
-  public setReportChildCustomerId(value: string): void {
-    this.write(this.keyReportChildCustomerId, value, StorageType.session);
+  public getChildCustomerName(): string {
+    return this.read(this.keyChildCustomerName, StorageType.session);
   }
 
-  public clearReportChildCustomerId(): void {
-    this.clear(this.keyReportChildCustomerId, StorageType.session);
+  public setChildCustomer(id: string, name: string): void {
+    this.write(this.keyChildCustomerId, id, StorageType.session);
+    this.write(this.keyChildCustomerName, name, StorageType.session);
+  }
+
+  public clearChildCustomerId(): void {
+    this.clear(this.keyChildCustomerId, StorageType.session);
+    this.clear(this.keyChildCustomerName, StorageType.session);
   }
 
   // RedirectUrl

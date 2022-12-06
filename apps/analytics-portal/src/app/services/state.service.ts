@@ -26,7 +26,9 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, pairwise } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { ConversationViewModel } from '../models/conversation-view-model';
+import { CustomerModel } from '../models/customer-model';
 import { CustomerRole } from '../models/customer-role';
+import { CustomerViewModel } from '../models/customer-view-model';
 import { NotificationViewModel } from '../models/notification-view-model';
 import { UserViewModel } from '../models/user-view-model';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
@@ -64,8 +66,8 @@ export class StateService {
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
   private readonly subjectDataSharingAccepted = new BehaviorSubject<boolean>(null);
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
-  private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
-  private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
+  private readonly subjectSelectedParentCustomer = new BehaviorSubject<CustomerModel>(null);
+  private readonly subjectSelectedChildCustomer = new BehaviorSubject<CustomerModel>(null);
   private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
@@ -165,39 +167,79 @@ export class StateService {
     }
   }
 
-  public get effectiveParentCustomerId(): string {
+  //TODO make these role agnostic, everyone can store
+  public get effectiveParentCustomer(): CustomerModel {
     if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedParentCustomerId.getValue() === null) {
-        if(this.storageService.getReportParentCustomerId() === null){
-          this.subjectSelectedParentCustomerId.next(this.currentUser.customerId.toString());
+      //FOR INTERNAL
+      if (this.subjectSelectedParentCustomer.getValue() === null) {
+        if(this.storageService.getParentCustomerId() === null){
+          // no parent id is set or stored
+          this.subjectSelectedParentCustomer.next(this.currentUserCustomer);
         }
         else{
-          this.subjectSelectedParentCustomerId.next(this.storageService.getReportParentCustomerId());
+          // parent id is not set but one is stored
+          this.subjectSelectedParentCustomer.next(this.parentCustomerFromStorage);
         }
       }
-      return this.subjectSelectedParentCustomerId.getValue();
+      // parent id is set
+      return this.subjectSelectedParentCustomer.getValue();
     }
     else{
-      return this.currentUser.customerId.toString();
+      // FOR NON INTERNAL
+      return this.currentUserCustomer;
     }
   }
 
-  public get effectiveChildCustomerId(): string {
-    const child = this.subjectSelectedChildCustomerId.getValue();
+  public get effectiveChildCustomer(): CustomerModel {
+    const child = this.subjectSelectedChildCustomer.getValue();
     if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      if (this.subjectSelectedChildCustomerId.getValue() === null) {
-        if(this.storageService.getReportChildCustomerId() === null){
-          this.subjectSelectedChildCustomerId.next(this.currentUser.customerId.toString());
+      // FOR INTERNAL
+      if (this.subjectSelectedChildCustomer.getValue() === null) {
+        if(this.storageService.getChildCustomerId() === null){
+          // no child id is set or stored
+          this.subjectSelectedChildCustomer.next(this.currentUserCustomer);
         }
         else{
-          this.subjectSelectedChildCustomerId.next(this.storageService.getReportChildCustomerId());
+          // child id is not set but one is stored
+          this.subjectSelectedChildCustomer.next(this.childCustomerFromStorage);
         }
       }
-      return this.subjectSelectedChildCustomerId.getValue();
+      // child id is set
+      return this.subjectSelectedChildCustomer.getValue();
     }
     else{
-      return child ? child : this.currentUser.customerId.toString();
+      // FOR NON INTERNAL
+      return child ? child : this.currentUserCustomer;
     }
+  }
+
+  private get currentUserCustomer(): CustomerModel{
+    const ret = {
+      id: this.currentUser.customerId,
+      name: this.currentUser.customerCName,
+      role:
+        this.customerService.getCustomerRoleFromString(this.currentUser.customerRole) as CustomerRole
+    } as CustomerModel;
+
+    return ret;
+  }
+
+  private get parentCustomerFromStorage(): CustomerModel{
+    const ret = {
+      id: this.
+    } as CustomerModel;
+    ret.id = +this.storageService.getParentCustomerId();
+    ret.name = this.storageService.getParentCustomerName();
+    ret.role = CustomerRole[this.storageService.getReportRoleChoice()];
+    return ret;
+  }
+
+  private get childCustomerFromStorage(): CustomerViewModel{
+    const ret = new CustomerViewModel();
+    ret.id = +this.storageService.getChildCustomerId();
+    ret.name = this.storageService.getChildCustomerName();
+    ret.role =  CustomerRole[this.storageService.getReportRoleChoice()];
+    return ret;
   }
 
   public updateConversationReadStatus(conversationId: number): void {
@@ -327,12 +369,12 @@ export class StateService {
     this.subjectSelectedRole.next(role);
   }
 
-  public setEffectiveParentCustomerId(parentCustomerId: string){
-    this.subjectSelectedParentCustomerId.next(parentCustomerId);
+  public setEffectiveParentCustomer(parentCustomer: CustomerViewModel){
+    this.subjectSelectedParentCustomer.next(parentCustomer);
   }
 
-  public setEffectiveChildCustomerId(childCustomerId: string){
-    this.subjectSelectedChildCustomerId.next(childCustomerId);
+  public setEffectiveChildCustomer(childCustomer: CustomerViewModel){
+    this.subjectSelectedChildCustomer.next(childCustomer);
   }
 
   private setUnreadConversationCount(list: ConversationViewModel[]) {

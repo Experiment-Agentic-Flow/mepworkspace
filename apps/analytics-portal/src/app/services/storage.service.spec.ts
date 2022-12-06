@@ -44,42 +44,42 @@ describe('StorageService', () => {
   it('should set customer_id without error when client storage is supported ' +
     'when calling setReportParentCustomerId() and getReportParentCustomerId()', () => {
       service.isClientStorageSupported = true;
-      service.setReportParentCustomerId(sampleValue);
-      const result = service.getReportParentCustomerId();
+      service.setParentCustomer(sampleValue);
+      const result = service.getParentCustomerId();
       expect(result).toEqual(sampleValue);
     });
 
   it('should clear customer_id without error when client storage is supported when calling clearReportParentCustomerId()', () => {
     service.isClientStorageSupported = true;
-    service.clearReportParentCustomerId();
-    const result = service.getReportParentCustomerId();
+    service.clearParentCustomer();
+    const result = service.getParentCustomerId();
     expect(result).toEqual(null);
   });
 
   it('should not error when client storage is unsupported when calling getReportParentCustomerId()', () => {
     service.isClientStorageSupported = false;
-    const result = service.getReportParentCustomerId();
+    const result = service.getParentCustomerId();
     expect(result).toEqual(null);
   });
 
   it('should set customer_id without error when client storage is supported ' +
     'when calling setReportChildCustomerId() and getReportChildCustomerId()', () => {
       service.isClientStorageSupported = true;
-      service.setReportChildCustomerId(sampleValue);
-      const result = service.getReportChildCustomerId();
+      service.setChildCustomer(sampleValue);
+      const result = service.getChildCustomerId();
       expect(result).toEqual(sampleValue);
     });
 
   it('should clear customer_id without error when client storage is supported when calling clearReportChildCustomerId()', () => {
     service.isClientStorageSupported = true;
-    service.clearReportChildCustomerId();
-    const result = service.getReportChildCustomerId();
+    service.clearChildCustomerId();
+    const result = service.getChildCustomerId();
     expect(result).toEqual(null);
   });
 
   it('should not error when client storage is unsupported when calling getReportChildCustomerId()', () => {
     service.isClientStorageSupported = false;
-    const result = service.getReportChildCustomerId();
+    const result = service.getChildCustomerId();
     expect(result).toEqual(null);
   });
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 /*
 * Copyright © 2021, Trimble Inc.
 * All rights reserved.
@@ -17,9 +16,10 @@
 * Trimble Inc.
 */
 
-export enum CompanyRole {
-  Internal = 0,
-  Contractor = 1,
-  Manufacturer = 2,
-  Distributor = 3
+import { CustomerRole } from './customer-role';
+
+export class CustomerModel {
+  public id: number;
+  public name: string;
+  public role: CustomerRole;
 }
