@@ -1,17 +1,17 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingListComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DrawingListComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { MockComponent } from 'ng-mocks';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { DrawingTabComponent } from './drawing-tab.component';
-import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Router } from '@angular/router';
+import { StateService } from '../../application-services/state.service';
+import { DrawingTabComponent } from './drawing-tab.component';
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
@@ -125,6 +125,14 @@ describe('DrawingTabComponent', () => {
       flush();
       expect(component.drawingsSelect.close).toHaveBeenCalled();
     }));
+
+    it('should not be focused on input anymore after select a drawing from dropdown', () => {
+      const blurSpy = spyOn(component.drawingsSelect, 'blur');
+
+      component.onCloseDrawingSelect();
+
+      expect(blurSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should call serializeUrl in detachWindow mode', () => {

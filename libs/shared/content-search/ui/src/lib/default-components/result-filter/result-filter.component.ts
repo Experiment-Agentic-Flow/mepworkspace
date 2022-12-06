@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { ResultFilterCategory } from '../../interfaces/result-filter-category';
-import { IResultFilterPanelComponent } from '../../interfaces/result-filter-panel-component';
+import { ResultFilterCategory } from '../../models/result-filter-category';
+import { IResultFilterPanelComponent } from '../../models/result-filter-panel-component';
 
 @Component({
   selector: 'mep-result-filter',

@@ -6,7 +6,7 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data
 import { Observable } from 'rxjs';
 import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 
 export abstract class StateService {
@@ -43,6 +43,7 @@ export abstract class StateService {
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
+  abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;

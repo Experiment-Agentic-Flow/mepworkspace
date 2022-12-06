@@ -9,12 +9,10 @@ export enum OpenMode {
   ForFlowpaths = 'forflowpaths',
   ///  Fittings
   ForFittings = 'forfittings',
-  /// Valves
-  ForValves = 'forvalves',
-  /// Pumps
-  ForPumps = 'forpumps',
   /// Equipment
   ForEquipment = 'forequipment',
+  /// Systems
+  ForSystems = 'forsystems',
 }
 
 @Injectable()
@@ -23,7 +21,14 @@ export class UserConfig {
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
 
-  private static openMode = OpenMode.ForFittings.toString();
+  private static readonly openModeFromClient: Record<string, OpenMode> = {
+    '0': OpenMode.ForFlowpaths,
+    '1': OpenMode.ForFittings,
+    '2': OpenMode.ForEquipment,
+    '3': OpenMode.ForSystems,
+  };
+
+  private static openMode = OpenMode.ForFittings;
   private static discipline = UserConfig.stringEmpty;
   private static shape = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
@@ -80,7 +85,7 @@ export class UserConfig {
     return UserConfig.editTrimbleId;
   }
 
-  static get OpenMode(): string {
+  static get OpenMode(): OpenMode {
     return UserConfig.openMode;
   }
 
@@ -178,6 +183,7 @@ export class UserConfig {
 
   static setBoundObject(params: URL): string {
     this.getParametersFromURL(params);
+
     if (window[this.inputObjectName]) {
       this.getParametersFromBoundObject();
     } else {
@@ -206,7 +212,7 @@ export class UserConfig {
       : UserConfig.stringEmpty;
 
     this.openMode = params.searchParams.get(openMode)
-      ? params.searchParams.get(openMode).toString().toLowerCase()
+      ? params.searchParams.get(openMode).toString().toLowerCase() as OpenMode
       : OpenMode.ForFlowpaths;
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
@@ -279,68 +285,78 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
-    this.openMode =
-      window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
-        ? window[this.inputObjectName][wpfOpenModeUrlParam].toString().toLowerCase()
-        : OpenMode.ForFlowpaths;
+    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam]
+    ? window[this.inputObjectName][wpfOpenModeUrlParam]
+    :undefined;
 
-    this.isDisciplineGiven =
-      !!window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
-      !!window[this.inputObjectName][this.wpfDisciplineUrlParam].toString();
-
-    this.discipline = this.isDisciplineGiven
-      ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-      : undefined;
-
-    this.isShapeGiven =
-      !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
-      !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
-
-    this.shape = this.isShapeGiven
-      ? window[this.InputObjectName][this.wpfShapeUrlParam].toString().toLowerCase()
-      : undefined;
+    if(openModeClientKey === undefined || openModeClientKey === '' ){
+      this.openMode = OpenMode.ForFlowpaths;
+    }else{
+    this.openMode = this.openModeFromClient[openModeClientKey]
+      ? this.openModeFromClient[openModeClientKey]
+      : openModeClientKey.toString().toLowerCase() as OpenMode;
+    }
+    this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
+      ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
+      : {};
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
       : undefined;
 
-    this.editTrimbleId = window[this.inputObjectName][wpfTrimbleId]
-      ? window[this.inputObjectName][wpfTrimbleId]
-      : undefined;
-
-    this.preselectedProductType = window[this.inputObjectName][preselectedProductType]
-      ? window[this.inputObjectName][preselectedProductType]
-      : undefined;
-
-    this.preselectedComponentGroup = window[this.inputObjectName][preselectedComponentGroup]
-      ? window[this.inputObjectName][preselectedComponentGroup]
-      : undefined;
+    this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
+      ? window[this.inputObjectName][wpfDataCollectionConsent]
+      : this.stringEmpty;
 
     this.resultBoundObjectName = window[this.inputObjectName][wpfResultBoundObjectName]
       ? window[this.inputObjectName][wpfResultBoundObjectName]
       : undefined;
 
-    this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
-      ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
-      : {};
+    if (this.openMode !== OpenMode.ForSystems) {
+      this.isDisciplineGiven =
+        !!window[this.inputObjectName][this.wpfDisciplineUrlParam] &&
+        !!window[this.inputObjectName][this.wpfDisciplineUrlParam].toString();
 
-    this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
-      ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
-      : {};
+      this.discipline = this.isDisciplineGiven
+        ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
+        : undefined;
 
-    this.isEditMode = window[this.inputObjectName][wpfIsEditMode] ? window[this.inputObjectName][wpfIsEditMode] : false;
+      this.isEditMode = window[this.inputObjectName][wpfIsEditMode]
+        ? window[this.inputObjectName][wpfIsEditMode]
+        : false;
 
-    this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
-      ? window[this.inputObjectName][wpfDataCollectionConsent]
-      : this.stringEmpty;
+      this.editTrimbleId = window[this.inputObjectName][wpfTrimbleId]
+        ? window[this.inputObjectName][wpfTrimbleId]
+        : undefined;
 
-    this.content = window[this.InputObjectName][wpfContentJson]
-      ? window[this.InputObjectName][wpfContentJson]
-      : undefined;
+      this.preselectedProductType = window[this.inputObjectName][preselectedProductType]
+        ? window[this.inputObjectName][preselectedProductType]
+        : undefined;
 
-    this.preselectedDiscipline = window[this.InputObjectName][wpfPreselectedDiscipline]
-      ? window[this.InputObjectName][wpfPreselectedDiscipline]
-      : undefined;
+      this.preselectedComponentGroup = window[this.inputObjectName][preselectedComponentGroup]
+        ? window[this.inputObjectName][preselectedComponentGroup]
+        : undefined;
+
+      this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
+        ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
+        : {};
+
+      this.isShapeGiven =
+        !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
+        !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
+
+      this.shape = this.isShapeGiven
+        ? window[this.InputObjectName][this.wpfShapeUrlParam].toString().toLowerCase()
+        : undefined;
+    } else {
+      this.content = window[this.InputObjectName][wpfContentJson]
+        ? window[this.InputObjectName][wpfContentJson]
+        : undefined;
+
+      this.preselectedDiscipline = window[this.InputObjectName][wpfPreselectedDiscipline]
+        ? window[this.InputObjectName][wpfPreselectedDiscipline]
+        : undefined;
+    }
   }
 
   /**
