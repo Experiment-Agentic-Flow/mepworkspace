@@ -1,18 +1,19 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@ngneat/transloco';
 import { Message, MultiWindowService } from 'ngx-multi-window';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { StateService } from './../../application-services/state.service'
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -51,37 +52,45 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   parentTabId: string;
   estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
-  showLoader = false;
+  estimateItemAddInProgress = false;
   selectedAnnotationGroup: AnnotationGroup;
+  keepAnnotationSelected: boolean;
 
   @ViewChild('ecuiAnnotationPropertiesSlider') ecuiAnnotationPropertiesTab: SliderPanelComponent;
+  @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
 
   constructor(
-    private annotationsFacade: AnnotationsFacade,
+    private stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
+    private canvasManager: CanvasManager,
     private multiWindowService: MultiWindowService
   ) {}
 
   ngOnInit() {
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
-      this.selectedAnnotationGroup = annotationGroup;
+    this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       this.isOpen =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
-        this.annotationsFacade.toggleAnnotationDetailsPanel(this.isOpen);
+        this.stateService.toggleAnnotationDetailsPanel(this.isOpen);
         if(this.ecuiAnnotationPropertiesTab){
           this.ecuiAnnotationPropertiesTab.isOpen = this.isOpen;
         }
-         
-        this.showAnnotationDetails = !!annotationGroup;
+        //selected annotation is cleared(undefined) on updating annotation during linking process. Do not update the undefined annotation details 
+        if(!this.keepAnnotationSelected){
+          this.selectedAnnotationGroup = annotationGroup;
+          this.showAnnotationDetails = !!annotationGroup;
+        }
+        if((this.estimateItemAddInProgress || this.keepAnnotationSelected) && this.selectedAnnotationGroup && !annotationGroup){
+          this.selectAnnotationAndValue();
+        }
       });
     
 
-    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.canApplyFillColor$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -98,7 +107,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       })
     );
 
-    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.canApplyOutlineColor$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType) => {
         return [
           GROUP_TYPE.circle,
@@ -110,7 +119,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       })
     );
 
-    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.canApplyLineColor$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         return [
           GROUP_TYPE.rectangleWorkspace,
@@ -125,7 +134,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
       })
     );
 
-    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
+    this.getLineLabel$ = this.stateService.annotationGroupType$.pipe(takeUntil(this.unsubscribe$),
       map((groupType: string) => {
         let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
 
@@ -153,13 +162,20 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
         }
         this.showOnlyTakeoffCalc = true;
         this.showItemPicker = false;
+        this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
+        localStorage.setItem(value.data?.estimateId+"-parentTabId",  this.parentTabId);
       }
       if(value.event === "emptyItemSelected"){
+        this.keepAnnotationSelected = false;
         this.onEmptyEstimateItemSelected(value);
       }
-      if(value.event === "estimateAddedSuccessfully"){
-        this.showLoader = false;
+      if(value.event === "estimateItemAddedSuccessfully"){
+        if(this.estimateItemAddInProgress && this.selectedAnnotationGroup){
+          this.keepAnnotationSelected = true;
+          this.selectAnnotationAndValue();
+        }
+        this.estimateItemAddInProgress = false;
       }
     });
     
@@ -177,7 +193,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   } 
 
   ngOnDestroy(): void {
-    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe$.next();
   }
 
@@ -197,8 +213,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
 
   onPanelClosed(){
     //clear the selected annotations on closing popup using close button
-    this.annotationsFacade.clearSelectedAnnotationGroup();
-    this.annotationsFacade.clearSelectedAnnotationIds();
+    this.stateService.clearSelectedAnnotationGroup();
+    this.stateService.clearSelectedAnnotationIds();
     this.ecuiAnnotationPropertiesTab.isOpen = false;
     this.isOpen = false;
   }
@@ -237,10 +253,13 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
     return this.itemLogic.hasValue ? this.itemLogic.value : "";
   }
 
-  addEstimateItem() {
-    this.showItemPicker = false;
-    this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { "costLibraryItemId": this.addEstimateTakeoffItem.id, "costLibraryId": this.addEstimateTakeoffItem.costLibraryId, "costCenterId": this.addEstimateTakeoffItem.costCenterId });
-    this.showLoader = true;
+  addEstimateItem(isLinked: boolean) {
+    this.keepAnnotationSelected = isLinked;
+    if(this.showItemPicker && isLinked){
+      this.showItemPicker = false;
+      this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { "costLibraryItemId": this.addEstimateTakeoffItem.id, "costLibraryId": this.addEstimateTakeoffItem.costLibraryId, "costCenterId": this.addEstimateTakeoffItem.costCenterId });
+      this.estimateItemAddInProgress = true;
+    }
   }
 
   onEmptyEstimateItemSelected(value?: Message){
@@ -255,15 +274,27 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
     if(value){
       this.estimate = value.data;
       this.parentTabId = value.senderId;
+      localStorage.setItem(this.estimate?.id+"-parentTabId",  this.parentTabId);
     }
     else{
       // TODO: Fix - you canot just pass around a whole estimate as JSON!
       this.estimate = JSON.parse(localStorage.getItem("estimate"));
-      this.parentTabId = localStorage.getItem("parentTabId");
+      this.parentTabId = localStorage.getItem(this.estimate.id+"-parentTabId");
     }
   }
 
   setInvalidLink(isInvalid: boolean) {
     this.isInvalidLink.emit(isInvalid);
+  }
+
+  selectAnnotationAndValue() {
+    this.canvasManager.selectObjectsByGroupId(this.selectedAnnotationGroup.id, true);
+    if(this.takeoffCalculator){
+      let linkedVariable = this.takeoffCalculator.variablesList.find(v => v.id === this.takeoffCalculator.linkedVariable.id);
+      if (linkedVariable?.linked) {
+        linkedVariable?.textInputLogic.setValueDirect(this.takeoffCalculator.linkedVariableAnnotationValue);
+      }
+    }
+    
   }
 }
