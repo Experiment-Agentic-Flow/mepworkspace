@@ -13,8 +13,6 @@ import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annota
 import { DxPopupComponent } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { MockDirective } from 'ng-mocks';
-import { AutoFocusDirective } from '@hcworkspace/shared/user-interface/mep-autofocus-directive';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -37,7 +35,7 @@ describe('CreateWorkspacePopupComponent', () => {
     };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxSelectBoxModule, FormsModule, ReactiveFormsModule],
-      declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent, MockDirective(AutoFocusDirective)],
+      declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
         FormBuilder,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
@@ -327,12 +325,6 @@ describe('CreateWorkspacePopupComponent', () => {
           });
         });
       });
-
-      it('should set isPopupShown to false', () => {
-        component.save();
-
-        expect(component.isPopupShown).toEqual(false);
-      });
     });
   });
 
@@ -405,23 +397,19 @@ describe('CreateWorkspacePopupComponent', () => {
 
         expect(sessionStorageService.set).not.toHaveBeenCalled();
       });
-
-      it('should set isPopupShown to false', () => {
-        component.cancel();
-
-        expect(component.isPopupShown).toEqual(false);
-      });
     });
   });
 
   describe('onShown', () => {
-    it('should set isPopupShown to true', () => {
+    it('should set select the text from createWorkspaceNameInput', () => {
       const popup = fixture.debugElement.query(By.css('#create-workspace-popup-dropdown'))
         .componentInstance as DxPopupComponent;
 
-      popup.onShown.emit();
+      const createWorkspaceNameInput = fixture.debugElement.query(By.css('#createWorkspaceNameInput')).nativeElement;
+      createWorkspaceNameInput.select = jasmine.createSpy('select');
 
-      expect(component.isPopupShown).toEqual(true);
+      popup.onShown.emit();
+      expect(createWorkspaceNameInput.select).toHaveBeenCalled();
     });
   });
 });
