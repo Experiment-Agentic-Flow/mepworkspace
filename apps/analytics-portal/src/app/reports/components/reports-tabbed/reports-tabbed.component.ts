@@ -15,7 +15,6 @@ import { models } from 'powerbi-client';
 import { Subscription, forkJoin } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { environment } from '../../../../environments/environment';
-import { CompanyRole } from '../../../models/company-role';
 import { CustomerRole } from '../../../models/customer-role';
 import { CustomerViewModel } from '../../../models/customer-view-model';
 import { EmbedReportViewModel } from '../../../models/embed-report-view-model';
@@ -99,12 +98,12 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   public get role(): string {
-    return this.stateService.effectiveParentCustomer.role.toString();
+    return this.stateService.effectiveParentCustomer.role;
 
   }
 
   public get isInternalRoleSelected(): boolean {
-    return this.role === CustomerRole.internal;
+    return this.role.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
   public get isUserInternal(): boolean {
@@ -326,6 +325,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public initReportAndChildData(): void {
     // Get Reports List and Child Customer List
+    console.log(this.stateService.effectiveParentCustomer);
     const reportsObservable = this.reportsService.getAllReports(this.user.customerRole, this.user.customerIsPremium);
     const childObservable = this.customerService.getAllChildrenForCustomer(this.stateService.effectiveParentCustomer.id);
     const joinObservable = forkJoin([reportsObservable, childObservable])
@@ -367,7 +367,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   public changeCustomer(childCustomerId: number) {
-    this.stateService.setEffectiveChildCustomer({id: childCustomerId, name: 'test child', role: CompanyRole.Manufacturer});
+    this.stateService.setEffectiveChildCustomer({id: childCustomerId, name: 'test child', role: CustomerRole.manufacturer});
     const currentLocation = this.router.url;
     this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
         this.router.navigate([currentLocation]);
@@ -441,10 +441,9 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   public embedPowerBIReportInternal(): void {
-    const customerId = this.stateService.effectiveChildCustomer;
-    console.log(customerId);
+    const customerId = this.isInternalRoleSelected? '' : this.stateService.effectiveChildCustomer.id.toString();
     this.subscriptions.push(this.reportsService
-      .getInternalEmbedReport(customerId.id.toString(), this.reportIdForTab, this.role)
+      .getInternalEmbedReport(customerId, this.reportIdForTab, this.role)
       .pipe(take(1))
       .subscribe(
         (embedReport: EmbedReportViewModel) => {
@@ -456,6 +455,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
+          console.log(customerId);
           this.showError = true;
           console.error('Get Embed Report Error:', error);
         }

@@ -29,14 +29,13 @@ import { ErrorService } from '../../../services/error.service';
 import { ChooseCompanyViewModel } from '../../../reports/models/choose-company-view-model';
 import { ReportViewModel } from '../../../models/report-view-model';
 import { CustomerViewModel } from '../../../models/customer-view-model';
+import { CustomerModel } from '../../../models/customer-model';
 import { Subscription } from 'rxjs/internal/Subscription';
 import { CustomerRole } from '../../../models/customer-role';
 import { forkJoin } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { StorageService } from '../../../services/storage.service';
 import { Router } from '@angular/router';
-import { CompanyRole } from '../../../models/company-role';
-import { CompanyViewModel } from '../../../models/company-view-model';
 
 @Component({
   selector: 'app-profile',
@@ -301,12 +300,12 @@ export class ProfileComponent implements OnInit {
       id: parentCustomerId,
       name: 'test parent',
       role: CustomerRole[roleFriendlyName]
-    } as CompanyViewModel;
+    } as CustomerModel;
     const newChildCustomer = {
       id: childCustomerId,
       name: 'test child',
       role: CustomerRole[roleFriendlyName]
-    } as CompanyViewModel;
+    } as CustomerModel;
 
     this.stateService.setEffectiveChildCustomer(newChildCustomer);
     const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
