@@ -82,18 +82,6 @@ export class PricingLaborComponent implements OnInit {
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
   }
 
-  // onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
-  //   dataSource.setValue(newData);
-
-  //   if (isNaN(newData) || newData <= 0) {
-  //     return;
-  //   }
-
-  //   this.priceLaborQuantity.priceLaborUnitDisplayValue = String(newData);
-
-  //   this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
-  // }
-
   calculateTotalPrice = (rowData: PriceDataSource): number => {
     if (!this.isTotalsCalculationsEnabled) {
       return this.priceLaborQuantity.price.totalPrice;
