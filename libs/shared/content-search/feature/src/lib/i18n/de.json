@@ -23,6 +23,9 @@
             "apply": "Übernehmen",
             "cancel": "Abbrechen",
             "close": "Schliessen"
+        },
+        "appliedResultFilterPanel": {
+          "filtersApplied": "Angewandte Filter"
         }
     }
 }

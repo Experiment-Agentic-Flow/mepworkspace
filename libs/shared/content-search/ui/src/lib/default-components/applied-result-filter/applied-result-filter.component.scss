@@ -1,0 +1,20 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.applied-result-filter {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+
+  .title {
+    font-size: 10px;
+    color: $col_gray_dark_2;
+    font-weight: 600;
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

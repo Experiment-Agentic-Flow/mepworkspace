@@ -11,7 +11,7 @@ import { LabEqDbDto } from '../models/dto/labeqdbdto';
 export class DatabaseService {
   private requestOptions = { headers: {} };
   private baseUrl = this.config.laborEquipDatabasesURI + '/db';
-  
+
   constructor(
     private httpClient: HttpClient,
     private config: LaborEquipDatabasesConfig
@@ -27,9 +27,9 @@ export class DatabaseService {
       .post<LabEqDbDto>(this.baseUrl, db, this.requestOptions);
   }
 
-  updateRateTableDb<LabEqDbDto>(id: string, patch: JsonPatch): Observable<LabEqDbDto> {
+  updateRateTableDb<LabEqDbDto>(db: LabEqDbDto): Observable<LabEqDbDto> {
     return this.httpClient
-      .patch<LabEqDbDto>(this.baseUrl, patch.items);
+      .put<LabEqDbDto>(this.baseUrl, db, this.requestOptions);
   }
 
   deleteRateTableDb(dbId: string): Observable<boolean> {
