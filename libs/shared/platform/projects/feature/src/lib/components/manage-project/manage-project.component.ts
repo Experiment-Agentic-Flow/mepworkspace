@@ -155,7 +155,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   getUsersToAdd(isNewProject: boolean) {
     const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
-    const formUserList = formEmailList.map((email) => ({ email: email, role: ProjectUserRole.ADMIN }));
+    const formUserList = formEmailList.map((email) => ({ email: email, role: ProjectUserRole.USER }));
     if (isNewProject) {
       return formUserList;
     }

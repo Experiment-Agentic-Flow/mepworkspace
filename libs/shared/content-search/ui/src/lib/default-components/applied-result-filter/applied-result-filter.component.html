@@ -1,0 +1,13 @@
+<div class="applied-result-filter" *transloco="let t; read: 'contentSearch.defaultComponents.appliedResultFilterPanel'">
+  <div class="title">{{ t('filtersApplied') }}:</div>
+  <div class="content">
+    <mep-chip
+      *ngFor="let appliedResultFilter of appliedResultFilters"
+      [id]="appliedResultFilter.id"
+      [text]="appliedResultFilter.filterText"
+      [showClearButton]="appliedResultFilterConfig.showChipClearButton"
+      [backgroundColor]="appliedResultFilterConfig.chipBackgroundColor"
+      [color]="appliedResultFilterConfig.chipTextColor"
+    ></mep-chip>
+  </div>
+</div>

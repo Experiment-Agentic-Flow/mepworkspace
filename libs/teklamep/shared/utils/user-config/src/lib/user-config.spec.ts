@@ -30,7 +30,7 @@ describe('UserConfig', () => {
           accessToken: 'testToken',
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
-          openMode: 'testOpenMode',
+          openMode: '0',
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
@@ -45,7 +45,7 @@ describe('UserConfig', () => {
         'testToken',
         'testBoundObject',
         'testTrimbleID',
-        'testopenmode',
+        'forflowpaths',
         'testPreselectedComponentGroup',
         'testPreselectedProductType',
         'testdiscipline',
@@ -57,8 +57,8 @@ describe('UserConfig', () => {
         true,
         true,
         'true',
-        'testContent',
-        'testDiscipline',
+        undefined,
+       undefined,
       ],
       [
         null,
@@ -176,11 +176,9 @@ describe('UserConfig', () => {
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
-      [OpenMode.ForPumps, OpenMode.ForPumps],
-      [OpenMode.ForValves, OpenMode.ForValves],
-      [OpenMode.ForFittings, OpenMode.ForFittings],
-      [OpenMode.ForFlowpaths, OpenMode.ForFlowpaths],
-      [OpenMode.ForEquipment, OpenMode.ForEquipment]
+      ['forfittings', OpenMode.ForFittings],
+      ['forflowpaths', OpenMode.ForFlowpaths],
+      ['forequipment', OpenMode.ForEquipment]
     )
     .it('Set open mode from URL', (openMode, expectedOpenMode) => {
       const params = new URL(`http://test.com/?openmode=${openMode}`);
