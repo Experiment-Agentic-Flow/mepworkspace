@@ -972,170 +972,151 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onAdd', () => {
-    it('should allow to drag an assembly only into a destination folder', () => {
-      initializeComponent();
-      component.selectedAssemblyId = 'id';
-      const componentStub = {
-        getNodeByKey: () => {
-          return { data: null };
-        },
-        getKeyByRowIndex: () => {},
-      };
-      spyOn(componentStub, 'getNodeByKey').and.callThrough();
-      let eventObject = {
-        dropInsideItem: false,
-        cancel: false,
-        itemData: {
-          id: 'id',
-        },
-        toComponent: componentStub,
-      };
-
-      component.onAdd(eventObject);
-
-      expect(eventObject.cancel).toBeTrue();
-    });
-
     it("should not allow to drag an assembly into the assembly's current folder", () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
       component.selectedFolderId = 'destFolderId';
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'destFolderId' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'destFolderId' } }, { data: { id: 'otherFolder' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
         itemData: {
           id: 'id',
         },
+        toIndex: 0,
         toComponent: componentStub,
       };
 
       component.onAdd(eventObject);
 
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+      expect(eventObject.cancel).toBeTrue();
+    });
+
+    it('should not allow to drag an assembly somewhere else than into a folder', () => {
+      initializeComponent();
+      component.selectedAssemblyId = 'id';
+      component.selectedFolderId = 'destFolderId';
+      const componentStub = {
+        getVisibleRows() {
+          return [];
+        },
+      };
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      let eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'id',
+        },
+        toIndex: 0,
+        toComponent: componentStub,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
       expect(eventObject.cancel).toBeTrue();
     });
 
     it("should move a dragged assembly into the destination folder when this folder is not the assembly's current folder ", () => {
       initializeComponent();
       component.selectedAssemblyId = '12323';
-      component.selectedFolderId = '123xx';
+      component.selectedFolderId = 'selectedFolder';
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: '1235-5346' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'destinationFolder' } }, { data: { id: 'selectedFolder' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
-
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       const assemblyItem = { id: '12323' } as Assembly;
-      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 3, toIndex: 1 };
+      const eventObject = { toComponent: componentStub, itemData: assemblyItem, fromIndex: 1, toIndex: 0 };
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', '1235-5346');
-      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledOnceWith('12323', 'destinationFolder');
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not allow to drag a folder into itself', () => {
+    it('should move a dragged folder into another folder', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
+      component.treeList = <any>{
+        instance: <any>{
+          expandRow: jasmine.createSpy('expandRow').and.returnValue('id'),
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'folderId' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'id', parentId: 'pId' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      spyOn(componentStub, 'getNodeByKey').and.callThrough();
-      let eventObject = {
-        dropInsideItem: false,
-        cancel: false,
-        itemData: {
-          id: 'folderId',
-        },
-        toComponent: componentStub,
-      };
-
-      component.onAdd(eventObject);
-
-      expect(eventObject.cancel).toBeTrue();
-    });
-
-    it('should not allow to drag a folder into its current parent folder', () => {
-      initializeComponent();
-      component.selectedFolderId = 'folderId';
-      const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'parentFolderId' } as AssemblyFolder };
-        },
-        getKeyByRowIndex: () => {},
-      };
-      spyOn(componentStub, 'getNodeByKey').and.callThrough();
-      let eventObject = {
-        dropInsideItem: false,
-        cancel: false,
-        itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-        },
-        toComponent: componentStub,
-      };
-
-      component.onAdd(eventObject);
-
-      expect(eventObject.cancel).toBeTrue();
-    });
-
-    it('should not allow to drag a folder into its current parent folder', () => {
-      initializeComponent();
-      component.selectedFolderId = 'folderId';
-      const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'parentFolderId' } as AssemblyFolder };
-        },
-        getKeyByRowIndex: () => {},
-      };
-      spyOn(componentStub, 'getNodeByKey').and.callThrough();
-      let eventObject = {
-        dropInsideItem: false,
-        cancel: false,
-        itemData: {
-          id: 'folderId',
-          parentId: 'parentFolderId',
-        },
-        toComponent: componentStub,
-        toIndex: 5,
-      };
-
-      component.onAdd(eventObject);
-
-      expect(eventObject.cancel).toBeTrue();
-    });
-
-    it('should not allow to drag a folder into its current parent folder when parent folder is the 1rst folder in the tree', () => {
-      initializeComponent();
-      component.selectedFolderId = 'folderId';
-      const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'parentFolderId' } as AssemblyFolder };
-        },
-        getKeyByRowIndex: () => {},
-      };
-      spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: true,
         cancel: false,
         itemData: {
           id: 'folderId',
           parentId: 'parentFolderId',
+          folderName: 'name',
         },
         toComponent: componentStub,
         toIndex: 0,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'id');
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+      expect(component.treeList.instance.expandRow).toHaveBeenCalled();
+    });
+
+    it('should not allow to drag a folder into itself', () => {
+      initializeComponent();
+      component.selectedFolderId = 'folderId';
+      const componentStub = {
+        getVisibleRows() {
+          return [{ data: { id: 'folderId' } }];
+        },
+      };
+      spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      let eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'folderId',
+        },
+        toComponent: componentStub,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(eventObject.cancel).toBeTrue();
+    });
+
+    it('should not allow to drag a folder into its current parent folder', () => {
+      initializeComponent();
+      component.selectedFolderId = 'folderId';
+      const componentStub = {
+        getVisibleRows() {
+          return [{ data: { id: 'parentFolderId' } }];
+        },
+      };
+      spyOn(componentStub, 'getVisibleRows').and.callThrough();
+      let eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'folderId',
+          parentId: 'parentFolderId',
+        },
+        toComponent: componentStub,
       };
 
       component.onAdd(eventObject);
@@ -1149,18 +1130,16 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = <any>{
         instance: <any>{
-          getVisibleRows() {
-            return [{ id: '1' }, { id: '2' }, { id: '3' }];
-          },
+          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          refresh: jasmine.createSpy('refresh'),
         },
       };
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'parentFolderId', parentId: 'rootId' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1176,7 +1155,7 @@ describe('FolderTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'rootId');
-      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a folder to the bottom line, move it on root level', () => {
@@ -1185,18 +1164,16 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = <any>{
         instance: <any>{
-          getVisibleRows() {
-            return [{ id: '1' }, { id: '2' }, { id: '3' }];
-          },
+          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          refresh: jasmine.createSpy('refresh'),
         },
       };
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'id' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1212,7 +1189,7 @@ describe('FolderTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'rootId');
-      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a folder in between 2 folders, move it on root level', () => {
@@ -1221,18 +1198,16 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = <any>{
         instance: <any>{
-          getVisibleRows() {
-            return [{ id: '1' }, { id: '2' }, { id: '3' }];
-          },
+          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          refresh: jasmine.createSpy('refresh'),
         },
       };
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'id', parentId: 'rootId' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'id', parentId: 'rootId' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1248,7 +1223,7 @@ describe('FolderTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'rootId');
-      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should allow to drag a folder in between 2 subfolders, move it into the parent of the subfolders', () => {
@@ -1257,18 +1232,16 @@ describe('FolderTreeComponent', () => {
       component.rootValue = 'rootId';
       component.treeList = <any>{
         instance: <any>{
-          getVisibleRows() {
-            return [{ id: '1' }, { id: '2' }, { id: '3' }];
-          },
+          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
+          refresh: jasmine.createSpy('refresh'),
         },
       };
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'id', parentId: 'pId' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'id', parentId: 'pId' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: false,
         cancel: false,
@@ -1278,30 +1251,23 @@ describe('FolderTreeComponent', () => {
           folderName: 'name',
         },
         toComponent: componentStub,
-        toIndex: 1,
+        toIndex: 0,
       };
 
       component.onAdd(eventObject);
 
       expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'pId');
-      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should move a dragged folder into another folder', () => {
+    it('should only drop an assembly or a folder', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
-      component.treeList = <any>{
-        instance: <any>{
-          expandRow: jasmine.createSpy('expandRow').and.returnValue('id'),
-        },
-      };
       const componentStub = {
-        getNodeByKey: () => {
-          return { data: { id: 'id', parentId: 'pId' } as AssemblyFolder };
+        getVisibleRows() {
+          return [{ data: { id: 'id', parentId: 'pId' } }];
         },
-        getKeyByRowIndex: () => {},
       };
-      const getNodeByKeySpy = spyOn(componentStub, 'getNodeByKey').and.callThrough();
+      const getVisibleRowsSpy = spyOn(componentStub, 'getVisibleRows').and.callThrough();
       let eventObject = {
         dropInsideItem: true,
         cancel: false,
@@ -1311,13 +1277,14 @@ describe('FolderTreeComponent', () => {
           folderName: 'name',
         },
         toComponent: componentStub,
+        toIndex: 0,
       };
 
       component.onAdd(eventObject);
 
-      expect(assembliesFacade.moveFolder).toHaveBeenCalledOnceWith('folderId', 'name', 'id');
-      expect(getNodeByKeySpy).toHaveBeenCalledTimes(1);
-      expect(component.treeList.instance.expandRow).toHaveBeenCalled();
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+      expect(assembliesFacade.moveFolder).not.toHaveBeenCalled();
     });
   });
 

@@ -236,13 +236,13 @@ const assembliesReducer = createReducer(
     ...state,
     isAssemblyMoved: true,
     isSpinnerVisible: false,
+    //destination folder for the selected dragged assembly will not be opened, selection is cancelled
     selectedAssembly: null,
   })),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
     isAssemblyMoved: false,
     isSpinnerVisible: false,
-    selectedAssembly: null,
   }))
 );
 

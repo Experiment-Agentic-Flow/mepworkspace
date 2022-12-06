@@ -655,17 +655,28 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('moveAssemblySuccess', () => {
-    it('should set isSpinnerVisible to false, isAssemblyMoved to true and selectedAssembly to null,', () => {
+    it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblySuccess();
       const newState = reducer(initialState, action);
 
-      expect(newState).toEqual({
-        ...initialState,
-        isSpinnerVisible: false,
-        isAssemblyMoved: true,
-        selectedAssembly: null,
-      });
+      expect(newState.isSpinnerVisible).toBeFalse();
+    });
+
+    it('should set isAssemblyMoved to true', () => {
+      initialState.isAssemblyMoved = false;
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(initialState, action);
+
+      expect(newState.isAssemblyMoved).toBeTrue();
+    });
+
+    it('should set selectedAssembly to null,', () => {
+      initialState.selectedAssembly = {id: '1'} as Assembly;
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(initialState, action);
+
+      expect(newState.selectedAssembly).toBeNull();
     });
   });
 
@@ -679,7 +690,6 @@ describe('Assemblies Reducer', () => {
         ...initialState,
         isSpinnerVisible: false,
         isAssemblyMoved: false,
-        selectedAssembly: null,
       });
     });
   });
@@ -759,7 +769,7 @@ describe('Assemblies Reducer', () => {
       initialState.folders = folders;
 
       const newState = reducer(initialState, moveFolderSuccessAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+      expect(newState.folders).toEqual(expectedFolders);
     });
 
     it('should stop spinner when a folder is moved successfully', () => {
@@ -776,10 +786,7 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(initialState, moveFolderSuccessAction);
-      expect(newState).toEqual({
-        ...initialState,
-        isSpinnerVisible: false,
-      });
+      expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
 
@@ -796,10 +803,7 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(initialState, moveFolderAction);
-      expect(newState).toEqual({
-        ...initialState,
-        isSpinnerVisible: true,
-      });
+      expect(newState.isSpinnerVisible).toBeTrue();
     });
   });
 
@@ -809,10 +813,8 @@ describe('Assemblies Reducer', () => {
       const moveFolderFailureAction = AssembliesActions.moveFolderFailure();
 
       const newState = reducer(initialState, moveFolderFailureAction);
-      expect(newState).toEqual({
-        ...initialState,
-        isSpinnerVisible: false,
-      });
+      
+      expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
 });

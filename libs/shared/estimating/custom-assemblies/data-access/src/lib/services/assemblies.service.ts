@@ -96,6 +96,7 @@ export class AssembliesService {
     });
   }
 
+  //folder name needed for validating name uniqueness in the destination folder
   moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
     return this.httpClient
       .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
