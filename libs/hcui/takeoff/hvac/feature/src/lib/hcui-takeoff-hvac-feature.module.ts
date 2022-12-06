@@ -3,12 +3,11 @@ import { CommonModule } from '@angular/common';
 import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
-
-import { Route } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
-    path: '',
+    path: 'takeoff',
     component: HvacTakeoffComponent
   },
 ];
@@ -18,6 +17,7 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     CommonModule,
     SharedContentSearchFeatureModule,
     HcuiTakeoffSharedFeatureModule,
+    RouterModule.forChild(takeoffHvacFeatureRoutes)
   ],
   declarations: [
     HvacTakeoffComponent
