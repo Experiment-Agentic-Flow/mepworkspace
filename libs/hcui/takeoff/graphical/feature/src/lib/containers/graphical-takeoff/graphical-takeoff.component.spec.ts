@@ -34,21 +34,22 @@ describe('GraphicalTakeoffComponent', () => {
     const toastServiceStub = MockService(ToastService);
 
     const stateServiceStub = MockService(StateService, {
-      currentAnnotation$: EMPTY,
-      isAnnotationGroupUpdated$: EMPTY,
-      featureAutomaticFittings$: EMPTY,
-      isAnnotationGroupDeleted$: EMPTY,
+      selectedEstimate$: of(<any>{ industry: undefined }),
+      currentAnnotation$: of(<any>{ id: '12345' }),
+      isAnnotationGroupUpdated$: of(false),
+      featureAutomaticFittings$: of(false),
+      isAnnotationGroupDeleted$: of(false),
       currentLineItemQuantity$: EMPTY,
-      selectedDrawing$: EMPTY,
-      selectedEstimateId$: of(undefined),
-      isAssembliesTakeoffEnabled$: EMPTY,
-      currentAnnotationQuantities$: EMPTY,
-      annotationGroups$: EMPTY,
-      isDevAddTakeoffSagaEnabled$: EMPTY,
-      isAutoFittingsToggled$: EMPTY,
-      selectedLineItem$: EMPTY,
-      userId$: of(undefined),
-      hvacIndustryEnabled$: EMPTY,
+      selectedDrawing$: of(<any>{}),
+      selectedEstimateId$: of('1234'),
+      isAssembliesTakeoffEnabled$: of(false),
+      currentAnnotationQuantities$: of(<any>{}),
+      annotationGroups$: of(<any>[]),
+      isDevAddTakeoffSagaEnabled$: of(false),
+      isAutoFittingsToggled$: of(false),
+      selectedLineItem$: of(),
+      userId$: of('12343'),
+      hvacIndustryEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -58,8 +59,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
-      saveAnnotationsSuccess$: EMPTY,
-      updateScaleSuccess$: EMPTY,
+      saveAnnotationsSuccess$: of(false),
+      updateScaleSuccess$: of(false),
       deleteTakeoff: () => {},
       saveAnnotations: () => {},
       updateAnnotationGroup: () => {},
@@ -92,6 +93,14 @@ describe('GraphicalTakeoffComponent', () => {
       ],
     }).compileComponents();
   }));
+
+  it('should create component', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
