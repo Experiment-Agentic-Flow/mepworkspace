@@ -5,16 +5,16 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { SharedTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { distinctUntilChanged } from 'rxjs/operators';
 
 
 @Component({
-  selector: 'mep-shared-takeoff-panel',
-  templateUrl: './shared-takeoff-panel.component.html',
-  styleUrls: ['./shared-takeoff-panel.component.scss'],
+  selector: 'mep-takeoff-panel',
+  templateUrl: './takeoff-panel.component.html',
+  styleUrls: ['./takeoff-panel.component.scss'],
 })
-export class SharedTakeoffPanelComponent implements OnInit {
+export class TakeoffPanelComponent implements OnInit {
   
 
   @Input() panelHeight: string = 'calc(100vh - 86px)';
@@ -26,7 +26,7 @@ export class SharedTakeoffPanelComponent implements OnInit {
 
   isOpen = false;
   
-  constructor(private sharedTakeoffPanelFacade: SharedTakeoffPanelFacade ) {
+  constructor(private sharedTakeoffPanelFacade: TakeoffPanelFacade ) {
     //State should be set to panel closed when first initialised
     this.sharedTakeoffPanelFacade.takeoffPanelClosed();
   }
