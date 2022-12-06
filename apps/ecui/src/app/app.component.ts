@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -92,6 +92,25 @@ export class AppComponent implements OnInit {
     else this.menuWidth = this.menuWidths[1];
   }
 
+  @HostListener("window:beforeunload", ["$event"])
+  beforeUnloadHandler(event: FocusEvent): void {
+    if (this.location.path().match(this.drawingsURL)) {
+      this.multiWindowService.clear();
+    }
+    this.multiWindowService.saveWindow();
+    localStorage.setItem(this.closeTabs, "true");
+  }
+
+  @HostListener("window:beforeunload", ["$event"])
+  unloadHandler(event: FocusEvent): void {
+    if (this.location.path().match(this.drawingsURL)) {
+      this.multiWindowService.clear();
+    }
+    this.multiWindowService.saveWindow();
+    localStorage.removeItem(this.closeTabs);
+    localStorage.removeItem(this.browserRefresh);
+  }
+
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
@@ -155,23 +174,10 @@ export class AppComponent implements OnInit {
         window.close();
       }
     });
-    window.addEventListener('beforeunload', () => {
-      localStorage.setItem(this.closeTabs, "true");
-      if (this.location.path().match(this.drawingsURL)) {
-        this.sendMessageToParentTabOnClose();
-      }
-    });
-    window.addEventListener('unload', ()=>{
-      if(this.location.path().match(this.drawingsURL)){
-        this.sendMessageToParentTabOnClose();
-       }
-      localStorage.removeItem(this.closeTabs);
-      localStorage.removeItem(this.browserRefresh);
-    });
 
     router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-        localStorage.setItem(this.browserRefresh,"true");
+        localStorage.setItem(this.browserRefresh, JSON.stringify(!router.navigated));
       }
     });
   }
@@ -315,6 +321,9 @@ export class AppComponent implements OnInit {
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
       if (this.location.path().match(this.drawingsURL)) {
         this.multiWindowService.name = id;
+      }
+      else if(this.location.path().match(this.estimateURL)) {
+        localStorage.setItem(id+"-parentTabId", this.multiWindowService.id);
       }
     });
 
