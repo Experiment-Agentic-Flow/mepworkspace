@@ -21,7 +21,12 @@ import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
   styleUrls: ['./quick-connector-shell.component.scss'],
 })
 export class QuickConnectorShellComponent implements OnInit {
-
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnloadHandler() {
+    if (!this.alreadyClosed) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByXButton, {});
+    }
+  }
 
   enablePrimaryButton = true;
   selectedSolution: NodeSolution;
@@ -38,12 +43,7 @@ export class QuickConnectorShellComponent implements OnInit {
   alreadyClosed = false;
   consent = undefined;
   private gainsightKey: string;
-  @HostListener('window:beforeunload', ['$event'])
-  beforeUnloadHandler() {
-    if (!this.alreadyClosed) {
-      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByXButton, {});
-    }
-  }
+
   constructor(
     private readonly storeSolutions: Store<fromQCState.SolutionsState>,
     private readonly storeError: Store<fromQCState.ErrorState>,
