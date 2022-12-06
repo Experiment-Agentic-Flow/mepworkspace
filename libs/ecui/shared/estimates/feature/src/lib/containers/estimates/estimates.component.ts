@@ -622,10 +622,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }),
     ];
 
-    data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
+    const keywordToType = this.translation.translate("estimates.deleteEstimate.keywordToType");
+    data.inputLabel = this.translation.translate("estimates.deleteEstimate.label", { keywordToType: keywordToType });
     data.okText = this.translation.translate('delete');
-    data.confirmText = FieldUtils.toLocaleLowerCase(data.okText);
-
+    data.confirmText = keywordToType;
     data.cancelText = this.translation.translate('cancel');
 
     data.validatorBlur = (logic): boolean => {

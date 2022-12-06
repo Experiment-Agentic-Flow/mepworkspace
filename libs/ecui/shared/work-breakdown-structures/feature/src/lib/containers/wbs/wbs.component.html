@@ -26,16 +26,16 @@
                     title="{{ 'settings' | transloco }}"
                     style="margin-right: 15px"
                     (onButton)="openSettings()"
-                    [disabled]="settingsPanel?.isVisible"
+                    [disabled]="settingsPanel?.isVisible || loadingData"
                   >
                   </icon-button>
                   <!-- Action buttons -->
                   <primary-button
                     class="section-action"
                     [id]="'wbs-level-add'"
-                    [disabled]="hasWbsError"
+                    [disabled]="hasWbsError || loadingData"
                     [title]="addRowButtonTooltip"
-                    [ngClass]="hasWbsError ? 'disableClickEvent' : 'enableClickEvent'"
+                    [ngClass]="(hasWbsError || loadingData) ? 'disableClickEvent' : 'enableClickEvent'"
                     charIcon="+"
                     [rightIcon]="false"
                     text="{{ tl('addButton', { value: 1 }) }}"
@@ -47,6 +47,8 @@
                   </primary-button>
                   <primary-button
                     id="import"
+                    [disabled]="hasWbsError || loadingData"
+                    [ngClass]="(hasWbsError || loadingData) ? 'disableClickEvent' : 'enableClickEvent'"
                     class="section-action"
                     height="2.5em"
                     style="margin-left: 10px;"

@@ -236,9 +236,10 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
       data.title = this.translation.translate('costLibrary.modalPopup.deleteConfirmationTitle');
       data.paragraphs = [this.translation.translate('costLibrary.modalPopup.deleteConfirmationDescription')];
 
-      data.confirmText = this.translation.translate('delete');
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText)
+        keywordToType: keywordToType
       });
 
       data.cancelText = this.translation.translate('cancel');
