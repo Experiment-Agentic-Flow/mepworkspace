@@ -8,9 +8,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('TakeoffContentService', () => {
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
   beforeEach(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub: StateService = MockService(StateService, {
       selectedEstimateId$: of(undefined),
       selectedDrawing$: of(undefined),
@@ -210,7 +208,6 @@ describe('TakeoffContentService', () => {
 
       describe('Split Price and Labor', () => {
         it('should map the content item details', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
 
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
@@ -249,7 +246,6 @@ describe('TakeoffContentService', () => {
         });
 
         it('should map assembly content details', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -296,7 +292,6 @@ describe('TakeoffContentService', () => {
         });
 
         it('should default price and labor quantities to 1 if not provided', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -328,7 +323,6 @@ describe('TakeoffContentService', () => {
 
       describe('Combined Price and Labor', () => {
         it('should map the content item details, with combined price & labor units', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(false);
 
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
@@ -368,7 +362,6 @@ describe('TakeoffContentService', () => {
         });
 
         it('should map assembly content details, with combined price & labor units', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(false);
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -411,36 +404,6 @@ describe('TakeoffContentService', () => {
                   isAssembly: false,
                 }),
               ]),
-            })
-          );
-        });
-
-        xit('should default price and labor quantities to 0', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(false);
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of({
-                  ...getMockContentItem(),
-                  priceQuantity: 100,
-                  laborQuantity: 10,
-                });
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              priceQuantity: 0,
-              laborQuantity: 0,
             })
           );
         });

@@ -5,7 +5,6 @@ import { TakeoffItemToReplaceGridColumnDefinition } from './configuration/takeof
 import { TakeoffItemToReplaceGridConfig } from './configuration/takeoff-item-to-replace-grid.config';
 import ArrayStore from 'devextreme/data/array_store';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 
 @Component({
@@ -19,7 +18,7 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
   dataSource: DataSource;
   @Input() itemToReplace: EstimateLineItem;
 
-  constructor(private gridConfig: TakeoffItemToReplaceGridConfig, private stateService: StateService) {
+  constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
     this.gridOptions = this.gridConfig.options;
   }
 

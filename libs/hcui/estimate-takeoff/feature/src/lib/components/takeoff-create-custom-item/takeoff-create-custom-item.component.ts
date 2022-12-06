@@ -88,7 +88,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled: boolean;
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;

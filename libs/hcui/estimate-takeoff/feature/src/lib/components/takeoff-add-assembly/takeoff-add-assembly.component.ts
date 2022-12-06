@@ -52,7 +52,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isFormSubmitted = false;
   isImperialMeasurement: boolean;
   isDrawingItems: boolean;
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
   newAssemblyItem: EstimateLineItem;

@@ -6,8 +6,6 @@ import { TakeoffItemToReplaceGridComponent } from './takeoff-item-to-replace-gri
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { TakeoffItemToReplaceGridConfig } from './configuration/takeoff-item-to-replace-grid.config';
 import { By } from '@angular/platform-browser';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffItemToReplaceGridComponent', () => {
   let component: TakeoffItemToReplaceGridComponent;
@@ -27,10 +25,6 @@ describe('TakeoffItemToReplaceGridComponent', () => {
     options: getMockGridOptions(),
   };
 
-  const stateServiceStub = {
-    splitPriceAndLaborUnitEnabled$: EMPTY,
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -42,7 +36,6 @@ describe('TakeoffItemToReplaceGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemToReplaceGridConfig, useFactory: () => gridConfigStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     })
       .overrideComponent(TakeoffItemToReplaceGridComponent, {
