@@ -51,6 +51,32 @@ const getAllTrades = createSelector(getLabEqDbsState, getTradesLoaded, (state: L
   return isLoaded ? state.trades : [];
 });
 
+/** ********************************************************************* ******************
+|   *                          CREW SELECTORS START                                     *   |
+*** ********************************************************************* *****************/
+const getCrewLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.crewLoaded);
+const getCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnCrewLoad);
+const getUpdatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrew);
+const getUpdatedCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrewError);
+const getCrewCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrewId);
+
+const getAllCrews = createSelector(getLabEqDbsState, getCrewLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.crewList : [];
+});
+
+const getCreatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrew);
+
+const getDeletedLabEqCrew = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => {
+    return state.deletedCrewId;
+  }
+);
+/** ********************************************************************* ******************
+|   *                          CREW SELECTORS END                                       *   |
+*** ********************************************************************* *****************/
+
+
 export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
   getLaborDatabasesError,
@@ -72,5 +98,15 @@ export const LabEqDbsQuery = {
   getCreatedTrade,
   getUpdatedTrade,
   getUpdateTradeError,
-  getDeletedTrade
+  getDeletedTrade,
+
+  /** CREW */
+  getCrewLoaded,
+  getCrewError,
+  getAllCrews,
+  getCreatedCrew,
+  getCrewCreatedId,
+  getUpdatedCrew,
+  getUpdatedCrewError,
+  getDeletedLabEqCrew
 };
