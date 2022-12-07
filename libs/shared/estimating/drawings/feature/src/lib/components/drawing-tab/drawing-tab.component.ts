@@ -65,6 +65,8 @@ export class DrawingTabComponent {
     if (this.drawingSearchText !== '') {
       this.clearDrawingSearch();
     }
+
+    this.drawingsSelect.blur();
   }
 
   showIsometricWarningToast() {

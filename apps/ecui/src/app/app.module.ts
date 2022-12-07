@@ -47,7 +47,7 @@ import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/wor
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
 import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
-import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
+//import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -66,7 +66,7 @@ import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import {
   SharedLabEqDbDataAccessModule,
-  SharedLabEqTradesDataAccessModule,
+ // SharedLabEqTradesDataAccessModule,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   UtilsCommonModule,
@@ -196,7 +196,7 @@ import { SharedAutocountFeatureStateService } from './module-services/shared-aut
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
-import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { EcuiSharedTakeoffCalculatorFeatureModule, StateService as EcuiSharedTakeoffCalculatorStateServiceInterface } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
@@ -204,6 +204,7 @@ import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-commo
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -260,6 +261,7 @@ const env = browserWindow['__environment'] || {};
       useExisting: SharedCanvasFrameworkUtilStateService,
     },
     { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
+    { provide: EcuiSharedTakeoffCalculatorStateServiceInterface, useExisting: EcuiSharedTakeoffCalculatorStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
@@ -287,7 +289,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
-    SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
+   // SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

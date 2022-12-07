@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, ElementRef } from '@angular/core';
 import { formatDate } from '@angular/common';
-import { LabEqDbDto, LabEqDbsFacade, LabEqDbService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';

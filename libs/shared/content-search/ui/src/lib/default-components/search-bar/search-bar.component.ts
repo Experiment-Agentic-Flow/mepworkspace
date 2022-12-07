@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input } from '@angular/core';
-import { ISearchPanelComponent } from '../../interfaces/search-panel-component';
-import { SearchComponentConfig } from '../../interfaces/search-component-config';
+import { ISearchPanelComponent } from '../../models/search-panel-component';
+import { SearchComponentConfig } from '../../models/search-component-config';
 
 @Component({
   selector: 'mep-content-search-search-bar',
@@ -11,11 +11,12 @@ export class SearchBarComponent implements ISearchPanelComponent {
   @Input() config: SearchComponentConfig;
   @Input() isFilterIconVisible = false;
   @Input() isResultFilteringActive = false;
+  @Input() isResultFilterApplied = false;
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
   searchProviderChanged: EventEmitter<string> = new EventEmitter();
-  resultsFilterClicked = new EventEmitter<void>();
+  resultFilterClicked = new EventEmitter<void>();
 
   searchProviders = new Array<{ id: string; name: string }>();
   selectedSearchProviderId = '';
@@ -44,6 +45,6 @@ export class SearchBarComponent implements ISearchPanelComponent {
   }
 
   onFilterIconClick() {
-    this.resultsFilterClicked.emit();
+    this.resultFilterClicked.emit();
   }
 }

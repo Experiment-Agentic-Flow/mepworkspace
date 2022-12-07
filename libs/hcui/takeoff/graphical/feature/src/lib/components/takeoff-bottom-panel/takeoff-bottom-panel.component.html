@@ -1,0 +1,85 @@
+<mep-slider-panel
+  id="graphical-takeoff-bottom-panel-search"
+  direction="bottom"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpen"
+  (close)="closePanel()"
+>
+  <ng-template #panelContent>
+    <div id="favoritesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
+      <mep-favorites-takeoff
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        [showAutomaticFittings]="true"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted($event)"
+        (takeoffCancelled)="onTakeoffCancelled()"
+      ></mep-favorites-takeoff>
+    </div>
+    <div id="hvacTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
+      <mep-hvac-takeoff [panelHeight]="'100%'"></mep-hvac-takeoff>
+    </div>
+    <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
+      <mep-assemblies-takeoff
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        [showAutomaticFittings]="true"
+        [isQuantityReadOnly]="isQuantityReadOnly"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted($event)"
+        (takeoffCancelled)="onTakeoffCancelled()"
+      ></mep-assemblies-takeoff>
+    </div>
+    <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library">
+      <mep-takeoff-search
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [panelHeight]="'100%'"
+        [showAutomaticFittings]="true"
+        [isQuantityReadOnly]="isQuantityReadOnly"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted($event)"
+        (takeoffCancelled)="onTakeoffCancelled()"
+      ></mep-takeoff-search>
+    </div>
+
+    <div id="customItemGridContainer" *ngIf="activePanel === takeoffBottomPanelType.CustomItem">
+      <mep-custom-items-overview
+        [alwaysShowClearButtonOnQuantity]="true"
+        [annotationGroupId]="annotationGroupId"
+        [gridStoreKey]="customItemGridStoreKey"
+        [panelHeight]="'100%'"
+        [showAutomaticFittings]="true"
+        [isQuantityReadOnly]="isQuantityReadOnly"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted($event)"
+        (takeoffCancelled)="onTakeoffCancelled()"
+      >
+      </mep-custom-items-overview>
+    </div>
+
+    <div id="auditTrailContainer" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
+      <mep-takeoff-audit-trail
+        (removeRow)="onRemoveRow($event)"
+        (selectedItemId)="onSelectItemId($event)"
+        [gridStoreKey]="auditTrailGridStoreKey"
+        [hasGraphicalTakeoff]="true"
+        [duplicatePanelTopPosition]="'40px'"
+      ></mep-takeoff-audit-trail>
+    </div>
+  </ng-template>
+</mep-slider-panel>

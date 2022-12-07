@@ -7,6 +7,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -113,6 +114,7 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
+  isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -336,7 +338,7 @@ export class AnnotationsFacade {
     }
   }
 
-  getMeasurementReportData(estimateId: string, estimateName: string, allDrawingsIds: string[]) {
-    this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId, estimateName, allDrawingsIds));
+  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
+    this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
   }
 }

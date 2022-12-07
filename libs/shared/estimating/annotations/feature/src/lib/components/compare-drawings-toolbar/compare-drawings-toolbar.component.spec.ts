@@ -42,10 +42,20 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  it('should cancel drawing compare mode on click of cancel button', () => {
-    spyOn(component.cancelDrawingCompareMode, 'emit');
-    component.cancelDrawingCompare();
-    expect(component.cancelDrawingCompareMode.emit).toHaveBeenCalled();
+  describe('onCancel()', () => {
+    it('should cancel drawing compare if not performing manual alignment', () => {
+      spyOn(component.cancelDrawingCompareMode, 'emit');
+      component.isInManualAlignMode = false;
+      component.onCancel();
+      expect(component.cancelDrawingCompareMode.emit).toHaveBeenCalled();
+    });
+
+    it('should cancel manual alignment mode if performing manual alignment', () => {
+      spyOn(component.manualAlignCancel, 'emit');
+      component.isInManualAlignMode = true;
+      component.onCancel();
+      expect(component.manualAlignCancel.emit).toHaveBeenCalled();
+    });
   });
 
   it('should activate manual align mode on click of manual align button', () => {
@@ -54,7 +64,13 @@ describe('CompareDrawingsToolbarComponent', () => {
     expect(component.activateManualAlignMode.emit).toHaveBeenCalled();
   });
 
-	it('should NOT show the left-hand drawing 1 name when not manually aligning', () => {
+  it('should emit manualAlignNext event when Next button clicked while in manual align mode', () => {
+    spyOn(component.manualAlignNext, 'emit');
+    component.onManualAlignNext();
+    expect(component.manualAlignNext.emit).toHaveBeenCalled();
+  });
+
+  it('should NOT show the left-hand drawing 1 name when not manually aligning', () => {
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     const component = fixture.componentInstance;
 
@@ -63,8 +79,8 @@ describe('CompareDrawingsToolbarComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing1Div'));
-		expect(element).toBeFalsy();
-	});
+    expect(element).toBeFalsy();
+  });
 
   it('should NOT show the left-hand drawing 2 name when not manually aligning', () => {
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
@@ -75,8 +91,8 @@ describe('CompareDrawingsToolbarComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing2Div'));
-		expect(element).toBeFalsy();
-	});
+    expect(element).toBeFalsy();
+  });
 
   it('should show the left-hand drawing 1 name when on manual align step 1', () => {
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
@@ -87,8 +103,8 @@ describe('CompareDrawingsToolbarComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing1Div'));
-		expect(element).toBeTruthy();
-	});
+    expect(element).toBeTruthy();
+  });
 
   it('should show the left-hand drawing 2 name when on manual align step 2', () => {
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
@@ -99,8 +115,8 @@ describe('CompareDrawingsToolbarComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing2Div'));
-		expect(element).toBeTruthy();
-	});
+    expect(element).toBeTruthy();
+  });
 
   describe('onCopyAllAnnotations', () => {
     it('should emit copyAllAnnotations', () => {
