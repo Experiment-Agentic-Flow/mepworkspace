@@ -81,13 +81,13 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
 
-    it('should navigate to /estimate-takeoff/hvac on onTakeoffToolbarHvac call', () => {
+    it('should navigate to /estimate-takeoff/hvac/takeoff on onTakeoffToolbarHvac call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       component.onTakeoffToolbarHvac();
 
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac');
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac/takeoff');
     });
 
     it('should navigate to /estimate-takeoff/assemblies on onTakeoffToolbarAssembliesTakeoff call', () => {
