@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
@@ -112,6 +112,18 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedManualCount\Common\Common.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\PolygonWorkspace\BasicDraw\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\PolygonWorkspace\BasicDraw\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\PolygonWorkspace\CalibrateScale\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\PolygonWorkspace\CalibrateScale\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\RectangularWorkspace\BasicDraw\Imperial.cs">
@@ -309,6 +321,18 @@
     <None Update="TestData\LinkedManualCount\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\PolygonWorkspace\BasicDraw\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\PolygonWorkspace\BasicDraw\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\PolygonWorkspace\CalibrateScale\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\PolygonWorkspace\CalibrateScale\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Polygon\BasicDraw\Imperial.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -333,6 +357,12 @@
     <None Update="TestData\RectangularWorkspace\CustomScaledWorkspaceWithAnnotations\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\UnlinkedArea\BasicDraw\Imperial.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\UnlinkedArea\BasicDraw\Metric.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\UnlinkedLength\AddToRun\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -340,10 +370,10 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\BasicDraw\Imperial.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\BasicDraw\Metric.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\InsertPoint\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
