@@ -94,21 +94,22 @@ export class AppComponent implements OnInit {
 
   @HostListener("window:beforeunload", ["$event"])
   beforeUnloadHandler(event: FocusEvent): void {
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.clear();
-    }
-    this.multiWindowService.saveWindow();
+    this.saveAndClearTabMultiWindowService();
     localStorage.setItem(this.closeTabs, "true");
   }
 
-  @HostListener("window:beforeunload", ["$event"])
+  @HostListener("window:unload", ["$event"])
   unloadHandler(event: FocusEvent): void {
+    this.saveAndClearTabMultiWindowService();
+    localStorage.removeItem(this.closeTabs);
+    localStorage.removeItem(this.browserRefresh);
+  }
+
+  private saveAndClearTabMultiWindowService(){
+    this.multiWindowService.saveWindow();
     if (this.location.path().match(this.drawingsURL)) {
       this.multiWindowService.clear();
     }
-    this.multiWindowService.saveWindow();
-    localStorage.removeItem(this.closeTabs);
-    localStorage.removeItem(this.browserRefresh);
   }
 
   constructor(
@@ -532,6 +533,7 @@ export class AppComponent implements OnInit {
     let estimateId = localStorage.getItem("estimateId");
     let parentTabId = localStorage.getItem(estimateId+"-parentTabId");
     this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
+    console.log("send msg", parentTabId, estimateId);
   }
 
   languageChanged(event: TranslocoEvents) {
