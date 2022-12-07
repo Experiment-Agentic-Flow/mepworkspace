@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { MeasurementReportService } from './measurement-report.service';
+import { MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('MeasurementReportService', () => {
   const config: AnnotationsConfig = <any>{
@@ -33,17 +35,18 @@ describe('MeasurementReportService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: MeasurementReportService = TestBed.inject(MeasurementReportService);
 
-      const estimateId = 'estimateId';
-      const body = {
-        estimateId: estimateId,
-        drawingsIds: ['1','2']
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+        layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+        measurementSystem: MeasurementSystem.MetricScale
       };
 
-      subject.getMeasurementReportData(estimateId,['1','2']).subscribe();
+      subject.getMeasurementReportData(measurementReportRequestObject).subscribe();
 
       const req = httpTestingController.expectOne(uri + '/measurementreport/xlsxexport');
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(body);
+      expect(req.request.body).toEqual(measurementReportRequestObject);
     });
   });
 });

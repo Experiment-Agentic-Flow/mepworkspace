@@ -55,7 +55,7 @@
             }
           ],
           "index": "apps/quickconnector/src/index/prod/index.html",
-          "optimization": false,
+          "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -84,7 +84,7 @@
             }
           ],
           "index": "apps/quickconnector/src/index/dev/index.html",
-          "optimization": false,
+          "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -112,7 +112,7 @@
             }
           ],
           "index": "apps/quickconnector/src/index/stg/index.html",
-          "optimization": false,
+          "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,

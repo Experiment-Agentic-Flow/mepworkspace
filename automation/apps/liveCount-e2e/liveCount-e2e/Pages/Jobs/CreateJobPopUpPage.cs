@@ -34,7 +34,7 @@ namespace liveCount_e2e.Pages.Jobs
     public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(JobNameFieldValidationMessage, By.ClassName("theme-input-error-message"));
     public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickSpecificRecord(MeasurementUnitsRadioButtons, unitOfMeasure);
     public void ClickCreateButton() => ActionsHelper.Click(CreateButton);
-    public bool WaitforInvisibilityOfCreateJobButton() => ActionsHelper.IsElementInvisible(By.Id("btnCreateNewEstimate"));
+    public void WaitforInvisibilityOfCreateJobButton() => WaitHelper.WaitUntilElementIsInvisible(By.Id("btnCreateNewEstimate"));
     public void ClickCancelButton() => ActionsHelper.Click(CancelButton);
 
   }

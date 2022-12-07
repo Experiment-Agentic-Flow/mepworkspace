@@ -4,14 +4,41 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Observable } from 'rxjs';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class EcuiGraphicalTakeoffStateService extends StateService {
-  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
+  selectedAnnotationGroup$: Observable<AnnotationGroup>;
+  annotationGroupType$: Observable<string>;
   selectedEstimateItem$: Observable<EstimateItem>;
+
+  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
+  selectEstimateItem = (estimateItem: EstimateItem) => this.estimateItemFacade.selectEstimateItem(estimateItem);
 
   constructor(private annotationsFacade: AnnotationsFacade, private estimateItemFacade: EstimateItemsFacade) {
     super();
+    this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
+    this.annotationGroupType$ = this.annotationsFacade.annotationGroupType$;
     this.selectedEstimateItem$ = this.estimateItemFacade.selectedEstimateItem$;
+  }
+
+  saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroups);
+  }
+  
+  saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
+    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+  }
+
+  clearSelectedAnnotationGroup() {
+    this.annotationsFacade.clearSelectedAnnotationGroup();
+  }
+
+  toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
+    this.annotationsFacade.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen);
+  }
+
+  clearSelectedAnnotationIds() {
+    this.annotationsFacade.clearSelectedAnnotationIds();
   }
 }
