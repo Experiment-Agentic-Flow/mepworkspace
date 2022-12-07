@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
@@ -70,12 +69,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
+      selectedEstimateItem$: of(new EstimateItem('1', '')),
       cancelCurrentTakeoff: () => {},
       selectEstimateItem: (estimateItem: EstimateItem) => {},
-      selectedEstimateItem$: of(new EstimateItem('1', '')),
+      saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
+      saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
+      clearSelectedAnnotationGroup: () => {},
     });
-
-    const annotationsFacadeStub = MockService(AnnotationsFacade);
 
     const unitRepositoryStub = <any>{
       getRepositoryByKey: () => {
@@ -99,7 +99,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
@@ -139,49 +138,49 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');
+    it('should call saveAnnotationGroupsByAction on the state service when the callback is saveAnnotationGroupsCallBack', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveAnnotationGroupsByAction');
       const updateGroup = {
         annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
       } as AnnotationGroupSaveObject;
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
 
-      expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
+      expect(stateService.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
     });
 
-    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');
+    it('should not call saveAnnotationGroupsByAction on the state service when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveAnnotationGroupsByAction');
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [] });
 
-      expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
+      expect(stateService.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
     });
   });
 
   describe('updateAnnotationGroup', () => {
-    it('should call annotationsFacade.saveNonTakeoffAnnotations with the annotationGroup', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+    it('should call saveNonTakeoffAnnotations with the annotationGroup', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveNonTakeoffAnnotations');
       const annotationGroup = {
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       } as AnnotationGroup;
       component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
+      expect(stateService.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
     });
   });
 
   describe('saveAnnotationGroup', () => {
     it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveNonTakeoffAnnotations');
       const group = {
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       } as AnnotationGroup;
       component.saveAnnotationGroup(group);
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
+      expect(stateService.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
     });
   });
 

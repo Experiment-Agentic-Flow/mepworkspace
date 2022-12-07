@@ -125,7 +125,6 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -185,6 +184,7 @@ export function estCompBeforeEachAsync() {
       return of({ value: { addItemsToEstimateBrowser: undefined, settings: {} } });
     },
     saveUserSettings: () => {},
+    clearSelectedAnnotationGroup: () => {},
   };
 
   const estimateItemFacadeStub = <any>{
@@ -234,10 +234,6 @@ export function estCompBeforeEachAsync() {
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
 
-  let annotationsFacade: AnnotationsFacade;
-  annotationsFacade = MockService(AnnotationsFacade);
-  spyOnAllFunctions(annotationsFacade);
-
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -286,7 +282,6 @@ export function estCompBeforeEachAsync() {
       { provide: MultiWindowService, useValue: multiWindowService },
       { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-      { provide: AnnotationsFacade, useFactory: () => annotationsFacade }, 
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -1525,27 +1520,7 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
-  it("get Known Windows List",()=>{
-    const message = {
-      messageId: '1',
-      sendTime: 1,
-      senderId: '',
-      event: 'tabClosed',
-      recipientId: '12',
-      type: 0,
-      data: 'test',
-    };
-    messageSpy.and.returnValue(of(message));
-    component.sendMessage('tabClosed','test');
-    component.ngOnInit();
-    expect(component.closedDrawingsTabId).toEqual('test');
-
-    component.getKnownWindowsList('new');
-    expect(component.closedDrawingsTabId).toBeUndefined();
-
-  });
-
-  afterEach(() => {
+   afterEach(() => {
     TestBed.resetTestingModule();
   });
 });
