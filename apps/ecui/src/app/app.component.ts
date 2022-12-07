@@ -533,7 +533,6 @@ export class AppComponent implements OnInit {
     let estimateId = localStorage.getItem("estimateId");
     let parentTabId = localStorage.getItem(estimateId+"-parentTabId");
     this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
-    console.log("send msg", parentTabId, estimateId);
   }
 
   languageChanged(event: TranslocoEvents) {
