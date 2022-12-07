@@ -739,6 +739,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         });
 
@@ -752,11 +753,13 @@ describe('GraphicalTakeoffComponent', () => {
         });
       }));
 
-      it('should create annotation group when add takeoff item measure type changed', () => {
+      it('should create annotation group when add takeoff item measure type changed', fakeAsync(() => {
         takeoffBottomComponent.takeoffMeasureTypeChanged.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1' },
           measureType: ItemMeasureType.Length,
         });
+
+        tick();
 
         expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
           drawingId: 'Drawing-id-1',
@@ -764,7 +767,7 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
         });
-      });
+      }));
 
       it('should reset current annotation when add takeoff item quantity cleared', fakeAsync(() => {
         takeoffBottomComponent.takeoffQuantityCleared.emit({
@@ -800,6 +803,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         });
 
@@ -887,6 +891,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: jasmine.createSpy('commit'),
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -936,6 +941,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -993,6 +999,7 @@ describe('GraphicalTakeoffComponent', () => {
               commit: () => {},
               cancel: () => {},
               clearItemQuantity: () => {},
+              closeTakeoffPanel: () => {},
             },
           };
           const takeoffBottomPanelComponent = fixture.debugElement
@@ -1019,6 +1026,7 @@ describe('GraphicalTakeoffComponent', () => {
             cancel: () => {},
             clearItemQuantity: () => {},
             setQuantity: jasmine.createSpy('setQuantity'),
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -1042,6 +1050,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -1098,6 +1107,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1129,24 +1139,25 @@ describe('GraphicalTakeoffComponent', () => {
           .injector.get(DrawingsCanvasBaseComponent);
       });
 
-      it('should clear quantity of takeoff item when canvas cancel', fakeAsync(() => {
+      it('should close the takeoff panel on canvas cancel', fakeAsync(() => {
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
             commit: () => {},
             cancel: () => {},
-            clearItemQuantity: jasmine.createSpy('clearItemQuantity'),
+            clearItemQuantity: () => {},
+            closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
         takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
-        tick(0);
+        tick();
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} });
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: false } });
 
-        expect(takeoffAddItemComponentReadyEventArgs.api.clearItemQuantity).toHaveBeenCalled();
+        expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).toHaveBeenCalled();
       }));
     });
 
@@ -1158,6 +1169,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);

@@ -139,6 +139,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         cancel: this.cancelTakeoff.bind(this),
         clearItemQuantity: this.clearItemQuantity.bind(this),
         setQuantity: this.setQuantity.bind(this),
+        closeTakeoffPanel: this.onCancelButtonClicked.bind(this),
       },
     });
 
