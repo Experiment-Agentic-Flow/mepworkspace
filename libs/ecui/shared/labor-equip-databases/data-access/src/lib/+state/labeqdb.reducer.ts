@@ -174,8 +174,7 @@ const labEqDbReducer = createReducer(
   // *** ********************************************************************* *****************/
   on(LabEqActions.LoadLabEqCrews, (state: LabEqDbsState, action) => ({
     ...state,
-    crewList: [],
-    crewLoaded: false,  
+    crewLoaded: false,
   })),
   
   on(LabEqActions.LabEqCrewLoaded, (state: LabEqDbsState, action) => ({
