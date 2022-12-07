@@ -1434,8 +1434,7 @@ describe('GraphicalTakeoffComponent', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);    
     fixture.detectChanges();
 
     const mockEventData = {
@@ -1447,6 +1446,8 @@ describe('GraphicalTakeoffComponent', () => {
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
+
+    fixture.detectChanges();
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     const annotationDetails = {
