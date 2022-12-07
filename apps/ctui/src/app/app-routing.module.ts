@@ -139,7 +139,7 @@ const routes: Routes = [
   {
     path: 'apiError',
     loadChildren: () =>
-      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
