@@ -209,7 +209,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect(result).toBeTruthy();
     });
 
-    it('should validate quantity to be whole number when measureType is not Count', () => {
+    it('should validate quantity when measureType is not Count and value is not a whole number', () => {
       const eventArg = {
         value: 10.23,
         data: {
