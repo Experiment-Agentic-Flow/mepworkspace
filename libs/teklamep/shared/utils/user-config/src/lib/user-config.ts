@@ -289,10 +289,13 @@ export class UserConfig {
     ? window[this.inputObjectName][wpfOpenModeUrlParam]
     :undefined;
 
+    if(openModeClientKey === undefined || openModeClientKey === '' ){
+      this.openMode = OpenMode.ForFlowpaths;
+    }else{
     this.openMode = this.openModeFromClient[openModeClientKey]
       ? this.openModeFromClient[openModeClientKey]
-      : openModeClientKey?.toString().toLowerCase() as OpenMode;
-
+      : openModeClientKey.toString().toLowerCase() as OpenMode;
+    }
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
