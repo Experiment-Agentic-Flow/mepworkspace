@@ -22,23 +22,35 @@ export class MyDistributorsMenuService {
     this.distributorManagement$ = combineLatest([
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
+      this.licenseFacade.featureDistributorManagementUK$,
       this.customerFacade.sku$,
       this.licenseFacade.featureImproveIndustrySelection$,
     ]).pipe(
-      map(([companySettings, featureDistributorManagement, selectedCustomerSku, featureImproveIndustrySelection]) => {
-        const viewTypeIndustry = this.getViewTypeIndustry(companySettings, featureImproveIndustrySelection);
-        switch (viewTypeIndustry) {
-          case ContentViewType.NAElectrical:
-            return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
-              ? [this.menuDefinition.myDistributors()]
-              : [];
-          case ContentViewType.UK:
-          case ContentViewType.NAMechanical:
-          case ContentViewType.Swiss:
-          default:
-            return [];
+      map(
+        ([
+          companySettings,
+          featureDistributorManagement,
+          featureDistributorManagementUK,
+          selectedCustomerSku,
+          featureImproveIndustrySelection,
+        ]) => {
+          const viewTypeIndustry = this.getViewTypeIndustry(companySettings, featureImproveIndustrySelection);
+          switch (viewTypeIndustry) {
+            case ContentViewType.NAElectrical:
+              return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
+                ? [this.menuDefinition.myDistributors()]
+                : [];
+            case ContentViewType.UK:
+              return featureDistributorManagementUK && !this.isTrialCustomer(selectedCustomerSku)
+                ? [this.menuDefinition.myDistributors()]
+                : [];
+            case ContentViewType.NAMechanical:
+            case ContentViewType.Swiss:
+            default:
+              return [];
+          }
         }
-      })
+      )
     );
   }
 
