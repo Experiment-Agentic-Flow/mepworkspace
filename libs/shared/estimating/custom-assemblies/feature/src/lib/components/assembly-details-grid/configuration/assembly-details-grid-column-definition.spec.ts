@@ -180,5 +180,47 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeTruthy();
     });
+
+    it('should not validate quantity to be whole number when measureType is Count', () => {
+      const eventArg = {
+        value: 10.23,
+        data: {
+          measureType: 'Count',
+          quantity: { oldValue: 1, value: 10 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountMeasureType(eventArg);
+      expect(result).toBeFalsy();
+    });
+
+    it('should validate quantity to be whole number when measureType is Count', () => {
+      const eventArg = {
+        value: 10,
+        data: {
+          measureType: 'Count',
+          quantity: { oldValue: 1, value: 10.23 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountMeasureType(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity to be whole number when measureType is not Count', () => {
+      const eventArg = {
+        value: 10.23,
+        data: {
+          measureType: 'Length',
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountMeasureType(eventArg);
+      expect(result).toBeTruthy();
+    });
   });
 });
