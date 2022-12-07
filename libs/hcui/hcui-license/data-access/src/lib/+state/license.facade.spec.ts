@@ -279,6 +279,21 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureDistributorManagementUK$ should return whether the current user has the CX_Distributor_Management_UK feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ CX_Distributor_Management_UK: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDistributorManagementUK$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('featureLMP$ should return whether the current user has the TruEst_LMP feature flag', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
