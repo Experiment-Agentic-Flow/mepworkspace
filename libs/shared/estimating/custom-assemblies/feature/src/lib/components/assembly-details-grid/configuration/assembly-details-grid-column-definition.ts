@@ -64,6 +64,11 @@ export class AssemblyDetailsGridColumnDefinition {
         reevaluate: true,
         validationCallback: this.validateQuantityForCountWith3D,
       }),
+      createCustomRule({
+        reevaluate: false,
+        message: "Must be a whole number",
+        validationCallback: this.validateQuantityForCountMeasureType
+      }),
     ],
   });
 
@@ -75,6 +80,14 @@ export class AssemblyDetailsGridColumnDefinition {
     const data: AssemblyItemView = eventArg.data;
     if (data.measureType === 'Count' && data.hasMateria3DImage) {
       return eventArg.value >= data.quantity.oldValue;
+    }
+    return true;
+  }
+
+  validateQuantityForCountMeasureType(eventArg): boolean {
+    const data: AssemblyItemView = eventArg.data;
+    if(data.measureType === 'Count' && eventArg.value * 100 % 100 != 0){
+      return false;
     }
     return true;
   }
