@@ -59,6 +59,18 @@ export class AssembliesService {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/files/${fileId}`);
   }
 
+
+  duplicateAssembly(fileId: string) {
+    return this.httpClient.post<Assembly>(`${this.assembliesConfig.assetURI}/files/duplicate/${fileId}`,{
+      fileId :fileId
+    })
+    .pipe(
+      map((item) => {
+        return item;
+      })
+    );
+  }
+
   deleteAssembliesFolder(folderId: string) {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/folders?folderId=${folderId}`);
   }

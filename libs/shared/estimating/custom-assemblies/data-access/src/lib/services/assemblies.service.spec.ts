@@ -282,4 +282,23 @@ describe('AssembliesService', () => {
       expect(result.length).toEqual(1);
     });
   });
+
+  describe('duplicateAssembly', () => {
+    it('should call post method when duplicate a file', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.duplicateAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/files/duplicate/123-tt894-sjjf-3756');
+      request.flush('');
+
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
 });

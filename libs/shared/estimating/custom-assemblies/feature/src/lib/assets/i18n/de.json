@@ -24,7 +24,9 @@
     "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
     "saveButton": "Speichern",
     "closeButton": "Schliessen",
-    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\""
+    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\"",
+    "duplicateButtonTooltip": "Baugruppe duplizieren",
+    "duplicateButtonDisabledTooltip": "Wählen Sie eine zu duplizierende Baugruppe aus"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",
