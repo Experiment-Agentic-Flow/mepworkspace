@@ -63,7 +63,7 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   onTakeoffToolbarHvac() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/hvac`);
+    this.router.navigateByUrl(`${this.URL_ROOT}/hvac/takeoff`);
   }
 
   onTakeoffToolbarAssembliesTakeoff() {
