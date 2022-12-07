@@ -2,7 +2,7 @@
   {
     // Scenario : Draw unlinked 3 segment run with adders - Imperial
     "adders": "10.5",
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",

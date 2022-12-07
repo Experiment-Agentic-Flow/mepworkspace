@@ -9,13 +9,18 @@ import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
+import { of } from 'rxjs';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
   beforeEach(waitForAsync(() => {
-    const stateService = MockService(StateService);
+    const stateService = MockService(StateService, {
+      hvacIndustryEnabled$: of(false),
+      selectedEstimate$: of(<any>{industry: undefined}),
+      isAssembliesTakeoffEnabled$: of(false),
+    });
 
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule, RouterTestingModule, HttpClientTestingModule, TranslocoModule],
@@ -81,13 +86,13 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
     });
 
-    it('should navigate to /estimate-takeoff/hvac on onTakeoffToolbarHvac call', () => {
+    it('should navigate to /estimate-takeoff/hvac/takeoff on onTakeoffToolbarHvac call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       component.onTakeoffToolbarHvac();
 
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac');
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac/takeoff');
     });
 
     it('should navigate to /estimate-takeoff/assemblies on onTakeoffToolbarAssembliesTakeoff call', () => {

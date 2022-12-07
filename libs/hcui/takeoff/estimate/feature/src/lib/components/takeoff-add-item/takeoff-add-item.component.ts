@@ -97,7 +97,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.initalizeLaborAndPriceModel();
+    this.initializeLaborAndPriceModel();
 
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
@@ -167,6 +167,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
             commit: this.onCommit.bind(this),
             cancel: this.onCancelButtonClicked.bind(this),
             clearItemQuantity: this.clearItemQuantity.bind(this),
+            closeTakeoffPanel: this.cancelForm.bind(this),
           },
         });
       });
@@ -328,7 +329,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   cancelForm() {
     this.resetForm();
     this.isOpen = false;
-    this.isOpenChange.emit(this.isOpen);
+    this.isOpenChange.emit(false);
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.takeoffCancelled.emit();
   }
@@ -374,7 +375,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   // The responsibility for having a default model should reside with with priceLabor component not the consumer.
   // This should be removed once HON-10950 is completed.
-  private initalizeLaborAndPriceModel() {
+  private initializeLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: { price: 0, totalPrice: 0 },
       labor: { labor: 0, totalLabor: 0 },
