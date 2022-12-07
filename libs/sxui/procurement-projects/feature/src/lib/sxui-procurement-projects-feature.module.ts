@@ -35,6 +35,7 @@ import { OrderNotificationCellTemplateComponent } from './components/bom-item-gr
 import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BomOrderCalculationService } from './services/bom-order-calculation.service';
+import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-supplier-grouping-template.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -102,6 +103,7 @@ export const projectRoutes: Route[] = [
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrderNotificationCellTemplateComponent,
+    BomSupplierGroupingTemplateComponent
   ],
   providers: [
     {

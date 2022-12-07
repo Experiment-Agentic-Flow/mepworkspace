@@ -60,74 +60,13 @@
     <div class="container-fluid w-100s m-0 p-0 table" (click)="onClickOutside(table.id)"  (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event, table)">
       <div  class="box-system" tabindex="-1">
         <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;" (click)="$event.stopPropagation()">
-          <!-- <div [id]="table.id + '-title'" class="title">
-            {{table.title}}
-        </div>
-          <div [id]="table.id + '-buttons'" class="button-container">
-        <div class="toolbar-button">
-          <icon-button
-            [id]="table.id + '-duplicate-button'"
-            shouldShowCircle="false"
-            icon="content_copy"
-            class="library-icon"
-            title="{{ 'duplicate' | transloco }}"
-            (onButton)="duplicateSelectedRecord(table.id)"
-            [pressed]="false"
-            [disabled]="!table.selectedId"
-          ></icon-button>
-        </div>
-        <div class="toolbar-button">
-          <icon-button
-            [id]="table.id + '-delete-button'"
-            shouldShowCircle="false"
-            icon="delete"
-            class="library-icon"
-            title="{{ 'delete' | transloco }}"
-            (onButton)="deleteSelectedRecord(table.id)"
-            [pressed]="false"
-            [disabled]="!table.selectedId"
-          ></icon-button>
-        </div>
-        <div class="toolbar-button">
-          <icon-button
-            [id]="table.id + '-edit-button'"
-            shouldShowCircle="false"
-            icon="edit"
-            class="library-icon"
-            title="{{ 'edit' | transloco }}"
-            (onButton)="editSelectedRecord(table.id)"
-            [pressed]="false"
-            [disabled]="!table.selectedId"
-          ></icon-button>
-            </div> -->
-        <!--<div class="button-wrapper">-->
-          <!--<primary-button charIcon="+" text="{{tl('create')}}" title="{{tl('create')}}" [rightIcon]="false" height="2.5em"
-            (onButton)="onShowCreateModal(table.id, 'create')" (onKeyUp)="onKeyUpCreate($event, table.id)" [disabled]="snackBarIsOpen || hasLabEqDbError">
-          </primary-button>-->
-              <!-- <button class="dialog-ok-button button-wrapper" (click)="onShowCreateModal(table.id, 'create')" (keydown)="onKeyDownCreate($event, table.id)">
-            {{'+ ' + tl('create')}}
-              </button> -->
-            <!--</div>-->
-        <!--</div>-->
       </div>
-
-        <!-- <div class="row align-items-center w-100 header-row">
-      <div *ngIf="table.columns.length === 2" [id]="table.id + '-code-label'" class="col-3 column-header" title="{{ tl('code') }}">
-        {{ 'code' | transloco }}
-      </div>
-      <div [id]="table.id + '-name-label'" class="col-6 column-header" title="{{ tl('name') }}">
-        {{ 'name' | transloco }}
-      </div>
-      <div [id]="table.id + '-last-modified-label'" class="col-3 column-header" title="{{ tl('lastModified') }}">
-        {{ 'lastModified' | transloco }}
-      </div>
-        </div> -->
         <div *ngIf="! table.isLoading" [id]="table.containerDivId" [ngClass]="['container', table.isResizable ? 'table-card' : 'table-card-fullscreen' ]" [style.height]="table.containerDivHeight">
 
         <twineworkspace-table
           [id]="'table-' + table.id"
           [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue"
-          [emptyStateData]="emptyStateData"
+          [emptyStateData]="table.emptyStateData"
           [tableTitle]="table.title"
           buttonText="+ {{ tl('createButton') }}"
           [columnInfos]="table.columnInfos"
@@ -146,20 +85,11 @@
           (rowDoubleClick)="onRowDoubleClick($event)"
           (nonRowClick)="onNonRowClick(table.id)"
           (textEditChanged)="onTextEditChanged($event)"
-          iconSize="120px"
-          leftIcon="common:emptystatevariableandmember"
           [validateInputField]="validateInputField"
           [initialSortFieldName]="table.initialSortFieldName"
           [findState]="table.findState"
         ></twineworkspace-table>
 
-          <!-- <div class="row align-items-center w-100"
-        *ngFor="let item of table.items; let i = index">
-        <twineworkspace-table-row class="w-100" [id]="table.id + '-row-' + i" [item]="item"
-          (rowSelected)="onSelectRow(table.id, $event)" [selectedId]="table.selectedId"
-          (doubleClicked)="onDoubleClickRow(table.id, $event)">
-        </twineworkspace-table-row>
-          </div> -->
       </div>
     </div>
   </div>
@@ -167,36 +97,5 @@
 </div>
 
 <twineworkspace-spinner [loading]="dataIsLoading"></twineworkspace-spinner>
-<!-- <twineworkspace-bs-component-modal 
-  [id]="'new-record-modal'" 
-  #newRecordModal
-  [style]="newRecordModalStyle"
-  >
-  <div class="d-flex flex-column dialog justify-content-between">
-    <div class="row">
-      <div class="col">
-        <div class="row justify-content-between">
-          <div id="new-record-dialog-title" class="dialog-title col-auto">Create New Labor Database</div>
-          <div class="dialog-close col-auto" (click)="onNewRecordCancel()" tabindex="0" (keydown)="onNewRecordCloseKeyDown($event)">
-            <div class="dialog-x">&times;</div>
-          </div>
-        </div>
 
-        <div *ngIf="showCodeFieldForNew" class="dialog-label row">Code</div>
-        <input *ngIf="showCodeFieldForNew" class="dialog-text-input row" type="text" id="new-record-code-input" [maxLength]="codeMaxLength + 1" 
-              autocomplete="off" (input)="onChangeNewRecordCode()" (keydown)="onNewRecordCodeKeyDown($event)">
-        <div *ngIf="showCodeFieldForNew" class="dialog-text-input-error row" id="new-record-code-error"></div>
-
-        <div class="dialog-label row">Name</div>
-        <input class="dialog-text-input row" type="text" id="new-record-name-input" [maxLength]="nameMaxLength + 1" 
-              autocomplete="off" (input)="onChangeNewRecordName()" (keydown)="onNewRecordNameKeyDown($event)">
-        <div class="dialog-text-input-error row" id="new-record-name-error"></div>
-      </div>
-    </div>
-    <div class="row justify-content-end">
-      <button id="new-record-cancel-button" class="dialog-cancel-button" (click)="onNewRecordCancel()">Cancel</button>
-      <button id="new-record-ok-button" class="dialog-ok-button" (click)="onNewRecordOK()">Create</button>
-    </div>
-  </div>
-</twineworkspace-bs-component-modal> -->
 </div>

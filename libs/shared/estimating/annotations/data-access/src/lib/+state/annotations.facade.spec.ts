@@ -6,6 +6,7 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -13,6 +14,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -1135,12 +1137,17 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const estimateId = "1234";
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]: "Drawing1", ["drawingId2"]: "Drawing2" },
+        layers: { ["layerId1"]: "Layer1", ["layerId2"]: "Layer2" },
+        measurementSystem: MeasurementSystem.MetricScale
+      };
       const estimateName = "estimateName";
-      const drawingsIds = ['1','2'];
 
-      subject.getMeasurementReportData(estimateId, estimateName,drawingsIds);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(estimateId, estimateName,drawingsIds));
+      subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
     });
   });
 });

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/shared/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/takeoff/shared/ui/**/*.ts", "libs/hcui/takeoff/shared/ui/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/shared/ui/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/shared/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/shared/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-takeoff-shared-ui"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:ui"]
+}

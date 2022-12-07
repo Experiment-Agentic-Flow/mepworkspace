@@ -86,8 +86,7 @@ export const environment = {
     manufacturer: {
       ads: '9403cca0-1b9f-441c-9a0d-ea5b19337ac4',
       downloads: '37a92d11-0d22-4397-9f51-0cf1152b0b37',
-      quoteLosses: '550ad986-637f-466b-8915-f740ac05485a',
-      quoteWins: 'aeb0956e-1361-4652-a013-c74f297c556f',
+      quotes: '0c53c512-836c-450b-9ea1-31f23a5ffb98',
       score: '98d9378e-2d10-4725-8e89-743ead57de1e',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
       engagementTrends: '57e17f22-102c-480b-a0d9-3fa61798f474'

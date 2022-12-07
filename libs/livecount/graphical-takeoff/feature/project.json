@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/livecount/graphical-takeoff/feature",
   "sourceRoot": "libs/livecount/graphical-takeoff/feature/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/livecount/graphical-takeoff/feature/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/graphical-takeoff/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/livecount-graphical-takeoff-feature"
-      ]
+      "outputs": ["testreports/livecount-graphical-takeoff-feature"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:livecount",
-    "type:feature"
-  ]
+  "tags": ["scope:livecount", "type:feature"]
 }

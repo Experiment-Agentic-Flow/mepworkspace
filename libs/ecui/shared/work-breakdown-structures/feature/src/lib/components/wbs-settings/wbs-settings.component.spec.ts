@@ -303,7 +303,7 @@ describe('WbsSettingsComponent', () => {
     component.nameLogic.setInitialValue('qwerty');
     component.wbsType.isOnline = false;
     const level = new HierarchyLevel();
-    const levelno = level.label;
+    //const levelno = level.label;
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];

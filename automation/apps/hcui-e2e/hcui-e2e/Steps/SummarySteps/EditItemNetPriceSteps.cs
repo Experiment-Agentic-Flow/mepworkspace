@@ -3,7 +3,7 @@ using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData;
+using hcui_e2e.TestData.CustomItems;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -43,7 +43,7 @@ namespace hcui_e2e.Steps.SummarySteps
     public void GivenTheEstimatorCreatesAndCommitsCustomItemsWithFollowingData(Table table)
     {
       _auditTrailPage.ClickCustomItemsLink();
-      var customItems = table.CreateSet<CustomItems>();
+      var customItems = table.CreateSet<CustomItemsData>();
       foreach (var customItem in customItems)
       {
         _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItem.itemDescription, customItem.catalogueNumber, customItem.itemIs, customItem.quantity, customItem.sizeOne, customItem.sizeTwo, customItem.sizeThree, customItem.itemType, customItem.manufacturer, customItem.price, customItem.labor);
