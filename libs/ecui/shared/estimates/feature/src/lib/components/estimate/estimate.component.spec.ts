@@ -1520,27 +1520,7 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
-  it("get Known Windows List",()=>{
-    const message = {
-      messageId: '1',
-      sendTime: 1,
-      senderId: '',
-      event: 'tabClosed',
-      recipientId: '12',
-      type: 0,
-      data: 'test',
-    };
-    messageSpy.and.returnValue(of(message));
-    component.sendMessage('tabClosed','test');
-    component.ngOnInit();
-    expect(component.closedDrawingsTabId).toEqual('test');
-
-    component.getKnownWindowsList('new');
-    expect(component.closedDrawingsTabId).toBeUndefined();
-
-  });
-
-  afterEach(() => {
+   afterEach(() => {
     TestBed.resetTestingModule();
   });
 });
