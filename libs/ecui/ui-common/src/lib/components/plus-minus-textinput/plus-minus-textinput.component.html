@@ -8,7 +8,7 @@
     </button>
     <div class="flexColumnContainer" style ="display: inline-block !important; position: relative;">
         <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
-            [id]="id" [maxlength]="maxLength" [disabled]="inputDisabled" [title]="title"
+            id="id" [maxlength]="maxLength" [disabled]="inputDisabled" [title]="title"
             class="flexColumnFill centerVertical" (keyup)="onKeyUp($event)" (focus)="onFocus()"
             (focusout)="onFocusOut()" (keypress)="numericOnlyKeyPress($event)" (paste)="numericOnlyPaste($event)"
             [ngStyle]="{ 'margin-left': labelPositionChange? '' :  unitTextForNumber ? '30px' : '56px'}"

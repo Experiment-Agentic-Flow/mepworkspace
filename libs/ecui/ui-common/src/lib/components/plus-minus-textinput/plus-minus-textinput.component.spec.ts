@@ -176,4 +176,9 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();
   });
+
+  it('should focus on input', () => {
+    component.onFocus()
+    expect(component.textInput.focused).toBeTruthy();
+  });
 });
