@@ -36,7 +36,6 @@ describe('CustomItemGridComponent', () => {
     const stateService = {
       contentViewType$: EMPTY,
       userId$: EMPTY,
-      splitPriceAndLaborUnitEnabled$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -389,32 +388,8 @@ describe('CustomItemGridComponent', () => {
       expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith(jasmine.objectContaining({ id: '1' }));
     });
 
-    it('should clear selected custom grid row price and labor quantity values when splitPriceLabor is disabled', () => {
+    it('should NOT clear selected custom grid row price and labor quantity values', () => {
       const stateservice = TestBed.inject(StateService);
-      stateservice.splitPriceAndLaborUnitEnabled$ = of(false);
-      stateservice.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = <any>{};
-      component.deselectRow = of(false);
-      fixture.detectChanges();
-      spyOn(component.takeoffSelectedCustomItem, 'emit');
-
-      component.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ id: '1', laborQuantity: 100, priceQuantity: 100 }],
-      });
-      component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
-
-      expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith({
-        id: '1',
-        laborQuantity: 0,
-        priceQuantity: 0,
-      } as EstimateLineItem);
-    });
-
-    it('should NOT clear selected custom grid row price and labor quantity values when splitPriceLabor is enabled', () => {
-      const stateservice = TestBed.inject(StateService);
-      stateservice.splitPriceAndLaborUnitEnabled$ = of(true);
       stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;

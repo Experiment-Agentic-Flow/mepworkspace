@@ -58,7 +58,6 @@ describe('TakeoffItemToReplaceGridConfig', () => {
       'manufacturer',
       'unitPrice',
       'labor',
-      'priceLaborUnit',
       'priceQuantity',
       'laborQuantity',
     ];

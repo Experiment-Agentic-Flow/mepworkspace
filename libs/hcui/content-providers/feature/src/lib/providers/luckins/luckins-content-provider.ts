@@ -7,7 +7,6 @@ import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -19,20 +18,15 @@ export class LuckinsContentProvider implements ContentProvider {
     luckinsSearchAdapter: LuckinsSearchAdapter,
     private translocoService: TranslocoService,
     private luckinsSearchService: LuckinsSearchService,
-    private stateService: StateService
   ) {
     this.translocoService.events$;
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.stateService.isFlagsLoaded$.pipe(
-        filter(Boolean),
-        switchMap((_) => this.stateService.featureFlagData$)
-      ),
     ])
       .pipe(take(1))
-      .subscribe(([_, featureFlags]) => {
+      .subscribe(([_]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.luckins.providerName`),
           providerKey: this.providerKey,
@@ -40,7 +34,7 @@ export class LuckinsContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
+                columnDefinitions: this.getGridColumns(),
               },
             },
           },
@@ -58,7 +52,6 @@ export class LuckinsContentProvider implements ContentProvider {
           measureType: luckinsFitting.sizes[0]?.priceUnit === 'M' ? ItemMeasureType.Length : ItemMeasureType.Count,
           priceQuantity: luckinsFitting.sizes[0]?.priceQuantity || 1,
           laborQuantity: luckinsFitting.sizes[0]?.priceQuantity || 1, // Luckins does not provide a separate laborQuantity
-          priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 1,
           priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
           manufacturerName: luckinsFitting.manufacturerName,
           catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
@@ -73,7 +66,7 @@ export class LuckinsContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
+  private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'catalogueNumber',
@@ -103,7 +96,7 @@ export class LuckinsContentProvider implements ContentProvider {
       {
         dataField: 'per',
         caption: this.translocoService.translate(
-          `${scopeName}.luckins.${isPriceLabourUnitEnabled ? 'priceUnit' : 'pricePer'}`
+          `${scopeName}.luckins.${'priceUnit'}`
         ),
       },
     ];
