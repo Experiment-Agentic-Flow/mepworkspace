@@ -279,6 +279,7 @@ describe('TakeoffSearchComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
