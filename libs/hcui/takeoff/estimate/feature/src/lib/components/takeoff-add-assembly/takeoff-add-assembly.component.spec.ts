@@ -630,6 +630,23 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(component.lengthCountComponent.resetForm).toHaveBeenCalled();
     });
+
+    it('should provide an interface to the consumer that allows the takeoff panel to be closed', () => {
+      const takeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      takeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      const componentReadySpy = spyOn(component.componentReady, 'emit');
+      fixture.detectChanges();
+      component.togglePanel = jasmine.createSpy('togglePanel');
+
+      const componentReadyEventArgs = componentReadySpy.calls.first().args[0];
+
+      componentReadyEventArgs.api.closeTakeoffPanel();
+
+      expect(component.togglePanel).toHaveBeenCalled();
+    });
   });
 
   describe('onCommitButtonClicked', () => {
