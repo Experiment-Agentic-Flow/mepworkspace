@@ -10,12 +10,13 @@ module.exports = function (config) {
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
+      dir: join(__dirname, '../../../../../testreports/hcui-takeoff-graphical-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
           statements: 94,
           branches: 80,
-          functions: 96,
+          functions: 95,
           lines: 94,
         },
       },

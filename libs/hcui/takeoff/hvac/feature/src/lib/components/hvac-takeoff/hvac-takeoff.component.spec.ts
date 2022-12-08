@@ -2,17 +2,18 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 import { EMPTY, of } from 'rxjs';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
-import { Component, Directive, Input } from '@angular/core';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('HvacTakeoffComponent', () => {
   const stateServiceStub = MockService(StateService, {
     hvacContentProviders$: EMPTY,
   });
+
+  const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -23,6 +24,7 @@ describe('HvacTakeoffComponent', () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -41,7 +43,7 @@ describe('HvacTakeoffComponent', () => {
     const fixture = TestBed.createComponent(HvacTakeoffComponent);
     fixture.detectChanges();
 
-    const panel = fixture.debugElement.query(By.css('#contentSearchContainer')).nativeElement as HTMLDivElement;
+    const panel = fixture.debugElement.query(By.css('#hvacSearchAndTakeoffContainer')).nativeElement as HTMLDivElement;
     expect(panel.style.height).toEqual('calc(100vh - 86px)');
   });
 
@@ -74,6 +76,26 @@ describe('HvacTakeoffComponent', () => {
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
         'translated-takeoff-button'
       );
+    });
+  });
+
+  describe('onContentSearchReady', () => {
+    it('should call startTakeoff when a search item is added', () => {
+      const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(sharedTakeoffFacade, 'startTakeoff');
+      
+      const options = {
+        api:{
+          events:{
+            searchItemAdded$: of({})
+          }
+        }
+      };
+
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      fixture.componentInstance.onContentSearchReady(<any>options);
+
+      expect(sharedTakeoffFacade.startTakeoff).toHaveBeenCalled();
     });
   });
 });
