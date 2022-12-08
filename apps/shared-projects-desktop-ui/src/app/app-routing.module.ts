@@ -9,13 +9,14 @@ import { ProjectsResolverService } from '@hcworkspace/shared-projects-desktop-ui
 import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ConnectLicenseIdGuard } from './guards/connect-license-id.guard';
+import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   {
     path: 'login',
     component: MepLoginAuthenticateGuard,
-    canActivate: [ConnectLicenseIdGuard, MepLoginAuthenticateGuard],
+    canActivate: [ConnectLicenseIdGuard, MepLoginAuthenticateGuard, DesktopAccessTokenGuard],
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'projects', redirectTo: '', pathMatch: 'full' },
@@ -39,7 +40,7 @@ const routes: Routes = [
   {
     path: 'apiError',
     loadChildren: () =>
-      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

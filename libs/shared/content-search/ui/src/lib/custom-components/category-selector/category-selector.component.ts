@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { FilterCategory } from "../../interfaces/filter-category";
+import { FilterCategory } from "../../models/filter-category";
 
 @Component({
   selector: 'mep-category-selector',

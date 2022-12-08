@@ -12,7 +12,7 @@ import { Store } from "@ngrx/store";
 import { of } from "rxjs";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRateTableService, LabEqRateTablesFacade*/ 
-LabEqTradesFacade} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+LabEqDbsFacade} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ChangeDetectorRef, Component, ElementRef, Input } from "@angular/core";
@@ -34,7 +34,8 @@ import {
   SnackbarEntryActionType,
   SpreadsheetRowCellCommandNames,
   SpreadsheetComponent,
-  CommandInfo
+  CommandInfo,
+  UiCommonModule
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
@@ -113,7 +114,7 @@ describe(LabEqRateTableComponent.name, () => {
       clearCreatedLabEqRateTable: () => {}
     };
 
-    const LabEqTradesFacadeStub = <any>{
+    const LabEqDbsFacadeStub = <any>{
       get allLabEqTrades$() {
         return of([]);
       },
@@ -196,6 +197,7 @@ describe(LabEqRateTableComponent.name, () => {
         BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
+        UiCommonModule,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -210,7 +212,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         //{ provide: LabEqRateTablesFacade, useFactory: () => LabEqRateTableFacadeStub },
-        { provide: LabEqTradesFacade, useFactory: () => LabEqTradesFacadeStub },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbsFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
