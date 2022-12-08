@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -11,18 +11,19 @@ import {
   TableComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  MoreKeys} from '@hcworkspace/ecui/ui-common';
+  MoreKeys
+} from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableId } from '../../models/tablels'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 
 @Component({
-  selector: 'twineworkspace-labor-equipment-dbs',
-  templateUrl: './labeqdb.component.html',
-  styleUrls: ['./labeqdb.component.scss']
+  selector: 'twineworkspace-labor-equipment-dbs-table',
+  templateUrl: './labeq-db-table.component.html',
+  styleUrls: ['./labeq-db-table.component.scss']
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy {
-  @Input() databases$: Observable<LabEqDbDto[]>;
+  @Input() items: Observable<LabEqItem[]>;
   @Input() table: LabEqDbTableDefinition;
   @Input() tableType: TableId;
 
@@ -36,7 +37,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
   codeLabel: string = "Code";
   nameLabel: string = "Name";
-  lastModifiedLabel: string;
+  lastModifiedLabel: string = "Last Modified";
+  
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
@@ -48,7 +50,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   public showHeaderCard = false;
 
   constructor(
-    public labEqDbsFacade: LabEqDbsFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {
@@ -59,7 +60,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
   initData() {
     this.table.isLoading = true;
-    this.databases$?.pipe(takeUntil(this.unsubscribe)).subscribe((items) => {
+    this.items?.pipe(takeUntil(this.unsubscribe)).subscribe((items) => {
       this.table.items = [];
 
       items.forEach(labEqDbDto => {
@@ -70,7 +71,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
       if (this.tableType === TableId.databases) {
         let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
         if (labEqDbDto) {
-          this.labEqDbDto = labEqDbDto;
+          this.labEqDbDto = labEqDbDto as LabEqDbDto;
         } else {
           this.isNewLabEqDb = true;
           this.labEqDbDto.name = "";
@@ -145,8 +146,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
     this.unsubscribe.next()
   }
 
-
-
   onTableKey(event: KeyboardEvent, table: LabEqDbTableDefinition) {
     if (event.ctrlKey && event.key === "f") {
       table.findState.setFocusToTextInput(table.id + "-");
@@ -157,27 +156,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   }
 
   onTableKeyUp(event: KeyboardEvent, table: LabEqDbTableDefinition) {
-    //console.log("onTableKeyUp Key " + (event.ctrlKey ? "ctrl+" : "") + event.key);
     this.onTableKey(event, table);
   }
 
   onTableKeyDown(event: KeyboardEvent, table: LabEqDbTableDefinition) {
-    //console.log("onTableKeyDown Key " + (event.ctrlKey ? "ctrl+" : "") + event.key);
     this.onTableKey(event, table);
-  }
-
-
-  onClickOutside(tableId) {
-    /*
-    const table = this.tables.find(t => t.id == tableId);
-    if (table)
-      table.selectedId = undefined;
-    */
-    //should we unselect all?
-    // for (var ix; ix < this.tables.length; ix++) {
-    //   const table = this.tables[ix];
-    //   table.selectedId = undefined;
-    // }
   }
 
   onRowClick(event: { row: LabEqItemRow, textInputFieldName: string }) {
@@ -191,19 +174,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   }
 
   editLabEqItemRow(row: LabEqItemRow) {
-    // if (row.tableId == TableId.trades) {
-    //   // we have no edit panel for trades, so set focus to code field
-    //   const codeElementId = TableComponent.getTextInputId(row.id, 0);
-    //   this.focusHelper.requestFocusOnId(codeElementId);
-    // } else if (row.tableId == TableId.rateTables) {
-    //   this.router.navigate(["labor/ratetable/" + row.id]);
-    // } else if (row.tableId == TableId.crews) {
-    //   this.router.navigate(["labor/crew/" + row.id]);
-    // } else if (row.tableId == TableId.blends) {
-    //   this.router.navigate(["labor/blendedratetable/" + row.id]);
-    // } else if (row.tableId == TableId.databases) {
     this.selectedId.emit(row.id);
-    // }
   }
 
   onNonRowClick(tableId: TableId) {
@@ -224,12 +195,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
     let newLabEqItemRow = new LabEqItemRow(tableId, item, true);
 
-    // if (duplicateFromRow)
-    //   this.copyFromItemRow(table, newLabEqItemRow, duplicateFromRow);
-
     table.items = [...table.items, newLabEqItemRow];
 
-    //if (tableId === TableId.trades || tableId === TableId.crews) {
     const current = table.selectedRow;
     let codeElementId: string;
     if (current && current.isNewItem) {
@@ -241,8 +208,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
     }
 
     this.focusHelper.requestFocusOnId(codeElementId);
-
-    //table.setEmptyState();
 
     return newLabEqItemRow;
   }
@@ -283,11 +248,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
     if (event.menuItem === MoreKeys.Delete) {
       this.deleteItemFromService(event.row)
-    } else if (event.menuItem === MoreKeys.Duplicate) {
-      //this.duplicateLabEqItemRow(event.row)
     } else if (event.menuItem === MoreKeys.Edit) {
       this.editLabEqItemRow(event.row)
-    } else if (event.menuItem === MoreKeys.Up || event && event.menuItem === MoreKeys.Down) {
+    } else if (event.menuItem === MoreKeys.Up || event.menuItem === MoreKeys.Down) {
       const table = this.table;
       let index = table.items.indexOf(event.row);
       if (event.menuItem === MoreKeys.Up && index > 0)
@@ -343,14 +306,14 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
     if (oldValue != newValue) {
       if (!row.isNewItem) {
-        this.updateFieldToService(row, fieldName, newValue);
+        this.updateFieldToService(row);
       } else if (newValue) {
         this.addItemToService(row);
       }
     }
   }
 
-  updateFieldToService(row: LabEqItemRow, fieldName: string, newValue: string) {
+  updateFieldToService(row: LabEqItemRow) {
     row.labEqItem.lastModified = new Date();
     this.updateItem.emit(row.labEqItem)
   }

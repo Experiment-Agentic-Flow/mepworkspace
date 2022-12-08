@@ -5,7 +5,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableId } from '../../models/tablels';
@@ -28,6 +28,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   crewsTable: LabEqDbTableDefinition;
   crewsTableType = TableId.crews;
 
+  rates$ = of([]);
+  rateTable: LabEqDbTableDefinition;
+  rateTableType = TableId.rateTables;
+
+  blends$ = of([]);
+  blendTable: LabEqDbTableDefinition;
+  blendTableType = TableId.blends;
+
   currentDbId: string;
 
   codeLabel: string = "Code";
@@ -37,7 +45,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
     private licenseFacade: LicenseFacade,
-    private router: Router,
     private _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {
@@ -52,8 +59,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     }
 
     this.labEqDbsFacade.selectedDbId$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDbId => {
-      console.log("database id :" , this.currentDbId);
-
       this.currentDbId = currentDbId;
     });
 
@@ -63,11 +68,18 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   initTables() {
-    this.tradesTable = new LabEqDbTableDefinition(TableId.trades, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);    
+    this.tradesTable = new LabEqDbTableDefinition(TableId.trades, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.tradesTable);
 
     this.crewsTable = new LabEqDbTableDefinition(TableId.crews, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.crewsTable);
+
+    this.rateTable = new LabEqDbTableDefinition(TableId.rateTables, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.loadMemberMoreMenuItems(this.rateTable);
+
+    
+    this.blendTable = new LabEqDbTableDefinition(TableId.blends, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.loadMemberMoreMenuItems(this.blendTable);
 
   }
 
@@ -101,7 +113,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   OnTradeCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqTradeDto;
-    updatedItem.databaseId= this.currentDbId;
+    updatedItem.databaseId = this.currentDbId;
 
     this.labEqDbsFacade.createTrade(updatedItem);
   }
@@ -114,13 +126,9 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.labEqDbsFacade.deleteTrade(id);
   }
 
-  OnTradeSelectedIdChanged(id: string) {
-
-  }
-
   OnCrewCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqCrewDto;
-    updatedItem.databaseId= this.currentDbId;
+    updatedItem.databaseId = this.currentDbId;
 
     this.labEqDbsFacade.createLabEqCrew(updatedItem);
   }
@@ -131,9 +139,5 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   OnCrewDeleteItem(id: string) {
     this.labEqDbsFacade.deleteLabEqCrewById(id);
-  }
-
-  OnCrewSelectedIdChanged(id: string) {
-
   }
 }
