@@ -55,18 +55,6 @@ export class LabEqItemRow {
       return TextInputValidator.validateMaxLength(this.nameLogic, this.maxLengthName);
   }
 
-  // validateMaxLength (logic: TextInputLogic, maxLength: number): boolean {
-  //   if (logic.hasValue) {
-  //     if (logic.value.length > maxLength) {
-  //       logic.errorCode = "fieldMustBeFewerChars";
-  //       logic.errorArgs = { maxLength: maxLength };
-  //       return false;
-  //     }
-  //     logic.errorCode = "";
-  //     return true;
-  //   }
-  // }
-
   // the TableComponent expects textinput logic fields with the name "<propertyname>Logic" for fields you want inline editing for
   nameLogic: TextInputLogic = new TextInputLogic();
   codeLogic: TextInputLogic = new TextInputLogic();

@@ -68,14 +68,6 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     moreMenuItem.icon = "content_copy";
     moreMenuItem.isSvgIcon = false;
     table.moreMenuItems.push(moreMenuItem);
-
-    if (table.id != TableId.trades) {
-      moreMenuItem = new DropdownItem(this.translation.translate("edit"));
-      moreMenuItem.key = MoreKeys.Edit;
-      moreMenuItem.icon = "edit";
-      moreMenuItem.isSvgIcon = false;
-      table.moreMenuItems.push(moreMenuItem);
-    }
   }
 
   ngOnDestroy(): void {
