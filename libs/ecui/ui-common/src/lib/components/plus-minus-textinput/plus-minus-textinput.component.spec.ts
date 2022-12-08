@@ -181,4 +181,9 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.onFocus()
     expect(component.textInput.focused).toBeTruthy();
   });
+
+  it('should focus out on input', () => {
+    component.onFocusOut()
+    expect(component.textInput.focused).toBeFalsy();
+  });
 });
