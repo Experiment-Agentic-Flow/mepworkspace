@@ -86,7 +86,7 @@ const appRoutes: Routes = [
   {
     path: ROUTE_PATHS.API_ERROR,
     loadChildren: () =>
-      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -152,4 +152,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }), SandBoxModule],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
