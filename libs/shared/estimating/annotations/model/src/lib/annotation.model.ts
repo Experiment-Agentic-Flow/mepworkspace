@@ -141,4 +141,7 @@ export interface AnnotationPropertiesToUpdate {
   radius?: number;
   linePattern?: any;
   customDescription?: any;
+  fontFamily?: string;
+  fontSize?: string;
+  fontWeight?: string;
 }
