@@ -182,6 +182,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should not validate quantity for a decimal number when measureType is Count', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 10.23,
         data: {
@@ -196,6 +200,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should validate quantity for a whole number when measureType is Count', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 10,
         data: {
@@ -210,6 +218,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
     });
 
     it('should validate quantity for decimal number when measureType is not Count', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const eventArg = {
         value: 10.23,
         data: {

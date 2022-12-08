@@ -66,7 +66,7 @@ export class AssemblyDetailsGridColumnDefinition {
       }),
       createCustomRule({
         reevaluate: false,
-        message: "Must be a whole number",
+        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyWholeNumberQuantityMessage'),
         validationCallback: this.validateQuantityForCountItems
       }),
     ],
@@ -86,7 +86,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   validateQuantityForCountItems(eventArg): boolean {
     const data: AssemblyItemView = eventArg.data;
-    if(data.measureType === 'Count' && eventArg.value * 100 % 100 != 0){
+    if(data.measureType === 'Count' && !Number.isInteger(eventArg.value)){
       return false;
     }
     return true;
