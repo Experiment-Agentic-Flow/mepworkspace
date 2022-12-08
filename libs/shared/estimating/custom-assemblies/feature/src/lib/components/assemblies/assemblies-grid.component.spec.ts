@@ -198,6 +198,55 @@ describe('AssembliesGridComponent', () => {
 
       expect(deleteRowSpy).not.toHaveBeenCalled();
     });
+
+    it('should select the assembly in the grid corresponding to the selectedAssembly in state', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const assembly: Assembly = {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        createdBy: 'createdBy',
+        modifiedDate: null,
+        modifiedBy: 'modifiedBy',
+        assetName: 'name',
+      };
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+      component.ngOnInit();
+
+      expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
+    });
+
+    it('should deselect all assemblies in the grid when there is no selectedAssembly in state', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+
+      assembliesFacade.selectedAssembly$ = of(null);
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+      component.ngOnInit();
+
+      expect(selectRowsSpy).toHaveBeenCalledWith([undefined], false);
+    });
   });
 
   describe('Grid configuration-setupGridOptions', () => {
