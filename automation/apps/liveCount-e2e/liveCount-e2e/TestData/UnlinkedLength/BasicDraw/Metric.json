@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Draw a 1 segment unlinked length annotation using default layer and style - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -12,7 +12,7 @@
   },
   {
     // Scenario : Draw a 3 segment unlinked length annotation using default layer and style - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -23,7 +23,7 @@
   },
   {
     // Scenario : Draw a 1 segment unlinked length annotation using custom layer and style - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "LCN Auto Layer",
     "linkedState": "Unlinked",
     "pointText": "LCN",
@@ -35,7 +35,7 @@
   },
   {
     // Scenario : Draw a 3 segment unlinked length annotation using custom layer and style - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "LCN Auto Layer",
     "linkedState": "Unlinked",
     "pointText": "LCN",

@@ -33,6 +33,7 @@
     "qty": "Menge",
     "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
     "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+    "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
     "deleteButtonTooltip": "Artikel löschen",
     "deleteButtonDisabledTooltip": "Wählen Sie einen zu löschenden Artikel aus",
     "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",

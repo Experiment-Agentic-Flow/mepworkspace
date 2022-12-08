@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
   AutoCompleteCustomEditor,
@@ -404,7 +404,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   variablesLink: CanvasLink;
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
-  closedDrawingsTabId: string;
+  knownWindowsList: KnownAppWindow[];
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -488,7 +488,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
-    private unitsFacade: UnitsFacade
+    private unitsFacade: UnitsFacade,
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -1114,9 +1114,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
 
-    this.multiWindowService.onMessage().subscribe((value: Message) => {
-      if(value.event === "AddNewEstimateItem") {
-        this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item)=>{
+    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+
+    this.multiWindowService.onWindows().subscribe(knownWindows => {
+      this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+    });
+
+    this.multiWindowService.onMessage().pipe().subscribe((value: Message) => {
+      if (value.event === "AddNewEstimateItem") {
+        this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item) => {
           let browserItem = BrowserListItem.createFromItemDto(item[0], value.data.costCenterId);
           const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
             browserItem,
@@ -1128,9 +1134,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.linkVariablePending = true;
           this.closeEstimateAddItemPopup([[addEstimateTakeoffItem], []], true);
         });
-      }
-      if(value.event === 'tabClosed'){
-        this.closedDrawingsTabId = value.data;
       }
     });
   }
@@ -1659,6 +1662,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
 
     this.destroying = true;
@@ -1974,7 +1978,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           }
           this.linkVariablePending = false;
           this.emptyRowSelected = false;
-          this.sendMessage("estimateAddedSuccessfully");
+          this.sendMessage("estimateItemAddedSuccessfully");
         }
       }, 1000);
     }
@@ -2921,7 +2925,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       localStorage.setItem("emptyItemSelected", "false");
       this.emptyRowSelected = false;
     }
-    else if(!this.emptyRowSelected){
+    else if(!this.emptyRowSelected && this.estimate){
       this.sendMessage('emptyItemSelected', this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
       localStorage.setItem("estimate", JSON.stringify(this.estimate));
@@ -2944,10 +2948,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {
     const estimateItem = this.takeoffCalculatorEstimateItem;
+    let result: FormulaResult;
     if (!estimateItem) {
       return;
     }
-    const result = this.takeoffCalculator.takeoffCalculatorState.result;
+    if(this.takeoffCalculator){
+      result = this.takeoffCalculator.takeoffCalculatorState.result;
+    }
 
     try {
       // this is mainly for easy testing, and a future where we might allow a user to type in result directly...
@@ -3524,60 +3531,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   navigateToDrawingsPage() {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-    localStorage.setItem("parentTabId", this.multiWindowService.id);
-    let currentWindowId = this.multiWindowService.id;
-    let knownWindowsList = this.getKnownWindowsList(currentWindowId);
-    let tabPresentForCurrentEstimate = knownWindowsList.filter((tab) => tab.name === this.estimate.id);
-    let newWindowAdded;
+    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
-    if (knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      this.multiWindowService.onWindows().subscribe(
-        (knownWindows) => {
-          newWindowAdded = knownWindows.filter((window) => window.id !== currentWindowId);
-        },
-        (error) => {
-          console.log("error: " + JSON.stringify(error));
-        }
-      );
+    if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
+      localStorage.setItem("estimateId",this.estimate.id);
+      localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, "_blank");
     }
   }
 
-  getKnownWindowsList(currentWindowId: string): KnownAppWindow[]{
-    let knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== currentWindowId);
-    if(this.closedDrawingsTabId){
-      knownWindowsList = knownWindowsList.filter((window) => window.id !== this.closedDrawingsTabId);
-      this.closedDrawingsTabId = undefined;
-    }
-    return knownWindowsList;
-  }
-
   get selectModalStyle(): { [key: string]: string } {
     return { width: "600px", left: "calc(50% - 305px)", minheight: "484px", height: "auto", top: "calc(50% - 245px)" };
-  }
-
-  loadTakeoffTools(): any[] {
-    let takeoffToolsList = [];
-    let item: { id: string; name: string } = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.area"),
-    };
-    takeoffToolsList.push(item);
-
-    item = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.length"),
-    };
-    takeoffToolsList.push(item);
-
-    item = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.count"),
-    };
-    takeoffToolsList.push(item);
-
-    return takeoffToolsList;
   }
 
   selectPopupApplyClicked(event: selectionInfo) {
@@ -3639,14 +3604,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
 
+      this.estimateItemFacade.selectEstimateItem(estimateItem);
+
+      this.sendMessage('estimateItemSelected', estimateItem);
+
       this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
   }
 
   sendMessage(event: string, data?: any){
-    let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
-
-    knownWindowsList.forEach( tab =>{
+    this.knownWindowsList.forEach( tab =>{
       this.multiWindowService.sendMessage(tab.id , event, data);
     });
   }

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input } from '@angular/core';
-import { ISearchPanelComponent } from '../../interfaces/search-panel-component';
-import { SearchComponentConfig } from '../../interfaces/search-component-config';
+import { ISearchPanelComponent } from '../../models/search-panel-component';
+import { SearchComponentConfig } from '../../models/search-component-config';
 
 @Component({
   selector: 'mep-content-search-search-bar',

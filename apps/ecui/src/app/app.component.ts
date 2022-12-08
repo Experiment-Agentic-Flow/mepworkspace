@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -92,6 +92,26 @@ export class AppComponent implements OnInit {
     else this.menuWidth = this.menuWidths[1];
   }
 
+  @HostListener("window:beforeunload", ["$event"])
+  beforeUnloadHandler(event: FocusEvent): void {
+    this.saveAndClearTabMultiWindowService();
+    localStorage.setItem(this.closeTabs, "true");
+  }
+
+  @HostListener("window:unload", ["$event"])
+  unloadHandler(event: FocusEvent): void {
+    this.saveAndClearTabMultiWindowService();
+    localStorage.removeItem(this.closeTabs);
+    localStorage.removeItem(this.browserRefresh);
+  }
+
+  private saveAndClearTabMultiWindowService(){
+    this.multiWindowService.saveWindow();
+    if (this.location.path().match(this.drawingsURL)) {
+      this.multiWindowService.clear();
+    }
+  }
+
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
@@ -155,31 +175,21 @@ export class AppComponent implements OnInit {
         window.close();
       }
     });
-    window.addEventListener('beforeunload', ()=>{
-        localStorage.setItem(this.closeTabs,"true");
-        if(this.location.path().match(this.drawingsURL)){
-          let parentTabId = localStorage.getItem("parentTabId");
-          this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
-        }
-    });
-    window.addEventListener('unload', ()=>{
-      localStorage.removeItem(this.closeTabs);
-      localStorage.removeItem(this.browserRefresh);
-    });
 
     router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-        localStorage.setItem(this.browserRefresh,"true");
+        localStorage.setItem(this.browserRefresh, JSON.stringify(!router.navigated));
       }
     });
   }
 
   ngOnInit() {
-    if (this.idleTimeout > 0) {
+    //condition not used hence commented
+    // if (this.idleTimeout > 0) {
       // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
       //  if (isTimedOut) this.signOut();
       // });
-    }
+    // }
     this.removeApstrinic();
 
     this.mepAuthenticateFacade.sessionAcquired$
@@ -313,13 +323,16 @@ export class AppComponent implements OnInit {
       if (this.location.path().match(this.drawingsURL)) {
         this.multiWindowService.name = id;
       }
+      else if(this.location.path().match(this.estimateURL)) {
+        localStorage.setItem(id+"-parentTabId", this.multiWindowService.id);
+      }
     });
 
-    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
+    this.sharedEstimateService.mepEstimates$?.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
 
-    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
+    this.sharedEstimateService.mepEstimateName$?.subscribe((data) => {
       if (this.estimateDtos) {
         const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
         if (me) {
@@ -328,7 +341,7 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.utilityService.signOut$.subscribe((data) => {
+    this.utilityService.signOut$?.subscribe((data) => {
       if (data) {
         this.signOut();
       }
@@ -514,6 +527,12 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+  }
+
+  sendMessageToParentTabOnClose(){
+    let estimateId = localStorage.getItem("estimateId");
+    let parentTabId = localStorage.getItem(estimateId+"-parentTabId");
+    this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
   }
 
   languageChanged(event: TranslocoEvents) {

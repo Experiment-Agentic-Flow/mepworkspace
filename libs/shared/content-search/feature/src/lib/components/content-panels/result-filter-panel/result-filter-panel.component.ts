@@ -4,7 +4,6 @@ import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import {
-  ResultFilterCategory,
   ResultFilterFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
