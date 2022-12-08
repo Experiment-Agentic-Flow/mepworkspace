@@ -14,32 +14,31 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,
-    private toastService: ToastService,
     private router: Router
-  ) {}
+  ) { }
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
 
     this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
-      if(selectedDbId){
-      this.labEqDbFacade.loadAllTrades(selectedDbId);
-      this.labEqDbFacade.loadAllLabEqCrews(selectedDbId);
+      if (selectedDbId) {
+        this.labEqDbFacade.loadAllTrades(selectedDbId);
+        this.labEqDbFacade.loadAllLabEqCrews(selectedDbId);
       } else {
-          this.router.navigate(['labor/databases']);
+        this.router.navigate(['labor/databases']);
       }
     });
-   
-   const success$ = zip(
-    this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoaded))
-  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$])),
-    filter(([tradesLoaded, crewsLoaded]) => tradesLoaded && crewsLoaded),
-    mapTo(true)
-  );
 
-  const error$ = merge(
-    this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
-    this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoadError))
-  ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
+    const success$ = zip(
+      this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
+      this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoaded))
+    ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$])),
+      filter(([tradesLoaded, crewsLoaded]) => tradesLoaded && crewsLoaded),
+      mapTo(true)
+    );
+
+    const error$ = merge(
+      this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
+      this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoadError))
+    ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
 
     return merge(success$, error$).pipe(take(1));
   }
