@@ -34,7 +34,8 @@ import {
   SnackbarEntryActionType,
   SpreadsheetRowCellCommandNames,
   SpreadsheetComponent,
-  CommandInfo
+  CommandInfo,
+  UiCommonModule
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
@@ -196,6 +197,7 @@ describe(LabEqRateTableComponent.name, () => {
         BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
+        UiCommonModule,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
