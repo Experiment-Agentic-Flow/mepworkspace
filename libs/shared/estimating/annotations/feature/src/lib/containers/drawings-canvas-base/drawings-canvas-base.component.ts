@@ -131,6 +131,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   adderCanvasValue = 0;
   adderOrElevationValue = 0;
   canvasSettingsAdderValue = 0;
+  selectedEstimateAdderValue = null;
   activeTool: string;
   SPACE_BAR = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
@@ -538,10 +539,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.stateService.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((settings) => {
+    combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$]).pipe(takeWhile(() => this.alive)).subscribe(([settings,currentAdderOrElevationValue]) => {
       this.adderElevationMode = settings.verticalLength;
       if (this.adderElevationMode === 'Adder') {
-        this.canvasSettingsAdderValue = settings.adderValue;
+        this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
         this.setDefaultAddersValue();
       }
     });
@@ -756,6 +757,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Elevation') {
       this.setElevation(this.adderOrElevationValue);
     }
+
+    this.stateService.updateCurrentAdderOrElevationValue(value);
   }
 
   onDrawingSearchChanged(searchText: string) {
@@ -779,9 +782,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.canvasToolbar.openScaleSelector();
       }, 5);
-    }
-    if (this.adderElevationMode === 'Adder') {
-      this.setDefaultAddersValue();
     }
 
     this.cancelMerge();
