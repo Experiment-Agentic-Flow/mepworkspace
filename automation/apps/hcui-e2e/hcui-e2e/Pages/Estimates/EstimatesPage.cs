@@ -20,12 +20,17 @@ namespace hcui_e2e.Pages.Estimates
 
     public string estimateName;
 
+    //By locators
+
     private By _byEstimatesMenu = By.Id("menuEstimates");
     private By _byCreateEstimateButton = By.Id("createEstimate");
     private By _byWithoutDrawingContainer = By.CssSelector(".takeoff-without-container");
     private By _byWithDrawingContainer = By.CssSelector(".takeoff-continue-container");
     private By _byEstimatePopupContent = By.Id("estimatePopupContent");
     private By _byDataTestFieldName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
+
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(_byCreateEstimateButton);
@@ -42,44 +47,44 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _noEstimatesTextDisplayed => WebDriver.FindElement(By.Id("noItemsMessage"));
     private IWebElement _clearSearchIcon => WebDriver.FindElement(By.CssSelector(".dx-datagrid-search-panel .dx-texteditor-buttons-container .dx-icon"));
     private IWebElement _estimatesMenu => WebDriver.FindElement(_byEstimatesMenu);
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-    private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
+
     //Methods
+
     public bool IsCreateEstimateButtonDisplayed => ActionsHelper.IsElementVisible(By.Id("createEstimate"));
     public void ClickCreateEstimateButton()
     {
-      ActionsHelper.IsElementVisible(_byCreateEstimateButton);
+      WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
       ActionsHelper.Click(_createEstimateButton);
     }
 
     public void ClickCreateEstimateButtonFromProjectPage()
     {
-      ActionsHelper.IsElementVisible(By.Id("createEstimateFromProjectsPage"));
+      WaitHelper.WaitUntilElementIsVisible(By.Id("createEstimateFromProjectsPage"));
       ActionsHelper.Click(_createEstimateButtonFromProjectPage);
     }
 
     public void ClickEditEstimateButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("editButton"));
+      WaitHelper.WaitUntilElementIsVisible(By.Id("editButton"));
       ActionsHelper.Click(_editEstimateButton);
     }
 
     public void ClickDeleteEstimateButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("deleteEstimate"));
+      WaitHelper.WaitUntilElementIsVisible(By.Id("deleteEstimate"));
       ActionsHelper.Click(_deleteEstimateButton);
     }
 
     public void ClickYesDeleteButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("modalSubmit"));
+      WaitHelper.WaitUntilElementIsVisible(By.Id("modalSubmit"));
       ActionsHelper.Click(_yesDeleteButton);
-      ActionsHelper.IsElementVisible(By.Id("noItemsMessage"));
+      WaitHelper.WaitUntilElementIsVisible(By.Id("noItemsMessage"));
     }
 
     public void ClickCancelDeleteButton()
     {
-      ActionsHelper.IsElementVisible(By.Id("modalCancel"));
+      WaitHelper.WaitUntilElementIsVisible(By.Id("modalCancel"));
       ActionsHelper.Click(_cancelDeleteButton);
     }
 
@@ -112,7 +117,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void EnterValueInFilterEstimatesTextbox(string value)
     {
-      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"));
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector(".dx-texteditor-input"));
       ActionsHelper.SendKeys(_filterEstimatesTextbox, value);
     }
 
@@ -120,7 +125,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickFirstEstimateDisplayed(string estimateName)
     {
-      ActionsHelper.IsElementVisible(By.CssSelector(".dx-texteditor-input"));
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector(".dx-texteditor-input"));
       ActionsHelper.MoveToElement(_firstEstimate, _byDataTestFieldName);
       ActionsHelper.Click(_firstEstimate);
     }
@@ -131,7 +136,7 @@ namespace hcui_e2e.Pages.Estimates
     }
     public void ClickClearSearchIcon()
     {
-      WaitUntilSpinnerIsNotVisible();
+      WaitForSmallBlueSpinnerToBeInvisible();
       WaitUntilEstimatePopupIsNotVisible();
       ActionsHelper.Click(_clearSearchIcon);
     }
@@ -158,9 +163,11 @@ namespace hcui_e2e.Pages.Estimates
       }
       return isDisplayed;
     }
-    public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]"));
-    public void WaitUntilEstimatePopupIsNotVisible() => ActionsHelper.IsElementInvisible(_byEstimatePopupContent);
+
+    public void WaitUntilEstimatePopupIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byEstimatePopupContent);
+
     public void WaitForSmallBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
+
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
   }
 }

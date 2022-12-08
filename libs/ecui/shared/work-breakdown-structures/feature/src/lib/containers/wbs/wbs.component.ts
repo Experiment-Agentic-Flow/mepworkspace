@@ -51,6 +51,10 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   busy = false;
+  public wbsItemsLoading = false;
+  public keyQuantityTypesLoading = false;
+  public unitsLoading = false;
+
   private unsubscribe = new Subject<void>();
   title: string = 'Wbs System-Level Table';
   keyQuantityTypes: KeyQuantityType[] = [];
@@ -116,6 +120,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   languageChanged() {
     this.loadTranslations();
+    if (this.wbsHierarchy)
+      this.setBreadcrumbs(this.wbsHierarchy.name);
   }
 
   get nameCssColClass(): string {
@@ -152,11 +158,14 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   loadKeyQuantityTypes() {
     if (this.keyQuantityTypeService) {
+      this.keyQuantityTypesLoading = true;
       this.keyQuantityTypeService.getAllKeyQuantityTypes().subscribe((result: KeyQuantityTypeDto[]) => {
         this.loadedKeyQuantityTypes(result);
+        this.keyQuantityTypesLoading = false;
       },
       error => {
         console.log("getAllKeyQuantityTypes error: " + JSON.stringify(error));
+        this.keyQuantityTypesLoading = false;
       });
     }
   }
@@ -170,6 +179,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private initWbsItems() {
+    this.wbsItemsLoading = true;
+
     EditingWbsRow.errorId = '';
     this.busy = true;
 
@@ -177,7 +188,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsTypeId).subscribe(result => {
       this.selectWbsTypes(result);
     });
+  }
 
+  ngOnInit() {
     this.systemWbsesFacade.itemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
       if (data !== undefined && data !== undefined) {
         this.busy = false;
@@ -193,10 +206,19 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
       }
     });
-  }
 
-  ngOnInit() {
-    this.unitRepository.getUnits().subscribe(units => this.units = units);
+    /*
+    this.unitRepository.getUnits().subscribe(units => this.units = units);  
+    */
+
+    this.unitsLoading = true;
+    this.unitRepository.getUnits().subscribe(units => {
+      this.units = units;
+      this.unitsLoading = false;
+    },
+    error => {
+      this.unitsLoading = false;
+    });
 
     this.loadFeatureFlags();
     this.loadKeyQuantityTypes();
@@ -222,21 +244,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
       }
     });
-
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.wbsHierarchy) {
-        this.setBreadcrumbs(this.wbsHierarchy.name);
-      }
-    });
-
-    this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        if (this.wbsHierarchy) {
-          this.setBreadcrumbs(this.wbsHierarchy.name);
-        }
-      });
 
     this.wbsItemsFacade.deletedWbsItem$.pipe(takeUntil(this.unsubscribe)).subscribe(id => {
       if (id) {
@@ -276,7 +283,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.busy = false;
 
         const selectedWbsTypeDtos = selectedWbsTypes.filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto));
-
         this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
 
         const wbsHierarchyDto = selectedWbsTypes.find(dto => WbsTypeDto.isHierarchyWbsType(dto));
@@ -295,6 +301,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           });
 
         this.wbsRows = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
+        this.wbsItemsLoading = false;
 
         this.wbsImportOptions.availableFieldDisplayNames = [];
         this.wbsImportOptions.availableFieldNames = [];
@@ -324,6 +331,10 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         //     });
         // }
       }
+  }
+
+  get loadingData(): boolean {
+    return this.wbsItemsLoading || this.unitsLoading || this.keyQuantityTypesLoading; 
   }
 
   get hasWbsError(): boolean {

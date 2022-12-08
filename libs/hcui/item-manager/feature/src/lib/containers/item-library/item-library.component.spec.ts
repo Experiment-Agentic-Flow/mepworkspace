@@ -1212,11 +1212,11 @@ describe('ItemLibraryComponent', () => {
 
       expect(component.modalParameters.action).toEqual('create');
       expect(component.modalParameters.type).toEqual('folder');
-      expect(component.modalParameters.title).toEqual('itemManager.addNewFolder');
-      expect(component.modalParameters.label).toEqual('itemManager.folderName');
-      expect(component.modalParameters.placeholder).toEqual('itemManager.folderName');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.itemManager.addNewFolder');
+      expect(component.modalParameters.label).toEqual('itemManagerFeature.itemManager.folderName');
+      expect(component.modalParameters.placeholder).toEqual('itemManagerFeature.itemManager.folderName');
       expect(component.modalParameters.cancel).toEqual('cancel');
-      expect(component.modalParameters.submit).toEqual('itemManager.addFolder');
+      expect(component.modalParameters.submit).toEqual('itemManagerFeature.itemManager.addFolder');
       expect(component.modalParameters.sender).toEqual(component);
     });
 
@@ -1229,11 +1229,11 @@ describe('ItemLibraryComponent', () => {
 
       expect(component.modalParameters.action).toEqual('create');
       expect(component.modalParameters.type).toEqual('itemList');
-      expect(component.modalParameters.title).toEqual('itemManager.addNewItemList');
-      expect(component.modalParameters.label).toEqual('itemManager.itemListName');
-      expect(component.modalParameters.placeholder).toEqual('itemManager.itemListName');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.itemManager.addNewItemList');
+      expect(component.modalParameters.label).toEqual('itemManagerFeature.itemManager.itemListName');
+      expect(component.modalParameters.placeholder).toEqual('itemManagerFeature.itemManager.itemListName');
       expect(component.modalParameters.cancel).toEqual('cancel');
-      expect(component.modalParameters.submit).toEqual('itemManager.addItemList');
+      expect(component.modalParameters.submit).toEqual('itemManagerFeature.itemManager.addItemList');
       expect(component.modalParameters.sender).toEqual(component);
     });
 
@@ -1280,10 +1280,10 @@ describe('ItemLibraryComponent', () => {
 
       expect(component.modalParameters.action).toEqual('edit');
       expect(component.modalParameters.type).toEqual('folder');
-      expect(component.modalParameters.title).toEqual('itemManager.editFolderName');
-      expect(component.modalParameters.label).toEqual('itemManager.folderName');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.itemManager.editFolderName');
+      expect(component.modalParameters.label).toEqual('itemManagerFeature.itemManager.folderName');
       expect(component.modalParameters.cancel).toEqual('cancel');
-      expect(component.modalParameters.submit).toEqual('itemManager.editFolder');
+      expect(component.modalParameters.submit).toEqual('itemManagerFeature.itemManager.editFolder');
       expect(component.modalParameters.sender).toEqual(component);
     });
 
@@ -1297,10 +1297,10 @@ describe('ItemLibraryComponent', () => {
 
       expect(component.modalParameters.action).toEqual('edit');
       expect(component.modalParameters.type).toEqual('itemList');
-      expect(component.modalParameters.title).toEqual('itemManager.editItemListName');
-      expect(component.modalParameters.label).toEqual('itemManager.itemListName');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.itemManager.editItemListName');
+      expect(component.modalParameters.label).toEqual('itemManagerFeature.itemManager.itemListName');
       expect(component.modalParameters.cancel).toEqual('cancel');
-      expect(component.modalParameters.submit).toEqual('itemManager.editItemList');
+      expect(component.modalParameters.submit).toEqual('itemManagerFeature.itemManager.editItemList');
       expect(component.modalParameters.sender).toEqual(component);
     });
   });

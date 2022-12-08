@@ -148,6 +148,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             commit: this.onCommitButtonClicked.bind(this),
             cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
+            closeTakeoffPanel: this.onCancelButtonClicked.bind(this),
           },
         });
       });
