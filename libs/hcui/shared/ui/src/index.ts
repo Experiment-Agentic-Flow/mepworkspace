@@ -9,7 +9,7 @@ export * from './lib/models/size-type';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
 export * from './lib/components/messages/notification-card/notification-card.component';
 export * from './lib/components/color-selector/color-selector.component';
-export * from './lib/directives/auto-focus/auto-focus.directive';
+export * from './lib/directives/auto-select/auto-select.directive';
 export * from './lib/directives/scroll-into-view/scroll-into-view.directive';
 export * from './lib/components/accordion/accordion.component';
 export * from './lib/models/takeoff-identifier';

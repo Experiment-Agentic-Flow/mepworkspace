@@ -34,7 +34,7 @@ export class ItemManagerEffects {
         catchError(_ => {
           return of(
             // ItemManagerActions.saveFolderUndo(action.payload.id)),
-            ItemManagerActions.loadFolderError(this.translocoService.translateObject('itemManager.loadError'))
+            ItemManagerActions.loadFolderError(this.translocoService.translateObject('itemManagerFeature.itemManager.loadError'))
           );
         })
       )
@@ -51,7 +51,7 @@ export class ItemManagerEffects {
         catchError(_ => {
           return of(
             // ItemManagerActions.saveFolderUndo(action.payload.id)),
-            ItemManagerActions.saveFolderError(this.translocoService.translateObject('itemManager.saveError'))
+            ItemManagerActions.saveFolderError(this.translocoService.translateObject('itemManagerFeature.itemManager.saveError'))
           );
         })
       );
@@ -67,7 +67,7 @@ export class ItemManagerEffects {
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.editFolderError(this.translocoService.translateObject('itemManager.editError'))
+            ItemManagerActions.editFolderError(this.translocoService.translateObject('itemManagerFeature.itemManager.editError'))
           );
         })
       );
@@ -100,7 +100,7 @@ export class ItemManagerEffects {
         }),
         catchError(_ => {
           return of(
-            ItemManagerActions.loadItemListError(this.translocoService.translateObject('itemManager.loadItemListError'))
+            ItemManagerActions.loadItemListError(this.translocoService.translateObject('itemManagerFeature.itemManager.loadItemListError'))
           );
         })
       )
@@ -175,7 +175,7 @@ export class ItemManagerEffects {
         ]),
       catchError(_ => {
         return of(
-          ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
+          ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManagerFeature.itemManager.createCustomItemError'))
         );
       })
     ));
@@ -188,7 +188,7 @@ export class ItemManagerEffects {
         ]),
       catchError(_ => {
         return of(
-          ItemManagerActions.editCustomItemError(this.translocoService.translateObject('itemManager.editCustomItemError'))
+          ItemManagerActions.editCustomItemError(this.translocoService.translateObject('itemManagerFeature.itemManager.editCustomItemError'))
         );
       })
     ));
@@ -250,7 +250,7 @@ export class ItemManagerEffects {
               }),
               catchError(_ => {
                 return of(
-                  ItemManagerActions.getItemListPartsError(this.translocoService.translateObject('itemManager.getPartListError'))
+                  ItemManagerActions.getItemListPartsError(this.translocoService.translateObject('itemManagerFeature.itemManager.getPartListError'))
                 );
               })
           );
@@ -262,7 +262,7 @@ export class ItemManagerEffects {
     concatMap(action => {
       return this.itemManagerService.deleteCustomItem(action.payload).pipe(
         map(result => ItemManagerActions.deleteCustomItemSuccess(result)),
-        catchError(_ => of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManager.deleteCustomItemError'))))
+        catchError(_ => of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManagerFeature.itemManager.deleteCustomItemError'))))
       );
     })
   ));
