@@ -26,7 +26,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
-import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
+import { AutoSelectDirective } from './directives/auto-select/auto-select.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -65,7 +65,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
-    AutoFocusDirective,
+    AutoSelectDirective,
     AccordionComponent,
     PricingLaborComponent,
     LengthCountAssemblyComponent,
@@ -79,7 +79,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NotificationCardComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
-    AutoFocusDirective,
+    AutoSelectDirective,
     PricingLaborComponent,
     AccordionComponent,
     LengthCountAssemblyComponent,
