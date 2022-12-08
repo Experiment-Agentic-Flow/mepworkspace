@@ -269,6 +269,7 @@ describe('AssembliesTakeoffComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       takeoffAddAssemblyComponentComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);

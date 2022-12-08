@@ -44,8 +44,8 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(AssembliesTakeoffComponent),
         MockComponent(TakeoffSearchComponent),
         MockComponent(FavoritesTakeoffComponent),
-        MockComponent(HvacTakeoffComponent),
         MockComponent(CustomItemsOverviewComponent),
+        MockComponent(HvacTakeoffComponent)
       ],
     }).compileComponents();
   });
@@ -131,6 +131,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       takeoffSearchComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -240,6 +241,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       assembliesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -331,6 +333,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       favoritesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -426,6 +429,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       customItemsOverviewComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
