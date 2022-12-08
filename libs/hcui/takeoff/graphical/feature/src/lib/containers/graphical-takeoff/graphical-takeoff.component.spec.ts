@@ -88,7 +88,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: StateService, useValue: stateServiceStub },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
         { provide: NavigationFacade, useValue: navigationFacadeStub },
-        { provide: ToastService, useFuseValue: toastServiceStub },
+        { provide: ToastService, useValue: toastServiceStub },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
       ],
     }).compileComponents();
