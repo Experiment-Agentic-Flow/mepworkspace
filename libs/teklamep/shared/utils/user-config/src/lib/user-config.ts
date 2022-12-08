@@ -285,7 +285,7 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
-    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam]
+    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam]
     ? window[this.inputObjectName][wpfOpenModeUrlParam]
     :undefined;
 

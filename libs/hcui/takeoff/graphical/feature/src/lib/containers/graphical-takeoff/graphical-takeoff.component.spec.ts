@@ -34,21 +34,22 @@ describe('GraphicalTakeoffComponent', () => {
     const toastServiceStub = MockService(ToastService);
 
     const stateServiceStub = MockService(StateService, {
-      currentAnnotation$: EMPTY,
-      isAnnotationGroupUpdated$: EMPTY,
-      featureAutomaticFittings$: EMPTY,
-      isAnnotationGroupDeleted$: EMPTY,
+      selectedEstimate$: of(<any>{ industry: undefined }),
+      currentAnnotation$: of(<any>{ id: '12345' }),
+      isAnnotationGroupUpdated$: of(false),
+      featureAutomaticFittings$: of(false),
+      isAnnotationGroupDeleted$: of(false),
       currentLineItemQuantity$: EMPTY,
-      selectedDrawing$: EMPTY,
-      selectedEstimateId$: of(undefined),
-      isAssembliesTakeoffEnabled$: EMPTY,
-      currentAnnotationQuantities$: EMPTY,
-      annotationGroups$: EMPTY,
-      isDevAddTakeoffSagaEnabled$: EMPTY,
-      isAutoFittingsToggled$: EMPTY,
-      selectedLineItem$: EMPTY,
-      userId$: of(undefined),
-      hvacIndustryEnabled$: EMPTY,
+      selectedDrawing$: of(<any>{}),
+      selectedEstimateId$: of('1234'),
+      isAssembliesTakeoffEnabled$: of(false),
+      currentAnnotationQuantities$: of(<any>{}),
+      annotationGroups$: of(<any>[]),
+      isDevAddTakeoffSagaEnabled$: of(false),
+      isAutoFittingsToggled$: of(false),
+      selectedLineItem$: of(),
+      userId$: of('12343'),
+      hvacIndustryEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -58,8 +59,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
-      saveAnnotationsSuccess$: EMPTY,
-      updateScaleSuccess$: EMPTY,
+      saveAnnotationsSuccess$: of(false),
+      updateScaleSuccess$: of(false),
       deleteTakeoff: () => {},
       saveAnnotations: () => {},
       updateAnnotationGroup: () => {},
@@ -92,6 +93,14 @@ describe('GraphicalTakeoffComponent', () => {
       ],
     }).compileComponents();
   }));
+
+  it('should create component', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
@@ -739,6 +748,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         });
 
@@ -752,11 +762,13 @@ describe('GraphicalTakeoffComponent', () => {
         });
       }));
 
-      it('should create annotation group when add takeoff item measure type changed', () => {
+      it('should create annotation group when add takeoff item measure type changed', fakeAsync(() => {
         takeoffBottomComponent.takeoffMeasureTypeChanged.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1' },
           measureType: ItemMeasureType.Length,
         });
+
+        tick();
 
         expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
           drawingId: 'Drawing-id-1',
@@ -764,7 +776,7 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
         });
-      });
+      }));
 
       it('should reset current annotation when add takeoff item quantity cleared', fakeAsync(() => {
         takeoffBottomComponent.takeoffQuantityCleared.emit({
@@ -800,6 +812,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         });
 
@@ -887,6 +900,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: jasmine.createSpy('commit'),
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -936,6 +950,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -993,6 +1008,7 @@ describe('GraphicalTakeoffComponent', () => {
               commit: () => {},
               cancel: () => {},
               clearItemQuantity: () => {},
+              closeTakeoffPanel: () => {},
             },
           };
           const takeoffBottomPanelComponent = fixture.debugElement
@@ -1019,6 +1035,7 @@ describe('GraphicalTakeoffComponent', () => {
             cancel: () => {},
             clearItemQuantity: () => {},
             setQuantity: jasmine.createSpy('setQuantity'),
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -1042,6 +1059,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -1098,6 +1116,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1129,24 +1148,25 @@ describe('GraphicalTakeoffComponent', () => {
           .injector.get(DrawingsCanvasBaseComponent);
       });
 
-      it('should clear quantity of takeoff item when canvas cancel', fakeAsync(() => {
+      it('should close the takeoff panel on canvas cancel', fakeAsync(() => {
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
             commit: () => {},
             cancel: () => {},
-            clearItemQuantity: jasmine.createSpy('clearItemQuantity'),
+            clearItemQuantity: () => {},
+            closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
         takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
-        tick(0);
+        tick();
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} });
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: false } });
 
-        expect(takeoffAddItemComponentReadyEventArgs.api.clearItemQuantity).toHaveBeenCalled();
+        expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).toHaveBeenCalled();
       }));
     });
 
@@ -1158,6 +1178,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1425,8 +1446,7 @@ describe('GraphicalTakeoffComponent', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);    
     fixture.detectChanges();
 
     const mockEventData = {
@@ -1438,6 +1458,8 @@ describe('GraphicalTakeoffComponent', () => {
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
+
+    fixture.detectChanges();
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     const annotationDetails = {

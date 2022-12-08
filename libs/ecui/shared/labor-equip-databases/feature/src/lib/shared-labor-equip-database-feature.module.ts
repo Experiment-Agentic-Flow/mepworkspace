@@ -9,12 +9,11 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-//import { SharedLabEqTradesDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { LabEqDbRowComponent } from './components/labeqdbrow/labeqdb-row.component';
-import { LabEqDbTablesComponent } from './containers/labeqdbtables/labeqdbtables.component';
-import { LabEqTableRowComponent } from './components/labeqtable-row/labeqtable-row.component';
 import { LabEqRateTableComponent } from './containers/labeqratetable/labeqratetable.component';
 import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { LabEqDbTableComponent } from './components/labeq-db-table/labeq-db-table.component';
+import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
+import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/db-tables-container';
 
 @NgModule({
   imports: [
@@ -32,9 +31,9 @@ import { TradePieceListSidePanelComponent } from './containers/tradepiecelist-si
   ],
   declarations: [
     TradePieceListSidePanelComponent,
-    LabEqDbRowComponent, 
-    LabEqDbTablesComponent, 
-    LabEqTableRowComponent, 
-    LabEqRateTableComponent]
+    LabEqDbTableComponent,
+    LabEqRateTableComponent,
+    LabEqDatabasesContainer,
+    LabEqDatabaseTablesContainer]
 })
 export class SharedLabEqDbFeatureModule {}

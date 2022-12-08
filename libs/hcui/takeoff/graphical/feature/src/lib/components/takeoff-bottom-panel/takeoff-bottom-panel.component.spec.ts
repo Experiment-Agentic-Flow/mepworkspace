@@ -17,6 +17,7 @@ import {
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -47,6 +48,7 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(TakeoffSearchComponent),
         MockComponent(FavoritesTakeoffComponent),
         MockComponent(CustomItemsOverviewComponent),
+        MockComponent(HvacTakeoffComponent)
       ],
     }).compileComponents();
   }));
@@ -132,6 +134,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       takeoffSearchComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -241,6 +244,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       assembliesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -332,6 +336,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       favoritesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -427,6 +432,7 @@ describe('GraphicalPanelBottomComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       customItemsOverviewComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
