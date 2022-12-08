@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomItemHelper;
+using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
@@ -22,13 +23,14 @@ namespace hcui_e2e.Steps.SummarySteps
     private NavigationMenuPage _navigationMenuPage;
     private ContentSearchHelper _contentSearchHelper;
     private SummaryPage _summaryPage;
+    private SummaryHelper _summaryHelper;
     private string _scenarioRegionIndustry;
 
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
     string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
     private string quantity = "10";
 
-    public EditItemNetPriceSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage)
+    public EditItemNetPriceSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage, SummaryHelper summaryHelper)
     {
       _auditTrailPage = auditTrailPage;
       _scenarioContext = scenarioContext;
@@ -36,6 +38,7 @@ namespace hcui_e2e.Steps.SummarySteps
       _contentSearchHelper = contentSearchHelper;
       _summaryPage = summaryPage;
       _navigationMenuPage = navigationMenuPage;
+      _summaryHelper = summaryHelper;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
@@ -83,7 +86,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [When(@"the estimator changes net price for the item")]
     public void WhenTheEstimatorChangesNetPriceForTheItem()
     {
-      _summaryPage.EnterNewValueInGridCell(_scenarioRegionIndustry, summaryData, 0, SummaryGridColumns.netPrice);
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, summaryData, 0, SummaryGridColumns.netPrice);
     }
 
     [Then(@"the discount multiplier for the item is correct")]
