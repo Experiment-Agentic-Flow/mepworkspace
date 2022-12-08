@@ -1,7 +1,7 @@
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TableId } from "../labeqdbtables/labeqdbtables.component";
+import { TableId } from "./tablels";
 
 // basic record interface to cover all labeq items this panel manages
 export interface LabEqItem {
@@ -54,18 +54,6 @@ export class LabEqItemRow {
   validateNameKey(): boolean {
       return TextInputValidator.validateMaxLength(this.nameLogic, this.maxLengthName);
   }
-
-  // validateMaxLength (logic: TextInputLogic, maxLength: number): boolean {
-  //   if (logic.hasValue) {
-  //     if (logic.value.length > maxLength) {
-  //       logic.errorCode = "fieldMustBeFewerChars";
-  //       logic.errorArgs = { maxLength: maxLength };
-  //       return false;
-  //     }
-  //     logic.errorCode = "";
-  //     return true;
-  //   }
-  // }
 
   // the TableComponent expects textinput logic fields with the name "<propertyname>Logic" for fields you want inline editing for
   nameLogic: TextInputLogic = new TextInputLogic();
