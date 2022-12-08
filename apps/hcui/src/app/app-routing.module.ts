@@ -67,6 +67,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { DistributorsGuard } from './services/guards/distributors.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import {
   AssembliesComponent,
@@ -255,10 +256,13 @@ const appRoutes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
+      distributorGuard: {
+        redirectTo: '',
+        useDefaultRedirect: true,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
