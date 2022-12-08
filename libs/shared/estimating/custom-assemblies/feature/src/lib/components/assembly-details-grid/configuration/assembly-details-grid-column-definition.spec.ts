@@ -181,52 +181,35 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect(result).toBeTruthy();
     });
 
-    it('should not validate quantity for a rational number when measureType is Count and hasMateria3DImage is true', () => {
+    it('should not validate quantity for a decimal number when measureType is Count', () => {
       const eventArg = {
         value: 10.23,
         data: {
           measureType: 'Count',
-          hasMateria3DImage: true,
           quantity: { oldValue: 1, value: 10 },
         },
       };
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountMeasureWith3D(eventArg);
+      const result = definitions.validateQuantityForCountItems(eventArg);
       expect(result).toBeFalsy();
     });
 
-    it('should validate quantity for a rational number when measureType is Count and hasMateria3DImage is false', () => {
-      const eventArg = {
-        value: 10.23,
-        data: {
-          measureType: 'Count',
-          hasMateria3DImage: false,
-          quantity: { oldValue: 1, value: 10 },
-        },
-      };
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountMeasureWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
-    it('should validate quantity for whole number when measureType is Count and hasMateria3DImage is true', () => {
+    it('should validate quantity for a whole number when measureType is Count', () => {
       const eventArg = {
         value: 10,
         data: {
           measureType: 'Count',
-          hasMateria3DImage: true,
           quantity: { oldValue: 1, value: 10.23 },
         },
       };
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountMeasureWith3D(eventArg);
+      const result = definitions.validateQuantityForCountItems(eventArg);
       expect(result).toBeTruthy();
     });
 
-    it('should validate quantity for a rational number when measureType is not Count', () => {
+    it('should validate quantity for decimal number when measureType is not Count', () => {
       const eventArg = {
         value: 10.23,
         data: {
@@ -236,7 +219,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       };
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountMeasureWith3D(eventArg);
+      const result = definitions.validateQuantityForCountItems(eventArg);
       expect(result).toBeTruthy();
     });
   });
