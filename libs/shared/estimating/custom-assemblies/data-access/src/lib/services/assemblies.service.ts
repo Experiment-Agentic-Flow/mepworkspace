@@ -61,7 +61,7 @@ export class AssembliesService {
 
 
   duplicateAssembly(fileId: string) {
-    return this.httpClient.post<Assembly>(`${this.assembliesConfig.assetURI}/files/duplicate/${fileId}`,{
+    return this.httpClient.post<Assembly>(`${this.assembliesConfig.assetURI}/files/duplicate`,{
       fileId :fileId
     })
     .pipe(
