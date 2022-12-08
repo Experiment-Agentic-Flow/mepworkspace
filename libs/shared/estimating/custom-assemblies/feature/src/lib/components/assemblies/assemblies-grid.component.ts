@@ -78,6 +78,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid.instance.deleteRow(this.draggedRowIndex);
       }
     });
+
+    this.assembliesFacade.selectedAssembly$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedAssembly) =>
+        selectedAssembly
+          ? this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly.id], false)
+          : this.mepGrid?.dxGrid.instance.selectRows([undefined], false)
+      );
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
