@@ -258,11 +258,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       title: this.translocoService.translate('itemManagerFeature.favorites.createList'),
       name: {
         label: this.translocoService.translate('name'),
-        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        placeholder: this.translocoService.translate('itemManagerFeature.itemManager.namePlaceholder'),
         value: '',
       },
       industry: {
-        label: this.translocoService.translate('itemManager.industry'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.industry'),
         value: {
           industry: this.companyIndustry,
           localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()),
@@ -295,11 +295,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       title: this.translocoService.translate('itemManagerFeature.favorites.editList'),
       name: {
         label: this.translocoService.translate('name'),
-        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        placeholder: this.translocoService.translate('itemManagerFeature.itemManager.namePlaceholder'),
         value: this.selectedFavoriteList.name,
       },
       industry: {
-        label: this.translocoService.translate('itemManager.industry'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.industry'),
         value: {
           localisedIndustry: this.selectedFavoriteList.industry, // localized when the grid datasource was set
           industry: industryLookup.industry,
@@ -334,7 +334,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     }
 
     return {
-      label: this.translocoService.translate('itemManager.contentLanguage'),
+      label: this.translocoService.translate('itemManagerFeature.itemManager.contentLanguage'),
       value: !!preselected ? { ...preselected } : undefined,
     };
   }

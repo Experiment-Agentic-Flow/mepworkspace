@@ -1,13 +1,13 @@
-<div class="alerts-header">
+<div class="alerts-header" *ngIf="isPremium">
   <h4>Alerts</h4>
 </div>
 <div class="modus-content-columns">
-  <div *ngIf="!isPremium" class="non-premium-message">
-    <p>This feature enables users to receive reports outside the tool and share these reports with other users.</p>
+  <div *ngIf="!isPremium" class="modus-content p-4 non-premium-message">
+    <h1>Alerts</h1>
     <p></p>
-    <p><a href="https://go.trimble.com/construction-analytics-general-contact-us.html">Contact us</a> to gain access to
-      the full power of Construction Analytics.</p>
-    <!-- Click <a target="_blank" (click)="sendMarketingEmail()">here</a> to be contacted by an account representative to gain access to the full power of Construction Analytics. -->
+    This feature enables users to receive reports outside the tool and share these reports with other users
+    <p></p>
+    <p>Click <a target="_blank" (click)="sendMarketingEmail()">here</a> to be contacted by an account representative to gain access to the full power of Construction Analytics.</p>
   </div>
   <div class="modus-panel panel-lg shadow-lg" *ngIf="isPremium">
     <div class="add-button-header">

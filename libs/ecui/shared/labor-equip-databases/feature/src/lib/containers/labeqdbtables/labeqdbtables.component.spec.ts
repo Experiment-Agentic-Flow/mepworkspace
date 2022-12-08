@@ -1078,12 +1078,7 @@ describe(LabEqDbTablesComponent.name, () => {
     component.databaseNameEditingComplete();
 
   });
-
-  it("labEqDbCreationSuccess", () => {
-    component.labEqItemCreationSuccess(TableId.trades, "");
-    component.labEqItemCreationSuccess(TableId.trades, "1");
-  });
-
+  
   it("cardCheckBoxClicked", () => {
     component.cardCheckBoxClicked(TableId.rateTables);
     component.cardCheckBoxClicked("");
