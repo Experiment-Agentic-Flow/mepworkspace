@@ -33,9 +33,14 @@ Scenario: Edit net price - DB content source
 	And the estimator takes off the content
 	And the estimator navigates to Summary
 	When the estimator changes net price for the item
-	Then the discount multiplier for the item is correct
-	And the total price for the item is correct
-  And the total price on the footer of the page is correct
+ #   And the estimator edits discount multiplier for the item
+ #   And the estimator edits labor for the item
+	 Then the discount multiplier for the item is correct
+ #   And the net price for the item is correct
+	 And the total price for the item is correct
+     And the total price on the footer of the page is correct
+ #   And the total labor for the item is correct
+ #   And the total labor on the footer of the page is correct
 
 	Examples:
 		| regionIndustry |
