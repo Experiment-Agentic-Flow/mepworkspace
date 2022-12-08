@@ -1,22 +1,20 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
-import { MockComponent } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
-  CustomItemsOverviewComponent,
+  AssembliesTakeoffComponent, CustomItemsOverviewComponent,
   FavoritesTakeoffComponent,
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffAuditTrailComponent,
-  TakeoffSearchComponent,
-  AssembliesTakeoffComponent,
-  TakeoffCommittedEventArgs,
+  TakeoffAuditTrailComponent, TakeoffCommittedEventArgs, TakeoffSearchComponent
 } from '@hcworkspace/takeoff/estimate/feature';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { MockComponent } from 'ng-mocks';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -37,8 +35,8 @@ describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [
         TakeoffBottomPanelComponent,
         SliderPanelMockComponent,
@@ -46,10 +44,11 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(AssembliesTakeoffComponent),
         MockComponent(TakeoffSearchComponent),
         MockComponent(FavoritesTakeoffComponent),
+        MockComponent(HvacTakeoffComponent),
         MockComponent(CustomItemsOverviewComponent),
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
