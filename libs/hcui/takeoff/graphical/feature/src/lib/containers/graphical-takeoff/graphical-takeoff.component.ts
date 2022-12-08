@@ -261,7 +261,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onActiveToolbarItemChange() {
     //Added to resolve HON-11987
     //On click custom item tab set selected item without open side panel
-    //Eventhough moved from custom item to library selected item in state
+    //Even though moved from custom item to library selected item in state
     //To remove added below function to clear
     this.stateService.clearSelectedLineItem();
     setTimeout(() => {
@@ -269,22 +269,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME }) {
+  onCanvasCallback(e: any) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.takeoffAddItemPanelApi.commit();
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        this.cancelRun();
+        if (e.data.isExternal === false) {
+          // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
+          this.takeoffAddItemPanelApi.closeTakeoffPanel();
+        }
         break;
     }
   }
 
   cancelRun() {
-    // Previously this function was only invoked when the user had right clicked and selected to cancel the run from within the canvas itself.
-    // A recent change (HON-11170) means this function will now invoke on both an explicit cancel from the canvas and also when the run is cancelled by
-    // changing the measureType or clearing the quantity. In the later case we are also starting a new run and do not want to close the panel.
-    // The current workaround is to clear the quantity and leave the panel open. The panel will have to to be closed manually until this issue is resolved.
     this.takeoffAddItemPanelApi.clearItemQuantity();
   }
 
@@ -420,7 +419,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
-    this.createAnnotationGroup(e.estimateLineItem.id, e.measureType);
+    this.stateService.resetCurrentTakeoff();
+    setTimeout(() => {
+      this.createAnnotationGroup(e.estimateLineItem.id, e.measureType);
+    });
   }
 
   onTakeoffQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {

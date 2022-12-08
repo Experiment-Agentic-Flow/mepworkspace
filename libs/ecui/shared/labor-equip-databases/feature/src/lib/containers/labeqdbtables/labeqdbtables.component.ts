@@ -129,16 +129,7 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
   }
 
   ngOnInit() {
-    //console.log("lifecycle hook called: ngOnInit");
-
-    this.labEqDbsFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {
-      if (createdId) {
-        let id = createdId ? createdId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
-        this.labEqItemCreationSuccess(TableId.databases, id);
-      }
-    });
-
-
+    
     this.labEqDbsFacade.databaseError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.labEqDbItemCreationFailure(TableId.databases, error);
@@ -170,13 +161,6 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
     this.labEqDbsFacade.crewsError$.pipe(takeUntil(this.unsubscribe)).subscribe((error) => {
       if (error) {
         this.labEqDbItemCreationFailure(TableId.crews, error);
-      }
-    });
-
-    this.labEqDbsFacade.createdCrewId$.pipe(takeUntil(this.unsubscribe)).subscribe((createdId) => {
-      if (createdId) {
-        let id = createdId ? createdId.toString() : undefined; // not sure why createdId can be a number, but .toString() solves the problem
-        this.labEqItemCreationSuccess(TableId.crews, id);
       }
     });
 
@@ -828,19 +812,6 @@ export class LabEqDbTablesComponent implements OnInit, OnDestroy, AfterViewCheck
         }
       }
     }
-  }
-
-  labEqItemCreationSuccess(tableId: TableId, createId: string) {
-    let message = "";
-    if (createId && tableId === TableId.databases) {
-      message = this.translation.translate("labeqdbs.createSuccessMessage");
-      this.labEqDbsFacade.clearCreatedLabEqDb();
-    } else if (createId && tableId === TableId.trades) {
-     // this.labEqTradesFacade.clearCreatedLabEqTrade();
-    }
-
-    if (message)
-      this.showSnackbar(message, SnackbarEntryMessageType.Success);
   }
 
   labEqDbItemCreationFailure(tableId: TableId, error: any) {
