@@ -9,7 +9,7 @@
 @import './styles/ngselect-overrides';
 
 @import '../../../assets/shared/icons/trimble-icons.scss';
-@import '../../../trimbleStyles/ng-bootstrap-overrides/_tooltips.scss';
+@import 'trimbleThemes/hcui/libraries/ng-bootstrap-overrides/tooltips.scss';
 @import '../../../trimbleStyles/font.scss';
 @import '../../../trimbleStyles/buttons.scss';
 @import '../../../trimbleStyles/inputs.scss';

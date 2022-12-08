@@ -3541,29 +3541,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return { width: "600px", left: "calc(50% - 305px)", minheight: "484px", height: "auto", top: "calc(50% - 245px)" };
   }
 
-  loadTakeoffTools(): any[] {
-    let takeoffToolsList = [];
-    let item: { id: string; name: string } = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.area"),
-    };
-    takeoffToolsList.push(item);
-
-    item = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.length"),
-    };
-    takeoffToolsList.push(item);
-
-    item = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.count"),
-    };
-    takeoffToolsList.push(item);
-
-    return takeoffToolsList;
-  }
-
   selectPopupApplyClicked(event: selectionInfo) {
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {

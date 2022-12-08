@@ -349,6 +349,7 @@ export function setupRows(numRows: number, component: EstimateComponent) {
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
+  let getActiveViewRecSpy: jasmine.Spy;
 
   const takeoffCalculatorComponent = jasmine.createSpyObj('TakeoffCalculatorComponent', ['takeoffCalculator']);
 
@@ -367,7 +368,8 @@ describe('EstimateComponent', () => {
     estimateItem.estimate.units = repositoryByKeyForUnits;
     estimateItem.canvasLinks = {};
     const viewState = TestBed.inject(ViewState);
-    spyOn(viewState, 'getActiveViewRec').and.returnValue(estimateItem as any);
+    getActiveViewRecSpy = spyOn(viewState, 'getActiveViewRec');
+    getActiveViewRecSpy.and.returnValue(estimateItem as EstimateItem);
 
     // But not this, which is required
     fixture.detectChanges();
@@ -1189,7 +1191,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffCalculator = takeoffCalculatorComponent;
     component.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem = jasmine.createSpy();
-    component.takeoffCalculator.isAutoFormulaLoaded = jasmine.createSpy();
+    component.takeoffCalculator.isAutoFormulaLoaded = jasmine.createSpy('isAutoFormulaLoaded').and.returnValue(true);
     component.panelToolbarItemTakeoffCalc.selected = true;
     component.gridSelectedItemChanged(new ViewRow(new EstimateItem('eid', 'id')));
     expect(component.takeoffCalculatorEstimateItem).toBeDefined();
@@ -1520,7 +1522,42 @@ describe('EstimateComponent', () => {
     component.panelToolbarHelper.findAndEnableItem();
   });
 
-   afterEach(() => {
+  it('should assign canvas link value from estimate item canvasLinks', () => {
+    const variable = new Variable();
+    variable.id = 'v-123';
+    variable.name = 'X';
+    variable.initialValue = 1;
+
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.annotationId = 'a-123';
+    takeoffVariable.drawingId = 'd-123';
+
+    let canvasLink = new CanvasLink();
+    canvasLink.annotationId = 'a-123';
+    canvasLink.drawingId = 'd-123';
+    canvasLink.variableId = 'v-123';
+    canvasLink.variableName = 'X';
+
+    const estimate = new Estimate('', '');
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.estimate.units = repositoryByKeyForUnits;
+    estimateItem.canvasLinks = { [canvasLink.variableName]: canvasLink };
+
+    const value = { value: JSON.stringify({ variable: takeoffVariable }) };
+
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+    getActiveViewRecSpy.and.returnValue(estimateItem);
+
+    component.onLinkingAnnotationToVariable(value);
+
+    expect(component.variablesLink).toEqual(canvasLink);
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
+    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
+  });
+
+  afterEach(() => {
     TestBed.resetTestingModule();
   });
 });
