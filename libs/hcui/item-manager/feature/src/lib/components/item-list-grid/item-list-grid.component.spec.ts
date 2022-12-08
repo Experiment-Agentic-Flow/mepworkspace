@@ -16,8 +16,7 @@ describe('ItemListGridComponent', () => {
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
-      userId$: EMPTY,
-      priceAndLaborUnitFeatureEnabled$: EMPTY,
+      userId$: EMPTY
     });
 
     const gridConfig = <any>{
