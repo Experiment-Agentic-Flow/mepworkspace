@@ -131,7 +131,7 @@ export const estimateTakeoffRoutes = (menuType) => [
       },
       {
         path: 'hvac',
-        children: [...takeoffHvacFeatureRoutes],
+        loadChildren: () => import('@hcworkspace/hcui/takeoff/hvac/feature').then((m) => m.HcuiTakeoffHvacFeatureModule),
         data: {
           breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },

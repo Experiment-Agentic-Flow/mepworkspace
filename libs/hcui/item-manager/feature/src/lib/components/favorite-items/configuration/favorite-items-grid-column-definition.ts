@@ -34,7 +34,7 @@ export class FavoriteItemsGridColumnDefinition {
 
   itemType = createColumnOptions({
     dataField: 'itemType',
-    caption: this.translocoService.translate('itemManager.itemType'),
+    caption: this.translocoService.translate('itemManagerFeature.itemManager.itemType'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"20%"
@@ -42,7 +42,7 @@ export class FavoriteItemsGridColumnDefinition {
 
   manufacturer = createColumnOptions({
     dataField: 'manufacturer',
-    caption: this.translocoService.translate('itemManager.manufacturer'),
+    caption: this.translocoService.translate('itemManagerFeature.itemManager.manufacturer'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"15%"

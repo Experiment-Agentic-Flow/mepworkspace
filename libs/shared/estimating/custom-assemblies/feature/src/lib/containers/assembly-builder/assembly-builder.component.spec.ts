@@ -226,7 +226,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const expectedAssemblyFolder = {
         id: '123456',
-        path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Sewerage_0/Pipe_0',
+        path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Sewerage_0/Wire_0',
       } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
@@ -242,7 +242,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const expectedAssemblyFolder = {
         id: '123456',
-        path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies',
+        path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical',
       } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
