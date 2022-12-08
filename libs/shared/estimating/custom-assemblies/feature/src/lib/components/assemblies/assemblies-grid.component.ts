@@ -81,11 +81,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
     this.assembliesFacade.selectedAssembly$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedAssembly) =>
-        selectedAssembly
-          ? this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly.id], false)
-          : this.mepGrid?.dxGrid.instance.selectRows([undefined], false)
-      );
+      .subscribe((selectedAssembly) => this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false));
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -199,11 +195,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.selectAssembly(e.data);
     this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
   onSelectionChanged(e) {
+    this.assembliesFacade.selectAssembly(e.selectedRowsData ? e.selectedRowsData[0] : null);
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 

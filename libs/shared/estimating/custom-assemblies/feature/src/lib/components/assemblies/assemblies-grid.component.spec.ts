@@ -863,6 +863,25 @@ describe('AssembliesGridComponent', () => {
       });
       expect(expected).toBeUndefined();
     });
+
+    it('should set the selectedAssembly in the state with the provided value from event', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      const assembly ={ id: '1' } as Assembly;
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
+    });
+
+    it('should set the selectedAssembly in the state on null when selectedRow value is undefined', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
+    });
   });
 
   describe('createAssembly', () => {
