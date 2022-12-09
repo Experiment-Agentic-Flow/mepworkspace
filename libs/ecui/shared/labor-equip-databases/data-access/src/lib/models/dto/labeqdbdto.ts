@@ -12,7 +12,8 @@ export class LabEqDbDto {
     lastModified: Date;
 }
 
-
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqDbDto {
   static getMockDbs(): LabEqDbDto[] {
     //TODO: replace these mock crews with real data when ready

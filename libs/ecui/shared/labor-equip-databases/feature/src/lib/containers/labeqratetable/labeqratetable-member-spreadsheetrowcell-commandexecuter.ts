@@ -5,6 +5,7 @@ import { RowCellCommandExecuter } from "../../../../../../estimates/feature/src/
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "../../../../../../../ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
 import { ChangeMethod, CommandState, ModalAdapter, SnackbarService, SpreadsheetRowCellCommandNames, UndoRedoStack, ViewRow, ViewState, ViewTableRowsChangedReason } from "../../../../../../../ui-common/src";
 import { ColumnInfo, DataType, FormatParse } from "../../../../../../../utils-common/src";
+import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
@@ -393,32 +394,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
 
     if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
-      // Select a cell and double click a row header then cells will be undef
-      if (!cells) return canPaste;
-
-      if (state) {
-        //ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
-      }
-
-      if (cells.length === 1) {
-        const copiedCell = cells[0];
-        let fieldName = col.fieldName;
-        let dataType = col.dataType;
-
-        canPaste =
-          row &&
-          ViewRow.isDataItemRow(row) &&
-          selection.isSingleCell &&
-          range.column1 !== -1 &&
-          col.dataType === copiedCell.dataType &&
-          row.dataItem instanceof LabEqRateTableMemberRow &&         
-          row.dataItem.fieldChangeAllowed(fieldName, ChangeMethod.CellPaste);
-
-        if (canPaste && row.dataItem instanceof LabEqRateTableMemberRow) {
-          const item = row.dataItem as LabEqRateTableMemberRow;
-          canPaste = this.allowPasteToCell(copiedCell.value, item, fieldName, dataType, laEqRateTable, copiedCell);
-        }
-      }
+      canPaste = this.canPasteCells(state, cells, row, col, selection);
     } else if (this.clipboard.containsRawText) {
       // For some reason, FireFox may have undef row
       if (
@@ -432,6 +408,40 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       state.isDisabled = !canPaste;
 
     return canPaste;
+  }
+
+  public canPasteCells(state: CommandState, cells: SpreadsheetClipboardCell[], row: ViewRow, col: ColumnInfo, selection: ViewSelection): boolean {
+    const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
+    const laEqRateTable = vrm.viewRecParent as LabEqRateTable;
+
+    let canPaste = false;
+    if (!cells) 
+        return canPaste;
+
+    if (state) {
+      //ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
+    }
+
+    if (cells.length === 1) {
+      const copiedCell = cells[0];
+      let fieldName = col.fieldName;
+      let dataType = col.dataType;
+      const range = selection.ranges[0];
+
+      canPaste =
+        row &&
+        ViewRow.isDataItemRow(row) &&
+        selection.isSingleCell &&
+        range.column1 !== -1 &&
+        col.dataType === copiedCell.dataType &&
+        row.dataItem instanceof LabEqRateTableMemberRow &&         
+        row.dataItem.fieldChangeAllowed(fieldName, ChangeMethod.CellPaste);
+
+      if (canPaste && row.dataItem instanceof LabEqRateTableMemberRow) {
+        const item = row.dataItem as LabEqRateTableMemberRow;
+        canPaste = this.allowPasteToCell(copiedCell.value, item, fieldName, dataType, laEqRateTable, copiedCell);
+      }
+    }
   }
 
   public canPasteRawTextClipboardValue(text: string, column: ColumnInfo, row: ViewRow, laborRateTable: LabEqRateTable): boolean {

@@ -490,10 +490,10 @@ describe(LabEqRateTableComponent.name, () => {
    
     let url = component.composeRateTableUrl("1", LabEqType.Labor);
 
-    let name = component.defaultBaseRateColumnName(1);
+    let name = component.defaultBaseRateColumnDisplayName(1);
     expect(name).toBeTruthy();
     
-    name = component.defaultUserRateColumnName(1);
+    name = component.defaultUserRateColumnDisplayName(1);
     expect(name).toBeTruthy();
 
     let brRow = new BaseRateColumnRow(new BaseRateColumn()); 
