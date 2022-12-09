@@ -57,6 +57,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -176,6 +177,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
+  @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -446,10 +448,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
-        if (this.adderElevationMode === 'Elevation') {
-          this.adderOrElevationValue = null;
-        }
-
         if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
           this.closeFilterAndViewsPanel();
         }
@@ -543,12 +541,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.adderElevationMode = settings.verticalLength;
       if (this.adderElevationMode === 'Adder') {
         this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
-        this.setDefaultAddersValue();
       }
+      else if (this.adderElevationMode === 'Elevation'){
+        this.canvasSettingsAdderValue = currentAdderOrElevationValue;
+      }
+      this.setDefaultAddersValue();
     });
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
+
+      if (this.activeTool == 'connectedLine' && this.adderElevationMode === 'Elevation' && (this.adderOrElevationValue !== null || this.adderOrElevationValue !== 0)){
+        this.adderElevationPane?.enableCommitButton();
+      }
 
       if (this.activeTool !== 'connectedLine') {
         this.toggleAdderElevationPane(false);
