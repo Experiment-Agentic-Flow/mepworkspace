@@ -342,8 +342,6 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
 
       const luckinsContentProvider = TestBed.inject(LuckinsContentProvider);
       luckinsContentProvider.providerKey = 'Luckins';
@@ -366,8 +364,6 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(true);
       licenseFacade.featureTopazDiscovery$ = of(false);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
 
       const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
       luckinsIghContentProvider.providerKey = 'LuckinsIgh';
@@ -385,23 +381,18 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([luckinsIghContentProvider, mockItemLibraryContentProvider]);
     });
 
-    it(`should return the Topaz Electrical (CA) provider, Assembly provider, Assembly library provider and Item Library
+    it(`should return the Topaz Electrical (CA) provider and Item Library
       Provider when the when the license is non-eu and the selected Favorite industry is Electrical`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
-      licenseFacade.featureCraftTableAssembly$ = of(true);
-      licenseFacade.featureImproveFavorites$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.CA });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
       topazElecContentProvider.providerKey = 'Topaz Electrical (CA)';
@@ -415,13 +406,11 @@ describe('ContentProviderFactory ', () => {
       // Assert
       expect(provider).toEqual([
         topazElecContentProvider,
-        discoveryAssembliesContentProvider,
-        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
 
-    it('should return the Topaz Electrical (US) provider, Assembly Provider, Assembly library provider and Item Library Provider when the license is non-eu and the selected Favorite industry is Electrical', () => {
+    it('should return the Topaz Electrical (US) provider and Item Library Provider when the license is non-eu and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -450,22 +439,15 @@ describe('ContentProviderFactory ', () => {
       // Assert
       expect(provider).toEqual([
         topazElecContentProvider,
-        discoveryAssembliesContentProvider,
-        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
 
-    it('should return the Discovery NA Electrical provider, Assembly Provider, Assembly library provider and Item Library Provider when the when the license is non-eu and the selected Favorite industry is Electrical', () => {
+    it('should return the Discovery NA Electrical provider and Item Library Provider when the when the license is non-eu and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(true);
-      licenseFacade.featureCraftTableAssembly$ = of(true);
-      licenseFacade.featureImproveFavorites$ = of(false);
-
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
@@ -485,43 +467,6 @@ describe('ContentProviderFactory ', () => {
       // Assert
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
-        discoveryAssembliesContentProvider,
-        assemblyLibraryContentProvider,
-        mockItemLibraryContentProvider,
-      ]);
-    });
-
-    it(`should return the Discovery NA Electrical provider, Assembly Provider, and Item Library Provider but not the Assembly library provider 
-    when the license is non-eu and the selected Favorite industry is Electrical but featureCraftTableAssembly is not enabled`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
-      licenseFacade.featureTopazDiscovery$ = of(true);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
-
-      const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
-      assemblyLibraryContentProvider.providerKey = 'assembly-library';
-
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
-
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-
-      const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
-      discoveryNAElectricalProvider.providerKey = 'Discovery NA Electrical';
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      // Act
-      let provider;
-      subject.favoriteItemsContentProviders$.subscribe((p) => (provider = p));
-
-      // Assert
-      expect(provider).toEqual([
-        discoveryNAElectricalProvider,
-        discoveryAssembliesContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -531,8 +476,6 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
-      licenseFacade.featureCraftTableAssembly$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -547,113 +490,6 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
-    });
-
-    describe('Assemblies Provider', () => {
-      it('should be included when TruEst_TopazDiscovery feature is enabled & the selected Favorite industry is Electrical and featureImproveFavorites is false ', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.isCHLicenseFlag$ = of(false);
-        licenseFacade.featureTopazDiscovery$ = of(true);
-        licenseFacade.featureCraftTableAssembly$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(false);
-
-        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        // Act
-        let providers: ContentProvider[];
-        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
-
-        // Assert
-        expect(providers.find((p) => p.providerKey === 'assemblies')).toBeTruthy();
-      });
-
-      it('should NOT be included when TruEst_TopazDiscovery feature is enabled & the selected Favorite industry is Electrical but featureImproveFavorites is true', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.isCHLicenseFlag$ = of(false);
-        licenseFacade.featureTopazDiscovery$ = of(true);
-        licenseFacade.featureCraftTableAssembly$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(true);
-
-        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        // Act
-        let providers: ContentProvider[];
-        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
-
-        // Assert
-        expect(providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
-      });
-
-      it('should NOT be included when the selected favorite industry is NOT Electrical', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.isCHLicenseFlag$ = of(false);
-        licenseFacade.featureTopazDiscovery$ = of(true);
-        licenseFacade.featureCraftTableAssembly$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(false);
-
-        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        // Act
-        let providers: ContentProvider[];
-        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
-
-        // Assert
-        expect(providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
-      });
-
-      it('should NOT be included when the region is UK', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(true);
-        licenseFacade.isCHLicenseFlag$ = of(false);
-        licenseFacade.featureTopazDiscovery$ = of(true);
-        licenseFacade.featureCraftTableAssembly$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(false);
-
-        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        // Act
-        let providers: ContentProvider[];
-        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
-
-        // Assert
-        expect(providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
-      });
-
-      it('should NOT be included when the region is CH', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.isCHLicenseFlag$ = of(true);
-        licenseFacade.featureTopazDiscovery$ = of(true);
-        licenseFacade.featureCraftTableAssembly$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(false);
-
-        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        // Act
-        let providers: ContentProvider[];
-        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
-
-        // Assert
-        expect(providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
-      });
     });
   });
 
