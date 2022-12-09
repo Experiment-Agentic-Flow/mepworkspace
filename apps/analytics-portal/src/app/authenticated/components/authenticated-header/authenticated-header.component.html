@@ -15,7 +15,7 @@
       />
     </a>
   </div>
-  <h1 id="parentCustomerName">{{parentCustomerName()}}</h1>
+  <h1 id="parentCustomerName"><a target="_blank" (click)="openChooseCustomer()">{{parentCustomerName()}}</a></h1>
   <h1 *ngIf="childIsSelected()" id="childCustomerName">&gt; {{childCustomerName()}}</h1>
   <div id="profileButton">
     <a

@@ -69,6 +69,9 @@ export class ProfileComponent implements OnInit {
   public parentCustomers: CustomerViewModel[] = [];
   public subscriptions: Subscription[] = [];
 
+  public currentParent: CustomerViewModel;
+  public currentChild: CustomerViewModel;
+
   constructor(public reportsService: ReportsService,
     public customerService: CustomerService,
     public userService: UserService,
@@ -299,12 +302,12 @@ export class ProfileComponent implements OnInit {
     const newParentCustomer = {
       id: parentCustomerId,
       name: 'test parent',
-      role: CustomerRole[roleFriendlyName]
+      role: roleFriendlyName as CustomerRole
     } as CustomerModel;
     const newChildCustomer = {
       id: childCustomerId,
       name: 'test child',
-      role: CustomerRole[roleFriendlyName]
+      role: roleFriendlyName as CustomerRole
     } as CustomerModel;
 
     this.stateService.setEffectiveChildCustomer(newChildCustomer);
