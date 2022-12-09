@@ -1,7 +1,7 @@
 import { fakeAsync, flush, TestBed } from "@angular/core/testing";
 import { ActivatedRouteSnapshot, Router } from "@angular/router";
 import { LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { EMPTY, Observable, of } from "rxjs";
+import {  Observable, of } from "rxjs";
 import { DatabaseResolver } from "./database.resolver";
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
