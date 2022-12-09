@@ -1,7 +1,7 @@
 import { CellType } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
-import { LabEqRateTableComponent, PtbItemNames } from "./labeqratetable.component";
+import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
 //import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
 import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from "@angular/router/testing";
@@ -12,7 +12,10 @@ import { Store } from "@ngrx/store";
 import { of } from "rxjs";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRateTableService, LabEqRateTablesFacade*/ 
-LabEqDbsFacade} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+LabEqDbsFacade,
+LabEqType,
+BaseRateColumn,
+UserRateColumn} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ChangeDetectorRef, Component, ElementRef, Input } from "@angular/core";
@@ -242,7 +245,7 @@ describe(LabEqRateTableComponent.name, () => {
     labEqRateTableDto.name = "Test 2";
     allLabEqRateTableDtos.push(labEqRateTableDto);
 
-    component.allLabEqRateTables = allLabEqRateTableDtos;
+    component.allLabEqRateTableDtos = allLabEqRateTableDtos;
     // component.matchcase = false;
     // component.matchwholeword = false;
 
@@ -255,8 +258,9 @@ describe(LabEqRateTableComponent.name, () => {
   });
   
   it("should parseRateTableIdFromRouter", () => {
-    const id = component.parseRateTableIdFromUrl("/labor/ratetable/123")
-    expect(id).toBe("123");
+    const idAndType = component.parseRateTableFromUrl("/labor/ratetable/123")
+    expect(idAndType.rateTableId).toBe("123");
+    expect(idAndType.labEqType).toBe(LabEqType.Labor);
   });
 
   it("should SidePanel", () => {
@@ -272,7 +276,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should createPanelToolbarItems", () => {
     const items = component.createPanelToolbarItems();
-    expect(items.length).toBe(3);
+    expect(items.length).toBe(4);
     expect(items.firstOrDefault(item => item.name == PtbItemNames.TradePieceList)).toBeTruthy();
   });
 
@@ -423,6 +427,15 @@ describe(LabEqRateTableComponent.name, () => {
     component.onPanelTooblarItem(PtbItemNames.TradePieceList);
     component.selectPanelTooblarItem(PtbItemNames.TradePieceList);
     expect(component.activeSidePanelIsTradePieceList).toBe(true);
+
+    component.onPanelTooblarItem(PtbItemNames.BaseRates);
+    component.selectPanelTooblarItem(PtbItemNames.BaseRates);
+    expect(component.activeSidePanelIsBaseRate).toBe(true);
+
+    component.onPanelTooblarItem(PtbItemNames.UserRates);
+    component.selectPanelTooblarItem(PtbItemNames.UserRates);
+    expect(component.activeSidePanelIsUserRate).toBe(true);
+
     component.showInfoPanel();
     expect(component.activeSidePanelIsInfo).toBe(true);
     component.updatePanelToolbarTexts();
@@ -432,11 +445,11 @@ describe(LabEqRateTableComponent.name, () => {
     component.rateTableNameLogic.value = "  new name";
     component.changeRateTableName();
     expect(component.labEqRateTable.name).toBe("new name");
-    component.allLabEqRateTables = [new LabEqRateTableDto(), new LabEqRateTableDto()];
-    component.allLabEqRateTables[0].name = "new name";
-    component.allLabEqRateTables[0].id = component.labEqRateTable.id;
-    component.allLabEqRateTables[1].name = "1st";
-    component.allLabEqRateTables[1].id = "12345";
+    component.allLabEqRateTableDtos = [new LabEqRateTableDto(), new LabEqRateTableDto()];
+    component.allLabEqRateTableDtos[0].name = "new name";
+    component.allLabEqRateTableDtos[0].id = component.labEqRateTable.id;
+    component.allLabEqRateTableDtos[1].name = "1st";
+    component.allLabEqRateTableDtos[1].id = "12345";
 
     component.rateTableNameLogic.value = "1st";
     component.changeRateTableName();
@@ -455,4 +468,47 @@ describe(LabEqRateTableComponent.name, () => {
     check.id = TradePieceListSidePanelComponent.allCheckBoxId;
     component.onTradeChecked(check);
   });  
+
+  it("should addBaseRateColumn", () => {
+    component.addBaseRateColumn();
+    component.baseRateColumnRows[0].nameLogic.value = "hello";
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+
+  });    
+
+  it("should addUserRateColumn", () => {
+    component.addUserRateColumn();
+    component.userRateColumnRows[0].nameLogic.value = "hello";
+    component.changeUserRateColumnName(component.userRateColumnRows[0]);
+  });    
+
+  it("should coverage", () => {
+   
+    component.confirmModalOk();
+    component.confirmModalCancel();
+    component.closeTableModal({});
+   
+    let url = component.composeRateTableUrl("1", LabEqType.Labor);
+
+    let name = component.defaultBaseRateColumnName(1);
+    expect(name).toBeTruthy();
+    
+    name = component.defaultUserRateColumnName(1);
+    expect(name).toBeTruthy();
+
+    let brRow = new BaseRateColumnRow(new BaseRateColumn()); 
+    let urRow = new UserRateColumnRow(new UserRateColumn()); 
+
+    brRow.validateNameKey();
+    brRow.validateNameBlur();
+    brRow.name = "hello " + brRow.name;
+    let label= brRow.label;
+
+    urRow.validateNameBlur();
+    urRow.validateNameKey();
+    urRow.name = "hello " + urRow.name;
+    urRow.value = urRow.value + 1;
+    urRow.isPercent = ! urRow.isPercent;
+  });  
+
 });

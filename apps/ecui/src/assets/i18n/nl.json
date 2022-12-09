@@ -1928,11 +1928,15 @@
         "itemCaption": "nl - Equipment",
         "panelTitle": "nl - Equipment"
       }, 
-      "baseRate": {
-          "itemCaption": "nl - Base Rate",
-          "panelTitle": "nl - Base Rate"
-        }
+      "userRates": {
+        "itemCaption": "nl - Custom Rates",
+        "panelTitle": "nl - Custom Rates"
       },
+      "baseRates": {
+        "itemCaption": "nl - Base Rates",
+        "panelTitle": "nl - Base Rates"
+      }
+    },
     "fieldNames": {
       "tradeCode": "nl - Trade Code",
       "tradeName": "nl - Trade Name",
@@ -1943,7 +1947,7 @@
       "totalMonthly": "nl - Total Monthly"
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
-    "addCustomRateColumnButton": "nl - Add Custom Rate",
+    "addUserRateColumnButton": "nl - Add Custom Rate",
     "enterNamePlaceholder": "nl - Enter a Rate Table name",       
     "rateTableNameLabel": "nl - Rate Table Name",
     "baseRateNameLabel":  "nl - Base Rate Name",

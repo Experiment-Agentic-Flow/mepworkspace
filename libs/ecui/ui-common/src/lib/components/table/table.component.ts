@@ -484,8 +484,8 @@ export class TableComponent implements OnInit {
         this.columnHeadersLogic.addSort(columnInfo.fieldName, columnInfo.dataType);
         this.columnHeadersLogic.sortRows();
       }
+    }
   }
-}
 
 
   initializeTextInputRows() {
