@@ -94,6 +94,10 @@ $MobileBreak: 576px;
 }
 
 ::ng-deep{
+  a.nav-link.active{
+    color: $col_trimble_blue !important;
+    border-bottom:0.1875rem solid $col_trimble_blue !important;
+  }
   .premium-only > a.nav-link{
     cursor: default;
     color: #b6b7bb;
@@ -109,6 +113,7 @@ $MobileBreak: 576px;
   padding: 12px 33px;
   margin: -12px -33px;
 }
+
 .tab-content{
   height: 100%;
 }
