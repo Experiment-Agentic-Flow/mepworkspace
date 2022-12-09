@@ -1,19 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
-import { LabEqDbTableDefinition, TableId } from '../../models/tablels';
-import { LabEquipHelper } from '../../utils/table.helper';
+import { LabEqDbTableDefinition, TableId } from '../../models/tables';
+import { TablesHelper } from '../../utils/table.helper';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
-import { MockComponent } from 'ng-mocks';
-import { LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 
 describe('LabEqDbTableComponent', () => {
@@ -58,7 +55,7 @@ describe('LabEqDbTableComponent', () => {
         const snackbarServiceStub = TestBed.inject(SnackbarService);
         const translocoServiceStub = TestBed.inject(TranslocoService);
 
-        const databaseTable = new LabEqDbTableDefinition(TableId.databases, LabEquipHelper.createTableColumnInfos(TableId.databases, "codeLabel", "nameLabel", "lastModifiedLabel"), translocoServiceStub, snackbarServiceStub);
+        const databaseTable = new LabEqDbTableDefinition(TableId.databases, TablesHelper.createTableColumnInfos(TableId.databases, "codeLabel", "nameLabel", "lastModifiedLabel"), translocoServiceStub, snackbarServiceStub);
 
         component.table = databaseTable;
         component.tableType = TableId.databases;
