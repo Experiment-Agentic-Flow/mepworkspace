@@ -329,11 +329,11 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.sharedEstimateService.mepEstimates$?.subscribe((dtos) => {
+    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
 
-    this.sharedEstimateService.mepEstimateName$?.subscribe((data) => {
+    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
       if (this.estimateDtos) {
         const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
         if (me) {
@@ -342,7 +342,7 @@ export class AppComponent implements OnInit {
       }
     });
 
-    this.utilityService.signOut$?.subscribe((data) => {
+    this.utilityService.signOut$.subscribe((data) => {
       if (data) {
         this.signOut();
       }
