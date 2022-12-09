@@ -132,13 +132,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.isNALicenseFlag$,
       this.estimatesFacade.selectedEstimateIndustry$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
-        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      map(([isNALicense, estimateIndustry]) => {
+        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
 
