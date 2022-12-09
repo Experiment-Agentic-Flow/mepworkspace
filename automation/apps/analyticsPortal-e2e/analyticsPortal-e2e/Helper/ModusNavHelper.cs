@@ -2,13 +2,11 @@ using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
 {
-  [ExcludeFromCodeCoverage]
   class ModusNavHelper
   {
     private WaitHelper _waitHelper;
@@ -41,7 +39,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void NavigateToPage(string nextPage)
     {
-
       _uICommonPage.MenuBtnClickableWait();
 
       switch (nextPage)
@@ -87,7 +84,7 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("Invalid page");
           break;
       }
-      Thread.Sleep(1000);
+      Thread.Sleep(500);
     }
 
     public bool VerifyPageLoaded(string targetPage)
@@ -154,6 +151,5 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
     }
-
   }
 }

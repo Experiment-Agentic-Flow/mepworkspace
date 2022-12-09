@@ -14,7 +14,7 @@ import {
   MoreKeys
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
-import { LabEqDbTableDefinition, TableId } from '../../models/tablels'
+import { LabEqDbTableDefinition, TableId } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 
 @Component({

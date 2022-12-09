@@ -1,13 +1,10 @@
-import { DataType, FieldPath, FieldUtils, FocusHelper, SimpleColumnInfo, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { LabEqItemRow } from "../models/labeqitemrow";
-import { TableId } from "../models/tablels";
+import { TableId } from "../models/tables";
 import {
-    LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto,
-    LabEqType,
-    MockLabEqCrewDto
-} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+    LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
-export class LabEquipHelper {
+export class TablesHelper {
     static createTableColumnInfos(tableId: TableId, codeLabel: string, nameLabel: string, lastModifiedLabel: string): SimpleColumnInfo[] {
         const codeFieldName = FieldPath.nameof<LabEqItemRow>("code")
         const nameFieldName = FieldPath.nameof<LabEqItemRow>("name");
