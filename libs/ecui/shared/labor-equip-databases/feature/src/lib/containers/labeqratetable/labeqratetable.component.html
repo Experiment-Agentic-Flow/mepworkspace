@@ -178,8 +178,8 @@
                           <twineworkspace-labeq-base-rate-column-row
                             [row]="baseRateColumnRow"
                             [allRows]="baseRateColumnRows"
-                            (rowUpdated)="updatedBaseRateColumnRow($event)"
-                            (rowDeleted)="deletedBaseRateColumnRow($event)"
+                            (rowUpdated)="updateBaseRateColumnRow($event)"
+                            (rowDeleted)="deleteBaseRateColumnRow($event)"
                           ></twineworkspace-labeq-base-rate-column-row>                          
                           <!-- <text-input
                             [id]="baseRateNameInputIdPrefix + baseRateColumnRow.indexOfRow"
@@ -209,8 +209,8 @@
                           <twineworkspace-labeq-user-rate-column-row
                             [row]="userRateColumnRow"
                             [allRows]="userRateColumnRows"
-                            (rowUpdated)="updatedUserRateColumnRow($event)"
-                            (rowDeleted)="deletedUserRateColumnRow($event)"
+                            (rowUpdated)="updateUserRateColumnRow($event)"
+                            (rowDeleted)="deleteUserRateColumnRow($event)"
                           ></twineworkspace-labeq-user-rate-column-row>
                           <!-- <text-input
                             [id]="userRateNameInputIdPrefix + userRateColumnRow.indexOfRow"

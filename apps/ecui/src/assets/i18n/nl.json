@@ -1187,7 +1187,7 @@
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
-      "userRate": "nl - User Rate [[index]]"
+      "userRate": "nl - Custom Rate [[index]]"
     },    
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
