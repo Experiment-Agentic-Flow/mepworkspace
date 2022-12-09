@@ -26,7 +26,8 @@ export class LabEqRateTableMemberDto {
   }
 
 
-// this is handy for development and Unit Tests
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqRateTableMemberDto {
   static getMockRateTableMembers(): LabEqRateTableMemberDto[] {
     //TODO: replace these mock trades with real data when ready

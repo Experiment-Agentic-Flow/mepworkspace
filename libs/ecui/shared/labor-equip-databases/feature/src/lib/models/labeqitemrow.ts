@@ -76,4 +76,6 @@ export class LabEqItemRow {
   set id(value: string) { this.labEqItem.name = value;}
   get lastModified(): Date {return this.labEqItem.lastModified;}
   set lastModified(value: Date) { this.labEqItem.lastModified = value;}
+  get isDeleted(): boolean {return this.labEqItem.isDeleted;}
+  set isDeleted(value: boolean) { this.labEqItem.isDeleted = value;}  
 }

@@ -28,9 +28,8 @@ export class LabEqRateTableDto {
     lastModified: Date;
 }
 
-
-
-// this is handy for development and Unit Tests
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqRateTableDto {
   static createBaseRateColumn(name: string) {
     const br = new BaseRateColumn();
