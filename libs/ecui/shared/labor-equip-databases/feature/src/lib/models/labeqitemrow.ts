@@ -9,14 +9,23 @@ export interface LabEqItem {
   code?: string, 
   name: string, 
   lastModified: Date;
+  isDeleted: boolean;  
 }
 
 // this is a view  model for rows in the labeq tables
 export class LabEqItemRow {
   public labEqItem: LabEqItem;
   public isNewItem = false;
-  public  maxLengthName = 0;
-  public  maxLengthCode = 0;
+  public maxLengthName = 0;
+  public maxLengthCode = 0;
+  public numberOfTradesOrPieces = 0;
+  public numberOfCrewsOrFleets = 0;
+  public numberOfRateTables = 0;
+  public crewFleetQuantity = 0;
+  
+  // the TableComponent expects textinput logic fields with the name "<propertyname>Logic" for fields you want inline editing for
+  nameLogic: TextInputLogic = new TextInputLogic();
+  codeLogic: TextInputLogic = new TextInputLogic();
 
   constructor(public tableId: TableId, labeqItem: LabEqItem, isNewItem = false) {
     this.isNewItem = isNewItem;
@@ -55,15 +64,11 @@ export class LabEqItemRow {
       return TextInputValidator.validateMaxLength(this.nameLogic, this.maxLengthName);
   }
 
-  // the TableComponent expects textinput logic fields with the name "<propertyname>Logic" for fields you want inline editing for
-  nameLogic: TextInputLogic = new TextInputLogic();
-  codeLogic: TextInputLogic = new TextInputLogic();
-
   // getters and setters of the fields the UI needs access to.  This makes code much more readable and allows seamless use of
   // the DTO (if that is what is stored in labEqItem), and the labEqItemRow.  Both have "fields" that refers to the same data, so
   // no need to copy data around.  And getters/setter use no space in the records.  Small performance hit with getters vs properties,
   // but so little it is of no real concern
-  get code(): string {return this.labEqItem.code;}
+  get code(): string {return this.labEqItem.code ?? "";}
   set code(value: string) { this.labEqItem.code = value;}
   get name(): string {return this.labEqItem.name;}
   set name(value: string) { this.labEqItem.name = value;}

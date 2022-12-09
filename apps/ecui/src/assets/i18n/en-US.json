@@ -1927,11 +1927,15 @@
         "itemCaption": "Equipment",
         "panelTitle": "Equipment"
       },
-      "baseRate": {
-          "itemCaption": "Base Rate",
-          "panelTitle": "Base Rate"
-        }
+      "userRates": {
+        "itemCaption": "Custom Rates",
+        "panelTitle": "Custom Rates"
       },
+      "baseRates": {
+        "itemCaption": "Base Rates",
+        "panelTitle": "Base Rates"
+      }
+    },
     "fieldNames": {
       "tradeCode": "Trade Code",
       "tradeName": "Trade Name",
@@ -1942,7 +1946,7 @@
       "totalMonthly": "Total Monthly"
     },
     "addBaseRateColumnButton": "Add Base Rate",
-    "addCustomRateColumnButton": "Add Custom Rate",
+    "addUserRateColumnButton": "Add Custom Rate",
     "enterNamePlaceholder": "Enter a Rate Table name",
     "rateTableNameLabel": "Rate Table Name",
     "baseRateNameLabel":  "Base Rate Name",
