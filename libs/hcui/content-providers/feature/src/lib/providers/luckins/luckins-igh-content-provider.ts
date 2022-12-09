@@ -91,7 +91,7 @@ export class LuckinsIghContentProvider implements ContentProvider {
       {
         dataField: 'per',
         caption: this.translocoService.translate(
-          `${scopeName}.luckinsIgh.${ 'priceUnit'}`
+          `${scopeName}.luckinsIgh.priceUnit`
         ),
       },
     ];
