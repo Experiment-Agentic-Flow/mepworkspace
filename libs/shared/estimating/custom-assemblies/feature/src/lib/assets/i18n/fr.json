@@ -24,7 +24,9 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
-    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\""
+    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\"",
+    "duplicateButtonTooltip": "Dupliquer l'assemblage",
+    "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",

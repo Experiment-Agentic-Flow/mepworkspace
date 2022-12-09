@@ -13,7 +13,7 @@ describe('DatabaseTablesResolverService', () => {
   beforeEach(() => {
     const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
       loadAllTrades() { },
-      loadAllLabEqCrews() { },
+      loadAllCrews() { },
       tradesLoaded$: of(true),
       crewsLoaded$: of(true),
       get tradesError$() {
