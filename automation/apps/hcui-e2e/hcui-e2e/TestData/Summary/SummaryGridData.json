@@ -1,5 +1,32 @@
 [
   {
+    //Custom Items
+    "ItemType": "Connector",
+    "CatalogNumber": "Cat456",
+    "ItemDescription": "CustomItem2",
+    "Size": "1/4x2/3",
+    "Manufacturer": "Manufacturer2",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "100.00",
+    "Price": "4.44",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "4.44",
+    "LaborHrs": "9.999",
+    "PriceLaborUnit": "1",
+    "TotalPrice": "444.00",
+    "TotalLaborHrs": "999.900",
+    "EditedDiscountMultiplier": "2",
+    "EditedNetPrice": "0.00",
+    "EditedNetlabor": "0",
+    "UpdatedDM": "2.000",
+    "UpdatedNetPrice": "8.88",
+    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalLaborOnFooter": "999.900"
+  },
+  {
     // CAElec Trade Service
     // USElec Trade Service
     "ItemType": "Cable Connectors",
@@ -17,28 +44,15 @@
     "PriceLaborUnit": "100",
     "TotalPrice": "10.34",
     "TotalLaborHrs": "0.600",
-    "EditedNetPrice": "6.66",
     "EditedDiscountMultiplier": "2",
-    "EditedNetlabor": "2",
-    "UpdatedDM": "0.064",
-    "UpdatedTotalPrice": "0.67",
-    "UpdatedTotalPriceOnFooter": "0.67",
-    "UpdatedDMCI": "0.667",
-    "UpdatedTotalPriceCI": "22.18",
-    "UpdatedTotalPriceOnFooterCI": "466.18",
-    "UpdatedADM": "0.205",
-    "UpdatedAssemblyTotalPrice": "2.66",
-    "UpdatedAssemblyTotalPriceOnFooter": "5,188.76",
-    "UpdatedNPCI": "19.98",
-    "UpdatedTotalPriceNPCI": "66.53",
-    "UpdatedTotalPriceOnFooterNPCI": "510.53",
-    "UpdatedNP": "206.80",
-    "UpdatedTotalPriceNP": "20.68",
-    "UpdatedTotalPriceOnFooterNP": "20.68",
-    "UpdatedTotalLabor": "0.200",
-    "UpdatedTotalLaborOnFooter": "0.200",
-    "UpdatedTotalLaborCI": "6.660",
-    "UpdatedTotalLaborOnFooterCI": "1,006.560"
+    "EditedNetPrice": "0.00",
+    "EditedNetlabor": "0",
+    "UpdatedDM": "2.000",
+    "UpdatedNetPrice": "8.88",
+    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
     // CAMech Trade Service
@@ -58,26 +72,15 @@
     "PriceLaborUnit": "1",
     "TotalPrice": "0.00",
     "TotalLaborHrs": "0.000",
-    "EditedNetPrice": "6.66",
-    "UpdatedDM": "",
     "EditedDiscountMultiplier": "2",
-    "EditedNetlabor": "2",
-    "UpdatedTotalPrice": "66.60",
-    "UpdatedTotalPriceOnFooter": "66.60",
-    "UpdatedNPCI": "19.98",
-    "UpdatedTotalPriceNPCI": "66.53",
-    "UpdatedTotalPriceOnFooterNPCI": "510.53",
-    "UpdatedNP": "206.80",
-    "UpdatedTotalPriceNP": "20.68",
-    "UpdatedTotalPriceOnFooterNP": "20.68",
-    "UpdatedTotalLabor": "0.200",
-    "UpdatedTotalLaborOnFooter": "0.200",
-    "UpdatedTotalLaborCI": "6.660",
-    "UpdatedTotalLaborOnFooterCI": "1,006.560",
-    "UpdatedADM": "0.064",
-    "UpdatedAssemblyTotalPrice": "0.67",
-    "UpdatedAssemblyTotalPriceOnFooter": "0.67"
-
+    "EditedNetPrice": "0.00",
+    "EditedNetlabor": "0",
+    "UpdatedDM": "2.000",
+    "UpdatedNetPrice": "8.88",
+    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
     //CHElec IGH
@@ -93,10 +96,15 @@
     "PriceLaborUnit": "1",
     "TotalPrice": "81.00",
     "TotalLaborHrs": "0.000",
-    "EditedNetPrice": "6.66",
-    "UpdatedDM": "0.822",
-    "UpdatedTotalPrice": "66.60",
-    "UpdatedTotalPriceOnFooter": "66.60"
+    "EditedDiscountMultiplier": "2",
+    "EditedNetPrice": "0.00",
+    "EditedNetlabor": "0",
+    "UpdatedDM": "2.000",
+    "UpdatedNetPrice": "8.88",
+    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
     //UKElec Luckins
@@ -116,10 +124,15 @@
     "PriceLaborUnit": "1",
     "TotalPrice": "67.30",
     "TotalLaborHrs": "1.700",
-    "EditedNetPrice": "6.66",
-    "UpdatedDM": "0.990",
-    "UpdatedTotalPrice": "66.60",
-    "UpdatedTotalPriceOnFooter": "66.60"
+    "EditedDiscountMultiplier": "2",
+    "EditedNetPrice": "0.00",
+    "EditedNetlabor": "0",
+    "UpdatedDM": "2.000",
+    "UpdatedNetPrice": "8.88",
+    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
     // USElec assemblies
