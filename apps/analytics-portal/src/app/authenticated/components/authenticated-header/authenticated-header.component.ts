@@ -55,6 +55,14 @@ export class AuthenticatedHeaderComponent implements OnInit {
     });
   }
 
+  public openChooseCustomer(): void {
+    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
+
+    this.bsModalRef.content.closeEvent.subscribe(() => {
+      this.modalService.hide(this.bsModalRef);
+    });
+  }
+
   public toggleSidebar(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
     this.sidebarOpenEvent.emit(this.isSidebarOpen);
@@ -69,6 +77,6 @@ export class AuthenticatedHeaderComponent implements OnInit {
   }
 
   public childIsSelected(): boolean {
-    return this.parentCustomerName() !== this.childCustomerName();
+    return this.stateService.effectiveParentCustomer.id !== this.stateService.effectiveChildCustomer.id;
   }
 }
