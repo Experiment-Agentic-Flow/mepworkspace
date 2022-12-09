@@ -116,7 +116,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
       {
         dataField: 'priceQuantity',
         caption: this.translocoService.translate(
-          `'priceUnit'}`
+          `${scopeName}.topaz.priceUnit`
         ),
         cellTextAlign: 'left',
         allowSorting: true,
