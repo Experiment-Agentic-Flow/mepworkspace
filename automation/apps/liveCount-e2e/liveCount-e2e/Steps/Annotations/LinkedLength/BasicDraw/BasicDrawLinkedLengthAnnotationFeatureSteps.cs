@@ -75,6 +75,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     }
 
     [When(@"the estimator draws one segment linked length annotation on default layer with default style")]
+    [Given(@"the estimator draws one segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
