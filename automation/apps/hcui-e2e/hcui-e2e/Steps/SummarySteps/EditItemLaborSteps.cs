@@ -11,6 +11,10 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
+using hcui_e2e.TestData.Summary;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using hcui_e2e.Helpers.Summary;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -24,11 +28,16 @@ namespace hcui_e2e.Steps.SummarySteps
     private ContentSearchHelper _contentSearchHelper;
     private SummaryPage _summaryPage;
     private string _scenarioRegionIndustry;
+    private SummaryHelper _summaryHelper;
 
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
     string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
+    SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[0];
+    SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[1];
+    SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[5];
 
-    public EditItemLaborSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage)
+
+    public EditItemLaborSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage, SummaryHelper summaryHelper)
     {
       _auditTrailPage = auditTrailPage;
       _scenarioContext = scenarioContext;
@@ -36,52 +45,44 @@ namespace hcui_e2e.Steps.SummarySteps
       _contentSearchHelper = contentSearchHelper;
       _summaryPage = summaryPage;
       _navigationMenuPage = navigationMenuPage;
+      _summaryHelper = summaryHelper;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [When(@"the estimator edits labor for the item")]
-    public void WhenTheEstimatorEditsLaborForTheItem()
+    [When(@"the estimator edits labor for the custom item")]
+    public void WhenTheEstimatorEditsLaborForTheCustomItem()
     {
-      _summaryPage.EnterNewValueInGridCell(_scenarioRegionIndustry, summaryData, 0, SummaryGridColumns.labor);
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForCustomItems, 0, SummaryGridColumns.labor);
     }
 
-    [Then(@"the total labor for the custom item is correct")]
-    public void ThenTheLaborForTheCustomItemIsCorrect()
+    [Then(@"the total labor on grid and total labor on the footer for the custom item is correct")]
+    public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheCustomItemIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLaborCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.laborTotal));
+      _summaryHelper.AssertionHelperEditLabor(_scenarioRegionIndustry, _summaryDataForCustomItems, 0);
     }
 
-
-    [Then(@"the total labor on the footer of custom item page is correct")]
-    public void ThenTheTotalLaborOnTheFooterOfCustomItemPageIsCorrect()
+    [When(@"the estimator edits labor for the content search item")]
+    public void WhenTheEstimatorEditsLaborForTheContentSearchItem()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLaborOnFooterCI), _summaryPage.TotalLaborOnFooter());
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0, SummaryGridColumns.labor);
     }
 
-
-    [Then(@"the total labor for the item is correct")]
-    public void ThenTheTotalLaborForTheItemIsCorrect()
+    [Then(@"the total labor on grid and total labor on the footer for the content search item is correct")]
+    public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheContentSearchItemIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLabor), _summaryPage.GetGridCellValue(0, SummaryGridColumns.laborTotal));
+      _summaryHelper.AssertionHelperEditLabor(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0);
     }
 
-    [Then(@"the total labor on the footer of the page is correct")]
-    public void ThenTheTotalLaborOnTheFooterOfThePageIsCorrect()
+    [When(@"the estimator edits labor for the assembly item")]
+    public void WhenTheEstimatorEditsLaborForTheAssemblyItem()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLaborOnFooter), _summaryPage.TotalLaborOnFooter());
-
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0, SummaryGridColumns.labor);
     }
 
-    [Then(@"the total labor for the assembly item is correct")]
-    public void ThenTheTotalLaborForTheAssemblyItemIsCorrect()
+    [Then(@"the total labor on grid and total labor on the footer for the assembly item is correct")]
+    public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheAssemblyItemIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalALabor), _summaryPage.GetGridCellValue(0, SummaryGridColumns.laborTotal));
-    }
-
-    [Then(@"the total labor on the footer of the assembly page is correct")]
-    public void ThenTheTotalLaborOnTheFooterOfTheAssemblyPageIsCorrect()
-    {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLaborOnAFooter), _summaryPage.TotalLaborOnFooter());
+      _summaryHelper.AssertionHelperEditLabor(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0);
     }
   }
 }
