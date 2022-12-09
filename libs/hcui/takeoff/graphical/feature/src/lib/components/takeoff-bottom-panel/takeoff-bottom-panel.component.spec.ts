@@ -97,7 +97,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   describe('Library Takeoff', () => {
     let takeoffSearchComponent: TakeoffSearchComponent;
-    beforeEach(waitForAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.Library;
@@ -105,7 +105,7 @@ describe('GraphicalPanelBottomComponent', () => {
       takeoffSearchComponent = fixture.debugElement
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
-    }));
+    });
 
     it('should always show clear quantity buton on takeoff item panel', () => {
       expect(takeoffSearchComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
@@ -188,7 +188,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   describe('Assemblies Takeoff', () => {
     let assembliesTakeoffComponent: AssembliesTakeoffComponent;
-    beforeEach(waitForAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.Assemblies;
@@ -196,7 +196,7 @@ describe('GraphicalPanelBottomComponent', () => {
       assembliesTakeoffComponent = fixture.debugElement
         .query(By.directive(AssembliesTakeoffComponent))
         .injector.get(AssembliesTakeoffComponent);
-    }));
+    });
 
     it('should always show clear quantity buton on takeoff item panel', () => {
       expect(assembliesTakeoffComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
@@ -291,7 +291,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   describe('Favorites Takeoff', () => {
     let favoritesTakeoffComponent: FavoritesTakeoffComponent;
-    beforeEach(waitForAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.Favorites;
@@ -299,7 +299,7 @@ describe('GraphicalPanelBottomComponent', () => {
       favoritesTakeoffComponent = fixture.debugElement
         .query(By.directive(FavoritesTakeoffComponent))
         .injector.get(FavoritesTakeoffComponent);
-    }));
+    });
 
     it('should always show clear quantity buton on takeoff item panel', () => {
       expect(favoritesTakeoffComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
@@ -387,7 +387,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   describe('Custom item Create and Takeoff', () => {
     let customItemsOverviewComponent: CustomItemsOverviewComponent;
-    beforeEach(waitForAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.CustomItem;
@@ -395,7 +395,7 @@ describe('GraphicalPanelBottomComponent', () => {
       customItemsOverviewComponent = fixture.debugElement
         .query(By.directive(CustomItemsOverviewComponent))
         .injector.get(CustomItemsOverviewComponent);
-    }));
+    });
 
     it('should always show clear quantity buton on custom item panel', () => {
       expect(customItemsOverviewComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
@@ -483,7 +483,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   describe('Audit Trail', () => {
     let takeoffAuditTrailComponent: TakeoffAuditTrailComponent;
-    beforeEach(waitForAsync(() => {
+    beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       component.activePanel = TakeoffBottomPanelType.AuditTrail;
@@ -491,7 +491,7 @@ describe('GraphicalPanelBottomComponent', () => {
       takeoffAuditTrailComponent = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailComponent))
         .injector.get(TakeoffAuditTrailComponent);
-    }));
+    });
 
     it('should emit an event when row removed from audit trail', () => {
       spyOn(component.removeRowFromAuditTrail, 'emit');
