@@ -280,7 +280,7 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     expect(svc1).toHaveBeenCalled();
     expect(component.estimates[0].isDeleted).toBeFalsy();
-
+    expect(component.isEstimateRestore).toBe(true);
     component.confirmCancel();
   });
 
@@ -654,6 +654,7 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     component.closeImportModal(true);
     expect(estimateUpdateSpy).toHaveBeenCalled();
+    expect(component.isEstimateRestore).toBe(false);
   });
 
   it('can update moved estimate', () => {
@@ -661,6 +662,7 @@ describe('EstimatesComponent', () => {
     dto.id = '1';
     dto.name = 'Test Estimate';
     component.init([dto]);
+    component.isEstimateRestore = true;
 
     // else paths
     component.estimateUpdated(dto);
@@ -674,6 +676,7 @@ describe('EstimatesComponent', () => {
 
     component.estimateUpdated(dto);
     expect(dto.projectName).toBe(project.name);
+    expect(component.isEstimateRestore).toBe(false);
 
     //if part for duplicate estimatedata
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
