@@ -43,13 +43,11 @@ export class LabEqRateTable {
   public get name() { return this.labEqRateTableDto.name;};
   public set name(value : string) { this.labEqRateTableDto.name = value;};
 
-  public get baseRateColumns() { return this.labEqRateTableDto.baseRateColumns;};
-  public set baseRateColumns(value: BaseRateColumn[]) { this.labEqRateTableDto.baseRateColumns = value;};
+  public get baseRateColumns(): BaseRateColumn[] { return this.labEqRateTableDto.baseRateColumns;}
+  public set baseRateColumns(value: BaseRateColumn[]) { this.labEqRateTableDto.baseRateColumns = value;}
 
-  public get userRateColumns() { return this.labEqRateTableDto.userRateColumns;};
-  public set userRateColumns(value: UserRateColumn[]) { this.labEqRateTableDto.userRateColumns = value;};
-
-
+  public get userRateColumns(): UserRateColumn[] { return this.labEqRateTableDto.userRateColumns;};
+  public set userRateColumns(value: UserRateColumn[]) { this.labEqRateTableDto.userRateColumns = value;}
 
   constructor(labEqRateTableDto: LabEqRateTableDto) {
     this.labEqRateTableDto = labEqRateTableDto;
@@ -346,7 +344,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
         let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
         let indexValue = parseInt(indexTextValue);
         let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
-        if (userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+        if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
             formatString = "P";
         }
       }

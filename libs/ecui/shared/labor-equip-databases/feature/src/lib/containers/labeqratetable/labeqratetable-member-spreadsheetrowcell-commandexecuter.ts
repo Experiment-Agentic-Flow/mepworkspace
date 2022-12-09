@@ -1,10 +1,9 @@
 import { TranslocoService } from '@ngneat/transloco';
-//import { ToolbarHelper } from '../helpers/ToolbarHelper';
 import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
-import { RowCellCommandExecuter } from "../../../../../../estimates/feature/src/lib/components/estimate/services/rowcell-command-executer";
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "../../../../../../../ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { RowCellCommandExecuter } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/rowcell-command-executer";
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
 import { ChangeMethod, CommandState, ModalAdapter, SnackbarService, SpreadsheetRowCellCommandNames, UndoRedoStack, ViewRow, ViewState, ViewTableRowsChangedReason } from "../../../../../../../ui-common/src";
-import { ColumnInfo, DataType, FormatParse } from "../../../../../../../utils-common/src";
+import { ColumnInfo, DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
@@ -422,7 +421,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       //ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
     }
 
-    if (cells.length === 1) {
+    if (cells.length === 1 && col && selection) {
       const copiedCell = cells[0];
       let fieldName = col.fieldName;
       let dataType = col.dataType;
@@ -432,6 +431,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
         row &&
         ViewRow.isDataItemRow(row) &&
         selection.isSingleCell &&
+        range && 
         range.column1 !== -1 &&
         col.dataType === copiedCell.dataType &&
         row.dataItem instanceof LabEqRateTableMemberRow &&         
