@@ -24,7 +24,9 @@
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
     "saveButton": "Save",
     "closeButton": "Close",
-    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
+    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder",
+    "duplicateButtonTooltip": "Duplicate Assembly",
+    "duplicateButtonDisabledTooltip": "Select assembly to duplicate"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Item Description",
