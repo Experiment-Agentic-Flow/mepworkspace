@@ -32,9 +32,9 @@ namespace hcui_e2e.Steps.SummarySteps
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
     string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
     private string quantity = "10";
-    SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[0];
-    SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[1];
-    SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[5];
+    SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[0];
+    SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[1];
+    SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[5];
 
     public EditItemNetPriceSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage, SummaryHelper summaryHelper)
     {
@@ -89,8 +89,8 @@ namespace hcui_e2e.Steps.SummarySteps
       _contentSearchHelper.SearchContent(_scenarioRegionIndustry, contentSearchData, true);
     }
 
-    [When(@"the estimator changes net price for the custom item")]
-    public void WhenTheEstimatorChangesNetPriceForTheCustomItem()
+    [When(@"the estimator edits net price for the custom item")]
+    public void WhenTheEstimatorEditsNetPriceForTheCustomItem()
     {
       _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForCustomItems, 0, SummaryGridColumns.netPrice);
     }
@@ -101,29 +101,30 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.AssertionHelperEditNetPrice(_scenarioRegionIndustry, _summaryDataForCustomItems, 0);
     }
 
-    [When(@"the estimator edits discount multiplier for the content search item")]
-    public void WhenTheEstimatorEditsDiscountMultiplierForTheContentSearchItem()
+    [When(@"the estimator edits net price for the content search item")]
+    public void WhenTheEstimatorEditsNetPriceForTheContentSearchItem()
     {
       _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0, SummaryGridColumns.netPrice);
     }
 
-    [Then(@"the net price,total price on grid and total price on the footer for the content search item is correct")]
-    public void ThenTheNetPriceTotalPriceOnGridAndTotalPriceOnTheFooterForTheContentSearchItemIsCorrect()
+    [Then(@"the dm,total price on grid and total price on the footer for the content search item is correct")]
+    public void ThenTheDmTotalPriceOnGridAndTotalPriceOnTheFooterForTheContentSearchItemIsCorrect()
     {
       _summaryHelper.AssertionHelperEditNetPrice(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0);
     }
 
-    [When(@"the estimator edits discount multiplier for the assembly item")]
-    public void WhenTheEstimatorEditsDiscountMultiplierForTheAssemblyItem()
+    [When(@"the estimator edits net price for the assembly item")]
+    public void WhenTheEstimatorEditsNetPriceForTheAssemblyItem()
     {
       _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0, SummaryGridColumns.netPrice);
     }
 
-    [Then(@"the net price,total price on grid and total price on the footer for the assembly item is correct")]
-    public void ThenTheNetPriceTotalPriceOnGridAndTotalPriceOnTheFooterForTheAssemblyItemIsCorrect()
+    [Then(@"the dm,total price on grid and total price on the footer for the assembly item is correct")]
+    public void ThenTheDmTotalPriceOnGridAndTotalPriceOnTheFooterForTheAssemblyItemIsCorrect()
     {
       _summaryHelper.AssertionHelperEditNetPrice(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0);
     }
+
   }
 }
 
