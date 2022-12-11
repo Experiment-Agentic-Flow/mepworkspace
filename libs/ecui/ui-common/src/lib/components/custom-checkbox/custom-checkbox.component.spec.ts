@@ -74,7 +74,7 @@ describe(CustomCheckBoxComponent.name, () => {
         const elem = helper.getByClassName("checkmark");
         const style = window.getComputedStyle(elem);
         // Must match w/ style
-        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#F3F3F7'), "Disabled color not match");
+        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#375D9A'), "Disabled color not match");
     });
 
     it("should show hovering circle", () => {
