@@ -69,7 +69,6 @@ export class ProfileComponent implements OnInit {
   public parentCustomers: CustomerViewModel[] = [];
   public subscriptions: Subscription[] = [];
 
-  public currentParent: CustomerViewModel;
   public currentChild: CustomerViewModel;
 
   constructor(public reportsService: ReportsService,
@@ -100,8 +99,8 @@ export class ProfileComponent implements OnInit {
 
     this.chooseCompanyViewModel = {
       roleFriendlyName: this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole),
-      parentCustomerId: +this.stateService.effectiveParentCustomer,
-      childCustomerId: +this.stateService.effectiveChildCustomer
+      parentCustomerId: this.stateService.effectiveParentCustomer.id,
+      childCustomerId: this.stateService.effectiveChildCustomer.id
     } as ChooseCompanyViewModel;
 
     this.customerForm = new FormGroup({
@@ -270,6 +269,7 @@ export class ProfileComponent implements OnInit {
       this.customerForm.patchValue({
         childCustomerId: this.childCustomers[0].id
       });
+      this.currentChild = this.childCustomers[0];
     }
 
     this.isLoadingChild = false;
@@ -301,12 +301,13 @@ export class ProfileComponent implements OnInit {
   public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childCustomerId: number) {
     const newParentCustomer = {
       id: parentCustomerId,
-      name: 'test parent',
+      name: this.parentCustomer.name,
       role: roleFriendlyName as CustomerRole
     } as CustomerModel;
+    const childView = this.getCustomerForId(childCustomerId, this.childCustomers);
     const newChildCustomer = {
       id: childCustomerId,
-      name: 'test child',
+      name: childView.name,
       role: roleFriendlyName as CustomerRole
     } as CustomerModel;
 
