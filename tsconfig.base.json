@@ -138,13 +138,13 @@
       "@hcworkspace/shared-projects-desktop-ui/projects/model": [
         "libs/shared-projects-desktop-ui/projects/model/src/index.ts"
       ],
-      "@hcworkspace/shared/application-error/feature": ["libs/shared/application-error/feature/src/index.ts"],
-      "@hcworkspace/shared/application-guard/data-access": ["libs/shared/application-guard/data-access/src/index.ts"],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
+      "@hcworkspace/shared/application/error/feature": ["libs/shared/application/error/feature/src/index.ts"],
+      "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
