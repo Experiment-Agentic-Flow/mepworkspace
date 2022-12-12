@@ -1,5 +1,5 @@
 @BasicDrawLinkedAreaAnnotation
-Feature: Basic Draw Unlinked Area Annotation
+Feature: Basic Draw Linked Area Annotation
 
 @basicLinkedAreaAnnotation
 Scenario: Draw an linked area Annotation with default name and scale on default layer and style

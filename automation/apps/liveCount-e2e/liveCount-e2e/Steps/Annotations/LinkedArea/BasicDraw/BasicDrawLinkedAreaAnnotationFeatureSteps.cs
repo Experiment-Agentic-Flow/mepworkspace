@@ -83,7 +83,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
-      [Then(@"the estimator validates the linked area annotation drawn on default layer and style via the Annotation Properties Side Panel for Imperial \(feet, inches\)")]
+      [Then(@"the estimator validates the linked area annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
       {
         var expectedImperialLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
@@ -93,8 +93,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         switch (unitOfMeasure)
         {
           case "Imperial (feet, inches)":
-            
-
             Assert.Equal(expectedDefaultAreaData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
             Assert.Equal(expectedDefaultAreaData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
             Assert.Equal(expectedImperialLinkedAreaData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
@@ -110,7 +108,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
             break;
 
           case "Metric (centimeters, meters)":
-
             Assert.Equal(expectedDefaultAreaData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
             Assert.Equal(expectedDefaultAreaData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
             Assert.Equal(expectedMetricLinkedAreaData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
@@ -160,7 +157,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
-      [Then(@"the estimator validates the linked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for Imperial \(feet, inches\)")]
+      [Then(@"the estimator validates the linked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelForImperialFeetInches(string unitOfMeasure)
       {
         var expectedImperialLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
@@ -207,3 +204,5 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
     }
   }
 }
+
+
