@@ -233,7 +233,12 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, deleteFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      selectedFolder: null,
+      selectedAssembly: null,
+    });
   });
 
   it('loadAssemblyItems - should set assemblyItems []', () => {
@@ -672,7 +677,7 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should set selectedAssembly to null,', () => {
-      initialState.selectedAssembly = {id: '1'} as Assembly;
+      initialState.selectedAssembly = { id: '1' } as Assembly;
       const action = AssembliesActions.moveAssemblySuccess();
       const newState = reducer(initialState, action);
 
@@ -813,7 +818,7 @@ describe('Assemblies Reducer', () => {
       const moveFolderFailureAction = AssembliesActions.moveFolderFailure();
 
       const newState = reducer(initialState, moveFolderFailureAction);
-      
+
       expect(newState.isSpinnerVisible).toBeFalse();
     });
   });

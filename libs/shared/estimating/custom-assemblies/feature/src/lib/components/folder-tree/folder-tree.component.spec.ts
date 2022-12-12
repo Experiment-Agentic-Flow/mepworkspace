@@ -912,18 +912,25 @@ describe('FolderTreeComponent', () => {
     });
   });
 
-  describe('onDragStart', () => {
+  describe('onDragEnd', () => {
     it('should set the selectedFolderId with the dragged folder id if the dragged folder was not selected', () => {
       initializeComponent();
       component.selectedFolderId = '1';
       const folder = {
         id: '2',
       } as AssemblyFolder;
+      let refreshSpy = jasmine.createSpy('refresh');
+      component.treeList = {
+        instance: {
+          refresh: refreshSpy,
+        } as any,
+      } as any;
 
       let eventObject = { cancel: false, itemData: folder };
-      component.onDragStart(eventObject);
+      component.onDragEnd(eventObject);
 
       expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledWith(folder);
+      expect(refreshSpy).toHaveBeenCalled();
     });
 
     it('should not set the selectedFolderId with the dragged folder id if the dragged folder was already selected', () => {
@@ -933,10 +940,18 @@ describe('FolderTreeComponent', () => {
         id: '1',
       } as AssemblyFolder;
 
+      let refreshSpy = jasmine.createSpy('refresh');
+      component.treeList = {
+        instance: {
+          refresh: refreshSpy,
+        } as any,
+      } as any;
+
       let eventObject = { cancel: false, itemData: folder };
-      component.onDragStart(eventObject);
+      component.onDragEnd(eventObject);
 
       expect(assembliesFacade.selectedFolderChanged).not.toHaveBeenCalled();
+      expect(refreshSpy).toHaveBeenCalled();
     });
   });
 
@@ -1046,12 +1061,11 @@ describe('FolderTreeComponent', () => {
     it('should move a dragged folder into another folder', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
-      component.treeList = <any>{
-        instance: <any>{
+      component.treeList = {
+        instance: {
           expandRow: jasmine.createSpy('expandRow').and.returnValue('id'),
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+        } as any,
+      } as any;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'id', parentId: 'pId' } }];
@@ -1128,12 +1142,11 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
       component.rootValue = 'rootId';
-      component.treeList = <any>{
-        instance: <any>{
+      component.treeList = {
+        instance: {
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+        } as any,
+      } as any;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
@@ -1162,12 +1175,11 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
       component.rootValue = 'rootId';
-      component.treeList = <any>{
-        instance: <any>{
+      component.treeList = {
+        instance: {
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+        } as any,
+      } as any;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'parentFolderId', parentId: 'rootId' } }];
@@ -1196,12 +1208,11 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
       component.rootValue = 'rootId';
-      component.treeList = <any>{
-        instance: <any>{
+      component.treeList = {
+        instance: {
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+        } as any,
+      } as any;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'id', parentId: 'rootId' } }];
@@ -1230,12 +1241,11 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
       component.selectedFolderId = 'folderId';
       component.rootValue = 'rootId';
-      component.treeList = <any>{
-        instance: <any>{
+      component.treeList = {
+        instance: {
           expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
+        } as any,
+      } as any;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'id', parentId: 'pId' } }];
@@ -1333,7 +1343,7 @@ describe('FolderTreeComponent', () => {
 
       expect(component.treeList.rowDragging.group).toEqual('testGroup');
       expect(typeof component.treeList.rowDragging.onAdd).toEqual('function');
-      expect(typeof component.treeList.rowDragging.onDragStart).toEqual('function');
+      expect(typeof component.treeList.rowDragging.onDragEnd).toEqual('function');
       expect(typeof component.treeList.rowDragging.onDragChange).toEqual('function');
     });
   });
