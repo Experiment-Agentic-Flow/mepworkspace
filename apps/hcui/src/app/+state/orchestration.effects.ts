@@ -270,9 +270,10 @@ export class OrchestrationEffects {
       ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
       withLatestFrom(this.layersStateService.featureLayers$),
       filter(([action, layersFeature]) => layersFeature),
-      map((action) => {
-        return LayersActions.initializeEstimateTree();
-      })
+      mergeMap((action) => [
+        LayersActions.initializeEstimateTree(),
+        AnnotationsActions.updateCurrentAdderOrElevationValue(null)
+      ])
     )
   );
 
