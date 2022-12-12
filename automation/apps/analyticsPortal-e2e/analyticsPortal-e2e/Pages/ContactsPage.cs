@@ -1,15 +1,11 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
 
 namespace analyticsPortal_e2e.Pages
 {
   class ContactsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-    private WebDriverWait _webDriverWait;
     public ContactsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -21,7 +17,6 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactsPageTitleText = By.CssSelector("div > h4");
     private By _pCardCaption = By.CssSelector("p.card-caption");
 
-    private IWebElement ContactsPageDefaultText => WebDriver.FindElement(_byContactsPageDefaultText);
     private IWebElement ContactsPageTitleText => WebDriver.FindElement(_byContactsPageTitleText);
     private IWebElement GettingContactInformationModal => WebDriver.FindElement(_pCardCaption);
 
@@ -43,6 +38,5 @@ namespace analyticsPortal_e2e.Pages
 
       return isDisplayed;
     }
-
   }
 }

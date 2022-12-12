@@ -138,7 +138,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     // 1. takeoffQuantity -> Takeoff Quantity
     // 2. wbsItemsByCode.UniFormat_3#UniFormat.code -> UniFormat: UniFormat 3 Code
     private getFieldInfo(fieldName: string, objectTypeId: string): FieldInfo {
-      if (objectTypeId === EstimateItem.typeId) {
+      if (objectTypeId === EstimateItem.typeId && this.estimate) {
         // Just use estimate's for latest change instead of caching it
         let fi = this.estimate.getFieldInfosByTypeId(EstimateItem.typeId).firstOrDefault(fi => fi.fieldName === fieldName);
         // Extra for imageName, memo and notes
