@@ -69,9 +69,15 @@
           <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
         </div>
       </div>
+      <div id="custom-panel-container">
+        <ng-container *ngTemplateOutlet="customPanel? customPanel: defaultCustomPanel"></ng-container>
+      </div>
     </ng-template>
     
     <ng-template #panelFooter>
+    </ng-template>
+
+    <ng-template #defaultCustomPanel>
     </ng-template>
   </mep-slider-panel>
 </div>

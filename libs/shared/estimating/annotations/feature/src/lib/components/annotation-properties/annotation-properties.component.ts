@@ -18,6 +18,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
+  @Input() customPanel: any;
 
   private readonly unsubscribe$ = new Subject();
   pinState = false;
@@ -27,7 +28,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   readonly pinIconSrc = this.assetPath('pin.svg');
   readonly annotationIconSrc = this.assetPath('annotation-graphical.svg');
 
-  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     this.annotationsFacade.isAnnotationDetailsPanelPinned$
