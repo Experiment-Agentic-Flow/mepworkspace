@@ -21,7 +21,7 @@ Scenario: Copy Paste an unlinked area annotation with custom layer and style on 
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws an unlinked area annotation on custom layer with custom style 
-  And the estimator copy and pastes the arrow annotation on same drawing
+  And the estimator copy and pastes the unlinked area annotation on same drawing
   Then the estimator validates the unlinked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
   And the estimator deletes the custom style
 
@@ -36,7 +36,7 @@ Scenario: Copy Paste an unlinked area annotation on different drawing default la
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws an unlinked area annotation on default layer with default style
-  And the estimator copy and pastes the arrow annotation on different drawing
+  And the estimator copy and pastes the unlinked area annotation on different drawing
   Then the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
 
   Examples: 
@@ -44,13 +44,13 @@ Scenario: Copy Paste an unlinked area annotation on different drawing default la
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @ignore @copyPasteUnlinkedAreaCustomLayerStyleDifferentDrawing
+@ignore @copyPasteUnlinkedAreaCustomLayerStyleDifferentDrawing
 Scenario: Copy Paste an unlinked area annotation on different drawing with custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws an unlinked area annotation on custom layer with custom style 
-  And the estimator copy and pastes the arrow annotation on different drawing
+  And the estimator copy and pastes the unlinked area annotation on different drawing
   Then the estimator validates the unlinked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
   And the estimator deletes the custom style
 
