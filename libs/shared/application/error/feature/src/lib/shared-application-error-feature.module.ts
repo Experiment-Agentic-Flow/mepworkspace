@@ -1,3 +1,4 @@
+import { NoRightsComponent } from './components/noRights/noRights.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -10,10 +11,15 @@ const routes: Routes = [
     path: '',
     component: ApiErrorComponent,
   },
+  {
+    path: 'noRights',
+    component: NoRightsComponent,
+  },
 ];
 @NgModule({
   imports: [CommonModule, TranslocoModule, RouterModule.forChild(routes)],
-  declarations: [ApiErrorComponent],
+  declarations: [ApiErrorComponent, NoRightsComponent],
+  exports: [NoRightsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
