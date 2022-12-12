@@ -223,7 +223,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   describe('areAnyAnnotationsLoaded$', () => {
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateItem$ = of(new EstimateItem('1', 'estimate-item-id'));
+      const mockEstimateItem = new EstimateItem('1', 'estimate-item-id');
+      mockEstimateItem.takeoffId = 'takeoff-id';
+      stateService.selectedEstimateItem$ = of(mockEstimateItem);
 
       const canvasService = TestBed.inject(ActiveCanvasService);
       canvasService.areAnyAnnotationsLoaded$ = of(true);
@@ -232,7 +234,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['estimate-item-id'], true);
+      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
     });
   });
   
