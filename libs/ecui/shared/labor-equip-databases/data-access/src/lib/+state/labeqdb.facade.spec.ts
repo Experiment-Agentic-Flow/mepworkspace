@@ -308,7 +308,7 @@ describe('LabEqDbsFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(LabEqActions.LabEqCrewLoaded({ payload: [createLabeqCrew('crew1', 'DBID'), createLabeqCrew('crew2', 'DBID')] }));
+        store.dispatch(LabEqActions.CrewsLoaded({ payload: [createLabeqCrew('crew1', 'DBID'), createLabeqCrew('crew2', 'DBID')] }));
 
         list = await readFirst(facade.allCrews$);
         isLoaded = await readFirst(facade.crewsLoaded$);
@@ -321,8 +321,8 @@ describe('LabEqDbsFacade', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const databaseId = "DBID";
-        facade.loadAllLabEqCrews(databaseId);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadLabEqCrews({ payload: databaseId }));
+        facade.loadAllCrews(databaseId);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadCrews({ payload: databaseId }));
       });
 
       it('createCrew should dispatch appropriate action', () => {
@@ -330,9 +330,9 @@ describe('LabEqDbsFacade', () => {
         storeStub.dispatch = jasmine.createSpy('dispatch');
 
         const LabEqCrew = createLabeqCrew('Crew', 'DBID');
-        facade.createLabEqCrew(LabEqCrew);
+        facade.createCrew(LabEqCrew);
         expect(storeStub.dispatch).toHaveBeenCalledWith(
-          LabEqActions.CreateLabEqCrew({ payload: LabEqCrew })
+          LabEqActions.CreateCrew({ payload: LabEqCrew })
         );
       });
 
@@ -341,16 +341,16 @@ describe('LabEqDbsFacade', () => {
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const LabEqCrew = createLabeqCrew('Trade1', 'DBID');
-        facade.updateLabEqCrew(LabEqCrew);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqCrewUpdate({ payload: LabEqCrew }));
+        facade.updateCrew(LabEqCrew);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewUpdate({ payload: LabEqCrew }));
       });
 
       it('deleteCrew should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteLabEqCrewById('ID');
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqCrewDelete({ id: 'ID' }));
+        facade.deleteCrewById('ID');
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewDelete({ id: 'ID' }));
       });
 
     });

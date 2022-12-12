@@ -51,7 +51,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(2)).subscribe(loaded => {
       if(loaded && this.selectedEstimateItem) {
-        this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.id], true);
+        this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
       }
     });
 
@@ -61,7 +61,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedEstimateItem.fromDto(value.data);
 
         this.stateService.selectEstimateItem(this.selectedEstimateItem);
-        this.canvasManager.selectAllObjectsByTakeoffIds([value.data.id], true);
+        this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
       }
     });
   }
