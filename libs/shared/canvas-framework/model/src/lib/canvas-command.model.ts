@@ -127,4 +127,5 @@ export enum COMMAND {
   measurementSummary = 'measurementSummary',
   downloadActiveDrawing = 'downloadActiveDrawing',
   drawingCompare = 'drawingCompare',
+  renderPDFOnCanvas = 'renderPDFOnCanvas',
 }
