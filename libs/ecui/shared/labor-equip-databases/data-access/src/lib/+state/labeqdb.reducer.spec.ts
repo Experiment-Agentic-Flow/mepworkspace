@@ -196,7 +196,7 @@ describe('LabEqDbs Reducer', () => {
   describe('valid Crews actions ', () => {
     it('should set loadedCrews as false on LoadCrews', () => {
       const state = { crewLoaded: true };
-      const action = LabEqActions.LoadLabEqCrews({payload:"DBID"});
+      const action = LabEqActions.LoadCrews({payload:"DBID"});
       const result: LabEqDbsState = reducer(<any>state, action);
 
       expect(result.crewLoaded).toBe(false);
@@ -209,7 +209,7 @@ describe('LabEqDbs Reducer', () => {
         crewLoaded: true,
         errorOnCrewLoad: undefined
       };
-      const action = LabEqActions.LabEqCrewLoadError({ error: "load error" });
+      const action = LabEqActions.CrewLoadError({ error: "load error" });
       const result: LabEqDbsState = reducer(<any>state, action);
 
       expect(result.crewLoaded).toBe(false);
@@ -219,7 +219,7 @@ describe('LabEqDbs Reducer', () => {
 
     it('should return set the list of known crews', () => {
       const LabEqCrews = [createLabeqCrew('CREWID 1','DBID'), createLabeqCrew('CREWID 1','DBID')];
-      const action = LabEqActions.LabEqCrewLoaded({ payload: LabEqCrews });
+      const action = LabEqActions.CrewsLoaded({ payload: LabEqCrews });
       const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
       expect(result.crewLoaded).toBe(true);
@@ -228,7 +228,7 @@ describe('LabEqDbs Reducer', () => {
 
     it('should create Crew', () => {
       const LabEqCrew = createLabeqCrew('CREWID 1','DBID');
-      const action = LabEqActions.LabEqCrewCreated({ payload: LabEqCrew });
+      const action = LabEqActions.CrewCreated({ payload: LabEqCrew });
       const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
       expect(result.crewList.length).toBe(1);
@@ -240,7 +240,7 @@ describe('LabEqDbs Reducer', () => {
       const LabEqCrews = [createLabeqCrew('CREWID 1','DBID')];
       const state = { crewList: LabEqCrews };
       const deleteId = LabEqCrews[0].id;
-      const result: LabEqDbsState = reducer(<any>state, LabEqActions.LabEqCrewDeleted({ id: deleteId }));
+      const result: LabEqDbsState = reducer(<any>state, LabEqActions.CrewDeleted({ id: deleteId }));
       expect(result.crewList.length).toBe(0);
     });
 
@@ -249,7 +249,7 @@ describe('LabEqDbs Reducer', () => {
       const state = { crewList: LabEqCrews };
       const LabEqCrew = LabEqCrews[0];
       LabEqCrew.name = 'UPDATEd-CREW-ID';
-      const action = LabEqActions.LabEqCrewUpdated({ payload: LabEqCrew });
+      const action = LabEqActions.CrewUpdated({ payload: LabEqCrew });
       const result: LabEqDbsState = reducer(<any>state, action);
       expect(result.crewList[0].name).toBe(LabEqCrew.name)
     });

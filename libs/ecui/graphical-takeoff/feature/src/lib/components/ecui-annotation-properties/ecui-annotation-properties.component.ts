@@ -290,7 +290,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit, AfterViewInit 
   selectAnnotationAndValue() {
     this.canvasManager.selectObjectsByGroupId(this.selectedAnnotationGroup.id, true);
     if(this.takeoffCalculator){
-      let linkedVariable = this.takeoffCalculator.variablesList.find(v => v.id === this.takeoffCalculator.linkedVariable.id);
+      let linkedVariable = this.takeoffCalculator.variablesList.find(v => v.id === this.takeoffCalculator.linkedVariable?.id);
       if (linkedVariable?.linked) {
         linkedVariable?.textInputLogic.setValueDirect(this.takeoffCalculator.linkedVariableAnnotationValue);
       }

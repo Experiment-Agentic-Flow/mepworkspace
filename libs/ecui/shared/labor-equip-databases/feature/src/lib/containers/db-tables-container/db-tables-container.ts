@@ -130,14 +130,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const updatedItem = item as LabEqCrewDto;
     updatedItem.databaseId = this.currentDbId;
 
-    this.labEqDbsFacade.createLabEqCrew(updatedItem);
+    this.labEqDbsFacade.createCrew(updatedItem);
   }
 
   OnCrewUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateLabEqCrew(item as LabEqCrewDto);
+    this.labEqDbsFacade.updateCrew(item as LabEqCrewDto);
   }
 
   OnCrewDeleteItem(id: string) {
-    this.labEqDbsFacade.deleteLabEqCrewById(id);
+    this.labEqDbsFacade.deleteCrewById(id);
   }
 }

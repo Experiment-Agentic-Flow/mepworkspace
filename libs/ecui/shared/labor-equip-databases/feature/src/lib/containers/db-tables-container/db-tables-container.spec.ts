@@ -32,9 +32,9 @@ describe('LabEqDatabaseTablesContainer', () => {
         updateTrade: () => { },
         deleteTrade: () => { },
 
-        createLabEqCrew: () => { },
-        updateLabEqCrew: () => { },
-        deleteLabEqCrewById: () => { },
+        createCrew: () => { },
+        updateCrew: () => { },
+        deleteCrewById: () => { },
     };
 
     const snackBarServiceStub = <any>{
@@ -123,7 +123,7 @@ describe('LabEqDatabaseTablesContainer', () => {
 
     it('should call createLabEqCrew when OnCrewCreateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'createLabEqCrew');
+        const facadeStubSpy = spyOn(facadeStub, 'createCrew');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -136,7 +136,7 @@ describe('LabEqDatabaseTablesContainer', () => {
 
     it('should call updateLabEqCrew when OnCrewUpdateItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'updateLabEqCrew');
+        const facadeStubSpy = spyOn(facadeStub, 'updateCrew');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
@@ -148,7 +148,7 @@ describe('LabEqDatabaseTablesContainer', () => {
 
     it('should call deleteLabEqCrewById when OnCrewDeleteItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'deleteLabEqCrewById');
+        const facadeStubSpy = spyOn(facadeStub, 'deleteCrewById');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
