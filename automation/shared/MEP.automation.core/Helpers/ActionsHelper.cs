@@ -82,6 +82,7 @@ namespace MEP.automation.core.Helpers
       elementName.Click();
     }
 
+    // experimental code to possibly help with stale element exception
     [Obsolete("Please use By instead of Func<IWebElement>")]
     public void Click(Func<IWebElement> elementName, double maxWaitMs = Times.MINUTE)
     {
@@ -144,6 +145,7 @@ namespace MEP.automation.core.Helpers
       actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
     }
 
+    // experimental code to possibly help with stale element exception
     [Obsolete("Please use only By. No need to pass Func<IWebElement>")]
     public void DoubleClick(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -163,7 +165,7 @@ namespace MEP.automation.core.Helpers
       return elementName.Displayed;
     }
 
-    // TODO: implement alternative without IWebElement
+    // experimental code to possibly help with stale element exception
     public bool IsElementDisplayed(Func<IWebElement> elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName(), maxWaitMs);
@@ -240,6 +242,7 @@ namespace MEP.automation.core.Helpers
       actions.MoveToElement(elementName).Perform();
     }
 
+    // experimental code to possibly help with stale element exception
     [Obsolete("Please use only By. No need to pass Func<IWebElement>")]
     public void MoveToElement(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -271,7 +274,7 @@ namespace MEP.automation.core.Helpers
       return elementName.GetAttribute(attributeName);
     }
 
-    // TODO: implement alternative without IWebElement
+    // experimental code to possibly help with stale element exception
     public string ReturnAttributeValue(Func<IWebElement> elementName, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
@@ -384,6 +387,7 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(Text);
     }
 
+    // experimental code to possibly help with stale element exception
     [Obsolete("Please use ClickAndSendKeys instead (use By instead of Func<IWebElement>)")]
     public void SendKeys(Func<IWebElement> elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
