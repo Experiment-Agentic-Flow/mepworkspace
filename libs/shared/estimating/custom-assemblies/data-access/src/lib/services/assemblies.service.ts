@@ -1,13 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import {
-  Assembly,
-  AssemblyFolder,
-  AssemblyFolderResponse,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+
 import { AssembliesConfig } from '../config/assemblies.config';
 
 @Injectable({
@@ -109,5 +106,21 @@ export class AssembliesService {
       fileId: assemblyId,
       parentFolderId: destinationFolderId,
     });
+  }
+
+  //folder name needed for validating name uniqueness in the destination folder
+  moveFolder(folderId: string, folderName: string, destinationFolderId: string) {
+    return this.httpClient
+      .put<AssemblyFolderResponse>(`${this.assembliesConfig.assetURI}/folders/move`, {
+        folderName: folderName,
+        id: folderId,
+        parentId: destinationFolderId,
+      })
+      .pipe(
+        map((item) => {
+          const newItem = this.mapAssemblyFolderResponseToAssemblyFolder(item, destinationFolderId);
+          return newItem;
+        })
+      );
   }
 }

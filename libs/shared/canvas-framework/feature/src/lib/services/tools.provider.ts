@@ -884,6 +884,20 @@ export class ToolsProvider {
     };
   }
 
+  get renderPDFOnCanvas(): CanvasCommand {
+    return {
+        id: 'renderPDFOnCanvas',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+        category: TOOL_CATEGORY.debug,
+        executeImmediately: true,
+        name: 'Render PDF On Canvas',
+        cssIcon:'ticons ticons-transfer_files',
+        enabled: true,
+        active: false,
+    };
+  }
+
   private readonly selectNextSelectedDrawing = () => {
     this.stateService.selectNextSelectedDrawing();
   };
