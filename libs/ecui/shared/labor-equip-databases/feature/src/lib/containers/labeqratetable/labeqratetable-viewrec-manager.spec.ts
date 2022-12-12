@@ -27,12 +27,12 @@ describe(LabEqRateTableViewRecManager.name, () => {
     let trade = trades.firstOrDefault(t => t.id === dto1.tradeId);
     const record1 = new LabEqRateTableMemberRow(dto1, trade);
     record1.baseRates.push(br1);
-    labEqRateTable.members.push(record1);
+    labEqRateTable.memberRows.push(record1);
 
     trade = trades.firstOrDefault(t => t.id === dto2.tradeId);
     const record2 = new LabEqRateTableMemberRow(dto2, trade);
     record2.baseRates.push(br2);
-    labEqRateTable.members.push(record2);
+    labEqRateTable.memberRows.push(record2);
 
     labEqRateTableViewRecManager = new LabEqRateTableViewRecManager(viewState, LabEqTypeId.RateTableMemberRowTypeId, translation, undoRedoStack);
     labEqRateTableViewRecManager.viewRecParent = labEqRateTable;
@@ -120,7 +120,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
   });
 
   it("Coverage", () => {
-    const recs = labEqRateTable.members;
+    const recs = labEqRateTable.memberRows;
     const rec = recs.firstOrDefault(i => i.code == "CARP");
     expect(
       labEqRateTableViewRecManager.fieldValueFormatter(
