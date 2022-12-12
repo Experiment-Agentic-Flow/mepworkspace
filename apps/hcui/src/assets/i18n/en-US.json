@@ -923,29 +923,6 @@
     "industriesResetSuccessfully": "Selected industries updated successfully",
     "industryResetError": "An error occurred, please try again."
   },
-  "itemManager": {
-    "deleteFolderDialog": {
-      "title": "Delete Folder?",
-      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
-      "confirmButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteFolderErrorMessage": "Error with folder deletion"
-    },
-    "deleteItemListDialog": {
-      "title": "Delete Item List?",
-      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from \"My Content\", and any custom items will not be able to be taken off in future estimates.",
-      "confirmButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteItemListErrorMessage": "Error with item list deletion"
-    },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
-  },
-  "sidebar": {
-    "itemLibrary": "Item Library",
-    "assemblyLibrary": "Assembly Library",
-    "favoriteLists": "Favorites Lists",
-    "assemblyLibrary": "Assembly Library"
-  },
   "eula": {
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
