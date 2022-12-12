@@ -325,45 +325,10 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public initReportAndChildData(): void {
     // Get Reports List and Child Customer List
-    console.log(this.stateService.effectiveParentCustomer);
-    const reportsObservable = this.reportsService.getAllReports(this.user.customerRole, this.user.customerIsPremium);
-    const childObservable = this.customerService.getAllChildrenForCustomer(this.stateService.effectiveParentCustomer.id);
-    const joinObservable = forkJoin([reportsObservable, childObservable])
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-
-    this.subscriptions.push(
-      joinObservable.subscribe(result => {
-        this.initReportDisplay(result[0], result[1]);
-      },
-        async () => {
-          this.errorService.navigateToErrorPage('An error was encountered while fetching the report list');
-        })
-    );
   }
 
   public initReportDisplay(reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
-    this.reports = reports;
-    this.childCustomers = childCustomers;
-    this.showChooseCompanyButton = this.isUserParent && (this.childCustomers.length > 1 || this.isChildCustomerSelected);
     this.displayReport();
-  }
-
-  public showChooseCompany(): void {
-    this.bsModalRef = this.modalService.show(ChooseCompanyComponent, ModalSize.medium);
-    this.bsModalRef.content.initForm(this.user, this.reports, this.childCustomers);
-
-    this.subscriptions.push(
-      this.bsModalRef.content.closeEvent.subscribe(() => {
-        this.modalService.hide(this.bsModalRef);
-      })
-    );
-
-    this.subscriptions.push(
-      this.bsModalRef.content.saveEvent.subscribe((viewModel: ChooseCompanyViewModel) => {
-        this.changeCustomer(viewModel.childCustomerId);
-        this.modalService.hide(this.bsModalRef);
-      })
-    );
   }
 
   public changeCustomer(childCustomerId: number) {

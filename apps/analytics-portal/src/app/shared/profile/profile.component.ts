@@ -36,6 +36,7 @@ import { forkJoin } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { StorageService } from '../../services/storage.service';
 import { Router } from '@angular/router';
+import { ModalService } from '../../services/modal.service';
 
 @Component({
   selector: 'app-profile',
@@ -58,7 +59,6 @@ export class ProfileComponent implements OnInit {
   public isLoadingChild = false;
   public isSelectingCustomer = false;
   public reports: ReportViewModel[];
-  public chooseCompanyViewModel: ChooseCompanyViewModel;
   public selectedNameWithCount = '';
 
   public childCustomers: CustomerViewModel[] = [];
@@ -77,6 +77,7 @@ export class ProfileComponent implements OnInit {
     public stateService: StateService,
     public storageService: StorageService,
     public errorService: ErrorService,
+    public modalService: ModalService,
     private router: Router) {
   }
 
@@ -97,250 +98,22 @@ export class ProfileComponent implements OnInit {
       userTimezoneId: new FormControl(this.user.userTimezoneId)
     });
 
-    this.chooseCompanyViewModel = {
-      roleFriendlyName: this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole),
-      parentCustomerId: this.stateService.effectiveParentCustomer.id,
-      childCustomerId: this.stateService.effectiveChildCustomer.id
-    } as ChooseCompanyViewModel;
 
-    this.customerForm = new FormGroup({
-      roleFriendlyName: new FormControl(this.chooseCompanyViewModel.roleFriendlyName, [Validators.required]),
-      parentCustomerId: new FormControl(this.chooseCompanyViewModel.parentCustomerId, [Validators.required]),
-      childCustomerId: new FormControl(this.chooseCompanyViewModel.childCustomerId, [Validators.required]),
-    });
+  }
 
-    if (!this.isUserExternal) {
-      this.initCustomerForm();
+  public showChooseCompany(): void {
+    this.isSelectingCustomer = true;
+  }
+
+  public hideChooseCompany(close: boolean){
+    if(close){
+      this.close();
     }
+    this.isSelectingCustomer = false;
   }
-
-  public initCustomerForm(): void {
-    this.isLoadingRole = true;
-    this.isLoadingChild = true;
-    this.isLoadingParent = true;
-
-    this.internalList = [{
-      id: +this.user.customerId,
-      name: 'TRIMBLE INTERNAL',
-      nameWithCount: 'TRIMBLE INTERNAL (0)',
-      role: CustomerRole.internal,
-      count: 0
-    }] as CustomerViewModel[];
-
-    const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
-    const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
-    const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
-    const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
-
-    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable, reportsObservable])
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-
-    this.subscriptions.push(
-      joinObservable.subscribe(result => {
-        this.initInternalUser(result[0], result[1], result[2], result[3]);
-      },
-        async () => {
-          this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
-        })
-    );
-  }
-
-  public initInternalUser(contractorList: CustomerViewModel[], distributorList: CustomerViewModel[],
-    manufacturerList: CustomerViewModel[], reportsList: ReportViewModel[]): void {
-    this.contractorList = contractorList;
-    this.distributorList = distributorList;
-    this.manufacturerList = manufacturerList;
-    this.reports = reportsList;
-
-    this.sortCustomerList(this.contractorList);
-    this.sortCustomerList(this.distributorList);
-    this.sortCustomerList(this.manufacturerList);
-
-    this.childCustomers.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x, false);
-    });
-
-    this.contractorList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    this.distributorList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    this.manufacturerList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    this.handleRoleChange();
-
-    this.parentCustomer = this.getCustomerForId(this.chooseCompanyViewModel.parentCustomerId, this.parentCustomers);
-    this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
-    this.selectedNameWithCount = this.parentCustomer.nameWithCount;
-
-    this.handleParentChange(this.parentCustomer);
-
-    this.isLoadingParent = false;
-    this.isLoadingRole = false;
-  }
-
-  public clearParent() {
-    this.handleRoleChange();
-  }
-
-  public getCustomerForId(customerId: number, customerArray: CustomerViewModel[]): CustomerViewModel {
-    const filtered = customerArray.filter(s => s.id === customerId);
-    return filtered.length > 0 ? filtered[0] : new CustomerViewModel();
-  }
-
-  public getNameWithCount(customerViewModel: CustomerViewModel, includeCount: boolean = true): string {
-    if (!includeCount) {
-      return customerViewModel.name;
-    }
-
-    return customerViewModel.count ?
-      `${customerViewModel.name} (${customerViewModel.count})` :
-      `${customerViewModel.name} (0)`;
-  }
-
-  public handleRoleChange(): void {
-    const selectedRole = this.customerForm.value.roleFriendlyName;
-    this.selectedNameWithCount = '';
-
-    switch (selectedRole) {
-      case CustomerRole.contractor:
-        this.parentCustomers = this.contractorList;
-        break;
-
-      case CustomerRole.distributor:
-        this.parentCustomers = this.distributorList;
-        break;
-
-      case CustomerRole.internal:
-        this.parentCustomers = this.internalList;
-        break;
-
-      case CustomerRole.manufacturer:
-        this.parentCustomers = this.manufacturerList;
-        break;
-    }
-
-    if (this.parentCustomers.length === 1) {
-      this.handleParentChange(this.parentCustomers[0]);
-      this.selectedNameWithCount = this.parentCustomer.nameWithCount;
-    }
-    else {
-      this.parentCustomer = new CustomerViewModel();
-      this.childCustomers = [];
-      this.updateValidState();
-    }
-  }
-
-  public handleParentChange(parent: CustomerViewModel): void {
-    this.parentCustomer = parent;
-    this.isLoadingChild = true;
-
-    this.customerForm.patchValue({
-      parentCustomerId: parent.id,
-    });
-
-    this.childCustomers = [];
-    this.updateValidState();
-
-    this.subscriptions.push(
-      this.customerService.getAllChildrenForCustomer(parent.id)
-        .subscribe((children: CustomerViewModel[]) => {
-          this.setChildCustomers(children);
-        })
-    );
-  }
-
-  public setChildCustomers(children: CustomerViewModel[]) {
-    this.childCustomers = [...children];
-    this.sortCustomerList(this.childCustomers);
-    this.childCustomers.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-
-    const isChildCompanyIdInChildCustomers =
-      this.childCustomers.filter(c => c.id === this.chooseCompanyViewModel.childCustomerId).length > 0;
-
-    if (this.childCustomers.length > 0 && !isChildCompanyIdInChildCustomers) {
-      this.customerForm.patchValue({
-        childCustomerId: this.childCustomers[0].id
-      });
-      this.currentChild = this.childCustomers[0];
-    }
-
-    this.isLoadingChild = false;
-  }
-
-  public sortCustomerList(list: CustomerViewModel[]): void {
-    list.sort((a, b) =>
-      a.name > b.name ? 1 : b.name > a.name ? -1 : 0
-    );
-  }
-
-  public customerIsDirty(): boolean {
-    return this.stateService.isDirty(this.chooseCompanyViewModel, this.customerForm.value);
-  }
-
-  public customerIsValid(): boolean {
-    return (this.customerForm.valid && this.parentCustomer.id !== null)
-      || this.customerForm.value.roleFriendlyName === CustomerRole.internal;
-  }
-
-  public updateValidState(): void {
-    for (const key in this.customerForm.controls) {
-      if (key) {
-        this.customerForm.controls[key].updateValueAndValidity();
-      }
-    }
-  }
-
-  public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childCustomerId: number) {
-    const newParentCustomer = {
-      id: parentCustomerId,
-      name: this.parentCustomer.name,
-      role: roleFriendlyName as CustomerRole
-    } as CustomerModel;
-    const childView = this.getCustomerForId(childCustomerId, this.childCustomers);
-    const newChildCustomer = {
-      id: childCustomerId,
-      name: childView.name,
-      role: roleFriendlyName as CustomerRole
-    } as CustomerModel;
-
-    this.stateService.setEffectiveChildCustomer(newChildCustomer);
-    const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
-
-    if (!this.isUserExternal) {
-      this.stateService.setEffectiveRole(role);
-      if (roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()) {
-        this.stateService.setEffectiveParentCustomer(null);
-        this.stateService.setEffectiveChildCustomer(null);
-      }
-      else {
-        this.stateService.setEffectiveParentCustomer(newParentCustomer);
-        this.stateService.setEffectiveChildCustomer(newChildCustomer);
-      }
-
-      // Apply persistent options to session storage
-      this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
-      this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
-       this.stateService.effectiveParentCustomer.name);
-      this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
-        this.stateService.effectiveChildCustomer.name);
-    }
-  };
 
   public close(): void {
     this.closeEvent.emit();
-  }
-
-  public handleCustomerSelection(flag: boolean){
-    this.isSelectingCustomer = flag;
-    console.log(this.isSelectingCustomer);
   }
 
   public async profileSave() {
@@ -357,18 +130,6 @@ export class ProfileComponent implements OnInit {
         this.closeEvent.emit();
       }
     );
-  }
-
-  public customerSave(): void {
-    this.changeCustomer(this.customerForm.value.roleFriendlyName,
-      this.customerForm.value.parentCustomerId,
-      this.customerForm.value.childCustomerId);
-    const currentLocation = this.router.url;
-    this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
-      this.router.navigate([currentLocation]);
-    });
-    this.saveEvent.emit(this.customerForm.value);
-    this.closeEvent.emit();
   }
 
   public isDirty(): boolean {
