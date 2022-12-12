@@ -95,7 +95,7 @@ export class ViewStateColumns {
         removeIndexes.sort((n1, n2) => n2 - n1);
 
         if (removeIndexes.length) {
-            // move selection off of the column we are about to hide (put it one to the right)
+            // move selection off of the column we are about to remove (put it one to the right)
             const lastRemovedIndex = removeIndexes[removeIndexes.length - 1];
             
             newSelectedColumnIndex = lastRemovedIndex < this.columns.length ? lastRemovedIndex + 1 : lastRemovedIndex;

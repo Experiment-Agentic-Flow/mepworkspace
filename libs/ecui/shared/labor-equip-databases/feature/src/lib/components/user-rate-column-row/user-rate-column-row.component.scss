@@ -1,0 +1,35 @@
+.focus-button {
+  color: #6a6976;
+}
+.focus-button:focus {
+  color: #07599b;
+}
+.focus-button:hover {
+  color: #07599b;
+}
+
+.user-rate-column-row {
+  border-bottom: 1px solid #eaeaef;
+}
+
+.toggle-icon {
+  line-height: inherit !important;
+  font-size: 23px;
+  color: #bfbfc6;
+}
+
+.disabled {
+  color: lightgray;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.focus-icon {
+  color: #6a6976;
+}
+.focus-icon:focus {
+  color: #6c9ec7;
+}
+.focus-icon:hover {
+  color: #6c9ec7;
+}
