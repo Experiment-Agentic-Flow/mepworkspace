@@ -59,6 +59,17 @@ const determinePriceLaborDetail = (
       laborHours = accubidData.accubidLabor as number;
       laborQuantity = accubidData.uomQuantity as number;
     }
+
+    if (!priceQuantity && laborQuantity) {
+      priceQuantity = laborQuantity;
+    } else if (!priceQuantity && !laborQuantity) {
+      priceQuantity = 1;
+      laborQuantity = 1;
+    }
+    if (priceQuantity && !laborQuantity) {
+      laborQuantity = priceQuantity;
+    }
+
   }
   return {
     unitPrice,
