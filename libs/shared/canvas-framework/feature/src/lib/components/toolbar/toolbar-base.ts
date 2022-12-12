@@ -5,12 +5,12 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 export class ToolbarBase {
-  protected takeoffTools: CanvasCommand[];
-  protected nonTakeoffTools: CanvasCommand[];
-  protected modeTools: CanvasCommand[];
-  protected shortcutTools: CanvasCommand[];
+  takeoffTools: CanvasCommand[];
+  nonTakeoffTools: CanvasCommand[];
+  modeTools: CanvasCommand[];
+  shortcutTools: CanvasCommand[];
 
-  protected readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject();
 
   constructor(
     protected activeCanvasService: ActiveCanvasService,
