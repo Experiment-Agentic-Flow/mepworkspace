@@ -26,7 +26,9 @@
     "closeButton": "Schliessen",
     "folderMovedSuccess": "Ordner wurde erfolgreich verschoben",
     "folderMovedFailure": "Ordner wurde nicht verschoben. Zwei übergeordnete Ordner und Geschwisterordner unter demselben übergeordneten Ordner dürfen nicht denselben Namen haben.",
-    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\""
+    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\"",
+    "duplicateButtonTooltip": "Baugruppe duplizieren",
+    "duplicateButtonDisabledTooltip": "Wählen Sie eine zu duplizierende Baugruppe aus"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",
@@ -35,6 +37,7 @@
     "qty": "Menge",
     "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
     "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+    "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
     "deleteButtonTooltip": "Artikel löschen",
     "deleteButtonDisabledTooltip": "Wählen Sie einen zu löschenden Artikel aus",
     "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",

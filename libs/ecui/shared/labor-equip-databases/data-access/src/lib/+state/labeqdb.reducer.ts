@@ -169,35 +169,33 @@ const labEqDbReducer = createReducer(
     };
   }),
 
-  // /** ********************************************************************* ******************
-  // |   *                          CREW REDUCER BEGIN                                      *   |
-  // *** ********************************************************************* *****************/
-  on(LabEqActions.LoadLabEqCrews, (state: LabEqDbsState, action) => ({
+  //Crews
+  on(LabEqActions.LoadCrews, (state: LabEqDbsState, action) => ({
     ...state,
     crewLoaded: false,
   })),
   
-  on(LabEqActions.LabEqCrewLoaded, (state: LabEqDbsState, action) => ({
+  on(LabEqActions.CrewsLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     crewList: action.payload,
     crewLoaded: true,
   })),
 
-  on(LabEqActions.LabEqCrewLoadError, (state: LabEqDbsState, action) => ({
+  on(LabEqActions.CrewLoadError, (state: LabEqDbsState, action) => ({
     ...state,
     crewList: [],
     errorOnCrewLoad: action.error,
     crewLoaded: false,
   })),
 
-  on(LabEqActions.LabEqCrewCreated, (state: LabEqDbsState, action) => ({
+  on(LabEqActions.CrewCreated, (state: LabEqDbsState, action) => ({
     ...state,
     crewList: [...state.crewList, action.payload],
     createdCrew: action.payload,
     createdCrewId: action.payload.id
   })),
 
-  on(LabEqActions.LabEqCrewDeleted, (state: LabEqDbsState, action) => {
+  on(LabEqActions.CrewDeleted, (state: LabEqDbsState, action) => {
     const updatedList = state.crewList.filter((d) => d.id !== action.id);
     return {
       ...state,
@@ -205,7 +203,7 @@ const labEqDbReducer = createReducer(
     };
   }),
 
-  on(LabEqActions.LabEqCrewUpdated, (state: LabEqDbsState, action) => {
+  on(LabEqActions.CrewUpdated, (state: LabEqDbsState, action) => {
     const updatedList = state.crewList.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
@@ -214,10 +212,6 @@ const labEqDbReducer = createReducer(
   }),
 
   );
-
-  // /** ********************************************************************* ******************
-  // |   *                          CREW REDUCER END                                        *   |
-  // *** ********************************************************************* *****************/
 
 export function reducer(state: LabEqDbsState | undefined, action: Action) {
   return labEqDbReducer(state, action);
