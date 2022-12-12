@@ -30,7 +30,6 @@ import * as models from 'powerbi-models';
 import * as environment from '../../../../environments/environment';
 import { ReportsService } from '../../../services/reports.service';
 import { CustomerService } from '../../../services/customer.service';
-import { CustomerViewModel } from '../../../models/customer-view-model';
 import { EmbedReportViewModel } from '../../../models/embed-report-view-model';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { UserViewModel } from '../../../models/user-view-model';
@@ -42,11 +41,9 @@ import { Subscription, forkJoin } from 'rxjs';
 import { Page } from 'page';
 import { StorageService } from '../../../services/storage.service';
 import { UserService } from '../../../services/user.service';
-import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 import { ModalService, ModalSize } from '../../../services/modal.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ErrorService } from '../../../services/error.service';
-import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
 
 @Component({
   selector: 'app-reports-default',

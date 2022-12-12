@@ -18,23 +18,23 @@
 
 import { Component, EventEmitter, OnInit, Output, ViewEncapsulation } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { UserViewModel } from '../../../../../src/app/models/user-view-model';
-import { StateService } from '../../../../../src/app/services/state.service';
-import { UserService } from '../../../../../src/app/services/user.service';
-import { UserInformationWrapper } from '../../../../../src/app/models/user-information-wrapper';
-import { UserInformationModel } from '../../../../../src/app/models/user-information-model';
-import { ReportsService } from '../../../services/reports.service';
-import { CustomerService } from '../../../services/customer.service';
-import { ErrorService } from '../../../services/error.service';
-import { ChooseCompanyViewModel } from '../../../reports/models/choose-company-view-model';
-import { ReportViewModel } from '../../../models/report-view-model';
-import { CustomerViewModel } from '../../../models/customer-view-model';
-import { CustomerModel } from '../../../models/customer-model';
+import { UserViewModel } from '../../models/user-view-model';
+import { StateService } from '../../services/state.service';
+import { UserService } from '../../services/user.service';
+import { UserInformationWrapper } from '../../models/user-information-wrapper';
+import { UserInformationModel } from '../../models/user-information-model';
+import { ReportsService } from '../../services/reports.service';
+import { CustomerService } from '../../services/customer.service';
+import { ErrorService } from '../../services/error.service';
+import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
+import { ReportViewModel } from '../../models/report-view-model';
+import { CustomerViewModel } from '../../models/customer-view-model';
+import { CustomerModel } from '../../models/customer-model';
 import { Subscription } from 'rxjs/internal/Subscription';
-import { CustomerRole } from '../../../models/customer-role';
+import { CustomerRole } from '../../models/customer-role';
 import { forkJoin } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { StorageService } from '../../../services/storage.service';
+import { StorageService } from '../../services/storage.service';
 import { Router } from '@angular/router';
 
 @Component({

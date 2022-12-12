@@ -10,7 +10,7 @@ import { CustomerService } from '../../../../../src/app/services/customer.servic
 import { ErrorService } from '../../../../../src/app/services/error.service';
 import { ReportsService } from '../../../../../src/app/services/reports.service';
 import { StateService } from '../../../../../src/app/services/state.service';
-import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
+import { ChooseCompanyViewModel } from '../../../../../src/app/models/choose-company-view-model';
 
 @Component({
   selector: 'app-choose-company',
