@@ -79,6 +79,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
+  @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+
 
   readonly unsubscribe = new Subject();
   alive = true;
@@ -130,7 +134,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFiltersInUse = false;
   showAdderElevationPane = false;
   adderCanvasValue = 0;
-  adderOrElevationValue = 0;
+  adderOrElevationValue? = 0;
   canvasSettingsAdderValue = 0;
   selectedEstimateAdderValue = null;
   activeTool: string;
@@ -167,7 +171,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     })
   );
 
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
@@ -176,8 +179,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSubJob: SubJob;
   public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
-  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
-  @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
+
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -551,7 +553,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
 
-      if (this.activeTool == 'connectedLine' && this.adderElevationMode === 'Elevation' && (this.adderOrElevationValue !== null || this.adderOrElevationValue !== 0)){
+      if (this.activeTool == 'connectedLine' && this.adderElevationMode === 'Elevation' && (this.adderOrElevationValue !== null && this.adderOrElevationValue !== 0)){
         this.adderElevationPane?.enableCommitButton();
       }
 

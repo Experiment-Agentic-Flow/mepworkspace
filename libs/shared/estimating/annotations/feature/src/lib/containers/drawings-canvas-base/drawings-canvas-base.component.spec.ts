@@ -184,6 +184,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       enableAddersElevation$: of(true),
       userId$: of(),
       enableDetachedWindows$: of(true),
+      currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',
@@ -277,7 +278,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
-      selectedEstimateMeasurementSystem$: of()
+      selectedEstimateMeasurementSystem$: of(),
+      updateCurrentAdderOrElevationValue(value) {},
     } as StateService;
 
     canvasStateService = <any>{
@@ -669,12 +671,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderElevationMode).toEqual('Elevation');
     });
 
-    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode', () => {
+    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is null', () => {
       component.adderElevationMode = 'Elevation';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Adder',
         adderValue: 15,
       });
+      stateService.currentAdderOrElevationValue$ = of(null);
 
       component.ngOnInit();
 
@@ -683,21 +686,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderCanvasValue).toBe(15);
     });
 
-    it('should not set adder value using the user\'s canvas settings adder value if not in "Adder" mode', () => {
+    it('should set adder value using the estimates currentAdderOrElevationValue adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is not null', () => {
+      component.adderElevationMode = 'Elevation';
+      stateService.canvasSettings$ = of(<any>{
+        verticalLength: 'Adder',
+        adderValue: 15,
+      });
+      stateService.currentAdderOrElevationValue$ = of(47);
+
+      component.ngOnInit();
+
+      expect(component.canvasSettingsAdderValue).toBe(47);
+      expect(component.adderOrElevationValue).toBe(47);
+      expect(component.adderCanvasValue).toBe(47);
+    });
+
+
+    it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
       component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: 999,
       });
+      stateService.currentAdderOrElevationValue$ = of(27.45);
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
 
+
       component.ngOnInit();
 
-      expect(component.canvasSettingsAdderValue).toBe(15);
-      expect(component.adderOrElevationValue).toBe(15);
-      expect(component.adderCanvasValue).toBe(15);
+      expect(component.canvasSettingsAdderValue).toBe(27.45);
+      expect(component.adderOrElevationValue).toBe(27.45);
+      expect(component.adderCanvasValue).toBe(27.45);
     });
   });
 
@@ -814,6 +835,46 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
+      });
+
+      it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = 25;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = null;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = 0;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Adder";
+        component.adderOrElevationValue = 25;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
@@ -3425,30 +3486,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isScaleSet).toBeTruthy();
     }));
 
-    it('should set adder value using the user\'s canvas adder value if in "Adder" mode', () => {
-      const selectedDrawing = {};
-      component.adderElevationMode = 'Adder';
-      component.canvasSettingsAdderValue = 42;
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.adderCanvasValue).toEqual(42);
-      expect(component.adderOrElevationValue).toEqual(42);
-    });
-
-    it('should not set adder value using the user\'s canvas adder value if not in "Adder" mode', () => {
-      const selectedDrawing = {};
-      component.adderElevationMode = 'Elevation';
-      component.canvasSettingsAdderValue = 0;
-      component.adderCanvasValue = 22;
-      component.adderOrElevationValue = 22;
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.adderCanvasValue).toEqual(22);
-      expect(component.adderOrElevationValue).toEqual(22);
-    });
-
     it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
@@ -3553,22 +3590,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('drawing changed', () => {
-      it('should reset adderOrElevationValue to null if in Elevation mode', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        component.ngOnInit();
-        fixture.detectChanges();
-        component.adderOrElevationValue = 200;
-        component.adderElevationMode = 'Elevation';
-
-        //fixture.detectChanges();
-
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
-
-        expect(component.adderOrElevationValue).toEqual(null);
-      });
-
       it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
         spyOn(component, 'closeFilterAndViewsPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
@@ -3751,8 +3772,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.adderOrElevationValue).toEqual(10.25);
       });
 
-      it('should set adder value for the canvas if in "Adder" mode', () => {
+      it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         const setElevationSpy = spyOn(component, 'setElevation');
+        spyOn(stateService,'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
@@ -3760,6 +3782,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.adderCanvasValue).toBe(10.25);
         expect(setElevationSpy).not.toHaveBeenCalled();
+        expect(stateService.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
       });
 
       it('should call to set elevation value if in "Elevation" mode', () => {
