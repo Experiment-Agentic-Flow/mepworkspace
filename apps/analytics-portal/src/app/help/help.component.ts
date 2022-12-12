@@ -23,7 +23,7 @@ import { DataSharingComponent } from 'libs/shared/data-sharing/util/src/lib/comp
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AboutComponent } from '../home/components/about/about.component';
-import { ProfileComponent } from '../home/components/profile/profile.component';
+import { ProfileComponent } from '../shared/profile/profile.component';
 import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';

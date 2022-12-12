@@ -18,7 +18,7 @@
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { ProfileComponent } from '../../../../../src/app/home/components/profile/profile.component';
+import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { ModalService, ModalSize } from '../../../../../src/app/services/modal.service';
 import { StateService } from '../../../services/state.service';

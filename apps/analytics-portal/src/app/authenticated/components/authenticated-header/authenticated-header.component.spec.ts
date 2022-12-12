@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
-import { ProfileComponent } from '../../../../../src/app/home/components/profile/profile.component';
+import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';

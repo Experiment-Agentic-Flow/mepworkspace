@@ -40,7 +40,7 @@ import { NotificationsComponent } from './notifications/notifications.component'
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { PopoverModule } from 'ngx-bootstrap/popover';
-import { ProfileComponent } from './home/components/profile/profile.component';
+import { ProfileComponent } from './shared/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
 import { ReportsComponent } from './reports/reports.component';
@@ -74,7 +74,7 @@ import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.comp
 import { ErrorComponent } from './shared/error/error.component';
 import { TermsOfServiceComponent } from './shared/terms-of-service/terms-of-service.component';
 import { SubscriptionShellComponent } from './home/components/subscriptions/subscription-shell/subscription-shell.component';
-import { ChooseCompanyComponent } from './reports/components/choose-company/choose-company.component';
+import { ChooseCompanyComponent } from './shared/profile/choose-company/choose-company.component';
 import { ContactsComponent } from './contacts/contacts.component';
 import { ContactDetailComponent } from './contacts/components/contact-detail/contact-detail.component';
 // eslint-disable-next-line max-len
