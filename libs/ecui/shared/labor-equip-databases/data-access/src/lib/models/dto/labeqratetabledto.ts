@@ -1,3 +1,8 @@
+export enum LabEqUserRateColumnType {
+  Percent = "percent",
+  Amount = "amount"
+}
+
 export class BaseRateColumn {
     static constraints = {name: {minLength: 1, maxLength: 40}};
     name: string;
@@ -23,27 +28,55 @@ export class LabEqRateTableDto {
     lastModified: Date;
 }
 
-
-
-// this is handy for development and Unit Tests
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqRateTableDto {
+  static createBaseRateColumn(name: string) {
+    const br = new BaseRateColumn();
+    br.name = name;
+    return br;
+  }
+
+  static createUserRateColumn(name: string, isPercent: boolean, value: number, applyToEntireColumn: boolean) {
+    const ur = new UserRateColumn();
+    ur.name = name;
+    ur.valueType = isPercent ? LabEqUserRateColumnType.Percent : LabEqUserRateColumnType.Amount;
+    ur.value = value;
+    ur.applyToEntireColumn = applyToEntireColumn;
+
+    return ur;
+  }
+
   static getMockRateTables(): LabEqRateTableDto[] {
     //TODO: replace these mock trades with real data when ready
     const rateTables: LabEqRateTableDto[] = [];
 
     let rateTable = new LabEqRateTableDto();
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
+
     rateTable.id = "rt1";
     rateTable.databaseId = "db1";
     rateTable.name = "Rate Table 1";
+    
+    rateTable.baseRateColumns.push(MockLabEqRateTableDto.createBaseRateColumn("Regular Rates"));
+    rateTable.baseRateColumns.push(MockLabEqRateTableDto.createBaseRateColumn("Overtime Rates"));
+
+    rateTable.userRateColumns.push(MockLabEqRateTableDto.createUserRateColumn("FICA", true, 8, true));
+
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
     rateTable.id = "rt2";
     rateTable.databaseId = "db1";
     rateTable.name = "Rate Table 2";
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
     rateTable.id = "rt3";
     rateTable.databaseId = "db1";
     rateTable.name = "Rate Table 3";

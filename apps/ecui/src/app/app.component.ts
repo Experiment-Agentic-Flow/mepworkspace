@@ -26,7 +26,7 @@ import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { MultiWindowService } from 'ngx-multi-window';
+import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
@@ -81,7 +81,8 @@ export class AppComponent implements OnInit {
   estimateDtos: MEPEstimateDto[];
   idleTimeout: number = 0;
   browserRefresh = "browserRefresh";
-
+  knownWindowsList: KnownAppWindow[];
+  
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
   }
@@ -346,6 +347,12 @@ export class AppComponent implements OnInit {
         this.signOut();
       }
     });
+    
+    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+
+    this.multiWindowService.onWindows().subscribe(knownWindows => {
+      this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+    });
   }
 
   isSidebarShow(event: NavigationEnd): boolean {
@@ -511,10 +518,20 @@ export class AppComponent implements OnInit {
 
   navigateTo(menuLink: string) {
     if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      window.open(url, '_blank');
+      this.navigateToDrawingsPage();
     } else {
       this.router.navigate([menuLink]);
+    }
+  }
+
+  navigateToDrawingsPage() {
+    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
+
+    if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
+      localStorage.setItem("estimateId",this.estimate.id);
+      localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      window.open(url, "_blank");
     }
   }
 
