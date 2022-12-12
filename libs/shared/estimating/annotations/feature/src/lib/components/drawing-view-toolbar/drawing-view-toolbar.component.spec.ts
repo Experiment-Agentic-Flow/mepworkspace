@@ -149,6 +149,25 @@ describe('DrawingViewToolbarComponent', () => {
       expect(panTool.state).toBeFalsy();
       expect(annotationTool.state).toBeFalsy();
     });
+
+    it('should set tool state value depending on active annotation mode (pan)', () => {
+      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const navigationTools = [selectTool, panTool, annotationTool];
+
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(navigationTools);
+
+      createComponent();
+
+      component.ngOnInit();
+      activeCanvasService.annotationMode.next(MODES.pan);
+
+      expect(selectTool.state).toBeFalsy();
+      expect(panTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalsy();
+    });
   });
 
   describe('onToolSelected', () => {
