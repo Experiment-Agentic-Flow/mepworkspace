@@ -15,6 +15,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 @Component({
@@ -77,6 +78,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.mepGrid.dxGrid.instance.deleteRow(this.draggedRowIndex);
       }
     });
+
+    this.assembliesFacade.selectedAssembly$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedAssembly) => this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false));
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -228,18 +233,18 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.selectAssembly(e.data);
     this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
   onSelectionChanged(e) {
+    this.assembliesFacade.selectAssembly(e.selectedRowsData ? e.selectedRowsData[0] : null);
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 
   onDragStart = (e) => {
     this.draggedRowIndex = e.fromIndex;
     const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
-    this.mepGrid.dxGrid.instance.selectRows([assembly.id], false);
+    this.assembliesFacade.selectAssembly(assembly);
   };
 
   ngOnDestroy(): void {
