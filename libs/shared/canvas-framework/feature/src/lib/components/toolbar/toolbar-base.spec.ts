@@ -14,6 +14,8 @@ describe('ToolbarBase', () => {
   let nonTakeoffTools: CanvasCommand[];
 
   beforeEach(() => {
+    class TestToolbarBase extends ToolbarBase {}
+
     takeoffTools = [];
     nonTakeoffTools = [
       {
@@ -91,7 +93,7 @@ describe('ToolbarBase', () => {
       getShortcutTools: jasmine.createSpy('getShortcutTools').and.returnValue([]),
     });
 
-    toolbarBase = new ToolbarBase(activeCanvasService, toolsService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
   });
 
   it('should create an instance', () => {
@@ -111,12 +113,13 @@ describe('ToolbarBase', () => {
   });
 
   it('should change the state for polarTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
     const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
 
     const polarSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.polarMode$ = polarSubject.asObservable();
 
-    toolbarBase = new ToolbarBase(activeCanvasService, toolsService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
     expect(polarTool.state).toEqual(false);
 
     polarSubject.next(true);
@@ -124,12 +127,13 @@ describe('ToolbarBase', () => {
   });
 
   it('should change the state for crosshairTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
     const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
 
     const crosshairSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
 
-    toolbarBase = new ToolbarBase(activeCanvasService, toolsService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
     expect(crosshairTool.state).toEqual(false);
 
     crosshairSubject.next(true);
@@ -137,12 +141,13 @@ describe('ToolbarBase', () => {
   });
 
   it('should change the state for toggleAnnotationsTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
     const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
 
     const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
 
-    toolbarBase = new ToolbarBase(activeCanvasService, toolsService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
     expect(toggleAnnotationsTool.state).toEqual(false);
 
     toggleAnnotationsSubject.next(true);
@@ -150,12 +155,13 @@ describe('ToolbarBase', () => {
   });
 
   it('should change the state for pointTextTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
     const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
 
     const pointTextSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.pointText$ = pointTextSubject.asObservable();
 
-    toolbarBase = new ToolbarBase(activeCanvasService, toolsService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
     expect(pointTextTool.state).toEqual(false);
 
     pointTextSubject.next(true);
