@@ -1,5 +1,5 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 
@@ -39,7 +39,6 @@ import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
@@ -50,7 +49,7 @@ describe(ItemFormItemRowComponent.name, () => {
   let addSpy;
   let updateSpy;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const createComponentStub = <any>{};
 
     TestBed.configureTestingModule({
@@ -69,9 +68,9 @@ describe(ItemFormItemRowComponent.name, () => {
         { provide: Store },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
-      ]
+      ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemFormItemRowComponent);
