@@ -3,7 +3,7 @@ import { HcuiTakeoffGraphicalFeatureModule } from './hcui-takeoff-graphical-feat
 
 describe('HcuiTakeoffGraphicalFeatureModule', () => {
   beforeEach(async () => {
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffGraphicalFeatureModule],
     }).compileComponents();
   });
