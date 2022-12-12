@@ -7,8 +7,9 @@ const getRawStyles = createSelector(getStylesState, (state: StylesState) => stat
 const getStyles = createSelector(getRawStyles, (styles: Style[]) =>
   styles
     .map((style) => {
-      style.opacity = transparencyToOpacity(style.transparency);
-      return style;
+      let newItem = { ...style };
+      newItem.opacity = transparencyToOpacity(style.transparency);
+      return newItem;
     })
     .sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'))
 );

@@ -161,7 +161,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     StoreModule.forRoot(notificationReducer, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
+        strictStateImmutability: true,
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
