@@ -168,15 +168,21 @@ describe('AppComponent', () => {
       get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false }) },
       get flagsLoaded$() { return of(true) }
     };
-    const multiWindowServiceStub = <any>{
-      clear(){
-        return of();
-      },
-      saveWindow(){
-        return of();
-      }
-    };
     
+    const multiWindowService = MockService(MultiWindowService);
+    const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
+    const windows = [
+      {
+        heartbeat: 1652242443509,
+        id: 'h61y4r1zgorse',
+        name: '1',
+        self: false,
+        stalled: false,
+      },
+    ];
+    spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+    spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+
     routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
     { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
@@ -217,7 +223,7 @@ describe('AppComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: StateService, useValue: {} },
-        { provide: MultiWindowService, useValue: multiWindowServiceStub },
+        { provide: MultiWindowService, useValue: multiWindowService },
         { provide: UtilityService, useValue: () => utilityServiceStub },
         { provide: SharedEstimateService, useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub) },
         {
@@ -493,6 +499,8 @@ describe('AppComponent', () => {
     const location = TestBed.inject(Location);
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'serializeUrl');
+    component.estimate = new Estimate('1213', 'est');
+
     component.navigateTo(component.drawingsURL);
     expect(routerSpy).toHaveBeenCalled();
   })
@@ -570,7 +578,18 @@ describe('AppComponent', () => {
     expect(clearSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
 
-  })
+  });
+
+  it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
+    const router = TestBed.inject(Router);
+    const serializeUrlSpy = spyOn(router, 'serializeUrl');
+    spyOn(window, 'open');
+    component.estimate = new Estimate('1213', 'est');
+
+    component.navigateToDrawingsPage();
+
+    expect(serializeUrlSpy).toHaveBeenCalled();
+  });
 
 });
 
