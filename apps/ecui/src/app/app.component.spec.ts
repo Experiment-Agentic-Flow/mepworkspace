@@ -3,7 +3,7 @@ import { AppComponent } from './app.component';
 import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -113,13 +113,19 @@ const utilityServiceStub = {
 }
 
 const sharedEstimateServiceStub = {
-  setMepEstimates([]) { },
-  updateEstimateName(id: '1', name: 'Test Est') { },
-  selectEstimate() { },
-  setEstimate(undefined) { },
+  setMepEstimates([]) {},
+  updateEstimateName(id: '1', name: 'Test Est') {},
+  selectEstimate() {},
+  setEstimate(undefined) {},
+  get mepEstimates$() {
+    return new Subject<[]>();
+  }, 
+  get mepEstimateName$() {
+    return of({id: '1', name:'Test Est'});
+  },
   get sharedEstimate$() {
     return of(new Estimate('1', 'Test Est'));
-  }
+  },
 }
 
 // tslint:disable-next-line:component-selector
@@ -149,7 +155,8 @@ describe('AppComponent', () => {
       get sessionAcquired$() {
         return of(true);
       },
-      validAuthentication$: of(false)
+      validAuthentication$: of(false),
+      logout() {}
     };
 
     const userAppSettingManagerStub = <any>{
@@ -224,7 +231,7 @@ describe('AppComponent', () => {
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: StateService, useValue: {} },
         { provide: MultiWindowService, useValue: multiWindowService },
-        { provide: UtilityService, useValue: () => utilityServiceStub },
+        { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
         { provide: SharedEstimateService, useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub) },
         {
           provide: MepAuthenticateFacade,
@@ -517,7 +524,6 @@ describe('AppComponent', () => {
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.PROJECTS;
     serviceSpyOn.and.returnValue(of(userDataModelValue));
     component.loadMenuItems();
-    console.log("component.featureMenuItems--", component.featureMenuItems);
 
     locationSpy.and.returnValue('/drawings');
     component.ngOnInit();
