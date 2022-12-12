@@ -400,9 +400,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   variablesLink: CanvasLink;
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
-  closedDrawingsTabId: string;
-  addNewEstimateItemMsgQueue: Message[] = [];
-  addItemInProgress = false;
+  knownWindowsList: KnownAppWindow[];
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -1112,27 +1110,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
 
-    this.multiWindowService.onMessage().pipe(distinctUntilChanged()).subscribe((value: Message) => {
-      if(value.event === "AddNewEstimateItem") {
-      this.addNewEstimateItemMsgQueue.push(value);
-        if(this.addNewEstimateItemMsgQueue.filter(message => message.messageId === value.messageId).length === 1 && !this.addItemInProgress){
-          this.addItemInProgress = true;
-          this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item)=>{
-            let browserItem = BrowserListItem.createFromItemDto(item[0], value.data.costCenterId);
-            const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
-              browserItem,
-              value.data.costLibraryId,
-              (id: string, itemGotDeleted: boolean) => this.estimateAddItem.lookupItemByIdAndClone(id, itemGotDeleted)
-            );
-            addEstimateTakeoffItem.code = browserItem.code;
-            addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
-            this.linkVariablePending = true;
-            this.closeEstimateAddItemPopup([[addEstimateTakeoffItem],[]], true);
-          });
-        }
-      }
-      if(value.event === 'tabClosed'){
-        this.closedDrawingsTabId = value.data;
+    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+
+    this.multiWindowService.onWindows().subscribe(knownWindows => {
+      this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+    });
+
+    this.multiWindowService.onMessage().pipe().subscribe((value: Message) => {
+      if (value.event === "AddNewEstimateItem") {
+        this.itemService.getItemsByIds([value.data.costLibraryItemId]).subscribe((item) => {
+          let browserItem = BrowserListItem.createFromItemDto(item[0], value.data.costCenterId);
+          const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
+            browserItem,
+            value.data.costLibraryId,
+            (id: string, itemGotDeleted: boolean) => this.estimateAddItem.lookupItemByIdAndClone(id, itemGotDeleted)
+          );
+          addEstimateTakeoffItem.code = browserItem.code;
+          addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
+          this.linkVariablePending = true;
+          this.closeEstimateAddItemPopup([[addEstimateTakeoffItem], []], true);
+        });
       }
     });
   }
@@ -1977,7 +1974,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           }
           this.linkVariablePending = false;
           this.emptyRowSelected = false;
-          this.addItemInProgress = false;
           this.sendMessage("estimateItemAddedSuccessfully");
         }
       }, 1000);
@@ -3531,61 +3527,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   navigateToDrawingsPage() {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-    localStorage.setItem("estimateId",this.estimate.id);
-    localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
-    let currentWindowId = this.multiWindowService.id;
-    let knownWindowsList = this.getKnownWindowsList(currentWindowId);
-    let tabPresentForCurrentEstimate = knownWindowsList.filter((tab) => tab.name === this.estimate.id);
-    let newWindowAdded;
+    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
-    if (knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      this.multiWindowService.onWindows().subscribe(
-        (knownWindows) => {
-          newWindowAdded = knownWindows.filter((window) => window.id !== currentWindowId);
-        },
-        (error) => {
-          console.log("error: " + JSON.stringify(error));
-        }
-      );
+    if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
+      localStorage.setItem("estimateId",this.estimate.id);
+      localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, "_blank");
     }
   }
 
-  getKnownWindowsList(currentWindowId: string): KnownAppWindow[]{
-    let knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== currentWindowId);
-    if(this.closedDrawingsTabId){
-      knownWindowsList = knownWindowsList.filter((window) => window.id !== this.closedDrawingsTabId);
-      this.closedDrawingsTabId = undefined;
-    }
-    return knownWindowsList;
-  }
-
   get selectModalStyle(): { [key: string]: string } {
     return { width: "600px", left: "calc(50% - 305px)", minheight: "484px", height: "auto", top: "calc(50% - 245px)" };
-  }
-
-  loadTakeoffTools(): any[] {
-    let takeoffToolsList = [];
-    let item: { id: string; name: string } = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.area"),
-    };
-    takeoffToolsList.push(item);
-
-    item = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.length"),
-    };
-    takeoffToolsList.push(item);
-
-    item = {
-      id: Guid.create().toString(),
-      name: this.translation.translate("estimates.estimate.Takeoff2DPopup.takeoffTools.count"),
-    };
-    takeoffToolsList.push(item);
-
-    return takeoffToolsList;
   }
 
   selectPopupApplyClicked(event: selectionInfo) {
@@ -3601,7 +3554,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let oldCanvasLink: CanvasLink;
     let newCanvasLink: CanvasLink;
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-    const newChange: TakeoffVariable = JSON.parse(value.value).variable;
+    const changedValue = JSON.parse(value.value);
+    const newChange: TakeoffVariable = changedValue.variable;
 
     if (estimateItem) {
       if (Object.keys(estimateItem.canvasLinks).length >= 1) {
@@ -3631,7 +3585,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItem.id,
         estimateItem.id,
         EstimateItem.typeId,
-        EstimateItem.nameof("canvasLinks"),
+        EstimateItem.nameof('canvasLinks'),
         oldValue,
         newValue
       );
@@ -3644,21 +3598,35 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.variablesLink = newCanvasLink;
 
       const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
+      estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
+      
+      this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
 
-      estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
+      if (estimateItem.takeoffId !== changedValue.takeoffId) {
+        let trackableChangeUpdate = new TrackableChangeUpdate(
+          estimateItem.id,
+          estimateItem.id,
+          EstimateItem.typeId,
+          EstimateItem.nameof('takeoffId'),
+          estimateItem.takeoffId,
+          changedValue.takeoffId
+        );
+
+        trackableChangeUpdate.changeMethod = ChangeMethod.TakeoffId;
+
+        this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
+
+        estimateItem.setFieldValue(EstimateItem.nameof('takeoffId'), changedValue.takeoffId);
+      }
 
       this.estimateItemFacade.selectEstimateItem(estimateItem);
 
       this.sendMessage('estimateItemSelected', estimateItem);
-
-      this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
   }
 
   sendMessage(event: string, data?: any){
-    let knownWindowsList: KnownAppWindow[] = this.multiWindowService.getKnownWindows().filter(window=> window.name === this.estimate.id);
-
-    knownWindowsList.forEach( tab =>{
+    this.knownWindowsList.forEach( tab =>{
       this.multiWindowService.sendMessage(tab.id , event, data);
     });
   }

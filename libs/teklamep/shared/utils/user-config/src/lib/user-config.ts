@@ -285,14 +285,17 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
-    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam]
+    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam]
     ? window[this.inputObjectName][wpfOpenModeUrlParam]
     :undefined;
 
+    if(openModeClientKey === undefined || openModeClientKey === '' ){
+      this.openMode = OpenMode.ForFlowpaths;
+    }else{
     this.openMode = this.openModeFromClient[openModeClientKey]
       ? this.openModeFromClient[openModeClientKey]
-      : openModeClientKey?.toString().toLowerCase() as OpenMode;
-
+      : openModeClientKey.toString().toLowerCase() as OpenMode;
+    }
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};

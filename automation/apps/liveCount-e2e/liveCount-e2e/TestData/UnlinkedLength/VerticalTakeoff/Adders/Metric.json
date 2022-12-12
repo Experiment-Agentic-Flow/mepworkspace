@@ -2,7 +2,7 @@
   {
     // Scenario : Draw unlinked 3 segment run with adders - Metric
     "adders": "33.33",
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",

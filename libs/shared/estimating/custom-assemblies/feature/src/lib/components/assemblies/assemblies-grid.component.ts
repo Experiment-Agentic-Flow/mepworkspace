@@ -5,7 +5,13 @@ import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { createToolbarItem, defaultCreateToolbarItem, defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
+  defaultDeleteToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -35,7 +41,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
-
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
@@ -103,6 +108,26 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     );
   }
 
+  duplicateSelectedAssembly(duplicateAssembly: Assembly) {
+    this.isSpinnerVisible = true;
+    this.assembliesService.duplicateAssembly(duplicateAssembly.id).subscribe(
+      (item) => {
+        let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
+        let assembliesNew = [item];
+        let assembliesDataSource = assembliesNew.concat(assembliesOld);
+        this.gridOptions.dataSource = assembliesDataSource;
+        setTimeout(() => {
+          this.mepGrid.dxGrid.instance.selectRows([item.id], false);
+        }, 500);
+
+        this.isSpinnerVisible = false;
+      },
+      () => {
+        this.isSpinnerVisible = false;
+      }
+    );
+  }
+
   setupDataSource(folderId) {
     this.setFolderName();
 
@@ -146,6 +171,24 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
+        tooltipText$: this.selectedRow
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row
+                ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.duplicateSelectedAssembly(this.selectedRow.value);
+        },
+        id: 'duplicateAssembly',
+        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
+      },
+      {
         ...defaultDeleteToolbarItem,
         disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
         tooltipText$: this.selectedRow
@@ -177,7 +220,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setToolbarItems() {
     this.displayFolderName();
-    this.toolbarItems = [this.createAssemblyButton(),this.folderNameItem] as MEPToolbarItem[];
+    this.toolbarItems = [this.createAssemblyButton(), this.folderNameItem] as MEPToolbarItem[];
   }
 
   createDisplayFolderNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
@@ -228,15 +271,23 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   displayFolderName() {
     this.folderNameItem = this.createDisplayFolderNameToolbarItem({
-      cssClass: "displayFolderName",
+      cssClass: 'displayFolderName',
     });
     this.setFolderName();
   }
 
-  setFolderName(){
+  setFolderName() {
     let currentFolder: string;
-    this.assembliesFacade.selectedFolder$.pipe(filter(folder => Boolean(folder)),takeUntil(this.unsubscribe$))
-      .subscribe((folder) => {currentFolder=folder.folderName});
-    this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', { folder: currentFolder });
+    this.assembliesFacade.selectedFolder$
+      .pipe(
+        filter((folder) => Boolean(folder)),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((folder) => {
+        currentFolder = folder.folderName;
+      });
+    this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
+      folder: currentFolder,
+    });
   }
 }
