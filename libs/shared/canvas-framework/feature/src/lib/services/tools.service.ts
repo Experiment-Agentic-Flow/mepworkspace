@@ -37,6 +37,7 @@ export class ToolsService implements OnDestroy {
   private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
+  private enableRenderPDFOnCanvas = false;
   alive = true;
 
   constructor(
@@ -105,6 +106,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
       this.isMeasurementSummary = featureMeasurementSummary;
+    });
+    stateService.enableRenderPDFOnCanvas$.pipe(takeWhile(() => this.alive)).subscribe((enableRenderPDFOnCanvas) => {
+      this.enableRenderPDFOnCanvas = enableRenderPDFOnCanvas;
     });
   }
 
@@ -639,6 +643,9 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
+    }
+    if(this.enableRenderPDFOnCanvas) {
+      tools.push(this.toolsProvider.renderPDFOnCanvas)
     }
     return tools;
   }
