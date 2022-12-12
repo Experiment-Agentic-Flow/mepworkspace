@@ -126,4 +126,5 @@ export enum COMMAND {
   renameCurrentDrawing = 'renameCurrentDrawing',
   measurementSummary= 'measurementSummary',
   downloadActiveDrawing = 'downloadActiveDrawing',
+  renderPDFOnCanvas = 'renderPDFOnCanvas',
 }
