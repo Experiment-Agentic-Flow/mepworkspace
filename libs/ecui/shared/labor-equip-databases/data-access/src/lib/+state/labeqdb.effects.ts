@@ -138,77 +138,70 @@ export class LabEqDbsEffects {
       );
     })
   ));
-  
-/** ********************************************************************* ******************
-|   *                    CREW EFFECTS IMPLEMENTATION STARTS                            *   |
-*** ********************************************************************* *****************/
 
   loadLabEqCrew$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(LabEqActions.LoadLabEqCrews),
+    ofType(LabEqActions.LoadCrews),
     switchMap((_action) => {
-      return this.crewService.getLabEqDbCrews(_action.payload).pipe(
+      return this.crewService.getDbCrews(_action.payload).pipe(
         map((data) => {
-          return LabEqActions.LabEqCrewLoaded({ payload: data });
+          return LabEqActions.CrewsLoaded({ payload: data });
         }),
         catchError((error) => {
-          return of(LabEqActions.LabEqCrewLoadError(error));
+          return of(LabEqActions.CrewLoadError(error));
         })
       );
     })
   )
   );
 
-  createLabEqCrew$ = createEffect(() =>
+  createCrew$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(LabEqActions.CreateLabEqCrew),
+    ofType(LabEqActions.CreateCrew),
     switchMap((_action) => {
-      return this.crewService.createLabEqCrew(_action.payload).pipe(
+      return this.crewService.createCrew(_action.payload).pipe(
         map((data) => {
-          return LabEqActions.LabEqCrewCreated({ payload: data });
+          return LabEqActions.CrewCreated({ payload: data });
         }),
         catchError((error) => {
-          return of(LabEqActions.LabEqCrewCreateError(error));
+          return of(LabEqActions.CrewCreateError(error));
         })
       );
     })
   )
   );
 
-  updateLabEqCrew$ = createEffect(() =>
+  updateCrew$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(LabEqActions.LabEqCrewUpdate),
+    ofType(LabEqActions.CrewUpdate),
     switchMap((_action) => {
-      return this.crewService.updateLabEqCrew<LabEqCrewDto>(_action.payload).pipe(
+      return this.crewService.updateCrew<LabEqCrewDto>(_action.payload).pipe(
         map((data) => {
-          return LabEqActions.LabEqCrewUpdated({ payload: data });
+          return LabEqActions.CrewUpdated({ payload: data });
         }),
         catchError((error) => {
-          return of(LabEqActions.LabEqCrewUpdateError(error));
+          return of(LabEqActions.CrewUpdateError(error));
         })
       );
     })
   )
   );
 
-  deleteLabEqCrew$ = createEffect(() =>
+  deleteCrew$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(LabEqActions.LabEqCrewDelete),
+    ofType(LabEqActions.CrewDelete),
     switchMap((_action) => {
-      return this.crewService.deleteLabEqCrewByID(_action.id).pipe(
+      return this.crewService.deleteCrewByID(_action.id).pipe(
         map((data) => {
-          return LabEqActions.LabEqCrewDeleted({ id: _action.id });
+          return LabEqActions.CrewDeleted({ id: _action.id });
         }),
         catchError((error) => {
-          return of(LabEqActions.LabEqCrewDeleteError(error));
+          return of(LabEqActions.CrewDeleteError(error));
         })
       );
     })
   )
-  );
-/** ********************************************************************* *****************
-|   *                    CREW EFFECTS IMPLEMENTATION END                              *   |
-*** ********************************************************************* ****************/ 
+  ); 
 
   constructor(
     private actions$: Actions,

@@ -24,7 +24,11 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
-    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\""
+    "folderMovedSuccess": "Le dossier a bien été déplacé.",
+    "folderMovedFailure": "Le dossier n'a pas été déplacé. Deux dossiers racine et deux dossiers enfants sous le même dossier parent ne sont pas autorisés à porter le même nom.",
+    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\"",
+    "duplicateButtonTooltip": "Dupliquer l'assemblage",
+    "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",

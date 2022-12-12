@@ -45,7 +45,7 @@ describe('CrewServiceService', () => {
     const databaseId = "1";
     const results = [];
     const crew = [labeqCrew('1', databaseId, 'test1', 'Test 1'), labeqCrew('2', '2', 'test2', 'Test 2')];
-    service.getLabEqDbCrews(databaseId).subscribe(result => {
+    service.getDbCrews(databaseId).subscribe(result => {
       results.push(result);
     });
 
@@ -69,7 +69,7 @@ describe('CrewServiceService', () => {
     const databaseId = "1";
     let results:LabEqCrewDto;
     const crew = labeqCrew('1', databaseId, 'test1', 'Test 1');
-    service.createLabEqCrew(crew).subscribe(result => {
+    service.createCrew(crew).subscribe(result => {
       results = result;
     });
 
@@ -89,7 +89,7 @@ describe('CrewServiceService', () => {
     const databaseId = "1";
     let results:LabEqCrewDto;
     const crew = labeqCrew('1', databaseId, 'test1', 'Test 1');
-    service.updateLabEqCrew(crew).subscribe(result => {
+    service.updateCrew(crew).subscribe(result => {
       results = result;
     });
 
@@ -109,7 +109,7 @@ describe('CrewServiceService', () => {
     const databaseId = "1";
     let results:boolean;
     const crew = labeqCrew('1', databaseId, 'test1', 'Test 1');
-    service.deleteLabEqCrewByID(crew.id).subscribe(result => {
+    service.deleteCrewByID(crew.id).subscribe(result => {
       results = result;
     });
 
