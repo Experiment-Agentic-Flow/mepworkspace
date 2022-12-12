@@ -12,6 +12,7 @@ import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys'
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
+import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -35,10 +36,11 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   alive = true;
 
   constructor(
-    private hotkeysService: HotkeysService,
     private activeCanvasService: ActiveCanvasService,
+    private hotkeysService: HotkeysService,
     private legendProcessor: LegendProcessor,
     private stateService: StateService,
+    private toolHotkeyService: ToolHotkeyService,
     private translocoService: TranslocoService
   ) {}
 
@@ -145,30 +147,30 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     tools.forEach((tool) => {
-      const binding = tool.hotkey && keybindings[tool.hotkey];
+      const binding = this.toolHotkeyService.getHotkeyBindingFromTool(tool, keybindings);
       if (!binding) {
         return;
       }
 
-      this.hotkeysService.add(
-        new Hotkey(
-          binding,
-          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-            const e: ExtendedKeyboardEvent = event;
-            e.returnValue = false; // Prevent bubbling
-            this.activateTool(tool);
-            return e;
-          },
-          undefined,
-          tool.name
-        )
+      const hotkey = new Hotkey(
+        binding,
+        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+          const e: ExtendedKeyboardEvent = event;
+          e.returnValue = false; // Prevent bubbling
+          this.activateTool(tool);
+          return e;
+        },
+        undefined,
+        tool.name
       );
+
+      this.toolHotkeyService.addOrReplaceHotkey(hotkey);
     });
   }
 
   unbindKeys(tools: Array<CanvasCommand>) {
     tools
-      .filter((tool) => !!tool.hotkey)
+      .filter((tool) => tool.hotkey || tool.hotkeysCombo)
       .forEach((tool) => {
         const existingHotKey = this.hotkeysService.hotkeys.find((x) => x.description === tool.name);
         if (existingHotKey) {
