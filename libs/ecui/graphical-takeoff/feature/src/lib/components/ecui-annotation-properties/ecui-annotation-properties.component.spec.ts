@@ -17,7 +17,7 @@ import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -71,7 +71,21 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         return of([]);
       }
     };
-    
+
+    let store = {};
+    const mockLocalStorage = {
+      getItem: (key: string): string => {
+        return key in store ? store[key] : null;
+      },
+      setItem: (key: string, value: string) => {
+        store[key] = `${value}`;
+      }
+    };
+    spyOn(localStorage, 'getItem')
+      .and.callFake(mockLocalStorage.getItem);
+    spyOn(localStorage, 'setItem')
+      .and.callFake(mockLocalStorage.setItem);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -85,7 +99,8 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         MockComponent(AnnotationStyleInputsComponent),
         MockComponent(AnnotationAdderElevationComponent),
         MockComponent(TakeoffCalculatorComponent),
-        MockComponent(BsComponentModalComponent)
+        MockComponent(BsComponentModalComponent),
+        MockComponent(SpinnerComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -110,14 +125,14 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('isAnnotationPropertiesOpen', () => {
+  describe('selectedAnnotationGroup$', () => {
     [
       null,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
-      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, () => {
+      it(`should return selected annotation value and toggle annotation details panel`, () => {
         stateService.selectedAnnotationGroup$ = of(annotationGroup);
         createComponent();
         component.ngOnInit();
@@ -131,6 +146,56 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         expect(component.selectedAnnotationGroup).toBe(annotationGroup);
       })
     );
+
+    let mockAnnotationGroup = {
+      annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }],
+    } as AnnotationGroup;
+
+    it('should set annotation properties tab open to true if isOpen is true', () => {
+      stateService.selectedAnnotationGroup$ = of(mockAnnotationGroup);
+      createComponent();
+      component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+      component.isOpen = true;
+
+      component.ngOnInit();
+
+      expect(component.ecuiAnnotationPropertiesTab.isOpen).toBeTruthy();
+    });
+
+    it('should select annotation and value when previous annotation group defined and current annotation group undefined', () => {
+      stateService.selectedAnnotationGroup$ = of(undefined);
+      createComponent();
+      component.estimateItemAddInProgress = true;
+      component.keepAnnotationSelected = true;
+      component.selectedAnnotationGroup = mockAnnotationGroup;
+
+      const selectAnnotationAndValueSpy = spyOn(component, 'selectAnnotationAndValue');
+      component.ngOnInit();
+
+      expect(selectAnnotationAndValueSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should call onEmptyEstimateItemSelected function if empty item is selected', () => {
+    localStorage.setItem('emptyItemSelected', 'true');
+    expect(localStorage.getItem('emptyItemSelected')).toBeTruthy();
+
+    createComponent();
+    const onEmptyEstimateItemSelectedSpy = spyOn(component, 'onEmptyEstimateItemSelected');
+    component.ngOnInit();
+
+    expect(onEmptyEstimateItemSelectedSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should open annotation properties tab if not opened', () => {
+    createComponent();
+    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+    component.ecuiAnnotationPropertiesTab.isOpen = false;
+
+    component.ngAfterViewInit();
+
+    expect(component.isOpen).toBeTruthy();
+    expect(component.ecuiAnnotationPropertiesTab.isOpen).toBeTruthy();
   });
 
   describe('canApplyFillColor$', () => {
@@ -312,6 +377,18 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     component.onPanelClosed();
     expect(component.isOpen).toBeFalsy();
     expect(component.showAnnotationDetails).toBeFalsy();
+
+    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
+
+    stateService.selectedAnnotationGroup$ = of(undefined);
+
+    component.estimateItemAddInProgress = true;
+    component.keepAnnotationSelected = true;
+    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
+    let spy = spyOn(canvasManager,'selectObjectsByGroupId');
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
 
   });
 

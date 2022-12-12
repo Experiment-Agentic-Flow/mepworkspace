@@ -1,6 +1,6 @@
 @import 'theme.scss';
 
-:host ::ng-deep #contentSearchContainer #hvacTakeoffSearch {
+:host ::ng-deep #hvacSearchAndTakeoffContainer #hvacTakeoffSearch {
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;

@@ -24,7 +24,9 @@
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
     "saveButton": "Save",
     "closeButton": "Close",
-    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder"
+    "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder",
+    "duplicateButtonTooltip": "Duplicate Assembly",
+    "duplicateButtonDisabledTooltip": "Select assembly to duplicate"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Item Description",
@@ -33,6 +35,7 @@
     "qty": "Qty",
     "assemblyQuantityMessage": "This value must be a number greater than 0",
     "assembly3DQuantityMessage": "Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.",
+    "assemblyWholeNumberQuantityMessage": "Must be a whole number",
     "deleteButtonTooltip": "Delete Item",
     "deleteButtonDisabledTooltip": "Select item to delete",
     "successDeleteItem": "Item was deleted from assembly",

@@ -24,7 +24,9 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
-    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\""
+    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\"",
+    "duplicateButtonTooltip": "Dupliquer l'assemblage",
+    "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",
@@ -33,6 +35,7 @@
     "qty": "Qté",
     "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
     "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+    "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
     "deleteButtonTooltip": "Supprimer l'article",
     "deleteButtonDisabledTooltip": "Sélectionner l'article à supprimer",
     "successDeleteItem": "L'article a été supprimé de l'assemblage",

@@ -227,6 +227,23 @@ describe('AnnotationObjectStyler', () => {
       );
     });
 
+    it(`set backgroundColor as baseFill for groupType = '${CANVAS_OBJECT_GROUP_TYPE.stickyNote}'`, () => {
+      const obj = {
+        baseFill: 'baseFill',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        backgroundColor: undefined,
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          backgroundColor: obj.baseFill,
+        })
+      );
+    });
+
     describe('set fill depending on type and groupType', () => {
       [
         {
