@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
@@ -15,13 +16,26 @@ import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
 describe('DrawingViewToolbarComponent', () => {
   let component: DrawingViewToolbarComponent;
   let fixture: ComponentFixture<DrawingViewToolbarComponent>;
+  let activeCanvasService: ActiveCanvasService;
   let stateService: StateService;
 
   beforeEach(async () => {
-    stateService = MockService(StateService);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      annotationMode: new BehaviorSubject(MODES.select),
+      activeTool$: new BehaviorSubject(''),
+      polarMode$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
+      toggleAnnotations$: EMPTY,
+      pointText$: EMPTY,
+      takeoffEditingDisabled$: EMPTY,
+    });
+    spyOnAllFunctions(activeCanvasService);
+
+    stateService = MockService(StateService, {
+      featureFlagData$: of({} as FeatureToggleData),
+      enableDetachedWindowSelect$: of(true),
+    });
     spyOnAllFunctions(stateService);
-    stateService.featureFlagData$ = of({} as FeatureToggleData);
-    stateService.enableDetachedWindowSelect$ = of(true);
 
     await TestBed.configureTestingModule({
       imports: [FeatureToggleModule, TranslocoTestingModule],
@@ -31,6 +45,7 @@ describe('DrawingViewToolbarComponent', () => {
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: ToolsService, useValue: MockService(ToolsService) },
         { provide: StateService, useValue: stateService },
       ],
@@ -113,6 +128,26 @@ describe('DrawingViewToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component.navigationTools.length).toEqual(1);
+    });
+
+    it('should set tool state value depending on active annotation mode (select)', () => {
+      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const navigationTools = [selectTool, panTool, annotationTool];
+
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(navigationTools);
+
+      createComponent();
+
+      component.ngOnInit();
+
+      activeCanvasService.annotationMode.next(MODES.select);
+
+      expect(selectTool.state).toBeTruthy();
+      expect(panTool.state).toBeFalsy();
+      expect(annotationTool.state).toBeFalsy();
     });
   });
 

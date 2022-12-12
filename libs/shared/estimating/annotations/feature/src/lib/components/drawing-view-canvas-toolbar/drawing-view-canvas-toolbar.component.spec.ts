@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingViewCanvasToolbarComponent } from './drawing-view-canvas-toolbar.component';
-import { StateService } from '../../application-services/state.service';
 import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { DrawingViewCanvasToolbarComponent } from './drawing-view-canvas-toolbar.component';
 
 describe('DrawingViewCanvasToolbarComponent', () => {
   let component: DrawingViewCanvasToolbarComponent;
@@ -82,7 +82,7 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe from observable collections', () => {
-      const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
+      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
