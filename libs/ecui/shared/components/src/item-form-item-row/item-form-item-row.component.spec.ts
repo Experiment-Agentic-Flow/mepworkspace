@@ -52,7 +52,7 @@ describe(ItemFormItemRowComponent.name, () => {
   beforeEach(async () => {
     const createComponentStub = <any>{};
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ItemFormItemRowComponent],
       imports: [
         FormsModule,
