@@ -52,8 +52,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     private confirmationDialog: ConfirmationDialog
   ) {
     this.onAdd = this.onAdd.bind(this);
-    this.onDragStart = this.onDragStart.bind(this);
     this.onDragChange = this.onDragChange.bind(this);
+    this.onDragEnd = this.onDragEnd.bind(this);
   }
 
   ngOnInit() {
@@ -109,8 +109,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.treeList.rowDragging = {
       group: this.dragAndDropGroup,
       onAdd: this.onAdd,
-      onDragStart: this.onDragStart,
       onDragChange: this.onDragChange,
+      onDragEnd: this.onDragEnd,
     };
   }
 
@@ -244,8 +244,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onDragStart(e) {
+  onDragEnd(e) {
+    //dragged folder not selected in the UI on failure
+    this.treeList.instance.refresh();
+    
     if ((e.itemData as AssemblyFolder).id !== this.selectedFolderId) {
+      this.selectedFolder.next(e.itemData);
       this.assembliesFacade.selectedFolderChanged(e.itemData);
     }
   }
@@ -281,8 +285,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolderId);
       this.treeList.instance.expandRow(destinationFolderId);
-      //dragged folder not selected in the UI on failure
-      this.treeList.instance.refresh();
     } else {
       console.log('eror on drop, unknown item type');
     }

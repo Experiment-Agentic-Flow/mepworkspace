@@ -168,6 +168,7 @@ const assembliesReducer = createReducer(
       ...state,
       folders: [...stateFolders],
       selectedFolder: null,
+      selectedAssembly: null,
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => ({
