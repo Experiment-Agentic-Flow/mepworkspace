@@ -817,16 +817,25 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.selectEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
+
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+
+      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+      }));
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+      
+      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+      }));
     });
   });
 
