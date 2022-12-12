@@ -3558,7 +3558,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let oldCanvasLink: CanvasLink;
     let newCanvasLink: CanvasLink;
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-    const newChange: TakeoffVariable = JSON.parse(value.value).variable;
+    const changedValue = JSON.parse(value.value);
+    const newChange: TakeoffVariable = changedValue.variable;
 
     if (estimateItem) {
       if (Object.keys(estimateItem.canvasLinks).length >= 1) {
@@ -3588,7 +3589,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItem.id,
         estimateItem.id,
         EstimateItem.typeId,
-        EstimateItem.nameof("canvasLinks"),
+        EstimateItem.nameof('canvasLinks'),
         oldValue,
         newValue
       );
@@ -3601,14 +3602,30 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.variablesLink = newCanvasLink;
 
       const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
+      estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
+      
+      this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
 
-      estimateItem.setFieldValue(EstimateItem.nameof("canvasLinks"), value);
+      if (estimateItem.takeoffId !== changedValue.takeoffId) {
+        let trackableChangeUpdate = new TrackableChangeUpdate(
+          estimateItem.id,
+          estimateItem.id,
+          EstimateItem.typeId,
+          EstimateItem.nameof('takeoffId'),
+          estimateItem.takeoffId,
+          changedValue.takeoffId
+        );
+
+        trackableChangeUpdate.changeMethod = ChangeMethod.TakeoffId;
+
+        this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
+
+        estimateItem.setFieldValue(EstimateItem.nameof('takeoffId'), changedValue.takeoffId);
+      }
 
       this.estimateItemFacade.selectEstimateItem(estimateItem);
 
       this.sendMessage('estimateItemSelected', estimateItem);
-
-      this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
     }
   }
 
