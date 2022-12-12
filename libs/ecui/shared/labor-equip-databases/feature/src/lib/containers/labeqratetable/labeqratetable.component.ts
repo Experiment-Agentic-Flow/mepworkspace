@@ -1587,10 +1587,12 @@ export class BaseRateColumnRow {
   public maxLengthName = BaseRateColumn.constraints.name.maxLength;
   public isExpanded = true;
   public isDeleted = false;
+  public id: string; // this is just used for unique element ids, the record has no id of its own
 
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
+    this.id = FieldUtils.createGuidString();  // this is just used for unique element ids, the record has no id of its own
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
     this.nameLogic.setInitialValue(baseRateColumn.name);
@@ -1620,7 +1622,6 @@ export class UserRateColumnRow {
   public isExpanded = true;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
-  public userRateNameInputIdPrefix = "name-text-input-";
 
   public nameLogic: TextInputLogic;
 
