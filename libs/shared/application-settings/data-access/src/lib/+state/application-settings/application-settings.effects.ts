@@ -100,7 +100,11 @@ export class ApplicationSettingsEffects {
       ofType(ApplicationActions.setDefaultMeasurementUnits),
       withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
       switchMap(([action, applicationSettings]) => {
-        applicationSettings.estimationSettings.defaultMeasurementUnits = action.measurementUnits;
+        const newApplicationSettings = { ...applicationSettings };
+        const newEstimationSettings = { ...newApplicationSettings.estimationSettings };
+        newEstimationSettings.defaultMeasurementUnits = action.measurementUnits;
+        newApplicationSettings.estimationSettings = newEstimationSettings;
+        applicationSettings = newApplicationSettings;
         return this.applicationSettingsService.saveApplicationSettings(applicationSettings).pipe(
           map((applicationSettings) => {
             return ApplicationActions.saveDefaultMeasurementUnitsSuccess({ applicationSettings: applicationSettings });

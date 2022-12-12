@@ -502,8 +502,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
       const updatedDrawings = [...state.drawingsList].map((currentDrawing) => {
-        currentDrawing.hasAnnotations = action.payload.includes(currentDrawing.id);
-        return currentDrawing;
+        const newDrawingItem = { ...currentDrawing };
+        newDrawingItem.hasAnnotations = action.payload.includes(currentDrawing.id);
+        return newDrawingItem;
       });
 
       state = {
@@ -662,12 +663,13 @@ export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {
 
 //Sets one property on one drawing and returns the updated list.
 function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
-  const i = items.findIndex((d) => d.id === id);
-  const newItem = { ...items[i] };
+  const newItems = [...items];
+  const i = newItems.findIndex((d) => d.id === id);
+  const newItem = { ...newItems[i] };
   newItem[property] = value;
-  items[i] = newItem;
+  newItems[i] = newItem;
 
-  return [...items];
+  return [...newItems];
 }
 
 //Sets one or more properties on one or more drawings and returns the updated list.
