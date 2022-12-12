@@ -110,6 +110,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
   public tradeCodeColumn = new ViewColumnInfo(FieldPath.nameof<LabEqRateTableMemberRow>("code"), "Trade Code", DataType.String, 100, "left");
   public tradeNameColumn = new ViewColumnInfo(FieldPath.nameof<LabEqRateTableMemberRow>("name"), "Trade Name", DataType.String, 200, "left");
+  public activeGridRow: ViewRow;
 
   // keep track of what needs to be updated
   updatesRequired = { refreshGrid: false, refreshGridReasonConditions: false, refreshGridReasonSorts: false, calculateTotalsPage: false, updateAlternateActivation: false, refreshAlternateComponent: false };
@@ -243,7 +244,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private route: ActivatedRoute,
     //private navigationFacade: NavigationFacade,
     //public labeqRateTableFacade: LabEqRateTableFacade,
-    public labeqTradesFacade: LabEqDbsFacade,    
+    public labEqDbsFacade: LabEqDbsFacade,    
     public viewState: ViewState,
     public changeHelper: EstimateChangeHelper,
     public translation: TranslocoService,
@@ -266,6 +267,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
 
     this.viewRecManager = new LabEqRateTableViewRecManager(this.viewState, LabEqTypeId.RateTableMemberRowTypeId, translation, this.undoRedoStack); 
+    this.viewRecManager.labEqDbsFacade = this.labEqDbsFacade;
     this.viewState.viewRecManager = this.viewRecManager;
 
     this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
@@ -387,12 +389,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   gridSelectedItemChanged(row?: ViewRow) {
-    let entity = row?.dataItem as ViewRec;
-    let typeId = "";
+    let member = row?.dataItem as ViewRec;
+    
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    // if there is any special reponse to a change (e.g. changing UI)
+    // user edited a cell.
+    let member = this.labEqRateTable.memberRows.firstOrDefault(m => m.id === id);
+
+
+    // TODO: any additional reponse to a change (e.g. changing UI, updating data to service)
   }
 
   updateToolbarButtonTooltips(selection: ViewSelection) {
@@ -470,8 +476,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (this.spreadsheet)
       this.spreadsheet.updateMenuForSelection(selection);
     const row = this.viewState.getActiveRow();
-    this.gridSelectedItemChanged(row);
-    this.changeHistorySelectionChanged(selection);
+    const changed = row != this.activeGridRow;
+    if (changed) {
+      this.activeGridRow = row;
+      this.gridSelectedItemChanged(row);
+      this.changeHistorySelectionChanged(selection);
+    }
   }
 
   setFocusOnItem() {
@@ -736,7 +746,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         const member = new LabEqRateTableMemberRow(memberDto, trade);
         // member.baseRates.push(br);
         // member.userRates.push(ur);
-        this.labEqRateTable.members.push(member);
+        this.labEqRateTable.memberRows.push(member);
       });
       
       this.viewRecManager.viewRecParent = this.labEqRateTable;
@@ -775,6 +785,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.initializePanelRows(this.labEqRateTable);
 
     this.viewState.setFocusOnGrid();
+    this.activeGridRow = this.viewState.getActiveRow();
   }
 
 
@@ -1064,9 +1075,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   onTradeChecked(change: TradePieceListCheckBoxChange) {
     if (change.id === TradePieceListSidePanelComponent.allCheckBoxId) {
       if ( change.isChecked)
-        this.labEqRateTable.members.firstOrDefault(member => member.hidden = false);
+        this.labEqRateTable.memberRows.firstOrDefault(member => member.hidden = false);
     } else {
-      const member = this.labEqRateTable.members.firstOrDefault(member => member.tradeId == change.id);
+      const member = this.labEqRateTable.memberRows.firstOrDefault(member => member.tradeId == change.id);
       if (member) {
         member.hidden = ! change.isChecked;
       }
@@ -1470,15 +1481,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter(ur => ! ur.isDeleted);
     this.labEqRateTable.baseRateColumns.removeAtIndex(index);
+    this.labEqRateTable.memberRows.forEach(memberRow => {
+      memberRow.baseRates.removeAtIndex(index);
+    });
+
+    //this.labEqDbsFacade.removeRateTableBaseRateColumn(this.labEqRateTable.id, index);
 
     // point the index at the first column to delete
-    index = this.numberOfTradeColumns + index*2;
-    this.viewState.viewStateColumns.removeColumns([index, index + 1]);
-
-    // much more todo    
-
-    // TODO save change
-
+    const columnIndex = this.numberOfTradeColumns + index*2;
+    this.viewState.viewStateColumns.removeColumns([columnIndex, columnIndex + 1]);
   }
 
   changeBaseRateColumnName(baseRateColumnRow: BaseRateColumnRow) {
@@ -1524,14 +1535,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter(ur => ! ur.isDeleted);
     this.labEqRateTable.userRateColumns.removeAtIndex(index);
+    this.labEqRateTable.memberRows.forEach(memberRow => {
+      memberRow.userRates.removeAtIndex(index);
+    });
 
-    index = this.numberOfTradeColumns + this.baseRateColumnRows.length*2 + index;
-    this.viewState.viewStateColumns.removeColumn(index);
+    //this.labEqDbsFacade.removeRateTableUserRateColumn(this.labEqRateTable.id, index);
 
-    // much more todo!    
-
-    // TODO save change
-
+    const columnIndex = this.numberOfTradeColumns + this.baseRateColumnRows.length*2 + index;
+    this.viewState.viewStateColumns.removeColumn(columnIndex);
   }
 
   changeUserRateColumnName(userRateColumnRow: UserRateColumnRow) {
