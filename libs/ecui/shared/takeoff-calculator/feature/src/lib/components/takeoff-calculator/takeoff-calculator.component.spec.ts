@@ -332,7 +332,9 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     takeoffVariable.linked = false;
     component.canLinkVariable = true;
+    
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
     const unit = new UnitDto();
     unit.code = 'sqft';
@@ -349,7 +351,8 @@ describe('TakeoffCalculatorComponent', () => {
     component.onLinkButtonClick(takeoffVariable);
 
     expect(spy).toHaveBeenCalled();
-    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(component.takeoffCalculatorEstimateItem.takeoffId).toBe('takeoff-id');
+    expect(stateService.linkAnnotationGroup).toHaveBeenCalledWith('group-id', 'takeoff-id');
   });
 
   it('should link with selected annotation length value when variable unit type is Length using variable unit name', () => {
@@ -365,7 +368,8 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.linked = false;
     component.canLinkVariable = true;
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unit = new UnitDto();
     unit.code = 'sqft';
@@ -401,7 +405,7 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationLength = 10.34;
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
     component.selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
-    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+    component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unit = new UnitDto();
     unit.code = 'sqft';
@@ -435,7 +439,8 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.linked = false;
     component.canLinkVariable = true;
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unit = new UnitDto();
     unit.code = 'f';
@@ -474,7 +479,7 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationArea = 10.34;
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
     component.selectedAnnotationGroup.annotations = [{ area: annotationArea } as Annotation] as Annotation[];
-    component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
+    component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unit = new UnitDto();
     unit.code = 'acre';
@@ -515,8 +520,10 @@ describe('TakeoffCalculatorComponent', () => {
     const unitType = new UnitTypeDto('12', 'Area');
     component.allUnitTypes = [unitType];
 
-    component.selectedAnnotationGroup = undefined;
-    component.annotationCount = undefined;
+    const annotationCount = 10;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
     component.annotationLength = undefined;
 
     const emitSpy = spyOn(component.isInvalidLink, 'emit');
@@ -547,7 +554,8 @@ describe('TakeoffCalculatorComponent', () => {
     const unitType = new UnitTypeDto('12', 'Length');
     component.allUnitTypes = [unitType];
 
-    component.selectedAnnotationGroup = undefined;
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
     component.annotationLength = undefined;
     component.annotationCount = undefined;
 
@@ -611,6 +619,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.drawingId = 'd1';
     component.canLinkVariable = true;
 
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
+    component.takeoffCalculatorEstimateItem.id = 'est-id';
+    component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
+
     let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable, 'emit');
     component.onLinkButtonClick(takeoffVariable);
 
@@ -620,6 +633,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariable.drawingId).toBeNull();
     expect(component.quantityResult.value).toBe('');
     expect(onLinkingVariableEmitSpy).toHaveBeenCalledWith(true);
+    expect(component.takeoffCalculatorEstimateItem.takeoffId).toBe(component.takeoffCalculatorEstimateItem.id);
   });
 
   it('should set annotation length value from store', () => {
@@ -716,12 +730,18 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.annotationId = 'a1';
     component.variablesList = [takeoffVariable];
 
+    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
+    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'linked-takeoff-id' } as Annotation] as Annotation[];
+    component.takeoffCalculatorEstimateItem.id = 'est-id';
+    component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
+
     const mockCanvasLink = { variableName: 'X', annotationId: '1' } as CanvasLink;
 
     component.setVariableLinkStatus = mockCanvasLink;
 
     expect(component.variablesList[0].linked).toBeTruthy();
     expect(component.linkedVariable).toEqual(component.variablesList[0]);
+    expect(component.takeoffCalculatorEstimateItem.takeoffId).not.toBe(component.takeoffCalculatorEstimateItem.id);
   })
 
   it('should return false if estimate item has variable with formula unit', () => {
@@ -760,6 +780,7 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculatorState.variablesList = [variable];
+    component.canLinkVariable = true;
 
     let canvasLink = new CanvasLink();
     canvasLink.annotationId = 'a-123';

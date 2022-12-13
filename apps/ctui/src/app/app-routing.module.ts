@@ -6,9 +6,10 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import {
   AssembliesComponent,
+  AssembliesGuard,
   AssemblyBuilderComponent,
   AssemblyItemsResolverService,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
@@ -36,7 +37,7 @@ const routes: Routes = [
   },
   {
     path: 'assemblies',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -46,11 +47,12 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
     },
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -60,11 +62,13 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
+
     },
   },
   {
     path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -74,6 +78,8 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
+
     },
     resolve: { AssemblyItemsResolverService },
   },
@@ -139,7 +145,7 @@ const routes: Routes = [
   {
     path: 'apiError',
     loadChildren: () =>
-      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

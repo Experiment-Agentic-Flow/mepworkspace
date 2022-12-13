@@ -133,3 +133,13 @@ export const editFolderSuccess = createAction(
   props<{ editedFolder: AssemblyFolder }>()
 );
 export const editFolderFailure = createAction('[Assemblies] Edit Folder Failure', props<{ error: any }>());
+
+export const moveFolder = createAction(
+  '[Assemblies] Move Folder',
+  props<{ folderId: string; folderName: string; destinationFolderId: string }>()
+);
+export const moveFolderSuccess = createAction(
+  '[Assemblies] Move Folder Success',
+  props<{ movedFolder: AssemblyFolder }>()
+);
+export const moveFolderFailure = createAction('[Assemblies] Move Folder Failure');
