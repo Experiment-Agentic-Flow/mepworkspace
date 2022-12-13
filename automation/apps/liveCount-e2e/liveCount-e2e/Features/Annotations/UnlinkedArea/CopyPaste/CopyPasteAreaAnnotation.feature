@@ -15,7 +15,7 @@ Scenario: Copy Paste an unlinked area annotation with default layer and style on
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@copyPasteUnlinkedAreaAnnotationCustomLayerStyleSameDrawing
+@ignore @copyPasteUnlinkedAreaAnnotationCustomLayerStyleSameDrawing
 Scenario: Copy Paste an unlinked area annotation with custom layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -30,7 +30,7 @@ Scenario: Copy Paste an unlinked area annotation with custom layer and style on 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @copyPasteUnlinkedAreaAnnotationDefaultLayerStyleDifferentDrawin
+@ignore @copyPasteUnlinkedAreaAnnotationDefaultLayerStyleDifferentDrawin
 Scenario: Copy Paste an unlinked area annotation on different drawing default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
