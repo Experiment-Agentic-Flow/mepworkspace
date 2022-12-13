@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
@@ -73,7 +72,6 @@ describe('ToolbarComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ToolbarComponent);
     component = fixture.componentInstance;
-    component.orientation = 'vertical';
     component.tools = [
       {
         // Select Mode (default)
@@ -205,9 +203,6 @@ describe('ToolbarComponent', () => {
       },
     ];
 
-    component.isAutoCountResultsEnabled = false;
-    component.isDebugToolsEnabled = false;
-    component.isRenameDrawingEnabled = false;
     selectTool = component.tools[0];
     panTool = component.tools[1];
     annotationTool = component.tools[2];
@@ -307,97 +302,6 @@ describe('ToolbarComponent', () => {
     expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
   });
 
-  describe('onInit', () => {
-    it('should set tool state value depending on active annotation mode (pan)', () => {
-      activeCanvasService.annotationMode.next(MODES.pan);
-
-      expect(selectTool.state).toBeFalsy();
-      expect(panTool.state).toBeTruthy();
-      expect(annotationTool.state).toBeFalsy();
-    });
-
-    it('should set tool state value depending on active annotation mode (select)', () => {
-      activeCanvasService.annotationMode.next(MODES.select);
-
-      expect(selectTool.state).toBeTruthy();
-      expect(panTool.state).toBeFalsy();
-      expect(annotationTool.state).toBeFalsy();
-    });
-
-    it('should set tool state value depending on active annotation tool (drawLine)', () => {
-      activeCanvasService.activeTool$.next('drawLine');
-
-      expect(selectTool.state).toBeTruthy();
-      expect(annotationTool.state).toBeTruthy();
-
-      activeCanvasService.activeTool$.next('select');
-
-      expect(selectTool.state).toBeTruthy();
-      expect(annotationTool.state).toBeFalsy();
-    });
-
-    it('should change the state for polarModeTool )', () => {
-      const polarModeSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.polarMode$ = polarModeSubject.asObservable();
-      component.ngOnInit();
-      expect(polarModeTool.state).toEqual(false);
-
-      polarModeSubject.next(true);
-      expect(polarModeTool.state).toEqual(true);
-    });
-
-    it('should set legend tool state based on whether legend is active for the selected drawing', () => {
-      const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
-      const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
-      component.tools = [differentTool];
-
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>(null);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
-
-      // initial value should not affect a different tool
-      component.ngOnInit();
-      expect(differentTool.state).toBe(false);
-
-      // a value should not affect a different tool
-      selectedDrawingSubject.next({ id: 'test-drawing-id0' } as Drawing);
-      expect(legendProcessor.isLegendActive).not.toHaveBeenCalled();
-      expect(differentTool.state).toBe(false);
-
-      component.tools.push(legendTool);
-      selectedDrawingSubject.next({ id: 'test-drawing-id1' } as Drawing);
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
-      expect(legendTool.state).toBe(false);
-      expect(differentTool.state).toBe(false);
-
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
-      selectedDrawingSubject.next({ id: 'test-drawing-id2' } as Drawing);
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
-      expect(legendTool.state).toBe(true);
-      expect(differentTool.state).toBe(false);
-    });
-
-    it('should change the state for pointTextTool', () => {
-      const pointTextSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.pointText$ = pointTextSubject.asObservable();
-      component.ngOnInit();
-      expect(pointTextTool.state).toEqual(false);
-
-      pointTextSubject.next(true);
-      expect(pointTextTool.state).toEqual(true);
-    });
-
-    it('should change the state for toggleAnnotationsTool', () => {
-      const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
-      component.ngOnInit();
-      expect(toggleAnnotationsTool.state).toEqual(false);
-
-      toggleAnnotationsSubject.next(true);
-      expect(toggleAnnotationsTool.state).toEqual(true);
-    });
-  });
-
   describe('activateTool()', () => {
     describe('toggle tool', () => {
       it('should build active tool and emit', () => {
@@ -477,58 +381,6 @@ describe('ToolbarComponent', () => {
       expect(component.tools.length).toBe(2);
       expect(component.tools[0].id).toBe('3');
       expect(component.filterTools).toHaveBeenCalledWith(TOOL_CATEGORY.annotations);
-    });
-
-    [true, false].forEach((value) => {
-      it(`should set autoCount state to ${value} when isAutoCountResultsEnabled is ${value}`, () => {
-        component.isAutoCountResultsEnabled = value;
-        component.ngOnChanges();
-        expect(autoCountTool.state).toEqual(value);
-      });
-    });
-
-    [true, false].forEach((value) => {
-      it(`should set debugTool state to ${value} when isDebugToolsEnabled is ${value}`, () => {
-        component.isDebugToolsEnabled = value;
-        component.ngOnChanges();
-        expect(debugTool.state).toEqual(value);
-      });
-    });
-
-    [true, false].forEach((value) => {
-      it(`should set debugTool state to ${value} when isDebugToolsEnabled is ${value}`, () => {
-        const statusSubject = new BehaviorSubject<boolean>(value);
-        activeCanvasService.isCrossHairEnabled$ = statusSubject.asObservable();
-        component.ngOnInit();
-        expect(crosshairTool.state).toEqual(value);
-      });
-    });
-
-    [true, false].forEach((value) => {
-      it(`should set renameDrawingTool state to ${value} when isRenameDrawingEnabled is ${value}`, () => {
-        component.isRenameDrawingEnabled = value;
-        component.ngOnChanges();
-        expect(renameDrawingTool.state).toEqual(value);
-      });
-    });
-  });
-
-  describe('disableTool', () => {
-    it('should call disableTool and return true if tool.name is dimensionLine', () => {
-      const mockCommand: CanvasCommand = {
-        type: TOOL_TYPE.toggle,
-        category: TOOL_CATEGORY.commands,
-        state: false,
-        name: 'name',
-        cssIcon: 'css',
-        id: 'aaa',
-        tool: { name: 'dimensionLine' },
-      };
-      component.isIsometric = true;
-      const result = component.disableTool(mockCommand);
-
-      expect(result).toBeTruthy();
-      expect(component.isIsometric).toBeTruthy();
     });
   });
 

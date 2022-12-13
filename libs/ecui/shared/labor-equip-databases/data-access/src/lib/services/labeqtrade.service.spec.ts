@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { LabEqTradeService, LabEqTradeServiceStub, MockLabEqTradeDto } from './labeqtrade.service';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeService, LabEqTradeServiceStub } from './labeqtrade.service';
+import { LabEqTradeDto, MockLabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 
 describe(LabEqTradeService.name, () => {

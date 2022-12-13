@@ -4,7 +4,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
@@ -593,7 +593,7 @@ export class ToolsProvider {
     return {
       id: 'canvasDrawingCompare',
       type: TOOL_TYPE.drawing,
-      command: null,
+      command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.drawingCompare'),
@@ -888,6 +888,20 @@ export class ToolsProvider {
     };
   }
 
+  get renderPDFOnCanvas(): CanvasCommand {
+    return {
+        id: 'renderPDFOnCanvas',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+        category: TOOL_CATEGORY.debug,
+        executeImmediately: true,
+        name: 'Render PDF On Canvas',
+        cssIcon:'ticons ticons-transfer_files',
+        enabled: true,
+        active: false,
+    };
+  }
+
   /** @return a combined tool that makes use of `CanvasCommand.commandsCombo` and `CanvasCommand.hotkeysCombo` */
   combineTools(tools: [CanvasCommand, CanvasCommand, ...CanvasCommand[]]): CanvasCommand {
     return {
@@ -904,7 +918,7 @@ export class ToolsProvider {
       hotkeysCombo: tools.map((tool) => tool.hotkey),
     };
   }
-
+  
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;
