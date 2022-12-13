@@ -22,21 +22,19 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
+    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
     //Annotation Properties Data - Imperial
     ImperialLinkedDisconnected imperialCommonTestValues = JsonConvert.DeserializeObject<List<ImperialLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/Imperial.json"))[0];
     ImperialLinkedDisconnected imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<ImperialLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/Imperial.json"))[1];
     ImperialLinkedDisconnected imperialLinkedDisconnected2Segment = JsonConvert.DeserializeObject<List<ImperialLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/Imperial.json"))[3];
-
-
     //Annotation Properties Data - Metric
     MetricLinkedDisconnected metricCommonTestValues = JsonConvert.DeserializeObject<List<MetricLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/metric.json"))[0];
     MetricLinkedDisconnected metricDefaultLayerStyle = JsonConvert.DeserializeObject<List<MetricLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/metric.json"))[1];
     MetricLinkedDisconnected metricLinkedDisconnected2Segment = JsonConvert.DeserializeObject<List<MetricLinkedDisconnected>>(File.ReadAllText(@"TestData/LinkedLength/DisconnectedTakeoff/metric.json"))[3];
-
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -69,12 +67,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
       int[] xyCoords1 = {
         //start xy
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
 
       int[] xyCoords2 = {
-        xy200CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
