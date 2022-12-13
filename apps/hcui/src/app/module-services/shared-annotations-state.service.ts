@@ -47,6 +47,7 @@ export class SharedAnnotationStateService extends StateService {
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
+  featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
@@ -142,6 +143,9 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
     );
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {

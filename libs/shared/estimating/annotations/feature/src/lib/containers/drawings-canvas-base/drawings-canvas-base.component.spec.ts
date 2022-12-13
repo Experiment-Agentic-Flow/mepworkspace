@@ -265,6 +265,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
+      featureSaveOverlays$: of(false),
       selectedOrDefaultStyle$: of({}),
       canvasSettings$: of({
         verticalLength: 'Adder',
@@ -277,7 +278,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
-      selectedEstimateMeasurementSystem$: of()
+      selectedEstimateMeasurementSystem$: of(),
     } as StateService;
 
     canvasStateService = <any>{
@@ -418,7 +419,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
-        { provide: AnnotationsService, useFactory: () => annotationsService }
+        { provide: AnnotationsService, useFactory: () => annotationsService },
       ],
     }).compileComponents();
 
@@ -1352,10 +1353,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should open the drawing compare dialog if command is canvasDrawingCompare', () => {
-        spyOn(component, 'showDrawingComparePopup');
+      it('should open the drawing compare if command is canvasDrawingCompare', () => {
+        spyOn(component, 'showDrawingCompare');
         component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.showDrawingComparePopup).toHaveBeenCalled();
+        expect(component.showDrawingCompare).toHaveBeenCalled();
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
@@ -1432,14 +1433,14 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'command-id',
           command: COMMAND.downloadActiveDrawing,
         };
-        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
         spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
         component.filteredAnnotationGroups = [];
         spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1448,13 +1449,13 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'command-id',
           command: COMMAND.downloadActiveDrawing,
         };
-        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
         spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
         spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1471,8 +1472,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           { name: 'drawing 2', id: 'drId2' },
         ]);
         stateService.allLayers$ = of(<any>[
-          { id: 'layerId1', nodeName: 'Layer1', },
-          { id: 'layerId2', nodeName: 'Layer2', },
+          { id: 'layerId1', nodeName: 'Layer1' },
+          { id: 'layerId2', nodeName: 'Layer2' },
         ]);
         stateService.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
@@ -1483,9 +1484,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ["drId1"]:"drawing 1", ["drId2"]:"drawing 2"},
-          layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
-          measurementSystem: MeasurementSystem.UsScale
+          drawings: { ['drId1']: 'drawing 1', ['drId2']: 'drawing 2' },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
+          measurementSystem: MeasurementSystem.UsScale,
         };
 
         component.ngOnInit();
@@ -1516,12 +1517,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
-        stateService.allDrawings$ = of(<any>[{ name: 'drawing 1', id:'draw1'},{ name: 'drawing 2', id:'draw2'}]);
+        stateService.allDrawings$ = of(<any>[
+          { name: 'drawing 1', id: 'draw1' },
+          { name: 'drawing 2', id: 'draw2' },
+        ]);
 
         component.ngOnInit();
         fixture.detectChanges();
 
-        expect(component.allDrawingsIds).toEqual(['draw1','draw2']);
+        expect(component.allDrawingsIds).toEqual(['draw1', 'draw2']);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -1732,13 +1736,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    describe('showDrawingComparePopup()', () => {
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays on', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(true);
+      });
+
+      it('should open the drawing compare side panel', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+    
+        component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
+        fixture.detectChanges();
+
+        component.showDrawingCompare();
+
+        expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(true);
+      });
+    });
+
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays off', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(false);
+      });
+
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
 
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
@@ -1753,12 +1783,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(2);
         expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
       });
@@ -1769,7 +1801,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.drawingCompareList.length).toBe(0);
@@ -1785,12 +1817,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(0);
       });
     });
@@ -2598,7 +2632,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2615,7 +2649,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2632,7 +2666,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 

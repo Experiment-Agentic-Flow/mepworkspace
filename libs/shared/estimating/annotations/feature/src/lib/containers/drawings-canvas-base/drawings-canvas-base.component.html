@@ -302,6 +302,12 @@
 >
 </mep-autocount-side-panel>
 
+<mep-drawing-compare-side-panel
+  [isOpen]="isDrawingComparePanelOpen"
+  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+>
+</mep-drawing-compare-side-panel>
+
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"
   (snackbarCancel)="onAutoCountSnackbarCancelled()"
