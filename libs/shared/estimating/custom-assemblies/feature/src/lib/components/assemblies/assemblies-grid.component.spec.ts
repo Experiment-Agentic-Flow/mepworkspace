@@ -7,9 +7,10 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject, throwError } from 'rxjs';
+
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -197,6 +198,55 @@ describe('AssembliesGridComponent', () => {
 
       expect(deleteRowSpy).not.toHaveBeenCalled();
     });
+
+    it('should select the assembly in the grid corresponding to the selectedAssembly in state', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const assembly: Assembly = {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        createdBy: 'createdBy',
+        modifiedDate: null,
+        modifiedBy: 'modifiedBy',
+        assetName: 'name',
+      };
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+      component.ngOnInit();
+
+      expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
+    });
+
+    it('should deselect all assemblies in the grid when there is no selectedAssembly in state', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+
+      assembliesFacade.selectedAssembly$ = of(null);
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+      component.ngOnInit();
+
+      expect(selectRowsSpy).toHaveBeenCalledWith([undefined], false);
+    });
   });
 
   describe('Grid configuration-setupGridOptions', () => {
@@ -242,11 +292,18 @@ describe('AssembliesGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         jasmine.objectContaining({
+          template: 'customAction',
+          location: 'after',
+        })
+      );
+
+      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+        jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
           template: 'createAction',
           location: 'after',
@@ -264,7 +321,7 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as any;
 
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonTooltip');
@@ -291,7 +348,7 @@ describe('AssembliesGridComponent', () => {
 
       component.gridOptions.dataSource = [{}, {}] as any;
 
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: [undefined] } as any);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
@@ -372,7 +429,7 @@ describe('AssembliesGridComponent', () => {
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       spyOn(component, 'deleteSelectedAssembly');
-      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
     });
@@ -383,7 +440,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       spyOn(component, 'createAssembly');
-      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
       expect(component.createAssembly).toHaveBeenCalled();
     });
@@ -429,7 +486,7 @@ describe('AssembliesGridComponent', () => {
 
       initializeComponent();
 
-      let expected = component.gridOptions.toolbarOptions.items[2].text;
+      let expected = component.gridOptions.toolbarOptions.items[3].text;
 
       expect(expected).toBe('Viewing Assemblies in "Test Assembly Folder 1" Folder');
 
@@ -439,7 +496,7 @@ describe('AssembliesGridComponent', () => {
       translateSpy.and.returnValue(`Viewing Assemblies in "${item.folderName}" Folder`);
 
       component.setupDataSource(item.id);
-      expected = component.gridOptions.toolbarOptions.items[2].text;
+      expected = component.gridOptions.toolbarOptions.items[3].text;
 
       expect(expected).toBe('Viewing Assemblies in "Test Assembly Folder 2" Folder');
     });
@@ -813,6 +870,25 @@ describe('AssembliesGridComponent', () => {
       });
       expect(expected).toBeUndefined();
     });
+
+    it('should set the selectedAssembly in the state with the provided value from event', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      const assembly ={ id: '1' } as Assembly;
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
+    });
+
+    it('should set the selectedAssembly in the state on null when selectedRow value is undefined', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
+    });
   });
 
   describe('createAssembly', () => {
@@ -838,8 +914,8 @@ describe('AssembliesGridComponent', () => {
       );
       expect(component.toolbarItems[1]).toEqual(
         jasmine.objectContaining({
-            location: 'before', 
-            cssClass: 'displayFolderName', 
+            location: 'before',
+            cssClass: 'displayFolderName',
             text: 'assemblies.assembliesGrid.viewAssemblyInFolder'
         })
       );
@@ -879,9 +955,8 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onDragStart', () => {
-    it('should call deleteRow from mepGrid instance and set globally dragged row index', () => {
+    it('should call selectAssembly from assembliesFacade', () => {
       initializeComponent();
-
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -890,16 +965,120 @@ describe('AssembliesGridComponent', () => {
           },
         },
       } as any;
+      const assembly1 = {
+        id: '123',
+      } as Assembly;
+      const assembly2 = {
+        id: '12345',
+      } as Assembly;
       const dataSource = { items: () => {} };
-      dataSource.items = jasmine.createSpy().and.returnValue([{ id: '123' }, { id: '12345' }]);
+      dataSource.items = jasmine.createSpy().and.returnValue([assembly1, assembly2]);
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
-      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
       component.draggedRowIndex = 0;
 
       component.onDragStart({ fromIndex: 1 });
 
-      expect(selectRowsSpy).toHaveBeenCalledWith(['12345'], false);
-      expect(component.draggedRowIndex).toEqual(1);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2);
     });
   });
+
+  describe('duplicate assembly', () => {
+    it('should be disabled if no rows are selected', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should be enabled if one row is selected while list has more than one item', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as any;
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(expected).toEqual(false);
+    });
+
+    it('should call duplicateSelectedAssembly() on the duplicate assembly button click', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}, { id: '1' }] as any;
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+      spyOn(component, 'duplicateSelectedAssembly');
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(component.duplicateSelectedAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
+    });
+  });
+
+  describe('duplicateSelectedAssembly', () => {
+    it('should call duplicateAssembly', () => {
+      const assembly: Assembly = {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        createdBy: 'createdBy',
+        modifiedDate: null,
+        modifiedBy: 'modifiedBy',
+        assetName: 'name',
+      };
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      const duplicateAssemblySpy = spyOn(assembliesService, 'duplicateAssembly').and.returnValue(of(assembly));
+
+      initializeComponent();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
+            selectRows: () => {},
+          },
+          selectedRowKeys: [],
+        },
+      } as any;
+
+      component.selectedFolderValue = { path: '' } as any;
+      const dataSource = { items: () => {} };
+      dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
+      component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
+
+      fixture.detectChanges();
+
+      spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
+      spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys').and.returnValue([] as any);
+
+      component.duplicateSelectedAssembly({ id: '1' } as Assembly);
+
+      expect(duplicateAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(component.isSpinnerVisible).toBeFalsy();
+    });
+
+    it('should enter on error subscription when duplicateAssembly throws error', () => {
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      const duplicateAssemblySpy = spyOn(assembliesService, 'duplicateAssembly').and.returnValue(throwError({ status: 404 }));
+
+      initializeComponent();
+
+      component.selectedFolderValue = { path: '' } as any;
+      fixture.detectChanges();
+
+      component.duplicateSelectedAssembly({ id: '1' } as Assembly);
+
+      expect(duplicateAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(component.isSpinnerVisible).toBeFalsy();
+    });
+  });
+
 });

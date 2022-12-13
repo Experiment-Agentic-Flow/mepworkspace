@@ -74,6 +74,9 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     }
 
     checkBoxClicked(id: string) {
+      if (this.isDisabled(id))
+        return;
+
       if (id == TradePieceListSidePanelComponent.allCheckBoxId) {
         if ( ! this.allChecked)
           this.tradePieceList.forEach(t => t.isChecked = true);

@@ -17,21 +17,21 @@ export class CrewService {
     private config: LaborEquipDatabasesConfig
   ) { }
 
-  getLabEqDbCrews(databaseId: string): Observable<LabEqCrewDto[]> {
+  getDbCrews(databaseId: string): Observable<LabEqCrewDto[]> {
     return this.httpClient.get<LabEqCrewDto[]>(this.baseUrl + '/getByDbId/' + databaseId);
   }
 
-  createLabEqCrew(crew: LabEqCrewDto): Observable<LabEqCrewDto> {
+  createCrew(crew: LabEqCrewDto): Observable<LabEqCrewDto> {
     return this.httpClient
       .post<LabEqCrewDto>(this.baseUrl, crew, this.requestOptions);
   }
 
-  updateLabEqCrew<LabEqCrewDto>(crew: LabEqCrewDto): Observable<LabEqCrewDto> {
+  updateCrew<LabEqCrewDto>(crew: LabEqCrewDto): Observable<LabEqCrewDto> {
     return this.httpClient
       .put<LabEqCrewDto>(this.baseUrl, crew);
   }
 
-  deleteLabEqCrewByID(crewId: string): Observable<boolean> {
+  deleteCrewByID(crewId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + crewId, this.requestOptions);
   }
   

@@ -175,19 +175,14 @@ describe('GraphicalTakeoffStateService', () => {
     });
 
     [
-      { isNaLicense: true, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: false, estimateIndustry: DiscriminatorIndustry.Electrical },
+      { isNaLicense: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((value) =>
-      it(`should emit false when isNaLicense is ${value.isNaLicense}, isFeatureCraftTable is ${value.isFeatureCraftTable}, and estimateIndustry is ${value.estimateIndustry}`, () => {
+      it(`should emit false when isNaLicense is ${value.isNaLicense} and estimateIndustry is ${value.estimateIndustry}`, () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         licenseFacade.isNALicenseFlag$ = of(value.isNaLicense);
-        licenseFacade.featureCraftTableAssembly$ = of(value.isFeatureCraftTable);
         estimatesFacade.selectedEstimateIndustry$ = of(value.estimateIndustry);
 
         const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
