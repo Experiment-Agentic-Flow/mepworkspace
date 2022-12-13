@@ -111,7 +111,7 @@ namespace hcui_e2e.Pages.Estimates
       projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
-      WaitHelper.WaitUntilElementIsVisibleAndClickable(_byCreateEstimateButton);
+      WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);
       WaitHelper.WaitUntilUrlContains("estimates");
     }
 
