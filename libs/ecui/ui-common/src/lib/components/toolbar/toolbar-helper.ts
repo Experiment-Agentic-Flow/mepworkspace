@@ -20,14 +20,24 @@ export class ToolbarItem {
 // So any adjustements to TooolbarHelper in estimate/feature is perilous!  Be careful and rerun TWINE and rerun UTs frequently if you make any changes there.
 export class ToolbarHelper {
   protected readonly _items: ToolbarItem[];
-  protected readonly _findItems: ToolbarItem[];
-  protected readonly _findItem: ToolbarItem;
+  readonly findItems: ToolbarItem[];
+  readonly findItem: ToolbarItem;
 
   get items() { return this._items.filter(it => it.visible) }
   set items(elems: ToolbarItem[]) { this._items.clear(); elems.forEach(elem => this._items.push(elem)); }
 
   constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
     this._items = items;
+
+    this.findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
+
+    this.findItems = [
+      new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
+      new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
+      new ToolbarItem('matchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
+      new ToolbarItem('matchWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
+    ];
+
   }
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {

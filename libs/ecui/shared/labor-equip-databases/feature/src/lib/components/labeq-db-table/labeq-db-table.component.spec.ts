@@ -210,7 +210,7 @@ describe('LabEqDbTableComponent', () => {
 
         it('should change selectedId of table when Up', () => {
             const eventOrg = <any>{
-                row: component.table.items[1] as LabEqItem,
+                row: component.table.items[1] as LabEqItemRow,
                 menuItem: MoreKeys.Up
             };
             component.table.selectedId = 'item2';
@@ -220,7 +220,7 @@ describe('LabEqDbTableComponent', () => {
 
         it('should change selectedId of table when Down', () => {
             const eventOrg = <any>{
-                row: component.table.items[0] as LabEqItem,
+                row: component.table.items[0] as LabEqItemRow,
                 menuItem: MoreKeys.Down
             };
             component.table.selectedId = 'item1';

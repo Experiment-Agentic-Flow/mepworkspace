@@ -1548,6 +1548,7 @@ describe('EstimateComponent', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
     spyOn(component, 'sendMessage');
+    const fieldWasChangedTrackableChangeSpy = spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
     getActiveViewRecSpy.and.returnValue(estimateItem);
 
     component.onLinkingAnnotationToVariable(value);
@@ -1555,6 +1556,46 @@ describe('EstimateComponent', () => {
     expect(component.variablesLink).toEqual(canvasLink);
     expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
     expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
+    expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();
+  });
+
+  it('should update takeoff Id from estimate item takeoff Id', () => {
+    const variable = new Variable();
+    variable.id = 'v-123';
+    variable.name = 'X';
+    variable.initialValue = 1;
+
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.annotationId = 'a-123';
+    takeoffVariable.drawingId = 'd-123';
+
+    let canvasLink = new CanvasLink();
+    canvasLink.annotationId = 'a-123';
+    canvasLink.drawingId = 'd-123';
+    canvasLink.variableId = 'v-123';
+    canvasLink.variableName = 'X';
+
+    const estimate = new Estimate('', '');
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.estimate.units = repositoryByKeyForUnits;
+    estimateItem.canvasLinks = { [canvasLink.variableName]: canvasLink };
+    estimateItem.takeoffId = 'takeoff-id';
+
+    const value = { value: JSON.stringify({ variable: takeoffVariable, takeoffId: 'new-takeoff-id' }) };
+
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+    const fieldWasChangedTrackableChangeSpy = spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
+    getActiveViewRecSpy.and.returnValue(estimateItem);
+
+    component.onLinkingAnnotationToVariable(value);
+
+    expect(component.variablesLink).toEqual(canvasLink);
+    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
+    expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
+    expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();
+    expect(estimateItem.takeoffId).toBe('new-takeoff-id');
   });
 
   afterEach(() => {
