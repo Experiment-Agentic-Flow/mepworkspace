@@ -87,5 +87,6 @@
 }
 
 .hasBreadcrumbs {
-  height: calc(100% - 34px);
+  height: calc(100% - 36px) !important;
+  bottom: 34px !important;
 }

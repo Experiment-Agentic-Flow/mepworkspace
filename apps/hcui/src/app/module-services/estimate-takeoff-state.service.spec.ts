@@ -576,4 +576,17 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(result[0]).toEqual(selectedProject);
   });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
 });
