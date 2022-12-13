@@ -68,21 +68,21 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
       validators.push(Validators.min(-9999));
     }
 
-    let formValue = this.adderOrElevationValue
+    let formValue = this.adderOrElevationValue;
 
-    if (this.adderElevationMode === 'Elevation' && !this.adderOrElevationValue === null || this.adderOrElevationValue === 0){
+    if (
+      (this.adderElevationMode === 'Elevation' && !this.adderOrElevationValue === null) ||
+      this.adderOrElevationValue === 0
+    ) {
       formValue = null;
     }
 
     this.adderElevationForm = new FormGroup({
-      adderOrElevationValue: new FormControl(
-        formValue,
-        validators
-      ),
+      adderOrElevationValue: new FormControl(formValue, validators),
     });
   }
 
-  enableCommitButton(){
+  enableCommitButton() {
     this.commitButtonDisabled = false;
   }
 
@@ -90,7 +90,6 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
     this.valueSubmitted.emit(this.adderElevationControl.value);
     this.commitButtonDisabled = true;
   }
-
 
   onValueChanged(e) {
     this.commitButtonDisabled = false;
