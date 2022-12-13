@@ -84,6 +84,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
         GROUP_TYPE.searchResults,
+        GROUP_TYPE.stickyNote,
       ].includes(groupType);
     })
   );

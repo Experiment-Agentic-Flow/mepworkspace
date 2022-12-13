@@ -1,0 +1,35 @@
+<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews">
+  <twineworkspace-labor-equipment-dbs-table 
+    id="trades-table"
+    [items]="trades$"
+    [table]="tradesTable"
+    [tableType]="tradeTableType"
+    (createItem)="OnTradeCreateItem($event)"
+    (updateItem)="OnTradeUpdateItem($event)"
+    (deleteItem)="OnTradeDeleteItem($event)">
+  </twineworkspace-labor-equipment-dbs-table>
+  
+  <twineworkspace-labor-equipment-dbs-table 
+    id="rates-table"
+    [items]="rates$"
+    [table]="rateTable"
+    [tableType]="rateTableType">
+  </twineworkspace-labor-equipment-dbs-table>
+  
+  <twineworkspace-labor-equipment-dbs-table 
+    id="crews-table"
+    [items]="crews$"
+    [table]="crewsTable"
+    [tableType]="crewsTableType"
+    (createItem)="OnCrewCreateItem($event)"
+    (updateItem)="OnCrewUpdateItem($event)"
+    (deleteItem)="OnCrewDeleteItem($event)">
+  </twineworkspace-labor-equipment-dbs-table>
+
+  <twineworkspace-labor-equipment-dbs-table 
+    id="rates-table"
+    [items]="blends$"
+    [table]="blendTable"
+    [tableType]="blendTableType">
+  </twineworkspace-labor-equipment-dbs-table>
+</div>

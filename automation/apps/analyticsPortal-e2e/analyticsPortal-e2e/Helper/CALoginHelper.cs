@@ -1,12 +1,10 @@
 using analyticsPortal_e2e.Pages;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
-using System.Diagnostics.CodeAnalysis;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
 {
-  [ExcludeFromCodeCoverage]
   public class CALoginHelper
   {
     private WebDriverManager _webDriverManager;
@@ -33,14 +31,6 @@ namespace analyticsPortal_e2e.Helper
     }
 
     public void StartByClickingSigninButton() => _publicHomePage.ClickSigninButton();
-
-    public void DefaultPageReports()
-    {
-      _publicHomePage.WaitForSignInLogoToBeInvisible();
-      _reportsPage.WaitForLoadingDataModalToClose();
-      _uICommonPage.MenuBtnClickableWait();
-      _reportsPage.WaitForReportsPageTitleToDisplay();
-    }
 
     public void WaitForLoginToFinish()
     {
