@@ -1,10 +1,11 @@
-import { NoRightsComponent } from './components/noRights/noRights.component';
+
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { ApiErrorComponent } from './components/apiError/apiError.component';
 import { RouterModule, Routes } from '@angular/router';
+import { AccessDeniedComponent } from './components/access-denied/accessDenied.component';
 
 const routes: Routes = [
   {
@@ -12,14 +13,14 @@ const routes: Routes = [
     component: ApiErrorComponent,
   },
   {
-    path: 'noRights',
-    component: NoRightsComponent,
+    path: 'accessDenied',
+    component: AccessDeniedComponent,
   },
 ];
 @NgModule({
   imports: [CommonModule, TranslocoModule, RouterModule.forChild(routes)],
-  declarations: [ApiErrorComponent, NoRightsComponent],
-  exports: [NoRightsComponent],
+  declarations: [ApiErrorComponent, AccessDeniedComponent],
+  exports: [AccessDeniedComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
