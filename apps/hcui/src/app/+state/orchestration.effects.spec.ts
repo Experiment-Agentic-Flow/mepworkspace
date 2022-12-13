@@ -1128,21 +1128,6 @@ describe('Orchestration effects', () => {
       );
     });
 
-    it('should return initializeStateForSagaTakeoff on saveTakeoffBySagaCompleted', () => {
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.saveTakeoffBySagaCompleted$).toBeObservable(
-        cold('(ab)', {
-          a: EstimateTakeoffActions.initializeStateForSagaTakeoff(),
-          b: GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
-        })
-      );
-    });
-
     it('should return setIsLineItemDescriptionUniqueError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is true', () => {
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.takeoffError({

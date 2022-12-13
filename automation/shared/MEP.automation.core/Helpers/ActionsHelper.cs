@@ -12,11 +12,13 @@ namespace MEP.automation.core.Helpers
   {
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
+    private Actions _actions;
 
     public ActionsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _actions = new Actions(_webDriverManager.WebDriver);
     }
 
     public void BackspaceAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
@@ -92,7 +94,7 @@ namespace MEP.automation.core.Helpers
 
     public void ClickSpecificRecord(IReadOnlyCollection<IWebElement> elementNames, string recordName, double maxWaitMs = Times.MINUTE)
     {
-     _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(0), maxWaitMs);
+      _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(0), maxWaitMs);
       elementNames.First(x => x.Text == recordName).Click();
     }
 
@@ -112,16 +114,14 @@ namespace MEP.automation.core.Helpers
     public void DoubleClick(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
+      _actions.DoubleClick(elementName).Perform();
     }
 
     // experimental code to possibly help with stale element exception
     public void DoubleClick(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(elementName()).DoubleClick(elementName()).Perform();
+      _actions.DoubleClick(elementName()).Perform();
     }
 
     public IWebElement GetElement(By locator, double maxWaitMs = Times.MINUTE)
@@ -201,9 +201,8 @@ namespace MEP.automation.core.Helpers
 
     public void MoveToElement(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      actions.MoveToElement(elementName).Perform();
+      _actions.MoveToElement(elementName).Perform();
     }
 
     // experimental code to possibly help with stale element exception
@@ -216,9 +215,8 @@ namespace MEP.automation.core.Helpers
 
     public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      actions.MoveToElement(elementName, x, y).Click().Build().Perform();
+      _actions.MoveToElement(elementName, x, y).Click().Perform();
     }
 
 
@@ -341,16 +339,8 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(absolutePath);
     }
 
-    public void PressDownArrowKey()
-    {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.SendKeys(Keys.ArrowDown).Perform();
-    }
+    public void PressDownArrowKey() => _actions.SendKeys(Keys.ArrowDown).Perform();
 
-    public void PressPageDownKey()
-    {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.SendKeys(Keys.PageDown).Perform();
-    }
+    public void PressPageDownKey() => _actions.SendKeys(Keys.PageDown).Perform();
   }
 }
