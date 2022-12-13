@@ -22,6 +22,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -75,7 +76,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private wbsFacade: WbsFacade,
     private annotationsFacade: AnnotationsFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -133,13 +135,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.isNALicenseFlag$,
       this.estimatesFacade.selectedEstimateIndustry$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
-        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      map(([isNALicense, estimateIndustry]) => {
+        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
 
@@ -166,6 +167,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
+  }
+
+  initializeGraphicalTakeoffStateForSaga() {
+    this.graphicalTakeoffFacade.initializeStateForSagaTakeoff();
   }
 
   ngOnDestroy() {

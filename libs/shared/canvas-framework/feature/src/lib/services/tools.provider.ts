@@ -593,7 +593,7 @@ export class ToolsProvider {
     return {
       id: 'canvasDrawingCompare',
       type: TOOL_TYPE.drawing,
-      command: null,
+      command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.drawingCompare'),
@@ -881,6 +881,20 @@ export class ToolsProvider {
       invisible: true,
       command: COMMAND.toggleAddersAndElevations,
       hotkey: KEY_BINDING_ACTION.toggleAddersAndElevations,
+    };
+  }
+
+  get renderPDFOnCanvas(): CanvasCommand {
+    return {
+        id: 'renderPDFOnCanvas',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+        category: TOOL_CATEGORY.debug,
+        executeImmediately: true,
+        name: 'Render PDF On Canvas',
+        cssIcon:'ticons ticons-transfer_files',
+        enabled: true,
+        active: false,
     };
   }
 
