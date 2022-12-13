@@ -88,7 +88,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  unbindKeys(tools: Array<CanvasCommand>) {
+  private unbindKeys(tools: CanvasCommand[]) {
     tools
       .filter((tool) => tool.hotkey || tool.hotkeysCombo)
       .forEach((tool) => {

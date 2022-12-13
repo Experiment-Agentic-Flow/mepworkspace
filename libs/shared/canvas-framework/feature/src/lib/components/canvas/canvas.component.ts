@@ -318,7 +318,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleTool(canvasCommand: Pick<CanvasCommand, 'command' | 'state' | 'tool' | 'commandsCombo'>) {
+  private toggleTool(canvasCommand: Pick<CanvasCommand, 'command' | 'state' | 'tool' | 'commandsCombo'>) {
     if (canvasCommand.commandsCombo) {
       canvasCommand.commandsCombo.forEach((command) => {
         this.toggleTool({

@@ -384,11 +384,37 @@ describe('ToolbarComponent', () => {
     });
   });
 
-  describe('unbindKeys', () => {
-    it('should unbind the hotkeys for the given tools', () => {
-      spyOn(hotkeysService.hotkeys, 'find').and.returnValue({ description: 'KEY-TEST' } as Hotkey);
-      component.unbindKeys(component.tools);
-      expect(hotkeysService.remove).toHaveBeenCalled();
+  describe('ngOnDestroy', () => {
+    it('should unbind the hotkeys for each tool that defines a hotkey', () => {
+      const hotkey1 = new Hotkey('', () => true, undefined, 'test-tool-1');
+      const hotkey2 = new Hotkey('', () => true, undefined, 'test-tool-2');
+      const hotkey3 = new Hotkey('', () => true, undefined, 'test-tool-3');
+      hotkeysService.hotkeys = [hotkey1, hotkey2, hotkey3];
+      component.tools = [
+        {
+          category: TOOL_CATEGORY.annotations,
+          type: TOOL_TYPE.annotation,
+          name: 'test-tool-1',
+          hotkey: KEY_BINDING_ACTION.addToRun,
+        },
+        {
+          category: TOOL_CATEGORY.annotations,
+          type: TOOL_TYPE.annotation,
+          name: 'test-tool-2',
+          hotkeysCombo: [KEY_BINDING_ACTION.disconnect, KEY_BINDING_ACTION.uncount],
+        },
+        {
+          category: TOOL_CATEGORY.annotations,
+          type: TOOL_TYPE.annotation,
+          name: 'test-tool-3',
+        },
+      ];
+
+      component.ngOnDestroy();
+
+      expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey1);
+      expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey2);
+      expect(hotkeysService.remove).not.toHaveBeenCalledWith(hotkey3);
     });
   });
 });
