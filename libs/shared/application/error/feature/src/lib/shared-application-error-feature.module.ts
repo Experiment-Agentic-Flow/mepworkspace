@@ -5,7 +5,7 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { ApiErrorComponent } from './components/apiError/apiError.component';
 import { RouterModule, Routes } from '@angular/router';
-import { AccessDeniedComponent } from './components/access-denied/accessDenied.component';
+import { AccessDeniedComponent } from './components/access-denied/access-denied.component';
 
 const routes: Routes = [
   {

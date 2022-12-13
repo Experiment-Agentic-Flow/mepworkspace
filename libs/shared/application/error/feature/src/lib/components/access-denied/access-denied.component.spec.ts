@@ -1,4 +1,4 @@
-import { AccessDeniedComponent } from './accessDenied.component';
+import { AccessDeniedComponent } from './access-denied.component';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
