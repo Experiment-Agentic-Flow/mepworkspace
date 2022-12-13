@@ -47,16 +47,13 @@ export class AuthenticatedHeaderComponent implements OnInit {
     this.identityService.logout();
   }
 
-  public openModalProfile(): void {
+  public openModalProfile(chooseCustomer: boolean): void {
     this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
 
-    this.bsModalRef.content.closeEvent.subscribe(() => {
-      this.modalService.hide(this.bsModalRef);
-    });
-  }
-
-  public openChooseCustomer(): void {
-    this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
+    if(chooseCustomer){
+      this.bsModalRef.content.isSelectingCustomer = true;
+      this.bsModalRef.content.skipProfile = true;
+    }
 
     this.bsModalRef.content.closeEvent.subscribe(() => {
       this.modalService.hide(this.bsModalRef);

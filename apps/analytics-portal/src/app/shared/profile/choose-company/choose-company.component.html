@@ -1,16 +1,67 @@
-<div class="modal-header">
-  <em class="modus-icon material-icons">business</em>
-  <h5 class="modal-title" id="exampleModalLabel">Choose a Company</h5>
-  <button type="button" class="close" aria-label="Close" (click)="close()">
-    <span aria-hidden="true">×</span>
-  </button>
-</div>
+
 <div class="modal-body">
   <form [formGroup]="formGroup">
+    <div class="form-group" *ngIf="!isUserExternal">
+      <label for="roleFriendlyName">Report Type</label>
+      <div class="input-group">
+        <select
+          class="custom-select form-control"
+          formControlName="roleFriendlyName"
+          id="roleFriendlyName"
+          (change)="handleRoleChange()"
+        >
+          >
+          <option
+            *ngFor="let option of reports"
+            [ngValue]="option.friendlyName"
+          >
+            {{ option.friendlyName }}
+          </option>
+        </select>
+        <div class="input-group-append spinner" *ngIf="isLoadingRole">
+          <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
       <label for="parentCustomerId">Company</label>
-      <div class="input-group">
-        {{ parentCustomer?.name }}
+      <div class="input-group" *ngIf="!isUserExternal">
+        <div class="input-with-icon-left">
+          <input
+            id="parentCustomerId"
+            [(ngModel)]="selectedNameWithCount"
+            [ngModelOptions]="{ standalone: true }"
+            [typeahead]="parentCustomers"
+            typeaheadOptionField="nameWithCount"
+            [typeaheadMinLength]="0"
+            [typeaheadOptionsLimit]="100"
+            (typeaheadOnSelect)="handleParentChange($event.item)"
+            class="form-control"
+            placeholder="Select a Customer..."
+            autocomplete="off"
+          />
+          <div class="input-icon">
+            <em class="modus-icon material-icons">search</em>
+          </div>
+        </div>
+        <div class="input-group-append" *ngIf="!isLoadingParent">
+          <button
+            class="btn btn-icon-only btn-tertiary"
+            (click)="clearParent()"
+          >
+            <em class="modus-icon material-icons">close</em>
+          </button>
+        </div>
+        <div class="input-group-append spinner" *ngIf="isLoadingParent">
+          <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+          </div>
+        </div>
+      </div>
+      <div class="input-group" *ngIf="isUserExternal">
+        {{user.customerCName}}
       </div>
     </div>
     <div class="form-group">
@@ -35,7 +86,7 @@
   </form>
 </div>
 <div class="modal-footer">
-  <button type="button" class="btn btn-outline-dark" (click)="close()">
+  <button type="button" class="btn btn-outline-dark" (click)="close(true)">
     Cancel
   </button>
   <button
