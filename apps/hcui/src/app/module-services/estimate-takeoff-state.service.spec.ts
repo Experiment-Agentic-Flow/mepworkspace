@@ -42,9 +42,6 @@ describe('EstimateTakeoffStateService', () => {
     get isNALicenseFlag$() {
       return of(false);
     },
-    get featureCraftTableAssembly$() {
-      return of(false);
-    },
     get featureDevAddTakeoffSaga$() {
       return EMPTY;
     },
@@ -456,7 +453,6 @@ describe('EstimateTakeoffStateService', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(true));
       spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -468,19 +464,14 @@ describe('EstimateTakeoffStateService', () => {
     });
 
     [
-      { isNaLicense: true, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: false, estimateIndustry: DiscriminatorIndustry.Electrical },
+      { isNaLicense: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((value) =>
-      it(`should emit false when isNaLicense is ${value.isNaLicense}, isFeatureCraftTable is ${value.isFeatureCraftTable}, and estimateIndustry is ${value.estimateIndustry}`, () => {
+      it(`should emit false when isNaLicense is ${value.isNaLicense} and estimateIndustry is ${value.estimateIndustry}`, () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(value.isNaLicense));
-        spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(value.isFeatureCraftTable));
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(value.estimateIndustry));
 
         const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);

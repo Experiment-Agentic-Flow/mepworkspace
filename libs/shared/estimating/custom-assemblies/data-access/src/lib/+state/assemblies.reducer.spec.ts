@@ -233,7 +233,12 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, deleteFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      selectedFolder: null,
+      selectedAssembly: null,
+    });
   });
 
   it('loadAssemblyItems - should set assemblyItems []', () => {
@@ -648,21 +653,33 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('moveAssemblySuccess', () => {
-    it('should set isSpinnerVisible to false and isAssemblyMoved to true', () => {
+    it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblySuccess();
       const newState = reducer(initialState, action);
 
-      expect(newState).toEqual({
-        ...initialState,
-        isSpinnerVisible: false,
-        isAssemblyMoved: true,
-      });
+      expect(newState.isSpinnerVisible).toBeFalse();
+    });
+
+    it('should set isAssemblyMoved to true', () => {
+      initialState.isAssemblyMoved = false;
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(initialState, action);
+
+      expect(newState.isAssemblyMoved).toBeTrue();
+    });
+
+    it('should set selectedAssembly to null,', () => {
+      initialState.selectedAssembly = { id: '1' } as Assembly;
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(initialState, action);
+
+      expect(newState.selectedAssembly).toBeNull();
     });
   });
 
   describe('moveAssemblyFailure', () => {
-    it('should set isSpinnerVisible to false and isAssemblyMoved to false', () => {
+    it('should set isSpinnerVisible to false, isAssemblyMoved to false and selectedAssembly to null', () => {
       initialState.isSpinnerVisible = true;
       const action = AssembliesActions.moveAssemblyFailure();
       const newState = reducer(initialState, action);
@@ -684,10 +701,118 @@ describe('Assemblies Reducer', () => {
       const loadFoldersAction = AssembliesActions.createFolderStructureSuccess({
         folders: expectedFolders,
       });
-  
+
       const newState = reducer(initialState, loadFoldersAction);
       expect(newState).toEqual({ ...initialState, folders: expectedFolders });
-  
+    });
+  });
+  describe('moveFolderSuccess', () => {
+    it('should update folder list after a folder is moved', () => {
+      const folders: AssemblyFolder[] = [
+        {
+          id: '1',
+          path: 'path/parent/name',
+          parentId: 'pId',
+          folderName: 'name',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          path: 'path/parent/name2',
+          parentId: 'pId',
+          folderName: 'name2',
+          hasItems: true,
+        },
+        {
+          id: 'pId2',
+          path: 'path/parent2',
+          parentId: 'id',
+          folderName: 'parent2',
+          hasItems: true,
+        },
+      ];
+      const expectedFolders: AssemblyFolder[] = [
+        {
+          id: '1',
+          path: 'path/parent/name',
+          parentId: 'pId',
+          folderName: 'name',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          path: 'path/parent2/name2',
+          parentId: 'pId2',
+          folderName: 'name2',
+          hasItems: true,
+        },
+        {
+          id: 'pId2',
+          path: 'path/parent2',
+          parentId: 'id',
+          folderName: 'parent2',
+          hasItems: true,
+        },
+      ];
+      const movedFolder: AssemblyFolder = {
+        id: '2',
+        path: 'path/parent2/name2',
+        parentId: 'pId2',
+        folderName: 'name2',
+        hasItems: true,
+      };
+      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
+        movedFolder: movedFolder,
+      });
+      initialState.folders = folders;
+
+      const newState = reducer(initialState, moveFolderSuccessAction);
+      expect(newState.folders).toEqual(expectedFolders);
+    });
+
+    it('should stop spinner when a folder is moved successfully', () => {
+      initialState.isSpinnerVisible = true;
+      const movedFolder: AssemblyFolder = {
+        id: '2',
+        path: 'path/parent2/name2',
+        parentId: 'pId2',
+        folderName: 'name2',
+        hasItems: true,
+      };
+      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
+        movedFolder: movedFolder,
+      });
+
+      const newState = reducer(initialState, moveFolderSuccessAction);
+      expect(newState.isSpinnerVisible).toBeFalse();
+    });
+  });
+
+  describe('moveFolder', () => {
+    it('should start spinner when a folder is moved', () => {
+      initialState.isSpinnerVisible = false;
+      const folderId = 'id';
+      const folderName = 'name';
+      const destinationFolderId = 'destinationFolderId';
+      const moveFolderAction = AssembliesActions.moveFolder({
+        folderId,
+        folderName,
+        destinationFolderId,
+      });
+
+      const newState = reducer(initialState, moveFolderAction);
+      expect(newState.isSpinnerVisible).toBeTrue();
+    });
+  });
+
+  describe('moveFolderFailure', () => {
+    it('should stop spinner when a folder is not successfully moved', () => {
+      initialState.isSpinnerVisible = true;
+      const moveFolderFailureAction = AssembliesActions.moveFolderFailure();
+
+      const newState = reducer(initialState, moveFolderFailureAction);
+
+      expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
 });
