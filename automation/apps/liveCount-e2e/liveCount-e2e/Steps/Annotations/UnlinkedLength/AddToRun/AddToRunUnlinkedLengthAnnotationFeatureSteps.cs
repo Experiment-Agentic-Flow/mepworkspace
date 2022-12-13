@@ -49,11 +49,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
     [When(@"the estimator activates add to run by context menu")]
     public void WhenTheEstimatorActivatesAddToRunByContextMenu()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      //int[] xyCoords = {
+      //  xy85CanvasCoordinates.xCoord,
+      //  xy85CanvasCoordinates.yCoord,
+      //};
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addToRun");
     }
 
@@ -68,6 +68,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
+
+    [When(@"the estimator draws additional segment and remains in draw operation")]
+    public void WhenTheEstimatorDrawsAdditionalSegmentAndRemainsInDrawOperation()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy150CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
 
     [Then(@"the estimator validates the Annotation Properties Side Panel for (.*) unlinked length increased by add to run")]
     public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForUnlinkedLengthIncreasedByAddToRun(string unitOfMeasure)
