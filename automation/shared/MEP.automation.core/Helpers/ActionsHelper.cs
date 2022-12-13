@@ -12,11 +12,13 @@ namespace MEP.automation.core.Helpers
   {
     private readonly WebDriverManager _webDriverManager;
     private readonly WaitHelper _waitHelper;
+    private readonly Actions _actions;
 
     public ActionsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _actions = new Actions(_webDriverManager.WebDriver);
     }
 
     // TODO: implement alternative without IWebElement
@@ -141,8 +143,7 @@ namespace MEP.automation.core.Helpers
     public void DoubleClick(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(elementName).DoubleClick(elementName).Perform();
+      _actions.DoubleClick(elementName).Perform();
     }
 
     // experimental code to possibly help with stale element exception
@@ -150,8 +151,7 @@ namespace MEP.automation.core.Helpers
     public void DoubleClick(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(elementName()).DoubleClick(elementName()).Perform();
+      _actions.DoubleClick(elementName()).Perform();
     }
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
@@ -237,9 +237,8 @@ namespace MEP.automation.core.Helpers
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void MoveToElement(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      actions.MoveToElement(elementName).Perform();
+      _actions.MoveToElement(elementName).Perform();
     }
 
     // experimental code to possibly help with stale element exception
@@ -262,9 +261,8 @@ namespace MEP.automation.core.Helpers
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int offsetX, int offsetY, double maxWaitMs = Times.MINUTE)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      actions.MoveToElement(elementName, offsetX, offsetY).Click().Build().Perform();
+      _actions.MoveToElement(elementName, offsetX, offsetY).Click().Perform();
     }
 
     // TODO: implement alternative without IWebElement
@@ -401,16 +399,8 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(absolutePath);
     }
 
-    public void PressDownArrowKey()
-    {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.SendKeys(Keys.ArrowDown).Perform();
-    }
+    public void PressDownArrowKey() => _actions.SendKeys(Keys.ArrowDown).Perform();
 
-    public void PressPageDownKey()
-    {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.SendKeys(Keys.PageDown).Perform();
-    }
+    public void PressPageDownKey() => _actions.SendKeys(Keys.PageDown).Perform();
   }
 }
