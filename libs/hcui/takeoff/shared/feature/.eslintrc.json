@@ -1,5 +1,5 @@
 {
-  "extends": "../../../../.eslintrc.json",
+  "extends": "../../../../../.eslintrc.json",
   "ignorePatterns": [
     "!**/*"
   ],
@@ -10,7 +10,7 @@
       ],
       "parserOptions": {
         "project": [
-          "libs/shared/data-sharing/util/tsconfig.*?.json"
+          "libs/hcui/takeoff/shared/feature/tsconfig.*?.json"
         ]
       },
       "extends": [

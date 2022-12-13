@@ -1,11 +1,8 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import {
-  Assembly,
-  AssemblyFolder,
-  AssemblyFolderResponse,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -299,6 +296,34 @@ describe('AssembliesService', () => {
 
       expect(request.request.method).toEqual('POST');
       expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('moveFolder', () => {
+    it('should move the folder', () => {
+      const movedFolder = {
+        id: '123-tt894-sjjf-3756',
+        path: 'path',
+        name: 'name',
+        parentId: 'id',
+      };
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://asset.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.moveFolder('123-tt894-sjjf-3756', 'name', 'id').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://asset.service/folders/move');
+      request.flush(movedFolder);
+
+      expect(request.request.method).toEqual('PUT');
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual(movedFolder.id);
+      expect(result[0].folderName).toEqual(movedFolder.name);
+      expect(result[0].parentId).toEqual(movedFolder.parentId);
     });
   });
 });
