@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, throwError, zip } from 'rxjs';
 import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
@@ -19,26 +18,27 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
 
     this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
-      if (selectedDbId) {
-        this.labEqDbFacade.loadAllTrades(selectedDbId);
-        this.labEqDbFacade.loadAllLabEqCrews(selectedDbId);
+      if(selectedDbId){
+      this.labEqDbFacade.loadAllTrades(selectedDbId);
+      this.labEqDbFacade.loadAllCrews(selectedDbId);
       } else {
         this.router.navigate(['labor/databases']);
       }
     });
+   
+   const success$ = zip(
+    this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
+    this.actions$.pipe(ofType(LabEqActions.CrewsLoaded))
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$])),
+    filter(([tradesLoaded, crewsLoaded]) => tradesLoaded && crewsLoaded),
+    mapTo(true)
+  );
 
-    const success$ = zip(
-      this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
-      this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoaded))
-    ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$])),
-      filter(([tradesLoaded, crewsLoaded]) => tradesLoaded && crewsLoaded),
-      mapTo(true)
-    );
+  const error$ = merge(
+    this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
+    this.actions$.pipe(ofType(LabEqActions.CrewLoadError))
+  ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
 
-    const error$ = merge(
-      this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
-      this.actions$.pipe(ofType(LabEqActions.LabEqCrewLoadError))
-    ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
 
     return merge(success$, error$).pipe(take(1));
   }

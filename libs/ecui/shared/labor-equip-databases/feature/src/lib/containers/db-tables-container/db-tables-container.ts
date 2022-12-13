@@ -8,8 +8,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
-import { LabEqDbTableDefinition, TableId } from '../../models/tablels';
-import { LabEquipHelper } from '../../utils/table.helper';
+import { LabEqDbTableDefinition, TableId } from '../../models/tables';
+import { TablesHelper } from '../../utils/table.helper';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
@@ -68,17 +68,17 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   initTables() {
-    this.tradesTable = new LabEqDbTableDefinition(TableId.trades, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.tradesTable = new LabEqDbTableDefinition(TableId.trades, TablesHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.tradesTable);
 
-    this.crewsTable = new LabEqDbTableDefinition(TableId.crews, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.crewsTable = new LabEqDbTableDefinition(TableId.crews, TablesHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.crewsTable);
 
-    this.rateTable = new LabEqDbTableDefinition(TableId.rateTables, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.rateTable = new LabEqDbTableDefinition(TableId.rateTables, TablesHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.rateTable);
 
     
-    this.blendTable = new LabEqDbTableDefinition(TableId.blends, LabEquipHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.blendTable = new LabEqDbTableDefinition(TableId.blends, TablesHelper.createTableColumnInfos(TableId.trades, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.blendTable);
 
   }
@@ -130,14 +130,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const updatedItem = item as LabEqCrewDto;
     updatedItem.databaseId = this.currentDbId;
 
-    this.labEqDbsFacade.createLabEqCrew(updatedItem);
+    this.labEqDbsFacade.createCrew(updatedItem);
   }
 
   OnCrewUpdateItem(item: LabEqItem) {
-    this.labEqDbsFacade.updateLabEqCrew(item as LabEqCrewDto);
+    this.labEqDbsFacade.updateCrew(item as LabEqCrewDto);
   }
 
   OnCrewDeleteItem(id: string) {
-    this.labEqDbsFacade.deleteLabEqCrewById(id);
+    this.labEqDbsFacade.deleteCrewById(id);
   }
 }

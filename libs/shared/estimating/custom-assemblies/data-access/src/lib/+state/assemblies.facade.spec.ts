@@ -17,7 +17,6 @@ import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 
-
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
@@ -111,6 +110,21 @@ describe('AssembliesFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       AssembliesActions.editFolder({ selectedFolder: assemblyFolder, newFolderName: 'New' })
+    );
+  });
+
+  it('moveFolder should dispatch moveFolder action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const folderId = 'folderId';
+    const folderName = 'name';
+    const destinationFolderId = 'destinationFolderId';
+
+    subject.moveFolder(folderId, folderName, destinationFolderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.moveFolder({ folderId, folderName, destinationFolderId })
     );
   });
 

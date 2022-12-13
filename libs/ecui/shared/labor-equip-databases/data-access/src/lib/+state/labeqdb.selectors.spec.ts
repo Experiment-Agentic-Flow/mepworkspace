@@ -344,7 +344,7 @@ describe('LabEqDbs Selectors', () => {
       expect(result.id).toBe('CREWID1');
     });
     it("getDeletedCrew() should return the current 'deleted' item", () => {
-      let result = LabEqDbsQuery.getDeletedLabEqCrew(storeState);
+      let result = LabEqDbsQuery.getDeletedCrew(storeState);
       expect(result).toBeUndefined();
       storeState = {
         labeqdb: {
@@ -352,7 +352,7 @@ describe('LabEqDbs Selectors', () => {
           deletedCrewId: storeState.labeqdb.crewList[0].id
         }
       };
-      result = LabEqDbsQuery.getDeletedLabEqCrew(storeState);
+      result = LabEqDbsQuery.getDeletedCrew(storeState);
       expect(result).toBe('CREWID1');
     });
   })
