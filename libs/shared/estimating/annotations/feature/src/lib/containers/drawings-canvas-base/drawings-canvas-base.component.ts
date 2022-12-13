@@ -1036,10 +1036,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.calculatedScale.drawingId = this.activeDrawing.id;
   }
 
-  private generateScaleName(scale: Scale) {
-    return scale.drawingUoM.isMetric
-      ? `${(scale.screenLength / 1.0).toFixed(2)}cm = ${(scale.drawingLength / 1.0).toFixed(2)}m`
-      : `${(scale.screenLength / scale.drawingLength).toFixed(2)}" = 1'`;
+  private generateScaleName(calibratedScale: Scale) {
+    if (calibratedScale.drawingUoM.isMetric) {
+      return `${(calibratedScale.screenLength / 1.0).toFixed(2)}cm = ${(calibratedScale.drawingLength / 1.0).toFixed(
+        2
+      )}m`;
+    }
+
+    return `1" = ` + calibratedScale.drawingLength + `'`;
   }
 
   private enableCalibrateScaleMode() {
