@@ -724,6 +724,13 @@ describe('Assemblies Reducer', () => {
           hasItems: true,
         },
         {
+          id: '3',
+          path: 'path/parent/name2/name2-1',
+          parentId: '2',
+          folderName: 'name2-1',
+          hasItems: true,
+        },
+        {
           id: '2',
           path: 'path/parent/name2',
           parentId: 'pId',
@@ -744,6 +751,13 @@ describe('Assemblies Reducer', () => {
           path: 'path/parent/name',
           parentId: 'pId',
           folderName: 'name',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent2/name2/name2-1',
+          parentId: '2',
+          folderName: 'name2-1',
           hasItems: true,
         },
         {
@@ -777,8 +791,15 @@ describe('Assemblies Reducer', () => {
       expect(newState.folders).toEqual(expectedFolders);
     });
 
-    it('should stop spinner when a folder is moved successfully', () => {
+    it('should stop spinner when a folder is moved successfully and set selectedFolder to moved one', () => {
       initialState.isSpinnerVisible = true;
+      initialState.selectedFolder = {
+        id: '112',
+        path: 'path/parent2',
+        parentId: 'pId',
+        folderName: 'name',
+        hasItems: true,
+      };
       const movedFolder: AssemblyFolder = {
         id: '2',
         path: 'path/parent2/name2',
@@ -792,6 +813,7 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.selectedFolder).toEqual(movedFolder);
     });
   });
 
