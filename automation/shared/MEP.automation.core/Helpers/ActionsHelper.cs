@@ -356,7 +356,7 @@ namespace MEP.automation.core.Helpers
     public void PressDisconnectedShortcutKey()
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.KeyDown("G").Perform();
+      actions.KeyDown("g").Perform();
     }
   }
 }
