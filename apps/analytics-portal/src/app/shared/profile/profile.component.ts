@@ -57,9 +57,13 @@ export class ProfileComponent implements OnInit {
   public isLoadingRole = false;
   public isLoadingParent = false;
   public isLoadingChild = false;
+
   public isSelectingCustomer = false;
+  public skipProfile = false;
+
   public reports: ReportViewModel[];
   public selectedNameWithCount = '';
+  public customerChanged = false;
 
   public childCustomers: CustomerViewModel[] = [];
   public contractorList: CustomerViewModel[] = [];
@@ -105,14 +109,23 @@ export class ProfileComponent implements OnInit {
     this.isSelectingCustomer = true;
   }
 
-  public hideChooseCompany(close: boolean){
-    if(close){
+  public hideChooseCompany(customerChanged: boolean, goBack = false){
+    this.customerChanged = customerChanged;
+    if(this.skipProfile && !goBack){
       this.close();
     }
-    this.isSelectingCustomer = false;
+    else{
+      this.isSelectingCustomer = false;
+    }
   }
 
   public close(): void {
+    if(this.customerChanged){
+      const currentLocation = this.router.url;
+      this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
+        this.router.navigate([currentLocation]);
+      });
+    }
     this.closeEvent.emit();
   }
 

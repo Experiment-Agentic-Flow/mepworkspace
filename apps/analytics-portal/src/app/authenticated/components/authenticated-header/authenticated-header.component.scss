@@ -25,7 +25,10 @@
     width: min-content;
     white-space: nowrap;
     margin: 0px;
-    padding-left: 8px;
+    padding: 8px;
+    .customer-breadcrumb{
+      padding: 0px !important;
+    }
   }
 
   div#logoLink {

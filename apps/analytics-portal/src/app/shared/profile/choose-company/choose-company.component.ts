@@ -35,7 +35,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   public parentCustomer: CustomerViewModel;
   public selectedNameWithCount = '';
 
-  public chooseCompanyViewModel: ChooseCompanyViewModel;
   public childCustomers: CustomerViewModel[] = [];
   public contractorList: CustomerViewModel[] = [];
   public distributorList: CustomerViewModel[] = [];
@@ -61,16 +60,18 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.chooseCompanyViewModel = {
+    this.user = this.stateService.currentUser;
+
+    this.viewModel = {
       roleFriendlyName: this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole),
       parentCustomerId: this.stateService.effectiveParentCustomer.id,
       childCustomerId: this.stateService.effectiveChildCustomer.id
     } as ChooseCompanyViewModel;
 
     this.formGroup = new FormGroup({
-      roleFriendlyName: new FormControl(this.chooseCompanyViewModel.roleFriendlyName, [Validators.required]),
-      parentCustomerId: new FormControl(this.chooseCompanyViewModel.parentCustomerId, [Validators.required]),
-      childCustomerId: new FormControl(this.chooseCompanyViewModel.childCustomerId, [Validators.required]),
+      roleFriendlyName: new FormControl(this.viewModel.roleFriendlyName, [Validators.required]),
+      parentCustomerId: new FormControl(this.viewModel.parentCustomerId, [Validators.required]),
+      childCustomerId: new FormControl(this.viewModel.childCustomerId, [Validators.required]),
     });
 
     if (!this.isUserExternal) {
@@ -101,14 +102,14 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
     const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
     const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
-    //const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
+    const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
 
-    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable/*, reportsObservable*/])
+    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable, reportsObservable])
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
 
     this.subscriptions.push(
       joinObservable.subscribe(result => {
-        this.initInternalUser(result[0], result[1], result[2]/*, result[3]*/);
+        this.initInternalUser(result[0], result[1], result[2], result[3]);
       },
         async () => {
           this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
@@ -117,11 +118,11 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   }
 
   public initInternalUser(contractorList: CustomerViewModel[], distributorList: CustomerViewModel[],
-    manufacturerList: CustomerViewModel[]/*, reportsList: ReportViewModel[]*/): void {
+    manufacturerList: CustomerViewModel[], reportsList: ReportViewModel[]): void {
     this.contractorList = contractorList;
     this.distributorList = distributorList;
     this.manufacturerList = manufacturerList;
-    //this.reports = reportsList;
+    this.reports = reportsList;
 
     this.sortCustomerList(this.contractorList);
     this.sortCustomerList(this.distributorList);
@@ -145,7 +146,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
 
     this.handleRoleChange();
 
-    this.parentCustomer = this.getCustomerForId(this.chooseCompanyViewModel.parentCustomerId, this.parentCustomers);
+    this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.parentCustomers);
     this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
     this.selectedNameWithCount = this.parentCustomer.nameWithCount;
 
@@ -171,14 +172,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
 
   public initUser(
     /*reports: ReportViewModel[], */childCustomers: CustomerViewModel[]) {
-    const model = {
-      roleFriendlyName: this.stateService.effectiveRole,
-      parentCustomerId: +this.stateService.effectiveParentCustomer,
-      childCustomerId: +this.stateService.effectiveChildCustomer,
-    } as ChooseCompanyViewModel;
-    this.user = this.stateService.currentUser;
-
-    this.viewModel = model;
     //this.reports = reports;
     this.childCustomers = childCustomers;
     this.sortCustomerList(this.childCustomers);
@@ -352,7 +345,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     this.stateService.effectiveChildCustomer.name);
   };
 
-  public close(): void {
+  public close(goBack: boolean): void {
     this.closeEvent.emit();
   }
 
@@ -360,10 +353,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     this.changeCustomer(this.formGroup.value.roleFriendlyName,
       this.formGroup.value.parentCustomerId,
       this.formGroup.value.childCustomerId);
-    const currentLocation = this.router.url;
-    this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
-      this.router.navigate([currentLocation]);
-    });
-    this.closeEvent.emit();
+    this.saveEvent.emit();
   }
 }
