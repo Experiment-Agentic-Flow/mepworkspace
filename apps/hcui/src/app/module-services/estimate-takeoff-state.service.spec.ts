@@ -20,6 +20,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -106,6 +107,10 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
 
+  const graphicalTakeoffFacadeStub = <any>{
+    initializeStateForSagaTakeoff() {}
+  };
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -149,6 +154,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: ProjectsFacade,
           useFactory: () => projectsFacadeStub,
+        },
+        {
+          provide: GraphicalTakeoffFacade,
+          useFactory: () => graphicalTakeoffFacadeStub,
         },
       ],
     })
@@ -553,5 +562,15 @@ describe('EstimateTakeoffStateService', () => {
     service.selectedProject$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(selectedProject);
+  });
+
+  it('should call initializeStateForSagaTakeoff on the GraphicalTakeoffFacade', () => {
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    spyOn(graphicalTakeoffFacade, 'initializeStateForSagaTakeoff');
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.initializeGraphicalTakeoffStateForSaga();
+
+    expect(graphicalTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
   });
 });
