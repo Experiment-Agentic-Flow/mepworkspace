@@ -49,11 +49,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
     [When(@"the estimator activates add to run by context menu")]
     public void WhenTheEstimatorActivatesAddToRunByContextMenu()
     {
-      //int[] xyCoords = {
-      //  xy85CanvasCoordinates.xCoord,
-      //  xy85CanvasCoordinates.yCoord,
-      //};
-      //_canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addToRun");
     }
 
