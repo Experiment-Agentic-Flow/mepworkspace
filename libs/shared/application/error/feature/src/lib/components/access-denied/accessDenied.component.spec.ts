@@ -1,5 +1,5 @@
+import { AccessDeniedComponent } from './accessDenied.component';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoRightsComponent } from './noRights.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
@@ -9,16 +9,16 @@ import { Component } from '@angular/core';
 @Component({ template: '' })
 class FakeComponent {}
 
-describe('NoRightsComponent', () => {
-  let subject: NoRightsComponent;
-  let fixture: ComponentFixture<NoRightsComponent>;
+describe('AccessDeniedComponent', () => {
+  let subject: AccessDeniedComponent;
+  let fixture: ComponentFixture<AccessDeniedComponent>;
 
   beforeEach(waitForAsync(() => {
     const routes: Routes = [{ path: 'demo', component: FakeComponent }];
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
-      declarations: [NoRightsComponent, FakeComponent],
+      declarations: [AccessDeniedComponent, FakeComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => {} }) },
 
@@ -28,7 +28,7 @@ describe('NoRightsComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NoRightsComponent);
+    fixture = TestBed.createComponent(AccessDeniedComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
   });

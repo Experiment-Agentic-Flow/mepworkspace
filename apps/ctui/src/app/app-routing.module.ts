@@ -47,7 +47,7 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'apiError/noRights' },
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
     },
   },
   {
@@ -62,7 +62,7 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'apiError/noRights' },
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
 
     },
   },
@@ -78,7 +78,7 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'apiError/noRights' },
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
 
     },
     resolve: { AssemblyItemsResolverService },
