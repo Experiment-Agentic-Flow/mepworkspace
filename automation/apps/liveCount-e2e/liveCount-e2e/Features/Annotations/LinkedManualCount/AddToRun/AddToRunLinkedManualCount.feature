@@ -31,7 +31,7 @@ Scenario: Draw linked manual count annotation by Add to Run using shortcut key
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @addToRun
+@addToRunCancel
 Scenario: Cancel Add to Run linked manual count draw by undo
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -39,15 +39,16 @@ Scenario: Cancel Add to Run linked manual count draw by undo
   When the estimator draws a five point linked manual count annotation on default layer with default style  
   And the estimator activates add to run by context menu
   And the estimator draws additional count
-  Then the estimator cancels the add to run by undo
-  And the estimator validates the linked manual count Annotation Properties Side Panel
+  And the estimator cancels the add to run by undo
+  And the estimator selects the annotation
+  Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @addToRun
+@addToRunCancel
 Scenario: Cancel Add to Run linked manual count draw by annotation toolbar
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -55,24 +56,26 @@ Scenario: Cancel Add to Run linked manual count draw by annotation toolbar
   When the estimator draws a five point linked manual count annotation on default layer with default style  
   And the estimator activates add to run by context menu
   And the estimator draws additional count
-  Then the estimator cancels the add to run by annotation toolbar
-  And the estimator validates the linked manual count Annotation Properties Side Panel
+  And the estimator cancels the add to run by annotation toolbar count button
+  And the estimator selects the annotation
+  Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
 
        Examples: 
     | regionIndustry | unitOfMeasure                |
     | LcSelenium     | Imperial (feet, inches)      |
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @addToRun
-Scenario: Cancel Add to Run linked manual count draw by drawing change
+@addToRunCancel
+Scenario: Cancel Add to Run linked manual count draw by context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a five point linked manual count annotation on default layer with default style     
   And the estimator activates add to run by context menu
   And the estimator draws additional count
-  Then the estimator cancels the add to run by drawing change
-  And the estimator validates the linked manual count Annotation Properties Side Panel
+  And the estimator cancels the add to run by context menu cancel
+  And the estimator selects the annotation
+  Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
