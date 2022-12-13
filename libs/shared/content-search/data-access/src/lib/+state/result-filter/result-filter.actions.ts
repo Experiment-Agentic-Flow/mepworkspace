@@ -20,3 +20,10 @@ export const resultFiltersApplied = createAction(
   '[Content Search] RESULT_FILTERS_APPLIED',
   props<{ filterCategories: Array<ResultFilterCategory> }>()
 );
+
+export const clearFiltersApplied = createAction('[Content Search] CLEAR_FILTERS_APPLIED');
+
+export const clearSelectedFilter = createAction(
+  '[Content Search] CLEAR_SELECTED_FILTER',
+  props<{ selectedFilter: string }>()
+);

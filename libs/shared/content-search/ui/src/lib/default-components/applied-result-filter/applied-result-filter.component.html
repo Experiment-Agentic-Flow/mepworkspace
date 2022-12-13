@@ -8,6 +8,8 @@
       [showClearButton]="appliedResultFilterConfig.showChipClearButton"
       [backgroundColor]="appliedResultFilterConfig.chipBackgroundColor"
       [color]="appliedResultFilterConfig.chipTextColor"
+      (clearButtonClicked)="clearSelectedFilter($event)"
     ></mep-chip>
+    <button mat-button class="clearAll" (click)="clearFilters()">Clear all</button>
   </div>
 </div>

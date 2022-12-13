@@ -29,4 +29,12 @@ export class ResultFilterFacade {
   openResultFilterPanel() {
     this.store.dispatch(ResultFilterActions.openResultFilterPanel());
   }
+
+  clearFiltersApplied() {
+    this.store.dispatch(ResultFilterActions.clearFiltersApplied());
+  }
+
+  clearSelectedFilter(selectedFilter: string) {
+    this.store.dispatch(ResultFilterActions.clearSelectedFilter({ selectedFilter }));
+  }
 }
