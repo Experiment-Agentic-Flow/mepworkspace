@@ -104,14 +104,21 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveFolderSuccess, (state, action) => {
-    const updatedFolders = state.folders.map((folder) =>
-      folder.id === action.movedFolder.id
-        ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
-        : folder
-    );
+    const updatedFolders = state.folders.map((folder) => ({
+      ...folder,
+      parentId: folder.id === action.movedFolder.id ? action.movedFolder.parentId : folder.parentId,
+      path:
+        folder.id === action.movedFolder.id
+          ? action.movedFolder.path
+          : folder.parentId === action.movedFolder.id
+          ? action.movedFolder.path + '/' + folder.folderName
+          : folder.path,
+    }));
+
     return {
       ...state,
       folders: updatedFolders,
+      selectedFolder: action.movedFolder,
       isSpinnerVisible: false,
     };
   }),
