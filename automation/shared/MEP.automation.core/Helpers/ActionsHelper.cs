@@ -135,8 +135,7 @@ namespace MEP.automation.core.Helpers
     public void DoubleClick(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(element).DoubleClick(element).Perform();
+      _actions.MoveToElement(element).DoubleClick(element).Perform();
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -229,9 +228,7 @@ namespace MEP.automation.core.Helpers
     public void MoveToElement(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(element).Perform();
+      _actions.MoveToElement(element).Perform();
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -245,17 +242,14 @@ namespace MEP.automation.core.Helpers
     [Obsolete("Please use only By. No need to pass Func<IWebElement>")]
     public void MoveToElement(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      actions.MoveToElement(elementName()).Perform();
+      _actions.MoveToElement(elementName()).Perform();
     }
 
     public void MoveToElementAtOffsetClick(By locator, int offsetX, int offsetY, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(element, offsetX, offsetY).Click().Build().Perform();
+      _actions.MoveToElement(element, offsetX, offsetY).Click().Build().Perform();
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
