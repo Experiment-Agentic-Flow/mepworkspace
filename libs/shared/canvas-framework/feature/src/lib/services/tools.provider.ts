@@ -593,7 +593,7 @@ export class ToolsProvider {
     return {
       id: 'canvasDrawingCompare',
       type: TOOL_TYPE.drawing,
-      command: null,
+      command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.drawingCompare'),
