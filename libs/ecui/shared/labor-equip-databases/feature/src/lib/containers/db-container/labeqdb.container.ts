@@ -8,8 +8,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
-import { LabEqDbTableDefinition, TableId } from '../../models/tablels';
-import { LabEquipHelper } from '../../utils/table.helper';
+import { LabEqDbTableDefinition, TableId } from '../../models/tables';
+import { TablesHelper } from '../../utils/table.helper';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -50,7 +50,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   }
 
   initTables() {
-    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, LabEquipHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
+    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, TablesHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
     this.loadMemberMoreMenuItems(this.databaseTable);
   }
 
