@@ -127,6 +127,7 @@ export const environment = {
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
+    renderPDFOnCanvas: false,
   },
 };
 ///log rocket account: vasistan account
