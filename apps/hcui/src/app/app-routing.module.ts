@@ -59,6 +59,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -279,10 +280,11 @@ const appRoutes: Routes = [
   {
     path: 'assemblies',
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],                                                                      
     data: {
-      breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      breadcrumb: { skip: true },      
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },  
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: '', useDefaultRedirect: true },    
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
