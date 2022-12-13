@@ -61,7 +61,7 @@ export class SharedAnnotationStateService extends StateService {
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  currentAdderOrElevationValue$: Observable<any>;
+  currentAdderOrElevationValue$: Observable<number>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);

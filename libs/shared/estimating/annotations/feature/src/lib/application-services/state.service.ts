@@ -44,7 +44,7 @@ export abstract class StateService {
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  abstract currentAdderOrElevationValue$: Observable<any>;
+  abstract currentAdderOrElevationValue$: Observable<number>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;

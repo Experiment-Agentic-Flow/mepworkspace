@@ -83,7 +83,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
 
-
   readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
@@ -355,7 +354,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             sortedFiltered.splice(ndIndex + 1, 1);
           }
 
-          this.allDrawingsIds = allDrawings.map(dr => dr.id);
+          this.allDrawingsIds = allDrawings.map((dr) => dr.id);
         }
         return sortedFiltered;
       })
@@ -539,21 +538,27 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
-    combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$]).pipe(takeWhile(() => this.alive)).subscribe(([settings,currentAdderOrElevationValue]) => {
-      this.adderElevationMode = settings.verticalLength;
-      if (this.adderElevationMode === 'Adder') {
-        this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
-      }
-      else if (this.adderElevationMode === 'Elevation'){
-        this.canvasSettingsAdderValue = currentAdderOrElevationValue;
-      }
-      this.setDefaultAddersValue();
-    });
+    combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([settings, currentAdderOrElevationValue]) => {
+        this.adderElevationMode = settings.verticalLength;
+        if (this.adderElevationMode === 'Adder') {
+          this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
+        } else if (this.adderElevationMode === 'Elevation') {
+          this.canvasSettingsAdderValue = currentAdderOrElevationValue;
+        }
+        this.setDefaultAddersValue();
+      });
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
 
-      if (this.activeTool == 'connectedLine' && this.adderElevationMode === 'Elevation' && (this.adderOrElevationValue !== null && this.adderOrElevationValue !== 0)){
+      if (
+        this.activeTool == 'connectedLine' &&
+        this.adderElevationMode === 'Elevation' &&
+        this.adderOrElevationValue !== null &&
+        this.adderOrElevationValue !== 0
+      ) {
         this.adderElevationPane?.enableCommitButton();
       }
 
@@ -678,7 +683,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
-
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
@@ -1748,7 +1752,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       estimateId: this.selectedEstimateId,
       drawings: drawingsIdsNames,
       layers: layersIdsNames,
-      measurementSystem: this.selectedEstimateMeasurementSystem
+      measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
   }
