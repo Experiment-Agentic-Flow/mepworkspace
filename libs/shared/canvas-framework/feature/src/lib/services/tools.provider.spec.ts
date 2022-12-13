@@ -3,7 +3,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -242,6 +242,18 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.enabled).toEqual(true);
       expect(canvasCommand.active).toEqual(false);
       expect(canvasCommand.state).toEqual(false);
+    });
+  });
+
+  describe('render PDF on canvas', () => {
+    it('should define COMMAND.renderPDFOnCanvas', () => {
+      const canvasCommand = toolsProvider.renderPDFOnCanvas;
+      expect(canvasCommand.id).toEqual('renderPDFOnCanvas');
+      expect(canvasCommand.type).toEqual(TOOL_TYPE.toggle);
+      expect(canvasCommand.command).toEqual(COMMAND.renderPDFOnCanvas);
+      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.debug);
+      expect(canvasCommand.enabled).toEqual(true);
+      expect(canvasCommand.active).toEqual(false);
     });
   });
 

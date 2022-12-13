@@ -52,6 +52,7 @@ describe('ToolsService', () => {
       keyboardShortcuts$: of(),
       enableLinkedViewTool$: of(),
       featureMeasurementSummary$: of(),
+      enableRenderPDFOnCanvas$: of(),
     } as StateService;
 
     translocoService = {
@@ -758,6 +759,18 @@ describe('ToolsService', () => {
       stateService.enableDebugTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getDebugTools();
       expect(tools).not.toContain(toolsProvider.debugTool);
+    });
+
+    it('should include render pdf on canvas tool', () => {
+      stateService.enableRenderPDFOnCanvas$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).toContain(toolsProvider.renderPDFOnCanvas);
+    });
+
+    it('should not include render pdf on canvas tool', () => {
+      stateService.enableRenderPDFOnCanvas$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).not.toContain(toolsProvider.renderPDFOnCanvas);
     });
   });
 });
