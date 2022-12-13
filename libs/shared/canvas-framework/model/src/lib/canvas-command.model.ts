@@ -124,6 +124,8 @@ export enum COMMAND {
   openLayerSelector = 'openLayerSelector',
   updateAnnotationProperties = 'updateAnnotationProperties',
   renameCurrentDrawing = 'renameCurrentDrawing',
-  measurementSummary= 'measurementSummary',
+  measurementSummary = 'measurementSummary',
   downloadActiveDrawing = 'downloadActiveDrawing',
+  drawingCompare = 'drawingCompare',
+  renderPDFOnCanvas = 'renderPDFOnCanvas',
 }

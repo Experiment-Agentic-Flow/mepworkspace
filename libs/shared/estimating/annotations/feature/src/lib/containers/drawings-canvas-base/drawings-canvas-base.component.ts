@@ -49,7 +49,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SubJob, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -172,7 +172,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private selectedSearchId: string;
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
-  public selectedScale$: Observable<Scale>;
   public calculatedScale: any;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
@@ -350,13 +349,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             sortedFiltered.splice(ndIndex + 1, 1);
           }
 
-          this.allDrawingsIds = allDrawings.map(dr => dr.id);
+          this.allDrawingsIds = allDrawings.map((dr) => dr.id);
         }
         return sortedFiltered;
       })
     );
 
-    this.selectedScale$ = this.scalesService.selectedScale$;
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
@@ -670,7 +668,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
-
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
@@ -1741,7 +1738,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       estimateId: this.selectedEstimateId,
       drawings: drawingsIdsNames,
       layers: layersIdsNames,
-      measurementSystem: this.selectedEstimateMeasurementSystem
+      measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
   }

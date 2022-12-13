@@ -71,7 +71,8 @@ export class BatchChangeConstants {
     batchChangeProperties: {
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
-      productType:"Rectangular Duct"
+      productType:"Rectangular Duct",
+      prductClass:"duct"
       
     },
     expectedSelectedProperties: [],
@@ -106,6 +107,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Tee 45 R',
+      productClass: 'tee',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
       type: 'T piece 45°',
@@ -147,6 +149,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Elbow 15 RH-ST',
+      productClass: 'elbow',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
       type: '15° sharp',
