@@ -463,6 +463,7 @@
 
   <ItemGroup>
     <Folder Include="Features\Annotations\Dimension\Modify\" />
+    <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
   </ItemGroup>
 
 </Project>

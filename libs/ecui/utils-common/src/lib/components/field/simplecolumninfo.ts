@@ -34,9 +34,9 @@ export class SimpleColumnInfo implements ColumnInfo {
         this.fieldDisplayName = fieldDisplayName;
         this.fieldName = fieldName;
         this.width = width;
-        this.align = align;
+        this.align = align ? align : (dataType == DataType.Number ? "right" : "left");
         this.readOnly = readOnly;
-        this.format = format ? format : "";
+        this.format = format ? format : (dataType == DataType.Number ? "V8:Z+" : "");
         this.hidden = false;
         this.nonEditable = false;
         this.locked = false;
