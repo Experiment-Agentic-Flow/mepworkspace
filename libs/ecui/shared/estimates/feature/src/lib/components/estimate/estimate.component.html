@@ -388,7 +388,16 @@
       [style]="editEstimateDialogStyle" #itemExplorerDialog>
       <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
       ></twineworkspace-item-explorer>
-      <!-- [estimateItem]="estimateItemForItemExplorer"></twineworkspace-item-explorer> -->
+    </twineworkspace-bs-component-modal>
+
+    <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
+      [style]="chooseCrewDialogStyle" #chooseCrewDialog>
+      <twineworkspace-choose-crew 
+        #chooseCrew 
+        [id]="'choose-crew-dialog'" 
+        (onClickOK)="assignChosenCrew($event)" 
+        (onClickCancel)="hideChooseCrew()"
+      ></twineworkspace-choose-crew>
     </twineworkspace-bs-component-modal>
   </div>
 

@@ -211,6 +211,7 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { ChooseCrewComponent } from '../../../../../../labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -325,33 +326,35 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   assemblyMemberCalculationResults: FormulaResult[] = [];
   estimateItemFieldInfoDisplayCategories: DisplayCategory[] = [];
 
-  @ViewChild("spreadsheet") spreadsheet: SpreadsheetComponent;
-  @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
-  @ViewChild("estimateAddItem") estimateAddItem: AddEstimateItemComponent;
-  @ViewChild("sidePanel") sidePanel: SidePanelComponent;
-  @ViewChild("viewModal") viewModal: BsComponentModalComponent;
-  @ViewChild("viewPopup") viewPopup: ViewPopupComponent;
-  @ViewChild("gridDiv") gridDiv: ElementRef;
-  @ViewChild("chipListRow") chipListRow: ElementRef;
-  @ViewChild("confirmModal") confirmModal: BsConfirmModalComponent;
-  @ViewChild("chooseModal") chooseModal: BsComponentModalComponent;
-  @ViewChild("chooseBox") chooseBox: ChooseBoxComponent;
-  @ViewChild("itemExplorerDialog") itemExplorerDialog: BsComponentModalComponent;
-  @ViewChild("itemExplorer") itemExplorerComponent: ItemExplorerComponent;
-  @ViewChild("totalsPageConfirmModal") totalsPageConfirmModal: BsConfirmModalComponent;
-  @ViewChild("repriceDialog") repriceDialog: BsComponentModalComponent;
-  @ViewChild("reprice") repriceComponent: RepriceComponent;
-  @ViewChild("manageTotalsPageItem") manageTotalsPageItemComponent: ManageTotalsPageItemComponent;
-  @ViewChild("estimateWbsTypesComponent") estimateWbsTypesComponent: EstimateWbsComponent;
-  @ViewChild("selectModal") selectModal: BsComponentModalComponent;
-  @ViewChild("selectDialog") selectDialogComponent: SelectDialogComponent;
-  @ViewChild("findTextInput") findTextInput: TextInputComponent;
-  @ViewChild("gridOptionsModal") gridOptionsModal: BsComponentModalComponent;
-  @ViewChild("gridOptionsPopup") gridOptionsPopup: GridOptionsPopupComponent;
-  @ViewChild("tableModal") tableModal: BsComponentModalComponent;
-  @ViewChild("tablePopup") tablePopup: TablePopupComponent;
-  @ViewChild("takeoffCalculator") takeoffCalculator: TakeoffCalculatorComponent;
-  @ViewChild("simpleModal", { static: true }) simpleModal: BsSimpleModalComponent;
+  @ViewChild('spreadsheet') spreadsheet: SpreadsheetComponent;
+  @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
+  @ViewChild('estimateAddItem') estimateAddItem: AddEstimateItemComponent;
+  @ViewChild('sidePanel') sidePanel: SidePanelComponent;
+  @ViewChild('viewModal') viewModal: BsComponentModalComponent;
+  @ViewChild('viewPopup') viewPopup: ViewPopupComponent;
+  @ViewChild('gridDiv') gridDiv: ElementRef;
+  @ViewChild('chipListRow') chipListRow: ElementRef;
+  @ViewChild('confirmModal') confirmModal: BsConfirmModalComponent;
+  @ViewChild('chooseModal') chooseModal: BsComponentModalComponent;
+  @ViewChild('chooseBox') chooseBox: ChooseBoxComponent;
+  @ViewChild('itemExplorerDialog') itemExplorerDialog: BsComponentModalComponent;
+  @ViewChild('itemExplorer') itemExplorerComponent: ItemExplorerComponent;
+  @ViewChild('chooseCrewDialog') chooseCrewDialog: BsComponentModalComponent;
+  @ViewChild('chooseCrew') chooseCrewComponent: ChooseCrewComponent;
+  @ViewChild('totalsPageConfirmModal') totalsPageConfirmModal: BsConfirmModalComponent;
+  @ViewChild('repriceDialog') repriceDialog: BsComponentModalComponent;
+  @ViewChild('reprice') repriceComponent: RepriceComponent;
+  @ViewChild('manageTotalsPageItem') manageTotalsPageItemComponent: ManageTotalsPageItemComponent;
+  @ViewChild('estimateWbsTypesComponent') estimateWbsTypesComponent: EstimateWbsComponent;
+  @ViewChild('selectModal') selectModal: BsComponentModalComponent;
+  @ViewChild('selectDialog') selectDialogComponent: SelectDialogComponent;
+  @ViewChild('findTextInput') findTextInput: TextInputComponent;
+  @ViewChild('gridOptionsModal') gridOptionsModal: BsComponentModalComponent;
+  @ViewChild('gridOptionsPopup') gridOptionsPopup: GridOptionsPopupComponent;
+  @ViewChild('tableModal') tableModal: BsComponentModalComponent;
+  @ViewChild('tablePopup') tablePopup: TablePopupComponent;
+  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
+  @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -2826,6 +2829,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         obj.isChoosableColumn = true;
         obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
         obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
+      } else if (fieldName === "costItemsByCode.Labor.code") {
+        obj.isChoosableColumn = true;
+        obj.canOpenChooser = true;
+        obj.isReadOnly = false;
       }
     }
 
@@ -3207,6 +3214,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return { width: "1277px", left: "calc(50% - 649px)", height: "760px", top: "calc(50% - 380px)" }; //576
   }
 
+  get chooseCrewDialogStyle(): { [key: string]: string } {
+    return { width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' };
+  }
+
   get repriceModalStyle(): { [key: string]: string } {
     const style = { width: "600px", left: "calc(50% - 300px)" };
     return style;
@@ -3242,14 +3253,33 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }, 1);
   }
 
-  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {}
+  hideChooseCrew() {
+    this.chooseCrewDialog.hide();
+  }
+
+  assignChosenCrew(estimateItem: EstimateItem) {
+    // TODO: save changes
+
+    this.chooseCrewDialog.hide();
+  }
+
+  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
 
-    if (row && columnInfo && this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser)
-      this.openChooseBox(event.rowIndex, event.columnIndex, "m");
+    if (
+      row &&
+      columnInfo &&
+      columnInfo.fieldName !== "costItemsByCode.Labor.code" &&
+      this.isChoosable &&
+      this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser
+    ) {
+      this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
+    } else if (columnInfo && columnInfo.fieldName === "costItemsByCode.Labor.code") {
+      this.chooseCrewDialog.show();
+    }
   }
 
   gridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {

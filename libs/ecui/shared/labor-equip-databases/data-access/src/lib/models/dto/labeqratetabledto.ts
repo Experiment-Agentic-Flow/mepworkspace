@@ -57,13 +57,13 @@ export class MockLabEqRateTableDto {
 
     rateTable.id = "rt1";
     rateTable.databaseId = "db1";
-    rateTable.name = "Rate Table 1";
-    
-    rateTable.baseRateColumns.push(MockLabEqRateTableDto.createBaseRateColumn("Regular Rates"));
-    rateTable.baseRateColumns.push(MockLabEqRateTableDto.createBaseRateColumn("Overtime Rates"));
-
-    rateTable.userRateColumns.push(MockLabEqRateTableDto.createUserRateColumn("FICA", true, 8, true));
-
+    rateTable.name = "Seattle";
+    let brt1 = new BaseRateColumn();
+    let brt2 = new BaseRateColumn();
+    brt1.name = "Base rate"
+    brt2.name = "Overtime"
+    rateTable.baseRateColumns = [ brt1, brt2 ];
+    rateTable.userRateColumns = [];
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();
@@ -71,11 +71,11 @@ export class MockLabEqRateTableDto {
     rateTable.userRateColumns = [];
     rateTable.id = "rt2";
     rateTable.databaseId = "db1";
-    rateTable.name = "Rate Table 2";
+    rateTable.name = "Los Angeles";
     brt1 = new BaseRateColumn();
     brt2 = new BaseRateColumn();
-    brt1.name = "Base rate 2.1"
-    brt2.name = "Base rate 2.2"
+    brt1.name = "Base rate"
+    brt2.name = "Overtime"
     rateTable.baseRateColumns = [ brt1, brt2 ];
     rateTable.userRateColumns = [];
     rateTables.push(rateTable);
@@ -85,7 +85,7 @@ export class MockLabEqRateTableDto {
     rateTable.userRateColumns = [];
     rateTable.id = "rt3";
     rateTable.databaseId = "db1";
-    rateTable.name = "Rate Table 3";
+    rateTable.name = "Phoenix";
     rateTable.baseRateColumns = [];
     rateTable.userRateColumns = [];
     rateTables.push(rateTable);

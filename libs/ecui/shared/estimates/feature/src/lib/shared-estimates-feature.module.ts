@@ -51,6 +51,9 @@ import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreads
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewComponent } from 'libs/ecui/shared/labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -113,6 +116,8 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     TwineSharedComponentsModule,
     SharedApplicationShellFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
+    SharedLabEqDbDataAccessModule,
+    SharedLabEqDbFeatureModule
   ],
   declarations: [
     EstimatesComponent,
@@ -132,6 +137,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     RepriceComponent,
     AlternateComponent,
     ChangeTableComponent,
+    ChooseCrewComponent
   ],
   // Commented out to fix errors of ng b Shared -c prod
   // SharedProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export
