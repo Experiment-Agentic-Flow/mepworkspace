@@ -1,4 +1,3 @@
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -64,6 +63,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -76,7 +76,7 @@ import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
@@ -277,7 +277,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
-      selectedEstimateMeasurementSystem$: of()
+      selectedEstimateMeasurementSystem$: of(),
     } as StateService;
 
     canvasStateService = <any>{
@@ -418,7 +418,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
-        { provide: AnnotationsService, useFactory: () => annotationsService }
+        { provide: AnnotationsService, useFactory: () => annotationsService },
       ],
     }).compileComponents();
 
@@ -1887,8 +1887,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           component.calculatedScale = {
             drawingUoM: { isMetric: true },
-            screenLength: 10,
-            drawingLength: 1,
+            screenLength: 3.56,
+            drawingLength: 12.34,
           };
 
           spyOn(component, 'calculateScaleMultiplierRatio');
@@ -1912,11 +1912,11 @@ describe('DrawingsCanvasBaseComponent', () => {
             (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
               expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
                 drawingId: 'activeDrawingId',
-                drawingLength: 1,
+                drawingLength: 12.34,
                 drawingUoM: { isMetric: true },
                 id: 'new-guid',
-                name: '10.00cm = 1.00m',
-                screenLength: 10,
+                name: '3.56cm = 12.34m',
+                screenLength: 3.56,
               });
               done();
             });
@@ -1932,11 +1932,11 @@ describe('DrawingsCanvasBaseComponent', () => {
             (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
               expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
                 drawingId: 'activeDrawingId',
-                drawingLength: 1,
+                drawingLength: 12.34,
                 drawingUoM: { isMetric: false },
                 id: 'new-guid',
-                name: `10.00" = 1'`,
-                screenLength: 10,
+                name: `1" = 12.34'`,
+                screenLength: 3.56,
               });
               done();
             });
@@ -1959,7 +1959,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
             expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               jasmine.objectContaining({
-                name: '10.00cm = 1.00m',
+                name: '3.56cm = 12.34m',
               })
             );
             expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
@@ -1974,7 +1974,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
             expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               jasmine.objectContaining({
-                name: '10.00" = 1\'',
+                name: '1" = 12.34\'',
               })
             );
             expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
