@@ -55,7 +55,17 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import {
+  distinctUntilChanged,
+  filter,
+  map,
+  skip,
+  take,
+  takeUntil,
+  takeWhile,
+  tap,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -123,6 +133,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   showViews = false;
   showFilters = false;
   isAutoCountPanelOpen = false;
+  isSaveOverlaysFeatureEnabled = false;
+  isDrawingComparePanelOpen = false;
   isDebugToolsPanelOpen = false;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -350,7 +362,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             sortedFiltered.splice(ndIndex + 1, 1);
           }
 
-          this.allDrawingsIds = allDrawings.map(dr => dr.id);
+          this.allDrawingsIds = allDrawings.map((dr) => dr.id);
         }
         return sortedFiltered;
       })
@@ -538,6 +550,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
+    this.stateService.featureSaveOverlays$
+      .pipe(take(1))
+      .subscribe((featureSaveOverlaysFeature) => (this.isSaveOverlaysFeatureEnabled = featureSaveOverlaysFeature));
+
     this.stateService.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((settings) => {
       this.adderElevationMode = settings.verticalLength;
       if (this.adderElevationMode === 'Adder') {
@@ -670,7 +686,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
-
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
@@ -875,7 +890,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare') {
-      this.showDrawingComparePopup();
+      this.showDrawingCompare();
     }
   }
 
@@ -1360,6 +1375,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
+  onDrawingComparePanelCancelled(): void {
+    this.isDrawingComparePanelOpen = false;
+  }
+
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
@@ -1600,7 +1619,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
   }
 
-  showDrawingComparePopup() {
+  showDrawingCompare() {
     this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
 
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
@@ -1609,8 +1628,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         withLatestFrom(this.drawingsFacade.allDrawings$),
         take(1)
       )
-      .subscribe(([isSuccess, allDrawings]) => {
-        this.isDrawingCompareListDialogVisible = true;
+      .subscribe(([_, allDrawings]) => {
+        if (this.isSaveOverlaysFeatureEnabled) {
+          this.isDrawingComparePanelOpen = true;
+        }
+        else {
+          this.isDrawingCompareListDialogVisible = true;
+        }
+
         this.drawingCompareList =
           allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
       });
@@ -1741,7 +1766,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       estimateId: this.selectedEstimateId,
       drawings: drawingsIdsNames,
       layers: layersIdsNames,
-      measurementSystem: this.selectedEstimateMeasurementSystem
+      measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
   }
