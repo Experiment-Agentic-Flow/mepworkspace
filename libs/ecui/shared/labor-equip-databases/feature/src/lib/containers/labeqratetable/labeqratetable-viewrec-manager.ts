@@ -18,7 +18,7 @@ import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
-import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTableComponent } from "./labeqratetable.component";
 
 export enum LabEqTypeId {
@@ -28,7 +28,7 @@ export enum LabEqTypeId {
 
 export class LabEqRateTable {
   public typeId = LabEqTypeId.RateTableMemberRowTypeId;
-  public members: LabEqRateTableMemberRow[];
+  public memberRows: LabEqRateTableMemberRow[];
   public labEqRateTableDto: LabEqRateTableDto;
   //public get type() { return this.labEqRateTableDto.type;};
 
@@ -51,15 +51,15 @@ export class LabEqRateTable {
 
   constructor(labEqRateTableDto: LabEqRateTableDto) {
     this.labEqRateTableDto = labEqRateTableDto;
-    this.members = [];
+    this.memberRows = [];
   }
 
   getAllChildren(recTypeId?: string) {
-    return this.members;
+    return this.memberRows;
   }
 
   get memberCount(): number {
-    return this.members.filter(member => ! (member.hidden || member.isDeleted)).length;
+    return this.memberRows.filter(member => ! (member.hidden || member.isDeleted)).length;
   }
 
   public getFieldValue(fieldName: string): any {
@@ -244,6 +244,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   public totalingFieldNames: string[] = [];
   public totalsBarAdditionalFieldNames: string[] = [];
   
+  public labEqDbsFacade: LabEqDbsFacade;
+
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
   public trackableChangeHappened$ = this.trackableChangeHappenedSubject.asObservable();
@@ -393,16 +395,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
     trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
 
-    if (saveChanges) {    
-      // if (this.estimateDataAccess) {
-      //   this.estimateDataAccess.updateItem(
-      //     entity.typeId,
-      //     entity,
-      //     fieldName,
-      //     trackableChangeUpdate,
-      //     changeMethod
-      //   );
-      // }
+    if (saveChanges && this.labEqDbsFacade) {    
+      //this.labEqDbsFacade.updateRateTableMember(entity.memberDto);
     }
     
     if (trackableChangeUpdate) {
@@ -431,15 +425,9 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
     changedFieldNames.push(fieldName);
 
-    // if (this.estimateDataAccess) {
-    //   this.estimateDataAccess.updateItem(
-    //     entity.typeId,
-    //     entity,
-    //     fieldName,
-    //     trackableChangeUpdate,
-    //     changeMethod
-    //   );
-    // }
+    if (this.labEqDbsFacade) {
+      //this.labEqDbsFacade.updateRateTableMember(entity.memberDto);
+    }
 
     if (trackableChangeUpdate) {
       this.trackableChangeHappened(trackableChangeUpdate);
