@@ -30,6 +30,9 @@ describe('EstimateTakeoffStateService', () => {
     get assembliesContentProviders$() {
       return EMPTY;
     },
+    get libraryContentProviders$(){
+      return EMPTY;
+    }
   };
   const drawingFacadeStub = <any>{
     get selectedDrawing$() {
@@ -233,6 +236,25 @@ describe('EstimateTakeoffStateService', () => {
     service.assembliesContentProviders$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expectedAssembliesContentProvider);
+  });
+
+  it('should set libraryContentProviders$ with the libraryContentProviders$ from ContentProviderFactory', () => {
+    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+    const expectedLibraryContentProvider = <ContentProvider[]>[
+      {
+        providerKey: 'library',
+        contentSearchConfig: <any>{ providerName: 'library' },
+      },
+    ];
+    spyOnProperty(contentProviderFactory, 'libraryContentProviders$').and.returnValue(
+      of(expectedLibraryContentProvider)
+    );
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.libraryContentProviders$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedLibraryContentProvider);
   });
 
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
