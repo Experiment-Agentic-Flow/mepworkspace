@@ -155,6 +155,7 @@ import { HostListener } from '@angular/core';
 import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
+  CostCategory,
   CostCenterDto,
   CostLibraryDto,
   CostLibraryItemService,
@@ -212,6 +213,7 @@ import {
 import * as cloneDeep from 'lodash/cloneDeep';
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { ChooseCrewComponent } from '../../../../../../labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
+import { CostItem } from '../../data/CostItem';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -340,7 +342,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('itemExplorerDialog') itemExplorerDialog: BsComponentModalComponent;
   @ViewChild('itemExplorer') itemExplorerComponent: ItemExplorerComponent;
   @ViewChild('chooseCrewDialog') chooseCrewDialog: BsComponentModalComponent;
-  @ViewChild('chooseCrew') chooseCrewComponent: ChooseCrewComponent;
+  @ViewChild('chooseCrewComponent') chooseCrewComponent: ChooseCrewComponent;
   @ViewChild('totalsPageConfirmModal') totalsPageConfirmModal: BsConfirmModalComponent;
   @ViewChild('repriceDialog') repriceDialog: BsComponentModalComponent;
   @ViewChild('reprice') repriceComponent: RepriceComponent;
@@ -3257,8 +3259,45 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  assignChosenCrew(estimateItem: EstimateItem) {
+  assignChosenCrew() {
     // TODO: save changes
+    const crew = this.chooseCrewComponent.state.selectedCrew;
+    const rate = this.chooseCrewComponent.state.compositeRate;
+    const cellIndexes = this.viewState.getSelectedCellIndexes();
+    const selectedCellIndex = cellIndexes[0];
+    const row = this.viewState.getRowAtIndex(selectedCellIndex.rowIndex);
+    const columnInfo = this.viewState.getColumnAtIndex(selectedCellIndex.colIndex);
+    const estItem = row.dataItem as EstimateItem;
+    const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
+
+    // IDEA: make snapshot of estItem here, before changes
+
+    if (!cit.costItem) {
+      cit.costItem = estItem.createCostItem(cit.costType);
+    }
+
+    // update the crew
+    if (crew) {
+      cit.costItem.code = crew.code;
+
+      // update the labor rate
+      const rateFieldName = EstimateItem.composeCostItemFieldName(cit.costItem, FieldPath.nameof<CostItem>("rate"));
+      const oldValue = cit.costItem.rate;
+      const newValue = rate;
+      cit.costItem.rate = rate;
+      estItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
+    } else {
+      //blank out the crew code, but leave the existing rate
+      cit.costItem.code = "";
+    }
+
+    // TODO: update the labor database
+    // TODO: update the labor ratetable
+    // TODO: update the labor ratetablecolumn
+
+    // TODO: save changes
+
+    // IDEA: function to compare snapshot with estItem to create history and save changes
 
     this.chooseCrewDialog.hide();
   }
@@ -3268,16 +3307,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
+    const estItem = row.dataItem as EstimateItem;
+    const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
+    const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
+    const isLaborCrewField = isCostCodeField && cit.costType.costCategory === CostCategory.Labor;
 
-    if (
-      row &&
-      columnInfo &&
-      columnInfo.fieldName !== "costItemsByCode.Labor.code" &&
-      this.isChoosable &&
-      this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser
-    ) {
+    if (row &&
+        columnInfo &&
+        ! isLaborCrewField &&
+        this.isChoosable &&
+        this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser)
+    {
       this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
-    } else if (columnInfo && columnInfo.fieldName === "costItemsByCode.Labor.code") {
+    } else if (isLaborCrewField) {
+      this.chooseCrewComponent.state.init(cit.costItem.code); //TODO: add the three other labeq parameters to state.init()
+      this.chooseCrewComponent.showSelectedValues();
       this.chooseCrewDialog.show();
     }
   }

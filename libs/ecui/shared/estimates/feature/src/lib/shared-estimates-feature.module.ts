@@ -53,7 +53,6 @@ import { ChangeTableComponent } from './components/estimate/alternate/change-tab
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { ChooseCrewComponent } from 'libs/ecui/shared/labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -136,8 +135,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,
-    ChangeTableComponent,
-    ChooseCrewComponent
+    ChangeTableComponent
   ],
   // Commented out to fix errors of ng b Shared -c prod
   // SharedProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export
