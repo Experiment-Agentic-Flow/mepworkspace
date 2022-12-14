@@ -368,6 +368,11 @@ export const getMeasurementReportDataSuccess = createAction(
   (filename: string) => ({ filename })
 );
 
+export const updateCurrentAdderOrElevationValue = createAction(
+  '[Annotations] Update Current Adder and Elevation Value',
+  (currentAdderOrElevationValue?: number) => ({ currentAdderOrElevationValue })
+);
+
 export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
 
 const allAnnotationActions = union({
@@ -458,6 +463,7 @@ const allAnnotationActions = union({
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
+  updateCurrentAdderOrElevationValue: updateCurrentAdderOrElevationValue
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
