@@ -510,7 +510,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
-      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines]);
+      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
     });
 
     it('should return an action when send order fails', () => {
