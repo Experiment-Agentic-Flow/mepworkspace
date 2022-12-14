@@ -56,15 +56,8 @@ export class TakeoffSearchComponent implements OnInit {
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.contentProviders$
-      .pipe(
-        take(1),
-        //Change for the below line when assembly-library is complete so that assemblies does not appear at all in the library tab
-        //map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assemblies"  && provider.providerKey !== "assembly-library"))
-        map((providers: ContentProvider[]) =>
-          providers.filter((provider) => provider.providerKey !== 'assembly-library')
-        )
-      )
+    this.stateService.libraryContentProviders$
+      .pipe(take(1))
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
       });

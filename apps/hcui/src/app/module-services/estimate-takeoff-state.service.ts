@@ -33,6 +33,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
+  libraryContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -83,6 +84,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
+    this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
     this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
 
