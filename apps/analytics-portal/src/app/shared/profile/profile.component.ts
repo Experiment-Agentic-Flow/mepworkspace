@@ -57,6 +57,7 @@ export class ProfileComponent implements OnInit {
   public isLoadingRole = false;
   public isLoadingParent = false;
   public isLoadingChild = false;
+  public hasChildren;
 
   public isSelectingCustomer = false;
   public skipProfile = false;

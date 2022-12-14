@@ -15,12 +15,15 @@
       />
     </a>
   </div>
-  <h1 id="parentCustomerName"><a
+  <h1 *ngIf="hasChildren" id="parentCustomerName"><a
     target="_blank"
     (click)="openModalProfile(true)"
     tooltip="Choose Customer">
     {{parentCustomerName()}}
   </a></h1>
+  <h1 *ngIf="!hasChildren" id="parentCustomerName">
+    {{parentCustomerName()}}
+  </h1>
   <h1 *ngIf="childIsSelected()" class="customer-breadcrumb">&gt;</h1>
   <h1 *ngIf="childIsSelected()" id="childCustomerName">{{childCustomerName()}}</h1>
   <div id="profileButton">
