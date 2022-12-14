@@ -4,8 +4,8 @@
 
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container *ngIf="!isDrawingCompareMode">
-    <as-split direction="vertical">
-      <as-split-area [size]="70" maxSize="70" style="overflow: hidden">
+    <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled">
+      <as-split-area [size]="defaultCanvasSplit" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
         <mep-drawings-canvas-base
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
@@ -20,7 +20,11 @@
         >
         </mep-drawings-canvas-base>
       </as-split-area>
-      <as-split-area [size]="30" maxSize="70" minSize="30">
+      <as-split-area
+        [size]="defaultBottomPanelSplit"
+        [minSize]="defaultBottomPanelSplit"
+        [maxSize]="defaultCanvasSplit"
+      >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
           <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
             <mep-takeoff-toolbar
@@ -40,22 +44,24 @@
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
             ></mep-takeoff-toolbar>
           </div>
-          <mep-takeoff-bottom-panel
-            [activePanel]="activeBottomPanel"
-            [annotationGroupId]="annotationGroupId"
-            [isPanelOpen]="isBottomPanelOpen"
-            [isQuantityReadOnly]="isQuantityReadOnly"
-            (close)="closeBottomPanel()"
-            (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
-            (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
-            (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
-            (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
-            (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
-            (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
-            (takeoffCommitted)="onTakeoffCommitted($event)"
-            (takeoffCancelled)="onTakeoffCancelled()"
-          >
-          </mep-takeoff-bottom-panel>
+          <div>
+            <mep-takeoff-bottom-panel
+              [activePanel]="activeBottomPanel"
+              [annotationGroupId]="annotationGroupId"
+              [isPanelOpen]="isBottomPanelOpen"
+              [isQuantityReadOnly]="isQuantityReadOnly"
+              (close)="closeBottomPanel()"
+              (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+              (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
+              (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+              (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+              (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+              (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+              (takeoffCommitted)="onTakeoffCommitted($event)"
+              (takeoffCancelled)="onTakeoffCancelled()"
+            >
+            </mep-takeoff-bottom-panel>
+          </div>
         </div>
       </as-split-area>
     </as-split>

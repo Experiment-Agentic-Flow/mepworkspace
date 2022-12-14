@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, map } from 'rxjs/operators';
@@ -21,6 +21,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -29,6 +30,8 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 })
 export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  @ViewChild(SplitComponent) splitComponent: SplitComponent;
+  @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
 
   activeBottomPanel: TakeoffBottomPanelType;
   activeDrawing: any = {}; //Needed here
@@ -36,6 +39,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = undefined;
   currentAnnotation: AnnotationGroup;
   isBottomPanelOpen = false;
+  isSplitDisabled = false;
+  defaultCanvasSplit = 70;
+  defaultBottomPanelSplit = 30;
+  defaultCollapsedBottomPanelSplitPixel = 46;
   isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
@@ -240,6 +247,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   setActiveBottomPanel(panel: TakeoffBottomPanelType) {
     if (!this.isBottomPanelOpen) {
       this.isBottomPanelOpen = true;
+      this.expandBottomPanel();
       this.activeBottomPanel = panel;
       return;
     }
@@ -248,6 +256,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isBottomPanelOpen = false;
       this.activeBottomPanel = undefined;
       this.activeToolbarItem = undefined;
+      this.collapseBottomPanel();
       return;
     }
 
@@ -321,6 +330,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.activeToolbarItem = ToolbarOptions.AuditTrail;
       }
       this.isBottomPanelOpen = true;
+      this.expandBottomPanel();
     }
   }
 
@@ -439,6 +449,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private openBottomPanel() {
     this.isBottomPanelOpen = true;
+    this.expandBottomPanel();
 
     switch (this.activeBottomPanel) {
       case TakeoffBottomPanelType.Library:
@@ -455,7 +466,25 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   closeBottomPanel() {
     this.isBottomPanelOpen = false;
+    this.collapseBottomPanel();
     this.activeToolbarItem = undefined;
+  }
+
+  private collapseBottomPanel() {
+    if (this.splitArea) {
+      this.splitComponent.unit = 'pixel';
+      this.splitArea.last.size = this.defaultCollapsedBottomPanelSplitPixel;
+      this.isSplitDisabled = true;
+    }
+  }
+
+  private expandBottomPanel() {
+    if (this.splitArea) {
+      this.splitComponent.unit = 'percent';
+      this.splitArea.first.size = this.defaultCanvasSplit;
+      this.splitArea.last.size = this.defaultBottomPanelSplit;
+      this.isSplitDisabled = false;
+    }
   }
 
   private createAnnotationGroup(estimateLineItemId: string, measureType: ItemMeasureType) {
@@ -492,6 +521,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     //If message is null then the user pressed cancel, so no error required
     if (event?.message) {
       this.isBottomPanelOpen = false;
+      this.collapseBottomPanel();
       event.success
         ? this.toastService.success(event.message, null, 5000)
         : this.toastService.error(event.message, null, 5000);
