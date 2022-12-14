@@ -22,6 +22,9 @@ import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { ModalService, ModalSize } from '../../../../../src/app/services/modal.service';
 import { StateService } from '../../../services/state.service';
+import { CustomerService } from '../../../services/customer.service';
+import { take } from 'rxjs/operators';
+import { CustomerRole } from '../../../models/customer-role';
 
 @Component({
   selector: 'app-authenticated-header',
@@ -32,12 +35,15 @@ export class AuthenticatedHeaderComponent implements OnInit {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
   @Input() isSidebarOpen: boolean;
   public bsModalRef: BsModalRef;
+  public hasChildren = false;
 
   constructor(public identityService: IdentityService,
     public modalService: ModalService,
-    public stateService: StateService) { }
+    public stateService: StateService,
+    public customerService: CustomerService) { }
 
   ngOnInit(): void {
+    this.checkHasChildren();
   }
 
   public logout(): void {
@@ -49,6 +55,8 @@ export class AuthenticatedHeaderComponent implements OnInit {
 
   public openModalProfile(chooseCustomer: boolean): void {
     this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
+
+    this.bsModalRef.content.hasChildren = this.hasChildren;
 
     if(chooseCustomer){
       this.bsModalRef.content.isSelectingCustomer = true;
@@ -67,6 +75,22 @@ export class AuthenticatedHeaderComponent implements OnInit {
 
   public parentCustomerName(): string {
     return this.stateService.effectiveParentCustomer.name;
+  }
+
+  public checkHasChildren(){
+    if(this.stateService.currentUser.customerRole.toLowerCase()
+      === CustomerRole.internal.toLowerCase()){
+      this.hasChildren = true;
+    }
+    else{
+      this.customerService.getAllChildrenForCustomer(
+        this.stateService.currentUser.customerId
+      ).pipe(take(1)).subscribe((result => {
+        if(result.length > 1) {
+          this.hasChildren = true;
+        }
+      }));
+   }
   }
 
   public childCustomerName(): string {
