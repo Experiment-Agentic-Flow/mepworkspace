@@ -120,8 +120,7 @@ export class ContentProviderFactory {
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureTopazDiscovery$,
-      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.featureTopazDiscovery$,      
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
@@ -130,8 +129,7 @@ export class ContentProviderFactory {
           isCHLicense,
           selectedEstimate,
           region,
-          isTopazDiscoveryEnabled,
-          isCraftTableAssembliesEnabled,
+          isTopazDiscoveryEnabled
         ]) => {
           return this.getContentProviders(
             isUKLicense,
@@ -139,7 +137,7 @@ export class ContentProviderFactory {
             selectedEstimate.industry,
             region,
             isTopazDiscoveryEnabled,
-            isCraftTableAssembliesEnabled,
+            false,
             false
           );
         }
