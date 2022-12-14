@@ -26,7 +26,7 @@ import { ImportEstimateComponent } from './components/import-estimate/import-est
 import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
-import { SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
@@ -111,7 +111,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     TwineSpreadsheetModule,
     SharedWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
-    SharedApplicationShellFeatureModule,
+    SharedApplicationNavigationFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
   ],
   declarations: [
