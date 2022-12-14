@@ -14,7 +14,7 @@ Scenario: Edit folder in the structure
   Examples:
 		| regionIndustry |
 #		| CAElec         |
-#   | CAMech         |
+#       | CAMech         |
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
@@ -36,7 +36,7 @@ Scenario: Cancel edit folder in the structure
   Examples:
 		| regionIndustry |
 #		| CAElec         |
-#   | CAMech         |
+#       | CAMech         |
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |

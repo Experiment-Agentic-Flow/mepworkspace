@@ -10,7 +10,7 @@ Scenario: Add folder in the structure
   Examples:
 		| regionIndustry |
 #		| CAElec         |
-#   | CAMech         |
+#       | CAMech         |
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
@@ -29,7 +29,7 @@ Scenario: Cancel adding folder in the structure
   Examples:
 		| regionIndustry |
 #		| CAElec         |
-#   | CAMech         |
+#       | CAMech         |
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
