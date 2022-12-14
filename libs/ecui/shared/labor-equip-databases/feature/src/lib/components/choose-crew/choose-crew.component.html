@@ -26,7 +26,6 @@
         [disabled]="false"
         placeHolder=""
         (suggestionSelected)="onCrewSelected($event)"
-        (suggestionEntered)="onCrewEntered()"
       >
       </auto-complete>
 
@@ -50,7 +49,6 @@
         [disabled]="false"
         placeHolder=""
         (suggestionSelected)="onDatabaseSelected($event)"
-        (suggestionEntered)="onDatabaseEntered()"
       >
       </auto-complete>
 
@@ -74,7 +72,6 @@
         [disabled]="false"
         placeHolder=""
         (suggestionSelected)="onRateTableSelected($event)"
-        (suggestionEntered)="onRateTableEntered()"
       >
       </auto-complete>
 
@@ -98,15 +95,14 @@
         [disabled]="false"
         placeHolder=""
         (suggestionSelected)="onRateTableColumnSelected($event)"
-        (suggestionEntered)="onRateTableColumnEntered()"
       >
       </auto-complete>
 
     </div>
 
     <div class="col p-3" style="width:50%; display: inline-block;">
-      <!-- crew definition -->
-      <div class="label">Crew Definition</div>
+      <!-- crew composition -->
+      <div class="label">Crew Composition</div>
       <div>
         <div class="row">
           <div class="col-1 heading topfirst">Qty</div>

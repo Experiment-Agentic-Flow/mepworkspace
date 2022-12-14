@@ -13,7 +13,6 @@ import { ChooseCrewState } from './choose-crew-state';
 export class ChooseCrewComponent implements OnInit, OnDestroy {
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
-  @Input() estimateItem: EstimateItem;
   @Input() crewCode: string;
   @Input() crews: LabEqCrewDto[];
   @Input() databaseName: string;
@@ -23,19 +22,19 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
   @Input() columnName: string;
   @Input() columns: string[];
 
-  @Output() onClickOK = new EventEmitter<EstimateItem>();
+  @Output() onClickOK = new EventEmitter();
   @Output() onClickCancel = new EventEmitter();
 
-  private titleText = "Choose Crew";
-  private crewLabel = "Labor Crew";
-  private databaseLabel = "Labor Database";
-  private rateTableLabel = "Labor Rate Table";
-  private rateTableColumnLabel = "Labor Rate Table Column";
-  private compositeRateLabel = "Labor Composite Rate";
-  private crewRateLabel = "Labor Crew Rate";
-  private clearAllFieldsButtonText = "Clear All Fields";
-  private okButtonText = "OK";
-  private cancelButtonText = "Cancel";
+  titleText = "Choose Crew";
+  crewLabel = "Labor Crew";
+  databaseLabel = "Labor Database";
+  rateTableLabel = "Labor Rate Table";
+  rateTableColumnLabel = "Labor Rate Table Column";
+  compositeRateLabel = "Labor Composite Rate";
+  crewRateLabel = "Labor Crew Rate";
+  clearAllFieldsButtonText = "Clear All Fields";
+  okButtonText = "OK";
+  cancelButtonText = "Cancel";
 
   state = new ChooseCrewState();
 
@@ -97,7 +96,7 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
   }
 
   clickedOk() {
-    this.onClickOK.emit(this.estimateItem);
+    this.onClickOK.emit();
   }
 
   clickedCancel() {

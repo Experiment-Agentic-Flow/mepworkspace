@@ -30,7 +30,6 @@ import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-   // SharedLabEqTradesDataAccessModule,
     TranslocoLocaleModule.init()
   ],
   declarations: [
@@ -41,8 +40,10 @@ import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
     LabEqDbTableComponent,
     LabEqDatabasesContainer,
     LabEqDatabaseTablesContainer,
-    ChooseCrewComponent,
-    ChooseCrewState
+    ChooseCrewComponent
+  ],
+  exports: [
+    ChooseCrewComponent
   ]
 })
 export class SharedLabEqDbFeatureModule {}

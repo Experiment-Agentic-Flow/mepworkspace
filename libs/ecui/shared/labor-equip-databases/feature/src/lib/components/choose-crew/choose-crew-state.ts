@@ -1,3 +1,4 @@
+import { initTestScheduler } from "jasmine-marbles";
 import { BaseRateColumn, CrewMember, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from "../../../../../data-access/src";
 
 export class ChooseCrewState {
@@ -19,6 +20,30 @@ export class ChooseCrewState {
     compositeRate: number;
     crewRate: number;
     crewQuantity: number;
+
+    init(crewCode: string = "", databaseName: string = "", rateTableName: string = "", rateTableColumnName: string = "") {
+        if (databaseName && this.databases) {
+            this.selectedDatabase = this.databases.find(d => d.name === databaseName);
+            this.setSelectedDatabase(this.selectedDatabase);
+        } //else, the previously selected database will remain
+
+        if (rateTableName && this.rateTables) {
+            const rateTable = this.rateTables.find(t => t.name === rateTableName);
+            this.setSelectedRateTable(rateTable);
+        } //else, the previously selected rate table will remain
+
+        if (rateTableColumnName && this.selectedRateTable && this.selectedRateTable.baseRateColumns) {
+            const column = this.selectedRateTable.baseRateColumns.find(c => c.name === rateTableColumnName);
+            this.setSelectedColumn(column);
+        } //else, the previously selected rate table column will remain
+        
+        if (crewCode && this.crews) {
+            const crew = this.crews.find(c => c.code === crewCode);
+            this.setSelectedCrew(crew);
+        } else {
+            this.setSelectedCrew(undefined);
+        }
+    }
 
     calculate() {
         this.crewRate = 0;
