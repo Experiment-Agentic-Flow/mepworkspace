@@ -94,6 +94,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     }
 
     [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)

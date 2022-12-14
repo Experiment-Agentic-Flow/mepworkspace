@@ -2,6 +2,7 @@ using MEP.automation.drawingCompare.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
+using System.Threading;
 
 namespace MEP.automation.drawingCompare.Helper
 {
@@ -25,16 +26,17 @@ namespace MEP.automation.drawingCompare.Helper
       _drawingComparePage.WaitForInvisibilityOfDrawingCompareSpinner();
     }
 
-    private void ManualAlignDrawings(int[] xyCoords1, int[] xyCoords2)
+    private void ManualAlignDrawings()
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      int[] xyCoords = { 689, 30, 1266, 838 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _drawingComparePage.ClickManualAlignmentNextButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _drawingComparePage.ClickManualAlignmentNextButton();
       WaitForDrawingCompareSpinner();
     }
 
-    public void PerformBasicDrawingCompareAutoManualAlignment(string alignmentOption, int[] xyCoords1, int[] xyCoords2)
+    public void PerformBasicDrawingCompareAutoManualAlignment(string alignmentOption)
     {
       _drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickCompareToDrawingByIndex(0);
@@ -44,14 +46,12 @@ namespace MEP.automation.drawingCompare.Helper
       {
         case "autoAlignment":
           _drawingComparePage.ClickCopyAllAnnotationsButton();
-          WaitForDrawingCompareSpinner();
           break;
 
         case "manualAlignment":
           _drawingComparePage.ClickManualAlignmentButton();
-          ManualAlignDrawings(xyCoords1, xyCoords2);
+          ManualAlignDrawings();
           _drawingComparePage.ClickCopyAllAnnotationsButton();
-          WaitForDrawingCompareSpinner();
           break;
 
         default:
@@ -60,6 +60,5 @@ namespace MEP.automation.drawingCompare.Helper
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
-
   }
 }
