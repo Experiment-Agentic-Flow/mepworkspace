@@ -61,6 +61,7 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
+  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getcurrentAdderOrElevationValue);
 
   annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
@@ -340,5 +341,9 @@ export class AnnotationsFacade {
 
   getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
     this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
+  }
+
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
+    this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
   }
 }
