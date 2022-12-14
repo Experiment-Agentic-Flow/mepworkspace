@@ -1461,7 +1461,7 @@ describe('MEPGridComponent', () => {
         const grid = queryDxGrid();
         grid.onContentReady.emit({ element: { offsetHeight: 100 } });
 
-        expect(component.columnPickerMaxHeight).toEqual('60px');
+        expect(component.columnPickerMaxHeight).toEqual('55px');
       });
 
       it('should set the maximum height of the picker based on the re-sized grid that takes into account a static toolbar offset of 40px', () => {
@@ -1473,7 +1473,7 @@ describe('MEPGridComponent', () => {
 
         window.dispatchEvent(new Event('resize'));
 
-        expect(component.columnPickerMaxHeight).toEqual('160px');
+        expect(component.columnPickerMaxHeight).toEqual('155px');
       });
     });
 
