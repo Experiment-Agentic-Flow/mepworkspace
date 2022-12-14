@@ -17,13 +17,22 @@ import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reduc
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Location } from '@angular/common';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { ComboTitleComponent, HeaderComponent, IconButtonComponent, PrimaryButtonComponent, SnackbarComponent, SpinnerComponent, UiCommonModule, UserAvatarComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  ComboTitleComponent,
+  HeaderComponent,
+  IconButtonComponent,
+  PrimaryButtonComponent,
+  SnackbarComponent,
+  SpinnerComponent,
+  UiCommonModule,
+  UserAvatarComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
@@ -78,7 +87,7 @@ const featureMenuItems: any = [
 ];
 
 const appSettingsFacade = <any>{
-  loadUserAppSettings: () => { },
+  loadUserAppSettings: () => {},
 };
 
 const customerFacadeStub = {
@@ -95,10 +104,10 @@ const estimatesFacadeStub = <any>{
     return of([]);
   },
   selectedEstimateId$: of({}),
-  loadAll() { },
+  loadAll() {},
 };
 const aptrinsicServiceStub = {
-  initializeGainsight() { }
+  initializeGainsight() {},
 };
 
 const navigationFacadeStub = {
@@ -109,8 +118,8 @@ const navigationFacadeStub = {
 
 const utilityServiceStub = {
   signOut$: of(true),
-  setSignOut() { }
-}
+  setSignOut() {},
+};
 
 const sharedEstimateServiceStub = {
   setMepEstimates([]) {},
@@ -119,18 +128,18 @@ const sharedEstimateServiceStub = {
   setEstimate(undefined) {},
   get mepEstimates$() {
     return new Subject<[]>();
-  }, 
+  },
   get mepEstimateName$() {
-    return of({id: '1', name:'Test Est'});
+    return of({ id: '1', name: 'Test Est' });
   },
   get sharedEstimate$() {
     return of(new Estimate('1', 'Test Est'));
   },
-}
+};
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-active-user', template: '' })
-class MepActiveUserStubComponent { }
+class MepActiveUserStubComponent {}
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-parentnav', template: '' })
@@ -147,7 +156,6 @@ describe('AppComponent', () => {
   let locationSpy;
 
   beforeEach(waitForAsync(() => {
-
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
@@ -156,7 +164,7 @@ describe('AppComponent', () => {
         return of(true);
       },
       validAuthentication$: of(false),
-      logout() {}
+      logout() {},
     };
 
     const userAppSettingManagerStub = <any>{
@@ -164,18 +172,21 @@ describe('AppComponent', () => {
         return of();
       },
 
-      setSettingByKeys(value, key) {
-      },
+      setSettingByKeys(value, key) {},
 
       getSettings() {
-        return of({})
-      }
-    }
-    const licenseFacadeStub = <LicenseFacade>{
-      get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false }) },
-      get flagsLoaded$() { return of(true) }
+        return of({});
+      },
     };
-    
+    const licenseFacadeStub = <LicenseFacade>{
+      get featureFlagData$() {
+        return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false });
+      },
+      get flagsLoaded$() {
+        return of(true);
+      },
+    };
+
     const multiWindowService = MockService(MultiWindowService);
     const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
     const windows = [
@@ -190,11 +201,16 @@ describe('AppComponent', () => {
     spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
 
-    routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
-    { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
+    routes = [
+      { path: 'libraries', component: AppComponent },
+      { path: 'estimates', component: AppComponent },
+      { path: 'projects', component: AppComponent },
+      { path: 'drawings', component: AppComponent },
+      { path: 'eula', component: AppComponent },
+      { path: 'graphical-takeoff', component: AppComponent },
+    ];
 
     TestBed.configureTestingModule({
-
       imports: [
         RouterTestingModule.withRoutes(routes),
         UiCommonModule,
@@ -204,7 +220,7 @@ describe('AppComponent', () => {
         TranslocoLocaleModule.init(),
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
-        StoreDevtoolsModule.instrument()
+        StoreDevtoolsModule.instrument(),
       ],
       declarations: [
         AppComponent,
@@ -232,7 +248,10 @@ describe('AppComponent', () => {
         { provide: StateService, useValue: {} },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
-        { provide: SharedEstimateService, useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub) },
+        {
+          provide: SharedEstimateService,
+          useFactory: () => MockService(SharedEstimateService, sharedEstimateServiceStub),
+        },
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
@@ -245,7 +264,7 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void { },
+              initLogRocket(): void {},
             }),
         },
       ],
@@ -264,33 +283,33 @@ describe('AppComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create the app', (() => {
+  it('should create the app', () => {
     const subject = fixture.debugElement.componentInstance;
     expect(subject).toBeTruthy();
-  }));
+  });
 
-  it('should expand menu', (() => {
+  it('should expand menu', () => {
     component.isMenuExpanded = true;
     component.clickMenuExpandCollapse();
 
     expect(component.isMenuExpanded).toBe(true);
-  }));
+  });
 
-  it('navigation menu expand width', (() => {
+  it('navigation menu expand width', () => {
     component.isMenuExpanded = true;
     component.navMenuWidth();
 
     expect(component.menuWidth).toBe('256px');
-  }));
+  });
 
-  it('navigation menu collapsed width', (() => {
+  it('navigation menu collapsed width', () => {
     component.isMenuExpanded = false;
     component.navMenuWidth();
 
     expect(component.menuWidth).toBe('52px');
-  }));
+  });
 
-  it('menu onKey press using enter key', (() => {
+  it('menu onKey press using enter key', () => {
     let menuText = 'en.estimates.title';
     let menuLink = 'estimates';
     fixture.detectChanges();
@@ -323,28 +342,28 @@ describe('AppComponent', () => {
 
     component.clickMenu('en.libraries.costLibraries.title', menuLink);
     expect(routerSpy).toHaveBeenCalledWith([menuLink]);
-  }));
+  });
 
-  it('menu onKeyExpandCollapse press using enter key', (() => {
+  it('menu onKeyExpandCollapse press using enter key', () => {
     component.isMenuExpanded = true;
     component.onKeyExpandCollapse({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
 
     expect(component.isMenuExpanded).toBe(true);
-  }));
+  });
 
-  it('menu onKeyExpandCollapse press using space key', (() => {
+  it('menu onKeyExpandCollapse press using space key', () => {
     component.isMenuExpanded = true;
     component.onKeyExpandCollapse({ key: ' ', code: 'Space', keyCode: Key.Space } as KeyboardEvent);
 
     expect(component.isMenuExpanded).toBe(true);
-  }));
+  });
 
   it('menu items', () => {
     component.loadMenuItems();
     expect(component.menuItems).toEqual(menuItems);
   });
 
-  it('set active language', (() => {
+  it('set active language', () => {
     const translocoService = TestBed.get(TranslocoService);
     const translationSpy = spyOn(translocoService, 'setActiveLang');
 
@@ -352,9 +371,9 @@ describe('AppComponent', () => {
     component.setLanguage(lang);
 
     expect(translationSpy).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('should not click menu with invalid key()', (() => {
+  it('should not click menu with invalid key()', () => {
     let menuText = 'en.estimates.title';
     let menuLink = 'estimates';
     const clickMenuNavSpy = spyOn(component, 'clickMenu');
@@ -366,7 +385,7 @@ describe('AppComponent', () => {
 
     expect(clickMenuNavSpy).not.toHaveBeenCalled();
     expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
-  }));
+  });
 
   it('should click menu items', () => {
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
@@ -382,13 +401,13 @@ describe('AppComponent', () => {
     component.clickMenu(text, link);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
-  })
+  });
 
   it('should call initLogRocket', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
@@ -425,7 +444,7 @@ describe('AppComponent', () => {
     mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
       name: 'Test-Name',
       email: 'Test-Email',
-      accessToken: 'Test-Token'
+      accessToken: 'Test-Token',
     });
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
@@ -440,10 +459,12 @@ describe('AppComponent', () => {
   });
 
   it('should check addEventListener', () => {
-    window.dispatchEvent(new StorageEvent('storage', {
-      key: 'closeTabs',
-      newValue: 'true'
-    }))
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: 'closeTabs',
+        newValue: 'true',
+      })
+    );
 
     let se = document.createEvent('StorageEvent');
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
@@ -451,10 +472,12 @@ describe('AppComponent', () => {
     localStorage.setItem = jasmine.createSpy('setItem');
     localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
-    spyOn(window, 'addEventListener').and.returnValue(se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null));
+    spyOn(window, 'addEventListener').and.returnValue(
+      se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
+    );
     fixture.detectChanges();
     expect(localStorage).toBeDefined();
-  })
+  });
 
   it('should check constructor calls', async () => {
     const router: Router = TestBed.inject(Router);
@@ -474,8 +497,8 @@ describe('AppComponent', () => {
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',
-      }
-    ]
+      },
+    ];
     component.featureMenuItems = [
       {
         text: 'en.estimates.title',
@@ -484,8 +507,8 @@ describe('AppComponent', () => {
         selected: false,
         featureName: 'Twine_Estimate',
         id: 'left-nav-menu-item-estimate',
-      }
-    ]
+      },
+    ];
 
     component.twine_2DTO = 'Twine_2DTO';
     component.twine_Estimate = 'Twine_Estimate';
@@ -498,7 +521,7 @@ describe('AppComponent', () => {
     window.dispatchEvent(new Event('unload'));
     fixture.detectChanges();
     expect(localStorage).toBeDefined();
-  })
+  });
 
   it('should navigate', () => {
     component.drawingsURL = '/drawings';
@@ -510,8 +533,7 @@ describe('AppComponent', () => {
 
     component.navigateTo(component.drawingsURL);
     expect(routerSpy).toHaveBeenCalled();
-  })
-
+  });
 
   it('should check ngOnInit calls', async () => {
     component.projectURL = '/projects';
@@ -532,21 +554,23 @@ describe('AppComponent', () => {
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
     let licenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: true }));
+    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+      of(<any>{ Twine_Estimate: false, Twine_CostLib: true })
+    );
     const router = TestBed.inject(Router);
     const ngZone = TestBed.inject(NgZone);
     await ngZone.run(async () => await router.navigate([ROUTE_PATHS.ESTIMATES]));
     const routerSpy = spyOn(router, 'navigate');
     component.ngOnInit();
     expect(routerSpy).toHaveBeenCalled();
-  })
+  });
 
   it('should check featureFlagData$ and SharedEstimateService calls', async () => {
     let licenseFacade = TestBed.inject(LicenseFacade);
     let featureFlagData = spyOnProperty(licenseFacade, 'featureFlagData$');
     featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
     component.ngOnInit();
-    expect(featureFlagData).toHaveBeenCalled()
+    expect(featureFlagData).toHaveBeenCalled();
 
     featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: true, Twine_CostLib: false }));
     const router = TestBed.inject(Router);
@@ -562,28 +586,27 @@ describe('AppComponent', () => {
     estDto.name = 'Test Est';
     spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
     component.ngOnInit();
-    component.estimateDtos = [estDto]
+    component.estimateDtos = [estDto];
     spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
     component.ngOnInit();
     expect(component.estimateDtos.length).toBe(1);
   });
 
-  it('should call beforeUnloadHandler and unloadHandler',()=>{
+  it('should call beforeUnloadHandler and unloadHandler', () => {
     locationSpy.and.returnValue('/drawings');
     let multiWindowService = TestBed.inject(MultiWindowService);
-    let clearSpy = spyOn(multiWindowService,'clear');
-    let spy = spyOn(multiWindowService,'saveWindow');
+    let clearSpy = spyOn(multiWindowService, 'clear');
+    let spy = spyOn(multiWindowService, 'saveWindow');
 
     component.beforeUnloadHandler(undefined);
     expect(locationSpy).toHaveBeenCalled();
     expect(clearSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
-    
+
     component.unloadHandler(undefined);
     expect(locationSpy).toHaveBeenCalled();
     expect(clearSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
@@ -596,6 +619,4 @@ describe('AppComponent', () => {
 
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
-
 });
-
