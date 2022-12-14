@@ -104,16 +104,21 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveFolderSuccess, (state, action) => {
-    const updatedFolders = state.folders.map((folder) => ({
-      ...folder,
-      parentId: folder.id === action.movedFolder.id ? action.movedFolder.parentId : folder.parentId,
-      path:
-        folder.id === action.movedFolder.id
-          ? action.movedFolder.path
-          : folder.parentId === action.movedFolder.id
-          ? action.movedFolder.path + '/' + folder.folderName
-          : folder.path,
-    }));
+    const updatedFolders = new Array<AssemblyFolder>();
+
+    state.folders.forEach((folder) => {
+      let updatedFolder = { ...folder };
+      //update movedFolder from this list
+      if (folder.id === action.movedFolder.id) {
+        updatedFolder.path = action.movedFolder.path;
+        updatedFolder.parentId = action.movedFolder.parentId;
+      }
+      //update childrens of movedFolder
+      if (folder.parentId === action.movedFolder.id) {
+        updatedFolder.path = action.movedFolder.path + '/' + folder.folderName;
+      }
+      updatedFolders.push(updatedFolder);
+    });
 
     return {
       ...state,
