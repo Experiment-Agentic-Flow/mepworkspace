@@ -14,15 +14,17 @@ Scenario: Perform a Drawing Compare with Auto Alignment and verify compare compl
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@DrawingCompareLinkedLength
+@DrawingCompareLinkedLength @AutoAlignment
 Scenario: Perform a Drawing Compare with Linked Length and verify annotations
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   And the estimator draws one segment linked length annotation on default layer with default style 
   When the estimator performs a drawing compare with auto alignment
+  And the estimator selects the annotation on resulting compare to drawing 
   Then the estimator validates the linked one segment length Annotation Properties Side Panel for <unitOfMeasure>
   And the estimator switches to the first drawing used in compare
+  And the estimator selects the annotation on old drawing revision
   And the estimator validates the unlinked one segment length Annotation Properties Side Panel for <unitOfMeasure> 
 
     Examples: 
