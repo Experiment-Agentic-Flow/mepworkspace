@@ -34,7 +34,7 @@
       (keyup)="onKeyUpItem($event);"
       (mousewheel)="$event.stopPropagation();"
       [style.background-color]="droplistselectedindex == i ? '#E2E2E7' : ''">
-      {{suggestion.toString()}}
+      {{suggestionToString(suggestion)}}
     </li>
   </ul>
 </div>
