@@ -280,11 +280,11 @@ const appRoutes: Routes = [
   {
     path: 'assemblies',
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],                                                                      
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     data: {
-      breadcrumb: { skip: true },      
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },  
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: '', useDefaultRedirect: true },    
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -292,11 +292,12 @@ const appRoutes: Routes = [
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -304,11 +305,12 @@ const appRoutes: Routes = [
   },
   {
     path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },

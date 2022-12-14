@@ -46,7 +46,10 @@ export class ItemManagerStateService extends StateService {
       map((data) => data.TruEst_ImproveIndustrySelection)
     );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
-    this.accessCraftTableEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable));
+    const license$ = this.licenseFacade.license$;
+    this.accessCraftTableEnabled$ =
+      featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable)) &&
+      license$.pipe(map((item) => item.features.indexOf('FEA-MEP-CRAFTTABLE') > -1));
   }
 
   clearSelectedEstimate() {

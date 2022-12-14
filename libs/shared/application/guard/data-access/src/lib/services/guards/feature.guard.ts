@@ -4,7 +4,6 @@ import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
-
 @Injectable({
   providedIn: 'root',
 })
@@ -18,10 +17,10 @@ export class FeatureGuard implements CanActivate, CanActivateChild {
     return this.activateRoute(childRoute);
   }
 
-  activateRoute(next: ActivatedRouteSnapshot) {    
+  activateRoute(next: ActivatedRouteSnapshot) {
     return this.stateService.license$.pipe(
       switchMap((license) => {
-        if (license.features[next.data?.featureGuard?.name]) {
+        if (license.features.indexOf(next.data?.featureGuard?.name) > -1) {
           return of(true);
         }
 
