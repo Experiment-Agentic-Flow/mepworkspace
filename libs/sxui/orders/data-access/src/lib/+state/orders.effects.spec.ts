@@ -501,7 +501,7 @@ describe('OrdersEffects', () => {
       ] as OrderLineViewModel[];
 
       const orderService = TestBed.inject(OrderService);
-      const sendDigitalOrderSpy = spyOn(orderService, 'sendDigitalOrder').and.returnValue(of(true));
+      const sendDigitalOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
