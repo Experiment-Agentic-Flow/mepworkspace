@@ -3,7 +3,6 @@ import * as ResultFilterActions from './result-filter.actions';
 import * as ResultFilterQuery from './result-filter.selectors';
 import { ScopedStore } from '../scope/scoped.store';
 import { ResultFilterCategory } from '../../models/result-filter-category';
-import { take } from 'rxjs/operators';
 
 @Injectable()
 export class ResultFilterFacade {

@@ -78,6 +78,8 @@ class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
 }
 
 class MockAppliedResultFilterPanelComponent implements IAppliedResultFilterPanelComponent {
+  filterSelected: EventEmitter<string>;
+  clearAllFilters: EventEmitter<void>;
   appliedResultFilters: AppliedResultFilter[];
 }
 
