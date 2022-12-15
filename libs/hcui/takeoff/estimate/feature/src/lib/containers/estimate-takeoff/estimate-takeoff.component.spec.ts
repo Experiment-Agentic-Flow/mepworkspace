@@ -9,13 +9,18 @@ import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
+import { of } from 'rxjs';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
   beforeEach(waitForAsync(() => {
-    const stateService = MockService(StateService);
+    const stateService = MockService(StateService, {
+      hvacIndustryEnabled$: of(false),
+      selectedEstimate$: of(<any>{industry: undefined}),
+      isAssembliesTakeoffEnabled$: of(false),
+    });
 
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule, RouterTestingModule, HttpClientTestingModule, TranslocoModule],

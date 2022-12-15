@@ -50,10 +50,7 @@ const getDeletedTrade = createSelector(getLabEqDbsState,(state:LabEqDbsState)=>s
 const getAllTrades = createSelector(getLabEqDbsState, getTradesLoaded, (state: LabEqDbsState, isLoaded) => {
   return isLoaded ? state.trades : [];
 });
-
-/** ********************************************************************* ******************
-|   *                          CREW SELECTORS START                                     *   |
-*** ********************************************************************* *****************/
+// Crews
 const getCrewLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.crewLoaded);
 const getCrewError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnCrewLoad);
 const getUpdatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedCrew);
@@ -66,16 +63,12 @@ const getAllCrews = createSelector(getLabEqDbsState, getCrewLoaded, (state: LabE
 
 const getCreatedCrew = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdCrew);
 
-const getDeletedLabEqCrew = createSelector(
+const getDeletedCrew = createSelector(
   getLabEqDbsState,
   (state: LabEqDbsState) => {
     return state.deletedCrewId;
   }
 );
-/** ********************************************************************* ******************
-|   *                          CREW SELECTORS END                                       *   |
-*** ********************************************************************* *****************/
-
 
 export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
@@ -99,8 +92,6 @@ export const LabEqDbsQuery = {
   getUpdatedTrade,
   getUpdateTradeError,
   getDeletedTrade,
-
-  /** CREW */
   getCrewLoaded,
   getCrewError,
   getAllCrews,
@@ -108,5 +99,5 @@ export const LabEqDbsQuery = {
   getCrewCreatedId,
   getUpdatedCrew,
   getUpdatedCrewError,
-  getDeletedLabEqCrew
+  getDeletedCrew
 };
