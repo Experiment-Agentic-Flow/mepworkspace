@@ -25,6 +25,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   resultsFilteringSupported = true;
   isSplitPriceLaborEnabled = false;
   resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
+  contentFilters: Array<DiscoveryPropertyFilter> = [];
 
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
 
@@ -103,14 +104,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
     return {
       filters: [
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        },
+        ...this.contentFilters,
         ...resultFilters,
       ],
       search: {
