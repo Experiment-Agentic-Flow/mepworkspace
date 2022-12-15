@@ -11,6 +11,7 @@ import {
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
@@ -23,7 +24,7 @@ import * as LoginOrchestrationActions from '@hcworkspace/shared/application/logi
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
@@ -402,22 +403,22 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.selectEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+      }));
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.selectNextEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectNextEstimate() });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
-    });
-
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.createEstimateSuccess}`, () => {
-      actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
-      const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+      }));
     });
   });
 
