@@ -93,7 +93,7 @@ import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+
 import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
 import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 import { StateService } from '../../application-services/state.service';
-import { LabEqCrewDto, MockLabEqCrewDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -372,7 +372,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           formulas,
           assemblies,
         }) => {
-          const crews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+          const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+          const labEqDbs: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
+          const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
           const systemWbsTypes = allWbsTypes
             .filter((wt) => wt.wbsTypeClient === WbsTypeClients.system)
             .map((wbsTypeDto) => WbsTypeVM.fromDto(wbsTypeDto));
@@ -394,7 +396,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             systemWbses,
             costTypes,
             keyQuantityTypes,
-            crews,
+            labEqDbs,
+            labEqCrews,
+            labEqRateTables,
             formulas,
             uom
           );

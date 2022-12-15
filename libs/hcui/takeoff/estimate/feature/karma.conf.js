@@ -5,7 +5,7 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('hcui/estimate-takeoff/feature');
+  const baseConfig = getBaseKarmaConfig('hcui/takeoff/estimate/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
