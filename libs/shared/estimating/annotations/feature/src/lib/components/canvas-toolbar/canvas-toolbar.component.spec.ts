@@ -1,5 +1,5 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LegendProcessor, ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
@@ -40,7 +40,7 @@ describe('CanvasToolbarComponent', () => {
   let drawing: Drawing;
   let scale: Scale;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     scale = {
       drawingLength: 10.0,
       id: 'scale1',
@@ -117,7 +117,7 @@ describe('CanvasToolbarComponent', () => {
     ]);
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FormsModule, NgSelectModule],
       declarations: [
         CanvasToolbarComponent,
@@ -137,7 +137,7 @@ describe('CanvasToolbarComponent', () => {
         { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);

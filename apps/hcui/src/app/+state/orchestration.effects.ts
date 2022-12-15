@@ -270,9 +270,10 @@ export class OrchestrationEffects {
       ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
       withLatestFrom(this.layersStateService.featureLayers$),
       filter(([action, layersFeature]) => layersFeature),
-      map((action) => {
-        return LayersActions.initializeEstimateTree();
-      })
+      mergeMap((action) => [
+        LayersActions.initializeEstimateTree(),
+        AnnotationsActions.updateCurrentAdderOrElevationValue(null)
+      ])
     )
   );
 
@@ -468,18 +469,6 @@ export class OrchestrationEffects {
       map(() => {
         return GraphicalTakeoffActions.saveTakeoffBySagaCompleted();
       })
-    )
-  );
-
-  saveTakeoffBySagaCompleted$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.saveTakeoffBySagaCompleted),
-      mergeMap(() => [
-        //when the takeoff by SAGA is completed, state properties should be re-initialized
-        //these properties are used for showing/hiding the slider and the grid during takeoff
-        EstimateTakeoffActions.initializeStateForSagaTakeoff(),
-        GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
-      ])
     )
   );
 
