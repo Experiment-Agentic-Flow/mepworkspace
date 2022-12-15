@@ -82,7 +82,9 @@ export class AppComponent implements OnInit {
   idleTimeout: number = 0;
   browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
-  
+  estimateId: string;
+  disableApplication = false;
+
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
   }
@@ -107,10 +109,12 @@ export class AppComponent implements OnInit {
   }
 
   private saveAndClearTabMultiWindowService() {
-    this.multiWindowService.saveWindow();
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.clear();
+    let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+    if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
+      localStorage.setItem(this.estimateId + "-parentTabId", undefined);
     }
+    this.multiWindowService.saveWindow();
+    this.multiWindowService.clear();
   }
 
   constructor(
@@ -170,11 +174,6 @@ export class AppComponent implements OnInit {
         this.featureMenuItems.remove(drawingsMenu);
       }
       this.showEstimateHeader(undefined);
-    });
-    window.addEventListener('storage', function (event: { key: string; newValue: string }): void {
-      if (event.key == 'closeTabs' && event.newValue == 'true' && !this.localStorage.getItem('browserRefresh')) {
-        window.close();
-      }
     });
 
     router.events.subscribe((event) => {
@@ -323,10 +322,9 @@ export class AppComponent implements OnInit {
     });
 
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
+      this.estimateId = id;
       if (this.location.path().match(this.drawingsURL)) {
         this.multiWindowService.name = id;
-      } else if (this.location.path().match(this.estimateURL)) {
-        localStorage.setItem(id + '-parentTabId', this.multiWindowService.id);
       }
     });
 
@@ -349,12 +347,28 @@ export class AppComponent implements OnInit {
       }
     });
 
+    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+
     this.knownWindowsList = this.multiWindowService
       .getKnownWindows()
       .filter((window) => window.id !== this.multiWindowService.id);
 
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+      if (this.location.path().match(this.drawingsURL)) {
+        let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+        if (parentTabId === "undefined" && !this.disableApplication) {
+          this.disableApplication = true;
+          let message = this.translation.translate('app.alertMessage');
+          alert(message);
+        }
+      } else if (this.location.path().match(this.estimateURL)) {
+        let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
+        if (childWindow.length <= 0) {
+          let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+          if(drawingsMenu){ drawingsMenu.selected = false;}
+        }
+      }
     });
   }
 
@@ -497,10 +511,7 @@ export class AppComponent implements OnInit {
     const selectedNavMenu = menuLink?.split('/');
     if (selectedNavMenu) {
       userDataModelValue.selectedNavMenu = selectedNavMenu[1];
-      this.userAppSettingManager.setSettingByKeys(
-        userDataModelValue.selectedNavMenu,
-        FieldPath.nameof<UserDataModelValue>('selectedNavMenu')
-      );
+      this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
     }
     this.navigateTo(menuLink);
   }
@@ -534,8 +545,8 @@ export class AppComponent implements OnInit {
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem('estimateId', this.estimate.id);
-      localStorage.setItem(this.estimate.id + '-parentTabId', this.multiWindowService.id);
+      localStorage.setItem("estimateId", this.estimate.id);
+      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, '_blank');
     }
@@ -550,12 +561,6 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
-  }
-
-  sendMessageToParentTabOnClose() {
-    let estimateId = localStorage.getItem('estimateId');
-    let parentTabId = localStorage.getItem(estimateId + '-parentTabId');
-    this.multiWindowService.sendMessage(parentTabId, 'tabClosed', this.multiWindowService.id);
   }
 
   languageChanged(event: TranslocoEvents) {

@@ -18,7 +18,8 @@
         "main": "libs/shared/user-interface/xng-breadcrumb/src/test.ts",
         "tsConfig": "libs/shared/user-interface/xng-breadcrumb/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/xng-breadcrumb/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/shared-user-interface-xng-breadcrumb"]
     }
   },
   "tags": ["scope:shared", "type:ui"]

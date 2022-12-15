@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared-projects-desktop-ui/projects/feature');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-projects-desktop-ui-projects-feature',
-      outputFile: 'shared-projects-desktop-ui-ui-feature.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/shared-projects-desktop-ui-projects-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
@@ -23,8 +17,8 @@ module.exports = function (config) {
           branches: 100,
           functions: 100,
           lines: 100,
-        }
-      }
+        },
+      },
     },
   });
 };
