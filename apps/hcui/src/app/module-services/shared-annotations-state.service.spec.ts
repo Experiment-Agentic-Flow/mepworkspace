@@ -6,6 +6,7 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -137,6 +138,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ViewsFacade, useFactory: () => viewsFacade },
+        { provide: AnnotationsFacade, useFactory: () => MockService(AnnotationsFacade) },
       ],
     });
   });
@@ -772,6 +774,16 @@ describe('SharedAnnotationStateService', () => {
     expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.updateCurrentAdderOrElevationValue(123);
+    
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123)
+  });
+
   it('Should get drawingNameExists observable from drawings service', () => {
     const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
     const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
@@ -810,5 +822,17 @@ describe('SharedAnnotationStateService', () => {
     subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(measurementSystem);
+  });
+
+  it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.currentAdderOrElevationValue$ = of(456);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(456);
   });
 });

@@ -6,13 +6,13 @@ import { tap } from 'rxjs/operators';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router) { }
+  constructor(private readonly actions$: Actions, private readonly router: Router) { }
 
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
       tap(() => {
-          this.router.navigate([''])
+          this.router.navigate(['']);
         })
       ),
     { dispatch: false }

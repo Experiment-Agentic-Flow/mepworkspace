@@ -1,4 +1,3 @@
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -64,6 +63,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -76,7 +76,7 @@ import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
@@ -184,6 +184,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       enableAddersElevation$: of(true),
       userId$: of(),
       enableDetachedWindows$: of(true),
+      currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',
@@ -279,6 +280,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
       selectedEstimateMeasurementSystem$: of(),
+      updateCurrentAdderOrElevationValue(value) {},
     } as StateService;
 
     canvasStateService = <any>{
@@ -670,12 +672,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderElevationMode).toEqual('Elevation');
     });
 
-    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode', () => {
+    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is null', () => {
       component.adderElevationMode = 'Elevation';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Adder',
         adderValue: 15,
       });
+      stateService.currentAdderOrElevationValue$ = of(null);
 
       component.ngOnInit();
 
@@ -684,21 +687,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderCanvasValue).toBe(15);
     });
 
-    it('should not set adder value using the user\'s canvas settings adder value if not in "Adder" mode', () => {
+    it('should set adder value using the estimates currentAdderOrElevationValue adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is not null', () => {
+      component.adderElevationMode = 'Elevation';
+      stateService.canvasSettings$ = of(<any>{
+        verticalLength: 'Adder',
+        adderValue: 15,
+      });
+      stateService.currentAdderOrElevationValue$ = of(47);
+
+      component.ngOnInit();
+
+      expect(component.canvasSettingsAdderValue).toBe(47);
+      expect(component.adderOrElevationValue).toBe(47);
+      expect(component.adderCanvasValue).toBe(47);
+    });
+
+
+    it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
       component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: 999,
       });
+      stateService.currentAdderOrElevationValue$ = of(27.45);
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
 
+
       component.ngOnInit();
 
-      expect(component.canvasSettingsAdderValue).toBe(15);
-      expect(component.adderOrElevationValue).toBe(15);
-      expect(component.adderCanvasValue).toBe(15);
+      expect(component.canvasSettingsAdderValue).toBe(27.45);
+      expect(component.adderOrElevationValue).toBe(27.45);
+      expect(component.adderCanvasValue).toBe(27.45);
     });
   });
 
@@ -815,6 +836,46 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
+      });
+
+      it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = 25;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = null;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = 0;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        component.adderElevationMode = "Adder";
+        component.adderOrElevationValue = 25;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
@@ -1311,9 +1372,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
       simpleCommandNames.forEach((simpleCommandName) =>
         it(`should set given ${simpleCommandName} command as active`, () => {
-          component.onToolSelected(toolsProvider[simpleCommandName]);
+          component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
 
-          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
+          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
         })
       );
 
@@ -1343,7 +1404,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             fill: 'pink',
           };
 
-          component.onToolSelected(toolsProvider[toolCommandName]);
+          component.onToolSelected(toolsProvider[toolCommandName] as CanvasCommand);
 
           const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
           expect(command.tool.style).toEqual({
@@ -1921,8 +1982,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           component.calculatedScale = {
             drawingUoM: { isMetric: true },
-            screenLength: 10,
-            drawingLength: 1,
+            screenLength: 3.56,
+            drawingLength: 12.34,
           };
 
           spyOn(component, 'calculateScaleMultiplierRatio');
@@ -1946,11 +2007,11 @@ describe('DrawingsCanvasBaseComponent', () => {
             (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
               expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
                 drawingId: 'activeDrawingId',
-                drawingLength: 1,
+                drawingLength: 12.34,
                 drawingUoM: { isMetric: true },
                 id: 'new-guid',
-                name: '10.00cm = 1.00m',
-                screenLength: 10,
+                name: '3.56cm = 12.34m',
+                screenLength: 3.56,
               });
               done();
             });
@@ -1966,11 +2027,11 @@ describe('DrawingsCanvasBaseComponent', () => {
             (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
               expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
                 drawingId: 'activeDrawingId',
-                drawingLength: 1,
+                drawingLength: 12.34,
                 drawingUoM: { isMetric: false },
                 id: 'new-guid',
-                name: `10.00" = 1'`,
-                screenLength: 10,
+                name: `1" = 12.34'`,
+                screenLength: 3.56,
               });
               done();
             });
@@ -1993,7 +2054,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
             expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               jasmine.objectContaining({
-                name: '10.00cm = 1.00m',
+                name: '3.56cm = 12.34m',
               })
             );
             expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
@@ -2008,7 +2069,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
             expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               jasmine.objectContaining({
-                name: '10.00" = 1\'',
+                name: '1" = 12.34\'',
               })
             );
             expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
@@ -3459,30 +3520,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isScaleSet).toBeTruthy();
     }));
 
-    it('should set adder value using the user\'s canvas adder value if in "Adder" mode', () => {
-      const selectedDrawing = {};
-      component.adderElevationMode = 'Adder';
-      component.canvasSettingsAdderValue = 42;
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.adderCanvasValue).toEqual(42);
-      expect(component.adderOrElevationValue).toEqual(42);
-    });
-
-    it('should not set adder value using the user\'s canvas adder value if not in "Adder" mode', () => {
-      const selectedDrawing = {};
-      component.adderElevationMode = 'Elevation';
-      component.canvasSettingsAdderValue = 0;
-      component.adderCanvasValue = 22;
-      component.adderOrElevationValue = 22;
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.adderCanvasValue).toEqual(22);
-      expect(component.adderOrElevationValue).toEqual(22);
-    });
-
     it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
@@ -3587,22 +3624,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('drawing changed', () => {
-      it('should reset adderOrElevationValue to null if in Elevation mode', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        component.ngOnInit();
-        fixture.detectChanges();
-        component.adderOrElevationValue = 200;
-        component.adderElevationMode = 'Elevation';
-
-        //fixture.detectChanges();
-
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
-
-        expect(component.adderOrElevationValue).toEqual(null);
-      });
-
       it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
         spyOn(component, 'closeFilterAndViewsPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
@@ -3785,8 +3806,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.adderOrElevationValue).toEqual(10.25);
       });
 
-      it('should set adder value for the canvas if in "Adder" mode', () => {
+      it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         const setElevationSpy = spyOn(component, 'setElevation');
+        spyOn(stateService,'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
@@ -3794,6 +3816,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.adderCanvasValue).toBe(10.25);
         expect(setElevationSpy).not.toHaveBeenCalled();
+        expect(stateService.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
       });
 
       it('should call to set elevation value if in "Elevation" mode', () => {

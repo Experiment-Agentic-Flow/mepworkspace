@@ -67,6 +67,7 @@ import {
   withLatestFrom,
 } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -88,6 +89,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
+  @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
 
   readonly unsubscribe = new Subject();
   alive = true;
@@ -141,8 +145,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFiltersInUse = false;
   showAdderElevationPane = false;
   adderCanvasValue = 0;
-  adderOrElevationValue = 0;
+  adderOrElevationValue? = 0;
   canvasSettingsAdderValue = 0;
+  selectedEstimateAdderValue = null;
   activeTool: string;
   SPACE_BAR = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
@@ -177,7 +182,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     })
   );
 
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
   isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
   isMultiPageRunDrawingChanged = false;
 
@@ -185,7 +189,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private activeDrawingSearches: SearchResult[];
   private selectedSubJob: SubJob;
   public calculatedScale: any;
-  @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
+
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -455,10 +459,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
-        if (this.adderElevationMode === 'Elevation') {
-          this.adderOrElevationValue = null;
-        }
-
         if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
           this.closeFilterAndViewsPanel();
         }
@@ -552,16 +552,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureSaveOverlaysFeature) => (this.isSaveOverlaysFeatureEnabled = featureSaveOverlaysFeature));
 
-    this.stateService.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((settings) => {
-      this.adderElevationMode = settings.verticalLength;
-      if (this.adderElevationMode === 'Adder') {
-        this.canvasSettingsAdderValue = settings.adderValue;
+    combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([settings, currentAdderOrElevationValue]) => {
+        this.adderElevationMode = settings.verticalLength;
+        if (this.adderElevationMode === 'Adder') {
+          this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
+        } else if (this.adderElevationMode === 'Elevation') {
+          this.canvasSettingsAdderValue = currentAdderOrElevationValue;
+        }
         this.setDefaultAddersValue();
-      }
-    });
+      });
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
+
+      if (
+        this.activeTool == 'connectedLine' &&
+        this.adderElevationMode === 'Elevation' &&
+        this.adderOrElevationValue !== null &&
+        this.adderOrElevationValue !== 0
+      ) {
+        this.adderElevationPane?.enableCommitButton();
+      }
 
       if (this.activeTool !== 'connectedLine') {
         this.toggleAdderElevationPane(false);
@@ -769,6 +782,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Elevation') {
       this.setElevation(this.adderOrElevationValue);
     }
+
+    this.stateService.updateCurrentAdderOrElevationValue(value);
   }
 
   onDrawingSearchChanged(searchText: string) {
@@ -792,9 +807,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.canvasToolbar.openScaleSelector();
       }, 5);
-    }
-    if (this.adderElevationMode === 'Adder') {
-      this.setDefaultAddersValue();
     }
 
     this.cancelMerge();
@@ -1040,10 +1052,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.calculatedScale.drawingId = this.activeDrawing.id;
   }
 
-  private generateScaleName(scale: Scale) {
-    return scale.drawingUoM.isMetric
-      ? `${(scale.screenLength / 1.0).toFixed(2)}cm = ${(scale.drawingLength / 1.0).toFixed(2)}m`
-      : `${(scale.screenLength / scale.drawingLength).toFixed(2)}" = 1'`;
+  private generateScaleName(calibratedScale: Scale) {
+    if (calibratedScale.drawingUoM.isMetric) {
+      return `${(calibratedScale.screenLength / 1.0).toFixed(2)}cm = ${(calibratedScale.drawingLength / 1.0).toFixed(
+        2
+      )}m`;
+    }
+
+    return `1" = ` + calibratedScale.drawingLength + `'`;
   }
 
   private enableCalibrateScaleMode() {
