@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, } from '@ngneat/transloco';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common";
@@ -8,14 +8,14 @@ import { EstimateItem } from "../data/EstimateItem";
 import { EstimateFieldsLoader } from './EstimateFieldsLoader';
 
 describe('EstimateFieldsLoader', () => {
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
-        imports: [ TranslocoTestingModule ],
-        providers: [
-            { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-        ]
-        }).compileComponents();
-    }));
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+                imports: [ TranslocoTestingModule ],
+                providers: [
+                    { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+                ]
+                }).compileComponents();
+    });
 
     it('Coverage', () => {
         const translation = TestBed.inject(TranslocoService);
