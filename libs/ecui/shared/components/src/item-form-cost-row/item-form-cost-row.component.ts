@@ -209,7 +209,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                         this.setUpProdUnits(logic);
                     } else if (isCode) {
-                      logic.setUpCrews(this.itemRow.collections.crews);
+                      logic.setUpCrews(this.itemRow.collections.labEqCrews);
                     }
                     
                     // we are definitly not showing placeholders anymore.  It is just cluttered looking.  Tim agrees.

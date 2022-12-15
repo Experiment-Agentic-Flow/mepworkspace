@@ -1,20 +1,22 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   TakeoffAddItemComponentReadyEventArgs,
-  TakeoffCommittedEventArgs,
+  TakeoffCommittedEventArgs
 } from '@hcworkspace/takeoff/estimate/feature';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/feature';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CompareDrawingsBaseComponent } from 'libs/shared/estimating/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -22,33 +24,32 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
 
     const stateServiceStub = MockService(StateService, {
-      currentAnnotation$: EMPTY,
-      isAnnotationGroupUpdated$: EMPTY,
-      featureAutomaticFittings$: EMPTY,
-      isAnnotationGroupDeleted$: EMPTY,
+      selectedEstimate$: of(<any>{ industry: undefined }),
+      currentAnnotation$: of(<any>{ id: '12345' }),
+      isAnnotationGroupUpdated$: of(false),
+      featureAutomaticFittings$: of(false),
+      isAnnotationGroupDeleted$: of(false),
       currentLineItemQuantity$: EMPTY,
-      selectedDrawing$: EMPTY,
-      selectedEstimateId$: of(undefined),
-      isAssembliesTakeoffEnabled$: EMPTY,
-      currentAnnotationQuantities$: EMPTY,
-      annotationGroups$: EMPTY,
-      isDevAddTakeoffSagaEnabled$: EMPTY,
-      isAutoFittingsToggled$: EMPTY,
-      selectedLineItem$: EMPTY,
-      userId$: of(undefined),
-      hvacIndustryEnabled$: EMPTY,
+      selectedDrawing$: of(<any>{}),
+      selectedEstimateId$: of('1234'),
+      isAssembliesTakeoffEnabled$: of(false),
+      currentAnnotationQuantities$: of(<any>{}),
+      annotationGroups$: of(<any>[]),
+      isDevAddTakeoffSagaEnabled$: of(false),
+      isAutoFittingsToggled$: of(false),
+      selectedLineItem$: of(),
+      userId$: of('12343'),
+      hvacIndustryEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -58,8 +59,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
-      saveAnnotationsSuccess$: EMPTY,
-      updateScaleSuccess$: EMPTY,
+      saveAnnotationsSuccess$: of(false),
+      updateScaleSuccess$: of(false),
       deleteTakeoff: () => {},
       saveAnnotations: () => {},
       updateAnnotationGroup: () => {},
@@ -72,7 +73,7 @@ describe('GraphicalTakeoffComponent', () => {
       createTakeoffHubConnection: () => {},
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
@@ -84,14 +85,22 @@ describe('GraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
-        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacade },
+        { provide: StateService, useValue: stateServiceStub },
+        { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
+        { provide: NavigationFacade, useValue: navigationFacadeStub },
+        { provide: ToastService, useValue: toastServiceStub },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
       ],
     }).compileComponents();
-  }));
+  });
+
+  it('should create component', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
@@ -1437,8 +1446,7 @@ describe('GraphicalTakeoffComponent', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);    
     fixture.detectChanges();
 
     const mockEventData = {
@@ -1450,6 +1458,8 @@ describe('GraphicalTakeoffComponent', () => {
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
+
+    fixture.detectChanges();
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     const annotationDetails = {

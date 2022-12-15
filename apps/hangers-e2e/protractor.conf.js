@@ -1,10 +1,10 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
-let SpecReporter = require('/usr/lib/node_modules/jasmine-spec-reporter').SpecReporter;
-let Jasmine2HtmlReporter = require('/usr/lib/node_modules/protractor-jasmine2-html-reporter');
-let HtmlReporter = require('/usr/lib/node_modules/protractor-beautiful-reporter');
-let jasmineReporters = require('/usr/lib/node_modules/jasmine-reporters');
+let HtmlReporter = require('protractor-beautiful-reporter');
+var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
+const { SpecReporter } = require('jasmine-spec-reporter');
+var jasmineReporters = require('jasmine-reporters');
 
 exports.config = {
   allScriptsTimeout: 30000,

@@ -815,12 +815,6 @@ describe('AlertSetupComponent', () => {
     expect(component.triggerIsCount).toBeFalse();
   });
 
-  it('should return null from processEmails if there are no emails entered', () => {
-    component.alertForm.value.alertsEmailSharing = [];
-
-    expect(component.processEmails()).toEqual(null);
-  });
-
   it('should delete and add emails properly in processEmails', () => {
     component.alertForm.value.alertsEmailSharing = ['email2@gmail.com', 'email3.gmail.com'];
     component.alert.emailSharing = [

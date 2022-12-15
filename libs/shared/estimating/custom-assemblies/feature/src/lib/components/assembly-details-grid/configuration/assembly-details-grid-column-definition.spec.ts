@@ -180,5 +180,30 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeTruthy();
     });
+
+    [
+      {expected: false, value: 10.23, measureType: 'Count'},
+      {expected: true, value: 10, measureType: 'Count'},
+      {expected: true, value: 10.23, measureType: 'Length'},
+    ].forEach((testCase) =>
+      it("should validate quantity for count items", () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+
+        const eventArg= {
+          value: testCase.value,
+          data: {
+            measureType: testCase.measureType,
+            quantity: { oldValue: 1, value: 1 },
+          }
+        }
+
+        const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+        const result = definitions.validateQuantityForCountItems(eventArg);
+        expect(result).toEqual(testCase.expected);
+      })
+    );
   });
 });
