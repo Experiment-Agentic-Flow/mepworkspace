@@ -47,6 +47,14 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
+        this.discoverySearchAdapter.contentFilters = [{
+          property: 'ContinentCode',
+          values: ['EU'],
+        },
+        {
+          property: 'TradeDisciplines',
+          values: ['electrical'],
+        }];
         this.discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
           providerName: translation.providerName,
