@@ -23,10 +23,11 @@
                     <label for="forecastProductOrCommodity">Product or Commodity to Model</label>
 
                     <ng-select
-                        id="forecast-product-or-commodity"
                         formControlName="forecastProductOrCommodity"
+                        id="forecast-product-or-commodity"
                         [items]="itemList"
                         [multiple]="false"
+                        ngDefaultControl
                     >
                         <ng-template ng-option-tmp let-item="item">
                             <div title="{{item}}">{{item}}</div>
