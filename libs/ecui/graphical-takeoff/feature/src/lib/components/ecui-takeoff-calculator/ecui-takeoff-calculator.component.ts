@@ -16,6 +16,7 @@ import { StateService } from '../../application-services/state.service'
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
+//Note: This component used as template child of existing annotation properties
 @Component({
   selector: 'ecui-takeoff-calculator',
   templateUrl: './ecui-takeoff-calculator.component.html',
@@ -72,8 +73,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
         this.selectAnnotationAndValue();
       }
     });
-
-
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
       if (value.event === "estimateItemSelected") {
