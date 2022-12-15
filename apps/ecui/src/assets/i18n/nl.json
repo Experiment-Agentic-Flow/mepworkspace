@@ -60,7 +60,8 @@
     "signOutButton": "Afmelden",
     "help": "nl - Help",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
-    "expandNav": "Het deelvenster Navigatie uitvouwen"
+    "expandNav": "Het deelvenster Navigatie uitvouwen",
+    "alertMessage": "nl - The Parent Tab has been closed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
@@ -99,8 +100,18 @@
   "costItems": {
     "placeHolders": {
       "labEqCrew": "nl - Choose",
-      "labEqPiece": "nl - Choose"
+      "labEqEquipmentCode": "nl - Choose"
     }
+  },
+  "labor": {
+    "chooseCrew": "nl - Choose Crew",
+    "crew": "nl - Labor Crew",
+    "database": "nl - Labor Database",
+    "rateTable": "nl - Labor Rate Table",
+    "rateTableColumn": "nl - Labor Rate Table Column",
+    "compositeRate": "nl - Composite Labor Rate",
+    "crewRate": "nl - Crew Labor Rate",
+    "clearAllFields": "nl - Clear All Fields"
   },
   "wbs": {
     "title": "WBS-systeemniveautabel",

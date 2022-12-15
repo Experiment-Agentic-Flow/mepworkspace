@@ -396,5 +396,11 @@ namespace MEP.automation.core.Helpers
     public void PressDownArrowKey() => _actions.SendKeys(Keys.ArrowDown).Perform();
 
     public void PressPageDownKey() => _actions.SendKeys(Keys.PageDown).Perform();
+
+    public void PressDisconnectedShortcutKey()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.KeyDown("g").Perform();
+    }
   }
 }

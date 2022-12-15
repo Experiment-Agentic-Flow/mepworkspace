@@ -60,7 +60,8 @@
     "signOutButton": "Sign Out",
     "help": "Help",
     "collapseNav": "Collapse the Navigation panel",
-    "expandNav": "Expand the Navigation panel"
+    "expandNav": "Expand the Navigation panel",
+    "alertMessage": "The Parent Tab has been closed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
@@ -99,8 +100,18 @@
   "costItems": {
     "placeHolders": {
       "labEqCrew": "Choose",
-      "labEqPiece": "Choose"
+      "labEqEquipmentCode": "Choose"
     }
+  },
+  "labor": {
+    "chooseCrew": "Choose Crew",
+    "crew": "Labor Crew",
+    "database": "Labor Database",
+    "rateTable": "Labor Rate Table",
+    "rateTableColumn": "Labor Rate Table Column",
+    "compositeRate": "Composite Labor Rate",
+    "crewRate": "Crew Labor Rate",
+    "clearAllFields": "Clear All Fields"
   },
   "wbs": {
     "title": "WBS System-Level Table",
