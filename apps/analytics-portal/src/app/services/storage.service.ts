@@ -85,7 +85,7 @@ export class StorageService {
     this.write(this.keyChildCustomerName, name, StorageType.session);
   }
 
-  public clearChildCustomerId(): void {
+  public clearChildCustomer(): void {
     this.clear(this.keyChildCustomerId, StorageType.session);
     this.clear(this.keyChildCustomerName, StorageType.session);
   }

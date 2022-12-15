@@ -72,7 +72,7 @@ describe('StorageService', () => {
 
   it('should clear customer_id without error when client storage is supported when calling clearReportChildCustomerId()', () => {
     service.isClientStorageSupported = true;
-    service.clearChildCustomerId();
+    service.clearChildCustomer();
     const result = service.getChildCustomerId();
     expect(result).toEqual(null);
   });

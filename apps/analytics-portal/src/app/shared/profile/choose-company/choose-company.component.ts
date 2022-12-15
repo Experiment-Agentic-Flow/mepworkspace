@@ -14,6 +14,7 @@ import { ChooseCompanyViewModel } from '../../../../../src/app/models/choose-com
 import { CustomerModel } from '../../../models/customer-model';
 import { StorageService } from '../../../services/storage.service';
 import { Router } from '@angular/router';
+import { IdentityService } from '../../../services/identity.service';
 
 @Component({
   selector: 'app-choose-company',
@@ -48,6 +49,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public storageService: StorageService,
     public errorService: ErrorService,
+    public identityService: IdentityService,
     private router: Router) {
   }
 
@@ -338,11 +340,18 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
 
       // Apply persistent options to session storage
       this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
-      this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
-       this.stateService.effectiveParentCustomer.name);
     }
+    else{
+      this.storageService.clearReportRoleChoice();
+    }
+
+    this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
+      this.stateService.effectiveParentCustomer.name);
+
     this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
-    this.stateService.effectiveChildCustomer.name);
+      this.stateService.effectiveChildCustomer.name);
+
+    this.identityService.addCustomerIdClaims();
   };
 
   public close(goBack: boolean): void {

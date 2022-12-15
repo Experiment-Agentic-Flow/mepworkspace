@@ -21,6 +21,8 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
+import { CustomClaim } from '../models/requests/custom-claim';
+import { AuthorizationSession } from '../models/responses/authorization-session';
 import { UserInformationWrapper } from '../models/user-information-wrapper';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
@@ -76,5 +78,10 @@ export class UserService {
     const url = `${this.baseUrl}/UpdateTerms/${appId}/${tosAccepted}/${tosVersion}`;
     return this.http.post<string>(url, {})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+  public addClaim(claims: CustomClaim[]): Observable<AuthorizationSession>{
+    const url = `${this.baseUrl}/AddClaim`;
+    return this.http.post<AuthorizationSession>(url, claims).
+      pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 }

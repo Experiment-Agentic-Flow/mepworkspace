@@ -169,6 +169,7 @@ export class StateService {
 
   //TODO make these role agnostic, everyone can store
   public get effectiveParentCustomer(): CustomerModel {
+    this.clearBadStorage();
     if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
       //FOR INTERNAL
       if (this.subjectSelectedParentCustomer.getValue() === null) {
@@ -191,26 +192,19 @@ export class StateService {
   }
 
   public get effectiveChildCustomer(): CustomerModel {
-    const child = this.subjectSelectedChildCustomer.getValue();
-    if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      // FOR INTERNAL
-      if (this.subjectSelectedChildCustomer.getValue() === null) {
-        if(this.storageService.getChildCustomerId() === null){
-          // no child id is set or stored
-          this.subjectSelectedChildCustomer.next(this.currentUserCustomer);
-        }
-        else{
-          // child id is not set but one is stored
-          this.subjectSelectedChildCustomer.next(this.childCustomerFromStorage);
-        }
+    this.clearBadStorage();
+    if (this.subjectSelectedChildCustomer.getValue() === null) {
+      if(this.storageService.getChildCustomerId() === null){
+        // no child id is set or stored
+        this.subjectSelectedChildCustomer.next(this.currentUserCustomer);
       }
-      // child id is set
-      return this.subjectSelectedChildCustomer.getValue();
+      else{
+        // child id is not set but one is stored
+        this.subjectSelectedChildCustomer.next(this.childCustomerFromStorage);
+      }
     }
-    else{
-      // FOR NON INTERNAL
-      return child ? child : this.currentUserCustomer;
-    }
+    // child id is set
+    return this.subjectSelectedChildCustomer.getValue();
   }
 
   private get currentUserCustomer(): CustomerModel{
@@ -381,6 +375,17 @@ export class StateService {
   private setUnreadNotificationCount(list: NotificationViewModel[]) {
     const unreadCount = list.filter(x => x.isRead === false).length;
     this.subjectUnreadNotificationCount.next(unreadCount);
+  }
+
+  private clearBadStorage(){
+    if((this.currentUser.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase()
+    && this.currentUser.customerId !== +this.storageService.getParentCustomerId()) ||
+    (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase() &&
+      this.storageService.getReportRoleChoice() === null)){
+      this.storageService.clearReportRoleChoice();
+      this.storageService.clearParentCustomer();
+      this.storageService.clearChildCustomer();
+    }
   }
 
 }
