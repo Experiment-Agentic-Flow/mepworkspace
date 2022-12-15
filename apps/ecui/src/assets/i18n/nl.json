@@ -99,8 +99,18 @@
   "costItems": {
     "placeHolders": {
       "labEqCrew": "nl - Choose",
-      "labEqPiece": "nl - Choose"
+      "labEqEquipmentCode": "nl - Choose"
     }
+  },
+  "labor": {
+    "chooseCrew": "nl - Choose Crew",
+    "crew": "nl - Labor Crew",
+    "database": "nl - Labor Database",
+    "rateTable": "nl - Labor Rate Table",
+    "rateTableColumn": "nl - Labor Rate Table Column",
+    "compositeRate": "nl - Composite Labor Rate",
+    "crewRate": "nl - Crew Labor Rate",
+    "clearAllFields": "nl - Clear All Fields"
   },
   "wbs": {
     "title": "WBS-systeemniveautabel",

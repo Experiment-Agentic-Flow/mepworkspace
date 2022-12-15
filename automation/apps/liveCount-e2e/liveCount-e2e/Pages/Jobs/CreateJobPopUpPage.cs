@@ -17,7 +17,7 @@ namespace liveCount_e2e.Pages.Jobs
     private IWebElement CreateJobPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     private IWebElement JobNameField => WebDriver.FindElement(By.Id("estimateName"));
     private IWebElement JobNameFieldValidationMessage => WebDriver.FindElement(By.ClassName("theme-input-error-message"));
-    private IReadOnlyCollection<IWebElement> MeasurementUnitsRadioButtons => WebDriver.FindElements(By.ClassName("theme-radio-label"));
+    private By _byMeasurementUnitsRadioButtons => (By.ClassName("theme-radio-label"));
     private IWebElement CreateButton => WebDriver.FindElement(By.Id("btnCreateNewEstimate"));
     private IWebElement CancelButton => WebDriver.FindElement(By.Id("btnCancelNewEstimate"));
 
@@ -32,7 +32,7 @@ namespace liveCount_e2e.Pages.Jobs
       ActionsHelper.SendKeys(JobNameField, JobName);
     }
     public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(JobNameFieldValidationMessage, By.ClassName("theme-input-error-message"));
-    public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickSpecificRecord(MeasurementUnitsRadioButtons, unitOfMeasure);
+    public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickOnEqualText(_byMeasurementUnitsRadioButtons, unitOfMeasure);
     public void ClickCreateButton() => ActionsHelper.Click(CreateButton);
     public void WaitforInvisibilityOfCreateJobButton() => WaitHelper.WaitUntilElementIsInvisible(By.Id("btnCreateNewEstimate"));
     public void ClickCancelButton() => ActionsHelper.Click(CancelButton);
