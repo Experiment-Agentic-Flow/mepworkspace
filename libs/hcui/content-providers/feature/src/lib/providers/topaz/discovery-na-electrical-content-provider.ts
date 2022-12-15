@@ -53,6 +53,14 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
+        this.discoverySearchAdapter.contentFilters = [{
+          property: 'ContinentCode',
+          values: ['NA'],
+        },
+        {
+          property: 'TradeDisciplines',
+          values: ['electrical'],
+        }];
         this.discoverySearchAdapter.isSplitPriceLaborEnabled = this.isSplitPriceLaborEnabled;
         this.discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
