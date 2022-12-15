@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -10,6 +10,7 @@ import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableId } from '../../models/tables';
 import { TablesHelper } from '../../utils/table.helper';
+import { LabEqRateTable } from '../labeqratetable/labeqratetable-viewrec-manager';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
@@ -28,7 +29,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   crewsTable: LabEqDbTableDefinition;
   crewsTableType = TableId.crews;
 
-  rates$ = of([]);
+  rates$ = this.labEqDbsFacade.allRatetables$;
   rateTable: LabEqDbTableDefinition;
   rateTableType = TableId.rateTables;
 
@@ -154,5 +155,22 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   OnBlendedRateTableDelete(id: string) {
     this.labEqDbsFacade.deleteBlendedRateTableById(id);
+  }
+
+  //Ratetables
+  OnRatetableCreateItem(item: LabEqItem) {
+    debugger;
+    const updatedItem = item as LabEqRateTableDto;
+    updatedItem.databaseId = this.currentDbId;
+
+    this.labEqDbsFacade.createRatetable(updatedItem);
+  }
+
+  OnRatetableUpdateItem(item: LabEqItem) {
+    this.labEqDbsFacade.updateRatetable(item as LabEqRateTableDto);
+  }
+
+  OnRatetableDeleteItem(id: string) {
+    this.labEqDbsFacade.deleteRatetableById(id);
   }
 }

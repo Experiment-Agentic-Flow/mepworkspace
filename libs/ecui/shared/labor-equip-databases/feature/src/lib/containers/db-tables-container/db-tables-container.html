@@ -13,7 +13,10 @@
     id="rates-table"
     [items]="rates$"
     [table]="rateTable"
-    [tableType]="rateTableType">
+    [tableType]="rateTableType"
+    (createItem)="OnRatetableCreateItem($event)"
+    (updateItem)="OnRatetableUpdateItem($event)"
+    (deleteItem)="OnRatetableDeleteItem($event)">
   </twineworkspace-labor-equipment-dbs-table>
   
   <twineworkspace-labor-equipment-dbs-table 
