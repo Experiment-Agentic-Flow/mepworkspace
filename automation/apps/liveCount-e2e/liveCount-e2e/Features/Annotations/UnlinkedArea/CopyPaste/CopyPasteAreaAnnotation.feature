@@ -1,5 +1,5 @@
 @ignore @CopypasteUnlinkedAreaAnnotation
-Feature: Copy and Paste Arrow Annotation
+Feature: Copy and Paste Area Annotation
 
 @ignore @copyPasteUnlinkedAreaAnnotationDefaultLayerStyleSameDrawing
 Scenario: Copy Paste an unlinked area annotation with default layer and style on same drawing
@@ -30,7 +30,7 @@ Scenario: Copy Paste an unlinked area annotation with custom layer and style on 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @copyPasteUnlinkedAreaAnnotationDefaultLayerStyleDifferentDrawing
+@ignore @copyPasteUnlinkedAreaAnnotationDefaultLayerStyleDifferentDrawin
 Scenario: Copy Paste an unlinked area annotation on different drawing default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

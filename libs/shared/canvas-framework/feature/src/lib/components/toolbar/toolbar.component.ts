@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -23,7 +24,8 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private hotkeysService: HotkeysService,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private toolHotkeyService: ToolHotkeyService,
+    private translocoService: TranslocoService,
   ) {}
 
   ngOnInit() {
@@ -61,16 +63,15 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     tools.forEach((tool) => {
-      const binding = tool.hotkey && keybindings[tool.hotkey];
+      const binding = this.toolHotkeyService.getHotkeyBindingFromTool(tool, keybindings);
       if (!binding) {
         return;
       }
 
-      this.hotkeysService.add(
-        new Hotkey(
-          binding,
-          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-            const e: ExtendedKeyboardEvent = event;
+      const hotkey = new Hotkey(
+        binding,
+        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+          const e: ExtendedKeyboardEvent = event;
             e.returnValue = false; // Prevent bubbling
 
             if (tool.enabled && !this.readOnly) {
@@ -78,17 +79,18 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
             }
 
             return e;
-          },
-          undefined,
-          tool.name
-        )
+        },
+        undefined,
+        tool.name
       );
+
+      this.toolHotkeyService.addOrReplaceHotkey(hotkey);
     });
   }
 
-  unbindKeys(tools: Array<CanvasCommand>) {
+  private unbindKeys(tools: CanvasCommand[]) {
     tools
-      .filter((tool) => !!tool.hotkey)
+      .filter((tool) => tool.hotkey || tool.hotkeysCombo)
       .forEach((tool) => {
         const existingHotKey = this.hotkeysService.hotkeys.find((x) => x.description === tool.name);
         if (existingHotKey) {

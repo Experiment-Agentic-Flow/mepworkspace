@@ -9,14 +9,17 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
+import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { ToolbarComponent } from './toolbar.component';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
   let fixture: ComponentFixture<ToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
+  let hotkeysService: HotkeysService;
   let legendProcessor: LegendProcessor;
   let stateService: StateService;
+  let toolHotkeyService: ToolHotkeyService;
   let selectTool;
   let panTool;
   let annotationTool;
@@ -37,6 +40,11 @@ describe('ToolbarComponent', () => {
     activeCanvasService.isCrossHairEnabled$ = of(false);
     activeCanvasService.toggleAnnotations$ = EMPTY;
 
+    hotkeysService = MockService(HotkeysService, {
+      hotkeys: [{ description: 'Show / hide this help menu' } as Hotkey],
+    });
+    spyOnAllFunctions(hotkeysService);
+
     stateService = MockService(StateService);
     stateService.keyboardShortcuts$ = NEVER;
     stateService.selectedDrawing$ = NEVER;
@@ -44,22 +52,19 @@ describe('ToolbarComponent', () => {
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
+    toolHotkeyService = MockService(ToolHotkeyService);
+    spyOnAllFunctions(toolHotkeyService);
+
     TestBed.configureTestingModule({
       declarations: [ToolbarComponent],
       imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
       providers: [
-        {
-          provide: HotkeysService,
-          useFactory: () => ({
-            add: () => {},
-            remove: () => {},
-            hotkeys: [{ description: 'Show / hide this help menu' }],
-          }),
-        },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: HotkeysService, useValue: hotkeysService },
         { provide: LegendProcessor, useValue: legendProcessor },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
+        { provide: ToolHotkeyService, useValue: toolHotkeyService },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
   }));
@@ -243,19 +248,18 @@ describe('ToolbarComponent', () => {
   });
 
   it('should bind hotkeys if keybindings provided', () => {
-    const hotKeysService = TestBed.inject(HotkeysService);
-    spyOn(hotKeysService, 'add');
-
+    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+      return keybindings[tool.hotkey];
+    }) as ToolHotkeyService['getHotkeyBindingFromTool']);
     const keyboardShortcuts = {
       [KEY_BINDING_ACTION.pan]: 'p',
       [KEY_BINDING_ACTION.select]: 's',
     } as KeyboardShortcuts;
-    const keyboardShortcutsSubject = new BehaviorSubject<KeyboardShortcuts>(keyboardShortcuts);
-    stateService.keyboardShortcuts$ = keyboardShortcutsSubject;
+    stateService.keyboardShortcuts$ = of(keyboardShortcuts);
 
     component.ngOnInit();
 
-    const hotkeyAddCalls = (hotKeysService.add as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
     expect(hotkeyAddCalls.length).toBe(2);
 
     const selectHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
@@ -272,19 +276,18 @@ describe('ToolbarComponent', () => {
   });
 
   it('should not try to bind if keybinding is not provided', () => {
-    const hotKeysService = TestBed.inject(HotkeysService);
-    spyOn(hotKeysService, 'add');
-
+    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+      return keybindings[tool.hotkey];
+    }) as ToolHotkeyService['getHotkeyBindingFromTool']);
     const keyboardShortcuts = {
       [KEY_BINDING_ACTION.select]: 's',
       // will not provide [KEY_BINDING_ACTION.pan]: 'p',
     } as KeyboardShortcuts;
-    const keyboardShortcutsSubject = new BehaviorSubject<KeyboardShortcuts>(keyboardShortcuts);
-    stateService.keyboardShortcuts$ = keyboardShortcutsSubject;
+    stateService.keyboardShortcuts$ = of(keyboardShortcuts);
 
     component.ngOnInit();
 
-    const hotkeyAddCalls = (hotKeysService.add as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
     expect(hotkeyAddCalls.length).toBe(1); // tried to bind a single one
 
     const selectHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
@@ -292,13 +295,11 @@ describe('ToolbarComponent', () => {
   });
 
   it('should not bind hotkeys if no keybindings provided', () => {
-    const hotKeysService = TestBed.inject(HotkeysService);
-    spyOn(hotKeysService, 'add');
     stateService.keyboardShortcuts$ = NEVER;
 
     component.ngOnInit();
 
-    expect(hotKeysService.add).not.toHaveBeenCalled();
+    expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
   });
 
   describe('activateTool()', () => {
@@ -383,15 +384,37 @@ describe('ToolbarComponent', () => {
     });
   });
 
-  describe('unbindKeys', () => {
-    it('should unbind the hotkeys for the given tools', () => {
-      const hotKeysService = TestBed.inject(HotkeysService);
-      spyOn(hotKeysService, 'remove');
+  describe('ngOnDestroy', () => {
+    it('should unbind the hotkeys for each tool that defines a hotkey', () => {
+      const hotkey1 = new Hotkey('', () => true, undefined, 'test-tool-1');
+      const hotkey2 = new Hotkey('', () => true, undefined, 'test-tool-2');
+      const hotkey3 = new Hotkey('', () => true, undefined, 'test-tool-3');
+      hotkeysService.hotkeys = [hotkey1, hotkey2, hotkey3];
+      component.tools = [
+        {
+          category: TOOL_CATEGORY.annotations,
+          type: TOOL_TYPE.annotation,
+          name: 'test-tool-1',
+          hotkey: KEY_BINDING_ACTION.addToRun,
+        },
+        {
+          category: TOOL_CATEGORY.annotations,
+          type: TOOL_TYPE.annotation,
+          name: 'test-tool-2',
+          hotkeysCombo: [KEY_BINDING_ACTION.disconnect, KEY_BINDING_ACTION.uncount],
+        },
+        {
+          category: TOOL_CATEGORY.annotations,
+          type: TOOL_TYPE.annotation,
+          name: 'test-tool-3',
+        },
+      ];
 
-      //Mock the result from the hotkeysService.hotkeys.find method
-      spyOn(hotKeysService.hotkeys, 'find').and.returnValue({ description: 'KEY-TEST' } as Hotkey);
-      component.unbindKeys(component.tools);
-      expect(hotKeysService.remove).toHaveBeenCalled();
+      component.ngOnDestroy();
+
+      expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey1);
+      expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey2);
+      expect(hotkeysService.remove).not.toHaveBeenCalledWith(hotkey3);
     });
   });
 });
