@@ -11,7 +11,10 @@ import { Observable, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
+import { ClaimType } from '../models/claim-type';
+import { CustomClaim } from '../models/requests/custom-claim';
 import { AuthExchangeResponseModel } from '../models/responses/auth-exchange-response-model.model';
+import { AuthorizationSession } from '../models/responses/authorization-session';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
 import { StateService } from './state.service';
@@ -67,6 +70,7 @@ export class IdentityService {
         this.stateService.setCurrentUser(user);
         this.incrementLoginCountAndDateForUser(user);
         this.licenseCheck();
+        this.addCustomerIdClaims();
       },
       async (error) => {
         switch (error.status) {
@@ -79,6 +83,31 @@ export class IdentityService {
             break;
         }
       }
+    );
+  }
+
+  public async addCustomerIdClaims(){
+    const claims = [
+      {
+        type: ClaimType.parentCustomerId,
+        value: this.stateService.effectiveParentCustomer.id.toString()
+      },
+      {
+        type: ClaimType.childCustomerId,
+        value: this.stateService.effectiveChildCustomer.id.toString()
+      }
+    ] as CustomClaim[];
+    this.subscriptions.push(
+      this.userService.addClaim(claims).subscribe(
+        (session: AuthorizationSession) => {
+          this.stateService.setAccessToken(session.accessToken);
+          //this.stateService.setIdToken(session.token);
+          //this.stateService.setTokenTimeout(moment(session.expires));
+        },
+        error => {
+          this.errorService.navigateToErrorPage(`Failed to add customer Id.`);
+        }
+      )
     );
   }
 

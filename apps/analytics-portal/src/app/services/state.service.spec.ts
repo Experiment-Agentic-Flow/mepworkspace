@@ -475,7 +475,7 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
     service.setCurrentUser(user);
-    service.storageService.clearChildCustomerId();
+    service.storageService.clearChildCustomer();
     expect(service.effectiveChildCustomer).toEqual('888');
   });
 
