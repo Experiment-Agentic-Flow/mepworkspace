@@ -149,6 +149,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
+    @Input() customPanel;
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
