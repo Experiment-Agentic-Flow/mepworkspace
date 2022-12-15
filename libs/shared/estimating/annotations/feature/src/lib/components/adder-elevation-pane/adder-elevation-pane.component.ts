@@ -33,6 +33,7 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
   @ViewChild(DxNumberBoxComponent) adderElevationNumberInput: DxNumberBoxComponent;
 
   adderElevationForm!: FormGroup;
+  commitButtonDisabled = true;
 
   get adderElevationControl() {
     return this.adderElevationForm.get('adderOrElevationValue');
@@ -45,7 +46,6 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
         typeof changes.adderOrElevationValue.currentValue === 'number')
     ) {
       this.adderElevationForm?.patchValue({ adderOrElevationValue: changes.adderOrElevationValue.currentValue });
-      this.disableCommitButton(); // ensure adder-elevation pane is opened with commit button disabled
     }
 
     if (changes.paneOpen?.currentValue) {
@@ -68,24 +68,31 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
       validators.push(Validators.min(-9999));
     }
 
+    let formValue = this.adderOrElevationValue;
+
+    if (
+      (this.adderElevationMode === 'Elevation' && !this.adderOrElevationValue === null) ||
+      this.adderOrElevationValue === 0
+    ) {
+      formValue = null;
+    }
+
     this.adderElevationForm = new FormGroup({
-      adderOrElevationValue: new FormControl(
-        this.adderElevationMode === 'Elevation' ? null : this.adderOrElevationValue,
-        validators
-      ),
+      adderOrElevationValue: new FormControl(formValue, validators),
     });
+  }
+
+  enableCommitButton() {
+    this.commitButtonDisabled = false;
   }
 
   onSubmit() {
     this.valueSubmitted.emit(this.adderElevationControl.value);
-  }
-
-  disableCommitButton(): void {
-    //To disable the commit button after a value is submitted
-    this.adderElevationForm?.setErrors({ incorrect: true });
+    this.commitButtonDisabled = true;
   }
 
   onValueChanged(e) {
+    this.commitButtonDisabled = false;
     this.adderElevationControl.setValue(e.value);
   }
 }
