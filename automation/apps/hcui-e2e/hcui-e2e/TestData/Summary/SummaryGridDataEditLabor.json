@@ -18,13 +18,13 @@
     "TotalLaborHrs": "999.900",
     "EditedDiscountMultiplier": "0",
     "EditedNetPrice": "333.00",
-    "EditedNetlabor": "0",
+    "EditedNetlabor": "2",
     "UpdatedDM": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
-    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalLabor": "200.000",
     "UpdatedTotalPriceOnFooter": "$888.00",
-    "UpdatedTotalLaborOnFooter": "999.900"
+    "UpdatedTotalLaborOnFooter": "200.000"
   },
   {
     // CAElec Trade Service
@@ -46,13 +46,13 @@
     "TotalLaborHrs": "0.600",
     "EditedDiscountMultiplier": "2",
     "EditedNetPrice": "0.00",
-    "EditedNetlabor": "0",
+    "EditedNetlabor": "2",
     "UpdatedDM": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
-    "UpdatedTotalLabor": "999.900",
+    "UpdatedTotalLabor": "0.200",
     "UpdatedTotalPriceOnFooter": "$888.00",
-    "UpdatedTotalLaborOnFooter": "999.900"
+    "UpdatedTotalLaborOnFooter": "0.200"
   },
   {
     // CAMech Trade Service

@@ -19,11 +19,11 @@
     "EditedDiscountMultiplier": "0",
     "EditedNetPrice": "333.00",
     "EditedNetlabor": "0",
-    "UpdatedDM": "2.000",
+    "UpdatedDM": "75.000",
     "UpdatedNetPrice": "8.88",
-    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalPrice": "33,300.00",
     "UpdatedTotalLabor": "999.900",
-    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalPriceOnFooter": "33,300.00",
     "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
@@ -45,13 +45,13 @@
     "TotalPrice": "10.34",
     "TotalLaborHrs": "0.600",
     "EditedDiscountMultiplier": "2",
-    "EditedNetPrice": "0.00",
+    "EditedNetPrice": "20.00",
     "EditedNetlabor": "0",
-    "UpdatedDM": "2.000",
+    "UpdatedDM": "0.193",
     "UpdatedNetPrice": "8.88",
-    "UpdatedTotalPrice": "888.00",
+    "UpdatedTotalPrice": "2.00",
     "UpdatedTotalLabor": "999.900",
-    "UpdatedTotalPriceOnFooter": "$888.00",
+    "UpdatedTotalPriceOnFooter": "2.00",
     "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
