@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,7 +18,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
-  @Input() customPanel: any;
+  @Input() customPanel: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject();
   pinState = false;
