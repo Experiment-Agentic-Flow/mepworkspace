@@ -60,7 +60,8 @@
     "signOutButton": "Afmelden",
     "help": "nl - Help",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
-    "expandNav": "Het deelvenster Navigatie uitvouwen"
+    "expandNav": "Het deelvenster Navigatie uitvouwen",
+    "alertMessage": "nl - The Parent Tab has been closed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
