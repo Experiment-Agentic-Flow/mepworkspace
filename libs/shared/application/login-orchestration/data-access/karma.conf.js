@@ -10,11 +10,15 @@ module.exports = function (config) {
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-    },
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-application-login-orchestration-data-access',
-      outputFile: 'shared-login-orchestration-data-access.xml',
-    },
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 97,
+          branches: 100,
+          functions: 94,
+          lines: 97
+        }
+      }
+    }
   });
 };
