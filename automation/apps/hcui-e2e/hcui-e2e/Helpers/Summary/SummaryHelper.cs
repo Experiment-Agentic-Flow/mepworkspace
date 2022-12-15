@@ -94,7 +94,6 @@ namespace hcui_e2e.Helpers.Summary
 
     public void AssertionHelperEditLabor(string regionIndustry, SummaryGridData summaryData, int lineItemRowindex)
     {
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.discountMultiplier), _summaryPage.GetGridCellValue(0, SummaryGridColumns.laborTotal));
       Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.footerTotalLabor), _summaryPage.TotalLaborOnFooter());
     }
   }
