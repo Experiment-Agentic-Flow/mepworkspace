@@ -6,7 +6,7 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   itemDescription = createColumnOptions({
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.itemDescription'),
@@ -58,12 +58,12 @@ export class AssemblyDetailsGridColumnDefinition {
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyQuantityMessage'),
         validationCallback: this.validateQuantity,
       }),
-      createCustomRule({
-        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
-        ignoreEmptyValue: false,
-        reevaluate: true,
-        validationCallback: this.validateQuantityForCountWith3D,
-      }),
+      // createCustomRule({
+      //   message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
+      //   ignoreEmptyValue: false,
+      //   reevaluate: true,
+      //   validationCallback: this.validateQuantityForCountWith3D,
+      // }),
       createCustomRule({
         reevaluate: false,
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyWholeNumberQuantityMessage'),
@@ -86,7 +86,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   validateQuantityForCountItems(eventArg): boolean {
     const data: AssemblyItemView = eventArg.data;
-    if(data.measureType === 'Count' && !Number.isInteger(eventArg.value)){
+    if (data.measureType === 'Count' && !Number.isInteger(eventArg.value)) {
       return false;
     }
     return true;
