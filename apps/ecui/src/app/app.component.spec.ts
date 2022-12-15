@@ -190,6 +190,20 @@ describe('AppComponent', () => {
     spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
 
+    let store = {};
+    const mockLocalStorage = {
+      getItem: (key: string): string => {
+        return key in store ? store[key] : null;
+      },
+      setItem: (key: string, value: string) => {
+        store[key] = `${value}`;
+      }
+    };
+    spyOn(localStorage, 'getItem')
+      .and.callFake(mockLocalStorage.getItem);
+    spyOn(localStorage, 'setItem')
+      .and.callFake(mockLocalStorage.setItem);
+
     routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
     { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
@@ -258,6 +272,7 @@ describe('AppComponent', () => {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
+    component.twine_2DTO = 'Twine_2DTO';
     const location = TestBed.inject(Location);
     locationSpy = spyOn(location, 'path').and.returnValue('/estimates/');
 
@@ -487,10 +502,8 @@ describe('AppComponent', () => {
       }
     ]
 
-    component.twine_2DTO = 'Twine_2DTO';
     component.twine_Estimate = 'Twine_Estimate';
     component.estimateOpenedURL = '/estimates';
-    const location = TestBed.inject(Location);
     await fixture.ngZone.run(() => router.navigate(['estimates']));
     fixture.detectChanges();
     expect(locationSpy).toHaveBeenCalled();
@@ -515,7 +528,6 @@ describe('AppComponent', () => {
 
   it('should check ngOnInit calls', async () => {
     component.projectURL = '/projects';
-    const location = TestBed.inject(Location);
     locationSpy.and.returnValue('projects');
     component.featureMenuItems = featureMenuItems;
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
@@ -526,8 +538,10 @@ describe('AppComponent', () => {
     component.loadMenuItems();
 
     locationSpy.and.returnValue('/drawings');
+    localStorage.setItem(component.estimateId + "-parentTabId", undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
+    expect(component.disableApplication).toBeTruthy();
 
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
@@ -569,10 +583,12 @@ describe('AppComponent', () => {
   });
 
   it('should call beforeUnloadHandler and unloadHandler',()=>{
-    locationSpy.and.returnValue('/drawings');
+    locationSpy.and.returnValue('/estimates');
     let multiWindowService = TestBed.inject(MultiWindowService);
     let clearSpy = spyOn(multiWindowService,'clear');
     let spy = spyOn(multiWindowService,'saveWindow');
+    component.estimateId = '1';
+    localStorage.setItem(component.estimateId + "-parentTabId", multiWindowService.id);
 
     component.beforeUnloadHandler(undefined);
     expect(locationSpy).toHaveBeenCalled();

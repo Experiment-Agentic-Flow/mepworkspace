@@ -27,17 +27,20 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.AddToRun
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
+   
     public AddToRunUnlinkedManualCountFeatureSteps
     (
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
@@ -63,5 +66,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.AddToRun
       Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(manualCount6PointGroup.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
+
+    [When(@"the estimator cancels the add to run by annotation toolbar count button")]
+    public void WhenTheEstimatorCancelsTheAddToRunByAnnotationToolbarCountButton()
+    {
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedManualCount");
+    }
+
+
   }
 }
