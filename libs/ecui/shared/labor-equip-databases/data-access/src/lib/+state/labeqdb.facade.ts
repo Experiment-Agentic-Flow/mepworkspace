@@ -34,11 +34,8 @@ export class LabEqDbsFacade {
   createdTradeId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedTradeId));
   getUpdatedTrade$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedTrade));
   updateTradeError$ = this.store.pipe(select(LabEqDbsQuery.getUpdateTradeError));
-  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));
-  
-  /** ********************************************************************* ******************
-  |   *          BEGIN OBSERVABLES FOR STORE STATE IN CREW                               *   |
-  *** ********************************************************************* *****************/  
+  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));  
+  //Crews
   crewsLoaded$ = this.store.pipe(select(LabEqDbsQuery.getCrewLoaded));
   allCrews$ = this.store.pipe(select(LabEqDbsQuery.getAllCrews));
   crewsError$ = this.store.pipe(select(LabEqDbsQuery.getCrewError));
@@ -46,10 +43,7 @@ export class LabEqDbsFacade {
   createdCrewId$ = this.store.pipe(select(LabEqDbsQuery.getCrewCreatedId));
   getUpdatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrew));
   updateCrewError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrewError));
-  deletedCrew$ = this.store.pipe(select(LabEqDbsQuery.getDeletedLabEqCrew));
-  /** ********************************************************************* ******************
-  |   *          OBSERVABLES FOR STORE STATE IN CREW END                                 *   |
-  *** ********************************************************************* *****************/ 
+  deletedCrew$ = this.store.pipe(select(LabEqDbsQuery.getDeletedCrew));
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
@@ -130,27 +124,20 @@ export class LabEqDbsFacade {
     this.store.dispatch(new ClearUpdatedLabEqDb());
   }
 
-  /** ********************************************************************* ******************
-  |   *          MASKING ALL INTERNAL INTERACTIONS IN CREW BEGINS                        *   |
-  *** ********************************************************************* *****************/
-  loadAllLabEqCrews(databaseId: string) {
-    this.store.dispatch(LabEqActions.LoadLabEqCrews({payload: databaseId}));
+  loadAllCrews(databaseId: string) {
+    this.store.dispatch(LabEqActions.LoadCrews({payload: databaseId}));
   }
 
-  createLabEqCrew(LabEqCrew: LabEqCrewDto) {
-    this.store.dispatch(LabEqActions.CreateLabEqCrew({ payload: LabEqCrew }));
+  createCrew(LabEqCrew: LabEqCrewDto) {
+    this.store.dispatch(LabEqActions.CreateCrew({ payload: LabEqCrew }));
   }
 
-  updateLabEqCrew(crew: LabEqCrewDto) {
-    this.store.dispatch(LabEqActions.LabEqCrewUpdate({ payload: crew }));
+  updateCrew(crew: LabEqCrewDto) {
+    this.store.dispatch(LabEqActions.CrewUpdate({ payload: crew }));
   }
 
-  deleteLabEqCrewById(id: string) {
-    this.store.dispatch(LabEqActions.LabEqCrewDelete({ id }));
+  deleteCrewById(id: string) {
+    this.store.dispatch(LabEqActions.CrewDelete({ id }));
   }
-  /** ********************************************************************* ******************
-  |   *          MASKING ALL INTERNAL INTERACTIONS IN CREW END                           *   |
-  *** ********************************************************************* *****************/
-
 
 }

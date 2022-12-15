@@ -118,6 +118,13 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
         this.onClickMinusEvent.emit();
     }
 
+    onFocus() {
+        this.textInput.focused = true;
+    }
+    onFocusOut() {
+        this.textInput.focused = false;
+    }
+
     onKeyUp(event: KeyboardEvent) {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
