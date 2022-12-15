@@ -27,6 +27,7 @@ import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -81,6 +82,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ViewsFacade, useFactory: () => viewsFacade },
+        { provide: AnnotationsFacade, useFactory: () => MockService(AnnotationsFacade) },
       ],
     });
   });
@@ -721,4 +723,27 @@ describe('SharedAnnotationStateService', () => {
 
     expect(emit[0]).toEqual(measurementSystem);
   });
+
+  it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.updateCurrentAdderOrElevationValue(123);
+    
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123)
+  });
+
+  it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.currentAdderOrElevationValue$ = of(456);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(456);
+  });
+
 });

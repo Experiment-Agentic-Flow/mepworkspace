@@ -51,6 +51,8 @@ export class NameSearchType<T> implements ISearchType {
 }
 
 export class SearchProvider {
+    allItems = new Array<any>();
+
     suggestions = new Array<any>();
 
     // Event for suggestions suggested, empty or not
@@ -62,7 +64,12 @@ export class SearchProvider {
     // Get suggestions given an input and sender ID
     suggest(input: string, id?: string) { return 0; }
 
-    reloadSuggestions(noSortNeeded: boolean = false) {}
+    reloadSuggestions(noSortNeeded: boolean = false) {
+        if (this.allItems.length) {
+            this.suggestions = [];
+            this.allItems.forEach(i => this.suggestions.push(i));
+        }
+    }
 
     protected suggestImpl(input: string, id?: string) {}
 
