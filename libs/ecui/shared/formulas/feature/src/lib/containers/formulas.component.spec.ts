@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormulasComponent } from './formulas.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,9 +17,9 @@ describe('FormulasComponent', () => {
   let component: FormulasComponent;
   let fixture: ComponentFixture<FormulasComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -37,7 +37,7 @@ describe('FormulasComponent', () => {
         { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FormulasComponent);
