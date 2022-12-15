@@ -1,0 +1,188 @@
+<div class="h-100 p-3">
+  <!-- Title -->
+  <div class="title p-3">{{titleText}}</div>
+
+  <div class="row">
+    
+    <div class="col p-3" style="width:50%; display: inline-block;">
+      <!-- Crew -->
+      <div class="label">{{crewLabel}}</div>
+      <auto-complete
+        [id]="'crew-combobox'"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        [includeMagicLabel]="false"
+        [alwaysShowLabel]="false"
+        [textInput]="crewTextInputLogic"
+        [searchProvider]="crewSearchProvider"
+        [items]="state.crews"
+        [fieldNameOfSuggestions1]="'code'"
+        [fieldNameOfSuggestions2]="'name'"
+        [escapeKeyReverts]="true"
+        [overrideCss]= "true"
+        [isBubbleErrorToolTip]="true"
+        [disabled]="false"
+        placeHolder=""
+        (suggestionSelected)="onCrewSelected($event)"
+      >
+      </auto-complete>
+
+      <!-- Database -->
+      <div class="label pt-3">{{databaseLabel}}</div>
+      <auto-complete
+        [id]="'database-combobox'"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        [includeMagicLabel]="false"
+        [alwaysShowLabel]="false"
+        [textInput]="databaseTextInputLogic"
+        [searchProvider]="databaseSearchProvider"
+        [items]="state.databases"
+        [fieldNameOfSuggestions1]="'name'"
+        [escapeKeyReverts]="true"
+        [overrideCss]= "true"
+        [isBubbleErrorToolTip]="true"
+        [disabled]="false"
+        placeHolder=""
+        (suggestionSelected)="onDatabaseSelected($event)"
+      >
+      </auto-complete>
+
+      <!-- Rate Table -->
+      <div class="label pt-3">{{rateTableLabel}}</div>
+      <auto-complete
+        [id]="'rate-table-combobox'"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        [includeMagicLabel]="false"
+        [alwaysShowLabel]="false"
+        [textInput]="rateTableTextInputLogic"
+        [searchProvider]="rateTableSearchProvider"
+        [items]="state.rateTables"
+        [fieldNameOfSuggestions1]="'name'"
+        [escapeKeyReverts]="true"
+        [overrideCss]= "true"
+        [isBubbleErrorToolTip]="true"
+        [disabled]="false"
+        placeHolder=""
+        (suggestionSelected)="onRateTableSelected($event)"
+      >
+      </auto-complete>
+
+      <!-- Rate Table Column -->
+      <div class="label pt-3">{{rateTableColumnLabel}}</div>
+      <auto-complete
+        [id]="'rate-table-column-combobox'"
+        height="37px"
+        inputDivHeight="38px"
+        width="100%"
+        menuWidth="100%"
+        [includeMagicLabel]="false"
+        [alwaysShowLabel]="false"
+        [textInput]="rateTableColumnTextInputLogic"
+        [searchProvider]="rateTableColumnSearchProvider"
+        [items]="state.rateTableColumns"
+        [fieldNameOfSuggestions1]="'name'"
+        [escapeKeyReverts]="true"
+        [overrideCss]= "true"
+        [isBubbleErrorToolTip]="true"
+        [disabled]="false"
+        placeHolder=""
+        (suggestionSelected)="onRateTableColumnSelected($event)"
+      >
+      </auto-complete>
+
+    </div>
+
+    <div class="col p-3" style="width:50%; display: inline-block;">
+      <!-- crew composition -->
+      <div class="label">Crew Composition</div>
+      <div>
+        <div class="row">
+          <div class="col-1 heading topfirst">Qty</div>
+          <div class="col-3 heading top">Code</div>
+          <div class="col-4 heading top">Name</div>
+          <div class="col-2 heading top">Rate</div>
+          <div class="col-2 heading top">Total</div>
+        </div>
+        <div class="row" *ngFor="let row of state.crewMemberRows; let i = index">
+          <ng-container *ngIf="i < state.crewMemberRows.length - 1">
+            <div class="col-1 cell bottom">{{row.quantity}}</div>
+            <div class="col-3 cell bottom">{{row.trade ? row.trade.code : "Crew Total"}}</div>
+            <div class="col-4 cell bottom">{{row.trade ? row.trade.name : ""}}</div>
+            <div class="col-2 cell bottom">{{row.tradeRate}}</div>
+            <div class="col-2 cell bottomlast">{{row.totalRate}}</div>
+          </ng-container>
+
+          <ng-container *ngIf="i == state.crewMemberRows.length - 1">
+            <div class="col-1 bottom heading">{{row.quantity}}</div>
+            <div class="col-3 bottom heading">{{row.trade ? row.trade.code : "Crew Total"}}</div>
+            <div class="col-4 bottom heading">{{row.trade ? row.trade.name : ""}}</div>
+            <div class="col-2 bottom heading">{{row.tradeRate}}</div>
+            <div class="col-2 bottomlast heading">{{row.totalRate}}</div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- calculated crew rate -->
+      <!--
+      <div class="row pt-3">
+        <div class="col-1"></div>
+        <div class="col-5 label">{{crewRateLabel}}</div>
+        <div class="col-2 cell topfirst">{{state.crewRate}}</div>
+      </div>
+      -->
+
+      <!-- calculated composite rate -->
+      <!--
+      <div class="row pt-3">
+        <div class="col-1"></div>
+        <div class="col-5 label">{{compositeRateLabel}}</div>
+        <div class="col-2 cell topfirst">{{state.compositeRate}}</div>
+      </div>
+      -->
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Buttons -->
+  <div class="row p-2" style="position: absolute; bottom: 12px; right: 16px; min-height: 56px;">
+    <div class="col d-flex justify-content-end align-items-center">
+      <secondary-button
+        id="choose-crew-cancel-button"
+        [text]="cancelButtonText"
+        [title]="cancelButtonText"
+        height="2.5em"
+        isButtonMedium="true"
+        (onButton)="clickedCancel()"
+        style="margin-right: 8px"
+      ></secondary-button>
+      <tertiary-button
+        id="choose-crew-clear-button"
+        [text]="clearAllFieldsButtonText"
+        [title]="clearAllFieldsButtonText"
+        height="2.5em"
+        isButtonMedium="true"
+        (onButton)="clickedClearAllFields()"
+        style="margin-right: 8px"
+      ></tertiary-button>
+      <primary-button
+        id="choose-crew-ok-button"
+        [text]="okButtonText"
+        [title]="okButtonText"
+        [rightIcon]="false"
+        isButtonMedium="true"
+        height="2.5em"
+        (onButton)="clickedOk()"
+        [disabled]="false"
+      ></primary-button>
+    </div>
+  </div>
+</div>

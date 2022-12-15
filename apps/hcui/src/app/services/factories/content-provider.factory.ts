@@ -85,9 +85,7 @@ export class ContentProviderFactory {
       this.licenseFacade.isCHLicenseFlag$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureTopazDiscovery$,
-      this.licenseFacade.featureCraftTableAssembly$,
-      this.licenseFacade.featureImproveFavorites$,
+      this.licenseFacade.featureTopazDiscovery$
     ]).pipe(
       takeUntil(this.unsubscribe$),
       //anything over 6 observables in a combine latest needs to be typed
@@ -98,18 +96,13 @@ export class ContentProviderFactory {
           selectedFavorite,
           region,
           isTopazDiscoveryEnabled,
-          isCraftTableAssembliesEnabled,
-          isImproveFavoritesEnabled,
-        ]: [boolean, boolean, FavoriteViewModel, Region, boolean, boolean, boolean]) => {
+        ]: [boolean, boolean, FavoriteViewModel, Region, boolean]) => {
           return this.getContentProviders(
             isUKLicense,
             isCHLicense,
             selectedFavorite.industry,
-            -1,
             region,
-            isTopazDiscoveryEnabled,
-            isCraftTableAssembliesEnabled,
-            !isImproveFavoritesEnabled
+            isTopazDiscoveryEnabled
           );
         }
       )
@@ -120,8 +113,7 @@ export class ContentProviderFactory {
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.licenseFacade.featureTopazDiscovery$,
-      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.featureTopazDiscovery$
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
@@ -130,17 +122,14 @@ export class ContentProviderFactory {
           isCHLicense,
           selectedEstimate,
           region,
-          isTopazDiscoveryEnabled,
-          isCraftTableAssembliesEnabled,
+          isTopazDiscoveryEnabled
         ]) => {
           return this.getContentProviders(
             isUKLicense,
             isCHLicense,
             selectedEstimate.industry,
-            selectedEstimate.version,
             region,
-            isTopazDiscoveryEnabled,
-            isCraftTableAssembliesEnabled
+            isTopazDiscoveryEnabled
           );
         }
       )
@@ -151,11 +140,8 @@ export class ContentProviderFactory {
     isUKLicense: boolean,
     isCHLicense: boolean,
     industry,
-    estimateVersion,
     region,
-    isTopazDiscoveryEnabled,
-    isCraftTableAssembliesEnabled,
-    includeAssemblies = true
+    isTopazDiscoveryEnabled
   ) {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
@@ -169,15 +155,6 @@ export class ContentProviderFactory {
         contentProviders.push(this.topazCaElectricalProvider);
       } else if (region === Discriminator.US) {
         contentProviders.push(this.topazUsElectricalProvider);
-      }
-
-      if (includeAssemblies) {
-        if (estimateVersion === 2 || estimateVersion === -1) {
-          contentProviders.push(this.assembliesProvider);
-          if (isCraftTableAssembliesEnabled) {
-            contentProviders.push(this.assemblyLibraryProvider);
-          }
-        }
       }
     } else {
       contentProviders.push(this.buildingDataProvider);
