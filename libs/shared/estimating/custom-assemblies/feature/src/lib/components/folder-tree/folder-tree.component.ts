@@ -215,12 +215,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.editFolder();
         },
       }),
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'searchPanel-toolbar-item',
-        location: 'before',
-        htmlTemplateRef: this.searchPanel,
-      },
     ] as MEPToolbarItem[];
   }
 
