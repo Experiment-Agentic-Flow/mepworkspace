@@ -95,6 +95,20 @@ describe('HvacRoundContentProvider', () => {
       expect(subject.contentSearchConfig.searchAdapter).toBe(mockAdapter);
     });
 
+    it('should set continent code as NA and trade discipline as electrical into the search provider filters', () => {
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryHvacRoundProvider);
+
+      expect(subject.contentSearchConfig.searchAdapter.contentFilters).toEqual([{
+        property: 'ContinentCode',
+        values: ['NA'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['electrical'],
+      }]);
+    });
+
     describe('Results Component Configuration', () => {
       it('should display the Item Description column', () => {
         translationLoaded = true;

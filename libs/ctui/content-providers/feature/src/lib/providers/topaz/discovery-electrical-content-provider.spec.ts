@@ -121,6 +121,20 @@ describe('Discovery NA Electrical Content Provider', () => {
       expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
     });
 
+    it('should set continent code as NA and trade discipline as electrical into the search provider filters', () => {
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+
+      expect(subject.contentSearchConfig.searchAdapter.contentFilters).toEqual([{
+        property: 'ContinentCode',
+        values: ['NA'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['electrical'],
+      }]);
+    });
+
     it('should configure the content search adapter with price labor unit enabled', () => {
       isSplitPriceLaborEnabledSubject.next(true);
       translationLoaded = true;

@@ -17,6 +17,7 @@ export class ItemLibrarySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  contentFilters = [];
 
   constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 
@@ -38,24 +39,24 @@ export class ItemLibrarySearchAdapter implements ContentSearchAdapter {
     return this.itemLibrarySearchService.getChildFolders()
     .pipe(
       map(childFolders => {
-        const mapped = childFolders.map(folder => 
+        const mapped = childFolders.map(folder =>
           this.mapFolderToFilterCategory(folder)
         )
         return mapped;
       })
-    );    
+    );
   }
 
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
     return this.itemLibrarySearchService.getChildFolders(filterKey)
     .pipe(
       map(childFolders => {
-        const mapped = childFolders.map(folder => 
+        const mapped = childFolders.map(folder =>
           this.mapFolderToFilterCategory(folder)
         )
         return mapped;
       })
-    );    
+    );
   }
 
   private mapFolderToFilterCategory(folder: FolderViewModel): SearchFilterCategory {

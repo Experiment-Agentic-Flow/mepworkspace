@@ -33,16 +33,7 @@ describe('DiscoverySearchAdapter', () => {
       error() {},
     });
     searchOptions = <DiscoverySearchFilter>{
-      filters: [
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        },
-      ],
+      filters: [],
       search: {
         mode: 'end',
         text: 'steel',
@@ -413,16 +404,7 @@ describe('DiscoverySearchAdapter', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
         const searchOptions = {
-          filters: [
-            {
-              property: 'ContinentCode',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDisciplines',
-              values: ['electrical'],
-            },
-          ],
+          filters: [],
           search: {
             mode: 'end',
             text: 'steel',
@@ -457,16 +439,7 @@ describe('DiscoverySearchAdapter', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilterFields = [{ fieldKey: 'componentName', fieldDescription: 'Size' }];
         const searchOptions = {
-          filters: [
-            {
-              property: 'ContinentCode',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDisciplines',
-              values: ['electrical'],
-            },
-          ],
+          filters: [],
           search: {
             mode: 'end',
             text: 'steel',
@@ -502,16 +475,7 @@ describe('DiscoverySearchAdapter', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
         const searchOptions = {
-          filters: [
-            {
-              property: 'ContinentCode',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDisciplines',
-              values: ['electrical'],
-            },
-          ],
+          filters: [],
           search: {
             mode: 'end',
             text: 'steel',
@@ -562,16 +526,7 @@ describe('DiscoverySearchAdapter', () => {
           const subject = TestBed.inject(DiscoverySearchAdapter);
           subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
           const searchOptions = {
-            filters: [
-              {
-                property: 'ContinentCode',
-                values: ['NA'],
-              },
-              {
-                property: 'TradeDisciplines',
-                values: ['electrical'],
-              },
-            ],
+            filters: [],
             search: {
               mode: 'end',
               text: 'steel',
@@ -599,16 +554,7 @@ describe('DiscoverySearchAdapter', () => {
           const subject = TestBed.inject(DiscoverySearchAdapter);
           subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
           const searchOptions = {
-            filters: [
-              {
-                property: 'ContinentCode',
-                values: ['NA'],
-              },
-              {
-                property: 'TradeDisciplines',
-                values: ['electrical'],
-              },
-            ],
+            filters: [],
             search: {
               mode: 'end',
               text: 'steel',
