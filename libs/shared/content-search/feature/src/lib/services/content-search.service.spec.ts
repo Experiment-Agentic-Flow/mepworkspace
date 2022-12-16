@@ -37,6 +37,7 @@ class MockContentSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  contentFilters = [];
 }
 
 class MockSearchBarComponent implements ISearchPanelComponent {
