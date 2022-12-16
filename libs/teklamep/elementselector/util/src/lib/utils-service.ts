@@ -8,10 +8,14 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, EType, Property, Dimension, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 import { map } from 'rxjs/operators';
 import {
   Discipline,
+  ductRectRoundStabiCategories,
+  ductRoundRectStabiCategories,
+  RectangularRoundShape,
+  RoundRectangularShape,
   shapesStabiCatgoeriesDucts,
   shapesStabiCatgoeriesPiping,
   unspecifiedCategoriesMap,
@@ -123,8 +127,36 @@ export class UtilsService {
   getStabiCategory() {
     return this.stabiCategory;
   }
+
   getIsElementGeneric() {
     return this.isGenericElement;
+  }
+
+  /**
+   * Set correct shape based on edit component
+   * @param editComponent :any
+   * @returns shape filter item
+   */
+  getCorrectShapeBasedOnEditComponent(editComponent: any): FilterItem {
+    let category = this.contentService
+      .getComponentContributors(editComponent, 'stabi')?.data?.templateAttributes?.category?.toUpperCase();
+
+    if ([...ductRectRoundStabiCategories].find(([key, value]) => value === category)?.length > 0) {
+      return {
+        name: RectangularRoundShape,
+        id: RectangularRoundShape,
+      };
+    }
+    if ([...ductRoundRectStabiCategories].find(([key, value]) => value === category)?.length > 0) {
+      return {
+        name: RoundRectangularShape,
+        id: RoundRectangularShape,
+      };
+    }
+    return {
+      name: editComponent.attributes.shape,
+      id: editComponent.attributes.shape,
+    };
   }
 
   /**
@@ -188,19 +220,6 @@ export class UtilsService {
     return propertySet;
   }
 
-  /**
-   * Determines measure unit
-   * @param value:string
-   * @returns measure unit
-   */
-  private determineMeasureUnit(value: string): MeasureUnit {
-    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
-      if (value.match(this.measureUnitRegExMap.get(key))) {
-        return key;
-      }
-    }
-    return MeasureUnit.none;
-  }
 
   /**
    * Determines selectable properties in the UI
@@ -217,6 +236,20 @@ export class UtilsService {
     }
     return noOfSelectableProperties;
   }
+
+    /**
+   * Determines measure unit
+   * @param value:string
+   * @returns measure unit
+   */
+    private determineMeasureUnit(value: string): MeasureUnit {
+      for (const key of Array.from(this.measureUnitRegExMap.keys())) {
+        if (value.match(this.measureUnitRegExMap.get(key))) {
+          return key;
+        }
+      }
+      return MeasureUnit.none;
+    }
 
   /**
    * Create a SelectableItem object from a string value
