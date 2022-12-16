@@ -208,41 +208,12 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  // fetchFlagsByRegion$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
-  //     withLatestFrom(this.licenseFacade.featureFlagData$),
-  //     mergeMap(([action, featureFlagData]) => {
-  //       if (featureFlagData.TruEst_AccessCraftTable) {
-  //         return [
-  //           OrchestrationActions.sendGainsightInfo(),
-  //           new LoadFeatureFlagsByGroup(action.applicationSettings.region),
-  //           updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-  //           AssembliesActions.createFolderStructure(),
-  //         ];
-  //       } else {
-  //         return [
-  //           OrchestrationActions.sendGainsightInfo(),
-  //           new LoadFeatureFlagsByGroup(action.applicationSettings.region),
-  //           updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-  //         ];
-  //       }
-  //     })
-  //   )
-  // );
 
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
       switchMap((action) => {
         const { featureFlagData$, license$ } = this.licenseFacade;
-
-        // const accessCraftTable$ = forkJoin([featureFlagData$, license$]).pipe(
-        //   map(
-        //     ([featureFlagData, license]) =>
-        //       featureFlagData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1
-        //   )
-        // );
 
         const accessCraftTable$ = combineLatest([featureFlagData$, license$]).pipe(
           take(1),
