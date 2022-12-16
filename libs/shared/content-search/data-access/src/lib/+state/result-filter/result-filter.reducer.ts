@@ -88,6 +88,7 @@ const reducer = createReducer<ResultFilterState>(
       ...initialResultFilterState,
     };
   }),
+
   on(ResultFilterActions.clearSelectedFilter, (state, { selectedFilter }) => {
     const selectedFilterCategories = clearSelectedFilter(state.selectedFilterCategories, selectedFilter);
     if (isEmptySelectedFilters(selectedFilterCategories))
@@ -107,6 +108,9 @@ export function clearSelectedFilter(selectedFilterCategories: Array<ResultFilter
     selectedFilterCategories[index].filterItems = selectedFilterCategories[index].filterItems.filter(
       (filterName) => filterName !== selectedFilter
     );
+    if (selectedFilterCategories[index].filterItems.length === 0) {
+      selectedFilterCategories.splice(index, 1);
+    }
   }
 
   return selectedFilterCategories;
