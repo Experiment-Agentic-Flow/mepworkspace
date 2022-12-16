@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, UrlTree } from '@angular/router';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class FeatureGuard implements CanActivate, CanActivateChild {
-  constructor(private stateService: StateService, private router: Router) {}
+  constructor(private licenseFacade: LicenseFacade, private router: Router) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.activateRoute(route);
@@ -17,8 +17,8 @@ export class FeatureGuard implements CanActivate, CanActivateChild {
     return this.activateRoute(childRoute);
   }
 
-  activateRoute(next: ActivatedRouteSnapshot) {
-    return this.stateService.license$.pipe(
+  private activateRoute(next: ActivatedRouteSnapshot) {
+    return this.licenseFacade.license$.pipe(
       switchMap((license) => {
         if (license.features.indexOf(next.data?.featureGuard?.name) > -1) {
           return of(true);

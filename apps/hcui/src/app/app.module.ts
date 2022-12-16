@@ -189,9 +189,6 @@ import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
-import {
-  StateService as LicenseStateServiceInterface,  
-} from '@hcworkspace/shared/application/guard/data-access';   
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -305,7 +302,6 @@ import { SummaryFeatureStateService } from './module-services/summary-feature-st
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
-import { LicenseStateService} from './module-services/license-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
@@ -358,8 +354,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: EstimateTakeoffDataAccessStateServiceInterface, useExisting: EstimateTakeoffDataAccessStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
-    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },    
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
     { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: GraphicalTakeoffDataAccessStateService },
