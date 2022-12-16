@@ -12,6 +12,7 @@ export class TopazSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  contentFilters = [];
 
   constructor(private topazSearchService: TopazSearchService) {}
 

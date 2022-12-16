@@ -121,6 +121,16 @@ describe('Discovery Uk Electrical Content Provider', () => {
       expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
     });
 
+    it('should set continent code as EU into the search provider filters', () => {
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+
+      expect(subject.contentSearchConfig.searchAdapter.contentFilters).toEqual([{
+        property: 'ContinentCode',
+        values: ['EU'],
+      }]);
+    });
+
     it('should configure the content search adapter with price labor unit enabled', () => {
       isSplitPriceLaborEnabledSubject.next(true);
       translationLoaded = true;
@@ -324,7 +334,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual({
-          catalog: Catalog.TopazNaElectrical,
+          catalog: Catalog.Luckins,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',

@@ -12,17 +12,18 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
-export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter { 
+export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
 
   constructor(
-    private assemblyLibrarySearchService: AssemblyLibrarySearchService, 
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: ToastService) {}
 
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  contentFilters = [];
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
       const result = this.assemblyLibrarySearchService

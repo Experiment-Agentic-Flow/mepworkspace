@@ -10,6 +10,7 @@ export interface ContentSearchAdapter {
   filterCategoriesSupported: boolean;
   keywordSearchSupported: boolean;
   resultsFilteringSupported: boolean;
+  contentFilters: any;
 
   runSearchQuery?: (searchParams: SearchParams) => Observable<SearchResults>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;

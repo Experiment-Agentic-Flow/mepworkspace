@@ -21,6 +21,7 @@ export class LuckinsSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  contentFilters = [];
 
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];

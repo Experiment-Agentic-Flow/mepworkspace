@@ -19,6 +19,7 @@ export class DiscoverySearchRectangularAdapter implements ContentSearchAdapter {
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
   isSplitPriceLaborEnabled = false;
+  contentFilters = [];
   searchOptions = <DiscoverySearchFilter>{
     filters: [
       {

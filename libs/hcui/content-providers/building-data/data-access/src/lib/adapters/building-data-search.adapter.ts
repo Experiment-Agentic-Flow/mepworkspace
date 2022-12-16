@@ -13,6 +13,7 @@ export class BuildingDataSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
+  contentFilters = [];
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     const fittingDataFilter: FittingDataFilter = {
