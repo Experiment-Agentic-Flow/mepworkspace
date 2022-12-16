@@ -214,34 +214,34 @@ export class CostItem extends CostItemBase {
       if ( ! value)
         this.labEqDatabaseId = "";      
       else {
-        const entry = this.estimate.labEqDatabases.firstOrDefault(database => database.name === value && database.type === labEqType);
+        const entry = this.estimate?.labEqDatabases.firstOrDefault(database => database.name === value && database.type === labEqType);
         if (entry)
           this.labEqDatabaseId = entry.id;
       }
     }
 
     get labEqDatabaseName(): string {
-      const entry = this.estimate.labEqDatabases.getById(this.labEqDatabaseId);
+      const entry = this.estimate?.labEqDatabases.getById(this.labEqDatabaseId);
       return entry ? entry.name : "";
     }
 
     get labEqTradeName(): string {
-      const entry = undefined;//this.estimate.labEqTrades.getByKeys([this.labEqDatabaseId, this.code]);
+      const entry = undefined;//this.estimate?.labEqTrades.getByKeys([this.labEqDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
     get labEqPieceName(): string {
-      const entry = undefined;//this.estimate.labEqPieces.getByKeys([this.labEqDatabaseId, this.code]);
+      const entry = undefined;//this.estimate?.labEqPieces.getByKeys([this.labEqDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
     get labEqCrewName(): string {
-      const entry = this.estimate.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
+      const entry = this.estimate?.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
     get labEqFleetName(): string {
-      const entry = this.estimate.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
+      const entry = this.estimate?.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
@@ -741,7 +741,7 @@ export class CostItem extends CostItemBase {
 
         return value ? value : 1;
     }
-
+/*
     dumpNumericFields(prefix: string, costItem: CostItem) {
       Object.keys(costItem).forEach(key => {
         const value = costItem[key];
@@ -750,7 +750,7 @@ export class CostItem extends CostItemBase {
         }
       })
     }
-
+*/
     recalcOnLabEqChange(fieldName: string, oldValue: string): boolean {
         let costItem = this;
         let isEquipment = costItem.costType.costCategory === CostCategory.Equipment;
@@ -770,6 +770,17 @@ export class CostItem extends CostItemBase {
         const labEqCrewsFleets = isLabor ? this.estimate.labEqCrews : this.estimate.labEqFleets;
         const labEqRateTables = isLabor ? this.estimate.labEqLaborRateTables : this.estimate.labEqEquipmentRateTables;
         const labEqRateTableMembers = this.estimate.labEqRateTableMembers;
+
+        return this.recalcOnLabEqChangeFromLabEqData(fieldName, labEqDatabases, labEqCrewsFleets, labEqRateTables, labEqRateTableMembers);
+    }
+
+    recalcOnLabEqChangeFromLabEqData(
+      fieldName: string,
+      labEqDatabases: RepositoryById<LabEqDatabase>, 
+      labEqCrewsFleets: RepositoryByKeys<LabEqCrew>, 
+      labEqRateTables: RepositoryByKeys<LabEqRateTable>,
+      labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>): boolean {
+        let costItem = this;        
 
         let selectedDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == costItem.labEqDatabaseId);
         // TODO: if selectedDatabase in undefined, then labEqDatabaseId is not a valid id and the rest of the stuff will not find data 
