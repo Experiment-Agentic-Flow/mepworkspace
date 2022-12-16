@@ -22,13 +22,17 @@
   }
 
   h1 {
-    width: min-content;
     white-space: nowrap;
     margin: 0px;
     padding: 8px;
     .customer-breadcrumb{
       padding: 0px !important;
     }
+    max-width: calc(100vw - 112px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+
   }
 
   div#logoLink {
