@@ -1,7 +1,7 @@
-@ignore @CopypasteArrowAnnotation
+@CopypasteArrowAnnotation
 Feature: Copy and Paste Arrow Annotation
 
-@ignore @copyPasteArrowAnnotationDefaultLayerStyleSameDrawing
+@copyPasteArrowAnnotationDefaultLayerStyleSameDrawing
 Scenario: Copy Paste a arrow annotation with default layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -15,7 +15,7 @@ Scenario: Copy Paste a arrow annotation with default layer and style on same dra
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @copyPasteArrowAnnotationCustomLayerStyleSameDrawing
+@copyPasteArrowAnnotationCustomLayerStyleSameDrawing
 Scenario: Copy Paste a arrow annotation with custom layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -30,7 +30,7 @@ Scenario: Copy Paste a arrow annotation with custom layer and style on same draw
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @copyPasteArrowAnnotationDefaultLayerStyleDifferentDrawing
+@copyPasteArrowAnnotationDefaultLayerStyleDifferentDrawing
 Scenario: Copy Paste a arrow annotation on different drawing default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -44,7 +44,7 @@ Scenario: Copy Paste a arrow annotation on different drawing default layer and s
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
- @ignore @copyPasteArrowCustomLayerStyleDifferentDrawing
+@copyPasteArrowCustomLayerStyleDifferentDrawing
 Scenario: Copy Paste a arrow annotation on different drawing with custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

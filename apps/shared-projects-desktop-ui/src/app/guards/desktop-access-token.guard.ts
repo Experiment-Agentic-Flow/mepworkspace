@@ -12,12 +12,14 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 export class DesktopAccessTokenGuard implements CanActivate {
   public window = window;
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
+  constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
     const { accesstoken: accessToken } = route.queryParams;
 
-    if (!accessToken) return true;
+    if (!accessToken) {
+      return true;
+    }
 
     this.mepAuthenticateFacade.sessionToken$.subscribe((token) => {
       token.accessToken = accessToken;

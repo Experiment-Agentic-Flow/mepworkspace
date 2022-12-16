@@ -131,7 +131,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
 
-    public void WaitForDeleteIconToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsVisibleAndClickable(_byDeleteButton);
+    public void WaitForDeleteIconToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_byDeleteButton);
 
     public void WaitForNotDataTextToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byNoData);
 
