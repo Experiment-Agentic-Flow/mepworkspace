@@ -70,6 +70,23 @@ const getDeletedCrew = createSelector(
   }
 );
 
+// BlendedRateTable
+const getBlendedRateTableLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.blendedRateTableLoaded);
+const getBlendedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnBlendedRateTable);
+const getUpdatedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedBlendedRateTable);
+const getUpdatedBlendedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedBlendedRateTableError);
+const getBlendedRateTableCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdBlendedRateTableId);
+const getBlendedRateTable = createSelector(getLabEqDbsState, getCrewLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.blendedRateTable : [];
+});
+const getCreatedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdBlendedRateTable);
+const getDeletedBlendedRateTable = createSelector(
+  getLabEqDbsState,
+  (state: LabEqDbsState) => {
+    return state.deletedBlendedRateTableId;
+  }
+);
+
 export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
   getLaborDatabasesError,
@@ -99,5 +116,13 @@ export const LabEqDbsQuery = {
   getCrewCreatedId,
   getUpdatedCrew,
   getUpdatedCrewError,
-  getDeletedCrew
+  getDeletedCrew,
+  getBlendedRateTableLoaded,
+  getBlendedRateTableError,
+  getUpdatedBlendedRateTable,
+  getUpdatedBlendedRateTableError,
+  getBlendedRateTableCreatedId,
+  getBlendedRateTable,
+  getCreatedBlendedRateTable,
+  getDeletedBlendedRateTable
 };
