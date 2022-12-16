@@ -14,6 +14,7 @@ describe('ItemManagerStateService', () => {
 
   const licenseFacade = {
     featureFlagData$: of(),
+    license$: of(),
   };
 
   const appSettingsFacadeStub = {
@@ -98,11 +99,18 @@ describe('ItemManagerStateService', () => {
   });
 
   describe('accessCraftTableEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_AccessCraftTable: value } });
+    [
+      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', expected: true },
+      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', expected: false },
+      { featureFlag: true, feature: 'FEA-MEP-CORE', expected: false },
+      { featureFlag: false, feature: 'FEA-MEP-CORE', expected: false },
+    ].forEach((testCase) =>
+      it(`should be ${testCase.expected} based on feature flag ${testCase.featureFlag} and feature ${testCase.feature}`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_AccessCraftTable: testCase.featureFlag } });
+        licenseFacade.license$ = hot('a', { a: { features: [testCase.feature] } });
+
         const subject = TestBed.inject(ItemManagerStateService);
-        expect(subject.accessCraftTableEnabled$).toBeObservable(hot('a', { a: value }));
+        expect(subject.accessCraftTableEnabled$).toBeObservable(hot('a', { a: testCase.expected }));
       })
     );
   });
