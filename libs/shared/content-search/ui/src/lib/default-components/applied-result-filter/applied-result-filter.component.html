@@ -10,6 +10,6 @@
       [color]="appliedResultFilterConfig.chipTextColor"
       (clearButtonClicked)="clearSelectedFilter($event)"
     ></mep-chip>
-    <a [routerLink]="" (click)="clearFilters()">Clear</a>
+    <a [routerLink]="" (click)="clearFilters()" class="clearAll">{{ t('clear') }}</a>
   </div>
 </div>
