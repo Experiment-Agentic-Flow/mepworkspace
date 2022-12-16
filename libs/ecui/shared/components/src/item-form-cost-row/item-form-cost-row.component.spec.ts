@@ -107,10 +107,9 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
-      crews: [],
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
-    };
+    } as ItemRowCollections;
     component.itemRow = new ItemRow(item, collections, []);
 
     component.initFromInputs();
@@ -302,10 +301,9 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
-      crews: [],
       formulas: [],
       units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
-    };
+    } as ItemRowCollections;
     component.itemRow = new ItemRow(item, collections, []);
 
     const snackbarService = TestBed.inject(SnackbarService);
@@ -343,10 +341,9 @@ describe(ItemFormCostRowComponent.name, () => {
       costCenters: [],
       systemCostTypes: [component.costItem.costType],
       keyQuantityTypes: [],
-      crews: [],      
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
-    };
+    } as ItemRowCollections;
     component.itemRow = new ItemRow(item, collections, []);
 
     component.initFromInputs();
