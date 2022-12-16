@@ -42,6 +42,7 @@
     <ProjectReference Include="..\..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.company\MEP.automation.company.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.drawingCompare\MEP.automation.drawingCompare.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.settings\MEP.automation.settings.csproj" />
@@ -63,6 +64,9 @@
     <Compile Update="TestData\Dimension\BasicDraw\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\DrawingCompare\Common\Common.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -73,6 +77,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedLength\BasicDraw\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\LinkedLength\DisconnectedTakeoff\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\LinkedLength\DisconnectedTakeoff\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedLength\InsertPoint\Imperial.cs">
@@ -267,6 +277,9 @@
     <None Update="TestData\Dimension\BasicDraw\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\DrawingCompare\Common\Common.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -280,6 +293,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\BasicDraw\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\LinkedLength\DisconnectedTakeoff\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\LinkedLength\DisconnectedTakeoff\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\InsertPoint\Imperial.json">

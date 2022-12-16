@@ -59,15 +59,14 @@ Scenario: Draw a 3 segment linked length annotation using custom layer and style
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @lengthAnnotationDrawPolarMode
+@lengthAnnotationDrawPolarMode
 Scenario: Draw a linked length annotation with active polar mode using default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  And the estimator sets polarAngle and activates it on canvas
-  When the estimator draws three segment linked length annotation on default layer with default style 
-  And the estimator selects the annotation
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  When the estimator activates polar mode then draws a one segment linked length annotation on default layer with default style
+  And the estimator selects the annotation drawn with polar mode
+  Then the estimator validates the linked one segment length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
