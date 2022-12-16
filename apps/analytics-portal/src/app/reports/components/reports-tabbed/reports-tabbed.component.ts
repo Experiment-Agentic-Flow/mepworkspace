@@ -331,13 +331,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     this.displayReport();
   }
 
-  public changeCustomer(childCustomerId: number) {
-    this.stateService.setEffectiveChildCustomer({id: childCustomerId, name: 'test child', role: CustomerRole.manufacturer});
-    const currentLocation = this.router.url;
-    this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
-        this.router.navigate([currentLocation]);
-    });
-  };
 
   public handleWindowResize(): void {
     const newLayoutType = this.getReportLayoutType(window.innerWidth);
