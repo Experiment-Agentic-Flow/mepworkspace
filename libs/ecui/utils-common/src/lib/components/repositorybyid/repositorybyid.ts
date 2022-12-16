@@ -304,7 +304,7 @@ export class RepositoryByKeys<T extends object> {
       if (index)
         keyValue += "\t";
         
-       keyValue += value.toString();
+       keyValue += value ? value.toString() : "";
     });
     
     return keyValue;
