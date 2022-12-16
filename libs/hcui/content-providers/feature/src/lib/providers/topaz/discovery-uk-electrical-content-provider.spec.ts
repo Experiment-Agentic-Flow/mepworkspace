@@ -128,6 +128,14 @@ describe('Discovery Uk Electrical Content Provider', () => {
       expect(subject.contentSearchConfig.searchAdapter.contentFilters).toEqual([{
         property: 'ContinentCode',
         values: ['EU'],
+      },
+      {
+        property: 'CountryCodes',
+        values: ['GB'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['Electrical'],
       }]);
     });
 

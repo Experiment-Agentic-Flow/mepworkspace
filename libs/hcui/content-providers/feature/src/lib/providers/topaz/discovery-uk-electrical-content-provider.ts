@@ -57,6 +57,14 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
         this.discoverySearchAdapter.contentFilters = [{
           property: 'ContinentCode',
           values: ['EU'],
+        },
+        {
+          property: 'CountryCodes',
+          values: ['GB'],
+        },
+        {
+          property: 'TradeDisciplines',
+          values: ['Electrical'],
         }];
         this.discoverySearchAdapter.isSplitPriceLaborEnabled = this.isSplitPriceLaborEnabled;
         this.discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
