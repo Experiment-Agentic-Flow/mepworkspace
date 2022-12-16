@@ -46,6 +46,10 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     return this.stateService.effectiveRole === CustomerRole.internal;
   }
 
+  public get isChildCustomerSelected(): boolean {
+    return this.stateService.effectiveChildCustomer !== this.stateService.effectiveParentCustomer;
+  }
+
   ngAfterViewInit(): void {
     this.addElementsToTiles();
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
@@ -53,7 +57,12 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     }
     else {
       if (!this.lockPremium){
-        this.initReportsExternal();
+        if(this.isChildCustomerSelected){
+          this.initReportsChild();
+        }
+        else{
+          this.initReportsExternal();
+        }
       }
     }
   }
@@ -122,10 +131,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   public initReportsInternal(): void {
     const ids = environment.homeReportIds.manufacturer;
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-    const customerId = this.isInternalRoleSelected ? '' :
-      this.isChildCustomerSelected() ?
-        this.stateService.effectiveChildCustomer.id.toString() :
-        this.stateService.effectiveParentCustomer.id.toString();
+    const customerId = this.stateService.effectiveChildCustomer.id.toString();
 
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
@@ -136,8 +142,19 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     });
   }
 
-  public isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
+  public initReportsChild(): void {
+    const ids = environment.homeReportIds.manufacturer;
+    const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
+
+    this.reportTiles.forEach((tile) => {
+      this.subscriptions.push(
+        this.reportService
+        .getChildEmbedReport(this.stateService.currentUser.customerCTidv1,
+          this.stateService.effectiveChildCustomer.id.toString(), ids[tile.name])
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
+        }));
+    });
   }
 
   public sendMarketingEmail(){
@@ -168,10 +185,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
         setTimeout(() => {
           if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
             const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-            const customerId = this.isInternalRoleSelected ? '' :
-            this.isChildCustomerSelected() ?
-              this.stateService.effectiveChildCustomer.id.toString() :
-              this.stateService.effectiveParentCustomer.id.toString();
+            const customerId = this.stateService.effectiveChildCustomer.id.toString();
             this.subscriptions.push(
               this.reportService.getInternalEmbedReport(customerId, reportId, role)
               .subscribe((x: EmbedReportViewModel) => {
