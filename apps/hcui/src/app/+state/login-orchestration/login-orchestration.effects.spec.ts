@@ -117,6 +117,9 @@ describe('LoginOrchestrationEffects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
+      get license$() {
+        return EMPTY;
+      },
     };
 
     TestBed.configureTestingModule({

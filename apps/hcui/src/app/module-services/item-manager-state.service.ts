@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -47,9 +47,14 @@ export class ItemManagerStateService extends StateService {
     );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     const license$ = this.licenseFacade.license$;
-    this.accessCraftTableEnabled$ =
-      featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable)) &&
-      license$.pipe(map((item) => item.features.indexOf('FEA-MEP-CRAFTTABLE') > -1));
+    this.accessCraftTableEnabled$ = combineLatest([
+      featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable)),
+      license$.pipe(map((item) => item.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
+    ]).pipe(
+      map(([featureFlag, feature]) => {
+        return featureFlag && feature;
+      })
+    );
   }
 
   clearSelectedEstimate() {
