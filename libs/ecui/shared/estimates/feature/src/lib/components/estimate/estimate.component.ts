@@ -208,7 +208,10 @@ import {
   LabEqRateTableDto,
   MockLabEqRateTableDto,
   MockLabEqDbDto,
+  LabEqType,
   LabEqDbDto,
+  LabEqRateTableMemberDto,
+  MockLabEqRateTableMemberDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
@@ -518,7 +521,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
-    this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
+    this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor((viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod) => { return this.viewState.applyUserChange(viewRec, fieldName, value, method); }, translation);
     this.formulaRepository.getFormulas().subscribe((data) => {
       this.customAutoCompleteEditor.setFormulas(data);
     });
@@ -1206,6 +1209,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
         const labEqDatabases: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
         const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
+        const labEqRateTableMembers: LabEqRateTableMemberDto[] = MockLabEqRateTableMemberDto.getMockRateTableMembers();
 
         // this.estimateIsLoading = false;
         // es is null for deleted one
@@ -1213,7 +1217,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, labEqDatabases, labEqCrews, labEqRateTables, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, labEqDatabases, labEqCrews, labEqRateTables, labEqRateTableMembers, wt, wi, wei, es, ei, et);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1258,6 +1262,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     labEqDatabases: LabEqDbDto[],
     labEqCrews: LabEqCrewDto[],
     labEqRateTables: LabEqRateTableDto[],
+    labEqRateTableMembers: LabEqRateTableMemberDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1265,9 +1270,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffServiceResults: any,
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
+    // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
     
     this.customAutoCompleteEditor.setCrews(labEqCrews);
+
+    const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
+    const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+    const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
+    const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
+
+    this.customAutoCompleteEditor.setLaborDatabases(laborDatabases);
+    this.customAutoCompleteEditor.setLaborRateTables(laborRateTables);
+    this.customAutoCompleteEditor.setEquipmentDatabases(equipmentDatabases);
+    this.customAutoCompleteEditor.setEquipmentRateTables(equipmentRateTables);
+
 
     this.keyQuantityTypes = keyQuantityTypeDtos
       .filter((dto) => !dto.isDeleted)
@@ -1310,7 +1327,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.labEqCrews.load(labEqCrews);
     this.estimate.labEqDatabases.load(labEqDatabases); 
-    this.estimate.labEqRateTables.load(labEqRateTables);
+    this.estimate.labEqLaborRateTables.load(laborRateTables);
+    this.estimate.labEqEquipmentRateTables.load(equipmentRateTables);
+    this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
 
     this.transition.setCostTypes(costTypes);
     this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
@@ -2831,10 +2850,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         obj.isChoosableColumn = true;
         obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
         obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
-      } else if (fieldName === "costItemsByCode.Labor.code") {
-        obj.isChoosableColumn = true;
-        obj.canOpenChooser = true;
-        obj.isReadOnly = false;
+      } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) || EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))) {
+        const cit = item.getCostItemAndTypeFromFieldName(fieldName);
+        
+        if (cit.costType.costCategory == CostCategory.Labor || cit.costType.costCategory == CostCategory.Equipment) {
+          obj.isChoosableColumn = true;
+          obj.canOpenChooser = true;
+          obj.isReadOnly = false;
+        }
       }
     }
 
@@ -3317,8 +3340,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
     const estItem = row.dataItem as EstimateItem;
     const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
+    const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
     const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
-    const isLaborCrewField = isCostCodeField && cit.costType.costCategory === CostCategory.Labor;
+    const isLaborCrewField = (isCostCodeField || isCostCodeByNameField) && cit.costType.costCategory === CostCategory.Labor;
 
     if (row &&
         columnInfo &&
