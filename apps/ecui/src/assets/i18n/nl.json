@@ -60,7 +60,8 @@
     "signOutButton": "Afmelden",
     "help": "nl - Help",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
-    "expandNav": "Het deelvenster Navigatie uitvouwen"
+    "expandNav": "Het deelvenster Navigatie uitvouwen",
+    "alertMessage": "nl - The Parent Tab has been closed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
@@ -99,8 +100,18 @@
   "costItems": {
     "placeHolders": {
       "labEqCrew": "nl - Choose",
-      "labEqPiece": "nl - Choose"
+      "labEqEquipmentCode": "nl - Choose"
     }
+  },
+  "labor": {
+    "chooseCrew": "nl - Choose Crew",
+    "crew": "nl - Labor Crew",
+    "database": "nl - Labor Database",
+    "rateTable": "nl - Labor Rate Table",
+    "rateTableColumn": "nl - Labor Rate Table Column",
+    "compositeRate": "nl - Composite Labor Rate",
+    "crewRate": "nl - Crew Labor Rate",
+    "clearAllFields": "nl - Clear All Fields"
   },
   "wbs": {
     "title": "WBS-systeemniveautabel",
@@ -1187,7 +1198,7 @@
     "labEqRateTable": {
       "totalRate": "nl - Totals - [[baseRateColumnName]]",
       "baseRate": "nl - Base Rate [[index]]",
-      "userRate": "nl - User Rate [[index]]"
+      "userRate": "nl - Custom Rate [[index]]"
     },    
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
@@ -1928,11 +1939,15 @@
         "itemCaption": "nl - Equipment",
         "panelTitle": "nl - Equipment"
       }, 
-      "baseRate": {
-          "itemCaption": "nl - Base Rate",
-          "panelTitle": "nl - Base Rate"
-        }
+      "userRates": {
+        "itemCaption": "nl - Custom Rates",
+        "panelTitle": "nl - Custom Rates"
       },
+      "baseRates": {
+        "itemCaption": "nl - Base Rates",
+        "panelTitle": "nl - Base Rates"
+      }
+    },
     "fieldNames": {
       "tradeCode": "nl - Trade Code",
       "tradeName": "nl - Trade Name",
@@ -1943,7 +1958,7 @@
       "totalMonthly": "nl - Total Monthly"
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
-    "addCustomRateColumnButton": "nl - Add Custom Rate",
+    "addUserRateColumnButton": "nl - Add Custom Rate",
     "enterNamePlaceholder": "nl - Enter a Rate Table name",       
     "rateTableNameLabel": "nl - Rate Table Name",
     "baseRateNameLabel":  "nl - Base Rate Name",

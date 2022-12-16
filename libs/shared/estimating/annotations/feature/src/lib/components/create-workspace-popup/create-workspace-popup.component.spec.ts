@@ -399,4 +399,17 @@ describe('CreateWorkspacePopupComponent', () => {
       });
     });
   });
+
+  describe('onShown', () => {
+    it('should set select the text from createWorkspaceNameInput', () => {
+      const popup = fixture.debugElement.query(By.css('#create-workspace-popup-dropdown'))
+        .componentInstance as DxPopupComponent;
+
+      const createWorkspaceNameInput = fixture.debugElement.query(By.css('#createWorkspaceNameInput')).nativeElement;
+      createWorkspaceNameInput.select = jasmine.createSpy('select');
+
+      popup.onShown.emit();
+      expect(createWorkspaceNameInput.select).toHaveBeenCalled();
+    });
+  });
 });

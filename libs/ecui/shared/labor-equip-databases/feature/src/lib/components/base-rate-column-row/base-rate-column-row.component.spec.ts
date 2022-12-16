@@ -1,0 +1,124 @@
+import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
+import { RouterTestingModule } from "@angular/router/testing";
+import { LabEqBaseRateColumnRowComponent } from "./base-rate-column-row.component";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { StoreModule, Store } from "@ngrx/store";
+import { UiCommonModule } from "libs/ecui/ui-common/src/lib/ui-common.module";
+import { KeyboardEventKey } from "libs/ecui/ui-common/src/lib/components/common/keyboard";
+import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { EventEmitter } from "@angular/core";
+
+describe(LabEqBaseRateColumnRowComponent.name, () => {
+  let component: LabEqBaseRateColumnRowComponent;
+  let fixture: ComponentFixture<LabEqBaseRateColumnRowComponent>;
+
+  beforeEach(waitForAsync(() => {
+
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
+      declarations: [LabEqBaseRateColumnRowComponent],
+      providers: [
+        { provide: Store },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LabEqBaseRateColumnRowComponent);
+    component = fixture.componentInstance;
+
+    const baseRateColumnRow = new BaseRateColumnRow(new BaseRateColumn());
+    baseRateColumnRow.name = "new";
+    component.baseRateColumnRow = baseRateColumnRow;
+    fixture.detectChanges();
+  });
+
+  it("should create", () => {
+    expect(component).toBeTruthy();
+  });
+
+
+  it("get all row data", () => {
+    let allData = [];
+    component.setAllBaseRateColumnRows = null;
+    allData = component.allBaseRateColumnRows;
+    expect(allData.length).toBe(0);
+
+    allData.push(new BaseRateColumnRow(new BaseRateColumn()));
+    component.allBaseRateColumnRows = allData;
+    expect(allData.length).toBe(1);
+
+    const data = [];
+    data.push(component.baseRateColumnRow);
+    component.allBaseRateColumnRows = data;
+    expect(component.allBaseRateColumnRows.length).toBe(1);
+
+    component.setBaseRateColumnRow = null;
+    component.setBaseRateColumnRow = component.baseRateColumnRow;
+
+  });
+/*
+  it("On Expanding row", () => {
+    component.baseRateColumnRow.isExpanded = false;
+    component.expandOrCollapseRow();
+    expect(component.baseRateColumnRow.isExpanded).toBeTruthy();
+  });
+*/
+
+  it("trashClicked", () => {
+    //component.rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
+    //const emitSpy = spyOn(component, "rowDeleted");
+    component.trashClicked();
+
+    //expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it("changedName", () => {
+    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string}>();
+    component.baseRateColumnRow.name = "hello";
+    component.baseRateColumnRow.nameLogic.value = "hello!";
+    //const emitSpy = spyOn(component, "rowUpdated");
+    component.changedName();
+    expect(component.baseRateColumnRow.name).toBe("hello!");
+
+    component.baseRateColumnRow.name = "hello";
+    component.baseRateColumnRow.nameLogic.value = " hello";
+    component.changedName();
+    expect(component.baseRateColumnRow.name).toBe("hello");
+
+    //expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it("should scroll to view", () => {
+    // component.baseRateColumnRow.divSortGroupRow = undefined;
+    // component.expandOrCollapseRow();
+    // expect(component.baseRateColumnRow.isExpanded).toBeFalsy();
+  });
+/*
+  it("should Expand Row on Keypress", () => {
+    component.onExpandOrCollapseRowKeypress({
+      key: KeyboardEventKey.ArrowUp,
+      stopPropagation: () => {},
+      preventDefault: () => {}
+    } as KeyboardEvent);
+    expect(component.baseRateColumnRow.isExpanded).toBeFalsy();
+
+    component.onExpandOrCollapseRowKeypress({
+      key: KeyboardEventKey.Space,
+      stopPropagation: () => {},
+      preventDefault: () => {}
+    } as KeyboardEvent);
+
+    expect(component.baseRateColumnRow.isExpanded).toBeFalsy();
+
+    component.expandOrCollapseRow();
+    expect(component.baseRateColumnRow.isExpanded).toBe(false);
+  });
+*/
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+});

@@ -196,6 +196,8 @@ describe('EstimateModel', () => {
 
     const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
     expect(estItem instanceof EstimateItem).toBeTruthy();
+    expect(estItem.takeoffId).toBeDefined();
+    
     //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
     expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
 

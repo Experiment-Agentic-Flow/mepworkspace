@@ -54,14 +54,14 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.navDataItems = [
       {
         path: '/mycontent',
-        name: this.translocoService.translate('sidebar.itemLibrary'),
+        name: this.translocoService.translate('itemManagerFeature.sidebar.itemLibrary'),
         area: AreaType.ItemLibrary,
         childElements: [],
         identifier: 'item-library',
       },
       {
         path: 'favorites',
-        name: this.translocoService.translate('sidebar.favoriteLists'),
+        name: this.translocoService.translate('itemManagerFeature.sidebar.favoriteLists'),
         area: AreaType.FavoriteLists,
         childElements: [],
       },
@@ -80,7 +80,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         ) {
           this.navDataItems.push({
             path: '/assemblies',
-            name: this.translocoService.translate('sidebar.assemblyLibrary'),
+            name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),
             area: AreaType.FavoriteLists,
             childElements: [],
           });

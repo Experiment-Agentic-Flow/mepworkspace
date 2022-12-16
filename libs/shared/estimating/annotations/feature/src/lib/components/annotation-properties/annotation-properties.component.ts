@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,6 +18,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
+  @Input() customPanel: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject();
   pinState = false;
@@ -27,7 +28,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   readonly pinIconSrc = this.assetPath('pin.svg');
   readonly annotationIconSrc = this.assetPath('annotation-graphical.svg');
 
-  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     this.annotationsFacade.isAnnotationDetailsPanelPinned$
@@ -84,6 +85,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         GROUP_TYPE.connectedLine,
         GROUP_TYPE.arrow,
         GROUP_TYPE.searchResults,
+        GROUP_TYPE.stickyNote,
       ].includes(groupType);
     })
   );

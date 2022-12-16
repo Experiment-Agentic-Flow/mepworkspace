@@ -4,6 +4,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',
@@ -59,7 +60,23 @@ export enum LabEqDbsActionTypes {
 
   TradeDelete = '[Trade] Trade Delete',
   TradeDeleted = '[Trade] Trade Deleted',
-  TradeDeleteError = '[Trade] Trade Delete Error'
+  TradeDeleteError = '[Trade] Trade Delete Error',
+  // Crews
+  LoadCrews = '[LabEqCrew] Load Crews',
+  CrewsLoaded = '[LabEqCrew] Crews Loaded',
+  CrewsLoadError = '[LabEqCrew] Crews Load Error',
+
+  CreateCrew = '[LabEqCrew] Crew Create',
+  CrewCreated = "[LabEqCrew] Crew Created",
+  CrewCreateError = "[LabEqCrew] Crew Create Error",
+
+  CrewUpdate = "[LabEqCrew] Crew Update",
+  CrewUpdated = "[LabEqCrew] Crew Updated",
+  CrewUpdateError = "[LabEqCrew] Crew Update Error",
+
+  CrewDelete = '[LabEqCrew] Crew Delete',
+  CrewDeleted = '[LabEqCrew] Crew Deleted',
+  CrewDeleteError = '[LabEqCrew] Crew Delete Error',
 }
 
 //Load LabEqDb
@@ -92,6 +109,25 @@ export const LabEqDbDeleted = createAction(LabEqDbsActionTypes.LabEqDbDeleted, p
 
 export const LabEqDbDeleteError = createAction(LabEqDbsActionTypes.LabEqDbDeleteError, props<{ error: any }>());
 
+/** Load Crew */
+export const LoadCrews = createAction(LabEqDbsActionTypes.LoadCrews, props<{ payload:string}>());
+export const CrewLoadError = createAction(LabEqDbsActionTypes.CrewsLoadError, props<{ error: any }>());
+export const CrewsLoaded = createAction(LabEqDbsActionTypes.CrewsLoaded, props<{ payload: LabEqCrewDto[] }>());
+
+/** Create LabEqCrew */
+export const CreateCrew = createAction(LabEqDbsActionTypes.CreateCrew, props<{ payload: LabEqCrewDto }>());
+export const CrewCreated = createAction(LabEqDbsActionTypes.CrewCreated, props<{ payload: LabEqCrewDto }>());
+export const CrewCreateError  = createAction(LabEqDbsActionTypes.CrewCreateError , props<{ payload: LabEqCrewDto, error: any }>());
+
+/** Update LabEqCrew */
+export const CrewUpdate  = createAction(LabEqDbsActionTypes.CrewUpdate , props<{ payload: LabEqCrewDto }>());
+export const CrewUpdated  = createAction(LabEqDbsActionTypes.CrewUpdated , props<{ payload: LabEqCrewDto }>());
+export const CrewUpdateError  = createAction(LabEqDbsActionTypes.CrewUpdateError , props<{ payload: LabEqCrewDto, error: any }>());
+
+/** Delete LabEqCrew */
+export const CrewDelete  = createAction(LabEqDbsActionTypes.CrewDelete , props<{ id: string }>());
+export const CrewDeleted  = createAction(LabEqDbsActionTypes.CrewDeleted , props<{ id: string }>());
+export const CrewDeleteError  = createAction(LabEqDbsActionTypes.CrewDeleteError , props<{ error: any }>());
 
 //Duplicate LabEqDb
 export class DuplicateLabEqDb implements Action {

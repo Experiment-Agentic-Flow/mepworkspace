@@ -134,18 +134,18 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        tooltipText: this.translocoService.translate('itemManager.delete'),
+        tooltipText: this.translocoService.translate('itemManagerFeature.itemManager.delete'),
         disableItem$: this.menuItemDisabled$,
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
-        tooltipText: this.translocoService.translate('itemManager.edit'),
+        tooltipText: this.translocoService.translate('itemManagerFeature.itemManager.edit'),
         disableItem$: this.menuItemDisabled$,
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
         disableItem$: of(false),
-        text: this.translocoService.translate('itemManager.createItem'),
+        text: this.translocoService.translate('itemManagerFeature.itemManager.createItem'),
       }),
     ] as MEPToolbarItem[];
   }

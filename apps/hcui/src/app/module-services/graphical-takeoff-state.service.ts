@@ -53,13 +53,12 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.isNALicenseFlag$,
       this.estimatesFacade.selectedEstimateIndustry$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
-        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      map(([isNALicense, estimateIndustry]) => {
+        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;

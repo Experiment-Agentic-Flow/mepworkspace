@@ -139,6 +139,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         cancel: this.cancelTakeoff.bind(this),
         clearItemQuantity: this.clearItemQuantity.bind(this),
         setQuantity: this.setQuantity.bind(this),
+        closeTakeoffPanel: this.onCancelButtonClicked.bind(this),
       },
     });
 
@@ -246,6 +247,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
           name: this.userName,
         };
       }
+      //when the takeoff by SAGA is started, state properties should be re-initialized
+      //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
+      this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      this.stateService.initializeGraphicalTakeoffStateForSaga();
+
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
       } else {

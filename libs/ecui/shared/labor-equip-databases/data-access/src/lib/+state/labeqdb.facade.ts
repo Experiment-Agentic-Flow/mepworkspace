@@ -8,6 +8,7 @@ import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 @Injectable()
 export class LabEqDbsFacade {
@@ -33,7 +34,16 @@ export class LabEqDbsFacade {
   createdTradeId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedTradeId));
   getUpdatedTrade$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedTrade));
   updateTradeError$ = this.store.pipe(select(LabEqDbsQuery.getUpdateTradeError));
-  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));
+  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));  
+  //Crews
+  crewsLoaded$ = this.store.pipe(select(LabEqDbsQuery.getCrewLoaded));
+  allCrews$ = this.store.pipe(select(LabEqDbsQuery.getAllCrews));
+  crewsError$ = this.store.pipe(select(LabEqDbsQuery.getCrewError));
+  getCreatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getCreatedCrew));
+  createdCrewId$ = this.store.pipe(select(LabEqDbsQuery.getCrewCreatedId));
+  getUpdatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrew));
+  updateCrewError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrewError));
+  deletedCrew$ = this.store.pipe(select(LabEqDbsQuery.getDeletedCrew));
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
@@ -112,6 +122,22 @@ export class LabEqDbsFacade {
 
   clearUpdatedLabEqDb() {
     this.store.dispatch(new ClearUpdatedLabEqDb());
+  }
+
+  loadAllCrews(databaseId: string) {
+    this.store.dispatch(LabEqActions.LoadCrews({payload: databaseId}));
+  }
+
+  createCrew(LabEqCrew: LabEqCrewDto) {
+    this.store.dispatch(LabEqActions.CreateCrew({ payload: LabEqCrew }));
+  }
+
+  updateCrew(crew: LabEqCrewDto) {
+    this.store.dispatch(LabEqActions.CrewUpdate({ payload: crew }));
+  }
+
+  deleteCrewById(id: string) {
+    this.store.dispatch(LabEqActions.CrewDelete({ id }));
   }
 
 }

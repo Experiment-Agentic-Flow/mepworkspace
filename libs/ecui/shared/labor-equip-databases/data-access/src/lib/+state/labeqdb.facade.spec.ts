@@ -19,6 +19,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 //import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 
 interface TestSchema {
@@ -30,6 +31,7 @@ describe('LabEqDbsFacade', () => {
   let store: Store<TestSchema>;
   let createLabEqDb;
   let createLabeqTrade;
+  let createLabeqCrew;
   beforeEach(() => {
     createLabEqDb = (
       id: string,
@@ -60,6 +62,25 @@ describe('LabEqDbsFacade', () => {
     isDeleted,
     lastModified
   });
+
+  createLabeqCrew = (
+    id: string,
+    databaseId: string,
+    code: string = '',
+    name: string = '',
+    crewMembers: CrewMember[] = [],
+    isDeleted: boolean = false,
+    lastModified: Date = new Date()
+    ): LabEqCrewDto => ({
+      id,
+      databaseId,
+      code,
+      name,
+      crewMembers,
+      isDeleted,
+      lastModified
+  });
+
   //TODO: Implementation in progress - Remove skip (x)describe when it has ready
   describe('used in NgModule', () => {
     beforeEach(() => {
@@ -275,6 +296,61 @@ describe('LabEqDbsFacade', () => {
   
         facade.deleteTrade('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.TradeDelete({ id: 'ID' }));
+      });
+
+    });
+
+    describe("Crews", () => {
+      it('allCrews$ should return the loaded list; and loaded flag == true', async () => {
+        let list = await readFirst(facade.allCrews$);
+        let isLoaded = await readFirst(facade.crewsLoaded$);
+
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(LabEqActions.CrewsLoaded({ payload: [createLabeqCrew('crew1', 'DBID'), createLabeqCrew('crew2', 'DBID')] }));
+
+        list = await readFirst(facade.allCrews$);
+        isLoaded = await readFirst(facade.crewsLoaded$);
+
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+      });
+
+      it('loadAllCrews should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const databaseId = "DBID";
+        facade.loadAllCrews(databaseId);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadCrews({ payload: databaseId }));
+      });
+
+      it('createCrew should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        storeStub.dispatch = jasmine.createSpy('dispatch');
+
+        const LabEqCrew = createLabeqCrew('Crew', 'DBID');
+        facade.createCrew(LabEqCrew);
+        expect(storeStub.dispatch).toHaveBeenCalledWith(
+          LabEqActions.CreateCrew({ payload: LabEqCrew })
+        );
+      });
+
+      it('updateCrew should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        const LabEqCrew = createLabeqCrew('Trade1', 'DBID');
+        facade.updateCrew(LabEqCrew);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewUpdate({ payload: LabEqCrew }));
+      });
+
+      it('deleteCrew should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.deleteCrewById('ID');
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewDelete({ id: 'ID' }));
       });
 
     });
