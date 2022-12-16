@@ -236,20 +236,6 @@ export class UtilsService {
   }
 
   /**
-   * Determines measure unit
-   * @param value:string
-   * @returns measure unit
-   */
-  private determineMeasureUnit(value: string): MeasureUnit {
-    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
-      if (value.match(this.measureUnitRegExMap.get(key))) {
-        return key;
-      }
-    }
-    return MeasureUnit.none;
-  }
-
-  /**
    * Determines selectable properties in the UI
    * @param commonProperties:object
    * @returns number of selectable properties
