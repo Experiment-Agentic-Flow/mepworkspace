@@ -97,7 +97,7 @@ export class EstimateItemBase extends EstimatingEntity {
     assemblyHeaderId: string;
     assemblyMemberId: string;
    // typeId: string;
-
+    takeoffId: string;
 }
 
 export class CostHistoryItem {
@@ -484,6 +484,7 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("lastModifiedOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("createdBy")] = "";
         defaultObject[EstimateItem.nameof("canvasLinks")] = { };
+        defaultObject[EstimateItem.nameof("takeoffId")] = "";
 
         Object.assign(defaultRec, defaultObject);
         EstimateItem.defaultEstimateItem = defaultRec;

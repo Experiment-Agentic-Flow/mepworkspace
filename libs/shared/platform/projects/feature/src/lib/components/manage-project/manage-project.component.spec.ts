@@ -406,7 +406,7 @@ describe('ManageProjectComponent', () => {
           licenseId: 'LIC_123456',
           currentUserRole: '',
         };
-        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'ADMIN' }];
+        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
         component.isNewProject = true;
         component.emailInput = <any>{ reset() {} };
 
@@ -446,8 +446,8 @@ describe('ManageProjectComponent', () => {
           endDate: 'testEndDate',
           licenseId: null,
         };
-        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'ADMIN' }];
-        const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'ADMIN' }];
+        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
+        const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
         component.isNewProject = false;
         component.selectedProject = {
           id: 'testId',
@@ -659,8 +659,8 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'number5@aol.com', role: 'ADMIN' },
-        { email: 'sonny@aol.com', role: 'ADMIN' },
+        { email: 'number5@aol.com', role: 'USER' },
+        { email: 'sonny@aol.com', role: 'USER' },
       ];
 
       const result = component.getUsersToAdd(true);
@@ -690,8 +690,8 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'sonny@aol.com', role: 'ADMIN' }, // new
-        { email: 'gurenlagann@aol.com', role: 'ADMIN' }, // re-added
+        { email: 'sonny@aol.com', role: 'USER' }, // new
+        { email: 'gurenlagann@aol.com', role: 'USER' }, // re-added
       ];
 
       const result = component.getUsersToAdd(false);

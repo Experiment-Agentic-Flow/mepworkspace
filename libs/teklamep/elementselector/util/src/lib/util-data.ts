@@ -302,6 +302,8 @@ export const unspecifiedCategoriesMap: Map<string, Record<string, string>> = new
       tee: 'TEERECT',
       coupling: 'COUPLINGRECT',
       reducer: 'REDUCERRECT',
+      saddle: "SADDLERECTRECT",
+      cap: "ENDPIECERECT"
     },
   ],
 ]);

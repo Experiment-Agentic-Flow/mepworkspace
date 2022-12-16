@@ -211,16 +211,25 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         let viewRow = new ViewRow();
         spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
 
-
-        expect(subject.queryClipboardPaste(new CommandState)).toBeFalsy();
+        let state = new CommandState();
+        expect(subject.queryClipboardPaste(state)).toBeFalsy();
         expect(subject.executeClipboardPaste()).toBeFalsy();
 
         selection.isSingleCell = false;
         selection.ranges = [{ row1: 1, column1: 1 }];
-        expect(subject.queryClipboardPaste(new CommandState)).toBeFalsy();
+        expect(subject.queryClipboardPaste(state)).toBeFalsy();
         expect(subject.executeClipboardPaste()).toBeFalsy();
 
+        let cell = new SpreadsheetClipboardCell(0,0);
+        let col = new ViewColumnInfo("", "", DataType.Number);
+        let row = new ViewRow();
 
+        expect(subject.canPasteCells(undefined, undefined, undefined, undefined, undefined)).toBeFalsy();
+        expect(subject.canPasteCells(state, undefined, undefined, undefined, undefined)).toBeFalsy();
+        expect(subject.canPasteCells(state, [cell], undefined, undefined, undefined)).toBeFalsy();
+        expect(subject.canPasteCells(state, [cell], row, undefined, undefined)).toBeFalsy();
+        expect(subject.canPasteCells(state, [cell], row, col, undefined)).toBeFalsy();
+        expect(subject.canPasteCells(state, [cell], row, col, selection)).toBeFalsy();
     });
 
     it("should check And Paste Value To Cell", () => {

@@ -3,10 +3,12 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { DatabaseService } from '../services/databases.service';
+import { CrewService } from '../services/crew.service';
 import * as LabEqActions from './labeqdb.actions';
 import { of } from 'rxjs';
 import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 @Injectable()
 export class LabEqDbsEffects {
@@ -136,10 +138,75 @@ export class LabEqDbsEffects {
       );
     })
   ));
-  
+
+  loadLabEqCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadCrews),
+    switchMap((_action) => {
+      return this.crewService.getDbCrews(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.CrewsLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewLoadError(error));
+        })
+      );
+    })
+  )
+  );
+
+  createCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CreateCrew),
+    switchMap((_action) => {
+      return this.crewService.createCrew(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.CrewCreated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewCreateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  updateCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CrewUpdate),
+    switchMap((_action) => {
+      return this.crewService.updateCrew<LabEqCrewDto>(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.CrewUpdated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewUpdateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  deleteCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CrewDelete),
+    switchMap((_action) => {
+      return this.crewService.deleteCrewByID(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.CrewDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewDeleteError(error));
+        })
+      );
+    })
+  )
+  ); 
+
   constructor(
     private actions$: Actions,
     private databaseService: DatabaseService,
-    private tradeService: LabEqTradeService
+    private tradeService: LabEqTradeService,
+    private crewService: CrewService
   ) { }
 }
