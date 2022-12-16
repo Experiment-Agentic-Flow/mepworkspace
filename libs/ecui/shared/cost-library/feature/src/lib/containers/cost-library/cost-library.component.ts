@@ -93,7 +93,7 @@ import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+
 import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
 import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 import { StateService } from '../../application-services/state.service';
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -366,7 +366,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }) => {
           const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
           const labEqDbs: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
+          const laborDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Labor).map(db => db.id);
+          const equipmentDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
           const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
+          const laborRateTables = labEqRateTables.filter(rt => laborDatabaseIds.includes(rt.databaseId));
+          const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabaseIds.includes(rt.databaseId));
+
           const systemWbsTypes = allWbsTypes
             .filter((wt) => wt.wbsTypeClient === WbsTypeClients.system)
             .map((wbsTypeDto) => WbsTypeVM.fromDto(wbsTypeDto));
@@ -390,7 +395,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             keyQuantityTypes,
             labEqDbs,
             labEqCrews,
-            labEqRateTables,
+            laborRateTables,
+            equipmentRateTables,
             formulas,
             uom
           );
