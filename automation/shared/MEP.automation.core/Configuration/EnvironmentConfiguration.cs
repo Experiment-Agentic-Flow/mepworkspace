@@ -5,6 +5,10 @@ namespace MEP.automation.core.Configuration
   public class Login
   {
     public string RegionIndustryId { get; set; }
+    /// <summary>
+    /// Optional. The azure app config key used to identify a test account.
+    /// </summary>
+    public string AzureAppConfigKey { get; set; }
     public string UserName { get; set; }
     public string Password { get; set; }
     public string CompanyName { get; set; }
