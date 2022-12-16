@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, map, switchMap, withLatestFrom, mergeMap, take } from 'rxjs/operators';
-import { forkJoin, of } from 'rxjs';
+import { tap, map, switchMap, withLatestFrom, mergeMap, take, filter } from 'rxjs/operators';
+import { combineLatest, forkJoin, of } from 'rxjs';
 import {
   ApplicationSettingsFacade,
   loadApplicationSettings,
@@ -208,53 +208,49 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
-  fetchFlagsByRegion$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
-      withLatestFrom(this.licenseFacade.featureFlagData$),
-      mergeMap(([action, featureFlagData]) => {
-        if (featureFlagData.TruEst_AccessCraftTable) {
-          return [
-            OrchestrationActions.sendGainsightInfo(),
-            new LoadFeatureFlagsByGroup(action.applicationSettings.region),
-            updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            AssembliesActions.createFolderStructure(),
-          ];
-        } else {
-          return [
-            OrchestrationActions.sendGainsightInfo(),
-            new LoadFeatureFlagsByGroup(action.applicationSettings.region),
-            updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          ];
-        }
-      })
-    )
-  );
+  // fetchFlagsByRegion$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
+  //     withLatestFrom(this.licenseFacade.featureFlagData$),
+  //     mergeMap(([action, featureFlagData]) => {
+  //       if (featureFlagData.TruEst_AccessCraftTable) {
+  //         return [
+  //           OrchestrationActions.sendGainsightInfo(),
+  //           new LoadFeatureFlagsByGroup(action.applicationSettings.region),
+  //           updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+  //           AssembliesActions.createFolderStructure(),
+  //         ];
+  //       } else {
+  //         return [
+  //           OrchestrationActions.sendGainsightInfo(),
+  //           new LoadFeatureFlagsByGroup(action.applicationSettings.region),
+  //           updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+  //         ];
+  //       }
+  //     })
+  //   )
+  // );
 
-  fetchFlagsByRegion1$ = createEffect(() =>
+  fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
       switchMap((action) => {
         const { featureFlagData$, license$ } = this.licenseFacade;
 
-        const accessCraftTable$ = forkJoin([featureFlagData$, license$]).pipe(
-          map(
-            ([featureFlagData, license]) =>
-              featureFlagData.TruEst_AccessCraftTable && Boolean(license.features['FEA-MEP-CRAFTTABLE'])
-          )
-        );
-
-        // const accessCraftTable$ = combineLatest([featureFlagData$, license$]).pipe(
-        //   filter(
-        //     ([featureFlagData, license]) =>
-        //       featureFlagData.TruEst_AccessCraftTable && Boolean(license.features['FEA-MEP-CRAFTTABLE'])
-        //   ),
-        //   take(1),
+        // const accessCraftTable$ = forkJoin([featureFlagData$, license$]).pipe(
         //   map(
         //     ([featureFlagData, license]) =>
-        //       featureFlagData.TruEst_AccessCraftTable && Boolean(license.features['FEA-MEP-CRAFTTABLE'])
+        //       featureFlagData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1
         //   )
         // );
+
+        const accessCraftTable$ = combineLatest([featureFlagData$, license$]).pipe(
+          take(1),
+          map(
+            ([featureFlagData, license]) =>
+              featureFlagData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1
+          )
+        );
 
         return accessCraftTable$.pipe(
           take(1),
