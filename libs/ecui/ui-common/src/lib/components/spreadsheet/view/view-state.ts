@@ -1561,6 +1561,20 @@ export class ViewState {//extends SpreadsheetViewState {
         }
     }
 */
+    // This returns undefined if the grid is not focussed on a single valid data cell
+    public getFocusCellData(): { row: ViewRow; columnInfo: ColumnInfo; } { 
+        const cells = this.getSelectedCellIndexes();
+        if ( ! cells || cells.length !== 1 || ! cells[0]) {
+            return undefined;
+        }
+
+        const cell = cells[0];
+        const row = this.getRowAtIndex(cell.rowIndex);
+        const columnInfo = this.getColumnAtIndex(cell.colIndex);
+
+        return { row: row, columnInfo: columnInfo };
+    } 
+
     public getActiveViewRec(): ViewRec | undefined {
         let viewRec: ViewRec = undefined;
         if (this._grid) {
