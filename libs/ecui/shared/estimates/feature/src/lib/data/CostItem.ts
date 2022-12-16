@@ -9,6 +9,8 @@ import { FlagField, TwineException, Undefined } from "@hcworkspace/ecui/utils-co
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqBaseRateColumnRowComponent } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/components/base-rate-column-row/base-rate-column-row.component";
 //import { environment } from 'apps/ecui/src/environments/environment';
 
 // tslint:disable:member-ordering
@@ -47,9 +49,8 @@ export class CostItemBase extends EstimatingEntity {
     labEqDatabaseId: string;
 
     code: string;
-    labeqDatabase: string;
-    labeqRateTable: string;
-    labeqRateTableColumn: string;
+    labEqRateTableName: string;
+    labEqRateTableColumnName: string;
 
     conversion: number;
     //conversionFlags: number;
@@ -203,21 +204,46 @@ export class CostItem extends CostItemBase {
     //     return costItem;
     // }
 
+    set labEqDatabaseName(value: string) {
+      let labEqType: LabEqType;
+      if (this.costType.costCategory == CostCategory.Labor)
+        labEqType = LabEqType.Labor;
+      else if (this.costType.costCategory == CostCategory.Equipment)
+        labEqType = LabEqType.Equipment;
+
+      if ( ! value)
+        this.labEqDatabaseId = "";      
+      else {
+        const entry = this.estimate.labEqDatabases.firstOrDefault(database => database.name === value && database.type === labEqType);
+        if (entry)
+          this.labEqDatabaseId = entry.id;
+      }
+    }
+
     get labEqDatabaseName(): string {
       const entry = this.estimate.labEqDatabases.getById(this.labEqDatabaseId);
       return entry ? entry.name : "";
     }
 
-    get labEqCrewName(): string {
-      const entry = this.estimate.labEqCrews.getByCode(this.code);
+    get labEqTradeName(): string {
+      const entry = undefined;//this.estimate.labEqTrades.getByKeys([this.labEqDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
     get labEqPieceName(): string {
-      const entry = this.estimate.labEqPieces.getByCode(this.code);
+      const entry = undefined;//this.estimate.labEqPieces.getByKeys([this.labEqDatabaseId, this.code]);
       return entry ? entry.name : "";
     }
 
+    get labEqCrewName(): string {
+      const entry = this.estimate.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
+      return entry ? entry.name : "";
+    }
+
+    get labEqFleetName(): string {
+      const entry = this.estimate.labEqCrews.getByKeys([this.labEqDatabaseId, this.code]);
+      return entry ? entry.name : "";
+    }
 
     private static defaultCostItem: CostItem;
     private static defaultCostItemObject: object;
@@ -241,6 +267,10 @@ export class CostItem extends CostItemBase {
         defaultObject[CostItem.nameof("costCenterId")] = "";
         defaultObject[CostItem.nameof("jobCostCategoryId")] = "";
         defaultObject[CostItem.nameof("code")] = "";
+        defaultObject[CostItem.nameof("labEqDatabaseId")] = "";
+        defaultObject[CostItem.nameof("labEqRateTableName")] = "";
+        defaultObject[CostItem.nameof("labEqRateTableColumnName")] = "";
+
         defaultObject[CostItem.nameof("costCategory")] = "";
 
         defaultObject[CostItem.nameof("conversion")] = 0;
@@ -719,7 +749,6 @@ export class CostItem extends CostItemBase {
           console.log(prefix + " - " + key + ": " + value);
         }
       })
-      
     }
 
     // This code was copied over from the server and converted to TypeScript.  Aditionally, this code
