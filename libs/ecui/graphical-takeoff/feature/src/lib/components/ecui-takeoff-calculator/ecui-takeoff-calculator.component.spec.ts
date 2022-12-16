@@ -1,19 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StateService } from './../../application-services/state.service'
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
-import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { translate, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AnnotationAdderElevationComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-adder-elevation/annotation-adder-elevation.component';
-import { AnnotationColorComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-color/annotation-color.component';
-import { AnnotationDetailsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-details/annotation-details.component';
-import { AnnotationPointTextComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-point-text/annotation-point-text.component';
-import { AnnotationStyleInputsComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style-inputs/annotation-style-inputs.component';
-import { AnnotationStyleComponent } from 'libs/shared/estimating/annotations/feature/src/lib/components/annotation-style/annotation-style.component';
+import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffVariable } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -25,10 +17,11 @@ import { UnitDto, UnitOfMeasureAndMetadata, UnitsFacade, UnitTypeDto } from '@hc
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { StateService as SharedTakeoffCalulatorFeatureStateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature'
+import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 
-describe('EcuiAnnotationPropertiesComponent', () => {
-  let component: EcuiAnnotationPropertiesComponent;
-  let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
+describe('EcuiTakeoffCalculatorComponent', () => {
+  let component: EcuiTakeoffCalculatorComponent;
+  let fixture: ComponentFixture<EcuiTakeoffCalculatorComponent>;
   let takeoffCalculatorService: TakeoffCalculatorService;
   let multiWindowService: MultiWindowService;
   let canvasManager: CanvasManager;
@@ -89,15 +82,8 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        EcuiAnnotationPropertiesComponent,
-        SliderPanelTestDoubleComponent,
-        MockComponent(AnnotationStyleComponent),
-        MockComponent(AnnotationColorComponent),
-        MockComponent(AnnotationPointTextComponent),
-        MockComponent(AnnotationLayerComponent),
-        MockComponent(AnnotationDetailsComponent),
-        MockComponent(AnnotationStyleInputsComponent),
-        MockComponent(AnnotationAdderElevationComponent),
+        EcuiTakeoffCalculatorComponent,
+        SliderPanelTestDoubleComponent,        
         MockComponent(TakeoffCalculatorComponent),
         MockComponent(BsComponentModalComponent),
         MockComponent(SpinnerComponent)
@@ -116,7 +102,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   });
   
   function createComponent() {
-    fixture = TestBed.createComponent(EcuiAnnotationPropertiesComponent);
+    fixture = TestBed.createComponent(EcuiTakeoffCalculatorComponent);
     component = fixture.componentInstance;
   }
 
@@ -137,12 +123,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         createComponent();
         component.ngOnInit();
 
-        expect(stateService.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
-        expect(component.isOpen).toBe(
-          annotationGroup &&
-            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
-        );
         expect(component.selectedAnnotationGroup).toBe(annotationGroup);
       })
     );
@@ -150,17 +130,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     let mockAnnotationGroup = {
       annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }],
     } as AnnotationGroup;
-
-    it('should set annotation properties tab open to true if isOpen is true', () => {
-      stateService.selectedAnnotationGroup$ = of(mockAnnotationGroup);
-      createComponent();
-      component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
-      component.isOpen = true;
-
-      component.ngOnInit();
-
-      expect(component.ecuiAnnotationPropertiesTab.isOpen).toBeTruthy();
-    });
 
     it('should select annotation and value when previous annotation group defined and current annotation group undefined', () => {
       stateService.selectedAnnotationGroup$ = of(undefined);
@@ -187,169 +156,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     expect(onEmptyEstimateItemSelectedSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should open annotation properties tab if not opened', () => {
-    createComponent();
-    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
-    component.ecuiAnnotationPropertiesTab.isOpen = false;
-
-    component.ngAfterViewInit();
-
-    expect(component.isOpen).toBeTruthy();
-    expect(component.ecuiAnnotationPropertiesTab.isOpen).toBeTruthy();
-  });
-
-  describe('canApplyFillColor$', () => {
-    [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
-      { groupType: GROUP_TYPE.rectangle, expected: true },
-      { groupType: GROUP_TYPE.circle, expected: true },
-      { groupType: GROUP_TYPE.pointGroup, expected: true },
-      { groupType: GROUP_TYPE.searchResults, expected: true },
-      { groupType: GROUP_TYPE.connectedLine, expected: true },
-      { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
-      { groupType: GROUP_TYPE.linkedView, expected: false },
-      { groupType: GROUP_TYPE.searchBox, expected: false },
-      { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.legend, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
-      { groupType: GROUP_TYPE.dimensionLine, expected: false },
-    ].forEach((testCase) => {
-      it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        stateService.annotationGroupType$ = of(testCase.groupType);
-
-        createComponent();
-        component.ngOnInit();
-
-        const result = [];
-        component.canApplyFillColor$.subscribe((color) => result.push(color));
-        expect(result[0]).toEqual(testCase.expected);
-      });
-    });
-  });
-
-  describe('canApplyOutlineColor$', () => {
-    [
-      { groupType: GROUP_TYPE.circle, expected: true },
-      { groupType: GROUP_TYPE.pointGroup, expected: true },
-      { groupType: GROUP_TYPE.searchResults, expected: true },
-      { groupType: GROUP_TYPE.connectedLine, expected: true },
-      { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: false },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: false },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: false },
-      { groupType: GROUP_TYPE.rectangle, expected: false },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
-      { groupType: GROUP_TYPE.linkedView, expected: false },
-      { groupType: GROUP_TYPE.searchBox, expected: false },
-      { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.legend, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
-      { groupType: GROUP_TYPE.dimensionLine, expected: false },
-    ].forEach((testCase) => {
-      it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        stateService.annotationGroupType$ = of(testCase.groupType);
-
-        createComponent();
-        component.ngOnInit();
-
-        const result = [];
-        component.canApplyOutlineColor$.subscribe((color) => result.push(color));
-        expect(result[0]).toEqual(testCase.expected);
-      });
-    });
-  });
-
-  describe('canApplyLineColor$', () => {
-    [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: true },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: true },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: true },
-      { groupType: GROUP_TYPE.rectangle, expected: true },
-      { groupType: GROUP_TYPE.connectedLine, expected: true },
-      { groupType: GROUP_TYPE.arrow, expected: true },
-      { groupType: GROUP_TYPE.dimensionLine, expected: true },
-      { groupType: GROUP_TYPE.circle, expected: false },
-      { groupType: GROUP_TYPE.pointGroup, expected: false },
-      { groupType: GROUP_TYPE.calibrationLine, expected: false },
-      { groupType: GROUP_TYPE.polygonCircle, expected: false },
-      { groupType: GROUP_TYPE.highlighter, expected: false },
-      { groupType: GROUP_TYPE.highlighterLine, expected: false },
-      { groupType: GROUP_TYPE.linkedView, expected: false },
-      { groupType: GROUP_TYPE.searchBox, expected: false },
-      { groupType: GROUP_TYPE.stickyNote, expected: false },
-      { groupType: GROUP_TYPE.legend, expected: false },
-      { groupType: GROUP_TYPE.searchResults, expected: false },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: false },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: false },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: false },
-    ].forEach((testCase) => {
-      it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        stateService.annotationGroupType$ = of(testCase.groupType);
-
-        createComponent();
-        component.ngOnInit();
-
-        const result = [];
-        component.canApplyLineColor$.subscribe((color) => result.push(color));
-        expect(result[0]).toEqual(testCase.expected);
-      });
-    });
-  });
-
-  describe('getLineLabel$', () => {
-    [
-      { groupType: GROUP_TYPE.rectangleWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.polygonWorkspace, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.areaAnnotation, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.connectedPolygon, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.rectangle, expected: 'en.sharedAnnotations.sidebar.outline-label' },
-      { groupType: GROUP_TYPE.connectedLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.arrow, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.dimensionLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.circle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.pointGroup, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.calibrationLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.polygonCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighter, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.highlighterLine, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.linkedView, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.searchBox, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.stickyNote, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.legend, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.searchResults, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.polygonWorkspaceCircle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.secondarySearchAreaRectangle, expected: 'en.sharedAnnotations.sidebar.line-label' },
-      { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
-    ].forEach((testCase) => {
-      it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
-        stateService.annotationGroupType$ = of(testCase.groupType);
-
-        createComponent();
-        component.ngOnInit();
-
-        const result = [];
-        component.getLineLabel$.subscribe((label) => result.push(label));
-        expect(result[0]).toEqual(testCase.expected);
-      });
-    });
-  });
-
   it('should call store function on TC service when click on Add button ', () => {
     createComponent();
     let expected = { value: '{"resultValue":3,"subtract":false}' };
@@ -366,31 +172,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.takeoffQuantityResultKey, expected);
   });
 
-  it("should set flags on panel close",()=>{
-    createComponent();
-    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
-
-    component.ngOnInit();
-    expect(component.isOpen).toBeTruthy();
-    expect(component.showAnnotationDetails).toBeFalsy();
-    
-    component.onPanelClosed();
-    expect(component.isOpen).toBeFalsy();
-    expect(component.showAnnotationDetails).toBeFalsy();
-
-    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
-
-    stateService.selectedAnnotationGroup$ = of(undefined);
-
-    component.estimateItemAddInProgress = true;
-    component.keepAnnotationSelected = true;
-    component.selectedAnnotationGroup =  {id : '1', annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup;
-    let spy = spyOn(canvasManager,'selectObjectsByGroupId');
-
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-
-  });
 
   it("message service should get all messages",()=>{
     createComponent();
@@ -430,7 +211,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     localStorage.setItem(estimate.id+"-parentTabId",'parent Id 1');
     component.onEmptyEstimateItemSelected();
 
-    component.ecuiAnnotationPropertiesTab = new SliderPanelComponent(null);
     component.onEmptyEstimateItemSelected();
 
     expect(component.parentTabId).toEqual('parent Id 1');
