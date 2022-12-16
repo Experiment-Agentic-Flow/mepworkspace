@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
     CheckoutLicense,
@@ -28,7 +27,7 @@ export class LicenseFacade {
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
 
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
-  isUkLicenseFlag$ = of(true);
+  isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense && !data.TruEst_SwissLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
@@ -44,7 +43,7 @@ export class LicenseFacade {
   featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management));
   featureDistributorManagementUK$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management_UK));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
-  featureTopazDiscoveryUk$ = of(true);
+  featureTopazDiscoveryUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscoveryUK));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));

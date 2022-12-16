@@ -85,7 +85,7 @@ export class ContentProviderFactory {
 
     this.favoriteItemsContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUk$,
+      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.isCHLicenseFlag$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
@@ -116,7 +116,7 @@ export class ContentProviderFactory {
 
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazDiscoveryUk$,
+      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
@@ -126,7 +126,7 @@ export class ContentProviderFactory {
       map(
         ([
           isUKLicense,
-          isTopazDiscoveryUkEnabled,
+          isTopazDiscoveryUKEnabled,
           isCHLicense,
           selectedEstimate,
           region,
@@ -134,7 +134,7 @@ export class ContentProviderFactory {
         ]: [boolean, boolean, boolean, Estimate, Region, boolean]) => {
           return this.getContentProviders(
             isUKLicense,
-            isTopazDiscoveryUkEnabled,
+            isTopazDiscoveryUKEnabled,
             isCHLicense,
             selectedEstimate.industry,
             region,
@@ -147,7 +147,7 @@ export class ContentProviderFactory {
 
   private getContentProviders(
     isUKLicense: boolean,
-    isTopazDiscoveryUkEnabled: boolean,
+    isTopazDiscoveryUKEnabled: boolean,
     isCHLicense: boolean,
     industry,
     region,
@@ -155,7 +155,7 @@ export class ContentProviderFactory {
   ) {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
-      if(isTopazDiscoveryUkEnabled) {
+      if(isTopazDiscoveryUKEnabled) {
         contentProviders.push(this.dicoveryUKElectricalProvider)
       } else {
         contentProviders.push(this.luckinsProvider);
