@@ -376,6 +376,22 @@ describe('LabEqDbsFacade', () => {
     });
 
     describe("BlendedRateTable", () => {
+      it('BlendedRateTable$ should return the loaded list; and loaded flag == true', async () => {
+        let list = await readFirst(facade.blendedRateTable$);
+        let isLoaded = await readFirst(facade.blendedRateTableLoaded$);
+
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(LabEqActions.BlendedRateTableLoaded({ payload: [createBlendedRateTable('crew1', 'DBID'), createBlendedRateTable('crew2', 'DBID')] }));
+
+        list = await readFirst(facade.blendedRateTable$);
+        isLoaded = await readFirst(facade.blendedRateTableLoaded$);
+
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+      });
+
       it('BlendedRateTable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');

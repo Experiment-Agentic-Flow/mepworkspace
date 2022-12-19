@@ -76,7 +76,7 @@ const getBlendedRateTableError = createSelector(getLabEqDbsState, (state: LabEqD
 const getUpdatedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedBlendedRateTable);
 const getUpdatedBlendedRateTableError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedBlendedRateTableError);
 const getBlendedRateTableCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdBlendedRateTableId);
-const getBlendedRateTable = createSelector(getLabEqDbsState, getCrewLoaded, (state: LabEqDbsState, isLoaded) => {
+const getBlendedRateTable = createSelector(getLabEqDbsState, getBlendedRateTableLoaded, (state: LabEqDbsState, isLoaded) => {
   return isLoaded ? state.blendedRateTable : [];
 });
 const getCreatedBlendedRateTable = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdBlendedRateTable);
