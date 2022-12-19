@@ -158,19 +158,18 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   //Ratetables
-  OnRatetableCreateItem(item: LabEqItem) {
-    debugger;
-    const updatedItem = item as LabEqRateTableDto;
-    updatedItem.databaseId = this.currentDbId;
+  OnRatetableCreate(item: LabEqItem) {
+    const ratetable = item as LabEqRateTableDto;
+    ratetable.databaseId = this.currentDbId;
 
-    this.labEqDbsFacade.createRatetable(updatedItem);
+    this.labEqDbsFacade.createRatetable(ratetable);
   }
 
-  OnRatetableUpdateItem(item: LabEqItem) {
+  OnRatetableUpdate(item: LabEqItem) {
     this.labEqDbsFacade.updateRatetable(item as LabEqRateTableDto);
   }
 
-  OnRatetableDeleteItem(id: string) {
+  OnRatetableDelete(id: string) {
     this.labEqDbsFacade.deleteRatetableById(id);
   }
 }
