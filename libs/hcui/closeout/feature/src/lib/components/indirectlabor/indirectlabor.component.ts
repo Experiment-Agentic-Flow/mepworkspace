@@ -1,11 +1,10 @@
-import { Component, Input, EventEmitter, Output, ViewChild, AfterViewInit } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { CloseoutFacade, IndirectLaborCrewItemModel, LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { DxDataGridComponent } from 'devextreme-angular';
-import { GridRowManagerService, NewRowConfig } from '@hcworkspace/shared/legacy/utils-common';
-import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
@@ -65,10 +64,18 @@ export class IndirectlaborComponent implements AfterViewInit {
     const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
 
     if (targetIndex === -1) {
-      this._payloadModel.indirectLaborCrewItemList.push(item);
+      const newPayloadModel = { ...this._payloadModel }
+      const newIndirectLaborCrewItemList = [...newPayloadModel.indirectLaborCrewItemList];
+      newIndirectLaborCrewItemList.push(item);
+      newPayloadModel.indirectLaborCrewItemList = newIndirectLaborCrewItemList;
+      this._payloadModel = newPayloadModel;
     }
     else {
-      this._payloadModel.indirectLaborCrewItemList[targetIndex] = item;
+      const newPayloadModel = { ...this._payloadModel }
+      const newIndirectLaborCrewItemList = [...newPayloadModel.indirectLaborCrewItemList];
+      newIndirectLaborCrewItemList[targetIndex] = item;
+      newPayloadModel.indirectLaborCrewItemList = newIndirectLaborCrewItemList;
+      this._payloadModel = newPayloadModel;
     }
     return this._payloadModel;
   }

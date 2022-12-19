@@ -128,7 +128,9 @@ export class EstimateLineItemService {
 
   replaceEstimateLineItem(requestData) {
     //set the id of the selectedLineItem with null because because its not used for replacement on server
-    requestData.selectedLineItem.id = null;
+    const selectedItemUpdate = { ...requestData.selectedLineItem };
+    selectedItemUpdate.id = null;
+    requestData.selectedLineItem = selectedItemUpdate;
 
     const request = {
       estimateId: requestData.estimateId,

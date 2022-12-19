@@ -77,11 +77,13 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
           drawing = allDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
 
           // set No Drawingname if the drawing was deleted
-          drawingBreakdown.name = physicalDrawing
+          const newDrawingBreakdown = { ...drawingBreakdown };
+          newDrawingBreakdown.name = physicalDrawing
             ? physicalDrawing.name
             : drawing
             ? drawing.name
             : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
+          drawingBreakdown = newDrawingBreakdown;
         });
         this.updatedBreakdownPayload = cloneDeep(data);
       });

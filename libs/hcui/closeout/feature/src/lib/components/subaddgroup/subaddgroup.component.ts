@@ -3,7 +3,7 @@ import {
   CloseoutFacade,
   ContractPayloadModel,
   NewContractPayloadModel,
-  SubContractorGroup,
+  SubContractorGroup
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -48,7 +48,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
     private estimatesFacade: HcuiEstimatesFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.savingSub$.pipe(takeWhile(() => this.alive)).subscribe((savingSub) => (this.savingSub = savingSub));
@@ -70,7 +70,12 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   }
 
   addSubContractorGroupClick() {
-    this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
+    //this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
+    const newContractPayloadModel = { ...this.contractPayloadModel };
+    const newGroups = [...newContractPayloadModel.groups];
+    newGroups.push(this.subContractorGroupSingle);
+    newContractPayloadModel.groups = newGroups;
+    this.contractPayloadModel = newContractPayloadModel;
     this.contractPayloadModel.estimateId = this.estimateId;
 
     if (!this.savingSub && !this.contractPayloadModel.id) {

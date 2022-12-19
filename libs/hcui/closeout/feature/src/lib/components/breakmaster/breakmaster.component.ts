@@ -75,7 +75,9 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   private changeBreakDown() {
     this.determineSelectedBreakdown();
-    this.breakdownPayloadModelCopy.selectedBreakdown = this.breakdownType;
+    const newBreakdownPayloadModelCopy = { ...this.breakdownPayloadModelCopy };
+    newBreakdownPayloadModelCopy.selectedBreakdown = this.breakdownType;
+    this.breakdownPayloadModelCopy = newBreakdownPayloadModelCopy;
     this.isV2Estimate
       ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
       : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
@@ -121,7 +123,9 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   onRemoveBreakdownType() {
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
-    this.breakdownPayloadModelCopy.selectedBreakdown = null;
+    const newBreakdownPayloadModelCopy = { ...this.breakdownPayloadModelCopy };
+    newBreakdownPayloadModelCopy.selectedBreakdown = null;
+    this.breakdownPayloadModelCopy = newBreakdownPayloadModelCopy;
     this.isV2Estimate
       ? this.closeoutFacade.saveBreakdownUsingLineItemData(this.breakdownPayloadModelCopy, this.estimateId)
       : this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
