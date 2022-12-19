@@ -12,6 +12,7 @@ using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.IO;
 using System.Collections.Generic;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -32,11 +33,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
     Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
     AddersImperial imperial3SegmentAdders = JsonConvert.DeserializeObject<List<AddersImperial>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Adders/Imperial.json"))[0];
-    
+    AddersImperial updatedAdderValueImperial = JsonConvert.DeserializeObject<List<AddersImperial>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Adders/Imperial.json"))[1];
+
     //Annotation Properties Data - Metric
     Metric metricCommonTestValues = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[0];
     Metric metricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[1];
     AddersMetric metric3SegmentAdders = JsonConvert.DeserializeObject<List<AddersMetric>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Adders/Metric.json"))[0];
+    AddersMetric updatedAdderValueMetric = JsonConvert.DeserializeObject<List<AddersMetric>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Adders/Metric.json"))[1];
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -215,6 +218,39 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           break;
       }
     }
+
+    [Then(@"the estimator applies a new vertical adder value in the Annotation Properties Side Panel")]
+    [Then(@"the estimator applies a new vertical adder elevation value in the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorAppliesANewVerticalAdderValueInTheAnnotationPropertiesSidePanel()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysVerticalTakeoffValueField("100");
+      Thread.Sleep(1000);
+    }
+
+    [Then(@"the estimator validates the linked length with updated adder via the Annotation Properties Side Panel for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheLinkedLengthWithUpdatedAdderViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(updatedAdderValueImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperial3SegmentAdders.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperial3SegmentAdders.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(updatedAdderValueMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metric3SegmentAdders.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metric3SegmentAdders.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+
 
 
   }
