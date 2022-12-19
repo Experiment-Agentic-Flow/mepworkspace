@@ -143,7 +143,10 @@ export class UtilsService {
 
     if (propertiesMap) {
       valueToAdd = propertiesMap[selectableProperty.propertyName];
-      sortingValueToAdd = propertiesMap[selectableProperty.sortingPropertyName];
+      if(selectableProperty.sortingPropertyName != undefined && propertiesMap[selectableProperty.sortingPropertyName] != undefined)
+      {
+        sortingValueToAdd = Number(propertiesMap[selectableProperty.sortingPropertyName]);
+      }
     } else {
       valueToAdd = this.contentService.getJsonProperty(dataToAdd, selectableProperty.propertyName, EType.String);
 
