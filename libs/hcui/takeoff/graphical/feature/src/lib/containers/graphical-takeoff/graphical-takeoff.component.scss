@@ -85,3 +85,8 @@
 #graphicalTakeoffContainer {
   overflow: hidden;
 }
+
+.hasBreadcrumbs {
+  height: calc(100% - 36px) !important;
+  bottom: 34px !important;
+}

@@ -34,6 +34,7 @@
   </mep-canvas-toolbar>
 
   <mep-adder-elevation-pane
+    #adderElevationPane
     [paneOpen]="showAdderElevationPane"
     [adderElevationMode]="adderElevationMode"
     [adderOrElevationValue]="adderOrElevationValue"
@@ -289,6 +290,7 @@
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
+  [customPanel]="customAnnotationPropertiesPanel"
 >
 </mep-annotation-properties>
 

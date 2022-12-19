@@ -65,6 +65,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -151,6 +152,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

@@ -9,7 +9,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import { ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -29,6 +29,7 @@ describe('TakeoffSearchComponent', () => {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
     libraryContentProviders$: EMPTY,
+    featureDevBreadcrumbs$: of(false),
   });
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
@@ -63,6 +64,9 @@ describe('TakeoffSearchComponent', () => {
   });
 
   it('should set default panel height', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(false);
+
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
@@ -524,5 +528,16 @@ describe('TakeoffSearchComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
+  });
+
+  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });
