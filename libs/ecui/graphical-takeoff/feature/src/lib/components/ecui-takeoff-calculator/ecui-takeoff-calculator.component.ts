@@ -33,6 +33,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
+  @Input() unlinkItemId: string;
   @Output() isInvalidLink = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject();
