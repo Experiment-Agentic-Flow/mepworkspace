@@ -15,6 +15,7 @@ import {
 import { LicenseFacade } from './license.facade';
 import { licenseQuery } from './license.selectors';
 
+
 describe('LicenseFacade', () => {
   beforeEach(() => {
     const featureAPI = <any>{
