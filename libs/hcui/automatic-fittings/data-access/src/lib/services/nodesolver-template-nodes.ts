@@ -33,7 +33,7 @@ export const jsonNode90 = {
          ],
          "Id":"8056731e-17ac-48a7-80a6-70d8eac6e0fd",
          "PropertySet":{
-            "category":"Pipe",
+            "category":9,
             "trimbleId":"",
             "isInputElement":true
          }
@@ -70,7 +70,7 @@ export const jsonNode90 = {
          ],
          "Id":"0de8108f-91b3-43d5-b339-3648c0fbdf09",
          "PropertySet":{
-            "category":"Pipe",
+            "category":9,
             "trimbleId":"",
             "isInputElement":true
          }
@@ -122,7 +122,7 @@ export const jsonNode45 = {
          ],
          "Id":"8056731e-17ac-48a7-80a6-70d8eac6e0fd",
          "PropertySet":{
-            "category":"Pipe",
+            "category":9,
             "trimbleId":"",
             "isInputElement":true
          }
@@ -159,7 +159,7 @@ export const jsonNode45 = {
          ],
          "Id":"0de8108f-91b3-43d5-b339-3648c0fbdf09",
          "PropertySet":{
-            "category":"Pipe",
+            "category":9,
             "trimbleId":"",
             "isInputElement":true
          }

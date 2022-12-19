@@ -41,8 +41,8 @@ export const environment = {
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
-  trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
-  trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
+  trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
+  trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -61,9 +61,9 @@ export const environment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
-  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
+  autocountURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   // local URIs
   //projectURI: "http://localhost:2016/projects",
   // costLibraryURI: 'http://localhost:38035/costlibraries',

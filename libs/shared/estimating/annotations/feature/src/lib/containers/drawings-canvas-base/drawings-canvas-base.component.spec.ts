@@ -149,6 +149,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
+    @Input() customPanel;
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
@@ -4973,6 +4974,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'changeDrawing');
       component.onHoverPanelEvent(data);
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
+    });
+    
+    it('should call onNavigateToLinkedView with data', () => {
+      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
+      const changeSpy = spyOn(component, 'onNavigateToLinkedView');
+      component.onHoverPanelEvent(data);
+      expect(changeSpy).toHaveBeenCalledWith(data);
     });
   });
 
