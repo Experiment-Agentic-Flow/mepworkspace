@@ -4,7 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -59,7 +59,15 @@ export class AssembliesTakeoffComponent {
     });
 
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-  }
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(
+        take(1),
+        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
+      )
+      .subscribe(() => {
+        this.panelHeight = 'calc(100vh - 119px)';
+      });
+    }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffPanelComponentReady.emit(e);

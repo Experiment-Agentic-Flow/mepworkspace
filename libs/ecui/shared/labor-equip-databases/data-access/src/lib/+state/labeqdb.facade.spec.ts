@@ -20,6 +20,7 @@ import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 //import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 
 interface TestSchema {
@@ -32,6 +33,7 @@ describe('LabEqDbsFacade', () => {
   let createLabEqDb;
   let createLabeqTrade;
   let createLabeqCrew;
+  let createBlendedRateTable;
   beforeEach(() => {
     createLabEqDb = (
       id: string,
@@ -77,6 +79,24 @@ describe('LabEqDbsFacade', () => {
       code,
       name,
       crewMembers,
+      isDeleted,
+      lastModified
+  });
+
+  createBlendedRateTable = (
+    id: string,
+    databaseId: string,
+    code: string = '',
+    name: string = '',
+    rateTableBlends: RateTableBlend[] = [],
+    isDeleted: boolean = false,
+    lastModified: Date = new Date()
+    ): LabEqBlendedRateTableDto => ({
+      id,
+      databaseId,
+      code,
+      name,
+      rateTableBlends,
       isDeleted,
       lastModified
   });
@@ -351,6 +371,61 @@ describe('LabEqDbsFacade', () => {
 
         facade.deleteCrewById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewDelete({ id: 'ID' }));
+      });
+
+    });
+
+    describe("BlendedRateTable", () => {
+      it('BlendedRateTable$ should return the loaded list; and loaded flag == true', async () => {
+        let list = await readFirst(facade.blendedRateTable$);
+        let isLoaded = await readFirst(facade.blendedRateTableLoaded$);
+
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(LabEqActions.BlendedRateTableLoaded({ payload: [createBlendedRateTable('crew1', 'DBID'), createBlendedRateTable('crew2', 'DBID')] }));
+
+        list = await readFirst(facade.blendedRateTable$);
+        isLoaded = await readFirst(facade.blendedRateTableLoaded$);
+
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+      });
+
+      it('BlendedRateTable should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const databaseId = "DBID";
+        facade.loadBlendedRateTable(databaseId);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadBlendedRateTable({ payload: databaseId }));
+      });
+
+      it('createloadBlendedRateTable should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        storeStub.dispatch = jasmine.createSpy('dispatch');
+
+        const blendedRateTable = createBlendedRateTable('BlendedRateTable 1', 'DBID');
+        facade.createBlendedRateTable(blendedRateTable);
+        expect(storeStub.dispatch).toHaveBeenCalledWith(
+          LabEqActions.CreateBlendedRateTable({ payload: blendedRateTable })
+        );
+      });
+
+      it('updateBlendedRateTable should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        const blendedRateTable = createBlendedRateTable('BlendedRateTable 1', 'DBID');
+        facade.updateBlendedRateTable(blendedRateTable);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BlendedRateTableUpdate({ payload: blendedRateTable }));
+      });
+
+      it('deleteBlendedRateTable should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.deleteBlendedRateTableById('ID');
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BlendedRateTableDelete({ id: 'ID' }));
       });
 
     });
