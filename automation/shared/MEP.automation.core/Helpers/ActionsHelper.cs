@@ -347,6 +347,12 @@ namespace MEP.automation.core.Helpers
       return elementName.Text;
     }
 
+    public string ReturnTextByLocator(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      var elementName = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      return elementName.Text;
+    }
+
     // experimental code to possibly help with stale element exception
     public string ReturnText(Func<IWebElement> elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
