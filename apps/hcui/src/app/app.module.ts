@@ -43,7 +43,7 @@ import {
   StateService as EstimatesStateServiceInterface,
 } from '@hcworkspace/hcui/estimates/feature';
 
-import { 
+import {
   HcuiTakeoffHvacFeatureModule,
   StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import {
@@ -514,7 +514,7 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
+        strictStateImmutability: true,
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
