@@ -3,6 +3,7 @@
 .side-bar {
   flex-direction: column;
   position: absolute;
+  margin: 0;
   width: 41px;
   height: auto;
   background: $col_white;
@@ -13,14 +14,6 @@
   & :hover {
     cursor: pointer;
   }
-}
-
-.vertical-center {
-  margin: 0;
-  position: absolute;
-  top: 10%;
-  //-ms-transform: translateY(-50%);
-  //transform: translateY(-50%);
 }
 
 :host::ng-deep button.btn.btn-light {
