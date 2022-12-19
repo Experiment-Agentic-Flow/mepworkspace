@@ -8,6 +8,8 @@ import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
@@ -105,12 +107,19 @@ describe('ItemManagerStateService', () => {
       { featureFlag: true, feature: 'FEA-MEP-CORE', expected: false },
       { featureFlag: false, feature: 'FEA-MEP-CORE', expected: false },
     ].forEach((testCase) =>
-      it(`should be ${testCase.expected} based on feature flag ${testCase.featureFlag} and feature ${testCase.feature}`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_AccessCraftTable: testCase.featureFlag } });
-        licenseFacade.license$ = hot('a', { a: { features: [testCase.feature] } });
+      it(`should be ${testCase.expected} based on feature flag ${testCase.featureFlag} and feature ${testCase.feature}`, (done) => {
+        const trimbleLicense = {
+          features: [testCase.feature],
+        } as TrimbleLicense;
+
+        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+        licenseFacade.license$ = of(trimbleLicense);
 
         const subject = TestBed.inject(ItemManagerStateService);
-        expect(subject.accessCraftTableEnabled$).toBeObservable(hot('a', { a: testCase.expected }));
+        subject.accessCraftTableEnabled$.subscribe((result) => {
+          expect(result).toBe(testCase.expected);
+          done();
+        });
       })
     );
   });
