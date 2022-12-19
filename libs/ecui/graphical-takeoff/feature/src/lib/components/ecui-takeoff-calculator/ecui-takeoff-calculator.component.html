@@ -22,7 +22,7 @@
       <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariable]="showAnnotationDetails"
         [showAddSubButtons]="showAnnotationDetails" [unitByCodeRepository]="unitByCodeRepository"
         [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker"
-        [selectedAnnotationGroup]="selectedAnnotationGroup" (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
+        [selectedAnnotationGroup]="selectedAnnotationGroup" [unlinkItemId]="unlinkItemId" (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
         (isInvalidLink)="setInvalidLink($event)" (onLinkingVariable)="addEstimateItem($event)">
       </twineworkspace-takeoff-calculator>
     </div>
