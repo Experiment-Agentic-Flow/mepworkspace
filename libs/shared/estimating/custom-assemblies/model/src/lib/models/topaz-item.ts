@@ -4,7 +4,6 @@ export interface TopazItem {
   size: string;
   price: number;
   labor: number;
-  priceLaborUnit: number;
   priceUnit: number;
   laborUnit: number;
   measureType: MeasureType;
