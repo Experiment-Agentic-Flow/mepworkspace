@@ -328,8 +328,6 @@ import { AssembliesStateService } from './module-services/assemblies-state.servi
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
-import { StateService as CtuiContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
-import { CtuiContentProvidersStateService } from './module-services/ctui-content-providers-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -476,7 +474,6 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
     },
-    { provide: CtuiContentProvidersStateServiceInterface, useExisting: CtuiContentProvidersStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,

@@ -426,7 +426,6 @@ describe('AssembliesEffects', () => {
         id: '122',
         price: 250,
         labor: 12,
-        priceLaborUnit: 10,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',
@@ -460,7 +459,6 @@ describe('AssembliesEffects', () => {
         id: '122',
         price: 250,
         labor: 12,
-        priceLaborUnit: 10,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',
@@ -595,7 +593,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 2,
         laborUnit: 3,
         measureType: 'Count',
@@ -634,7 +631,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 2,
         laborUnit: 3,
         measureType: 'Count',
@@ -670,7 +666,6 @@ describe('AssembliesEffects', () => {
         size: undefined,
         price: 0,
         labor: 0,
-        priceLaborUnit: 1,
         priceUnit: 2,
         laborUnit: 3,
         measureType: 'Count',
@@ -709,7 +704,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 2,
         laborUnit: 2,
         measureType: 'Count',
@@ -748,7 +742,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 3,
         laborUnit: 3,
         measureType: 'Count',
@@ -787,7 +780,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 1,
         laborUnit: 1,
         measureType: 'Count',
@@ -892,6 +884,60 @@ describe('AssembliesEffects', () => {
       expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
+    });
+  });
+
+  describe('moveFolder', () => {
+    it('should dispatch an action to moveFolderSuccess after move folder to other location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const returnedFolder = {
+        id: '1',
+        parentId: 'parentId',
+      } as AssemblyFolder;
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          folderName: 'name',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(
+        hot('-a', {
+          a: AssembliesActions.moveFolderSuccess({ movedFolder: returnedFolder }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+    });
+
+    it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(cold('#', {}, 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          folderName: 'name',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
     });
   });
 });

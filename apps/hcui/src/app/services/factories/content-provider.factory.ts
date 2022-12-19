@@ -40,6 +40,7 @@ export class ContentProviderFactory {
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
+  libraryContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -105,11 +106,39 @@ export class ContentProviderFactory {
             isUKLicense,
             isCHLicense,
             selectedFavorite.industry,
-            -1,
             region,
             isTopazDiscoveryEnabled,
             isCraftTableAssembliesEnabled,
             !isImproveFavoritesEnabled
+          );
+        }
+      )
+    );
+
+    this.libraryContentProviders$ = combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.isCHLicenseFlag$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
+      this.licenseFacade.featureTopazDiscovery$,      
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(
+        ([
+          isUKLicense,
+          isCHLicense,
+          selectedEstimate,
+          region,
+          isTopazDiscoveryEnabled
+        ]) => {
+          return this.getContentProviders(
+            isUKLicense,
+            isCHLicense,
+            selectedEstimate.industry,
+            region,
+            isTopazDiscoveryEnabled,
+            false,
+            false
           );
         }
       )
@@ -137,7 +166,6 @@ export class ContentProviderFactory {
             isUKLicense,
             isCHLicense,
             selectedEstimate.industry,
-            selectedEstimate.version,
             region,
             isTopazDiscoveryEnabled,
             isCraftTableAssembliesEnabled
@@ -151,7 +179,6 @@ export class ContentProviderFactory {
     isUKLicense: boolean,
     isCHLicense: boolean,
     industry,
-    estimateVersion,
     region,
     isTopazDiscoveryEnabled,
     isCraftTableAssembliesEnabled,
@@ -172,11 +199,9 @@ export class ContentProviderFactory {
       }
 
       if (includeAssemblies) {
-        if (estimateVersion === 2 || estimateVersion === -1) {
-          contentProviders.push(this.assembliesProvider);
-          if (isCraftTableAssembliesEnabled) {
-            contentProviders.push(this.assemblyLibraryProvider);
-          }
+        contentProviders.push(this.assembliesProvider);
+        if (isCraftTableAssembliesEnabled) {
+          contentProviders.push(this.assemblyLibraryProvider);
         }
       }
     } else {

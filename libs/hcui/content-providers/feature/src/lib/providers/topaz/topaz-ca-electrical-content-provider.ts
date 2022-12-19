@@ -26,14 +26,10 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
-      ),
-      this.stateService.isFlagsLoaded$.pipe(
-        filter(Boolean),
-        switchMap((_) => this.stateService.featureFlagData$)
-      ),
+      )
     ])
       .pipe(take(1))
-      .subscribe(([_, featureFlags]) => {
+      .subscribe(([_]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
           providerKey: this.providerKey,
@@ -41,7 +37,7 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
+                columnDefinitions: this.getGridColumns(),
               },
             },
           },
@@ -64,7 +60,6 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
           itemType: topazFitting.product,
           priceQuantity: topazFitting.priceQuantity || 1,
           laborQuantity: topazFitting.laborQuantity || 1,
-          priceLaborUnit: parseFloat(topazFitting.pricePerUnit) || 1,
           priceLaborUnitMeasure: '',
           catalog: Catalog.TopazNaElectrical,
         };
@@ -73,7 +68,7 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
+  private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'canCatalogueNumber',
@@ -118,9 +113,9 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
         allowSorting: true,
       },
       {
-        dataField: isPriceLabourUnitEnabled ? 'priceQuantity' : 'pricePerUnit',
+        dataField: 'priceQuantity',
         caption: this.translocoService.translate(
-          `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
+          `${scopeName}.topaz.priceUnit`
         ),
         cellTextAlign: 'left',
         allowSorting: true,

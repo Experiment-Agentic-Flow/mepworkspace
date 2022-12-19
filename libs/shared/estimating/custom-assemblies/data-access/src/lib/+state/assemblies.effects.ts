@@ -86,6 +86,24 @@ export class AssembliesEffects {
     )
   );
 
+  moveFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveFolder),
+      concatMap((action) => {
+        return this.assembliesService.moveFolder(action.folderId, action.folderName, action.destinationFolderId).pipe(
+          map((movedFolder) => {
+            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.folderMovedSuccess'));
+            return AssembliesActions.moveFolderSuccess({ movedFolder });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.folderMovedFailure'));
+            return of(AssembliesActions.moveFolderFailure());
+          })
+        );
+      })
+    )
+  );
+
   createFolderStructure$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.createFolderStructure),
@@ -297,7 +315,6 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     size: item.size,
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
-    priceLaborUnit: Number(item.pricePerUnit) || 1,
     priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
     laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
     measureType: item.measureType as MeasureType,

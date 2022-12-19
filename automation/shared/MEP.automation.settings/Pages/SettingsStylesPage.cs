@@ -44,15 +44,11 @@ namespace MEP.automation.settings.Pages
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
 
     // IWebElement elements
-    private IWebElement ConfirmDeleteStyleButton => WebDriver.FindElement(_byConfirmStyleDeletionButton);
     private IWebElement CreateDefinedStyleButton => WebDriver.FindElement(_byCreateDefinedStyleButton);
     private IWebElement CreateNewStyleButton => WebDriver.FindElement(_byCreateNewStyleButton);
-    private IWebElement CustomLCNStyle => WebDriver.FindElement(_byCustomLCNStyle);
-    private IWebElement DeleteStyleButton => WebDriver.FindElement(_byDeleteStyleButton);
     private IWebElement HighlighterWidthField => WebDriver.FindElement(_byHighlighterWidth);
     private IWebElement PointSizeField => WebDriver.FindElement(_byPointSizeField);
     private IWebElement PointTextField => WebDriver.FindElement(_byPointTextField);
-    private IWebElement SettingsStyleTab => WebDriver.FindElement(_bySettingsStyleTab);
     private IWebElement StyleNameField => WebDriver.FindElement(_byStyleNameField);
     private IWebElement StylesListSearchField => WebDriver.FindElement(_byStylesListSearchField);
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
@@ -89,8 +85,8 @@ namespace MEP.automation.settings.Pages
     public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickSpecificRecord(LinepatternComboBox, linePattern);
     public void SendKeysStylesListSearchField(string styleName) => ActionsHelper.SendKeys(StylesListSearchField, styleName);
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(StylesListRow.ElementAt(0));
-    public void ClickDeleteStyleButton() => ActionsHelper.Click(DeleteStyleButton);
-    public void ClickConfirmDeleteStyleButton() => ActionsHelper.Click(ConfirmDeleteStyleButton);
+    public void ClickDeleteStyleButton() => ActionsHelper.Click(_byDeleteStyleButton);
+    public void ClickConfirmDeleteStyleButton() => ActionsHelper.Click(_byConfirmStyleDeletionButton);
     
     public void MoveTransparencySlider(int transparencySliderValue)
     {
@@ -105,7 +101,12 @@ namespace MEP.automation.settings.Pages
     public void ClickPickPointColorOrange() => ActionsHelper.Click(PickPointColorOrange);
     public void ClickPickFillColorSelector() => ActionsHelper.Click(PickFillColorSelector);
     public void ClickPickFillColorBlue() => ActionsHelper.Click(PickFillColorBlue);
-    public void ClickCustomLcnStyle() => ActionsHelper.Click(CustomLCNStyle);
+    public void ClickCustomLcnStyle() => ActionsHelper.Click(_byCustomLCNStyle);
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 1000);
+
+    public void WaitUntilCustomStyleElementRemoved()
+    {
+      WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
+    }
   }
 }
