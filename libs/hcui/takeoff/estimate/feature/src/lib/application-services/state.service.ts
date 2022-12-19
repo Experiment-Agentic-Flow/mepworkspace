@@ -46,9 +46,11 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
+  abstract initializeGraphicalTakeoffStateForSaga();
 }

@@ -8,9 +8,9 @@ export const environment: IEnvironment = {
   consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
-  productId: "5691dc84-3ad8-488c-9dfb-f9c6f868252a",
+  productId: '5691dc84-3ad8-488c-9dfb-f9c6f868252a',
   production: false,
-  redirectUrl: "https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/login",
+  redirectUrl: 'https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/login',
   showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
