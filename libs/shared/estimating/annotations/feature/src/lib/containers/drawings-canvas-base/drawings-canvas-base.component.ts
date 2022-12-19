@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -92,6 +92,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
   alive = true;
