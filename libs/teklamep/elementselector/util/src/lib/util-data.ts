@@ -51,10 +51,19 @@ export const saddleFittingName = 'saddle';
 export const teeFittingName = 'tee';
 export const ductFittingName = 'duct';
 export const ductRoundName = 'duct round';
-export const pipeName ='pipe';
+export const pipeName = 'pipe';
 
 export const pipeProductClasses = [pipeName];
-export const pipeFittingsProductClasses = [elbowFittingName, unionFittingName, couplingFittingName, crossFittingName, capFittingName, reducerFittingName, teeFittingName, saddleFittingName];
+export const pipeFittingsProductClasses = [
+  elbowFittingName,
+  unionFittingName,
+  couplingFittingName,
+  crossFittingName,
+  capFittingName,
+  reducerFittingName,
+  teeFittingName,
+  saddleFittingName,
+];
 
 /**
  *  translation keys are needed in categoriesMap
@@ -192,7 +201,7 @@ export const disciplines: FilterItem[] = [
   },
 ];
 
-// disciplines enum 
+// disciplines enum
 export enum Discipline {
   /// Piping
   Piping = 'Piping',
@@ -220,9 +229,9 @@ export const pipeFittingsCategories: Map<string, Property[]> = new Map([
 
 export const ductRoundFittingsCategories: Map<string, Property[]> = new Map([
   [elbowFittingName, [type, incomingDiameter, outgoingDiameter]],
-  [reducerFittingName,  [type, incomingDiameter, outgoingDiameter]],
+  [reducerFittingName, [type, incomingDiameter, outgoingDiameter]],
   [teeFittingName, [type, incomingDiameter, outgoingDiameter, branchDiameter3]],
-  [saddleFittingName,[type, diameter, branchDiameter2]],
+  [saddleFittingName, [type, diameter, branchDiameter2]],
   [couplingFittingName, [type, incomingDiameter, outgoingDiameter]],
   [capFittingName, [type, diameter]],
 ]);
@@ -236,19 +245,21 @@ export const ductRectFittingsCategories: Map<string, Property[]> = new Map([
   [capFittingName, [type, height, width]],
 ]);
 
-export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([[saddleFittingName, [type, diameter]]]);
+export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([
+  [saddleFittingName, [type, diameter, outgoingHeight, outgoingWidth]],
+]);
 
 export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = new Map([
   [elbowFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
-  [saddleFittingName,[type, branchDiameter2]],
+  [saddleFittingName, [type, branchDiameter2]],
   [reducerFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
   [teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchDiameter3]],
 ]);
 
 // we use hardcoded map between fitting and stabiCategory to filter by shape (stabi category contains in name the shape)
-// till the shpae will be set correct in topaz 
+// till the shpae will be set correct in topaz
 export const ductRoundStabiCategories: Map<string, string> = new Map([
-  [ductRoundName,"FLOWPATH"],
+  [ductRoundName, 'FLOWPATH'],
   [elbowFittingName, 'BEND'],
   [reducerFittingName, 'REDUCER'],
   [teeFittingName, 'TEE'],
@@ -258,7 +269,7 @@ export const ductRoundStabiCategories: Map<string, string> = new Map([
 ]);
 
 export const ductRectStabiCategories: Map<string, string> = new Map([
-  [ductFittingName,"FLOWPATHRECT"],
+  [ductFittingName, 'FLOWPATHRECT'],
   [elbowFittingName, 'BENDRECT'],
   [reducerFittingName, 'REDUCERRECT'],
   [teeFittingName, 'TEERECT'],
@@ -267,75 +278,53 @@ export const ductRectStabiCategories: Map<string, string> = new Map([
   [capFittingName, 'ENDPIECERECT'],
 ]);
 
-export const ductRectRoundStabiCategories: Map<string, string> = new Map([
-  [elbowFittingName, 'BENDRECTROUND'],
+const ductRectRoundCommonStabiCategories: Map<string, string> = new Map([
+
   [reducerFittingName, 'REDUCERRECTROUND'],
   [saddleFittingName, 'SADDLERECTROUND'],
-  [teeFittingName, 'TEERECTROUND'], 
+  [teeFittingName, 'TEERECTROUND'],
 ]);
 
-export const ductRoundRectStabiCategories: Map<string, string> = new Map([
-
-  ['saddle', 'SADDLEROUNDRECT'],
+export const ductRectRoundStabiCategories: Map<string, string> = new Map([
+  ...ductRectRoundCommonStabiCategories,
+  [elbowFittingName, 'BENDRECTROUND']
 ]);
 
+export const ductRoundRectStabiCategories: Map<string, string> = new Map([['saddle', 'SADDLEROUNDRECT']]);
 
 export const pipeRoundStabiCategories: Map<string, string> = new Map([
-  [pipeName,'FLOWPATH'],
-  [elbowFittingName, "BEND"],
+  [pipeName, 'FLOWPATH'],
+  [elbowFittingName, 'BEND'],
   [unionFittingName, 'CONNECTION'],
-  [couplingFittingName, "COUPLING"],
-  [crossFittingName,'DOUBLETEE'],
+  [couplingFittingName, 'COUPLING'],
+  [crossFittingName, 'DOUBLETEE'],
   [capFittingName, 'ENDPIECE'],
   [reducerFittingName, 'REDUCER'],
   [saddleFittingName, 'SADDLEROUNDROUND'],
   [teeFittingName, 'TEE'],
 ]);
 
-export const unspecifiedCategoriesMap: Map<string, Record<string, string>> = new Map([
-  [
-    RectangularShape,
-    {
-      duct: 'FLOWPATHRECT',
-      elbow: 'BENDRECT',
-      tee: 'TEERECT',
-      coupling: 'COUPLINGRECT',
-      reducer: 'REDUCERRECT',
-      saddle: "SADDLERECTRECT",
-      cap: "ENDPIECERECT"
-    },
-  ],
-  [
-    RectangularRoundShape,
-    {
-      
-      elbow: 'BENDRECTROUND',
-      tee: 'TEERECTROUND',
-      reducer: 'REDUCERRECTROUND',
-      saddle: "SADDLERECTROUND"
-    },
-    
-  ],
-  [RoundRectangularShape,{
-    saddle: "SADDLEROUNDRECT"
-  }]
+export const unspecifiedCategoriesMap: Map<string, Map<string, string>> = new Map([
+  [RectangularShape, ductRectStabiCategories],
+  [RectangularRoundShape, ductRectRoundCommonStabiCategories],
+  [RoundRectangularShape, ductRoundRectStabiCategories],
 ]);
 
 export const shapesStabiCatgoeriesDucts: Map<string, Map<string, string>> = new Map([
   [RoundShape, ductRoundStabiCategories],
   [RectangularShape, ductRectStabiCategories],
   [RectangularRoundShape, ductRectRoundStabiCategories],
-  [RoundRectangularShape, ductRoundRectStabiCategories]
+  [RoundRectangularShape, ductRoundRectStabiCategories],
 ]);
 
 export const shapesStabiCatgoeriesPiping: Map<string, Map<string, string>> = new Map([
-  [RoundShape, pipeRoundStabiCategories]
+  [RoundShape, pipeRoundStabiCategories],
 ]);
 export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RoundShape, ductRoundFittingsCategories],
   [RectangularShape, ductRectFittingsCategories],
-  [RectangularRoundShape, ductRectangularRoundFittingsCategories],  
-  [RoundRectangularShape, ductRoundRectangularFittingsCategories], 
+  [RectangularRoundShape, ductRectangularRoundFittingsCategories],
+  [RoundRectangularShape, ductRoundRectangularFittingsCategories],
 ]);
 
 /**
