@@ -182,7 +182,7 @@ export class UtilsService {
     const selectableItems: SelectableProperties = {};
     this.isGenericElement = true;
     let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
-    let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys[mapKey] : undefined;
+    let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys.get(mapKey) : undefined;
     if (!unspecifiedCategory) {
       return of({ selectableItems: {}, components: [] });
     }
