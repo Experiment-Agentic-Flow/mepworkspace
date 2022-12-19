@@ -3,11 +3,13 @@ import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 
 describe('LabEqDbs Reducer', () => {
   let createLabEqDb;
   let createLabEqTrade;
   let createLabeqCrew;
+  let createBlendedRateTable;
 
   beforeEach(() => {
     createLabEqDb = (
@@ -52,6 +54,23 @@ describe('LabEqDbs Reducer', () => {
         code,
         name,
         crewMembers,
+        isDeleted,
+        lastModified
+    });
+    createBlendedRateTable = (
+      id: string,
+      databaseId: string,
+      code: string = '',
+      name: string = '',
+      rateTableBlends: RateTableBlend[] = [],
+      isDeleted: boolean = false,
+      lastModified: Date = new Date()
+      ): LabEqBlendedRateTableDto => ({
+        id,
+        databaseId,
+        code,
+        name,
+        rateTableBlends,
         isDeleted,
         lastModified
     });
@@ -253,7 +272,67 @@ describe('LabEqDbs Reducer', () => {
       const result: LabEqDbsState = reducer(<any>state, action);
       expect(result.crewList[0].name).toBe(LabEqCrew.name)
     });
+  });
+  //BlendedRateTable
+  describe('valid BlendedRateTable actions ', () => {
+    it('should set loadedBlendedRateTable as false on LoadBlendedRateTable', () => {
+      const state = { blendedRateTableLoaded: true };
+      const action = LabEqActions.LoadBlendedRateTable({ payload: "DBID" });
+      const result: LabEqDbsState = reducer(<any>state, action);
 
+      expect(result.blendedRateTableLoaded).toBe(false);
+    });
+
+    it('should set error & clear existing(if any) on BlendedRateTableLoadedError', () => {
+      const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID'), createBlendedRateTable('BlendedRateTable 2', 'DBID')];
+      const state = {
+        blendedRateTable: BlendedRateTable,
+        blendedRateTableLoaded: true,
+        errorOnBlendedRateTable: undefined
+      };
+      const action = LabEqActions.BlendedRateTableLoadError({ error: "load error" });
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.blendedRateTableLoaded).toBe(false);
+      expect(result.blendedRateTable.length).toBe(0);
+    });
+
+    it('should return set the list of known BlendedRateTable', () => {
+      const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID'), createBlendedRateTable('BlendedRateTable 2', 'DBID')];
+      const action = LabEqActions.BlendedRateTableLoaded({ payload: BlendedRateTable });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
+
+      expect(result.blendedRateTableLoaded).toBe(true);
+      expect(result.blendedRateTable.length).toBe(2);
+    });
+
+    it('should create BlendedRateTable', () => {
+      const BlendedRateTable = createBlendedRateTable('BlendedRateTable 1', 'DBID');
+      const action = LabEqActions.BlendedRateTableCreated({ payload: BlendedRateTable });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
+
+      expect(result.blendedRateTable.length).toBe(1);
+      expect(result.createdBlendedRateTable.id).toBe(BlendedRateTable.id);
+      expect(result.createdBlendedRateTableId).toBe(BlendedRateTable.id);
+    });
+
+    it('should delete BlendedRateTable', () => {
+      const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID')];
+      const state = { blendedRateTable: BlendedRateTable };
+      const deleteId = BlendedRateTable[0].id;
+      const result: LabEqDbsState = reducer(<any>state, LabEqActions.BlendedRateTableDeleted({ id: deleteId }));
+      expect(result.blendedRateTable.length).toBe(0);
+    });
+
+    it('should update BlendedRateTable', () => {
+      const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID')];
+      const state = { blendedRateTable: BlendedRateTable };
+      const blendedRateTable = BlendedRateTable[0];
+      blendedRateTable.name = 'Updated-BlendedRateTable-Id';
+      const action = LabEqActions.BlendedRateTableUpdated({ payload: blendedRateTable });
+      const result: LabEqDbsState = reducer(<any>state, action);
+      expect(result.blendedRateTable[0].name).toBe(blendedRateTable.name)
+    });
   });
 
   describe('unknown action', () => {

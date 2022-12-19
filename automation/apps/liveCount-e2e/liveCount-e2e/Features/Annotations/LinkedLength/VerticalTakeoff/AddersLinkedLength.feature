@@ -27,16 +27,15 @@ Scenario: Draw linked length annotation with adder vertical length by shortcut k
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
-@ignore @updateVerticalAdderlinkedLength
+ @updateVerticalAdderlinkedLength
 Scenario: Update vertical adder length value for placed linked length annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment linked length annotation on default layer with default style
-  And the estimator activates adders mode by shortcut key when in run 
-  And the estimator applies <adderValue>
+  When the estimator draws three segment linked length annotation on default layer with default style with <adderValue> by context menu
+  And the estimator selects the annotation
   Then the estimator applies a new vertical adder value in the Annotation Properties Side Panel 
-  And the estimator validates the linked length Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator validates the linked length with updated adder via the Annotation Properties Side Panel for '<unitOfMeasure>'
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
