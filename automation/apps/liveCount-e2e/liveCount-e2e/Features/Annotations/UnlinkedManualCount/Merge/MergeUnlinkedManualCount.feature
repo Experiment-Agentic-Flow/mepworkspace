@@ -15,15 +15,15 @@ Scenario: Merge placed unlinked manual count annotations
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeManualCount @invalidMerge
+@mergeManualCount @invalidMerge
 Scenario: Merge placed unlinked manual count annotation to unlinked length annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws one segment unlinked length annotation on default layer with default style
-  And the estimator draws an unlinked manual counted point
+  And the estimator draws an unlinked manual counted point to merge
   Then the estimator merges the two separate annotation groups
-  And the estimator validates the toaster message
+  And the estimator validates the toaster message for merged annotations of differing type
   
        Examples: 
     | regionIndustry | unitOfMeasure                | 
