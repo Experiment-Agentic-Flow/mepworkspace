@@ -47,8 +47,6 @@
         "scripts": [
           "node_modules/jquery/dist/jquery.min.js",
           "node_modules/bootstrap/dist/js/bootstrap.bundle.js",
-          "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
-          "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
           "node_modules/lodash/lodash.min.js",
           "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
         ],
@@ -82,8 +80,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "20mb",
-              "maximumError": "20mb"
+              "maximumWarning": "7mb",
+              "maximumError": "8mb"
             },
             {
               "type": "anyComponentStyle",
@@ -109,8 +107,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "20mb",
-              "maximumError": "20mb"
+              "maximumWarning": "7mb",
+              "maximumError": "8mb"
             },
             {
               "type": "anyComponentStyle",
@@ -136,8 +134,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "20mb",
-              "maximumError": "20mb"
+              "maximumWarning": "7mb",
+              "maximumError": "8mb"
             },
             {
               "type": "anyComponentStyle",
@@ -163,8 +161,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "20mb",
-              "maximumError": "20mb"
+              "maximumWarning": "7mb",
+              "maximumError": "8mb"
             },
             {
               "type": "anyComponentStyle",
@@ -190,8 +188,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "20mb",
-              "maximumError": "20mb"
+              "maximumWarning": "7mb",
+              "maximumError": "8mb"
             },
             {
               "type": "anyComponentStyle",
@@ -217,8 +215,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "20mb",
-              "maximumError": "20mb"
+              "maximumWarning": "7mb",
+              "maximumError": "8mb"
             },
             {
               "type": "anyComponentStyle",

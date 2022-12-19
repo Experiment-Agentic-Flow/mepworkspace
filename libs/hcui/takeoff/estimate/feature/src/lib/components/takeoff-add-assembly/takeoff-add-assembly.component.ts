@@ -148,6 +148,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             commit: this.onCommitButtonClicked.bind(this),
             cancel: this.clearAssemblyQuantities.bind(this),
             clearItemQuantity: this.clearAssemblyQuantities.bind(this),
+            closeTakeoffPanel: this.onCancelButtonClicked.bind(this),
           },
         });
       });
@@ -285,6 +286,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             name: this.userName,
           };
         }
+        //when the takeoff by SAGA is started, state properties should be re-initialized
+        //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
+        this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+        this.stateService.initializeGraphicalTakeoffStateForSaga();
+
         this.stateService.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       } else {
         this.shouldSaveAnnotation = true;

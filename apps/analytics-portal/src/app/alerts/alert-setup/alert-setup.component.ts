@@ -445,12 +445,18 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     const processedEmails: EmailSharingModel[] = [];
     const existingEmails: EmailSharingModel[] = this.alert.emailSharing;
     let enteredEmails: string[] = this.alertForm.value.alertsEmailSharing;
-    if(enteredEmails.length === 0) { return null; }
-    enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
-    enteredEmails = [...new Set(enteredEmails)];
 
     const deletedEmails: EmailSharingModel[] = [];
     const keptEmails: EmailSharingModel[] = [];
+
+    if(enteredEmails.length !== 0) {
+      enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
+      enteredEmails = [...new Set(enteredEmails)];
+    }
+    else{
+      enteredEmails = [];
+    }
+
     const newEmails: string[] = enteredEmails;
     if(this.alert.emailSharing !== undefined &&
         this.alert.emailSharing !== null){

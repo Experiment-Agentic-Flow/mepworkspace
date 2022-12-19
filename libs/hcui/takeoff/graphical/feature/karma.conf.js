@@ -5,7 +5,7 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('hcui/graphical-takeoff/feature');
+  const baseConfig = getBaseKarmaConfig('hcui/takeoff/graphical/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
@@ -13,10 +13,10 @@ module.exports = function (config) {
       check: {
         emitWarning: false,
         global: {
-          statements: 94,
-          branches: 80,
-          functions: 96,
-          lines: 94,
+          statements: 95,
+          branches: 84,
+          functions: 95,
+          lines: 95,
         },
       },
     },

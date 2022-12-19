@@ -31,9 +31,9 @@ export class QuickConnectorShellComponent implements OnInit {
   enablePrimaryButton = true;
   selectedSolution: NodeSolution;
   boundObjectName: string;
-  boundMethodNamePrimaryButton = 'GetSelectionResult';
-  boundMethodNameSecondaryButton = 'CloseWindow';
-  boundMethodDataSharingConsent = 'SetDataSharingConsent';
+  boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodNameSecondaryButton = 'closeWindow';
+  boundMethodDataSharingConsent = 'setDataSharingConsent';
   primaryButtonTextName = 'connect';
   secondaryButtonTextName = 'cancel';
   primaryButtonEnableState = true;

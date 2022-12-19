@@ -64,6 +64,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   currentAnnotation: AnnotationGroup;
   userName: string;
   shouldSaveAnnotation: boolean = false;
+  isCommitted = false;
 
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
@@ -97,7 +98,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.initalizeLaborAndPriceModel();
+    this.initializeLaborAndPriceModel();
 
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
@@ -130,6 +131,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         //retry the current takeoff in case of an error
         this.showBusy = false;
+        this.isCommitted = false;
         this.estimateTakeoffFacade.retryStateForSagaTakeoff();
       });
 
@@ -150,7 +152,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.showBusy = false;
+        //busy spinner should not be stopped when a commit is in progress, so it is set based on the isCommitted variable
+        this.showBusy = this.isCommitted;
         this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
@@ -167,6 +170,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
             commit: this.onCommit.bind(this),
             cancel: this.onCancelButtonClicked.bind(this),
             clearItemQuantity: this.clearItemQuantity.bind(this),
+            closeTakeoffPanel: this.cancelForm.bind(this),
           },
         });
       });
@@ -259,6 +263,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
+    //isCommitted variable controls the busy spinner when a commit is in progress
+    this.isCommitted = true;
     this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
@@ -278,6 +284,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
           name: this.userName,
         };
       }
+      //when the takeoff by SAGA is started, state properties should be re-initialized
+      //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
+      this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      this.stateService.initializeGraphicalTakeoffStateForSaga();
+
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
       } else {
@@ -328,7 +339,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   cancelForm() {
     this.resetForm();
     this.isOpen = false;
-    this.isOpenChange.emit(this.isOpen);
+    this.isOpenChange.emit(false);
     this.estimateTakeoffFacade.clearSelectedLineItem();
     this.takeoffCancelled.emit();
   }
@@ -374,7 +385,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
   // The responsibility for having a default model should reside with with priceLabor component not the consumer.
   // This should be removed once HON-10950 is completed.
-  private initalizeLaborAndPriceModel() {
+  private initializeLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: { price: 0, totalPrice: 0 },
       labor: { labor: 0, totalLabor: 0 },
