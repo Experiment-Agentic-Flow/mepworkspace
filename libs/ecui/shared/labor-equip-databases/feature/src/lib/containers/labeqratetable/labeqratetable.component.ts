@@ -107,7 +107,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   private _itemFieldChangedSubscription: Subscription;
   private changeSubject: Subscription;
   public viewRecManager: LabEqRateTableViewRecManager;
-  public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
+  //public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
   public tradeCodeColumn = new ViewColumnInfo(FieldPath.nameof<LabEqRateTableMemberRow>("code"), "Trade Code", DataType.String, 100, "left");
   public tradeNameColumn = new ViewColumnInfo(FieldPath.nameof<LabEqRateTableMemberRow>("name"), "Trade Name", DataType.String, 200, "left");
   public activeGridRow: ViewRow;
@@ -270,7 +270,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.viewRecManager.labEqDbsFacade = this.labEqDbsFacade;
     this.viewState.viewRecManager = this.viewRecManager;
 
-    this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
+    //this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
 
     this.findState = new FindState(this.translation);
     this.viewState.loadFindState(this.findState);

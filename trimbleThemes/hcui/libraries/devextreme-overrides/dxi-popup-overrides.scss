@@ -1,0 +1,34 @@
+@import '../../core/theme-variables.scss';
+
+.dx-popup-normal {
+  padding: $space * 2 0;
+}
+
+.dx-popup-title .dx-closebutton {
+  background: 0 0;
+  border: 1px solid transparent;
+  width: 23px;
+  height: 23px;
+  margin: 0 -4px 0 4px;
+  left: 0;
+
+  &.dx-button-normal.dx-state-hover {
+    background-color: $col_gray_2;
+  }
+
+  .dx-button-content {
+    padding: 0;
+  }
+
+  .dx-icon {
+    box-sizing: border-box;
+    width: 21px;
+    height: 21px;
+    background-position: 3px 3px;
+    background-size: 15px 15px;
+    padding: 3px;
+    font-size: 15px;
+    text-align: center;
+    line-height: 15px;
+  }
+}

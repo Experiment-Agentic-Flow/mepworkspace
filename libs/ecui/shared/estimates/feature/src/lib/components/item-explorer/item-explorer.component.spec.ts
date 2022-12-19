@@ -151,7 +151,11 @@ describe('ItemExplorerComponent', () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      crews: [],            
+      labEqDbs: [], 
+      labEqCrews: [], 
+      labEqFleets: [], 
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],  
       formulas: formulas,
       units: units
     };
