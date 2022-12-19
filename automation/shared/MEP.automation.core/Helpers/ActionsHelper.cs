@@ -21,12 +21,10 @@ namespace MEP.automation.core.Helpers
       _actions = new Actions(_webDriverManager.WebDriver);
     }
 
-    // TODO: implement alternative without IWebElement
-    public void BackspaceAndSendKeys(IWebElement elementName, string text, double maxWaitMs = Times.MINUTE)
+    public void Backspace(By locator, double maxWaitMs = Times.MINUTE)
     {
-      Click(elementName, maxWaitMs);
-      elementName.SendKeys(Keys.Backspace);
-      elementName.SendKeys(text);
+      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      element.SendKeys(Keys.Backspace);
     }
 
     public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
@@ -378,7 +376,13 @@ namespace MEP.automation.core.Helpers
       element.SendKeys(text);
     }
 
-    [Obsolete("Please use ClickAndSendKeys instead (use By instead of IWebElement)")]
+    public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE)
+    {
+      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      element.SendKeys(text);
+    }
+
+    [Obsolete("Please use SendKeys using By locator signature instead of IWebElement")]
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
@@ -386,7 +390,7 @@ namespace MEP.automation.core.Helpers
     }
 
     // experimental code to possibly help with stale element exception
-    [Obsolete("Please use ClickAndSendKeys instead (use By instead of Func<IWebElement>)")]
+    [Obsolete("Please use SendKeys using By locator signature instead of IWebElement")]
     public void SendKeys(Func<IWebElement> elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName(), maxWaitMs);
