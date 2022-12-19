@@ -143,7 +143,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.hideDropdown();
     }
 
-    suggestionToString(suggestion: any): string {
+    suggestionToString(suggestion: ISearchType): string {
         if (typeof suggestion === "object" && this.fieldNameOfSuggestions1) {
             let text = "";
             if (suggestion[this.fieldNameOfSuggestions1]) {
@@ -162,19 +162,38 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
     }
 
+    suggestionToTextInputValue(suggestion: ISearchType): string {
+      if (typeof suggestion === "object" && this.fieldNameOfSuggestions1) {
+          let text = "";
+          if (suggestion[this.fieldNameOfSuggestions1]) {
+              text = suggestion[this.fieldNameOfSuggestions1].toString();
+          }
+
+          if (this.fieldNameOfSuggestions2 && suggestion[this.fieldNameOfSuggestions2]) {
+              if (text)
+                  text += " ";
+              text += suggestion[this.fieldNameOfSuggestions2].toString();
+          }
+          return text;
+      }
+      else {
+          return suggestion.getValueText();
+      }
+    }
+
     private enterSuggestion() {
-        const option = this.suggestions.find(i=> this.suggestionToString(i) === this.textInput.value)
+        const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
         if (this.clickOnEnter && this.tabPressed && !this.textInput.hasError && this.searchProvider.suggestions.length > 0 && !option) {
             if (this.searchProvider.suggestions[0].text) {
                 this.textInput.value = this.searchProvider.suggestions[0].text;
             } else if (this.searchProvider.suggestions[0].namedValue && this.searchProvider.suggestions[0].namedValue.name) {
                 this.textInput.value = this.searchProvider.suggestions[0].namedValue.name;
             } else if (this.fieldNameOfSuggestions1) {
-                this.textInput.value = this.suggestionToString(this.searchProvider.suggestions[0]);
+                this.textInput.value = this.suggestionToTextInputValue(this.searchProvider.suggestions[0]);
             }
         }
         if(option && this.tabPressed) {
-            let index = this.suggestions.findIndex((suggestion) => this.suggestionToString(suggestion) === this.textInput.value);
+            let index = this.suggestions.findIndex((suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value);
             this.textInput.value = this.searchProvider.suggestions[index].text;
             // Commenting the below code because of MEPTW-4222
             // if (this.searchProvider.suggestions[0].namedValue.name) {                
@@ -198,7 +217,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         this.textInput.errorCode = "";
         this.isSelected = true;
         this.hideDropdown();
-        this.textInput.value = this.suggestionToString(suggestion);
+        this.textInput.value = this.suggestionToTextInputValue(suggestion);
         // Can be used Later
         // this.textInput.focused = false;
         // this.dropdownFocused = false;
@@ -239,14 +258,14 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 this.textInput.errorCode = '';
                 if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
                     const value = this.textInput.value.toLowerCase();
-                    const found = this.items.find(i => this.suggestionToString(i).toLocaleLowerCase().indexOf(value) >= 0);
+                    const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
                     if (!found)
                         this.textInput.errorCode = 'noMatchesFound';
                 } else if (this.textInput.hasValue) {
                   const value = this.searchProvider.getEnteredValue(this.textInput.value);
                   if (!value && !this.turnOffError && this.textInput.hasChanges) {
                     
-                    const option = this.suggestions.find(i=> this.suggestionToString(i) === this.textInput.value)
+                    const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
                     if (!option){
                       this.textInput.errorCode = 'noMatchesFound';
                     }
@@ -285,6 +304,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onFocus() {
+        if ( ! this.searchProvider) {
+          console.log("autocomplete missing searchProvider");
+        }
+
+
         //console.log(`autocomplete onFocus`);
         //this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
@@ -331,7 +355,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         this.textInput.errorCode = '';
         if (this.fieldNameOfSuggestions1 && this.textInput.hasValue && this.items && this.items.length) {
             const value = this.textInput.value.toLowerCase();
-            const found = this.items.find(i => this.suggestionToString(i).toLocaleLowerCase().indexOf(value) >= 0);
+            const found = this.items.find(i => this.suggestionToTextInputValue(i).toLocaleLowerCase().indexOf(value) >= 0);
             if (!found)
                 this.textInput.errorCode = 'noMatchesFound';
         } else if (this.textInput.hasValue) {
@@ -462,7 +486,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                         this.searchProvider.suggestions = [];
                         this.items.forEach(i => this.searchProvider.suggestions.push(i));
                         let searchFor = this.textInput.value.toLowerCase();
-                        this.searchProvider.suggestions = this.suggestions.filter(s => this.suggestionToString(s).toLowerCase().indexOf(searchFor) >= 0);
+                        this.searchProvider.suggestions = this.suggestions.filter(s => this.suggestionToTextInputValue(s).toLowerCase().indexOf(searchFor) >= 0);
                         ret = this.searchProvider.suggestions.length;
                     } else {
                         ret = this.searchProvider.suggest(this.textInput.value, this.id);
@@ -470,7 +494,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
                     if (ret > 0) {
                         this.gotSuggestions();
-                        let index = this.suggestions.findIndex((suggestion) => this.suggestionToString(suggestion) === this.textInput.value);
+                        let index = this.suggestions.findIndex((suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value);
                         if(index >= 0) {
                             this.droplistselectedindex = index;
                         } else {
