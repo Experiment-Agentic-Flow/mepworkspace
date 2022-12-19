@@ -58,12 +58,12 @@ export class AssemblyDetailsGridColumnDefinition {
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyQuantityMessage'),
         validationCallback: this.validateQuantity,
       }),
-      // createCustomRule({
-      //   message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
-      //   ignoreEmptyValue: false,
-      //   reevaluate: true,
-      //   validationCallback: this.validateQuantityForCountWith3D,
-      // }),
+      createCustomRule({
+        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateQuantityForCountWith3D,
+      }),
       createCustomRule({
         reevaluate: false,
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyWholeNumberQuantityMessage'),
