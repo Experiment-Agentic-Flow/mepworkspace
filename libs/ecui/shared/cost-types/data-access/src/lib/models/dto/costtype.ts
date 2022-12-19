@@ -11,9 +11,9 @@ export class CostTypeDto {
     costAdjustmentMethod: number;
     conversionFlags: number;
     displayNameCode: string;
-    displayNameLabEqDatabase: string;
-    displayNameLabEqRateTable: string;
-    displayNameLabEqRateTableColumn: string;
+    displayNameLabEqDatabaseName: string;
+    displayNameLabEqRateTableName: string;
+    displayNameLabEqRateTableColumnName: string;
     displayNameConversion: string;
     displayNameConversionAdjusted: string;
     displayNameConversionUnit: string;

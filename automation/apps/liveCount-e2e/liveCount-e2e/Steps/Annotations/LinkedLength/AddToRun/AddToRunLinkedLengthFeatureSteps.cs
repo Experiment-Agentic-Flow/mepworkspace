@@ -1,6 +1,8 @@
 using liveCount_e2e.TestData.LinkedLength.AddToRun;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -12,6 +14,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
   [Binding]
   class AddToRunLinkedLengthFeatureSteps
   {
+    //Coordinate Data
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+
     //Annotation Properties Data - Imperial
     Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
     Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
@@ -22,13 +29,22 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
     Metric metricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[1];
     AddToRunMetric metricLinked3SegmentAddToRun = JsonConvert.DeserializeObject<List<AddToRunMetric>>(File.ReadAllText(@"TestData/LinkedLength/AddToRun/Metric.json"))[0];
 
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
  
     public AddToRunLinkedLengthFeatureSteps
       (
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage
       )
     {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
@@ -63,6 +79,31 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
+    }
+    [When(@"the estimator cancels the add to run by undo and selects the annotation")]
+    public void WhenTheEstimatorCancelsTheAddToRunByUndoAndSelectsTheAnnotation()
+    {
+      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+
+    [When(@"the estimator cancels the add to run by annotation toolbar and selects the annotation")]
+    public void WhenTheEstimatorCancelsTheAddToRunByAnnotationToolbarAndSelectsTheAnnotation()
+    {
+      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [When(@"the estimator cancels the add to run by context menu cancel and selects the annotation")]
+    public void WhenTheEstimatorCancelsTheAddToRunByContextMenuCancelAndSelectsTheAnnotation()
+    {
+      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "cancel");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
   }
 }
