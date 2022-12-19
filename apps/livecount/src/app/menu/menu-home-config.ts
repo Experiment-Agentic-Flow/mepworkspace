@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Menu, MenuOptions } from '@hcworkspace/shared/application/shell/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { Observable, of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 
