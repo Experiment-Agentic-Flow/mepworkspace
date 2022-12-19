@@ -314,33 +314,33 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.modalParameters = {
         action: 'create',
         type: itemType,
-        title: this.translocoService.translate('itemManager.addNewFolder'),
-        label: this.translocoService.translate('itemManager.folderName'),
-        placeholder: this.translocoService.translate('itemManager.folderName'),
+        title: this.translocoService.translate('itemManagerFeature.itemManager.addNewFolder'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.folderName'),
+        placeholder: this.translocoService.translate('itemManagerFeature.itemManager.folderName'),
         cancel: this.translocoService.translate('cancel'),
-        submit: this.translocoService.translate('itemManager.addFolder'),
+        submit: this.translocoService.translate('itemManagerFeature.itemManager.addFolder'),
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.folders),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManager.folderDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.folderDuplicateNameMessage'),
       };
     } else if (itemType === 'itemList') {
       this.modalParameters = {
         action: 'create',
         type: itemType,
-        title: this.translocoService.translate('itemManager.addNewItemList'),
-        label: this.translocoService.translate('itemManager.itemListName'),
-        placeholder: this.translocoService.translate('itemManager.itemListName'),
+        title: this.translocoService.translate('itemManagerFeature.itemManager.addNewItemList'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.itemListName'),
+        placeholder: this.translocoService.translate('itemManagerFeature.itemManager.itemListName'),
         cancel: this.translocoService.translate('cancel'),
-        submit: this.translocoService.translate('itemManager.addItemList'),
+        submit: this.translocoService.translate('itemManagerFeature.itemManager.addItemList'),
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.itemLists),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManager.itemListDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.itemListDuplicateNameMessage'),
       };
     } else return;
   }
@@ -354,33 +354,33 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.modalParameters = {
         action: 'edit',
         type: itemType,
-        title: this.translocoService.translate('itemManager.editFolderName'),
-        label: this.translocoService.translate('itemManager.folderName'),
+        title: this.translocoService.translate('itemManagerFeature.itemManager.editFolderName'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.folderName'),
         input: elementName,
         cancel: this.translocoService.translate('cancel'),
-        submit: this.translocoService.translate('itemManager.editFolder'),
+        submit: this.translocoService.translate('itemManagerFeature.itemManager.editFolder'),
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.folders),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManager.folderDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.folderDuplicateNameMessage'),
       };
     } else if (itemType === 'itemList') {
       this.modalParameters = {
         action: 'edit',
         type: itemType,
-        title: this.translocoService.translate('itemManager.editItemListName'),
-        label: this.translocoService.translate('itemManager.itemListName'),
+        title: this.translocoService.translate('itemManagerFeature.itemManager.editItemListName'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.itemListName'),
         input: elementName,
         cancel: this.translocoService.translate('cancel'),
-        submit: this.translocoService.translate('itemManager.editItemList'),
+        submit: this.translocoService.translate('itemManagerFeature.itemManager.editItemList'),
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.itemLists),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManager.itemListDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.itemListDuplicateNameMessage'),
       };
     } else return;
   }
@@ -403,19 +403,19 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     let title, message, confirmButtonLabel, cancelButtonLabel;
     switch (itemType) {
       case 'folder': {
-        title = this.translocoService.translate('itemManager.deleteFolderDialog.title');
-        message = this.translocoService.translate('itemManager.deleteFolderDialog.message', { folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.confirmButton');
+        title = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.title');
+        message = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.message', { folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.confirmButton');
         break;
       }
       case 'itemList': {
-        title = this.translocoService.translate('itemManager.deleteItemListDialog.title');
-        message = this.translocoService.translate('itemManager.deleteItemListDialog.message', {
+        title = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.title');
+        message = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.message', {
           itemListName: folderName,
         });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.confirmButton');
+        cancelButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.confirmButton');
         break;
       }
       default:

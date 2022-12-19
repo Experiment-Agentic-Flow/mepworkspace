@@ -33,7 +33,7 @@ export class TakeoffCalculatorService implements OnDestroy {
     window.addEventListener('storage', this.storageEventListener);
   }
 
-  private storageEventListener = (event: { key: string; newValue: string }) => {
+  public storageEventListener = (event: { key: string; newValue: string }) => {
     if (event.key == this.takeoffQuantityResultKey || event.key == this.variableKey) {
       let v;
       try {

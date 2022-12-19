@@ -11,7 +11,6 @@ import { MeasureUnit } from './measure-unit';
 import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import {
   pipeFittingsCategories,
   RectangularRoundShape,
@@ -41,22 +40,6 @@ describe('UtilsService', () => {
     {
       id: RectangularRoundShape,
       name: RectangularRoundShape,
-    },
-  ];
-  const mockedVentilationShapes = [
-    {
-      id: RoundShape,
-      name: RoundShape,
-    },
-    {
-      id: RectangularShape,
-      name: RectangularShape,
-    },
-  ];
-  const mockedPipingShapes = [
-    {
-      id: RoundShape,
-      name: RoundShape,
     },
   ];
 
@@ -136,8 +119,8 @@ describe('UtilsService', () => {
 
   [
     {
-      components: [{ component: 'component' }],
-      expectedComponets: [{ component: 'component' }],
+      components: [{ component: 'component', openings: { ends: [{ isUserSpecified: true }] } }],
+      expectedComponets: [{ component: 'component', openings: { ends: [{ isUserSpecified: true }] } }],
       dimensions: {
         connectionTypes: { connectionType1: 0 },
         categoryData: [{ angle: '15' }],
@@ -148,6 +131,7 @@ describe('UtilsService', () => {
       getCollectionListCalls: 1,
       getDimensionForUP: 1,
       stabiCategory: 'BENDRECT',
+      elementGeneric: true,
     },
     {
       components: [],
@@ -155,9 +139,10 @@ describe('UtilsService', () => {
       dimensions: { connectionTypes: {}, categoryData: [], openingsValues: [] },
       category: 'elbow',
       shape: 'Round',
-      getCollectionListCalls: 0,
+      getCollectionListCalls: 1,
       getDimensionForUP: 0,
       stabiCategory: 'BEND',
+      elementGeneric: false,
     },
     {
       components: null,
@@ -166,8 +151,9 @@ describe('UtilsService', () => {
       category: 'elbow',
       shape: 'Rectangular',
       getCollectionListCalls: 1,
-      getDimensionForUP: 1,
+      getDimensionForUP: 0,
       stabiCategory: 'BENDRECT',
+      elementGeneric: false,
     },
   ].forEach((args) => {
     it('getSelectableProperties unspecified pls', async () => {
@@ -190,9 +176,34 @@ describe('UtilsService', () => {
       expect(utilService.getUnspecifiedOpeningValuesKeys()).toEqual(
         args.dimensions.openingsValues ? Object.keys(args.dimensions.openingsValues) : []
       );
-      expect(utilService.getIsElementGeneric()).toEqual(true);
+      expect(utilService.getIsElementGeneric()).toEqual(args.elementGeneric);
     });
   });
+
+  it('mapUnspecifiedComponents unspecifiedCategory', async () => {
+    spyOn((utilService as any).contentService, 'getDimensionsForUnspecifiedPLs');
+
+    const result = await (utilService as any)
+      .mapUnspecifiedComponents([], [{ component: 'component' }], 'testShape', 'someRandomKey')
+      .toPromise();
+
+    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(0);
+    expect(result.components).toEqual([]);
+    expect(utilService.getIsElementGeneric()).toEqual(true);
+  });
+
+  it('mapUnspecifiedComponents no dimensions returned', async () => {
+    spyOn((utilService as any).contentService, 'getDimensionsForUnspecifiedPLs').and.returnValue(of(''));
+
+    const result = await (utilService as any)
+      .mapUnspecifiedComponents([], [{ component: 'component' }], 'Rectangular', 'duct')
+      .toPromise();
+
+    expect((utilService as any).contentService.getDimensionsForUnspecifiedPLs).toHaveBeenCalledTimes(1);
+    expect(result.components).toEqual([]);
+    expect(utilService.getIsElementGeneric()).toEqual(true);
+  });
+
   using
     .cases(
       ['DN80', MeasureUnit.DN],
@@ -316,4 +327,91 @@ describe('UtilsService', () => {
     expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
     expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
   });
+
+  [
+    {
+      editComponent: {
+        id: 'someId2',
+        attributes:{
+          shape :"Round"
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                category: 'SADDLERECTROUND',
+              },
+            },
+          },
+        ]
+      },
+      expectedShape :{
+        id:RectangularRoundShape, 
+        name: RectangularRoundShape
+      },
+    },
+    {
+      editComponent: {
+        id: 'someId3',
+        attributes:{
+          shape :"Round"
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                category: 'SADDLEROUNDRECT',
+              },
+            },
+          },
+        ]
+      },
+      expectedShape :{
+        id:RoundRectangularShape, 
+        name: RoundRectangularShape
+      },
+    },
+    {
+      editComponent: {
+        id: 'someId3',
+        attributes:{
+          shape :"Round"
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                category: 'SADDLE',
+
+              },
+            },
+          },
+        ]
+      },
+      expectedShape :{
+        id:RoundShape, 
+        name: RoundShape
+      },
+    },    {
+      editComponent: {
+        id: 'someId3',
+        attributes:{
+          shape :"Round"
+        }},
+     expectedShape :{
+        id:RoundShape, 
+        name: RoundShape
+      },
+    },
+  ].forEach((testCase) =>
+
+  it('get correct shape based on edit component', () => {
+
+   let actualShape = utilService.getCorrectShapeBasedOnEditComponent(testCase.editComponent)
+
+    expect(actualShape).toEqual(testCase.expectedShape);
+  }));
 });

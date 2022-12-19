@@ -5,12 +5,13 @@ import { EffectsModule } from '@ngrx/effects';
 import { EstimateTakeoffEffects } from './+state/estimate-takeoff.effects';
 import { ESTIMATETAKEOFF_FEATURE_KEY, estimatesTakeoffReducer } from './+state/estimate-takeoff.reducer';
 import { EstimateTakeoffConfig } from './config/estimate-takeoff.config';
+import { EstimateTakeoffAssembliesEffects } from './+state/estimate-takeoff.assemblies.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(ESTIMATETAKEOFF_FEATURE_KEY, estimatesTakeoffReducer),
-    EffectsModule.forFeature([EstimateTakeoffEffects]),
+    EffectsModule.forFeature([EstimateTakeoffEffects, EstimateTakeoffAssembliesEffects]),
   ],
 })
 export class HcuiTakeoffEstimateDataAccessModule {

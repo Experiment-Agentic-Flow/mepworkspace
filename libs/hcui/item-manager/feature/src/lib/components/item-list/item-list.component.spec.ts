@@ -833,9 +833,9 @@ describe('ItemManagerListComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.delete');
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.edit');
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.createItem');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.delete');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.edit');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.createItem');
     });
 
     it('should set 3 items on component.toolbarItems', () => {

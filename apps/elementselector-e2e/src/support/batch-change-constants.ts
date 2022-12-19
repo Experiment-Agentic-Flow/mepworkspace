@@ -71,7 +71,8 @@ export class BatchChangeConstants {
     batchChangeProperties: {
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
-      productType:"Rectangular Duct"
+      productType:"Rectangular Duct",
+      prductClass:"duct"
       
     },
     expectedSelectedProperties: [],
@@ -106,6 +107,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Tee 45 R',
+      productClass: 'tee',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
       type: 'T piece 45°',
@@ -147,6 +149,7 @@ export class BatchChangeConstants {
     openMode: 'forfittings',
     batchChangeProperties: {
       productType: 'Rectangular Elbow 15 RH-ST',
+      productClass: 'elbow',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
       type: '15° sharp',
@@ -157,5 +160,18 @@ export class BatchChangeConstants {
     },
     expectedSelectedProperties: ['15° sharp', '200', '100'],
     expectedFittingsInput: 'Bend',
+  };
+
+  static readonly SaddleRectRound = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular - Take-off for fitting L=60',
+      productClass: 'saddle',
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+      type: 'Rectangular - Take-off for fitting L=60'
+    },
+    expectedSelectedProperties: ['Rectangular - Take-off for fitting L=60'],
+    expectedFittingsInput: 'Saddle',
   };
 }

@@ -1,3 +1,5 @@
+import { UserRateColumn } from "./labeqratetabledto";
+
 export class MemberBaseRate {
     rates: number[]; // an array of rates to be averaged or summed
     average: boolean; // average the rates or, if false, sum the rates
@@ -17,10 +19,121 @@ export class LabEqRateTableMemberDto {
     id: string;
     databaseId: string;
     rateTableId: string;
-    tradeId: string;
+    tradeId: string;  // should we rename "tradeId" to "tradeOrPieceId"
     hidden: boolean;
     baseRates: MemberBaseRate[]; // In the order of LabEqRateTableDto.baseRateColumns
     userRates: MemberUserRate[]; // In the order of LabEqRateTableDto.userRateColumns
     isDeleted: boolean;
     lastModified: Date;
-}
+  }
+
+
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// in a way that would break the other mock data.  Don't remove it either.
+export class MockLabEqRateTableMemberDto {
+    static getMockRateTableMembers(): LabEqRateTableMemberDto[] {
+        const rateTableMembers: LabEqRateTableMemberDto[] = [];
+    
+        //first member
+        let rateTableMember = new LabEqRateTableMemberDto();
+        rateTableMember.id = "rtm1";
+        rateTableMember.databaseId = "db1";
+        rateTableMember.rateTableId = "rt1";
+        rateTableMember.tradeId = "t1";
+        rateTableMember.hidden = false;
+
+        rateTableMember.baseRates = [];
+        
+        let baseRate = new MemberBaseRate();
+        baseRate.totalRate = 40;
+        rateTableMember.baseRates.push(baseRate);
+
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 44;
+        rateTableMember.baseRates.push(baseRate);
+
+        rateTableMember.userRates = [];
+        let userRate = new MemberUserRate();
+        userRate.value = 10;
+        userRate.amount = 3;
+
+        rateTableMembers.push(rateTableMember);
+
+        //second member
+        rateTableMember = new LabEqRateTableMemberDto();
+        rateTableMember.id = "rtm2";
+        rateTableMember.databaseId = "db1";
+        rateTableMember.rateTableId = "rt1";
+        rateTableMember.tradeId = "t2";
+        rateTableMember.hidden = false;
+
+        rateTableMember.baseRates = [];
+        
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 30;
+        rateTableMember.baseRates.push(baseRate);
+
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 33;
+        rateTableMember.baseRates.push(baseRate);
+
+        rateTableMember.userRates = [];
+        userRate = new MemberUserRate();
+        userRate.value = 10;
+        userRate.amount = 3;
+
+        rateTableMembers.push(rateTableMember);
+
+        //third member
+        rateTableMember = new LabEqRateTableMemberDto();
+        rateTableMember.id = "rtm3";
+        rateTableMember.databaseId = "db1";
+        rateTableMember.rateTableId = "rt1";
+        rateTableMember.tradeId = "t3";
+        rateTableMember.hidden = false;
+
+        rateTableMember.baseRates = [];
+        
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 30;
+        rateTableMember.baseRates.push(baseRate);
+
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 33;
+        rateTableMember.baseRates.push(baseRate);
+
+        rateTableMember.userRates = [];
+        userRate = new MemberUserRate();
+        userRate.value = 10;
+        userRate.amount = 3;
+
+        rateTableMembers.push(rateTableMember);
+
+        //fourth member
+        rateTableMember = new LabEqRateTableMemberDto();
+        rateTableMember.id = "rtm4";
+        rateTableMember.databaseId = "db1";
+        rateTableMember.rateTableId = "rt1";
+        rateTableMember.tradeId = "t6";
+        rateTableMember.hidden = false;
+
+        rateTableMember.baseRates = [];
+        
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 30;
+        rateTableMember.baseRates.push(baseRate);
+
+        baseRate = new MemberBaseRate();
+        baseRate.totalRate = 33;
+        rateTableMember.baseRates.push(baseRate);
+
+        rateTableMember.userRates = [];
+        userRate = new MemberUserRate();
+        userRate.value = 10;
+        userRate.amount = 3;
+
+        rateTableMembers.push(rateTableMember);
+
+        return rateTableMembers;
+      }
+    }

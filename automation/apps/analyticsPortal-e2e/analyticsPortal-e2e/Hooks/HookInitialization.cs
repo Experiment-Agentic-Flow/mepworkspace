@@ -4,14 +4,12 @@ using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using System;
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Hooks
 {
-  [ExcludeFromCodeCoverage]
   [Binding]
   public sealed class HookInitialization
   {
