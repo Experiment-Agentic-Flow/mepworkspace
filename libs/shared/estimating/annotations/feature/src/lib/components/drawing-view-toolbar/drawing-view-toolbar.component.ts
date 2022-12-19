@@ -18,6 +18,7 @@ export class DrawingViewToolbarComponent implements OnInit, OnDestroy {
   @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() keybindings;
+  @Input() toolbarPositionFromTop = "10%";
 
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();

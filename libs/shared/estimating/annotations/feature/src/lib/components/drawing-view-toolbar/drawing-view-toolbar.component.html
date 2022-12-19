@@ -1,7 +1,8 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
   <div
-    class="side-bar vertical-center"
+    class="side-bar"
     [class.toolbar-disabled]="disabled"
+    [style.top] = "toolbarPositionFromTop"
     *transloco="let t; read: 'sharedAnnotations'"
   >
     <canvas-toolbar [tools]="navigationTools" (toolSelectedEvent)="onToolSelected($event)" stackVertical="true">
