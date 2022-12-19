@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/shared/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/shared/model/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/shared/model/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/shared/model/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:model"]
+}

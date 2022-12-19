@@ -18,9 +18,11 @@
       <h2 class="title" id="headerTitle">{{ title }}</h2>
     </ng-template>
 
-    <ng-template #panelContent>
-    
-      <div class="panel-bottom-spacing"></div>
+    <ng-template #panelContent *ngIf="isOpen">
+      <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm">
+        <mep-takeoff-measure [takeoffForm]="takeoffPanelForm"></mep-takeoff-measure>
+        <div class="panel-bottom-spacing"></div>
+      </form>
     </ng-template>
 
     <ng-template #panelFooter>
@@ -36,7 +38,8 @@
         id="submitButton"
         type="button"
         class="theme-button-primary submit-button"
-        (click)="onCommit()"       
+        (click)="onCommit()"
+        [disabled]="!takeoffPanelForm.valid || !takeoffPanelForm.dirty"
       >
         Commit
       </button>
