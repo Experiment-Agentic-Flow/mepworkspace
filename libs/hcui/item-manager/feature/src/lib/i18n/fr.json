@@ -83,6 +83,26 @@
     "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
     "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
-    "createItemList": "Créer une liste d'articles"
+    "createItemList": "Créer une liste d'articles",
+    "deleteFolderDialog": {
+      "title": "Supprimer le dossier?",
+      "message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'articles de ce dossier seront supprimés de «Mes catalogues». Les articles personnalisés intégrés ne pourront pas être retirés lors de futures offres.",
+      "confirmButton": "Supprimer",
+      "cancelButton": "Annuler",
+      "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression du dossier."
+    },
+    "deleteItemListDialog": {
+      "title": "Supprimer la liste d'éléments?",
+      "message": "Voulez-vous vraiment supprimer {{itemListName}}? Tous les articles de la liste d'articles seront supprimés de «Mes catalogues». Les articles personnalisés intégrés ne pourront pas être retirés lors de futures offres.",
+      "confirmButton": "Supprimer",
+      "cancelButton": "Annuler",
+      "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
+    },
+    "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
+  },
+  "sidebar": {
+    "itemLibrary": "Bibliothèque d'articles",
+    "assemblyLibrary": "Bibliothèque des assemblages",
+    "favoriteLists": "Listes préférées"
   }
 }

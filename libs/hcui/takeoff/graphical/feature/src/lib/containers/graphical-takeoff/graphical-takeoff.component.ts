@@ -66,6 +66,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutoFittingsToggled: boolean;
   estimateLineItem: EstimateLineItem;
   userId: string;
+  featureDevBreadcrumbs: boolean;
 
   constructor(
     private stateService: StateService,
@@ -121,7 +122,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
+        return hvacIndustryEnabled && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC;
       })
     );
 
@@ -130,7 +131,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
     ]).pipe(
       map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
-        return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
+        return isAssembliesTakeoffEnabled && selectedEstimate?.industry !== DiscriminatorIndustry.HVAC;
       })
     );
 
@@ -171,6 +172,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.userId = userId;
         this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
       });
+
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(take(1))
+      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
