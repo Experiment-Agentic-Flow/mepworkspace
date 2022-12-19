@@ -342,7 +342,7 @@ export class LabEqDbsEffects {
     private databaseService: DatabaseService,
     private tradeService: LabEqTradeService,
     private crewService: CrewService,
-    private blendedRateTableService: BlendedRateTableService
+    private blendedRateTableService: BlendedRateTableService,
     private ratetableService: RatetableService
   ) { }
 }

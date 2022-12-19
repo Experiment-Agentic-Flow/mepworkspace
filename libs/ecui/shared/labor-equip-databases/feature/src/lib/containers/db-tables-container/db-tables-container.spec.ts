@@ -36,9 +36,9 @@ describe('LabEqDatabaseTablesContainer', () => {
         updateCrew: () => { },
         deleteCrewById: () => { },
 
-        createBlendRateTable: () => { },
+        createBlendedRateTable: () => { },
         updateBlendedRateTable: () => { },
-        deleteBlendedRateTable: () => { },
+        deleteBlendedRateTableById: () => { },
 
         createRatetable: () => { },
         updateRatetable: () => { },
