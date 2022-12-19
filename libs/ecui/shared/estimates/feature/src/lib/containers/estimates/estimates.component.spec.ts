@@ -233,6 +233,7 @@ describe('EstimatesComponent', () => {
     component.ngOnInit();
     expect(loadedSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
+    expect(component.estimateIndex).toBeDefined();
   });
 
   it('should load estimate collection', () => {
