@@ -242,7 +242,7 @@ export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = n
   [elbowFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
   [saddleFittingName,[type, branchDiameter2]],
   [reducerFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
-  //[teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, diameter]],- TO_DO: uncomment when will be content for generics
+  [teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchDiameter3]],
 ]);
 
 // we use hardcoded map between fitting and stabiCategory to filter by shape (stabi category contains in name the shape)
@@ -271,14 +271,13 @@ export const ductRectRoundStabiCategories: Map<string, string> = new Map([
   [elbowFittingName, 'BENDRECTROUND'],
   [reducerFittingName, 'REDUCERRECTROUND'],
   [saddleFittingName, 'SADDLERECTROUND'],
-  //[teeFittingName, 'TEERECTROUND'], - TO_DO: uncomment when will be content for generics
+  [teeFittingName, 'TEERECTROUND'], 
 ]);
 
-// TO_DO: uncomment when will be content for generics
-// export const ductRoundRectStabiCategories: Map<string, string> = new Map([
+export const ductRoundRectStabiCategories: Map<string, string> = new Map([
 
-//   ['saddle', 'SADDLEROUNDRECT'],
-// ]);
+  ['saddle', 'SADDLEROUNDRECT'],
+]);
 
 
 export const pipeRoundStabiCategories: Map<string, string> = new Map([
@@ -306,13 +305,27 @@ export const unspecifiedCategoriesMap: Map<string, Record<string, string>> = new
       cap: "ENDPIECERECT"
     },
   ],
+  [
+    RectangularRoundShape,
+    {
+      
+      elbow: 'BENDRECTROUND',
+      tee: 'TEERECTROUND',
+      reducer: 'REDUCERRECTROUND',
+      saddle: "SADDLERECTROUND"
+    },
+    
+  ],
+  [RoundRectangularShape,{
+    saddle: "SADDLEROUNDRECT"
+  }]
 ]);
 
 export const shapesStabiCatgoeriesDucts: Map<string, Map<string, string>> = new Map([
   [RoundShape, ductRoundStabiCategories],
   [RectangularShape, ductRectStabiCategories],
   [RectangularRoundShape, ductRectRoundStabiCategories],
- // [RoundRectangularShape, ductRoundRectStabiCategories],- TO_DO: uncomment when will be content for generics
+  [RoundRectangularShape, ductRoundRectStabiCategories]
 ]);
 
 export const shapesStabiCatgoeriesPiping: Map<string, Map<string, string>> = new Map([
@@ -322,7 +335,7 @@ export const shapesFittings: Map<string, Map<string, Property[]>> = new Map([
   [RoundShape, ductRoundFittingsCategories],
   [RectangularShape, ductRectFittingsCategories],
   [RectangularRoundShape, ductRectangularRoundFittingsCategories],  
-  //[RoundRectangularShape, ductRoundRectangularFittingsCategories], - TO_DO: uncomment when will be content for generics
+  [RoundRectangularShape, ductRoundRectangularFittingsCategories], 
 ]);
 
 /**
