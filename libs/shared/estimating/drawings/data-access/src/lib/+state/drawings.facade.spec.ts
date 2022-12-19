@@ -215,8 +215,8 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('filteredText$', ()=>{
-    it('should provide the text from drawings dropDown used to filter drawings',(done)=>{
+  describe('drawingsListFilterText$', ()=>{
+    it('should provide the filter text for drawings list',(done)=>{
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getDrawingsListFilterText, 'searchText');
   
@@ -661,8 +661,8 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('filterText', ()=>{
-    it('should dispatch FilterText action',()=>{
+  describe('setDrawingsListFilterText', ()=>{
+    it('should dispatch SetDrawingsListFilterText action',()=>{
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
