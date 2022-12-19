@@ -2,7 +2,8 @@
 <!-- This is partly because of the way the stories were written, and also to make initial implementation easier -->
 <!-- In the future we may want to setup a separate route /compare-drawings and use state to pass values back and forth -->
 
-<div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
+<div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre"
+  [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}">
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled">
       <as-split-area [size]="defaultCanvasSplit" [maxSize]="defaultCanvasSplit" style="overflow: hidden">

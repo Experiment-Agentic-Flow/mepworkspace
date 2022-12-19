@@ -3,29 +3,32 @@ using liveCount_e2e.Pages.DebugToolsSidePanel;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using System;
+using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Helper
 {
   public class DebugToolsSidePanelHelper
   {
-    private WebDriverManager _webDriverManager;
+    private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private DebugToolsSidePanelPage _debugToolsSidePanelPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private WebDriverManager _webDriverManager;
 
     static Guid id = Guid.NewGuid();
     public string takeoffId = "LCC " + id;
 
     public DebugToolsSidePanelHelper(WebDriverManager webDriverManager)
     {
-      _webDriverManager = webDriverManager;
+      _actionsHelper = new ActionsHelper(webDriverManager);
       _canvasAnnotationHelper = new CanvasAnnotationHelper(webDriverManager);
       _canvasContextMenuHelper = new CanvasContextMenuHelper(webDriverManager);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(webDriverManager);
       _debugToolsSidePanelPage = new DebugToolsSidePanelPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
+      _webDriverManager = webDriverManager;
     }
 
     public void LaunchDebugToolsAndSetDrawMode(string takeoffMode)
@@ -63,6 +66,14 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+    }
+
+    public void DrawBasicDisconnectedLinkedAnnotation(string takeoffMode, int[] xyCoords1, int[] xyCoords2)
+    {
+      LaunchDebugToolsAndSetDrawMode(takeoffMode);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _actionsHelper.PressDisconnectedShortcutKey();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
   }

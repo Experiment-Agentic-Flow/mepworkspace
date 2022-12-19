@@ -91,3 +91,8 @@
   overflow: hidden;
   height: 100%;
 }
+
+.hasBreadcrumbs {
+  height: calc(100% - 36px) !important;
+  bottom: 34px !important;
+}
