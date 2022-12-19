@@ -47,6 +47,7 @@ const assembliesReducer = createReducer(
       folders: action.folders,
     };
   }),
+
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -98,6 +99,26 @@ const assembliesReducer = createReducer(
     saveFolderStatus: FolderStatusMode.Pending,
     isSpinnerVisible: false,
   })),
+  on(AssembliesActions.moveFolder, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.moveFolderSuccess, (state, action) => {
+    const updatedFolders = state.folders.map((folder) =>
+      folder.id === action.movedFolder.id
+        ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
+        : folder
+    );
+    return {
+      ...state,
+      folders: updatedFolders,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(AssembliesActions.moveFolderFailure, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
@@ -147,6 +168,7 @@ const assembliesReducer = createReducer(
       ...state,
       folders: [...stateFolders],
       selectedFolder: null,
+      selectedAssembly: null,
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => ({
@@ -215,6 +237,8 @@ const assembliesReducer = createReducer(
     ...state,
     isAssemblyMoved: true,
     isSpinnerVisible: false,
+    //destination folder for the selected dragged assembly will not be opened, selection is cancelled
+    selectedAssembly: null,
   })),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,

@@ -17,7 +17,6 @@ import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 
-
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
@@ -114,6 +113,21 @@ describe('AssembliesFacade', () => {
     );
   });
 
+  it('moveFolder should dispatch moveFolder action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const folderId = 'folderId';
+    const folderName = 'name';
+    const destinationFolderId = 'destinationFolderId';
+
+    subject.moveFolder(folderId, folderName, destinationFolderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.moveFolder({ folderId, folderName, destinationFolderId })
+    );
+  });
+
   it('unloadFolders should dispatch a unloadFolders action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedParentId = '123456';
@@ -139,7 +153,6 @@ describe('AssembliesFacade', () => {
       size: '1/2',
       price: 250,
       labor: 12,
-      priceLaborUnit: 10,
       priceUnit: 1,
       laborUnit: 10,
       id: '11',
@@ -292,7 +305,6 @@ describe('AssembliesFacade', () => {
         size: '12',
         price: 10,
         labor: 1,
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',

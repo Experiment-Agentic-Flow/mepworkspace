@@ -24,6 +24,8 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
+    "folderMovedSuccess": "Le dossier a bien été déplacé.",
+    "folderMovedFailure": "Le dossier n'a pas été déplacé. Deux dossiers racine et deux dossiers enfants sous le même dossier parent ne sont pas autorisés à porter le même nom.",
     "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\"",
     "duplicateButtonTooltip": "Dupliquer l'assemblage",
     "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer"
@@ -83,9 +85,6 @@
     "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
     "invalidFolderName": "Vous avez saisi un nom invalide",
     "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
-  },
-  "folderTree": {
-    "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
   },
   "noDataText": "Il n'y a pas d'articles à afficher."
 }

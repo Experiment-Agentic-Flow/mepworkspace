@@ -87,6 +87,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     }
 
     [Then(@"the estimator validates the unlinked one segment length Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the unlinked one segment length on old drawing revision for '([^']*)'")]
     public void ThenIValidateTheUnlinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)

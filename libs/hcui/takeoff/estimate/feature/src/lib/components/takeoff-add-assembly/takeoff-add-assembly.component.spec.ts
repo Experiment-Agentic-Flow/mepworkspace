@@ -58,6 +58,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     addAssemblyComponentItem() {},
     deleteAssemblyComponentItem() {},
     updateAssemblyComponentItem() {},
+    initializeStateForSagaTakeoff() {}
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
@@ -81,7 +82,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     currentAnnotation$: of(),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     saveTakeoff() {},
-    splitPriceAndLaborUnitEnabled$: of(false),
+    initializeGraphicalTakeoffStateForSaga() {}
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -278,8 +279,6 @@ describe('TakeoffAddAssemblyComponent', () => {
       unitPrice: 10,
       labor: 10,
       quantity: 10,
-      priceLaborUnitDisplayValue: '10 M',
-      priceLaborUnit: 10,
     });
 
     const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
@@ -288,8 +287,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(10);
     expect(component.priceLaborQuantity.price.price).toEqual(10);
-    expect(component.priceLaborQuantity.priceLaborUnit).toEqual(10);
-    expect(component.priceLaborQuantity.priceLaborUnitDisplayValue).toEqual('10 M');
     expect(component.priceLaborQuantity.quantity).toEqual(10);
   });
 
@@ -808,9 +805,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       });
     });
 
-    it(`should set priceLaborUnit with 0 for children if isPriceLaborSplitEnabled is true`, () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
+    it(`should set priceLaborUnit with 0 for children `, () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
@@ -827,12 +822,10 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 100,
             measureType: ItemMeasureType.Count,
           },
           {
             quantity: 1,
-            priceLaborUnit: 100,
             measureType: ItemMeasureType.Length,
           },
         ],
@@ -861,74 +854,8 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       expect(createAssemblySpy).toHaveBeenCalledTimes(1);
       expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-      component.estimateLineItem.children.forEach((child) => {
-        expect(child.priceLaborUnit).toEqual(0);
-      });
     });
 
-    it(`should not change priceLaborUnit for children if isPriceLaborSplitEnabled is false`, () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemCreated$ = of(true);
-      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
-
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const estimateLineItem = <EstimateLineItem>{
-        isAssembly: true,
-        estimateId: '992923',
-        assemblyCount: 1,
-        assemblyLength: 10,
-        children: [
-          <any>{
-            quantity: 1,
-            priceLaborUnit: 100,
-            measureType: ItemMeasureType.Count,
-          },
-          {
-            quantity: 1,
-            priceLaborUnit: 100,
-            measureType: ItemMeasureType.Length,
-          },
-        ],
-      };
-
-      component.estimateLineItem = estimateLineItem;
-
-      const valueSubject = new Subject();
-      const countControl = {
-        value: 2,
-        invalid: false,
-        valueChanges: valueSubject,
-      };
-      const lengthControl = {
-        value: 15,
-        invalid: false,
-        valueChanges: valueSubject,
-      };
-
-      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
-      spyOn(component.takeoffCommitted, 'emit');
-      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
-      component.isPriceLaborSplitEnabled = false;
-      countControl.valueChanges.next(2);
-      lengthControl.valueChanges.next(7);
-
-      component.onCommitButtonClicked();
-
-      expect(createAssemblySpy).toHaveBeenCalledTimes(1);
-      expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-      const noChildren = estimateLineItem.children.length;
-      for (let index = 0; index < noChildren; index++) {
-        expect(component.estimateLineItem.children[index].priceLaborUnit).toEqual(
-          estimateLineItem.children[index].priceLaborUnit
-        );
-      }
-    });
 
     it('should display toast error and stop spinner when an error happens during commit', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -1087,8 +1014,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 1,
         laborQuantity: 1,
         sizeString: 'No Size',
@@ -1175,8 +1100,6 @@ describe('TakeoffAddAssemblyComponent', () => {
           netPrice: 0,
           origin: Origin.Manual,
           priceTotal: 0,
-          priceLaborUnit: 100,
-          priceLaborUnitDisplayValue: '100',
           priceQuantity: 1,
           laborQuantity: 1,
           sizeString: 'No Size',
@@ -1234,7 +1157,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 0,
           },
         ],
       } as EstimateLineItem;
@@ -1284,7 +1206,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 0,
           },
         ],
       } as EstimateLineItem;
@@ -1309,7 +1230,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 0,
           },
         ],
       } as EstimateLineItem;
@@ -1361,7 +1281,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         children: [
           <any>{
             quantity: 1,
-            priceLaborUnit: 0,
           },
         ],
       } as EstimateLineItem;
@@ -1678,16 +1597,124 @@ describe('TakeoffAddAssemblyComponent', () => {
     expect(component.currentAnnotation).toEqual(annotation);
   });
 
-  [true, false].forEach((value) =>
-    it('should set isPriceLaborSplitEnabled$ with the splitPriceAndLaborUnitEnabled$ from StateService', () => {
+  describe('initialize states for graphicalTakeoff and estimateTakeoff', () => {
+    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if isDevAddTakeoffSagaEnabled is true and annotationGroupId is defined', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.splitPriceAndLaborUnitEnabled$ = of(value);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+      stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy('initializeGraphicalTakeoffStateForSaga');
+
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
+      const lengthControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
+      spyOnProperty(component, 'countControl').and.returnValue(countControl);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+      spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
 
-      expect(component.isPriceLaborSplitEnabled).toEqual(value);
-    })
-  );
+      component.annotationGroupId = 'id';
+      component.estimateLineItem = {
+        id: null,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        isAssembly: true,
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
+      } as EstimateLineItem;
+      component.currentAnnotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      } as AnnotationGroup;
+
+      component.onCommitButtonClicked();
+
+      expect(stateService.initializeGraphicalTakeoffStateForSaga).toHaveBeenCalledTimes(1);
+      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+    });
+
+    [
+      {
+        isDevAddTakeoffSagaEnabled: false,
+        annotationGroupId: null,
+      },
+      {
+        isDevAddTakeoffSagaEnabled: false,
+        annotationGroupId: 'id',
+      },
+      {
+        isDevAddTakeoffSagaEnabled: true,
+        annotationGroupId: null,
+      },
+    ].forEach((testCase) => {
+      it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled} and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
+        stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy(
+          'initializeGraphicalTakeoffStateForSaga'
+        );
+
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+
+        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        const valueSubject = new Subject();
+        const countControl = {
+          value: 2,
+          invalid: false,
+          valueChanges: valueSubject.asObservable(),
+        } as AbstractControl<any, any>;
+        const lengthControl = {
+          value: 2,
+          invalid: false,
+          valueChanges: valueSubject.asObservable(),
+        } as AbstractControl<any, any>;
+        spyOnProperty(component, 'countControl').and.returnValue(countControl);
+        spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
+        spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
+
+        component.annotationGroupId = testCase.annotationGroupId;
+        component.estimateLineItem = {
+          id: null,
+          estimateId: '1',
+          itemId: '1',
+          itemDescription: 'Test description',
+          isAssembly: true,
+          children: [
+            <any>{
+              quantity: 1,
+            },
+          ],
+        } as EstimateLineItem;
+        component.currentAnnotation = {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup;
+
+        component.onCommitButtonClicked();
+
+        expect(stateService.initializeGraphicalTakeoffStateForSaga).not.toHaveBeenCalled();
+        expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).not.toHaveBeenCalled();
+      });
+    });
+  });
 });

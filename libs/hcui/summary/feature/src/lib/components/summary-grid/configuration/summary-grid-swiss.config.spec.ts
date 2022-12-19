@@ -53,7 +53,6 @@ describe('SummaryGridSwissConfig', () => {
       'discountMultiplier',
       'netPrice',
       'labor',
-      'priceLaborUnitDisplayValue',
       'priceQuantity',
       'laborQuantity',
       'priceTotal',

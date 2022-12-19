@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolbarBase, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { Observable, Subject } from 'rxjs';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -10,28 +11,20 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './drawing-view-canvas-toolbar.component.html',
   styleUrls: ['./drawing-view-canvas-toolbar.component.scss'],
 })
-export class DrawingViewCanvasToolbarComponent implements OnDestroy {
+export class DrawingViewCanvasToolbarComponent extends ToolbarBase implements OnDestroy {
   enableDetachedWindowSelect$: Observable<Boolean>;
-  takeoffTools: CanvasCommand[];
-  nonTakeoffTools: CanvasCommand[];
-  modeTools: CanvasCommand[];
-  shortcutTools: CanvasCommand[];
 
   @Input() disableScaledTools = false;
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
-  readonly unsubscribe = new Subject();
+  constructor(activeCanvasService: ActiveCanvasService, stateService: StateService, toolsService: ToolsService) {
+    super(activeCanvasService, toolsService, true);
 
-  constructor(stateService: StateService, toolsService: ToolsService) {
-    this.enableDetachedWindowSelect$ = stateService.enableDetachedWindowSelect$.pipe(takeUntil(this.unsubscribe));
-    this.takeoffTools = toolsService.getTakeoffTools(true);
-    this.nonTakeoffTools = toolsService.getNonTakeoffTools(true);
-    this.modeTools = toolsService.getModeTools(true);
-    this.shortcutTools = toolsService.getShortcutTools(true);
+    this.enableDetachedWindowSelect$ = stateService.enableDetachedWindowSelect$.pipe(takeUntil(this.unsubscribe$));
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 
   onToolSelected($event) {

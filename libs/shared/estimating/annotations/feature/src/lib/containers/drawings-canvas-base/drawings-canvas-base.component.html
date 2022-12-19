@@ -17,11 +17,10 @@
     #canvasToolbar
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
-    [selectedScale]="selectedScale$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || (takeoffEditingDisabled$ | async)"
+    [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -35,6 +34,7 @@
   </mep-canvas-toolbar>
 
   <mep-adder-elevation-pane
+    #adderElevationPane
     [paneOpen]="showAdderElevationPane"
     [adderElevationMode]="adderElevationMode"
     [adderOrElevationValue]="adderOrElevationValue"
@@ -290,6 +290,7 @@
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
+  [customPanel]="customAnnotationPropertiesPanel"
 >
 </mep-annotation-properties>
 

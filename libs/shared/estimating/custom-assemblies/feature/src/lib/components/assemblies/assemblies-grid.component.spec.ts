@@ -7,9 +7,10 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject, throwError } from 'rxjs';
+
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -196,6 +197,55 @@ describe('AssembliesGridComponent', () => {
       component.ngOnInit();
 
       expect(deleteRowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should select the assembly in the grid corresponding to the selectedAssembly in state', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const assembly: Assembly = {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        createdBy: 'createdBy',
+        modifiedDate: null,
+        modifiedBy: 'modifiedBy',
+        assetName: 'name',
+      };
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+      component.ngOnInit();
+
+      expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
+    });
+
+    it('should deselect all assemblies in the grid when there is no selectedAssembly in state', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+
+      assembliesFacade.selectedAssembly$ = of(null);
+      initializeComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: () => {},
+          },
+        },
+      } as any;
+      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
+
+      component.ngOnInit();
+
+      expect(selectRowsSpy).toHaveBeenCalledWith([undefined], false);
     });
   });
 
@@ -820,6 +870,25 @@ describe('AssembliesGridComponent', () => {
       });
       expect(expected).toBeUndefined();
     });
+
+    it('should set the selectedAssembly in the state with the provided value from event', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      const assembly ={ id: '1' } as Assembly;
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
+    });
+
+    it('should set the selectedAssembly in the state on null when selectedRow value is undefined', () => {
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
+    });
   });
 
   describe('createAssembly', () => {
@@ -886,9 +955,8 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onDragStart', () => {
-    it('should call deleteRow from mepGrid instance and set globally dragged row index', () => {
+    it('should call selectAssembly from assembliesFacade', () => {
       initializeComponent();
-
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -897,16 +965,20 @@ describe('AssembliesGridComponent', () => {
           },
         },
       } as any;
+      const assembly1 = {
+        id: '123',
+      } as Assembly;
+      const assembly2 = {
+        id: '12345',
+      } as Assembly;
       const dataSource = { items: () => {} };
-      dataSource.items = jasmine.createSpy().and.returnValue([{ id: '123' }, { id: '12345' }]);
+      dataSource.items = jasmine.createSpy().and.returnValue([assembly1, assembly2]);
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
-      const selectRowsSpy = spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
       component.draggedRowIndex = 0;
 
       component.onDragStart({ fromIndex: 1 });
 
-      expect(selectRowsSpy).toHaveBeenCalledWith(['12345'], false);
-      expect(component.draggedRowIndex).toEqual(1);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2);
     });
   });
 

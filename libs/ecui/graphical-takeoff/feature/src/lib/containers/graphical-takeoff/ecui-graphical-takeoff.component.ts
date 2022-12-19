@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Subject } from 'rxjs';
@@ -24,9 +24,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible: boolean;
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
-  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+  @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+  
+  @Input() selectedEstimateItem: EstimateItem;
 
-  selectedEstimateItem: EstimateItem;
   constructor(
     private stateService: StateService,
     public readonly unitRepository: UnitRepository,
