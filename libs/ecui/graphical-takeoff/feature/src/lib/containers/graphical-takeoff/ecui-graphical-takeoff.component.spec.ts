@@ -9,13 +9,13 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { MultiWindowService } from 'ngx-multi-window';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
+import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -91,7 +91,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
-        MockComponent(EcuiAnnotationPropertiesComponent),
+        MockComponent(EcuiTakeoffCalculatorComponent),
         MockDirective(SpinnerDirective),
         MockComponent(BsSimpleModalComponent)
       ],

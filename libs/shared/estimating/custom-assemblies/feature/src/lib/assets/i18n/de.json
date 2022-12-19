@@ -86,8 +86,5 @@
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
   },
-  "folderTree": {
-    "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"
-  },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden."
 }

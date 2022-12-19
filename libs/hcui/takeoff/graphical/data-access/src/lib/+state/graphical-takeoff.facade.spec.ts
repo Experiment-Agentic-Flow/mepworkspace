@@ -121,4 +121,14 @@ describe('ItemManagerFacade', () => {
       );
     });
   });
+
+  it('should dispatch an action that initialize state for saga takeoff', () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+    subject.initializeStateForSagaTakeoff();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
+  });
 });
