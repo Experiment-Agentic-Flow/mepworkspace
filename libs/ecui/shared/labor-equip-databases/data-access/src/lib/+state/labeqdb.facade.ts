@@ -59,11 +59,11 @@ export class LabEqDbsFacade {
   ratetablesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getRatetablesLoaded));
   allRatetables$ = this.store.pipe(select(LabEqDbsQuery.getAllRatetables));
   ratetableError$ = this.store.pipe(select(LabEqDbsQuery.getRatetableError));
-  getCreatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedCrew));
-  createdRatetableId$ = this.store.pipe(select(LabEqDbsQuery.getCrewCreatedId));
-  getUpdatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrew));
-  updateRatetablerror$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrewError));
-  deletedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedCrew));
+  getCreatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRatetable));
+  createdRatetableId$ = this.store.pipe(select(LabEqDbsQuery.getRatetableCreatedId));
+  getUpdatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetable));
+  updateRatetablerror$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetableError));
+  deletedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRatetable));
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
