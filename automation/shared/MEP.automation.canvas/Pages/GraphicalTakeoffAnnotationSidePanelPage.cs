@@ -77,5 +77,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextUserName() => ActionsHelper.ReturnText(UserName, _byUserName);
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(WorkspaceNameField, _byWorkspaceNameField, "value");
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(WorkspaceScaleField, _byWorkspaceScaleField);
+    public void SendKeysVerticalTakeoffValueField(string verticalValue) => ActionsHelper.ClearAndSendKeys(AdderValueField, verticalValue);
   }
 }

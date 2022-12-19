@@ -81,6 +81,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     }
 
     [When(@"the estimator copy and pastes the rectangular workspace on same drawing")]
+    [When(@"the estimator copy and pastes the rectangle annotation on the same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheRectangularWorkspaceOnSameDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
@@ -88,6 +89,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     }
 
     [When(@"the estimator selects the workspace at pasted location")]
+    [When(@"the estimator selects the area at pasted location")]
     public void WhenTheEstimatorSelectsTheWorkspaceAtPastedLocation()
     {
       int[] xyCoords = {
@@ -199,7 +201,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     }
 
     [When(@"the estimator copy and pastes the rectangular workspace on different drawing")]
-    public void WhenTheEstimatorCopyAndPastesTheRectangularWorkspaceOnDifferentDrawing()
+    [When(@"the estimator copy and pastes the rectangle annotation on a different drawing")]
+   public void WhenTheEstimatorCopyAndPastesTheRectangularWorkspaceOnDifferentDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
