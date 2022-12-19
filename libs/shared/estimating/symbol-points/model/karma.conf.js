@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared/estimating/symbol-points/model');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-estimating-symbol-points-model',
-      outputFile: 'shared-estimating-symbol-points-model.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-estimating-symbol-points-model/coverage'),
       check: {
         emitWarning: false,
         global: {

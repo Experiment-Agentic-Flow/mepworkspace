@@ -149,6 +149,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
+    @Input() customPanel;
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
@@ -1371,9 +1372,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
       simpleCommandNames.forEach((simpleCommandName) =>
         it(`should set given ${simpleCommandName} command as active`, () => {
-          component.onToolSelected(toolsProvider[simpleCommandName]);
+          component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
 
-          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
+          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
         })
       );
 
@@ -1403,7 +1404,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             fill: 'pink',
           };
 
-          component.onToolSelected(toolsProvider[toolCommandName]);
+          component.onToolSelected(toolsProvider[toolCommandName] as CanvasCommand);
 
           const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
           expect(command.tool.style).toEqual({
@@ -4973,6 +4974,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       const changeSpy = spyOn(component, 'changeDrawing');
       component.onHoverPanelEvent(data);
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
+    });
+    
+    it('should call onNavigateToLinkedView with data', () => {
+      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
+      const changeSpy = spyOn(component, 'onNavigateToLinkedView');
+      component.onHoverPanelEvent(data);
+      expect(changeSpy).toHaveBeenCalledWith(data);
     });
   });
 

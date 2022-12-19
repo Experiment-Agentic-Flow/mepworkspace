@@ -3,6 +3,7 @@ import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Selectors', () => {
@@ -10,6 +11,7 @@ describe('LabEqDbs Selectors', () => {
   const getLabEqDbsId = it => it['id'];
   const getTradesId = it => it['id'];
   const getCrewsId = it => it['id'];
+  const getBlendedRateTableId = it => it['id'];
   const UPDATEDERROR_MSG = 'No Updated Error';
 
   let storeState;
@@ -57,6 +59,23 @@ describe('LabEqDbs Selectors', () => {
         code,
         name,
         crewMembers,
+        isDeleted,
+        lastModified
+    });
+    const createBlendedRateTable = (
+      id: string,
+      databaseId: string,
+      code: string = '',
+      name: string = '',
+      rateTableBlends: RateTableBlend[] = [],
+      isDeleted: boolean = false,
+      lastModified: Date = new Date()
+      ): LabEqBlendedRateTableDto => ({
+        id,
+        databaseId,
+        code,
+        name,
+        rateTableBlends,
         isDeleted,
         lastModified
     });
@@ -108,7 +127,19 @@ describe('LabEqDbs Selectors', () => {
         createdCrewId: undefined,
         updatedCrew: undefined,
         updatedCrewError: undefined,
-        deletedCrewId: undefined
+        deletedCrewId: undefined,
+        blendedRateTable:[
+          createBlendedRateTable("BlendedRateTableId 1","DBID"),
+          createBlendedRateTable("BlendedRateTableId 2","DBID"),
+          createBlendedRateTable("BlendedRateTableId 3","DBID")
+        ],
+        blendedRateTableLoaded:true,
+        createdBlendedRateTable:undefined,
+        createdBlendedRateTableId:undefined,
+        errorOnBlendedRateTable: ERROR_MSG,
+        updatedBlendedRateTable: undefined,
+        updatedBlendedRateTableError: undefined,
+        deletedBlendedRateTableId: undefined,
       }
     };    
   });
@@ -354,6 +385,99 @@ describe('LabEqDbs Selectors', () => {
       };
       result = LabEqDbsQuery.getDeletedCrew(storeState);
       expect(result).toBe('CREWID1');
+    });
+  })
+
+  //BlendedRateTable
+  describe("BlendedRateTable", () => {
+    it('getBlendedRateTable should return the list of BlendedRateTable', () => {
+      const results = LabEqDbsQuery.getBlendedRateTable(storeState);
+      const blendedRateTableId = getBlendedRateTableId(results[1]);
+
+      expect(results.length).toBe(3);
+      expect(blendedRateTableId).toBe('BlendedRateTableId 2');
+    });
+
+    it("getBlendedRateTableLoaded() should return the current 'BlendedRateTable Loaded' status", () => {
+      const result = LabEqDbsQuery.getBlendedRateTableLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getBlendedRateTableError() should return the current 'BlendedRateTable Load Error' storeState", () => {
+      const result = LabEqDbsQuery.getBlendedRateTableError(storeState);
+
+      expect(result).toBe(ERROR_MSG);
+    });
+
+    it("getUpdateBlendedRateTableError() should return the current 'updatederror' storeState", () => {
+      let result = LabEqDbsQuery.getUpdatedBlendedRateTableError(storeState);
+      expect(result).toBeUndefined();
+      const blendedRateTable = new LabEqBlendedRateTableDto();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedBlendedRateTableError: { LabEqBlendedRateTable: blendedRateTable, error: 'error' }
+        }
+      };
+
+      result = LabEqDbsQuery.getUpdatedBlendedRateTableError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.LabEqBlendedRateTable).toBe(blendedRateTable);
+    });
+
+    it("getCreatedBlendedRateTable() should return the current 'created' item", () => {
+      let result = LabEqDbsQuery.getCreatedBlendedRateTable(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdBlendedRateTable: storeState.labeqdb.blendedRateTable[0],
+          createdBlendedRateTableId: storeState.labeqdb.blendedRateTable[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedBlendedRateTable(storeState);
+      expect(result.id).toBe('BlendedRateTableId 1');
+    });
+
+    it("getCreatedBlendedRateTableId() should return the current 'created' BlendedRateTable id", () => {
+      let result = LabEqDbsQuery.getBlendedRateTableCreatedId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdBlendedRateTable: storeState.labeqdb.blendedRateTable[0],
+          createdBlendedRateTableId: storeState.labeqdb.blendedRateTable[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getBlendedRateTableCreatedId(storeState);
+      expect(result).toBe('BlendedRateTableId 1');
+    });
+
+    it("getBlendedRateTableCrew() should return the current 'updated' item", () => {
+      let result = LabEqDbsQuery.getUpdatedBlendedRateTable(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedBlendedRateTable: storeState.labeqdb.blendedRateTable[0]
+        }
+      };
+      result = LabEqDbsQuery.getUpdatedBlendedRateTable(storeState);
+      expect(result.id).toBe('BlendedRateTableId 1');
+    });
+
+    it("getDeletedBlendedRateTable() should return the current 'deleted' item", () => {
+      let result = LabEqDbsQuery.getDeletedBlendedRateTable(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          deletedBlendedRateTableId: storeState.labeqdb.blendedRateTable[0].id
+        }
+      };
+      result = LabEqDbsQuery.getDeletedBlendedRateTable(storeState);
+      expect(result).toBe('BlendedRateTableId 1');
     });
   })
 });

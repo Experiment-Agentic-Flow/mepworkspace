@@ -86,8 +86,5 @@
     "invalidFolderName": "Vous avez saisi un nom invalide",
     "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
   },
-  "folderTree": {
-    "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
-  },
   "noDataText": "Il n'y a pas d'articles à afficher."
 }
