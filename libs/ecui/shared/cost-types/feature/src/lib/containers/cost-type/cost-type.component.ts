@@ -337,12 +337,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       costTypes.forEach((ct) => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
           ct.displayNameCode = "Crew";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabase)
-          ct.displayNameLabEqDatabase = "Database";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTable)
-          ct.displayNameLabEqRateTable = "Rate Table";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumn)
-          ct.displayNameLabEqRateTableColumn = "Rate Table Column";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName)
+          ct.displayNameLabEqDatabaseName = "Database Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName)
+          ct.displayNameLabEqRateTableName = "Rate Table Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName)
+          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
         if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
           ct.displayNameCode = "Equipment Code";
       });

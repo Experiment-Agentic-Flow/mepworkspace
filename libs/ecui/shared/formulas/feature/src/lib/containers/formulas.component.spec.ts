@@ -17,8 +17,7 @@ describe('FormulasComponent', () => {
   let component: FormulasComponent;
   let fixture: ComponentFixture<FormulasComponent>;
 
-  beforeEach(async() => {
-
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
