@@ -4,11 +4,13 @@ import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { DatabaseService } from '../services/databases.service';
 import { CrewService } from '../services/crew.service';
+import { BlendedRateTableService } from '../services/blendedRateTable.service';
 import * as LabEqActions from './labeqdb.actions';
 import { of } from 'rxjs';
 import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
 
 @Injectable()
 export class LabEqDbsEffects {
@@ -203,10 +205,76 @@ export class LabEqDbsEffects {
   )
   ); 
 
+  //BlendedRateTable
+  loadBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadBlendedRateTable),
+    switchMap((_action) => {
+      return this.blendedRateTableService.getDbBlendedRateTables(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableLoadError(error));
+        })
+      );
+    })
+  )
+  );
+
+  createBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CreateBlendedRateTable),
+    switchMap((_action) => {
+      return this.blendedRateTableService.createBlendRateTable(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableCreated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableCreateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  updateBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.BlendedRateTableUpdate),
+    switchMap((_action) => {
+      return this.blendedRateTableService.updateBlendedRateTable<LabEqBlendedRateTableDto>(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableUpdated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableUpdateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  deleteBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.BlendedRateTableDelete),
+    switchMap((_action) => {
+      return this.blendedRateTableService.deleteBlendedRateTable(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableDeleteError(error));
+        })
+      );
+    })
+  )
+  ); 
+
   constructor(
     private actions$: Actions,
     private databaseService: DatabaseService,
     private tradeService: LabEqTradeService,
-    private crewService: CrewService
+    private crewService: CrewService,
+    private blendedRateTableService: BlendedRateTableService
   ) { }
 }
