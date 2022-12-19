@@ -123,6 +123,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   copyOfTemplate: "";
   copyCountOfTemplate: "";
+  estimateIndex: number;
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -193,6 +194,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         );
 
         if (estimate) {
+          this.estimateIndex = this.estimates.indexOf(estimate);
           this.estimates.remove(estimate);
           // this.estimates is being watched by angular, give it a fresh array
           this.estimates = [...this.estimates];
@@ -434,7 +436,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.isEstimateRestore = false;
       this.estimates.findAndRemove((est) => est.id === dto.id);
       this.estimates = [...this.estimates, dto];
-      this.estimates.splice(0, 0, dto);
+      this.estimates.pop();
+      this.estimates.splice(this.estimateIndex, 0, dto);
       this.allEstimates = this.estimates;
     } else {
       // Then original array
