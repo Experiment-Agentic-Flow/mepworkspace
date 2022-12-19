@@ -43,9 +43,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureDevPriceLabourUnit$() {
-      return EMPTY;
-    },
     get isNALicenseFlag$() {
       return of(false);
     },
@@ -481,16 +478,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 
-  it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDevPriceLabourUnit$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
 
   describe('isAssembliesTakeoffEnabled$', () => {
     it('should emit to true if is a North America License and an Electrical estimate', () => {

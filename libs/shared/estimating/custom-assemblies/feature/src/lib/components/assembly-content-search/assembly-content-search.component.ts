@@ -46,7 +46,6 @@ export class AssemblyContentSearchComponent implements OnInit {
         size: item.data.size,
         price: item.data.unitPrice ?? 0,
         labor: item.data.laborHours ?? 0,
-        priceLaborUnit: item.data.priceLaborUnit || 1,
         priceUnit: item.data.priceQuantity? item.data.priceQuantity: (item.data.laborQuantity? item.data.laborQuantity:1),
         laborUnit: item.data.laborQuantity ?item.data.laborQuantity: (item.data.priceQuantity? item.data.priceQuantity: 1),
         measureType: item.data.measureType,

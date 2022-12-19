@@ -150,7 +150,6 @@ describe('TakeoffAddItemComponent', () => {
         labor: 1,
       },
       quantity: 1,
-      priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceUnit: 1,
       laborUnit: 1,
@@ -178,7 +177,6 @@ describe('TakeoffAddItemComponent', () => {
         labor: 2,
       },
       quantity: 1,
-      priceLaborUnit: 2,
       priceLaborUnitDisplayValue: '2',
       priceUnit: 2,
       laborUnit: 2,
@@ -208,7 +206,6 @@ describe('TakeoffAddItemComponent', () => {
       labor: 10,
       quantity: 10,
       priceLaborUnitDisplayValue: '10 M',
-      priceLaborUnit: 10,
     });
 
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -217,8 +214,6 @@ describe('TakeoffAddItemComponent', () => {
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(10);
     expect(component.priceLaborQuantity.price.price).toEqual(10);
-    expect(component.priceLaborQuantity.priceLaborUnit).toEqual(10);
-    expect(component.priceLaborQuantity.priceLaborUnitDisplayValue).toEqual('10 M');
     expect(component.priceLaborQuantity.quantity).toEqual(10);
   });
 
@@ -1352,8 +1347,6 @@ describe('TakeoffAddItemComponent', () => {
       netPrice: 0,
       origin: Origin.Manual,
       priceTotal: 0,
-      priceLaborUnit: 100,
-      priceLaborUnitDisplayValue: '100',
       priceQuantity: 1,
       laborQuantity: 1,
       sizeString: 'No Size',
@@ -1432,8 +1425,6 @@ describe('TakeoffAddItemComponent', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 1,
         laborQuantity: 1,
         sizeString: 'No Size',
@@ -1496,8 +1487,6 @@ describe('TakeoffAddItemComponent', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 1,
         laborQuantity: 1,
         sizeString: 'No Size',
@@ -1569,8 +1558,6 @@ describe('TakeoffAddItemComponent', () => {
         netPrice: 0,
         origin: Origin.Manual,
         priceTotal: 0,
-        priceLaborUnit: 100,
-        priceLaborUnitDisplayValue: '100',
         priceQuantity: 1,
         laborQuantity: 1,
         sizeString: 'No Size',
