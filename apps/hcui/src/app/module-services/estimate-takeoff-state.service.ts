@@ -33,6 +33,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
+  libraryContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -64,6 +65,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -83,6 +85,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
+    this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
     this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
 
@@ -149,6 +152,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
