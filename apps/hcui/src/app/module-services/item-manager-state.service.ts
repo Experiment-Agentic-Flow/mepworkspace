@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -47,12 +47,10 @@ export class ItemManagerStateService extends StateService {
     );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     const license$ = this.licenseFacade.license$;
-    this.accessCraftTableEnabled$ = combineLatest([
-      featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable)),
-      license$.pipe(map((item) => item.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
-    ]).pipe(
-      map(([featureFlag, feature]) => {
-        return featureFlag && feature;
+    this.accessCraftTableEnabled$ = featureFlagData$.pipe(
+      withLatestFrom(license$),
+      map(([featureData, license]) => {
+        return featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1;
       })
     );
   }
