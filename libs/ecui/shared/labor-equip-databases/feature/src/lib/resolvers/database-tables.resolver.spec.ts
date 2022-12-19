@@ -14,8 +14,10 @@ describe('DatabaseTablesResolverService', () => {
     const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
       loadAllTrades() { },
       loadAllCrews() { },
+      loadBlendedRateTable() { },
       tradesLoaded$: of(true),
       crewsLoaded$: of(true),
+      blendedRateTableLoaded$: of(true),
       get tradesError$() {
         return;
       },
