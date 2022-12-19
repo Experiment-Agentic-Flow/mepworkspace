@@ -8,8 +8,7 @@ import {
   EstimateTakeoffFacade,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { StateService } from '../../application-services/state.service';
 import { Guid } from 'guid-typescript';
@@ -31,7 +30,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() gridStoreKey = 'custom-item-grid';
-  @Input() panelHeight = 'calc(100vh - 98px)';
+  @Input() panelHeight;
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -75,6 +74,16 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(
+        take(1),
+        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
+      )
+      .subscribe(() => {
+        if (!this.panelHeight) {
+          this.panelHeight = 'calc(100vh - 119px)';
+        }
+      });
   }
 
   onCreateCustomItemClicked() {
