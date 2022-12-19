@@ -1,0 +1,78 @@
+@import '../../core/font.scss';
+@import '../bootstrap-overrides/form.scss';
+@import '../bootstrap-overrides/buttons.scss';
+
+form dx-form {
+
+  .form-row {
+    display: block;
+    margin-right: 0px;
+    margin-left: 0px;
+    padding-top: 0px;
+  }
+
+  & .dx-item {
+
+    & .dx-button {
+      width: 100%;
+    }
+
+    & .dx-field-item-label-text {
+      font-family: $primary-font;
+      font-size: $font-size-xsmall;
+      color: $col_gray_6;
+    }
+
+    //Text input fields
+    & .dx-textbox.dx-editor-outlined {
+      border-radius: 0;
+      border: 1px solid $col_gray_1;
+      height: 34px;
+
+      &.dx-invalid {
+        color: $col_trimble_gray;
+        border: 1px solid $col_gray_1;
+        border-bottom: 2px solid $col_red;
+        background-image: none;
+      }
+
+      input {
+        border-radius: 0;
+        border: none;
+        height: $space * 4;
+        padding-left: $space;
+        background-color: transparent;
+
+        @include placeholder;
+
+        &:focus {
+          color: $col_trimble_gray;
+          background-color: $col_white;
+          outline: 0;
+          box-shadow: none;
+          border-bottom: 2px solid $col_blue_light;
+        }
+      }
+    }
+
+    //Radio buttons
+    & .dx-radiobutton:not(:last-child) {
+      margin-bottom: $space;
+    }
+
+    //Form dropdown button
+    & .dx-dropdowneditor-button {
+      background-color: transparent;
+    }
+  }
+
+  //Makes the buttons aligned correctly within item group
+  .dx-layout-manager .dx-field-item:not(.dx-last-col) {
+    padding-right: $space;
+  }
+
+  .dx-layout-manager .dx-field-item:not(.dx-first-col) {
+    padding-left: $space;
+  }
+
+}

@@ -10,7 +10,6 @@ module.exports = function (config) {
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/hcui-takeoff-estimate-feature/coverage'),
       check: {
         global: {
           statements: 98,

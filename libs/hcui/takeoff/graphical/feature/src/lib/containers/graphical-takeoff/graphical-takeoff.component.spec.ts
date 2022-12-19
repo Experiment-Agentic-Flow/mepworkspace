@@ -50,6 +50,7 @@ describe('GraphicalTakeoffComponent', () => {
       selectedLineItem$: of(),
       userId$: of('12343'),
       hvacIndustryEnabled$: of(false),
+      featureDevBreadcrumbs$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -1570,5 +1571,18 @@ describe('GraphicalTakeoffComponent', () => {
     component.ngOnDestroy();
 
     expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevBreadcrumbs$ = of(testcase);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.featureDevBreadcrumbs).toEqual(testcase);
+    });
   });
 });
