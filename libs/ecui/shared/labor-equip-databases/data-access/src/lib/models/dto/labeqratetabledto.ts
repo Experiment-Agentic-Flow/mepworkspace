@@ -90,6 +90,19 @@ export class MockLabEqRateTableDto {
     rateTable.userRateColumns = [];
     rateTables.push(rateTable);
 
+    rateTable = new LabEqRateTableDto();
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
+    rateTable.id = "rt4";
+    rateTable.databaseId = "db2";
+    rateTable.name = "Denver";
+    brt1 = new BaseRateColumn();
+    brt1.name = "Base rate";
+    rateTable.baseRateColumns = [brt1];
+    rateTable.userRateColumns = [];
+    rateTables.push(rateTable);
+
+
     return rateTables;
   }
 }
