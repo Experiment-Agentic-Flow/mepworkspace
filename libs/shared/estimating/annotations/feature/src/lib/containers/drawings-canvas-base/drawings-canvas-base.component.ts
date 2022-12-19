@@ -87,7 +87,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
-  drawings$: Observable<any>;
+  drawings$: Observable<Drawing[]>;
   allDrawingsIds: string[];
   allDrawings: Drawing[];
   activeDrawing$ = this.stateService.selectedDrawing$;
@@ -95,11 +95,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   drawingChanged = false;
   isActiveTakeoff: boolean;
-  drawingAndScale$: Observable<Drawing>;
+  drawingAndScale$: Observable<Drawing[]>;
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
@@ -332,19 +330,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
-      this.stateService.selectedDrawing$,
       this.stateService.allDrawings$,
-      this.drawingSearchText$,
+      this.stateService.drawingsListFilterText$,
     ]).pipe(
-      map(([selectedDrawing, allDrawings, searchText]) => {
-        let sortedFiltered = [];
+      map(([allDrawings, filterText]) => {
+        let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (searchText === '') {
+          if (filterText === '') {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
-              drawing.name.toLowerCase().includes(searchText.toLowerCase())
+              drawing.name.toLowerCase().includes(filterText.toLowerCase())
             );
           }
           // Now manually reorder "No Drawing" to the head/top of the list
@@ -769,10 +766,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.updateCurrentAdderOrElevationValue(value);
-  }
-
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
   }
 
   /*Fires when the drawing is changed from the drawings tab.
