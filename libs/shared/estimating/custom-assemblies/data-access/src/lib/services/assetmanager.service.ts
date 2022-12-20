@@ -14,7 +14,7 @@ export class AssetManagerService {
   updatedItems$ = this.updatedItemsSubject.asObservable();
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {
-    assetManager?.assemblySaved.subscribe((state: boolean) => {
+    assetManager?.assemblySaved.pipe(distinctUntilChanged()).subscribe((state: boolean) => {
       console.log(`%cCurrent state of assembly: ${!state ? 'unsaved' : 'saved'}`, 'color:#EB0EDC;font-weight:bold');
     })
   }
