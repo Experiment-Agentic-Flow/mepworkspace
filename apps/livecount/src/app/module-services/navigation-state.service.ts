@@ -3,9 +3,9 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { StateService } from '@hcworkspace/shared/application/shell/feature';
-import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { StateService } from '@hcworkspace/shared/application/navigation/feature';
+import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';

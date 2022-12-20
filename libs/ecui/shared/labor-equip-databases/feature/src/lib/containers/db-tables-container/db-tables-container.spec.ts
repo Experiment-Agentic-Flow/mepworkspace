@@ -5,7 +5,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -36,9 +36,13 @@ describe('LabEqDatabaseTablesContainer', () => {
         updateCrew: () => { },
         deleteCrewById: () => { },
 
-        createBlendRateTable: () => { },
+        createBlendedRateTable: () => { },
         updateBlendedRateTable: () => { },
-        deleteBlendedRateTable: () => { },
+        deleteBlendedRateTableById: () => { },
+
+        createRatetable: () => { },
+        updateRatetable: () => { },
+        deleteRatetableById: () => { },
     };
 
     const snackBarServiceStub = <any>{
@@ -197,6 +201,44 @@ describe('LabEqDatabaseTablesContainer', () => {
             code: 'item-code'
         }
         component.OnBlendedRateTableDelete(item.id);
+        expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+    });
+
+    //Ratetables
+    it('should call createLabEqRatetable when OnRatetableCreate', () => {
+        const facadeStub = TestBed.inject(LabEqDbsFacade);
+        const facadeStubSpy = spyOn(facadeStub, 'createRatetable');
+        const item = <LabEqItem>{
+            id: 'test-1',
+            name: 'test-item-name',
+            code: 'item-code'
+        }
+        component.OnRatetableCreate(item);
+        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
+    });
+
+
+    it('should call updateLabEqRatetable when OnRatetableUpdate', () => {
+        const facadeStub = TestBed.inject(LabEqDbsFacade);
+        const facadeStubSpy = spyOn(facadeStub, 'updateRatetable');
+        const item = <LabEqItem>{
+            id: 'test-1',
+            name: 'test-item-name',
+            code: 'item-code'
+        }
+        component.OnRatetableUpdate(item);
+        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
+    });
+
+    it('should call deleteRatetableById when OnRatetableDelete', () => {
+        const facadeStub = TestBed.inject(LabEqDbsFacade);
+        const facadeStubSpy = spyOn(facadeStub, 'deleteRatetableById');
+        const item = <LabEqItem>{
+            id: 'test-1',
+            name: 'test-item-name',
+            code: 'item-code'
+        }
+        component.OnRatetableDelete(item.id);
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
 
