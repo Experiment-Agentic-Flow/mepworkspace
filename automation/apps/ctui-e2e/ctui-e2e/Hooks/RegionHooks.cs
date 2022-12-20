@@ -96,13 +96,8 @@ namespace ctui_e2e.Hooks
         var fileName = Path.ChangeExtension(scenarioTitle, "png");
         Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
 
-        var artifactDirectory = Path.Combine(Directory.GetCurrentDirectory());
-        if (!Directory.Exists(artifactDirectory))
-          Directory.CreateDirectory(artifactDirectory);
-
-        string screenshotFilePath = Path.Combine(artifactDirectory, fileName);
-        ss.SaveAsFile(screenshotFilePath);
-        _specFlowOutputHelper.AddAttachment(screenshotFilePath);
+        ss.SaveAsFile(fileName);
+        _specFlowOutputHelper.AddAttachment(fileName);
 
         _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
