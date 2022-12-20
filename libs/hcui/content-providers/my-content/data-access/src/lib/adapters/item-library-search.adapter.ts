@@ -17,7 +17,6 @@ export class ItemLibrarySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
-  contentFilters = [];
 
   constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 

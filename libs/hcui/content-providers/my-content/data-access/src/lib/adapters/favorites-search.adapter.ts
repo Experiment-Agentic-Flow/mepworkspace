@@ -18,7 +18,6 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = false;
   resultsFilteringSupported = false;
-  contentFilters = [];
 
   constructor(
     private favoritesSearchService: FavoritesSearchService,

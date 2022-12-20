@@ -23,7 +23,6 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
-  contentFilters = [];
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
       const result = this.assemblyLibrarySearchService

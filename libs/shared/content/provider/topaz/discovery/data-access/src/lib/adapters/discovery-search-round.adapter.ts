@@ -18,7 +18,6 @@ export class DiscoverySearchRoundAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
-  contentFilters = [];
   searchOptions = <DiscoverySearchFilter>{
     filters: [
       {
