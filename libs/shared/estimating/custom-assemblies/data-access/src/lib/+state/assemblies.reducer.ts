@@ -38,6 +38,25 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isAssemblyMoved: false,
 };
+function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
+  const children = folders.filter((obj) => {
+    return obj.parentId === folderId;
+  });
+  return children;
+}
+
+function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: AssemblyFolder[]) {
+  const childrenFolders = getChildren(movedFolder.id, folders);
+  if (childrenFolders.length > 0) {
+    childrenFolders.forEach((childFolder) => {
+      let updatedChildFolder = { ...childFolder };
+      let index = folders.findIndex((item) => item.id === childFolder.id);
+      updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
+      folders.splice(index, 1, updatedChildFolder);
+      return updateFolderPathChildren(updatedChildFolder, folders);
+    });
+  }
+}
 
 const assembliesReducer = createReducer(
   initialState,
@@ -104,22 +123,12 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(AssembliesActions.moveFolderSuccess, (state, action) => {
-    const updatedFolders = new Array<AssemblyFolder>();
-
-    state.folders.forEach((folder) => {
-      let updatedFolder = { ...folder };
-      //update movedFolder from this list
-      if (folder.id === action.movedFolder.id) {
-        updatedFolder.path = action.movedFolder.path;
-        updatedFolder.parentId = action.movedFolder.parentId;
-      }
-      //update childrens of movedFolder
-      if (folder.parentId === action.movedFolder.id) {
-        updatedFolder.path = action.movedFolder.path + '/' + folder.folderName;
-      }
-      updatedFolders.push(updatedFolder);
-    });
-
+    const updatedFolders = state.folders.map((folder) =>
+      folder.id === action.movedFolder.id
+        ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
+        : folder
+    );
+    updateFolderPathChildren(action.movedFolder, updatedFolders);
     return {
       ...state,
       folders: updatedFolders,
