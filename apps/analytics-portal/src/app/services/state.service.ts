@@ -56,11 +56,14 @@ export class StateService {
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
+  public readonly settingClaims$: Observable<boolean>;
   public refreshTimer: any;
   public previousUrl = '/';
 
   public bsModalRef: BsModalRef = null;
   public refreshModalIsOpen = false;
+
+  public readonly settingClaims = new BehaviorSubject<boolean>(false);
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
@@ -320,6 +323,10 @@ export class StateService {
 
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
+  }
+
+  public setSettingClaims(settingClaims: boolean) {
+    this.settingClaims.next(settingClaims);
   }
 
   public setTokenTimeout(expires: moment.Moment) {

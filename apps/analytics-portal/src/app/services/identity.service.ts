@@ -103,6 +103,8 @@ export class IdentityService {
           this.stateService.setAccessToken(session.accessToken);
           //this.stateService.setIdToken(session.token);
           //this.stateService.setTokenTimeout(moment(session.expires));
+          this.stateService.setSettingClaims(false);
+
         },
         error => {
           this.errorService.navigateToErrorPage(`Failed to add customer Id.`);
