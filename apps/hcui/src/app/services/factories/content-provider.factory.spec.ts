@@ -3,6 +3,7 @@ import { ContentProviderFactory } from './content-provider.factory';
 import { of } from 'rxjs';
 import {
   Catalog,
+  ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
