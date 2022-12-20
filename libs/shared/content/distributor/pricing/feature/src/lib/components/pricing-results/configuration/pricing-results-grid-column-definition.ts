@@ -21,7 +21,7 @@ export class PricingResultsGridColumnDefinition {
       allowFiltering: true,
     });
   }
-  get priceLaborUnit(): MEPColumnOptions {
+  get priceQuantity(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'uom',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.priceUnit'),

@@ -16,8 +16,8 @@ module.exports = function (config) {
           branches: 100,
           functions: 100,
           lines: 100,
-        }
-      }
+        },
+      },
     },
   });
 };

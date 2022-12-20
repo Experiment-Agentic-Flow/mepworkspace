@@ -4,7 +4,7 @@ import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/anno
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';

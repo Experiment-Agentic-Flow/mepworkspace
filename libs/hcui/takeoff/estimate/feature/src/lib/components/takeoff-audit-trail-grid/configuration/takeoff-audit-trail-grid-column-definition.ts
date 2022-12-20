@@ -3,7 +3,6 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   DiscountMultiplierCellTemplateComponent,
-  PriceLaborUnitCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/takeoff/estimate/ui';
 import {
@@ -74,12 +73,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       .subscribe(
         (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
       );
-
-    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.pricePerUnit.visible = !enabled;
-      this.priceUnit.visible = enabled;
-      this.laborUnit.visible = enabled;
-    });
   }
 
   source = createColumnOptions({
@@ -239,15 +232,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    allowSorting: false,
-    allowFiltering: true,
-  });
-
-  pricePerUnit = createColumnOptions({
-    dataField: 'priceLaborUnit',
-    alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
-    customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
     allowSorting: false,
     allowFiltering: true,
   });
