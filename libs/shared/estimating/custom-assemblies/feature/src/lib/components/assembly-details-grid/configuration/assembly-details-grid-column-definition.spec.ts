@@ -1,12 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
+    const stateServiceStub = MockService(StateService, {
+      access3DViewer$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [AssemblyDetailsGridColumnDefinition],
+      providers: [
+        AssemblyDetailsGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     });
   });
 
@@ -105,7 +116,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       });
     });
 
-    it('should validate quantity when measureType is Count and hasMateria3DImage', () => {
+    it('should validate quantity when measureType is Count, hasMateria3DImage on true and access3DViewer$ is true', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => {
         return <any>'caption';
@@ -118,8 +129,11 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           quantity: { oldValue: 1, value: 1 },
         },
       };
+      const stateService = TestBed.inject(StateService);
+      stateService.access3DViewer$ = of(true);
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      definitions.access3DViewer = true;
       const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeTruthy();
     });
@@ -137,8 +151,11 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           quantity: { oldValue: 10, value: 10 },
         },
       };
+      const stateService = TestBed.inject(StateService);
+      stateService.access3DViewer$ = of(true);
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      definitions.access3DViewer = true;
       const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeFalsy();
     });
@@ -205,5 +222,19 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expect(result).toEqual(testCase.expected);
       })
     );
+
+    it('should added validation "validateQuantityForCountWith3D" when access3DViewer is true', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      spyOn(transloco, 'translate').and.returnValue('assembly3DQuantityMessage');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.access3DViewer$ = of(true);
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      definitions.access3DViewer = true;
+      
+      expect(definitions.quantity.validationRules.length).toBe(3);
+      expect(definitions.quantity.validationRules[2].message).toEqual('assembly3DQuantityMessage');
+    });
   });
 });
