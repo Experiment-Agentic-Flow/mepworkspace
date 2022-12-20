@@ -52,6 +52,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   public async initSubscriptions(authCode: string): Promise<void> {
+    this.stateService.setSettingClaims(true);
     // Exchange auth code and call setUser
     this.statusMessage = 'Validating Authentication...';
     this.subscriptions.push(

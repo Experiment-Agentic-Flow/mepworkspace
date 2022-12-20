@@ -55,38 +55,14 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.isPremium = this.stateService.currentUser.customerIsPremium;
     if(this.isPremium){
       this.stateService.showModalProgress('Getting Alerts...');
-      this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
-        const alerts: AlertViewModel[] = [];
-        const responseAlerts = response ? response.data : [];
-        if(response !== null) {
-          for(let i = 0; i < responseAlerts.length; i++) {
-            const alert = response.data[i];
-            alerts.push({
-              alertDefinitionId: alert.alertDefinitionId,
-              trigger: AlertTrigger[alert.trigger],
-              count: alert.count,
-              monitor: AlertMonitor[alert.monitor],
-              ads: alert.ads,
-              companies: alert.searchFilters.companies,
-              commodities: alert.searchFilters.commodities,
-              name: alert.name,
-              dataStartDate: alert.dataStartDate,
-              dataEndDate: alert.dataEndDate,
-              notificationEndDate: alert.notificationEndDate,
-              emailSharing: alert.emailSharing
-            });
-            if(this.selectedItem !== null &&
-              alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
-              this.selectedItem = alerts[i];
-            }
+      this.subscriptions.push(this.stateService.settingClaims.subscribe(
+        setting => {
+          if(!setting){
+            this.getAlerts();
           }
         }
-        this.stateService.setAlerts(alerts? alerts: []);
-        this.stateService.hideModalProgress();
-      }, () =>{
-        this.stateService.hideModalProgress();
-        this.errorService.navigateToErrorPage();
-      }));
+      ));
+
       this.items = this.stateService.alerts$;
       this.items.subscribe((items) => this.hasItems = items.length > 0);
     }
@@ -147,5 +123,40 @@ export class AlertsComponent implements OnInit, OnDestroy {
     if (alert !== null){
       this.toastService.success(successMsg);
     }
+  }
+
+  private getAlerts(){
+    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
+      const alerts: AlertViewModel[] = [];
+      const responseAlerts = response ? response.data : [];
+      if(response !== null) {
+        for(let i = 0; i < responseAlerts.length; i++) {
+          const alert = response.data[i];
+          alerts.push({
+            alertDefinitionId: alert.alertDefinitionId,
+            trigger: AlertTrigger[alert.trigger],
+            count: alert.count,
+            monitor: AlertMonitor[alert.monitor],
+            ads: alert.ads,
+            companies: alert.searchFilters.companies,
+            commodities: alert.searchFilters.commodities,
+            name: alert.name,
+            dataStartDate: alert.dataStartDate,
+            dataEndDate: alert.dataEndDate,
+            notificationEndDate: alert.notificationEndDate,
+            emailSharing: alert.emailSharing
+          });
+          if(this.selectedItem !== null &&
+            alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
+            this.selectedItem = alerts[i];
+          }
+        }
+      }
+      this.stateService.setAlerts(alerts? alerts: []);
+      this.stateService.hideModalProgress();
+    }, () =>{
+      this.stateService.hideModalProgress();
+      this.errorService.navigateToErrorPage();
+    }));
   }
 }
