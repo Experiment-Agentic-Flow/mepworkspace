@@ -10,7 +10,9 @@ import { of } from 'rxjs';
 import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { RatetableService } from '../services/ratetable.service';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
 
 @Injectable()
 export class LabEqDbsEffects {
@@ -270,11 +272,77 @@ export class LabEqDbsEffects {
   )
   ); 
 
+  //Ratetable
+  loadLabEqRatetable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadRatetables),
+    switchMap((_action) => {
+      return this.ratetableService.getDbRatetables(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.RatetablesLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RatetablesLoadError(error));
+        })
+      );
+    })
+  )
+  );
+
+  createRatetable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CreateRatetable),
+    switchMap((_action) => {
+      return this.ratetableService.createRatetable(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.RatetableCreated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RatetableCreateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  updateRatetable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.RatetableUpdate),
+    switchMap((_action) => {
+      return this.ratetableService.updateRatetable<LabEqRateTableDto>(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.RatetableUpdated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RatetableUpdateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  deleteRatetable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.RatetableDelete),
+    switchMap((_action) => {
+      return this.ratetableService.deleteRatetable(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.RatetableDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RatetableDeleteError(error));
+        })
+      );
+    })
+  )
+  ); 
+
   constructor(
     private actions$: Actions,
     private databaseService: DatabaseService,
     private tradeService: LabEqTradeService,
     private crewService: CrewService,
-    private blendedRateTableService: BlendedRateTableService
+    private blendedRateTableService: BlendedRateTableService,
+    private ratetableService: RatetableService
   ) { }
 }

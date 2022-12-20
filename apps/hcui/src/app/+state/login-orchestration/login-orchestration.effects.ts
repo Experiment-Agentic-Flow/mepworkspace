@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { StylesActionTypes } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, map, switchMap, withLatestFrom, mergeMap, } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   ApplicationSettingsFacade,
@@ -208,12 +208,13 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
-      withLatestFrom(this.licenseFacade.featureFlagData$),
-      mergeMap(([action, featureFlagData]) => {
-        if (featureFlagData.TruEst_AccessCraftTable) {
+      withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
+      mergeMap(([action, featureFlagData, license]) => {
+        if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1) {
           return [
             OrchestrationActions.sendGainsightInfo(),
             new LoadFeatureFlagsByGroup(action.applicationSettings.region),

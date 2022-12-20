@@ -1,20 +1,13 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
 import { ItemListQuantityIsCellTemplateComponent } from '../templates/item-list-quantity-is-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ItemListGridColumnDefinition {
-  private isPriceAndLaborUnitFeatureEnabled = false;
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.priceAndLaborUnitFeatureEnabled$
-      .pipe(take(1))
-      .subscribe((enabled) => (this.isPriceAndLaborUnitFeatureEnabled = enabled));
-  }
+  constructor(private translocoService: TranslocoService) { }
 
   get id(): MEPColumnOptions {
     return createColumnOptions({
@@ -95,22 +88,12 @@ export class ItemListGridColumnDefinition {
     });
   }
 
-  get pricePer(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'pricePer',
-      allowEditing: false,
-      caption: this.translocoService.translate('itemManagerFeature.itemList.pricePer'),
-      visible: !this.isPriceAndLaborUnitFeatureEnabled,
-    });
-  }
-
   get priceUnit(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'priceQuantity',
       alignment: 'right',
       allowEditing: false,
       caption: this.translocoService.translate('itemManagerFeature.itemList.priceUnit'),
-      visible: this.isPriceAndLaborUnitFeatureEnabled,
     });
   }
 
@@ -120,7 +103,6 @@ export class ItemListGridColumnDefinition {
       alignment: 'right',
       allowEditing: false,
       caption: this.translocoService.translate('itemManagerFeature.itemList.laborUnit'),
-      visible: this.isPriceAndLaborUnitFeatureEnabled,
     });
   }
 

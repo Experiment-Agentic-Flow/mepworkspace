@@ -5,7 +5,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/da
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -18,7 +18,6 @@ export class ItemManagerStateService extends StateService {
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   companySettings$: Observable<CompanySettings>;
   importFavourites$: Observable<boolean>;
-  priceAndLaborUnitFeatureEnabled$: Observable<boolean>;
   improveFavoritesFeatureEnabled$: Observable<boolean>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
@@ -39,14 +38,19 @@ export class ItemManagerStateService extends StateService {
     this.companySettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.priceAndLaborUnitFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
     this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ImproveIndustrySelection)
     );
     this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
-    this.accessCraftTableEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_AccessCraftTable));
+    const license$ = this.licenseFacade.license$;
+    this.accessCraftTableEnabled$ = featureFlagData$.pipe(
+      withLatestFrom(license$),
+      map(([featureData, license]) => {
+        return featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1;
+      })
+    );
   }
 
   clearSelectedEstimate() {

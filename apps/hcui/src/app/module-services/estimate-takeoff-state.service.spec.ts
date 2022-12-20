@@ -30,6 +30,9 @@ describe('EstimateTakeoffStateService', () => {
     get assembliesContentProviders$() {
       return EMPTY;
     },
+    get libraryContentProviders$(){
+      return EMPTY;
+    }
   };
   const drawingFacadeStub = <any>{
     get selectedDrawing$() {
@@ -39,9 +42,6 @@ describe('EstimateTakeoffStateService', () => {
   const licenseFacadeStub = <any>{
     get featureProFixedWBS$() {
       return of(false);
-    },
-    get featureDevPriceLabourUnit$() {
-      return EMPTY;
     },
     get isNALicenseFlag$() {
       return of(false);
@@ -233,6 +233,25 @@ describe('EstimateTakeoffStateService', () => {
     service.assembliesContentProviders$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expectedAssembliesContentProvider);
+  });
+
+  it('should set libraryContentProviders$ with the libraryContentProviders$ from ContentProviderFactory', () => {
+    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+    const expectedLibraryContentProvider = <ContentProvider[]>[
+      {
+        providerKey: 'library',
+        contentSearchConfig: <any>{ providerName: 'library' },
+      },
+    ];
+    spyOnProperty(contentProviderFactory, 'libraryContentProviders$').and.returnValue(
+      of(expectedLibraryContentProvider)
+    );
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.libraryContentProviders$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedLibraryContentProvider);
   });
 
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
@@ -459,16 +478,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 
-  it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDevPriceLabourUnit$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
 
   describe('isAssembliesTakeoffEnabled$', () => {
     it('should emit to true if is a North America License and an Electrical estimate', () => {
