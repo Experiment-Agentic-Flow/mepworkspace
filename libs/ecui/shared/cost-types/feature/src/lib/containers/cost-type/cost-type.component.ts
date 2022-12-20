@@ -15,7 +15,7 @@ import {
   BreadcrumbItem,
 } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
@@ -449,11 +449,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   cdkDragStarted(event: any) {
-    const preview = new ElementRef<HTMLElement>(document.querySelector(".cdk-drag.cdk-drag-preview"));
+    const preview = new ElementRef<HTMLElement>(document.querySelector('.cdk-drag.cdk-drag-preview'));
     if (this.isLeftMenuExpand) {
-      preview?.nativeElement?.classList?.add("side-panel-open");
+      preview?.nativeElement?.classList?.add('side-panel-open');
     } else {
-      preview?.nativeElement?.classList?.add("side-panel-collapse");
+      preview?.nativeElement?.classList?.add('side-panel-collapse');
     }
   }
 
