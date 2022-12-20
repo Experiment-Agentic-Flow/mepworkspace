@@ -99,10 +99,9 @@ describe(ItemFormItemRowComponent.name, () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      crews: [],            
       formulas: formulas,
       units: units
-    };
+    } as ItemRowCollections;
 
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
@@ -722,4 +721,3 @@ describe(ItemFormItemRowComponent.name, () => {
   });
 
 });
-
