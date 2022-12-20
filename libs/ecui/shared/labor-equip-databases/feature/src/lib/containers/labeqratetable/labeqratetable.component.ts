@@ -234,6 +234,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   expandCollapseTitles: string[] = ['Expand', 'Collapse'];
   sidePanelTitle: string;
   selectedPanelToolbarName: string;
+  selectedRatetableId: string;
 
   public labEqRateTableStatusBar: LabEqRateTableStatusBar;
   public statusbarEntries: ViewColumnInfo[] = [];
@@ -312,7 +313,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     private licenseFacade: LicenseFacade,
     public readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
-    private userAppSettingManager: UserAppSettingManager
+    private userAppSettingManager: UserAppSettingManager,        
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -742,7 +743,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.labEqType = idAndType.labEqType;
 
-    this.loadRateTableData(id);
+    // this.loadRateTableData(id);
 
     // this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     // this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
@@ -779,6 +780,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     //this.navigationFacade.setIsSidebarExpanded(false);
 
+    this.labEqDbsFacade.selectedRatetableId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedId) => {
+      if(selectedId) {
+        this.selectedRatetableId = selectedId;
+        this.loadRateTableData(selectedId)
+      }
+    })
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
@@ -791,13 +798,22 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqRateTable.id = labEqRateTableId;
     this.labEqRateTable.databaseId = 'd1';
 
-    this.allLabEqTradeDtos = MockLabEqTradeDto.getMockTrades();
-    this.tradeCheckboxes = this.allLabEqTradeDtos.map((trade) => new TradePieceListCheckBox(trade));
+      // this.allLabEqTradeDtos =  MockLabEqTradeDto.getMockTrades();
+      this.labEqDbsFacade.allTrades$.pipe(takeUntil(this.unsubscribe)).subscribe(allTrades => {
+        if(allTrades) this.allLabEqTradeDtos =  allTrades;
+      })
+      this.tradeCheckboxes = this.allLabEqTradeDtos.map(trade => new TradePieceListCheckBox(trade));
 
-    const allRateTableMemberDtos = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-
-    this.allLabEqRateTableDtos = MockLabEqRateTableDto.getMockRateTables();
-    const rateTableDto = this.allLabEqRateTableDtos.firstOrDefault((rt) => rt.id === labEqRateTableId);
+      const allRateTableMemberDtos = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+      // let allRateTableMemberDtos: LabEqRateTableMemberDto[];
+      // this.labEqDbsFacade.allRatetableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe(allRatetableMembers => {
+      //   if(allRatetableMembers) allRateTableMemberDtos =  allRatetableMembers;
+      // })
+      // this.allLabEqRateTableDtos = MockLabEqRateTableDto.getMockRateTables();
+      this.labEqDbsFacade.allRatetables$.pipe(takeUntil(this.unsubscribe)).subscribe(allRatetables => {
+        if(allRatetables) this.allLabEqRateTableDtos =  allRatetables;
+      })
+      const rateTableDto = this.allLabEqRateTableDtos.firstOrDefault(rt => rt.id === labEqRateTableId);
 
     if (rateTableDto) this.labEqRateTable = new LabEqRateTable(rateTableDto);
 

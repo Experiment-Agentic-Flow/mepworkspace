@@ -7,6 +7,7 @@ import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
 import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',
@@ -100,24 +101,39 @@ export enum LabEqDbsActionTypes {
   BlendedRateTableDeleteError = '[LabEqDbs] BlendedRateTable Delete Error',  
 
   // Ratetable
-  LoadRatetable = '[LabEqRatetable] Load Ratetables',
-  RatetableLoaded = '[LabEqRatetable] Ratetables Loaded',
-  RatetableLoadError = '[LabEqRatetable] Ratetables Load Error',
+  LoadRatetable = '[LabEqDbs] Load Ratetables',
+  RatetableLoaded = '[LabEqDbs] Ratetables Loaded',
+  RatetableLoadError = '[LabEqDbs] Ratetables Load Error',
+  SelectedRatetableIdChanged = '[LabEqDbs] Set Selected Ratetable Id',
 
-  CreateRatetable = '[LabEqRatetable] Ratetable Create',
-  RatetableCreated = "[LabEqRatetable] Ratetable Created",
-  RatetableCreateError = "[LabEqRatetable] Ratetable Create Error",
+  CreateRatetable = '[LabEqDbs] Ratetable Create',
+  RatetableCreated = "[LabEqDbs] Ratetable Created",
+  RatetableCreateError = "[LabEqDbs] Ratetable Create Error",
 
-  RatetableUpdate = "[LabEqRatetable] Ratetable Update",
-  RatetableUpdated = "[LabEqRatetable] Ratetable Updated",
-  RatetableUpdateError = "[LabEqRatetable] Ratetable Update Error",
+  RatetableUpdate = "[LabEqDbs] Ratetable Update",
+  RatetableUpdated = "[LabEqDbs] Ratetable Updated",
+  RatetableUpdateError = "[LabEqDbs] Ratetable Update Error",
 
-  RatetableDelete = '[LabEqRatetable] Ratetable Delete',
-  RatetableDeleted = '[LabEqRatetable] Ratetable Deleted',
-  RatetableDeleteError = '[LabEqRatetable] Ratetable Delete Error',
+  RatetableDelete = '[LabEqDbs] Ratetable Delete',
+  RatetableDeleted = '[LabEqDbs] Ratetable Deleted',
+  RatetableDeleteError = '[LabEqDbs] Ratetable Delete Error',
 
   // RatetableMembers
+  LoadRatetableMembers = '[LabEqDbs] Load Ratetable Members',
+  RatetableMembersLoaded = '[LabEqDbs] Ratetable Members Loaded',
+  RatetableMembersLoadError = '[LabEqDbs] Ratetable Members Load Error',
 
+  CreateRatetableMembers = '[LabEqDbs] Ratetable Members Create',
+  RatetableMembersCreated = "[LabEqDbs] Ratetable Members Created",
+  RatetableMembersCreateError = "[LabEqDbs] Ratetable Members Create Error",
+
+  RatetableMembersUpdate = "[LabEqDbs] Ratetable Members Update",
+  RatetableMembersUpdated = "[LabEqDbs] Ratetable Members Updated",
+  RatetableMembersUpdateError = "[LabEqDbs] Ratetable Members Update Error",
+
+  RatetableMembersDelete = '[LabEqDbs] Ratetable Members Delete',
+  RatetableMembersDeleted = '[LabEqDbs] Ratetable Members Deleted',
+  RatetableMembersDeleteError = '[LabEqDbs] Ratetable Members Delete Error',
 }
 
 //Load LabEqDb
@@ -288,6 +304,7 @@ export const TradeDeleteError  = createAction(LabEqDbsActionTypes.TradeDeleteErr
 export const LoadRatetables = createAction(LabEqDbsActionTypes.LoadRatetable, props<{ payload:string}>());
 export const RatetablesLoadError = createAction(LabEqDbsActionTypes.RatetableLoadError, props<{ error: any }>());
 export const RatetablesLoaded = createAction(LabEqDbsActionTypes.RatetableLoaded, props<{ payload: LabEqRateTableDto[] }>());
+export const SelectedRatetableIdChanged = createAction(LabEqDbsActionTypes.SelectedRatetableIdChanged, props<{ id: string }>());
 
 /** Create Ratetable */
 export const CreateRatetable = createAction(LabEqDbsActionTypes.CreateRatetable, props<{ payload: LabEqRateTableDto }>());
@@ -303,6 +320,26 @@ export const RatetableUpdateError  = createAction(LabEqDbsActionTypes.RatetableU
 export const RatetableDelete  = createAction(LabEqDbsActionTypes.RatetableDelete , props<{ id: string }>());
 export const RatetableDeleted  = createAction(LabEqDbsActionTypes.RatetableDeleted , props<{ id: string }>());
 export const RatetableDeleteError  = createAction(LabEqDbsActionTypes.RatetableDeleteError , props<{ error: any }>());
+
+/** Load RatetableMembers */
+export const LoadRatetableMembers = createAction(LabEqDbsActionTypes.LoadRatetableMembers, props<{ payload:string}>());
+export const RatetableMembersLoadError = createAction(LabEqDbsActionTypes.RatetableMembersLoadError, props<{ error: any }>());
+export const RatetableMembersLoaded = createAction(LabEqDbsActionTypes.RatetableMembersLoaded, props<{ payload: LabEqRateTableMemberDto[] }>());
+
+/** Create RatetableMembers */
+export const CreateRatetableMembers = createAction(LabEqDbsActionTypes.CreateRatetableMembers, props<{ payload: LabEqRateTableMemberDto }>());
+export const RatetableMembersCreated = createAction(LabEqDbsActionTypes.RatetableMembersCreated, props<{ payload: LabEqRateTableMemberDto }>());
+export const RatetableMembersCreateError  = createAction(LabEqDbsActionTypes.RatetableMembersCreateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
+
+/** Update RatetableMembers */
+export const RatetableMembersUpdate  = createAction(LabEqDbsActionTypes.RatetableMembersUpdate , props<{ payload: LabEqRateTableMemberDto }>());
+export const RatetableMembersUpdated  = createAction(LabEqDbsActionTypes.RatetableMembersUpdated , props<{ payload: LabEqRateTableMemberDto }>());
+export const RatetableMembersUpdateError  = createAction(LabEqDbsActionTypes.RatetableMembersUpdateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
+
+/** Delete RatetableMembers */
+export const RatetableMembersDelete  = createAction(LabEqDbsActionTypes.RatetableMembersDelete , props<{ ids: string[] }>());
+export const RatetableMembersDeleted  = createAction(LabEqDbsActionTypes.RatetableMembersDeleted , props<{ ids: string[] }>());
+export const RatetableMembersDeleteError  = createAction(LabEqDbsActionTypes.RatetableMembersDeleteError , props<{ error: any }>());
 
 export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
