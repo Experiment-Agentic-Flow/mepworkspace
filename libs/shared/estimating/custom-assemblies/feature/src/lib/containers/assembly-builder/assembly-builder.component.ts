@@ -77,6 +77,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.viewer = this.assetManager.getViewer();
 
     this.assetManager.assemblyItemsUpdated();
+    this.assetManager.assemblySavedStatus();
 
     this.assetManager.updatedItems$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
@@ -145,7 +146,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   filterOutNotVisibleFolders() {
-    let pathToFilterOut = this.currentCustomerId.concat('/', ASSEMBLIES_HIDDEN_ROOT_FOLDER, '/', ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER);
+    let pathToFilterOut = this.currentCustomerId.concat(
+      '/',
+      ASSEMBLIES_HIDDEN_ROOT_FOLDER,
+      '/',
+      ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER
+    );
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 
     return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
