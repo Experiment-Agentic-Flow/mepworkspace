@@ -3,10 +3,13 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 
 namespace ctui_e2e.Hooks
@@ -14,8 +17,15 @@ namespace ctui_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
-    public RegionHooks()
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
+    private ScenarioContext _scenarioContext;
+    private static WebDriverManager _webDriverManager;
+
+    public RegionHooks(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
+      _scenarioContext = scenarioContext;
+      _specFlowOutputHelper = specFlowOutputHelper;
+      _webDriverManager = webDriverManager;
     }
     public enum RegionIndustry
     {
@@ -74,6 +84,29 @@ namespace ctui_e2e.Hooks
         _assembliesPage.WaitUntilAddFolderButtonExists();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterStep()]
+    public void MakeScrenshotOnError()
+    {
+      if (_scenarioContext.TestError != null)
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+
+        var artifactDirectory = Path.Combine(Directory.GetCurrentDirectory());
+        if (!Directory.Exists(artifactDirectory))
+          Directory.CreateDirectory(artifactDirectory);
+
+        string screenshotFilePath = Path.Combine(artifactDirectory, fileName);
+        ss.SaveAsFile(screenshotFilePath);
+        _specFlowOutputHelper.AddAttachment(screenshotFilePath);
+
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
+      }
     }
 
     [AfterTestRun]
