@@ -1455,7 +1455,7 @@ describe('MEPGridComponent', () => {
     });
 
     describe('Sizing', () => {
-      it('should set the maximum height of the picker based on the initial size of the grid that takes into account a static toolbar offset of 40px', () => {
+      it('should set the maximum height of the picker based on the initial size of the grid that takes into account a static toolbar offset of 45px', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
@@ -1464,7 +1464,22 @@ describe('MEPGridComponent', () => {
         expect(component.columnPickerMaxHeight).toEqual('55px');
       });
 
-      it('should set the maximum height of the picker based on the re-sized grid that takes into account a static toolbar offset of 40px', () => {
+      it('should set the maximum height of the picker based on the current size of the grid when clicking on the column picker button, that takes into account a static toolbar offset of 45px', () => {
+        fixture.detectChanges();
+        
+        const grid = queryDxGrid();
+        fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };
+
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        grid.onToolbarPreparing.next(toolbarEventArg);
+
+        const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        expect(component.columnPickerMaxHeight).toEqual('155px');
+      });
+
+      it('should set the maximum height of the picker based on the re-sized grid that takes into account a static toolbar offset of 45px', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
@@ -1788,7 +1803,7 @@ describe('MEPGridComponent', () => {
             name: 'manufacturer',
             caption: 'Manufacturer',
             allowGrouping: false,
-          }
+          },
         ],
         dataSource: [],
       });

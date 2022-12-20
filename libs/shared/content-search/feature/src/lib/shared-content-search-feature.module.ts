@@ -17,8 +17,6 @@ import { NgModule } from '@angular/core';
 import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
 import { AppliedResultFilterPanelComponent } from './components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 
-import { AngularSplitModule } from 'angular-split';
-
 @NgModule({
   imports: [
     SharedContentSearchDataAccessModule,
@@ -29,7 +27,6 @@ import { AngularSplitModule } from 'angular-split';
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
     DxTooltipModule,
-    AngularSplitModule
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [

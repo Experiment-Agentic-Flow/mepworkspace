@@ -43,6 +43,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultCanvasSplit = 70;
   defaultBottomPanelSplit = 30;
   defaultCollapsedBottomPanelSplitPixel = 46;
+  drawingViewToolbarPosition = 'top';
   isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
