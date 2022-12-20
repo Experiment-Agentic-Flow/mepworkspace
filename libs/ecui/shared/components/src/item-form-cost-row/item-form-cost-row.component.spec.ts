@@ -103,6 +103,7 @@ describe(ItemFormCostRowComponent.name, () => {
     component.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
     //component.fieldChanged = fieldChanged;
     const collections: ItemRowCollections = {
+      labEqDbs: [],
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [costType],
@@ -297,6 +298,7 @@ describe(ItemFormCostRowComponent.name, () => {
     component.jobCostCategoryWbsItems = [jcc];
 
     const collections: ItemRowCollections = {
+      labEqDbs: [],
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [costType],
@@ -337,6 +339,7 @@ describe(ItemFormCostRowComponent.name, () => {
     //console.log('est cost item : ' + JSON.stringify(component.costItem.toDto()));
 
     const collections: ItemRowCollections = {
+      labEqDbs: [],
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [component.costItem.costType],

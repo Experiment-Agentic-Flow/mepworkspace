@@ -8,13 +8,10 @@ import { BehaviorSubject, of } from 'rxjs';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffContentService', () => {
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
   beforeEach(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub: StateService = MockService(StateService, {
       selectedEstimateId$: of(undefined),
       selectedDrawing$: of(undefined),
-      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
 
@@ -199,7 +196,6 @@ describe('TakeoffContentService', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 10,
-          priceLaborUnit: 1,
           priceLaborUnitMeasure: 'item-price-labor-unit-measure',
           quantity: 1,
           size: 'item-size',
@@ -212,7 +208,6 @@ describe('TakeoffContentService', () => {
 
       describe('Split Price and Labor', () => {
         it('should map the content item details', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
 
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
@@ -242,8 +237,6 @@ describe('TakeoffContentService', () => {
               material: 'item-material',
               measureType: ItemMeasureType.Count,
               origin: Origin.Manual,
-              priceLaborUnit: 0,
-              priceLaborUnitDisplayValue: '',
               quantity: 1,
               unitPrice: 3,
               sizeString: 'item-size',
@@ -254,7 +247,6 @@ describe('TakeoffContentService', () => {
         });
 
         it('should map assembly content details', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -291,8 +283,6 @@ describe('TakeoffContentService', () => {
                   manufacturer: 'item-manufacturer',
                   material: 'item-material',
                   measureType: ItemMeasureType.Count,
-                  priceLaborUnit: 0,
-                  priceLaborUnitDisplayValue: '',
                   quantity: 1,
                   unitPrice: 3,
                   sizeString: 'item-size',
@@ -305,7 +295,6 @@ describe('TakeoffContentService', () => {
         });
 
         it('should default price and labor quantities to 1 if not provided', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
@@ -330,184 +319,6 @@ describe('TakeoffContentService', () => {
             jasmine.objectContaining<EstimateLineItem>({
               priceQuantity: 1,
               laborQuantity: 1,
-            })
-          );
-        });
-
-        it('should default the combined price and labor to be 0', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const mockContent = getMockContentItem();
-          mockContent.priceLaborUnit = 100;
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of(mockContent);
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
-              priceLaborUnit: 0,
-            })
-          );
-        });
-
-        it('should make the priceLaborUnitDisplayValue empty', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(true);
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of(getMockContentItem());
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
-              priceLaborUnitDisplayValue: '',
-            })
-          );
-        });
-      });
-
-      describe('Combined Price and Labor', () => {
-        it('should map the content item details, with combined price & labor units', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(false);
-
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of(getMockContentItem());
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
-              catalog: Catalog.Topaz,
-              catalogNumber: 'item-catalog-number',
-              itemDescription: 'item-description',
-              itemId: 'item-id',
-              itemType: 'item-type',
-              labor: 0.03,
-              manufacturer: 'item-manufacturer',
-              material: 'item-material',
-              measureType: ItemMeasureType.Count,
-              origin: Origin.Manual,
-              priceLaborUnit: 1,
-              priceLaborUnitDisplayValue: '1 item-price-labor-unit-measure',
-              quantity: 1,
-              unitPrice: 3,
-              sizeString: 'item-size',
-              isAssembly: false,
-              assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
-            })
-          );
-        });
-
-        it('should map assembly content details, with combined price & labor units', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(false);
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of({
-                  ...getMockContentItem(),
-                  quantity: 0,
-                  catalog: Catalog.Assemblies,
-                  children: [{ ...getMockContentItem() }],
-                });
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              quantity: undefined, // 0 quantity for asemblies is not allowed.
-              isAssembly: true,
-              children: jasmine.arrayContaining([
-                jasmine.objectContaining({
-                  catalog: Catalog.Topaz,
-                  catalogNumber: 'item-catalog-number',
-                  itemDescription: 'item-description',
-                  itemId: 'item-id',
-                  itemType: 'item-type',
-                  labor: 0.03,
-                  manufacturer: 'item-manufacturer',
-                  material: 'item-material',
-                  measureType: ItemMeasureType.Count,
-                  priceLaborUnit: 1,
-                  priceLaborUnitDisplayValue: '1 item-price-labor-unit-measure',
-                  quantity: 1,
-                  unitPrice: 3,
-                  sizeString: 'item-size',
-                  isAssembly: false,
-                  assemblyItemFrequency: getMockContentItem().assemblyItemFrequency,
-                }),
-              ]),
-            })
-          );
-        });
-
-        it('should default price and labor quantities to 0', () => {
-          splitPriceAndLaborUnitEnabledSubject.next(false);
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-          const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
-            {
-              providerKey: 'provider-key',
-              getContentDetails() {
-                return of({
-                  ...getMockContentItem(),
-                  priceQuantity: 100,
-                  laborQuantity: 10,
-                });
-              },
-            },
-          ]);
-
-          const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
-
-          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              priceQuantity: 0,
-              laborQuantity: 0,
             })
           );
         });

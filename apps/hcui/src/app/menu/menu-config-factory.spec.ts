@@ -1,7 +1,7 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
-import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
+import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuEstimatesConfig } from './menu-estimates-config';
