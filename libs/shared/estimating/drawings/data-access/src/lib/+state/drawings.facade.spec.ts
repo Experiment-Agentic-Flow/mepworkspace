@@ -41,6 +41,7 @@ import {
   SwapDrawings,
   SortDrawings,
   DownloadDrawingWithAnnotations,
+  SetDrawingsListFilterText,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -213,6 +214,20 @@ describe('DrawingsFacade', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('drawingsListFilterText$', ()=>{
+    it('should provide the filter text for drawings list',(done)=>{
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsListFilterText, 'searchText');
+  
+      const subject = TestBed.inject(DrawingsFacade);
+  
+      subject.drawingsListFilterText$.subscribe(text=>{
+        expect(text).toEqual('searchText');
+        done();
+      })
+    })
+  })
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action for the specified estimate id', () => {
@@ -645,4 +660,16 @@ describe('DrawingsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
     });
   });
+
+  describe('setDrawingsListFilterText', ()=>{
+    it('should dispatch SetDrawingsListFilterText action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setDrawingsListFilterText('text');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetDrawingsListFilterText('text'));
+    })
+  })
 });
