@@ -65,6 +65,7 @@ import {
 } from '@hcworkspace/hcui/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -323,94 +324,128 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('fetchFlagsByRegion', () => {
-    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure on saveApplicationSettingsSuccess action when TruEst_AccessCraftTable is on true', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
+    describe('saveApplicationSettingsSuccess', () => {
+      it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure when have TruEst_AccessCraftTable and FEA-MEP-CRAFTTABLE', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
 
-      const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+        const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
 
-      const payload = 'UK';
-      actions$ = hot('a', {
-        a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+        const trimbleLicense = {
+          features: ['FEA-MEP-CRAFTTABLE'],
+        } as TrimbleLicense;
+
+        licenseFacade.license$ = of(trimbleLicense);
+
+        const payload = 'UK';
+        actions$ = hot('a', {
+          a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+        });
+
+        const subject = TestBed.inject(LoginOrchestrationEffects);
+
+        expect(subject.fetchFlagsByRegion$).toBeObservable(
+          hot('(abcd)', {
+            a: OrchestrationActions.sendGainsightInfo(),
+            b: new LoadFeatureFlagsByGroup(payload),
+            c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            d: AssembliesActions.createFolderStructure(),
+          })
+        );
       });
 
-      const subject = TestBed.inject(LoginOrchestrationEffects);
+      [
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
+        { featureFlag: true, feature: 'FEA-MEP-CORE' },
+      ].forEach((testCase) => {
+        it(`should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading when TruEst_AccessCraftTable is on ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
+          const licenseFacade = TestBed.inject(LicenseFacade);
 
-      expect(subject.fetchFlagsByRegion$).toBeObservable(
-        hot('(abcd)', {
-          a: OrchestrationActions.sendGainsightInfo(),
-          b: new LoadFeatureFlagsByGroup(payload),
-          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          d: AssembliesActions.createFolderStructure(),
-        })
-      );
+          const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+          spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+
+          const trimbleLicense = {
+            features: [testCase.feature],
+          } as TrimbleLicense;
+          licenseFacade.license$ = of(trimbleLicense);
+
+          const payload = 'UK';
+          actions$ = hot('a', {
+            a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          });
+
+          const subject = TestBed.inject(LoginOrchestrationEffects);
+
+          expect(subject.fetchFlagsByRegion$).toBeObservable(
+            hot('(abc)', {
+              a: OrchestrationActions.sendGainsightInfo(),
+              b: new LoadFeatureFlagsByGroup(payload),
+              c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            })
+          );
+        });
+      });
     });
 
-    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading on saveApplicationSettingsSuccess action TruEst_AccessCraftTable is on false', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
+    describe('loadApplicationSettingsSuccess', () => {
+      it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure when TruEst_AccessCraftTable is on true and feature is FEA-MEP-CRAFTTABLE', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
 
-      const featureFlagData$ = of({ TruEst_AccessCraftTable: false } as FeatureToggleData);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+        const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+        const trimbleLicense = {
+          features: ['FEA-MEP-CRAFTTABLE'],
+        } as TrimbleLicense;
+        licenseFacade.license$ = of(trimbleLicense);
 
-      const payload = 'UK';
-      actions$ = hot('a', {
-        a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+        const payload = 'UK';
+        actions$ = hot('a', {
+          a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+        });
+
+        const subject = TestBed.inject(LoginOrchestrationEffects);
+
+        expect(subject.fetchFlagsByRegion$).toBeObservable(
+          hot('(abcd)', {
+            a: OrchestrationActions.sendGainsightInfo(),
+            b: new LoadFeatureFlagsByGroup(payload),
+            c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            d: AssembliesActions.createFolderStructure(),
+          })
+        );
       });
 
-      const subject = TestBed.inject(LoginOrchestrationEffects);
+      [
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
+        { featureFlag: true, feature: 'FEA-MEP-CORE' },
+      ].forEach((testCase) => {
+        it(`should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading when TruEst_AccessCraftTable is on ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
+          const licenseFacade = TestBed.inject(LicenseFacade);
 
-      expect(subject.fetchFlagsByRegion$).toBeObservable(
-        hot('(abc)', {
-          a: OrchestrationActions.sendGainsightInfo(),
-          b: new LoadFeatureFlagsByGroup(payload),
-          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        })
-      );
-    });
+          const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+          spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
 
-    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading and createFolderStructure on loadApplicationSettingsSuccess action when TruEst_AccessCraftTable is on true', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
+          const trimbleLicense = {
+            features: [testCase.feature],
+          } as TrimbleLicense;
+          licenseFacade.license$ = of(trimbleLicense);
 
-      const featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
+          const payload = 'UK';
+          actions$ = hot('a', {
+            a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          });
 
-      const payload = 'UK';
-      actions$ = hot('a', {
-        a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          const subject = TestBed.inject(LoginOrchestrationEffects);
+
+          expect(subject.fetchFlagsByRegion$).toBeObservable(
+            hot('(abc)', {
+              a: OrchestrationActions.sendGainsightInfo(),
+              b: new LoadFeatureFlagsByGroup(payload),
+              c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            })
+          );
+        });
       });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.fetchFlagsByRegion$).toBeObservable(
-        hot('(abcd)', {
-          a: OrchestrationActions.sendGainsightInfo(),
-          b: new LoadFeatureFlagsByGroup(payload),
-          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          d: AssembliesActions.createFolderStructure(),
-        })
-      );
-    });
-
-    it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading on loadApplicationSettingsSuccess action TruEst_AccessCraftTable is on false', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-
-      const featureFlagData$ = of({ TruEst_AccessCraftTable: false } as FeatureToggleData);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(featureFlagData$);
-
-      const payload = 'UK';
-      actions$ = hot('a', {
-        a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
-      });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.fetchFlagsByRegion$).toBeObservable(
-        hot('(abc)', {
-          a: OrchestrationActions.sendGainsightInfo(),
-          b: new LoadFeatureFlagsByGroup(payload),
-          c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-        })
-      );
     });
   });
 
