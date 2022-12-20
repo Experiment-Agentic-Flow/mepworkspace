@@ -63,6 +63,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(true);
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   currentAdderOrElevationValue$: Observable<number>;
+  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -237,5 +238,9 @@ export class SharedAnnotationStateService extends StateService {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  setDrawingsListFilterText(filteredText: string) {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
   }
 }

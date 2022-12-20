@@ -65,6 +65,7 @@ describe('Drawings Selectors', () => {
         isDrawingSwapComplete: false,
         isDrawingSwapError: false,
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+        drawingsListFilterText: '',
       },
       busy: false,
     };
@@ -308,7 +309,7 @@ describe('Drawings Selectors', () => {
       const scale2 = createScales('scale2', 100, 3);
       storeState.drawings.drawingsList[1].scale = scale2;
       storeState.drawings.drawingsList[1].scaleId = scale2.id;
-      const scale3 = createScales('nonCalibrated', 150, 2)
+      const scale3 = createScales('nonCalibrated', 150, 2);
       storeState.drawings.drawingsList[2].scale = scale3;
       storeState.drawings.drawingsList[2].scaleId = scale3.id;
 
@@ -333,7 +334,7 @@ describe('Drawings Selectors', () => {
     });
 
     it('should return calibrated scales from the scales list', () => {
-      const oldCalibratedScale = createScales('oldCalibratedScale', 100, 0, 'DRAWING-AAA');      
+      const oldCalibratedScale = createScales('oldCalibratedScale', 100, 0, 'DRAWING-AAA');
       storeState.drawings.scales.push(oldCalibratedScale);
 
       const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
@@ -430,5 +431,15 @@ describe('Drawings Selectors', () => {
     storeState.drawings.isLoadDrawingsWithAnnotationsSuccess = true;
     const result = drawingsQuery.getLoadDrawingsWithAnnotationsSuccess(storeState);
     expect(result).toBe(true);
+  });
+
+  describe('getDrawingFilterText', () => {
+    it('should return the text from state used to filter the drawings list', () => {
+      storeState.drawings.drawingsListFilterText = 'searchText';
+
+      const result = drawingsQuery.getDrawingsListFilterText(storeState);
+
+      expect(result).toEqual('searchText');
+    });
   });
 });
