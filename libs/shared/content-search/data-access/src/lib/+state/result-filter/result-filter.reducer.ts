@@ -82,8 +82,47 @@ const reducer = createReducer<ResultFilterState>(
     return {
       ...initialResultFilterState,
     };
+  }),
+  on(ResultFilterActions.clearFiltersApplied, () => {
+    return {
+      ...initialResultFilterState,
+    };
+  }),
+
+  on(ResultFilterActions.clearSelectedFilter, (state, { selectedFilter }) => {
+    const selectedFilterCategories = clearSelectedFilter(state.selectedFilterCategories, selectedFilter);
+    if (isEmptySelectedFilters(selectedFilterCategories))
+      return {
+        ...initialResultFilterState,
+      };
+    else
+      return {
+        ...state,
+        selectedFilterCategories: selectedFilterCategories,
+      };
   })
 );
+
+export function clearSelectedFilter(selectedFilterCategories: Array<ResultFilterCategory>, selectedFilter: string) {
+  for (let index = 0; index < selectedFilterCategories.length; index++) {
+    selectedFilterCategories[index].filterItems = selectedFilterCategories[index].filterItems.filter(
+      (filterName) => filterName !== selectedFilter
+    );
+    if (selectedFilterCategories[index].filterItems.length === 0) {
+      selectedFilterCategories.splice(index, 1);
+    }
+  }
+
+  return selectedFilterCategories;
+}
+
+export function isEmptySelectedFilters(selectedFilterCategories: Array<ResultFilterCategory>) {
+  for (let index = 0; index < selectedFilterCategories.length; index++) {
+    if (selectedFilterCategories[index].filterItems.length !== 0) return false;
+  }
+
+  return true;
+}
 
 export function resultFilterReducer(state: ResultFilterState | undefined, action: Action) {
   return reducer(state, action);

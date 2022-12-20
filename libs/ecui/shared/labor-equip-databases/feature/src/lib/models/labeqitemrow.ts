@@ -45,6 +45,7 @@ export class LabEqItemRow {
       this.maxLengthCode = LabEqCrewDto.constraints.code.maxLength;
       this.maxLengthName = LabEqCrewDto.constraints.name.maxLength;
     } else if (tableId === TableId.rateTables) {
+      this.maxLengthCode = LabEqRateTableDto.constraints.code.maxLength;
       this.maxLengthName = LabEqRateTableDto.constraints.name.maxLength;
     } else if (tableId === TableId.blends) {
       this.maxLengthCode = LabEqBlendedRateTableDto.constraints.code.maxLength;

@@ -5,6 +5,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 
@@ -31,7 +32,7 @@ export interface LabEqDbsState {
   updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
   deletedTradeId?: string;
   /** CREW */
-  crewList: LabEqCrewDto[]; 
+  crewList: LabEqCrewDto[];
   crewLoaded: boolean;
   errorOnCrewLoad?: any;
   createdCrew?: LabEqCrewDto;
@@ -48,6 +49,15 @@ export interface LabEqDbsState {
   updatedBlendedRateTable: LabEqBlendedRateTableDto;
   updatedBlendedRateTableError?: { LabEqBlendedRateTable: LabEqBlendedRateTableDto, error: string };
   deletedBlendedRateTableId?: string;
+  /** RATETABLE */
+  ratetablesList: LabEqRateTableDto[];
+  ratetablesLoaded: boolean;
+  errorOnRatetableLoad?: any;
+  createdRatetable?: LabEqRateTableDto;
+  createdRatetableId?: string | number;
+  updatedRatetable?: LabEqRateTableDto;
+  updatedRatetableError?: { LabEqCrew: LabEqRateTableDto, error: string };
+  deletedRatetableId?: string;
 }
 
 export interface LabEqDbsStatePartialState {
@@ -81,7 +91,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   updatedTrade: undefined,
   updatedTradeError: undefined,
   /** CREW */
-  crewList: [], 
+  crewList: [],
   crewLoaded: false,
   errorOnCrewLoad: undefined,
   createdCrew: undefined,
@@ -98,6 +108,16 @@ export const initialLabEqDbState: LabEqDbsState = {
   updatedBlendedRateTable: undefined,
   updatedBlendedRateTableError: undefined,
   deletedBlendedRateTableId: undefined,
+
+  /** RATETABLE */
+  ratetablesList: [],
+  ratetablesLoaded: false,
+  errorOnRatetableLoad: undefined,
+  createdRatetable: undefined,
+  createdRatetableId: undefined,
+  updatedRatetable: undefined,
+  updatedRatetableError: undefined,
+  deletedRatetableId: undefined,
 };
 
 const labEqDbReducer = createReducer(
@@ -192,7 +212,7 @@ const labEqDbReducer = createReducer(
     ...state,
     crewLoaded: false,
   })),
-  
+
   on(LabEqActions.CrewsLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     crewList: action.payload,
@@ -271,7 +291,50 @@ const labEqDbReducer = createReducer(
     };
   }),
 
-  );
+  //Ratetable
+  on(LabEqActions.LoadRatetables, (state: LabEqDbsState, action) => ({
+    ...state,
+    ratetablesLoaded: false,
+  })),
+
+  on(LabEqActions.RatetablesLoaded, (state: LabEqDbsState, action) => ({
+    ...state,
+    ratetablesList: action.payload,
+    ratetablesLoaded: true,
+  })),
+
+  on(LabEqActions.RatetablesLoadError, (state: LabEqDbsState, action) => ({
+    ...state,
+    ratetablesList: [],
+    errorOnRatetableLoad: action.error,
+    ratetablesLoaded: false,
+  })),
+
+  on(LabEqActions.RatetableCreated, (state: LabEqDbsState, action) => ({
+    ...state,
+    ratetablesList: [...state.ratetablesList, action.payload],
+    createdRatetable: action.payload,
+    createdRatetableId: action.payload.id
+  })),
+
+  on(LabEqActions.RatetableDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.ratetablesList.filter((d) => d.id !== action.id);
+    return {
+      ...state,
+      ratetablesList: updatedList
+    };
+  }),
+
+  on(LabEqActions.RatetableUpdated, (state: LabEqDbsState, action) => {
+    const updatedList = state.ratetablesList.filter((d) => d.id !== action.payload.id);
+    return {
+      ...state,
+      ratetablesList: [...updatedList, action.payload]
+    };
+  }),
+
+);
+
 
 export function reducer(state: LabEqDbsState | undefined, action: Action) {
   return labEqDbReducer(state, action);

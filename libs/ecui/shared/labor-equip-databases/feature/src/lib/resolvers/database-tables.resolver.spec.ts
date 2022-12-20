@@ -15,9 +15,11 @@ describe('DatabaseTablesResolverService', () => {
       loadAllTrades() { },
       loadAllCrews() { },
       loadBlendedRateTable() { },
+      loadAllRatetables() {},
       tradesLoaded$: of(true),
       crewsLoaded$: of(true),
       blendedRateTableLoaded$: of(true),
+      ratetablesLoaded$: of(true),
       get tradesError$() {
         return;
       },
