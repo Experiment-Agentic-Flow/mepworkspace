@@ -15,11 +15,9 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('Discovery Uk Electrical Content Provider', () => {
-  let isSplitPriceLaborEnabledSubject: BehaviorSubject<boolean>;
   let translationLoaded: boolean;
   beforeEach(() => {
     translationLoaded = false;
-    isSplitPriceLaborEnabledSubject = new BehaviorSubject(false);
     const translocoServiceStub = MockService(TranslocoService, <any>{
       selectTranslate(key) {
         let translation: string;
@@ -61,10 +59,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
       },
     });
 
-    const stateServiceStub = MockService(StateService, {
-      isSplitPriceLaborEnabled$: isSplitPriceLaborEnabledSubject.asObservable(),
-    });
-
     const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -80,7 +74,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
         DiscoveryUKElectricalContentProvider,
         { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -137,25 +130,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
         property: 'TradeDisciplines',
         values: ['Electrical'],
       }]);
-    });
-
-    it('should configure the content search adapter with price labor unit enabled', () => {
-      isSplitPriceLaborEnabledSubject.next(true);
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-      expect(
-        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
-      ).toBeTruthy();
-    });
-
-    it('should configure the content search adapter without price labor unit enabled', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-      expect(
-        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
-      ).toBeFalsy();
     });
 
     describe('Results Component Configuration', () => {
@@ -243,21 +217,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
         );
       });
 
-      it('should display price unit column when split price labor unit feature flag is enabled', () => {
-        isSplitPriceLaborEnabledSubject.next(true);
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'priceQuantity',
-              caption: 'priceUnit',
-            },
-          ])
-        );
-      });
-
       it('should display the Price column', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
@@ -321,7 +280,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{}, false)
+          .withArgs(<DiscoveryItemResponse>{})
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -331,7 +290,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
             measureType: measureType.measureType,
-            priceLaborUnit: 100,
             priceQuantity: 100,
             size: 'size-1',
             unitPrice: 1000,
@@ -352,7 +310,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,
