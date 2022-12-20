@@ -145,7 +145,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   canRotate = true;
   showRenameCurrentDrawingForm = false;
-
+  
   filterAndViewsPanelTitleText: string;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
@@ -163,24 +163,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
-        !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+      !selectedDrawing?.isDigitalDrawing ||
+      ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
       return disabled;
     })
-  );
+    );
+    
+    isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
+    isMultiPageRunDrawingChanged = false;
 
-  isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
-  isMultiPageRunDrawingChanged = false;
+    private selectedSearchId: string;
+    private activeDrawingSearches: SearchResult[];
+    private selectedSubJob: SubJob;
+    public calculatedScale: any;
 
-  private selectedSearchId: string;
-  private activeDrawingSearches: SearchResult[];
-  private selectedSubJob: SubJob;
-  public calculatedScale: any;
-
-  @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+    @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
+    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
+  
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -193,6 +193,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() drawingViewToolbarPosition = 'center';
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -201,7 +202,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-
+  
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
