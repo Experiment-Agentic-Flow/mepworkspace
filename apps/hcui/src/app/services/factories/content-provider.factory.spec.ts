@@ -528,7 +528,7 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('libraryContentProviders$', () => {
-    it('should ALWAYS return the Luckins provider and Item Library Provider when the license is UK', () => {
+    it('should ALWAYS return the Luckins provider and Item Library Provider when the license is UK and the featureTopazDiscoveryUK is not available', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -782,6 +782,9 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
+      licenseFacade.featureTopazDiscoveryUK$ = of(false);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureImproveFavorites$ = of(false);
 
       const luckinsContentProvider = TestBed.inject(LuckinsContentProvider);
       luckinsContentProvider.providerKey = 'Luckins';
@@ -805,6 +808,8 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
       licenseFacade.featureTopazDiscoveryUK$ = of(true);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureImproveFavorites$ = of(false);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       discoveryUKElectricalContentProvider.providerKey = 'discovery-uk-electrical';
