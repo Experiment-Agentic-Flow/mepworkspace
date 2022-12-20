@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
+import { distinctUntilChanged } from 'rxjs/operators';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -12,7 +13,11 @@ export class AssetManagerService {
   private updatedItemsSubject = new Subject<Item[]>();
   updatedItems$ = this.updatedItemsSubject.asObservable();
 
-  constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
+  constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {
+    assetManager?.assemblySaved.subscribe((state: boolean) => {
+      console.log(`%cCurrent state of assembly: ${!state ? 'unsaved' : 'saved'}`, 'color:#EB0EDC;font-weight:bold');
+    })
+  }
 
   createAssembly() {
     return from(this.assetManager.createAssembly());
