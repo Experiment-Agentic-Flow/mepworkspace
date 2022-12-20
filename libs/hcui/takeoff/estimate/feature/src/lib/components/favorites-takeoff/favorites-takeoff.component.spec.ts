@@ -32,6 +32,7 @@ describe('FavoritesTakeoffComponent', () => {
       selectedDrawing$: EMPTY,
       contentProviders$: EMPTY,
       favoritesContentProviders$: EMPTY,
+      featureDevBreadcrumbs$: of(false),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: of(<any>{}),
@@ -831,5 +832,16 @@ describe('FavoritesTakeoffComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
+  });
+
+  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });

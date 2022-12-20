@@ -18,7 +18,6 @@ export class ItemManagerStateService extends StateService {
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   companySettings$: Observable<CompanySettings>;
   importFavourites$: Observable<boolean>;
-  priceAndLaborUnitFeatureEnabled$: Observable<boolean>;
   improveFavoritesFeatureEnabled$: Observable<boolean>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
@@ -39,7 +38,6 @@ export class ItemManagerStateService extends StateService {
     this.companySettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.priceAndLaborUnitFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
     this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(

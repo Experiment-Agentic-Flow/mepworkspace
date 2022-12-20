@@ -103,14 +103,14 @@ describe(ItemFormCostRowComponent.name, () => {
     component.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
     //component.fieldChanged = fieldChanged;
     const collections: ItemRowCollections = {
+      labEqDbs: [],
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
-      crews: [],
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
-    };
+    } as ItemRowCollections;
     component.itemRow = new ItemRow(item, collections, []);
 
     component.initFromInputs();
@@ -298,14 +298,14 @@ describe(ItemFormCostRowComponent.name, () => {
     component.jobCostCategoryWbsItems = [jcc];
 
     const collections: ItemRowCollections = {
+      labEqDbs: [],
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [costType],
       keyQuantityTypes: [],
-      crews: [],
       formulas: [],
       units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
-    };
+    } as ItemRowCollections;
     component.itemRow = new ItemRow(item, collections, []);
 
     const snackbarService = TestBed.inject(SnackbarService);
@@ -339,14 +339,14 @@ describe(ItemFormCostRowComponent.name, () => {
     //console.log('est cost item : ' + JSON.stringify(component.costItem.toDto()));
 
     const collections: ItemRowCollections = {
+      labEqDbs: [],
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [component.costItem.costType],
       keyQuantityTypes: [],
-      crews: [],      
       formulas: [],
       units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
-    };
+    } as ItemRowCollections;
     component.itemRow = new ItemRow(item, collections, []);
 
     component.initFromInputs();

@@ -59,18 +59,6 @@ describe('AssembliesStateService', () => {
     });
   });
 
-  describe('isSplitPriceLaborEnabled$', () => {
-    [true, false].forEach((value) =>
-      it('should provide value (${value}) based on TruEst_DEV_PriceLabourUnit feature flag', () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_PriceLabourUnit: value } });
-        const subject = TestBed.inject(AssembliesStateService);
-
-        expect(subject.isSplitPriceLaborEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('access3DViewer$', () => {
     [true, false].forEach((value) =>
       it('should provide value (${value}) based on CT_Access3DViewer feature flag', () => {

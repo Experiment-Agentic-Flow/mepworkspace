@@ -19,7 +19,6 @@ import {
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
@@ -29,8 +28,7 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {
     this.translocoService.events$
       .pipe(
@@ -66,39 +64,33 @@ export class AssembliesContentProvider implements ContentProvider {
         }
         return this.assemblySearchService.searchLengthCountAssembly(assemblyId);
       }),
-      withLatestFrom(this.stateService.isSplitPriceLaborEnabled$),
-      map(([assembly, isSplitPriceLaborEnabled]) => {
+      map((assembly) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: isSplitPriceLaborEnabled
-            ? this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components)
-            : this.mapAssemblyComponentToContentItem(assembly.components),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
           priceQuantity: 0,
           laborQuantity: 0,
-          priceLaborUnit: 0,
           priceLaborUnitMeasure: '',
           size: undefined,
           unitPrice: undefined,
           catalog: Catalog.Assemblies,
         };
 
-
         const assemblyType =
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-              ? AssemblyType.Length
-              : (item.assemblyType as string) === 'Length & Count'
-                ? AssemblyType.LengthAndCount
-                : item.assemblyType;
+            ? AssemblyType.Length
+            : (item.assemblyType as string) === 'Length & Count'
+            ? AssemblyType.LengthAndCount
+            : item.assemblyType;
         item.assemblyType = assemblyType;
-
 
         switch (item.assemblyType) {
           case undefined:
@@ -122,34 +114,6 @@ export class AssembliesContentProvider implements ContentProvider {
     );
   }
 
-  private mapAssemblyComponentToContentItem(
-    assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
-  ): ContentItem[] {
-    const mappedItems = assemblyComponents.map(
-      (component) =>
-        <ContentItem>{
-          itemId: component.componentId,
-          itemDescription: component.productName,
-          itemType: component.productClass,
-          manufacturerName: component.manufacturerName,
-          size: this.determineSize(component.componentName),
-          catalogNumber: component.catalogNumber,
-          quantity: component.quantity,
-          materialName: component.material,
-          measureType: this.setMeasureType(component),
-          priceQuantity: 1,
-          laborQuantity: 1,
-          priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
-          priceLaborUnitMeasure: '',
-          unitPrice: this.setUnitPrice(component),
-          laborHours: this.setLaborHours(component),
-          catalog: Catalog.Assemblies,
-          assemblyItemFrequency: component.frequency,
-        }
-    );
-    return mappedItems;
-  }
-
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {
@@ -167,7 +131,6 @@ export class AssembliesContentProvider implements ContentProvider {
           measureType: this.setMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
-          priceLaborUnit: 1,
           priceLaborUnitMeasure: '',
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
@@ -176,56 +139,6 @@ export class AssembliesContentProvider implements ContentProvider {
         }
     );
     return mappedItems;
-  }
-
-  private mapPriceLaborUnit(uom: string) {
-    switch (uom) {
-      case 'E':
-        return 1;
-      case 'C':
-        return 100;
-      case 'M':
-        return 1000;
-      default:
-        return 0;
-    }
-  }
-
-  /**
-   * The content being returned may or may not include price and labor information for the component.
-   * There may be values present for one, both or neither.
-   * Additionally if both pieces of information are present the unit quantity values may not match. This is
-   * not currently supported as we only maintain a single priceLabourUnit value.
-   *
-   * This function will try and resolve as best we can the various permutations of the data returned.
-   **/
-  private handlePriceLaborUomVariance(component) {
-    const priceUoMQuantity = this.mapPriceLaborUnit(
-      component.pricing?.uom?.trim()
-    );
-    const laborUoMQuantity = this.mapPriceLaborUnit(
-      component.labor?.uom?.trim()
-    );
-
-    if (!priceUoMQuantity && !laborUoMQuantity) {
-      return 1; // No price or labor information, default to 1.
-    } else if (!priceUoMQuantity) {
-      return laborUoMQuantity; // No price information, fallback on labor value.
-    } else if (!laborUoMQuantity) {
-      return priceUoMQuantity; // No labor information, fallback on price value.
-    }
-    // In the case of a mismatch, multiply up either the price or labor values to maintain a single priceLaborUnit value.
-    else if (priceUoMQuantity < laborUoMQuantity) {
-        component.pricing.list = component.pricing.list * (laborUoMQuantity / priceUoMQuantity);
-
-      return laborUoMQuantity;
-    } else if (laborUoMQuantity < priceUoMQuantity) {
-        component.labor.value = component.labor.value * (priceUoMQuantity / laborUoMQuantity);
-
-      return priceUoMQuantity;
-    }
-
-    return priceUoMQuantity;
   }
 
   private determineSize(componentName: string): string {
