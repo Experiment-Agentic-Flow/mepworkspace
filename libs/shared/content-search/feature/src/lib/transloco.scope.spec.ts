@@ -38,6 +38,7 @@ describe('Content search transloco scope', () => {
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filters Applied',
+              clear: 'Clear All',
             },
           },
         })
@@ -75,6 +76,7 @@ describe('Content search transloco scope', () => {
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filters Applied',
+              clear: 'Clear All',
             },
           },
         })
@@ -112,6 +114,7 @@ describe('Content search transloco scope', () => {
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Angewandte Filter',
+              clear: 'Alle löschen',
             },
           },
         })
@@ -149,6 +152,7 @@ describe('Content search transloco scope', () => {
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filtres appliqués',
+              clear: 'Tout effacer',
             },
           },
         })
