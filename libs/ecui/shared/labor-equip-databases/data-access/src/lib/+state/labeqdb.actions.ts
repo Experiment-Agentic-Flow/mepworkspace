@@ -47,7 +47,8 @@ export enum LabEqDbsActionTypes {
   LabEqDbHardDelete = "[LabEqDbs] LabEqDbs Hard Delete",
   LabEqDbHardDeleted = "[LabEqDbs] LabEqDbs Hard Deleted",
   LabEqDbHardDeleteError = "[LabEqDbs] LabEqDbs Hard Delete Error",
-    //Trades
+
+  //Trades
   LoadTrades = '[LabEqDbs] Load Trades',
   TradesLoaded = '[LabEqDbs] Trades Loaded',
   TradesLoadError = '[LabEqDbs] Trades Load Error',
@@ -63,6 +64,7 @@ export enum LabEqDbsActionTypes {
   TradeDelete = '[LabEqDbs] Trade Delete',
   TradeDeleted = '[LabEqDbs] Trade Deleted',
   TradeDeleteError = '[LabEqDbs] Trade Delete Error',
+
   // Crews
   LoadCrews = '[LabEqDbs] Load Crews',
   CrewsLoaded = '[LabEqDbs] Crews Loaded',
@@ -79,6 +81,7 @@ export enum LabEqDbsActionTypes {
   CrewDelete = '[LabEqDbs] Crew Delete',
   CrewDeleted = '[LabEqDbs] Crew Deleted',
   CrewDeleteError = '[LabEqDbs] Crew Delete Error',
+
   // Blends
   LoadBlendedRateTable = '[LabEqDbs] Load BlendedRateTable',
   BlendedRateTableLoaded = '[LabEqDbs] BlendedRateTable Loaded',
@@ -112,6 +115,9 @@ export enum LabEqDbsActionTypes {
   RatetableDelete = '[LabEqRatetable] Ratetable Delete',
   RatetableDeleted = '[LabEqRatetable] Ratetable Deleted',
   RatetableDeleteError = '[LabEqRatetable] Ratetable Delete Error',
+
+  // RatetableMembers
+
 }
 
 //Load LabEqDb
