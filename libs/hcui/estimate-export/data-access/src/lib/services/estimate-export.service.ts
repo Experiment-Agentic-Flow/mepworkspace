@@ -27,7 +27,6 @@ type fileSaverType = { saveAs: Function };
 
 @Injectable()
 export class EstimateExportService {
-  isSplitPriceLabourUnitEnabled: boolean;
 
   constructor(
     private httpClient: HttpClient,
@@ -35,11 +34,7 @@ export class EstimateExportService {
     private translocoLocaleService: TranslocoLocaleService,
     private summaryCalculationsService: SummaryCalculationsService,
     private stateService: StateService
-  ) {
-    this.stateService.isSplitPriceLabourUnitEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isSplitPriceLabourUnitEnabled = enabled;
-    });
-  }
+  ) { }
 
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
@@ -245,16 +240,6 @@ export class EstimateExportService {
     worksheet.getColumn('K').values = laborValues;
     worksheet.getColumn('K').width = bomData.labor.translatedHeader.length;
 
-    if (!this.isSplitPriceLabourUnitEnabled) {
-      const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
-      worksheet.getColumn('L').values = priceLaborUnitValues;
-      priceLaborUnitValues.forEach((entry) => {
-        columnWidth = bomData.priceLaborUnit.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('L').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
-    } else {
       const priceUnitValues = [bomData.priceUnit.translatedHeader, ...bomData.priceUnit.values];
       worksheet.getColumn('L').values = priceUnitValues;
       priceUnitValues.forEach((entry) => {
@@ -272,15 +257,14 @@ export class EstimateExportService {
         worksheet.getColumn('M').width = columnWidth + additionalWidth;
         columnWidth = additionalWidth;
       });
-    }
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    const totalPriceColumnIndex = this.isSplitPriceLabourUnitEnabled ? 'N' : 'M';
+    const totalPriceColumnIndex = 'N';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
     worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
-    const totalLaborColumnIndex = this.isSplitPriceLabourUnitEnabled ? 'O' : 'N';
+    const totalLaborColumnIndex = 'O';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
     worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length;
 
@@ -679,10 +663,6 @@ export class EstimateExportService {
           this.translocoService.translate('estimateExport.bom.netPrice') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
-      priceLaborUnit: {
-        values: bomList.map((bomElement) => bomElement.pricePerUnit),
-        translatedHeader: this.translocoService.translate('estimateExport.bom.priceLaborUnit'),
-      },
       priceUnit: {
         values: bomList.map((bomElement) => bomElement.priceQuantity),
         translatedHeader: this.translocoService.translate('estimateExport.bom.priceUnit'),
@@ -755,7 +735,6 @@ export class EstimateExportService {
         price: pricedItem.price,
         discountMultiplier: pricedItem.pricePerUnit != 0 ? pricedItem.discountMultiplier : null, //using "!=" because pricePerUnit is a string property
         netPrice: pricedItem.netPrice,
-        pricePerUnit: pricedItem.pricePerUnit,
         priceQuantity: parseFloat(pricedItem.pricePerUnit),
         laborQuantity: parseFloat(pricedItem.pricePerUnit),
         labor: pricedItem.laborHours,
@@ -790,7 +769,6 @@ export class EstimateExportService {
         price: estimateLineItem.unitPrice,
         discountMultiplier: estimateLineItem.unitPrice !== 0 ? estimateLineItem.discountMultiplier : null,
         netPrice: estimateLineItem.netPrice,
-        pricePerUnit: estimateLineItem.priceLaborUnitDisplayValue,
         priceQuantity: estimateLineItem.priceQuantity,
         laborQuantity: estimateLineItem.laborQuantity,
         labor: estimateLineItem.labor,

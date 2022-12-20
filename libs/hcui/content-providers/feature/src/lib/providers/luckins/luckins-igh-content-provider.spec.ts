@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsIghSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -18,13 +17,6 @@ describe('LuckinsIghContentProvider', () => {
       },
     };
 
-    const stateServiceStub = {
-      isFlagsLoaded$: of(true),
-      featureFlagData$: of({
-        TruEst_DEV_PriceLabourUnit: true,
-      }),
-    };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -33,7 +25,6 @@ describe('LuckinsIghContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: LuckinsIghSearchAdapter, useFactory: () => mockLuckinsIghSearchAdapter },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchService },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -130,132 +121,96 @@ describe('LuckinsIghContentProvider', () => {
         );
       });
 
-      it('should display the column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: false,
-        } as any);
-        const subject = TestBed.inject(LuckinsIghContentProvider);
+      describe('Content Details', () => {
+        it('should return the correctly mapped content item', () => {
+          const searchService = TestBed.inject(LuckinsSearchService);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'per',
-              caption: 'contentProviders.luckinsIgh.pricePer',
-            },
-          ])
-        );
-      });
-
-      it('should display the column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: true,
-        } as any);
-        const subject = TestBed.inject(LuckinsIghContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'per',
-              caption: 'contentProviders.luckinsIgh.priceUnit',
-            },
-          ])
-        );
-      });
-    });
-
-    describe('Content Details', () => {
-      it('should return the correctly mapped content item', () => {
-        const searchService = TestBed.inject(LuckinsSearchService);
-
-        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-          of({
-            basicDetails: {
-              catalogueNumber: 'catalog-number',
-              shortDescription: 'item-description',
-            },
-            sizesString: ['size'],
-            sizes: [
-              {
-                priceUnit: 'M',
-                priceQuantity: 100,
-                harrisonPriceData: 200,
-                stdLaborHours: 1.5,
+          searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
+            of({
+              basicDetails: {
+                catalogueNumber: 'catalog-number',
+                shortDescription: 'item-description',
               },
-            ],
-            quantityIs: '0',
-            tsiItemCode: 'item-id',
+              sizesString: ['size'],
+              sizes: [
+                {
+                  priceUnit: 'M',
+                  priceQuantity: 100,
+                  harrisonPriceData: 200,
+                  stdLaborHours: 1.5,
+                },
+              ],
+              quantityIs: '0',
+              tsiItemCode: 'item-id',
+              manufacturerName: 'manufacturer',
+              materialName: 'material',
+            })
+          );
+
+          const subject = TestBed.inject(LuckinsIghContentProvider);
+
+          let item: ContentItem;
+          subject.getContentDetails('item-id').subscribe((content) => (item = content));
+
+          expect(item).toEqual({
+            catalog: Catalog.LuckinsIGH,
+            catalogNumber: 'catalog-number',
+            itemDescription: 'item-description',
+            itemId: 'item-id',
+            laborHours: 1.5,
             manufacturerName: 'manufacturer',
             materialName: 'material',
-          })
-        );
-
-        const subject = TestBed.inject(LuckinsIghContentProvider);
-
-        let item: ContentItem;
-        subject.getContentDetails('item-id').subscribe((content) => (item = content));
-
-        expect(item).toEqual({
-          catalog: Catalog.LuckinsIGH,
-          catalogNumber: 'catalog-number',
-          itemDescription: 'item-description',
-          itemId: 'item-id',
-          laborHours: 1.5,
-          manufacturerName: 'manufacturer',
-          materialName: 'material',
-          measureType: ItemMeasureType.Length,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          priceLaborUnit: 100,
-          priceLaborUnitMeasure: 'M',
-          size: 'size',
-          unitPrice: 200,
+            measureType: ItemMeasureType.Length,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            priceLaborUnitMeasure: 'M',
+            size: 'size',
+            unitPrice: 200,
+          });
         });
-      });
 
-      it('should return the default value when the value is null or undefined in content item', () => {
-        const searchService = TestBed.inject(LuckinsSearchService);
+        it('should return the default value when the value is null or undefined in content item', () => {
+          const searchService = TestBed.inject(LuckinsSearchService);
 
-        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-          of({
-            basicDetails: {
-              catalogueNumber: 'catalog-number',
-              shortDescription: 'item-description',
-            },
-            sizesString: ['size'],
-            sizes: [
-              {
-                priceUnit: 'M1',
+          searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
+            of({
+              basicDetails: {
+                catalogueNumber: 'catalog-number',
+                shortDescription: 'item-description',
               },
-            ],
-            quantityIs: '0',
-            tsiItemCode: 'item-id',
+              sizesString: ['size'],
+              sizes: [
+                {
+                  priceUnit: 'M1',
+                },
+              ],
+              quantityIs: '0',
+              tsiItemCode: 'item-id',
+              manufacturerName: 'manufacturer',
+              materialName: 'material',
+            })
+          );
+
+          const subject = TestBed.inject(LuckinsIghContentProvider);
+
+          let item: ContentItem;
+          subject.getContentDetails('item-id').subscribe((content) => (item = content));
+
+          expect(item).toEqual({
+            catalog: Catalog.LuckinsIGH,
+            catalogNumber: 'catalog-number',
+            itemDescription: 'item-description',
+            itemId: 'item-id',
+            laborHours: 0,
             manufacturerName: 'manufacturer',
             materialName: 'material',
-          })
-        );
-
-        const subject = TestBed.inject(LuckinsIghContentProvider);
-
-        let item: ContentItem;
-        subject.getContentDetails('item-id').subscribe((content) => (item = content));
-
-        expect(item).toEqual({
-          catalog: Catalog.LuckinsIGH,
-          catalogNumber: 'catalog-number',
-          itemDescription: 'item-description',
-          itemId: 'item-id',
-          laborHours: 0,
-          manufacturerName: 'manufacturer',
-          materialName: 'material',
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 1,
-          laborQuantity: 1,
-          priceLaborUnit: 1,
-          priceLaborUnitMeasure: 'M1',
-          size: 'size',
-          unitPrice: 0,
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 1,
+            laborQuantity: 1,
+            priceLaborUnitMeasure: 'M1',
+            size: 'size',
+            unitPrice: 0,
+          });
         });
       });
     });
