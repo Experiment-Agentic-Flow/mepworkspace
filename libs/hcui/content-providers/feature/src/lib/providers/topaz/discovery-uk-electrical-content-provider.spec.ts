@@ -115,9 +115,10 @@ describe('Discovery Uk Electrical Content Provider', () => {
 
     it('should set continent code as EU into the search provider filters', () => {
       translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
+      TestBed.inject(DiscoveryUKElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter.contentFilters).toEqual([{
+      expect(searchAdapter.contentFilters).toEqual([{
         property: 'ContinentCode',
         values: ['EU'],
       },

@@ -112,9 +112,10 @@ describe('Discovery NA Electrical Content Provider', () => {
 
     it('should set continent code as NA and trade discipline as electrical into the search provider filters', () => {
       translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter.contentFilters).toEqual([{
+      expect(searchAdapter.contentFilters).toEqual([{
         property: 'ContinentCode',
         values: ['NA'],
       },

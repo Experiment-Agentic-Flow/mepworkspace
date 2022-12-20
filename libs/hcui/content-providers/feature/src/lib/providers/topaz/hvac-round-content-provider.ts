@@ -37,14 +37,6 @@ export class DiscoveryHvacRoundProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
-        this.discoverySearchAdapter.contentFilters = [{
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        }];
         this.contentSearchConfig = {
           providerName: translation.round,
           providerKey: this.providerKey,
