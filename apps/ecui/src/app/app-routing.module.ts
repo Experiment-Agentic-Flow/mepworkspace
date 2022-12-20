@@ -81,19 +81,9 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
-  {
-    path: 'labor/databases',
-    component: LabEqDatabasesContainer,
-    canActivate: [...authGuards],
-    resolve: [DatabaseResolver],
-  },
-  {
-    path: 'labor/tables/:databaseId',
-    component: LabEqDatabaseTablesContainer,
-    canActivate: [...authGuards],
-    resolve: [DatabaseTablesResolver],
-  },
-  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/databases', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
+  { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
+  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
   {
     path: 'libraries/cost/keyquantitytypetable',
     component: KeyQuantityTypeTableComponent,
