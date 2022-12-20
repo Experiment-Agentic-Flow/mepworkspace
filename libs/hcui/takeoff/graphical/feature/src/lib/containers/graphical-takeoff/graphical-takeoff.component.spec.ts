@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Discriminator, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';

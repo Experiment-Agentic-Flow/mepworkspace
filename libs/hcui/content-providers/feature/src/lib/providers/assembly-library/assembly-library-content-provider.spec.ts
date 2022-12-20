@@ -10,7 +10,6 @@ import {
   AssemblyDetail,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
 import { 
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService
@@ -24,10 +23,6 @@ describe('AssemblyLibraryContentProvider', () => {
         return item;
       },
     };
-
-    const stateServiceStub = MockService(StateService, {
-      isSplitPriceLaborEnabled$: of(false),
-    });
 
     const assemblyLibrarySearchService =  MockService(AssemblyLibrarySearchService, {
       getAssemblyDetails(assemblyId){
@@ -54,7 +49,6 @@ describe('AssemblyLibraryContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchAdapter, useFactory: () => assemblyLibrarySearchAdapter },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -511,21 +505,21 @@ describe('AssemblyLibraryContentProvider', () => {
       [
         {
           component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'E' } },
-          expected: { priceLaborUnit: 100, laborHours: 320 },
+          expected: { laborHours: 3.2 },
           assemblyType: AssemblyType.Count,
         },
         {
           component: { pricing: { list: 5, uom: 'C' }, labor: { value: 14, uom: 'M' } },
-          expected: { priceLaborUnit: 1000, unitPrice: 50 },
+          expected: { unitPrice: 5 },
           assemblyType: AssemblyType.Length,
         },
         {
           component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'C' } },
-          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
+          expected: { laborHours: 3.2, unitPrice: 50 },
           assemblyType: AssemblyType.LengthAndCount,
         },
       ].forEach((testCase: any) => {
-        it(`should maintain a single priceLaborUnit value of the selected assembly child component when the price & labor uom values differ`, () => {
+        it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           const assemblyDetail: LengthCountAssemblyDetail = {
             assemblyId: '42336',
@@ -565,8 +559,6 @@ describe('AssemblyLibraryContentProvider', () => {
         },
       ].forEach((testCase) => {
         it(`should map price and labor quantity with unit price and labor hours`, () => {
-          const stateService = TestBed.inject(StateService);
-          stateService.isSplitPriceLaborEnabled$ = of(true);
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           const assemblyDetail: LengthCountAssemblyDetail = {
             assemblyId: '42336',
