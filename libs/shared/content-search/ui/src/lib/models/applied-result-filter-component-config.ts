@@ -9,7 +9,7 @@ export interface AppliedResultFilterComponentConfig {
 export const defaultAppliedResultFilterComponentConfig: AppliedResultFilterComponentConfig = {
   chipBackgroundColor: '#CBCDD6',
   chipTextColor: '#363545',
-  showChipClearButton: false,
+  showChipClearButton: true,
 };
 
 export const createAppliedResultFilterComponentConfig = (

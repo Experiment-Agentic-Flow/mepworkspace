@@ -18,6 +18,10 @@ import { LabEqTradeService } from '../services/labeqtrade.service';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewService } from '../services/crew.service';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { RatetableService } from '../services/ratetable.service';
+import { BlendedRateTableService } from '../services/blendedRateTable.service';
+import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
 
 describe(LabEqDbsEffects.name, () => {
   let actions: Observable<any>;
@@ -44,6 +48,20 @@ describe(LabEqDbsEffects.name, () => {
       updateCrew() { },
       deleteCrewByID() { },
     };
+    
+    const ratetableServiceStub: RatetableService = <any>{
+      getDbRatetables() { },
+      createRatetable() { },
+      updateRatetable() { },
+      deleteRatetable() { },
+    };
+
+    const blendedRateTableServiceStub: BlendedRateTableService = <any>{
+      getDbBlendedRateTables() { },
+      createBlendRateTable() { },
+      updateBlendedRateTable() { },
+      deleteBlendedRateTable() { },
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -53,6 +71,8 @@ describe(LabEqDbsEffects.name, () => {
         { provide: DatabaseService, useFactory: () => databaseServiceStub },
         { provide: LabEqTradeService, useFactory: () => tradeServiceStub },
         { provide: CrewService, useFactory: () => crewServiceStub },
+        { provide: BlendedRateTableService, useFactory: () => blendedRateTableServiceStub },
+        { provide: RatetableService, useFactory: () => ratetableServiceStub}
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
@@ -341,6 +361,174 @@ describe(LabEqDbsEffects.name, () => {
       spyOn(serviceStub, 'deleteCrewByID').and.returnValue(throwError('test-error'));
       const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
       subject.deleteCrew$.subscribe((result) => expect(result.type).toEqual(LabEqActions.CrewDeleteError.type));
+    });
+  });
+
+  //BlendedRateTable
+  describe('loadBlendedRateTable$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      spyOn(serviceStub, 'getDbBlendedRateTables').and.returnValue(of([]) as any);
+      actions = hot('-a-|', { a: LabEqActions.LoadBlendedRateTable({ payload: 'DBID' }) });
+      expect(effects.loadBlendedRateTable$).toBeObservable(hot('-a-|', { a: LabEqActions.BlendedRateTableLoaded({ payload: [] }) }));
+    });
+
+    it('should emit an error action when there has been error retrieving blendedRateTable', () => {
+      actions = hot('a', { a: LabEqActions.LoadBlendedRateTable({ payload: 'DBID' }) });
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      spyOn(serviceStub, 'getDbBlendedRateTables').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.loadBlendedRateTable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BlendedRateTableLoadError.type));
+    });
+  });
+
+  describe('createBlendedRateTable$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      const BlendedRateTable = new LabEqBlendedRateTableDto();
+      spyOn(serviceStub, 'createBlendRateTable').and.returnValue(of(BlendedRateTable));
+      actions = hot('-a-|', { a: LabEqActions.CreateBlendedRateTable({ payload: BlendedRateTable }) });
+      expect(effects.createBlendedRateTable$).toBeObservable(hot('-a-|', { a: LabEqActions.BlendedRateTableCreated({ payload: BlendedRateTable }) }));
+    });
+
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      const BlendedRateTable = new LabEqBlendedRateTableDto();
+      spyOn(serviceStub, 'createBlendRateTable').and.returnValue(throwError('test-error'));
+      actions = hot('-a-|', { a: LabEqActions.CreateBlendedRateTable({ payload: BlendedRateTable }) });
+      effects.createBlendedRateTable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BlendedRateTableCreateError.type));;
+    });
+  });
+
+  describe('updateBlendedRateTable$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      const BlendedRateTable = new LabEqBlendedRateTableDto();
+      spyOn(serviceStub, 'updateBlendedRateTable').and.returnValue(of(BlendedRateTable));
+      actions = hot('-a-|', { a: LabEqActions.BlendedRateTableUpdate({ payload: BlendedRateTable }) });
+      expect(effects.updateBlendedRateTable$).toBeObservable(hot('-a-|', { a: LabEqActions.BlendedRateTableUpdated({ payload: BlendedRateTable }) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const BlendedRateTable = new LabEqBlendedRateTableDto();
+      actions = hot('a', { a: LabEqActions.BlendedRateTableUpdate({ payload: BlendedRateTable }) });
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      spyOn(serviceStub, 'updateBlendedRateTable').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.updateBlendedRateTable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BlendedRateTableUpdateError.type));
+    });
+  });
+
+  describe('deleteBlendedRateTable$', () => {
+    it('should work', () => {
+      actions = hot('a', { a: LabEqActions.BlendedRateTableDelete({ id: 'BlendedRateTableId' }) });
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      const serviceStubSpy = spyOn(serviceStub, 'deleteBlendedRateTable').and.returnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteBlendedRateTable$.subscribe();
+      getTestScheduler().flush();
+      expect(serviceStubSpy).toHaveBeenCalledWith('BlendedRateTableId');
+    });
+
+    it('should emit a BlendedRateTableDeleted action on success', () => {
+      actions = hot('a', { a: LabEqActions.BlendedRateTableDelete({ id: 'BlendedRateTableId' }) });
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      spyOn(serviceStub, 'deleteBlendedRateTable').and.returnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      expect(subject.deleteBlendedRateTable$).toBeObservable(hot('a', { a: LabEqActions.BlendedRateTableDeleted({ id: 'BlendedRateTableId' }) }));
+    });
+
+    it('should emit a CrewDeletedError action on failure', () => {
+      actions = hot('a', { a: LabEqActions.BlendedRateTableDelete({ id: 'crew-id' }) });
+      const serviceStub = TestBed.inject(BlendedRateTableService);
+      spyOn(serviceStub, 'deleteBlendedRateTable').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteBlendedRateTable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.BlendedRateTableDeleteError.type));
+    });
+  });
+
+  
+  describe('loadRatetables$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(RatetableService);
+      spyOn(serviceStub, 'getDbRatetables').and.returnValue(of([]) as any);
+      actions = hot('-a-|', { a: LabEqActions.LoadRatetables({ payload: 'DBID' }) });
+      expect(effects.loadLabEqRatetable$).toBeObservable(hot('-a-|', { a: LabEqActions.RatetablesLoaded({ payload: [] }) }));
+    });
+
+    it('should emit an error action when there has been error retrieving Ratetable', () => {
+      actions = hot('a', { a: LabEqActions.LoadRatetables({ payload: 'DBID' }) });
+      const serviceStub = TestBed.inject(RatetableService);
+      spyOn(serviceStub, 'getDbRatetables').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.loadLabEqRatetable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RatetablesLoadError.type));
+    });
+  });
+
+  describe('createRatetable$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(RatetableService);
+      const LabEqRatetable = new LabEqRateTableDto();
+      spyOn(serviceStub, 'createRatetable').and.returnValue(of(LabEqRatetable));
+      actions = hot('-a-|', { a: LabEqActions.CreateRatetable({ payload: LabEqRatetable }) });
+      expect(effects.createRatetable$).toBeObservable(hot('-a-|', { a: LabEqActions.RatetableCreated({ payload: LabEqRatetable }) }));
+    });
+
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.inject(RatetableService);
+      const LabEqRatetable = new LabEqRateTableDto();
+      spyOn(serviceStub, 'createRatetable').and.returnValue(throwError('test-error'));
+      actions = hot('-a-|', { a: LabEqActions.CreateRatetable({ payload: LabEqRatetable }) });
+      effects.createRatetable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RatetableCreateError.type));;
+    });
+  });
+
+  describe('updateRatetable', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.inject(RatetableService);
+      const LabEqRatetable = new LabEqRateTableDto();
+      spyOn(serviceStub, 'updateRatetable').and.returnValue(of(LabEqRatetable));
+      actions = hot('-a-|', { a: LabEqActions.RatetableUpdate({ payload: LabEqRatetable }) });
+      expect(effects.updateRatetable$).toBeObservable(hot('-a-|', { a: LabEqActions.RatetableUpdated({ payload: LabEqRatetable }) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const LabEqRatetable = new LabEqRateTableDto();
+      actions = hot('a', { a: LabEqActions.RatetableUpdate({ payload: LabEqRatetable }) });
+      const serviceStub = TestBed.inject(RatetableService);
+      spyOn(serviceStub, 'updateRatetable').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.updateRatetable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RatetableUpdateError.type));
+    });
+  });
+
+  describe('deleteRatetable$', () => {
+    it('should work', () => {
+      actions = hot('a', { a: LabEqActions.RatetableDelete({ id: 'RatetableId' }) });
+      const serviceStub = TestBed.inject(RatetableService);
+      const serviceStubSpy = spyOn(serviceStub, 'deleteRatetable').and.returnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteRatetable$.subscribe();
+      getTestScheduler().flush();
+      expect(serviceStubSpy).toHaveBeenCalledWith('RatetableId');
+    });
+
+    it('should emit a RatetableDeleted action on success', () => {
+      actions = hot('a', { a: LabEqActions.RatetableDelete({ id: 'RatetableId' }) });
+      const serviceStub = TestBed.inject(RatetableService);
+      spyOn(serviceStub, 'deleteRatetable').and.returnValue(cold('a|', {}));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      expect(subject.deleteRatetable$).toBeObservable(hot('a', { a: LabEqActions.RatetableDeleted({ id: 'RatetableId' }) }));
+    });
+
+    it('should emit a RatetableDeletedError action on failure', () => {
+      actions = hot('a', { a: LabEqActions.RatetableDelete({ id: 'Ratetable-id' }) });
+      const serviceStub = TestBed.inject(RatetableService);
+      spyOn(serviceStub, 'deleteRatetable').and.returnValue(throwError('test-error'));
+      const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
+      subject.deleteRatetable$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RatetableDeleteError.type));
     });
   });
 
