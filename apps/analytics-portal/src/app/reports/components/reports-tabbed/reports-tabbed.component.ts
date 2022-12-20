@@ -30,8 +30,7 @@ import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
 import { StorageService } from '../../../services/storage.service';
 import { UserService } from '../../../services/user.service';
-import { ChooseCompanyViewModel } from '../../../models/choose-company-view-model';
-import { ChooseCompanyComponent } from '../../../shared/profile/choose-company/choose-company.component';
+
 
 @Component({
   selector: 'app-reports-tabbed',

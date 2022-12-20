@@ -72,8 +72,16 @@ describe('HomeManufacturerComponent', () => {
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
     state.setEffectiveRole(CustomerRole.internal);
-    state.setEffectiveParentCustomerId('999');
-    state.setEffectiveChildCustomerId('999');
+    state.setEffectiveParentCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    state.setEffectiveChildCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
     component.ngAfterViewInit();
     expect(spy).toHaveBeenCalledTimes(6);
   });
@@ -93,12 +101,20 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call isChildCustomerSelected when internal role is not selected', () => {
-    const spy = spyOn(component, 'isChildCustomerSelected');
+    const spy = spyOn(component, 'isChildCustomerSelected', 'get');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserManufacturer());
     state.setEffectiveRole(CustomerRole.manufacturer);
-    state.setEffectiveParentCustomerId('999');
-    state.setEffectiveChildCustomerId('999');
+    state.setEffectiveParentCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    state.setEffectiveChildCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
     component.initReportsInternal();
     expect(spy).toHaveBeenCalled();
   });

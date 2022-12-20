@@ -62,7 +62,7 @@ describe('AuthenticatedHeaderComponent', () => {
   it('should show a modal window when openModalProfile is called', () => {
     const mockStateService = TestBed.inject(StateService);
     mockStateService.setEffectiveRole(CustomerRole.internal);
-    component.openModalProfile();
+    component.openModalProfile(false);
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
     expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
