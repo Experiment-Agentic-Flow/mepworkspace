@@ -25,7 +25,8 @@
       "close": "Close"
     },
     "appliedResultFilterPanel": {
-      "filtersApplied": "Filters Applied"
+      "filtersApplied": "Filters Applied",
+      "clear": "Clear All"
     }
   }
 }

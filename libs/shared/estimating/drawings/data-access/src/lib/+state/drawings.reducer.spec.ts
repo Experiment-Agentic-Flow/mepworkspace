@@ -60,6 +60,7 @@ import {
   DownloadDrawingWithAnnotations,
   DownloadDrawingWithAnnotationsSuccess,
   DownloadDrawingWithAnnotationsError,
+  SetDrawingsListFilterText,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -1308,7 +1309,9 @@ describe('Drawings Reducer', () => {
 
   describe('downloadDrawingWithAnnotations', () => {
     it('should set busy to true', () => {
-      const action = new DownloadDrawingWithAnnotations('drawing-id', [{id:'annotation-group-id'} as AnnotationGroup]);
+      const action = new DownloadDrawingWithAnnotations('drawing-id', [
+        { id: 'annotation-group-id' } as AnnotationGroup,
+      ]);
       const state: DrawingsState = <DrawingsState>{ busy: false };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(true);
@@ -1330,6 +1333,24 @@ describe('Drawings Reducer', () => {
       const state: DrawingsState = <DrawingsState>{ busy: true };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(false);
+    });
+  });
+
+  describe('SetDrawingsListFilterText', () => {
+    it('should set drawingsListFilterText in state', () => {
+      const action = new SetDrawingsListFilterText('searchText');
+      const state: DrawingsState = <DrawingsState>{ drawingsListFilterText: 'initialText' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsListFilterText).toEqual('searchText');
+    });
+
+    it('should set drawingsListFilterText in state with empty string if undefined text', () => {
+      const action = new SetDrawingsListFilterText(undefined);
+      const state: DrawingsState = <DrawingsState>{ drawingsListFilterText: 'initialText' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsListFilterText).toEqual('');
     });
   });
 });

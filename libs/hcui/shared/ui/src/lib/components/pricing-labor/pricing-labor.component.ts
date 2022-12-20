@@ -16,7 +16,6 @@ export class PricingLaborComponent implements OnInit {
   @Input() priceLaborQuantity: PriceLaborQuantity = this.initDefaultPriceLabor();
   @Input() showPriceLaborUnitColumn = true;
   @Input() isTotalsCalculationsEnabled = true;
-  @Input() isSplitPriceAndLaborUnitEnabled: boolean;
 
   @Output() priceLaborQuantityEvent = new EventEmitter<PriceLaborQuantity>();
 
@@ -83,42 +82,16 @@ export class PricingLaborComponent implements OnInit {
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
   }
 
-  onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
-    dataSource.setValue(newData);
-
-    if (isNaN(newData) || newData <= 0) {
-      return;
-    }
-
-    if (changeToId === 'takeoffLaborGrid') {
-      this.laborDataSource[0].priceLaborUnit = newData;
-    } else {
-      this.priceDataSource[0].priceLaborUnit = newData;
-    }
-
-    this.priceLaborQuantity.priceLaborUnit = newData;
-    this.priceLaborQuantity.priceLaborUnitDisplayValue = String(newData);
-
-    this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
-  }
-
   calculateTotalPrice = (rowData: PriceDataSource): number => {
     if (!this.isTotalsCalculationsEnabled) {
       return this.priceLaborQuantity.price.totalPrice;
     }
 
     let calculatedTotalPrice, validCalculationTerms;
-    if (this.isSplitPriceAndLaborUnitEnabled) {
       validCalculationTerms = rowData.price && rowData.priceUnit && this.priceLaborQuantity.quantity;
       calculatedTotalPrice = validCalculationTerms
         ? this.roundToDecimals((rowData.price * this.priceLaborQuantity.quantity) / rowData.priceUnit, 2)
         : 0;
-    } else {
-      validCalculationTerms = rowData.price && rowData.priceLaborUnit && this.priceLaborQuantity.quantity;
-      calculatedTotalPrice = validCalculationTerms
-        ? this.roundToDecimals((rowData.price * this.priceLaborQuantity.quantity) / rowData.priceLaborUnit, 2)
-        : 0;
-    }
 
     this.priceLaborQuantity.price = { price: rowData.price, totalPrice: calculatedTotalPrice };
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
@@ -132,17 +105,10 @@ export class PricingLaborComponent implements OnInit {
     }
 
     let calculatedTotalLabor, validCalculationTerms;
-    if (this.isSplitPriceAndLaborUnitEnabled) {
       validCalculationTerms = rowData.labor && rowData.laborUnit && this.priceLaborQuantity.quantity;
       calculatedTotalLabor = validCalculationTerms
         ? this.roundToDecimals((rowData.labor * this.priceLaborQuantity.quantity) / rowData.laborUnit, 3)
         : 0;
-    } else {
-      validCalculationTerms = rowData.labor && rowData.priceLaborUnit && this.priceLaborQuantity.quantity;
-      calculatedTotalLabor = validCalculationTerms
-        ? this.roundToDecimals((rowData.labor * this.priceLaborQuantity.quantity) / rowData.priceLaborUnit, 3)
-        : 0;
-    }
 
     this.priceLaborQuantity.labor = { labor: rowData.labor, totalLabor: calculatedTotalLabor };
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
@@ -156,15 +122,14 @@ export class PricingLaborComponent implements OnInit {
   }
 
   private updateDatasources() {
-    const priceLaborUnitValue = this.priceLaborQuantity.priceLaborUnit || 0;
 
     const priceValue = this.priceLaborQuantity.price.price || 0;
     const priceUnitValue = this.priceLaborQuantity.priceUnit || 0;
-    this.priceDataSource = [{ price: priceValue, priceUnit: priceUnitValue, priceLaborUnit: priceLaborUnitValue }];
+    this.priceDataSource = [{ price: priceValue, priceUnit: priceUnitValue }];
 
     const laborValue = this.priceLaborQuantity.labor.labor || 0;
     const laborUnitValue = this.priceLaborQuantity.laborUnit || 0;
-    this.laborDataSource = [{ labor: laborValue, laborUnit: laborUnitValue, priceLaborUnit: priceLaborUnitValue }];
+    this.laborDataSource = [{ labor: laborValue, laborUnit: laborUnitValue }];
 
     if (!this.editable) {
       this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
@@ -183,7 +148,6 @@ export class PricingLaborComponent implements OnInit {
         totalLabor: 0,
       },
       quantity: 0,
-      priceLaborUnit: 0,
       priceUnit: 0,
       laborUnit: 0,
       priceLaborUnitDisplayValue: '',
