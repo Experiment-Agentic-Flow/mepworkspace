@@ -47,15 +47,13 @@ function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolde
 
 function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: AssemblyFolder[]) {
   const childrenFolders = getChildren(movedFolder.id, folders);
-  if (childrenFolders.length > 0) {
-    childrenFolders.forEach((childFolder) => {
-      let updatedChildFolder = { ...childFolder };
-      let index = folders.findIndex((item) => item.id === childFolder.id);
-      updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
-      folders.splice(index, 1, updatedChildFolder);
-      return updateFolderPathChildren(updatedChildFolder, folders);
-    });
-  }
+  childrenFolders.forEach((childFolder) => {
+    let updatedChildFolder = { ...childFolder };
+    let index = folders.findIndex((item) => item.id === childFolder.id);
+    updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
+    folders.splice(index, 1, updatedChildFolder);
+    return updateFolderPathChildren(updatedChildFolder, folders);
+  });
 }
 
 const assembliesReducer = createReducer(
