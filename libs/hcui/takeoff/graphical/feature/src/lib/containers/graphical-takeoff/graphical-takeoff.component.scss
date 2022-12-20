@@ -1,5 +1,8 @@
 @import '../../../../styles.scss';
 
+#drawingCanvasContainer {
+  overflow: hidden;
+}
 .disabled {
   pointer-events: none;
 }
@@ -56,16 +59,16 @@
 }
 
 .bottom-open {
-  height: 344px;
-  bottom: 296px !important;
+  height: 100%;
 }
 
 #takeoffBottom {
   transition: 0.3s;
   position: relative;
-  height: 46px !important;
+  height: 100%;
   bottom: 0px;
   z-index: 1501;
+  overflow: hidden;
 }
 
 #takeoff-toolbar {
@@ -76,6 +79,8 @@
 }
 
 :host ::ng-deep #sidePanel {
+  height: inherit !important;
+  bottom: 0px;
   mep-takeoff-toolbar .toolbar-button {
     border-bottom-width: 2px;
     margin-bottom: 0px;
@@ -84,4 +89,10 @@
 
 #graphicalTakeoffContainer {
   overflow: hidden;
+  height: 100%;
+}
+
+.hasBreadcrumbs {
+  height: calc(100% - 36px) !important;
+  bottom: 34px !important;
 }

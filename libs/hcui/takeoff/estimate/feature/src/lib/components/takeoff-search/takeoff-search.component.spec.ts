@@ -9,7 +9,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import { ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -28,7 +28,8 @@ describe('TakeoffSearchComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     selectedDrawing$: EMPTY,
-    contentProviders$: EMPTY,
+    libraryContentProviders$: EMPTY,
+    featureDevBreadcrumbs$: of(false),
   });
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
@@ -63,6 +64,9 @@ describe('TakeoffSearchComponent', () => {
   });
 
   it('should set default panel height', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(false);
+
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
     fixture.detectChanges();
 
@@ -73,7 +77,7 @@ describe('TakeoffSearchComponent', () => {
   describe('Library search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.contentProviders$ = of(<any>[
+      stateService.libraryContentProviders$ = of(<any>[
         { id: '1', contentSearchConfig: { providerKey: 'first' } },
         { id: '2', contentSearchConfig: { providerKey: 'second' } },
       ]);
@@ -88,27 +92,6 @@ describe('TakeoffSearchComponent', () => {
       expect(contentSearchComponent.options.providers).toEqual(<any>[
         { providerKey: 'first' },
         { providerKey: 'second' },
-      ]);
-    });
-
-    it('should filter out the assembly library provider as a content provider', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.contentProviders$ = of(<any>[
-        { id: '1', providerKey: 'first', contentSearchConfig: { providerName: 'first' } },
-        { id: '2', providerKey: 'second', contentSearchConfig: { providerName: 'second' } },
-        { id: '3', providerKey: 'assembly-library', contentSearchConfig: { providerName: 'assembly-library' } },
-      ]);
-
-      const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      fixture.detectChanges();
-
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
-
-      expect(contentSearchComponent.options.providers).toEqual(<any>[
-        { providerName: 'first' },
-        { providerName: 'second' },
       ]);
     });
 
@@ -545,5 +528,16 @@ describe('TakeoffSearchComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
+  });
+
+  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });

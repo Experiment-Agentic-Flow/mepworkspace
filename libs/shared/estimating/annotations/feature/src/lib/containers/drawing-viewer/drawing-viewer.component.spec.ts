@@ -229,8 +229,8 @@ describe('DrawingViewerComponent', () => {
   describe('defineObservables', () => {
     it('should get list of drawings when no drawingSearchText', () => {
       createComponent();
-      component.drawingSearchText.next('');
       const stateService = TestBed.inject(StateService);
+      stateService.drawingsListFilterText$ = of('');
       const drawings = <any>[
         { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
@@ -244,15 +244,15 @@ describe('DrawingViewerComponent', () => {
       expect(component.drawings$).toBeObservable(hot('a', { a: drawings }));
     });
 
-    it('should get list of drawings when it have drawingSearchText', () => {
+    it('drawings$ should only contains the drawings where the name contains the filter text', () => {
       createComponent();
-      component.drawingSearchText.next('ABC');
       const drawings = <any>[
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
       ];
       const stateService = TestBed.inject(StateService);
+      stateService.drawingsListFilterText$ = of('ABC');
       stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
       fixture.detectChanges();
@@ -270,7 +270,7 @@ describe('DrawingViewerComponent', () => {
     it('should not return drawings when no drawings in state', () => {
       const stateService = TestBed.inject(StateService);
       createComponent();
-      component.drawingSearchText.next('');
+      stateService.drawingsListFilterText$ = of('');
       stateService.allDrawings$ = hot('a', { a: [] });
       component.defineObservables();
       fixture.detectChanges();
@@ -281,7 +281,7 @@ describe('DrawingViewerComponent', () => {
     it('should return drawing when no scale and scaleId ', () => {
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       createComponent();
-      component.drawingSearchText.next('drawing1');
+      stateService.drawingsListFilterText$ = of('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: undefined }];
       stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
@@ -295,7 +295,7 @@ describe('DrawingViewerComponent', () => {
     it('should return drawing when its having scale and scaleId ', () => {
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       createComponent();
-      component.drawingSearchText.next('drawing1');
+      stateService.drawingsListFilterText$ = of('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
       stateService.allDrawings$ = hot('a', { a: drawings });
 
@@ -340,21 +340,6 @@ describe('DrawingViewerComponent', () => {
       createComponent();
 
       expect(component.isScaleNotSetOrIso).toBe(true);
-    });
-  });
-
-  describe('onDrawingSearchChanged', () => {
-    it('should update the observable containing the search text', () => {
-      const searchText = 'search123';
-
-      createComponent();
-      component.onDrawingSearchChanged(searchText);
-
-      const emits = [];
-      component.drawingSearchText$.subscribe((searchText) => {
-        emits.push(searchText);
-      });
-      expect(emits[0]).toEqual(searchText);
     });
   });
 

@@ -184,7 +184,7 @@ import {
   selectionInfo,
   SourceInfo,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 
@@ -3293,17 +3293,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const estItem = row.dataItem as EstimateItem;
     const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
 
-    // IDEA: make snapshot of estItem here, before changes
+    // snapshot of estItem before changes
+    const estItemBefore = estItem.clone(undefined, true);
 
     if (!cit.costItem) {
       cit.costItem = estItem.createCostItem(cit.costType);
     }
 
-    // update the crew
+    // update the crew and rate and recalc
     if (crew) {
       cit.costItem.code = crew.code;
 
-      // update the labor rate
+      // update the labor rate and recalc
       const rateFieldName = EstimateItem.composeCostItemFieldName(cit.costItem, FieldPath.nameof<CostItem>("rate"));
       const oldValue = cit.costItem.rate;
       const newValue = rate;
@@ -3318,9 +3319,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: update the labor ratetable
     // TODO: update the labor ratetablecolumn
 
-    // TODO: save changes
+    // create history and save changes
+    const calculateTotalsPage = this.estimateItemCommandExecuter.processChangedEstimateItem(
+      estItem,
+      estItemBefore,
+      ChangeMethod.Edit
+    );
 
-    // IDEA: function to compare snapshot with estItem to create history and save changes
+    if (calculateTotalsPage) {
+      this.estimateViewRecManager.calculateTotalsPage();
+    }
 
     this.chooseCrewDialog.hide();
   }

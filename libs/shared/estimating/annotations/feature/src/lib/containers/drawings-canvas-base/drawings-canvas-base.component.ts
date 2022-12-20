@@ -87,7 +87,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
-  drawings$: Observable<any>;
+  drawings$: Observable<Drawing[]>;
   allDrawingsIds: string[];
   allDrawings: Drawing[];
   activeDrawing$ = this.stateService.selectedDrawing$;
@@ -95,11 +95,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   drawingChanged = false;
   isActiveTakeoff: boolean;
-  drawingAndScale$: Observable<Drawing>;
+  drawingAndScale$: Observable<Drawing[]>;
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
@@ -147,7 +145,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   canRotate = true;
   showRenameCurrentDrawingForm = false;
-
+  
   filterAndViewsPanelTitleText: string;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
@@ -165,24 +163,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
-        !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+      !selectedDrawing?.isDigitalDrawing ||
+      ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
       return disabled;
     })
-  );
+    );
+    
+    isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
+    isMultiPageRunDrawingChanged = false;
 
-  isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
-  isMultiPageRunDrawingChanged = false;
+    private selectedSearchId: string;
+    private activeDrawingSearches: SearchResult[];
+    private selectedSubJob: SubJob;
+    public calculatedScale: any;
 
-  private selectedSearchId: string;
-  private activeDrawingSearches: SearchResult[];
-  private selectedSubJob: SubJob;
-  public calculatedScale: any;
-
-  @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+    @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
+    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
+  
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -195,6 +193,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() drawingViewToolbarPosition = 'center';
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -203,7 +202,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-
+  
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -332,19 +331,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
-      this.stateService.selectedDrawing$,
       this.stateService.allDrawings$,
-      this.drawingSearchText$,
+      this.stateService.drawingsListFilterText$,
     ]).pipe(
-      map(([selectedDrawing, allDrawings, searchText]) => {
-        let sortedFiltered = [];
+      map(([allDrawings, filterText]) => {
+        let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (searchText === '') {
+          if (filterText === '') {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
-              drawing.name.toLowerCase().includes(searchText.toLowerCase())
+              drawing.name.toLowerCase().includes(filterText.toLowerCase())
             );
           }
           // Now manually reorder "No Drawing" to the head/top of the list
@@ -769,10 +767,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.updateCurrentAdderOrElevationValue(value);
-  }
-
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
   }
 
   /*Fires when the drawing is changed from the drawings tab.
