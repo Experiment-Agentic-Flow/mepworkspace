@@ -43,6 +43,7 @@ describe('SharedAnnotationStateService', () => {
 
     const drawingFacade = MockService(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of();
+    drawingFacade.drawingsListFilterText$ = of();
 
     const estimatesFacade = MockService(EstimatesFacade);
 
@@ -693,7 +694,20 @@ describe('SharedAnnotationStateService', () => {
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
-  
+
+  describe('setDrawingsListFilterText', () => {
+    it('should call setDrawingsListFilterText from DrawingsFacade', () => {
+      const searchText = 'searchText';
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      const spy = spyOn(drawingsFacadeStub, 'setDrawingsListFilterText');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setDrawingsListFilterText(searchText);
+
+      expect(spy).toHaveBeenCalledOnceWith(searchText);
+    });
+  });
+
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
     const estimate: Estimate = <any>{
       id: 'id',
@@ -730,8 +744,8 @@ describe('SharedAnnotationStateService', () => {
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.updateCurrentAdderOrElevationValue(123);
-    
-    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123)
+
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
   });
 
   it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
@@ -746,4 +760,15 @@ describe('SharedAnnotationStateService', () => {
     expect(emit[0]).toEqual(456);
   });
 
+  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
+    const searchText = 'searchText';
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.drawingsListFilterText$ = of(searchText);
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.drawingsListFilterText$.subscribe((text) => {
+      expect(text).toEqual(searchText);
+      done();
+    });
+  });
 });

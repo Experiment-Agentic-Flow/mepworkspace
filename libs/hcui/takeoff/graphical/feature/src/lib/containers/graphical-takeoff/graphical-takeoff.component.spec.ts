@@ -18,6 +18,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-acce
 import { StateService } from '@hcworkspace/takeoff/graphical/feature';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { CompareDrawingsBaseComponent } from 'libs/shared/estimating/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -82,6 +83,8 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(CompareDrawingsBaseComponent),
         MockComponent(TakeoffToolbarComponent),
         MockComponent(TakeoffBottomPanelComponent),
+        MockComponent(SplitComponent),
+        MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
       ],
       providers: [
@@ -581,6 +584,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('setActiveBottomPanel', () => {
     let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let splitComponent: SplitComponent;
     beforeEach(() => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -590,6 +594,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffToolbarComponent = fixture.debugElement
         .query(By.directive(TakeoffToolbarComponent))
         .injector.get(TakeoffToolbarComponent);
+      splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
     });
 
     it('should show library takeoff on bottom panel when libary tab option clicked', () => {
@@ -601,6 +606,10 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Library);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show favorites takeoff on bottom panel when favorites tab option clicked', () => {
@@ -612,12 +621,13 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Favorites);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show custom items on bottom panel when custom item tab option clicked', () => {
-      component.isBottomPanelOpen = true;
-      fixture.detectChanges();
-
       takeoffToolbarComponent.addCustomItemClicked.emit();
       fixture.detectChanges();
 
@@ -626,12 +636,13 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show HVAC takeoff component on bottom panel when Ductwork tab is clicked', () => {
-      component.isBottomPanelOpen = true;
-      fixture.detectChanges();
-
       takeoffToolbarComponent.hvacTakeoffClicked.emit();
       fixture.detectChanges();
 
@@ -640,12 +651,13 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.HVAC);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show assembly takeoff component on bottom panel when Assemblies tab is clicked', () => {
-      component.isBottomPanelOpen = true;
-      fixture.detectChanges();
-
       takeoffToolbarComponent.assembliesTakeoffClicked.emit();
       fixture.detectChanges();
 
@@ -654,6 +666,10 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Assemblies);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should close bottom panel when same tab option clicked', () => {
@@ -669,6 +685,9 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeFalsy();
       expect(takeoffBottomPanelComponent.activePanel).toBeUndefined();
+      expect(splitComponent.unit).toBe('pixel');
+      expect(component.splitArea.last.size).toEqual(component.defaultCollapsedBottomPanelSplitPixel);
+      expect(component.isSplitDisabled).toBeTruthy();
     });
   });
 
@@ -1145,7 +1164,12 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
+        const splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
         expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+        expect(splitComponent.unit).toBe('percent');
+        expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+        expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+        expect(component.isSplitDisabled).toBeFalsy();
       });
     });
 
