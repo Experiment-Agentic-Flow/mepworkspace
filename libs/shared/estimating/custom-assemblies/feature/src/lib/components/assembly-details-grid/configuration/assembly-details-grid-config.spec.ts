@@ -8,17 +8,27 @@ import { AssemblyDetailsGridConfig } from './assembly-details-grid-config';
 
 describe('AssemblyDetailsGridConfig', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      access3DViewer$: EMPTY,
-    });
+    const assemblyDetailsGridColumnDefinitionStub = MockService(AssemblyDetailsGridColumnDefinition, {
+      itemDescription: {
+        dataField: 'itemDescription',
+      },
+      size: {
+        dataField: 'size',
+      },
+      base: {
+        dataField: 'base',
+      },
+      quantity: {
+        dataField: 'quantity.value',
+      },
+    })
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         AssemblyDetailsGridConfig,
-        AssemblyDetailsGridColumnDefinition,
+        { provide: AssemblyDetailsGridColumnDefinition, useFactory: () => assemblyDetailsGridColumnDefinitionStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });

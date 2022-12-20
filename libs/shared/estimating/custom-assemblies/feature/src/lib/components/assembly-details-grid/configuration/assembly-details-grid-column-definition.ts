@@ -8,7 +8,7 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
-  access3DViewer = false;
+   private access3DViewer = false;
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     this.stateService.access3DViewer$
