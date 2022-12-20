@@ -26,7 +26,7 @@ export class PriceLaborService {
     params = params.append('price', payload.price.toString());
     params = params.append('labor', payload.labor.toString());
     params = params.append('quantity', payload.quantity.toString());
-    params = params.append('priceLaborUnit', payload.priceLaborUnit.toString());
+     params = params.append('priceLaborUnit', payload.priceLaborUnit.toString());
     params = params.append('discountMultiplier', '1');
 
     const options = { params: params };

@@ -2,18 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import {
   AssemblySearchAdapter,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import {
-  AssemblyDetail,
-  LengthCountAssemblyDetail,
-} from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
+import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 
 describe('AssembliesContentProvider', () => {
   beforeEach(() => {
@@ -24,10 +20,6 @@ describe('AssembliesContentProvider', () => {
       },
     };
 
-    const stateServiceStub = MockService(StateService, {
-      isSplitPriceLaborEnabled$: of(false),
-    });
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -36,7 +28,6 @@ describe('AssembliesContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblySearchAdapter, useFactory: () => MockService(AssemblySearchAdapter) },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -274,7 +265,9 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      searchService.searchLengthCountAssembly = jasmine.createSpy('searchAssembly').and.returnValue(of(assemblyDetails));
+      searchService.searchLengthCountAssembly = jasmine
+        .createSpy('searchAssembly')
+        .and.returnValue(of(assemblyDetails));
       const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
@@ -297,7 +290,7 @@ describe('AssembliesContentProvider', () => {
       searchAdapter.cachedLengthCountSearchResults = [];
 
       const searchService = TestBed.inject(AssemblySearchService);
-      searchService.searchLengthCountAssembly= jasmine.createSpy('searchLengthCountAssembly').and.returnValue(
+      searchService.searchLengthCountAssembly = jasmine.createSpy('searchLengthCountAssembly').and.returnValue(
         of({
           assemblyId: '42336',
           name: '100A 480V SERVICE',
@@ -332,7 +325,7 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
 
-      const assemblyDetails = <any> {
+      const assemblyDetails = <any>{
         assemblyId: '42336',
         name: '100A 480V SERVICE',
         components: [
@@ -385,58 +378,60 @@ describe('AssembliesContentProvider', () => {
 
     describe('Assembly components size mapping', () => {
       [undefined, 'NULL'].forEach((componentName) => {
-      it('should have no size for an assembly component if component name is ' + componentName, () => {
-        const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-        searchAdapter.cachedSearchResults = [];
-        searchAdapter.cachedLengthCountSearchResults = [];
+        it('should have no size for an assembly component if component name is ' + componentName, () => {
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          searchAdapter.cachedSearchResults = [];
+          searchAdapter.cachedLengthCountSearchResults = [];
 
-        const subject = TestBed.inject(AssembliesContentProvider);
-        const assemblySearchService = TestBed.inject(AssemblySearchService);
-        const assemblyDetails: LengthCountAssemblyDetail = <any> {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          components: <any>[
-            {
-              componentName: componentName,
-            },
-          ],
-        };
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const assemblySearchService = TestBed.inject(AssemblySearchService);
+          const assemblyDetails: LengthCountAssemblyDetail = <any>{
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: <any>[
+              {
+                componentName: componentName,
+              },
+            ],
+          };
 
-        spyOn(assemblySearchService, 'searchLengthCountAssembly').withArgs('42336').and.returnValue(of(assemblyDetails));
+          spyOn(assemblySearchService, 'searchLengthCountAssembly')
+            .withArgs('42336')
+            .and.returnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
-        const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          const emits: ContentItem[] = [];
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-        expect(emits[0].children).toEqual(
-          jasmine.arrayContaining([
-            jasmine.objectContaining({
-              size: 'No Size',
-            }),
-          ])
-        );
+          expect(emits[0].children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                size: 'No Size',
+              }),
+            ])
+          );
+        });
       });
     });
-  });
 
     describe('Assembly components price and labor information mapping', () => {
       [
         {
           component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'E' } },
-          expected: { priceLaborUnit: 100, laborHours: 320 },
+          expected: { laborHours: 3.2 },
           assemblyType: AssemblyType.Count,
         },
         {
           component: { pricing: { list: 5, uom: 'C' }, labor: { value: 14, uom: 'M' } },
-          expected: { priceLaborUnit: 1000, unitPrice: 50 },
+          expected: { unitPrice: 5 },
           assemblyType: AssemblyType.Length,
         },
         {
           component: { pricing: { list: 50, uom: 'C' }, labor: { value: 3.2, uom: 'C' } },
-          expected: { priceLaborUnit: 100, laborHours: 3.2, unitPrice: 50 },
+          expected: { laborHours: 3.2, unitPrice: 50 },
           assemblyType: AssemblyType.LengthAndCount,
         },
       ].forEach((testCase: any) => {
-        it(`should maintain a single priceLaborUnit value of the selected assembly child component when the price & labor uom values differ`, () => {
+        it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
           const searchAdapter = TestBed.inject(AssemblySearchAdapter);
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
@@ -451,9 +446,7 @@ describe('AssembliesContentProvider', () => {
 
           const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
-          subject
-            .getContentDetails('42336')
-            .subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
           expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
         });
@@ -461,46 +454,42 @@ describe('AssembliesContentProvider', () => {
     });
 
     describe('Assembly components price and labor information mapping with split price labor unit enabled', () => {
-        [
-          {
-            component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 1 } },
-            expected: { priceQuantity: 100, laborQuantity: 1, laborHours: 3.2, unitPrice: 50 },
-            assemblyType: AssemblyType.Count,
-          },
-          {
-            component: { pricing: { list: 5, uomQuantity: 100 }, labor: { value: 14, uomQuantity: 1000 } },
-            expected: { priceQuantity: 100, laborQuantity: 1000, laborHours: 14, unitPrice: 5 },
-            assemblyType: AssemblyType.Length,
-          },
-          {
-            component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 100 } },
-            expected: { priceQuantity: 100, laborQuantity: 100, laborHours: 3.2, unitPrice: 50 },
-            assemblyType: AssemblyType.LengthAndCount,
-          },
-        ].forEach((testCase) => {
-          it(`should map price and labor quantity with unit price and labor hours`, () => {
-            const stateService = TestBed.inject(StateService);
-            stateService.isSplitPriceLaborEnabled$ = of(true);
-            const searchAdapter = TestBed.inject(AssemblySearchAdapter);
-            searchAdapter.cachedSearchResults = [];
-            searchAdapter.cachedLengthCountSearchResults = [];
-            const assemblySearchService = TestBed.inject(AssemblySearchService);
-            const assemblyDetail: LengthCountAssemblyDetail = {
-              assemblyId: '42336',
-              name: '100A 480V SERVICE',
-              components: [<any>{...testCase.component}],
-              assemblyType: testCase.assemblyType,
-            };
-            spyOn(assemblySearchService, 'searchLengthCountAssembly').and.returnValue(of(assemblyDetail));
+      [
+        {
+          component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 1 } },
+          expected: { priceQuantity: 100, laborQuantity: 1, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: AssemblyType.Count,
+        },
+        {
+          component: { pricing: { list: 5, uomQuantity: 100 }, labor: { value: 14, uomQuantity: 1000 } },
+          expected: { priceQuantity: 100, laborQuantity: 1000, laborHours: 14, unitPrice: 5 },
+          assemblyType: AssemblyType.Length,
+        },
+        {
+          component: { pricing: { list: 50, uomQuantity: 100 }, labor: { value: 3.2, uomQuantity: 100 } },
+          expected: { priceQuantity: 100, laborQuantity: 100, laborHours: 3.2, unitPrice: 50 },
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+      ].forEach((testCase) => {
+        it(`should map price and labor quantity with unit price and labor hours`, () => {
+          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          searchAdapter.cachedSearchResults = [];
+          searchAdapter.cachedLengthCountSearchResults = [];
+          const assemblySearchService = TestBed.inject(AssemblySearchService);
+          const assemblyDetail: LengthCountAssemblyDetail = {
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [<any>{ ...testCase.component }],
+            assemblyType: testCase.assemblyType,
+          };
+          spyOn(assemblySearchService, 'searchLengthCountAssembly').and.returnValue(of(assemblyDetail));
 
-            const subject = TestBed.inject(AssembliesContentProvider);
-            const emits: ContentItem[] = [];
-            subject
-              .getContentDetails('42336')
-              .subscribe((assemblyDetail) => emits.push(assemblyDetail));
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const emits: ContentItem[] = [];
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-            expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
-          });
+          expect(emits[0].children).toEqual(jasmine.arrayContaining([jasmine.objectContaining(testCase.expected)]));
+        });
       });
     });
 

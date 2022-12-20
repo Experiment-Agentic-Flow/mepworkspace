@@ -21,6 +21,7 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
       if(selectedDbId){
       this.labEqDbFacade.loadAllTrades(selectedDbId);
       this.labEqDbFacade.loadAllCrews(selectedDbId);
+      this.labEqDbFacade.loadBlendedRateTable(selectedDbId);      
       } else {
         this.router.navigate(['labor/databases']);
       }
@@ -28,15 +29,17 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
    
    const success$ = zip(
     this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.CrewsLoaded))
-  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$])),
-    filter(([tradesLoaded, crewsLoaded]) => tradesLoaded && crewsLoaded),
+    this.actions$.pipe(ofType(LabEqActions.CrewsLoaded)),
+    this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoaded)),
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$, this.labEqDbFacade.blendedRateTableLoaded$])),
+    filter(([tradesLoaded, crewsLoaded, blendedRateTableLoded]) => tradesLoaded && crewsLoaded && blendedRateTableLoded),
     mapTo(true)
   );
 
   const error$ = merge(
     this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
-    this.actions$.pipe(ofType(LabEqActions.CrewLoadError))
+    this.actions$.pipe(ofType(LabEqActions.CrewLoadError)),
+    this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoadError)),
   ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
 
 

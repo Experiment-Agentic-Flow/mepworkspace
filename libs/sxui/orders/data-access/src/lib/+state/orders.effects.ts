@@ -155,12 +155,9 @@ export class OrdersEffects {
       ofType(OrdersActions.sendOrder),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        let response: Observable<boolean>;
-        if(action.order.isDigital) {
-          response = this.orderService.sendDigitalOrder(action.order, orderLines);
-        } else {
-          response = this.orderService.sendOrder(action.order, orderLines, action.emailRequest);
-        }
+        
+        let response = this.orderService.sendOrder(action.order, orderLines, action.emailRequest);
+        
         return response.pipe(
           map((isSaved) => {
             if (isSaved) {

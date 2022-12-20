@@ -154,11 +154,11 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HcuiLicenseDataAccessModule } from '@hcworkspace/hcui/hcui-license/data-access';
-import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
-  SharedApplicationShellFeatureModule,
-} from '@hcworkspace/shared/application/shell/feature';
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
 import {
   ProjectsConfig,
   ProjectsStateService as ProjectsDataAccessStateServiceInterface,
@@ -332,8 +332,6 @@ import { AssembliesStateService } from './module-services/assemblies-state.servi
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
-import { StateService as CtuiContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
-import { CtuiContentProvidersStateService } from './module-services/ctui-content-providers-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -481,7 +479,6 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
     },
-    { provide: CtuiContentProvidersStateServiceInterface, useExisting: CtuiContentProvidersStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
@@ -567,8 +564,8 @@ import { CtuiContentProvidersStateService } from './module-services/ctui-content
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedLegacyUiModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
-    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
-    SharedApplicationShellFeatureModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),

@@ -56,8 +56,7 @@ export class AutomaticFittingsSolverService {
     bendAngle: number,
     annotationGroupId: string,
     annotationId: string,
-    estimateLineItem: EstimateLineItem,
-    isSplitPriceAndLaborUnitEnabled: boolean
+    estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
     let itemDescription = `${this.translocoService.translate(
       'graphicalTakeoff.automaticFittings.bend'
@@ -89,10 +88,8 @@ export class AutomaticFittingsSolverService {
       measureType: ItemMeasureType.Count,
       netPrice: 0,
       origin: Origin.Automatic,
-      priceQuantity: isSplitPriceAndLaborUnitEnabled ? 1 : 0,
-      laborQuantity: isSplitPriceAndLaborUnitEnabled ? 1 : 0,
-      priceLaborUnit: isSplitPriceAndLaborUnitEnabled ? 0 : 1,
-      priceLaborUnitDisplayValue: '1',
+      priceQuantity:  1,
+      laborQuantity: 1,
       priceTotal: 0,
       quantity: 1,
       sizeString: null,

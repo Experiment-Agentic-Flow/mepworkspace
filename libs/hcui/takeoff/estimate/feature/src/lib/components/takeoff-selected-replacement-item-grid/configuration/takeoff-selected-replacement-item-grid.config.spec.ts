@@ -25,7 +25,6 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       manufacturer: { dataField: 'manufacturer' },
       price: { dataField: 'unitPrice' },
       labor: { dataField: 'labor' },
-      pricePerUnit: { dataField: 'priceLaborUnit' },
       priceUnit: { dataField: 'priceQuantity' },
       laborUnit: { dataField: 'laborQuantity' },
     };
@@ -58,7 +57,6 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
       'manufacturer',
       'unitPrice',
       'labor',
-      'priceLaborUnit',
       'priceQuantity',
       'laborQuantity',
     ];
