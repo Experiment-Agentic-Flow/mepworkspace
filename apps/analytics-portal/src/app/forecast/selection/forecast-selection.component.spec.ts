@@ -1,5 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
@@ -53,7 +54,7 @@ describe('ForecastSelectionComponent', () => {
         expect(component).toBeTruthy();
 
         expect(component.validDateRange).toBeTruthy();
-        let range: Date[]= [new Date(moment().subtract(121, 'days').format('YYYY-MM-DD')), new Date()]
+        const range: Date[]= [new Date(moment().subtract(121, 'days').format('YYYY-MM-DD')), new Date()];
         component.validateDateRange(range);
         expect(component.validDateRange).toBeTruthy();
     });
@@ -62,7 +63,7 @@ describe('ForecastSelectionComponent', () => {
         expect(component).toBeTruthy();
 
         expect(component.validDateRange).toBeTruthy();
-        let range: Date[]= [new Date(moment().subtract(119, 'days').format('YYYY-MM-DD')), new Date()]
+        const range: Date[]= [new Date(moment().subtract(119, 'days').format('YYYY-MM-DD')), new Date()];
         component.validateDateRange(range);
         expect(component.validDateRange).toBeFalsy();
     });

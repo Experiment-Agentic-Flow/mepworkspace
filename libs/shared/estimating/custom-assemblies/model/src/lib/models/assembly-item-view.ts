@@ -10,7 +10,6 @@ export interface AssemblyItemView {
   quantity: Quantity;
   price: number;
   labor: number;
-  priceLaborUnit: number;
   measureType: MeasureType;
   hasMateria3DImage: boolean;
 }

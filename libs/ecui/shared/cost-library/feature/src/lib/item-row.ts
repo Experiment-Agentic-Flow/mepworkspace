@@ -47,7 +47,9 @@ export interface ItemRowCollections {
   keyQuantityTypes: KeyQuantityType[];
   labEqDbs: LabEqDbDto[];  
   labEqCrews: LabEqCrewDto[];  
-  labEqRateTables: LabEqRateTableDto[];  
+  labEqFleets: LabEqCrewDto[];  
+  labEqLaborRateTables: LabEqRateTableDto[];  
+  labEqEquipmentRateTables: LabEqRateTableDto[];  
   formulas: Formula[];
   units: UnitWithCode[];
 }

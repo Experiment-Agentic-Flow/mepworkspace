@@ -18,6 +18,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
   {
     // Toaster Message Text
     CanvasToasterMessages invalidMergeOnSameAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[0];
+    CanvasToasterMessages invalidMergeDifferingType = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[2];
 
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
@@ -160,6 +161,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       Assert.Equal(cancelMergeGroup2.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
+    [When(@"the estimator draws an unlinked manual counted point to merge")]
+    public void WhenTheEstimatorDrawsAnUnlinkedManualCountedPointToMerge()
+    {
+      int[] xyCoords = {
+
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [Then(@"the estimator validates the toaster message for merged annotations of differing type")]
+    public void ThenTheEstimatorValidatesTheToasterMessageForMergedAnnotationsOfDifferingType()
+    {
+      Assert.Equal(invalidMergeDifferingType.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
 
 
   }

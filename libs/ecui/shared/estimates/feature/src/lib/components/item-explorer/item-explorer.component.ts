@@ -67,8 +67,10 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
       this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll();      
       this.labEqCrews = estimateItem.estimate.labEqCrews.getAll() as LabEqCrewDto[];      
+      this.labEqFleets = estimateItem.estimate.labEqFleets.getAll() as LabEqCrewDto[];      
       this.labEqDbs = estimateItem.estimate.labEqDatabases.getAll() as LabEqDbDto[];      
-      this.labEqRateTables = estimateItem.estimate.labEqRateTables.getAll() as LabEqRateTableDto[];      
+      this.labEqLaborRateTables = estimateItem.estimate.labEqLaborRateTables.getAll() as LabEqRateTableDto[];      
+      this.labEqEquipmentRateTables = estimateItem.estimate.labEqEquipmentRateTables.getAll() as LabEqRateTableDto[];      
       
       this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();      
       if (this.keyQuantityTypes.length === 0) 
@@ -108,7 +110,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         keyQuantityTypes: this.keyQuantityTypes,
         costCenters: [],
         labEqCrews: this.labEqCrews,
-        labEqRateTables: this.labEqRateTables,
+        labEqFleets: this.labEqFleets,
+        labEqLaborRateTables: this.labEqLaborRateTables,
+        labEqEquipmentRateTables: this.labEqEquipmentRateTables,
         labEqDbs: this.labEqDbs,
         systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
       };
@@ -148,7 +152,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   wbsHierarchies: WbsHierarchy[] = [];
   labEqDbs: LabEqDbDto[] = [];
   labEqCrews: LabEqCrewDto[] = [];
-  labEqRateTables: LabEqRateTableDto[] = [];
+  labEqFleets: LabEqCrewDto[] = [];
+  labEqLaborRateTables: LabEqRateTableDto[] = [];
+  labEqEquipmentRateTables: LabEqRateTableDto[] = [];
   keyQuantityTypes: KeyQuantityType[];
   private unsubscribe = new Subject<void>();
   errorCode: string;
@@ -190,7 +196,9 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       keyQuantityTypes: [], 
       labEqDbs: [],
       labEqCrews: [],
-      labEqRateTables: [],
+      labEqFleets: [],
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],  
       formulas: []
     };
     this.itemColumnInfos = [...this.allItemColumnInfos];    
