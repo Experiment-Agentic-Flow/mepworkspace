@@ -10,12 +10,13 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       check: {
+        emitWarning: false,
         global: {
           statements: 85,
           branches: 85,
           lines: 85
-        }
-      }
+        },
+      },
     },
   });
 };

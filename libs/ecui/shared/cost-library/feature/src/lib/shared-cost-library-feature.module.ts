@@ -25,7 +25,7 @@ import { AssembliesContainerComponent } from './containers/assemblies-container/
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 
 const authGuards: any[] = [MepAuthenticateGuard];
@@ -54,7 +54,7 @@ export const librariesRoutes: Route[] = [
     SharedWorkBreakdownStructuresFeatureModule,
     TranslocoLocaleModule.init(),
     TwineSharedComponentsModule,
-    SharedApplicationShellFeatureModule,
+    SharedApplicationNavigationFeatureModule,
   ],
   declarations: [
     CreateCostlibraryComponent,

@@ -24,7 +24,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { KeyQuantityTypeRow } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row';
 import { KeyQuantityTypeDto } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype';
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
@@ -41,14 +41,13 @@ describe('KeyQuantityTypeTableComponent', () => {
   const row2 = new KeyQuantityTypeRow(kqt2);
 
   beforeEach(waitForAsync(() => {
-    kqt1.id = "1";
-    kqt1.name = "test1";
+    kqt1.id = '1';
+    kqt1.name = 'test1';
     kqt1.lastModified = new Date();
 
-    kqt2.id = "2";
-    kqt2.name = "test2";
+    kqt2.id = '2';
+    kqt2.name = 'test2';
     kqt2.lastModified = new Date();
-    
 
     const snackBarServiceStub = <any>{
       show() {},
@@ -91,8 +90,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -111,8 +109,8 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(row.name).toBe(kqt.name);
     expect(row.lastModified).toBe(kqt.lastModified);
 
-    row.id = "2";
-    row.name = "test2";
+    row.id = '2';
+    row.name = 'test2';
     row.lastModified = new Date();
     expect(row.id).toBe(kqt.id);
     expect(row.name).toBe(kqt.name);
@@ -140,9 +138,8 @@ describe('KeyQuantityTypeTableComponent', () => {
 
     // coverage
     component.invokeCommandOnRow(undefined);
-    component.invokeCommandOnRow({row: row1, menuItem: MoreKeys.Delete});
-    component.invokeCommandOnRow({row: row1, menuItem: ""});
-
+    component.invokeCommandOnRow({ row: row1, menuItem: MoreKeys.Delete });
+    component.invokeCommandOnRow({ row: row1, menuItem: '' });
   });
 
   it('should createColumnInfos', () => {
@@ -155,38 +152,37 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.allKeyQuantityTypes = [row1];
     component.selectedKeyQuantityType = row1;
 
-    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "hello"});
-    expect(row1.name).toBe("hello");
+    component.onTextEditChanged({ row: row1, fieldName: 'name', newValue: 'hello' });
+    expect(row1.name).toBe('hello');
 
-    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "hello"});
-    expect(row1.name).toBe("hello");
+    component.onTextEditChanged({ row: row1, fieldName: 'name', newValue: 'hello' });
+    expect(row1.name).toBe('hello');
 
     row1.isNewItem = false;
-    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "goodbye"});
-    expect(row1.name).toBe("goodbye");
+    component.onTextEditChanged({ row: row1, fieldName: 'name', newValue: 'goodbye' });
+    expect(row1.name).toBe('goodbye');
 
     row1.isNewItem = true;
-    component.onTextEditChanged({row: row1, fieldName: "name", newValue: "hello"});
-    expect(row1.name).toBe("hello");
-
+    component.onTextEditChanged({ row: row1, fieldName: 'name', newValue: 'hello' });
+    expect(row1.name).toBe('hello');
   });
 
   it('should validateName', () => {
     component.allKeyQuantityTypes = [row1, row2];
     component.selectedKeyQuantityType = row1;
 
-    let result = component.validateFieldChange(row2, "name", "hello");
+    let result = component.validateFieldChange(row2, 'name', 'hello');
     expect(result.errorCode).toBeFalsy();
 
-    result = component.validateFieldChange(row2, "name", "test1");
+    result = component.validateFieldChange(row2, 'name', 'test1');
     expect(result.errorCode).toBeTruthy();
 
     row1.isNewItem = true;
-    result = component.validateFieldChange(row1, "name", " ");
+    result = component.validateFieldChange(row1, 'name', ' ');
     expect(result.errorCode).toBeFalsy();
 
     row1.isNewItem = false;
-    result = component.validateFieldChange(row2, "name", " ");
+    result = component.validateFieldChange(row2, 'name', ' ');
     expect(result.errorCode).toBeTruthy();
   });
 
@@ -197,7 +193,7 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.createKeyQuantityType();
     expect(component.selectedKeyQuantityType === row1).toBeFalsy();
 
-    component.onRowClick({row: row1, textInputFieldName: "name"});
+    component.onRowClick({ row: row1, textInputFieldName: 'name' });
     expect(component.selectedKeyQuantityType === row1).toBeTruthy();
 
     component.onNonRowClick();
@@ -210,17 +206,17 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(component.selectedKeyQuantityType).toBeFalsy();
   });
 
-  it("should initializeEmptyState", () => {
+  it('should initializeEmptyState', () => {
     component.initializeEmptyState();
     expect(component.emptyStateData.title).toBeTruthy();
   });
 
-  it("should execute findState and validateInputField methods", () => {
+  it('should execute findState and validateInputField methods', () => {
     component.findState.getRowCount();
     component.findState.getColumnCount();
     component.findState.getFindStartAt();
     component.findState.getCellTextAt(0, 0);
     component.findState.textWasFound(0, 0);
-    component.validateInputField.testChangedValue (row1, "name", "goodbye")
+    component.validateInputField.testChangedValue(row1, 'name', 'goodbye');
   });
 });
