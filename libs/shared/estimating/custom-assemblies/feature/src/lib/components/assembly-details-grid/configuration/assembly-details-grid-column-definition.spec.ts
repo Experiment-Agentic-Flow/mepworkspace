@@ -133,7 +133,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       stateService.access3DViewer$ = of(true);
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      definitions.access3DViewer = true;
+
       const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeTruthy();
     });
@@ -155,7 +155,6 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       stateService.access3DViewer$ = of(true);
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      definitions.access3DViewer = true;
       const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeFalsy();
     });
@@ -231,8 +230,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       stateService.access3DViewer$ = of(true);
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      definitions.access3DViewer = true;
-      
+
       expect(definitions.quantity.validationRules.length).toBe(3);
       expect(definitions.quantity.validationRules[2].message).toEqual('assembly3DQuantityMessage');
     });
