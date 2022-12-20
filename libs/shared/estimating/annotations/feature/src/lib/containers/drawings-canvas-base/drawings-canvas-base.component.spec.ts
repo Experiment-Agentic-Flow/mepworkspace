@@ -282,6 +282,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       selectedEstimate$: of(),
       selectedEstimateMeasurementSystem$: of(),
       updateCurrentAdderOrElevationValue(value) {},
+      drawingsListFilterText$: of(''),
+      setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
     } as StateService;
 
     canvasStateService = <any>{
@@ -348,7 +350,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingsFacade.allDrawings$ = of([
       { id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true } as any,
     ]);
-
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of();
 
     estimatesFacade = MockService(EstimatesFacade);
@@ -768,39 +769,160 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('created with defaults', () => {
-    it('onDrawingSearchChanged() should update the observable containing the search text', () => {
-      const expected = 'search123';
-      component.onDrawingSearchChanged(expected);
-      component.drawingSearchText$.subscribe((searchText) => {
-        expect(searchText).toEqual(expected);
+    it('should add old scale to drawing when its having ScaleId', (done) => {
+      stateService.allScales$ = of([{ id: '123', name: null, drawingUoM: {} }] as Scale[]);
+      stateService.allDrawings$ = of([
+        {
+          id: 'mockDrawingId1',
+          name: 'MockSVGDrawing',
+          order: 1,
+          isDigitalDrawing: true,
+          scaleId: '123',
+          scale: null,
+        },
+        {
+          id: 'mockDrawingId3',
+          name: 'MockSVGDrawing3',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: '123',
+          scale: null,
+        },
+        {
+          id: 'mockDrawingId2',
+          name: 'MockSVGDrawing2',
+          order: 2,
+          isDigitalDrawing: true,
+          scaleId: '111',
+          scale: null,
+        },
+        {
+          id: 'mockDrawingId4',
+          name: 'MockSVGDrawing4',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: '123',
+          scale: null,
+        },
+      ] as Drawing[]);
+
+      component.ngOnInit();
+
+      component.drawingAndScale$.subscribe((combined) => {
+        expect(combined).toEqual([
+          {
+            id: 'mockDrawingId1',
+            name: 'MockSVGDrawing',
+            order: 1,
+            isDigitalDrawing: true,
+            scaleId: '123',
+            scale: { id: '123', name: null, drawingUoM: {} },
+          },
+          {
+            id: 'mockDrawingId3',
+            name: 'MockSVGDrawing3',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: '123',
+            scale: { id: '123', name: null, drawingUoM: {} },
+          },
+          {
+            id: 'mockDrawingId2',
+            name: 'MockSVGDrawing2',
+            order: 2,
+            isDigitalDrawing: true,
+            scaleId: '111',
+            scale: undefined,
+          },
+          {
+            id: 'mockDrawingId4',
+            name: 'MockSVGDrawing4',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: '123',
+            scale: { id: '123', name: null, drawingUoM: {} },
+          },
+        ] as Drawing[]);
+        done();
       });
     });
 
-    it('should add old scale to drawing when its having ScaleId', () => {
-      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
-      const emits = [];
-      component.drawingAndScale$.subscribe((combined) => {
-        emits.push(combined);
-      });
-      expect(emits.length).toEqual(1);
-    });
+    it('should return drawing when its having scale and scaleId ', (done) => {
+      stateService.allScales$ = of([{ id: 'allScalesId', name: 'old scale', drawingUoM: {} }] as Scale[]);
+      stateService.allDrawings$ = of([
+        {
+          id: 'drawing1',
+          name: 'MockSVGDrawing',
+          order: 1,
+          isDigitalDrawing: true,
+          scaleId: 'test1',
+          scale: { id: 'test1' },
+        },
+        {
+          id: 'mockDrawingId3',
+          name: 'MockSVGDrawing3',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: 'test3',
+          scale: { id: 'test3' },
+        },
+        {
+          id: 'mockDrawingId2',
+          name: 'MockSVGDrawing2',
+          order: 2,
+          isDigitalDrawing: true,
+          scaleId: 'test2',
+          scale: { id: 'test2' },
+        },
+        {
+          id: 'mockDrawingId4',
+          name: 'MockSVGDrawing4',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: 'allScalesId',
+          scale: null,
+        },
+      ] as Drawing[]);
 
-    it('should return drawing when its having scale and scaleId ', () => {
-      stateService.allScales$ = of(<any>[{ id: '123', drawingUoM: {} }]);
-      stateService.allDrawings$ = of(<any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.drawings$ = of(<any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
-      const emits = [];
+      component.ngOnInit();
+
       component.drawingAndScale$.subscribe((combined) => {
-        emits.push(combined);
+        expect(combined).toEqual([
+          {
+            id: 'drawing1',
+            name: 'MockSVGDrawing',
+            order: 1,
+            isDigitalDrawing: true,
+            scaleId: 'test1',
+            scale: { id: 'test1' },
+          },
+          {
+            id: 'mockDrawingId3',
+            name: 'MockSVGDrawing3',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: 'test3',
+            scale: { id: 'test3' },
+          },
+          {
+            id: 'mockDrawingId2',
+            name: 'MockSVGDrawing2',
+            order: 2,
+            isDigitalDrawing: true,
+            scaleId: 'test2',
+            scale: { id: 'test2' },
+          },
+          {
+            id: 'mockDrawingId4',
+            name: 'MockSVGDrawing4',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: 'allScalesId',
+            scale: { id: 'allScalesId', name: 'old scale', drawingUoM: {} },
+          },
+        ] as Drawing[]);
+        done();
       });
-      expect(emits[0]).toEqual([{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
     });
 
     it('should not break if allDrawings$ emits null', () => {
@@ -978,7 +1100,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.drawingSearchText.next('');
+      stateService.drawingsListFilterText$ = of('');
       fixture.detectChanges();
 
       component.drawings$.subscribe((drawings) => {
@@ -986,7 +1108,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    it('should contain only the drawings that match the search text', () => {
+    it('should contain only the drawings that match the search text', (done) => {
       stateService.allDrawings$ = of([
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
@@ -995,13 +1117,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.drawingSearchText.next('aBc');
+      stateService.drawingsListFilterText$ = of('aBc');
       fixture.detectChanges();
 
       component.drawings$.subscribe((drawings) => {
         expect(drawings.length).toEqual(2);
         expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
         expect(drawings.some((d) => d.name === 'def')).toEqual(false);
+        done();
       });
     });
 
@@ -1014,7 +1137,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.drawingSearchText.next('');
+      stateService.drawingsListFilterText$ = of('');
       fixture.detectChanges();
 
       component.drawings$.subscribe((drawings) => {
