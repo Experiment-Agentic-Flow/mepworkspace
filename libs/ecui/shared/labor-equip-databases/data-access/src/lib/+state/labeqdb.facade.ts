@@ -10,6 +10,7 @@ import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
 
 @Injectable()
 export class LabEqDbsFacade {
@@ -54,6 +55,15 @@ export class LabEqDbsFacade {
   getUpdatedBlendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedBlendedRateTable));
   updateBlendedRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedBlendedRateTableError));
   deletedBlendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedBlendedRateTable));
+  //Ratetables
+  ratetablesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getRatetablesLoaded));
+  allRatetables$ = this.store.pipe(select(LabEqDbsQuery.getAllRatetables));
+  ratetableError$ = this.store.pipe(select(LabEqDbsQuery.getRatetableError));
+  getCreatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRatetable));
+  createdRatetableId$ = this.store.pipe(select(LabEqDbsQuery.getRatetableCreatedId));
+  getUpdatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetable));
+  updateRatetablerror$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetableError));
+  deletedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRatetable));
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
@@ -165,6 +175,23 @@ export class LabEqDbsFacade {
 
   deleteBlendedRateTableById(id: string) {
     this.store.dispatch(LabEqActions.BlendedRateTableDelete({ id }));
+  }
+
+  //Ratetables
+  loadAllRatetables(databaseId: string) {
+    this.store.dispatch(LabEqActions.LoadRatetables({payload: databaseId}));
+  }
+
+  createRatetable(LabEqRatetable: LabEqRateTableDto) {
+    this.store.dispatch(LabEqActions.CreateRatetable({ payload: LabEqRatetable }));
+  }
+
+  updateRatetable(ratetable: LabEqRateTableDto) {
+    this.store.dispatch(LabEqActions.RatetableUpdate({ payload: ratetable }));
+  }
+
+  deleteRatetableById(id: string) {
+    this.store.dispatch(LabEqActions.RatetableDelete({ id }));
   }
 
 }
