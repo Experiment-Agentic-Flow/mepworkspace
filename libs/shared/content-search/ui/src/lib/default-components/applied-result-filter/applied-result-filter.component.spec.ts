@@ -44,12 +44,12 @@ describe('AppliedResultFilterComponent', () => {
       expect(chipComponent.text).toEqual('manufacturer1');
     });
 
-    it('should not show clear button by default', () => {
+    it('should show clear button by default', () => {
       component.appliedResultFilters = [{ filterKey: 'manufacturerName', id: '1', filterText: 'manufacturer1' }];
       fixture.detectChanges();
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
-      expect(chipComponent.showClearButton).toBeFalsy();
+      expect(chipComponent.showClearButton).toBeTruthy();
     });
 
     it('should show default background color if custom config not provided', () => {
@@ -100,6 +100,26 @@ describe('AppliedResultFilterComponent', () => {
 
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
       expect(chipComponent.color).toEqual('#FFFFFF');
+    });
+
+    it('should emit the id when the chip clear button is clicked', () => {
+      fixture = TestBed.createComponent(AppliedResultFilterComponent);
+      component = fixture.componentInstance;
+
+      component.clearSelectedFilter('1');
+
+      expect(component.clearSelectedFilter).toHaveBeenCalled;
+    });
+
+    it('should emit an event when the chip hiperlink "Clear" is clicked', () => {
+      fixture = TestBed.createComponent(AppliedResultFilterComponent);
+      component = fixture.componentInstance;
+
+      component.clearFilters();
+
+      fixture.detectChanges();
+
+      expect(component.clearFilters).toHaveBeenCalled;
     });
   });
 });
