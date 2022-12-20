@@ -619,7 +619,7 @@ describe('OrderItemsComponent', () => {
 
         it('should delete the last item of order and save the change', () => {
           expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
-          expect(ordersFacade.saveOrder).toHaveBeenCalledWith(mockOrder);
+          expect(ordersFacade.saveOrder).toHaveBeenCalled();
         });
 
         it('should display an error toast message when order wasn`t successfully saved', () => {
