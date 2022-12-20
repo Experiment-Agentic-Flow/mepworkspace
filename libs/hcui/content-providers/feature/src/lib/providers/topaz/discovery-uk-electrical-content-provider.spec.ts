@@ -4,7 +4,6 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -198,20 +197,6 @@ describe('Discovery Uk Electrical Content Provider', () => {
             {
               dataField: 'manufacturerName',
               caption: 'manufacturer',
-            },
-          ])
-        );
-      });
-
-      it('should display price labor unit column when split price labor unit feature flag is not enabled', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'priceLaborUnit',
-              caption: 'priceLaborUnit',
             },
           ])
         );
