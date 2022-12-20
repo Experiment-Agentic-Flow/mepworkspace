@@ -4,20 +4,15 @@ import { ItemListGridColumnDefinition } from './item-list-grid-column-definition
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemListQuantityIsCellTemplateComponent } from '../templates/item-list-quantity-is-cell-template.component';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 
 describe('ItemListGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      priceAndLaborUnitFeatureEnabled$: EMPTY,
-    });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         ItemListGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -87,13 +82,6 @@ describe('ItemListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'pricePer',
-        expected: {
-          dataField: 'pricePer',
-          allowEditing: false,
-        },
-      },
-      {
         propertyName: 'priceUnit',
         expected: {
           dataField: 'priceQuantity',
@@ -150,13 +138,8 @@ describe('ItemListGridColumnDefinition', () => {
     let columnDefinition: ItemListGridColumnDefinition;
 
     beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.priceAndLaborUnitFeatureEnabled$ = of(true);
+      
       columnDefinition = TestBed.inject(ItemListGridColumnDefinition);
-    });
-
-    it('should not display pricePer column', () => {
-      expect(columnDefinition.pricePer.visible).toBeFalsy();
     });
 
     it('should display priceUnit column', () => {
@@ -165,28 +148,6 @@ describe('ItemListGridColumnDefinition', () => {
 
     it('should display laborUnit column', () => {
       expect(columnDefinition.laborUnit.visible).toBeTruthy();
-    });
-  });
-
-  describe('Price and labor unit feature flag is not enabled', () => {
-    let columnDefinition: ItemListGridColumnDefinition;
-
-    beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.priceAndLaborUnitFeatureEnabled$ = of(false);
-      columnDefinition = TestBed.inject(ItemListGridColumnDefinition);
-    });
-
-    it('should not display pricePer column', () => {
-      expect(columnDefinition.pricePer.visible).toBeTruthy();
-    });
-
-    it('should display priceUnit column', () => {
-      expect(columnDefinition.priceUnit.visible).toBeFalsy();
-    });
-
-    it('should display laborUnit column', () => {
-      expect(columnDefinition.laborUnit.visible).toBeFalsy();
     });
   });
 });

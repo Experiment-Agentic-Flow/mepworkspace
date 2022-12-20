@@ -217,7 +217,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqRateTables: null, formulas: null, units: null };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqLaborRateTables: null, equipmentRateTables: null, formulas: null, units: null };
     let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
 
     comp.itemRows = new Array();
@@ -386,7 +386,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqRateTables: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
 
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -531,7 +531,8 @@ describe(ItemsContainerComponent.name, () => {
       keyQuantityTypes: null,
       labEqDbs: null,
       labEqCrews: null,
-      labEqRateTables: null,
+      labEqLaborRateTables: null, 
+      equipmentRateTables: null,
       formulas: null,
       units: null
     };
@@ -594,7 +595,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsType.order = i;
       wbsTypes.push(wbsType);
     }
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqRateTables: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
     comp.itemRows = new Array<ItemRow>();
     const itemRow = new ItemRow(item, collection, jobCostCategoryWbsItems);
     comp.itemRows.push(itemRow);
@@ -656,7 +657,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqRateTables: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
     comp.itemRows = new Array();
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -708,7 +709,7 @@ describe(ItemsContainerComponent.name, () => {
     wbsType.parentId = 'P1';
     wbsType.order = 1;
     wbsTypes.push(wbsType);
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqRateTables: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
 
     comp.itemRows = new Array<ItemRow>();
     const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);

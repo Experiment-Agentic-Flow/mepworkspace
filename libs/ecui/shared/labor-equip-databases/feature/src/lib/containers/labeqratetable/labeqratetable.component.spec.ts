@@ -41,7 +41,7 @@ import {
   UiCommonModule
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   TradePieceListCheckBoxChange,

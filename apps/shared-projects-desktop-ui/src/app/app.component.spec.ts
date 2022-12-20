@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { LayoutComponent } from '@hcworkspace/shared/application/shell/feature';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { AppComponent } from './app.component';

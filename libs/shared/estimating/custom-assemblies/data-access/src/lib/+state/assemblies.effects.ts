@@ -315,7 +315,6 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     size: item.size,
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
-    priceLaborUnit: Number(item.pricePerUnit) || 1,
     priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
     laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
     measureType: item.measureType as MeasureType,

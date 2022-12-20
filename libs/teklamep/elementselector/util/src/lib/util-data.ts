@@ -274,12 +274,9 @@ export const ductRectRoundStabiCategories: Map<string, string> = new Map([
   //[teeFittingName, 'TEERECTROUND'], - TO_DO: uncomment when will be content for generics
 ]);
 
-// TO_DO: uncomment when will be content for generics
-// export const ductRoundRectStabiCategories: Map<string, string> = new Map([
-
-//   ['saddle', 'SADDLEROUNDRECT'],
-// ]);
-
+export const ductRoundRectStabiCategories: Map<string, string> = new Map([
+  ['saddle', 'SADDLEROUNDRECT'],
+]);
 
 export const pipeRoundStabiCategories: Map<string, string> = new Map([
   [pipeName,'FLOWPATH'],
