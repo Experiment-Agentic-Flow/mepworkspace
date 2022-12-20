@@ -121,7 +121,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       return false;
     }
 
-    private processChangedEstimateItem(
+    processChangedEstimateItem(
       estimateItemThatWasEdited: EstimateItem,
       estimateItemBeforeEditing: EstimateItem,
       changeMethod: ChangeMethod

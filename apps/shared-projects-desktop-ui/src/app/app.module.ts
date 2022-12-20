@@ -21,8 +21,11 @@ import {
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
 import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
@@ -112,8 +115,8 @@ import { TranslocoRootModule } from './transloco-root.module';
     TranslocoRootModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedApplicationShellFeatureModule,
-    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationNavigationFeatureModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedProjectsDesktopUiProjectsDataAccessModule,
     SharedProjectsDesktopUiProjectsFeatureModule,

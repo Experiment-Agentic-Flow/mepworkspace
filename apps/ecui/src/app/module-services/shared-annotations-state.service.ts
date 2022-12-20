@@ -22,6 +22,7 @@ import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -61,6 +62,8 @@ export class SharedAnnotationStateService extends StateService {
   isCountedUpdated$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
+  currentAdderOrElevationValue$: Observable<any>;
+  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -92,7 +95,8 @@ export class SharedAnnotationStateService extends StateService {
     private autocountFacade: AutocountFacade,
     private viewsFacade: ViewsFacade,
     private drawingService: DrawingsService,
-    private canvasStyleMapper: CanvasStyleMapper
+    private canvasStyleMapper: CanvasStyleMapper,
+    private annotationsFacade: AnnotationsFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -111,6 +115,7 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
+    this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
@@ -215,5 +220,13 @@ export class SharedAnnotationStateService extends StateService {
 
   renameDrawing(drawingId: string, newName: string, oldName: string) {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
+  }
+
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+    this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  setDrawingsListFilterText(filteredText: string) {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
   }
 }

@@ -3,19 +3,19 @@ import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/anno
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { MultiWindowService } from 'ngx-multi-window';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
+import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -91,9 +91,9 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
-        MockComponent(EcuiAnnotationPropertiesComponent),
+        MockComponent(EcuiTakeoffCalculatorComponent),
         MockDirective(SpinnerDirective),
-        MockComponent(BsSimpleModalComponent)
+        MockComponent(BsSimpleModalComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -237,12 +237,12 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
     });
   });
-  
+
   it('should show modal if link is invalid and modal defined', () => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
     component = fixture.componentInstance;
 
-    const mockModal = new BsSimpleModalComponent(); 
+    const mockModal = new BsSimpleModalComponent();
     component.annotationCantLinkModal = mockModal;
     const showOkModalSpy = spyOn(component, 'showOkModal');
     component.isInvalidLink(true);
@@ -254,7 +254,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
     component = fixture.componentInstance;
 
-    const mockModal = new BsSimpleModalComponent(); 
+    const mockModal = new BsSimpleModalComponent();
     const initSpy = spyOn(mockModal, 'init');
     const showSpy = spyOn(mockModal, 'show');
     component.showOkModal(mockModal);

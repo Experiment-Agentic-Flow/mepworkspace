@@ -161,7 +161,11 @@ describe(ItemRowContainerComponent.name, () => {
       systemCostTypes: systemCostTypes,
       //wbses: wbses,
       keyQuantityTypes: [],
-      crews: [],            
+      labEqDbs: [],
+      labEqCrews: [], 
+      labEqFleets: [],
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],
       formulas: formulas,
       units: units
     };

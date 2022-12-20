@@ -66,7 +66,7 @@ import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import {
   SharedLabEqDbDataAccessModule,
- // SharedLabEqTradesDataAccessModule,
+  // SharedLabEqTradesDataAccessModule,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   UtilsCommonModule,
@@ -116,8 +116,11 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
-import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 
@@ -196,7 +199,10 @@ import { SharedAutocountFeatureStateService } from './module-services/shared-aut
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
-import { EcuiSharedTakeoffCalculatorFeatureModule, StateService as EcuiSharedTakeoffCalculatorStateServiceInterface } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import {
+  EcuiSharedTakeoffCalculatorFeatureModule,
+  StateService as EcuiSharedTakeoffCalculatorStateServiceInterface,
+} from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
@@ -289,7 +295,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
-   // SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
+    // SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -356,8 +362,8 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
-    SharedApplicationShellDataAccessModule,
-    SharedApplicationShellFeatureModule,
+    SharedApplicationNavigationDataAccessModule,
+    SharedApplicationNavigationFeatureModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),

@@ -9,6 +9,7 @@ import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { AngularSplitModule } from 'angular-split';
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
@@ -28,6 +29,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
+    AngularSplitModule,
     HcuiTakeoffHvacFeatureModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],

@@ -68,10 +68,6 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/sendorder`, sendOrderRequest);
   }
 
-  sendDigitalOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
-    return of(true).pipe(delay(50));
-  }
-
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
     const request = {
       unitPrice: unitPrice,
