@@ -56,7 +56,6 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
           property: 'TradeDisciplines',
           values: ['electrical'],
         }];
-        this.discoverySearchAdapter.isSplitPriceLaborEnabled = this.isSplitPriceLaborEnabled;
         this.contentSearchConfig = {
           providerName: translation.providerName,
           providerKey: this.providerKey,
