@@ -6,7 +6,7 @@ import {
   RepeatSearchSource,
   SearchResult,
   SearchTemplate,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -99,16 +99,20 @@ export const setTranslationLoaded = createAction(
 
 export const updateSelectedMatches = createAction(
   '[Autocount] Update Selected Mathches',
-  props<{ selectedMatches: SelectedMatch[] }>()
+  props<{ selectedMatches: MatchSelection[] }>()
 );
 
 export const deletePatternSearchMatches = createAction(
   '[Autocount] Delete Matches',
-  (searchId: string, matches: string[]) => ({
+  (searchId: string, matchClassNames: string[]) => ({
     searchId,
-    matches,
+    matchClassNames,
   })
 );
+
+export const deleteSelectedMatches = createAction('[Autocount] Delete Selected Matches');
+
+export const noSelectedMatchesToDelete = createAction('[Autocount] No Selected Matches To Delete');
 
 export const deletePatternSearchMatchesSuccess = createAction(
   '[Autocount] Delete Matches Success',
