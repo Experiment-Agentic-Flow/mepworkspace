@@ -6,7 +6,7 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   itemDescription = createColumnOptions({
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.itemDescription'),
@@ -67,7 +67,7 @@ export class AssemblyDetailsGridColumnDefinition {
       createCustomRule({
         reevaluate: false,
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyWholeNumberQuantityMessage'),
-        validationCallback: this.validateQuantityForCountItems
+        validationCallback: this.validateQuantityForCountItems,
       }),
     ],
   });

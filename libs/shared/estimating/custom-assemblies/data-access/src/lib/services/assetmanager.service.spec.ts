@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';

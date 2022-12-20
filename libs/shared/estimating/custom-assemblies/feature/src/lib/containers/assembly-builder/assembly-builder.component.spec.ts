@@ -17,7 +17,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
-import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Item } from '@trimble-creator/creator-craft-table';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
