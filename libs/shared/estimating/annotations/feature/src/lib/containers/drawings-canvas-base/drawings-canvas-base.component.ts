@@ -42,7 +42,7 @@ import {
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -1211,7 +1211,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateAnnotationReview(annotation: any) {
     this.canvasManager.updateAnnotationReviewStyle(annotation);
-    const selectedMatches: SelectedMatch[] = [
+    const matchSelections: MatchSelection[] = [
       {
         searchId: annotation.searchId,
         className: annotation.className,
@@ -1219,7 +1219,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       },
     ];
 
-    this.stateService.updateSelectedMatches(selectedMatches);
+    this.stateService.updateSelectedMatches(matchSelections);
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
