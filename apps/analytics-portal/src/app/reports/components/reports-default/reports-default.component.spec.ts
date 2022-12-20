@@ -19,7 +19,6 @@ import { ReportsService } from '../../../services/reports.service';
 import { StorageService } from '../../../services/storage.service';
 import { MockFactory } from '../../../../../src/testing/mock-factory';
 import { CustomerRole } from '../../../models/customer-role';
-import { ChooseCompanyComponent } from '../../components/choose-company/choose-company.component';
 import * as models from 'powerbi-models';
 import { of, throwError } from 'rxjs';
 import { Page } from 'powerbi-client';
@@ -30,7 +29,7 @@ describe('ReportsDefaultComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ReportsDefaultComponent, ChooseCompanyComponent],
+      declarations: [ReportsDefaultComponent],
       providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
@@ -93,20 +92,6 @@ describe('ReportsDefaultComponent', () => {
 
     mock.setEffectiveRole(CustomerRole.manufacturer);
     expect(component.isInternalRoleSelected).toEqual(false);
-  });
-
-  it('should return true from isChildCustomerSelected when currentParentCustomerId is different from currentChildCustomerId', () => {
-    const mock = TestBed.inject(StateService);
-    mock.setEffectiveParentCustomerId('999');
-    mock.setEffectiveChildCustomerId('998');
-    expect(component.isChildCustomerSelected).toEqual(true);
-  });
-
-  it('should return false from isChildCustomerSelected when currentParentCustomerId is the same as currentChildCustomerId', () => {
-    const mock = TestBed.inject(StateService);
-    mock.setEffectiveParentCustomerId('999');
-    mock.setEffectiveChildCustomerId('999');
-    expect(component.isChildCustomerSelected).toEqual(false);
   });
 
   it('should return true from showBookmarkButtons when the bookmarkState is set and the user is external', () => {
