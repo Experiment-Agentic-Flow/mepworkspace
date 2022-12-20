@@ -108,7 +108,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '1/2',
           price: 5,
           labor: 2,
-          priceLaborUnit: 3,
           priceUnit: 5,
           laborUnit: 2,
           measureType: 'Count',
@@ -120,7 +119,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '3/4',
           price: 5,
           labor: 2,
-          priceLaborUnit: 3,
           priceUnit: 5,
           laborUnit: 2,
           measureType: 'Count',
@@ -129,7 +127,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
       ])
     );
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isSplitPriceLaborEnabled$').and.returnValue(of(false));
 
     const calculatePriceAndLaborSpy = spyOn(component, 'calculatePriceAndLabor');
     const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
@@ -144,7 +141,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
   });
 
   describe('calculatePriceAndLabor', () => {
-    it('should calculate total price and labor per assembly unit when isSplitPriceLaborEnabled is false', () => {
+    it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
           base: 'Count',
@@ -166,7 +163,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '1/2',
           price: 250,
           labor: 12,
-          priceLaborUnit: 10,
           priceUnit: 3,
           laborUnit: 4,
           id: '11TopazId',
@@ -176,21 +172,19 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '3/4',
           price: 1500,
           labor: 225,
-          priceLaborUnit: 100,
           priceUnit: 3,
           laborUnit: 4,
           id: '21TopazId',
         },
       ] as TopazItem[];
-      const isSplitPriceLaborEnabled = false;
       initComponent();
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
 
-      expect(result[0].price).toEqual(455);
-      expect(result[0].labor).toEqual(55.5);
+      expect(result[0].price.toFixed()).toEqual('11417');
+      expect(result[0].labor).toEqual(1252.5);
     });
 
-    it('should calculate total price and labor per assembly unit when isSplitPriceLaborEnabled is true', () => {
+    it('should calculate total price and labor per assembly unit', () => {
       const assemblyItems = [
         {
           base: 'Count',
@@ -212,7 +206,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '1/2',
           price: 250,
           labor: 12,
-          priceLaborUnit: 10,
           priceUnit: 2,
           laborUnit: 4,
           id: '11TopazId',
@@ -222,16 +215,14 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '3/4',
           price: 1500,
           labor: 225,
-          priceLaborUnit: 100,
           priceUnit: 3,
           laborUnit: 5,
           id: '21TopazId',
         },
       ] as TopazItem[];
-      const isSplitPriceLaborEnabled = true;
       initComponent();
 
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
 
       expect(result[0].price).toEqual(11625);
       expect(result[0].labor).toEqual(1005);
@@ -253,7 +244,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '1/2',
           price: 250,
           labor: 12,
-          priceLaborUnit: 10,
           priceUnit: 3,
           laborUnit: 4,
           id: '11TopazId',
@@ -263,7 +253,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
           size: '3/4',
           price: 1500,
           labor: 225,
-          priceLaborUnit: 100,
           priceUnit: 3,
           laborUnit: 4,
           id: '21TopazId',
@@ -272,10 +261,10 @@ describe('AssemblyPriceLaborGridComponent', () => {
       const isSplitPriceLaborEnabled = false;
       initComponent();
 
-      const result = component.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
+      const result = component.calculatePriceAndLabor(assemblyItems, topazItems);
 
-      expect(result[0].price).toEqual(125);
-      expect(result[0].labor).toEqual(6);
+      expect(result[0].price.toFixed()).toEqual('417');
+      expect(result[0].labor).toEqual(15);
       expect(result.length).toEqual(1);
     });
   });

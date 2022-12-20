@@ -63,7 +63,7 @@ export class DiscoveryHvacRectangularProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, false);
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
@@ -76,7 +76,6 @@ export class DiscoveryHvacRectangularProvider implements ContentProvider {
           itemType: discoveryItem.itemType,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
-          priceLaborUnit: discoveryItem.priceLaborUnit,
           priceLaborUnitMeasure: '',
           catalog: Catalog.Topaz,
         };

@@ -92,7 +92,7 @@ export const environment: IEnvironment = {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
   get autocountURI() {
-    return 'https://dev-portal.mepdevelopment.com/autocount';
+    return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
   get annotationsURI() {
@@ -163,11 +163,11 @@ export const environment: IEnvironment = {
   },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
-    return 'https://dev-portal.mepdevelopment.com/conversion';
+    return 'https://dev-services.trimbleplatform.ninja/conversion';
   },
   get trimbleNotificationsURI() {
     // return 'http://localhost:57009/signalr';
-    return 'https://dev-portal.mepdevelopment.com/signalr';
+    return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
@@ -278,7 +278,7 @@ export const environment: IEnvironment = {
     //return "http://localhost:47000/sites/site";
   },
   get symbolPointsURI() {
-    return 'https://dev-portal.mepdevelopment.com/symbolpoint';
+    return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
   },
   get summaryV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
