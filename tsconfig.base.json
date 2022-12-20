@@ -148,9 +148,11 @@
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/application/shell/data-access": ["libs/shared/application/shell/data-access/src/index.ts"],
-      "@hcworkspace/shared/application/shell/feature": ["libs/shared/application/shell/feature/src/index.ts"],
-      "@hcworkspace/shared/application/shell/model": ["libs/shared/application/shell/model/src/index.ts"],
+      "@hcworkspace/shared/application/navigation/data-access": [
+        "libs/shared/application/navigation/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/application/navigation/feature": ["libs/shared/application/navigation/feature/src/index.ts"],
+      "@hcworkspace/shared/application/navigation/model": ["libs/shared/application/navigation/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],

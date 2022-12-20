@@ -4,12 +4,12 @@ export enum LabEqUserRateColumnType {
 }
 
 export class BaseRateColumn {
-    static constraints = {name: {minLength: 1, maxLength: 40}};
+  static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     name: string;
 }
 
 export class UserRateColumn {
-    static constraints = {name: {minLength: 1, maxLength: 40}};
+  static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     name: string;
     applyTo: string; //the name of the base rate column to apply this to
     applyToEntireColumn: boolean;
@@ -18,14 +18,15 @@ export class UserRateColumn {
 }
 
 export class LabEqRateTableDto {
-    static constraints = {name: {minLength: 1, maxLength: 80}};
-    id: string;
-    databaseId: string;
-    name: string;
-    baseRateColumns: BaseRateColumn[];
-    userRateColumns: UserRateColumn[];
-    isDeleted: boolean;
-    lastModified: Date;
+  static constraints = { code: { minLength: 1, maxLength: 40 }, name: { minLength: 0, maxLength: 80 } };
+  id: string;
+  databaseId: string;
+  code: string;
+  name: string;
+  baseRateColumns: BaseRateColumn[];
+  userRateColumns: UserRateColumn[];
+  isDeleted: boolean;
+  lastModified: Date;
 }
 
 // This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 

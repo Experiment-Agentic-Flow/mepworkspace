@@ -40,7 +40,6 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.discountMultiplier,
       this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
-      this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceUnit,
       this.columnDefinitions.laborUnit,
       this.columnDefinitions.priceTotal,
