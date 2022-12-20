@@ -9,7 +9,6 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
@@ -20,16 +19,12 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
   providerKey = 'discovery-electrical';
   contentSearchConfig: ContentSearchProviderConfig;
 
-  private isSplitPriceLaborEnabled = false;
-
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private discoverySearchAdapter: DiscoverySearchAdapter,
-    private stateService: StateService,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-    this.stateService.isSplitPriceLaborEnabled$.subscribe((enabled) => (this.isSplitPriceLaborEnabled = enabled));
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = [
@@ -42,7 +37,6 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
       'price',
       'laborHours',
       'priceUnit',
-      'priceLaborUnit',
     ];
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
       .pipe(
@@ -81,7 +75,7 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, this.isSplitPriceLaborEnabled);
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response);
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
@@ -94,7 +88,6 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
           itemType: discoveryItem.itemType,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
-          priceLaborUnit: discoveryItem.priceLaborUnit,
           priceLaborUnitMeasure: '',
           catalog: Catalog.TopazNaElectrical,
         };
@@ -146,8 +139,8 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
         precision: 3,
       },
       {
-        dataField: this.isSplitPriceLaborEnabled ? 'priceQuantity' : 'priceLaborUnit',
-        caption: this.isSplitPriceLaborEnabled ? translation.priceUnit : translation.priceLaborUnit,
+        dataField: 'priceQuantity',
+        caption: translation.priceUnit,
       },
     ];
   }

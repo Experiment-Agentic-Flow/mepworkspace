@@ -4,6 +4,7 @@ import * as LabEqActions from './labeqdb.actions';
 import { Action, createReducer, on } from '@ngrx/store';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 
@@ -38,6 +39,15 @@ export interface LabEqDbsState {
   updatedCrew?: LabEqCrewDto;
   updatedCrewError?: { LabEqCrew: LabEqCrewDto, error: string };
   deletedCrewId?: string;
+  //BlendedRateTable
+  blendedRateTable:LabEqBlendedRateTableDto[];
+  blendedRateTableLoaded:boolean;
+  createdBlendedRateTable:LabEqBlendedRateTableDto;
+  createdBlendedRateTableId?:string;
+  errorOnBlendedRateTable?: any;
+  updatedBlendedRateTable: LabEqBlendedRateTableDto;
+  updatedBlendedRateTableError?: { LabEqBlendedRateTable: LabEqBlendedRateTableDto, error: string };
+  deletedBlendedRateTableId?: string;
 }
 
 export interface LabEqDbsStatePartialState {
@@ -70,7 +80,6 @@ export const initialLabEqDbState: LabEqDbsState = {
   errorOnTrades: undefined,
   updatedTrade: undefined,
   updatedTradeError: undefined,
-
   /** CREW */
   crewList: [], 
   crewLoaded: false,
@@ -80,6 +89,15 @@ export const initialLabEqDbState: LabEqDbsState = {
   updatedCrew: undefined,
   updatedCrewError: undefined,
   deletedCrewId: undefined,
+  /**BlendedRateTable */
+  blendedRateTable: [],
+  blendedRateTableLoaded:false,
+  createdBlendedRateTable:undefined,
+  createdBlendedRateTableId:undefined,
+  errorOnBlendedRateTable: undefined,
+  updatedBlendedRateTable: undefined,
+  updatedBlendedRateTableError: undefined,
+  deletedBlendedRateTableId: undefined,
 };
 
 const labEqDbReducer = createReducer(
@@ -208,6 +226,48 @@ const labEqDbReducer = createReducer(
     return {
       ...state,
       crewList: [...updatedList, action.payload]
+    };
+  }),
+
+  //BlendedRateTable
+  on(LabEqActions.LoadBlendedRateTable, (state: LabEqDbsState, action) => ({
+    ...state,
+    blendedRateTableLoaded: false,
+  })),
+  
+  on(LabEqActions.BlendedRateTableLoaded, (state: LabEqDbsState, action) => ({
+    ...state,
+    blendedRateTable: action.payload,
+    blendedRateTableLoaded: true,
+  })),
+
+  on(LabEqActions.BlendedRateTableLoadError, (state: LabEqDbsState, action) => ({
+    ...state,
+    blendedRateTable: [],
+    errorOnBlendedRateLoad: action.error,
+    blendedRateTableLoaded: false,
+  })),
+
+  on(LabEqActions.BlendedRateTableCreated, (state: LabEqDbsState, action) => ({
+    ...state,
+    blendedRateTable: [...state.blendedRateTable, action.payload],
+    createdBlendedRateTable: action.payload,
+    createdBlendedRateTableId: action.payload.id
+  })),
+
+  on(LabEqActions.BlendedRateTableDeleted, (state: LabEqDbsState, action) => {
+    const updatedList = state.blendedRateTable.filter((d) => d.id !== action.id);
+    return {
+      ...state,
+      blendedRateTable: updatedList
+    };
+  }),
+
+  on(LabEqActions.BlendedRateTableUpdated, (state: LabEqDbsState, action) => {
+    const updatedList = state.blendedRateTable.filter((d) => d.id !== action.payload.id);
+    return {
+      ...state,
+      blendedRateTable: [...updatedList, action.payload]
     };
   }),
 

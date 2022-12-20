@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -32,7 +32,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   rateTable: LabEqDbTableDefinition;
   rateTableType = TableId.rateTables;
 
-  blends$ = of([]);
+  blends$ = this.labEqDbsFacade.blendedRateTable$;
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableId.blends;
 
@@ -139,5 +139,20 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   OnCrewDeleteItem(id: string) {
     this.labEqDbsFacade.deleteCrewById(id);
+  }
+
+  OnBlendedRateTableCreate(item: LabEqItem) {
+    const blendedRateTable = item as LabEqBlendedRateTableDto;
+    blendedRateTable.databaseId = this.currentDbId;
+
+    this.labEqDbsFacade.createBlendedRateTable(blendedRateTable);
+  }
+
+  OnBlendedRateTableUpdate(item: LabEqItem) {
+    this.labEqDbsFacade.updateBlendedRateTable(item as LabEqBlendedRateTableDto);
+  }
+
+  OnBlendedRateTableDelete(id: string) {
+    this.labEqDbsFacade.deleteBlendedRateTableById(id);
   }
 }

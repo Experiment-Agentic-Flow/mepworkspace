@@ -18,7 +18,6 @@ export interface ContentItem {
   measureType: ItemMeasureType;
   priceQuantity: number;
   laborQuantity: number;
-  priceLaborUnit: number;
   priceLaborUnitMeasure: string;
   size: string;
   availableSizes?: ContentItemSize[];
