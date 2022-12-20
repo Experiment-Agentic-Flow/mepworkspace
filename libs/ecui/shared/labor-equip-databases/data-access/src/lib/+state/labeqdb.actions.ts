@@ -6,6 +6,7 @@ import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',
@@ -95,6 +96,22 @@ export enum LabEqDbsActionTypes {
   BlendedRateTableDeleted = '[LabEqDbs] BlendedRateTable Deleted',
   BlendedRateTableDeleteError = '[LabEqDbs] BlendedRateTable Delete Error',  
 
+  // Ratetable
+  LoadRatetable = '[LabEqRatetable] Load Ratetables',
+  RatetableLoaded = '[LabEqRatetable] Ratetables Loaded',
+  RatetableLoadError = '[LabEqRatetable] Ratetables Load Error',
+
+  CreateRatetable = '[LabEqRatetable] Ratetable Create',
+  RatetableCreated = "[LabEqRatetable] Ratetable Created",
+  RatetableCreateError = "[LabEqRatetable] Ratetable Create Error",
+
+  RatetableUpdate = "[LabEqRatetable] Ratetable Update",
+  RatetableUpdated = "[LabEqRatetable] Ratetable Updated",
+  RatetableUpdateError = "[LabEqRatetable] Ratetable Update Error",
+
+  RatetableDelete = '[LabEqRatetable] Ratetable Delete',
+  RatetableDeleted = '[LabEqRatetable] Ratetable Deleted',
+  RatetableDeleteError = '[LabEqRatetable] Ratetable Delete Error',
 }
 
 //Load LabEqDb
@@ -261,10 +278,28 @@ export const TradeDelete  = createAction(LabEqDbsActionTypes.TradeDelete , props
 export const TradeDeleted  = createAction(LabEqDbsActionTypes.TradeDeleted , props<{ id: string }>());
 export const TradeDeleteError  = createAction(LabEqDbsActionTypes.TradeDeleteError , props<{ error: any }>());
 
+/** Load Ratetable */
+export const LoadRatetables = createAction(LabEqDbsActionTypes.LoadRatetable, props<{ payload:string}>());
+export const RatetablesLoadError = createAction(LabEqDbsActionTypes.RatetableLoadError, props<{ error: any }>());
+export const RatetablesLoaded = createAction(LabEqDbsActionTypes.RatetableLoaded, props<{ payload: LabEqRateTableDto[] }>());
+
+/** Create Ratetable */
+export const CreateRatetable = createAction(LabEqDbsActionTypes.CreateRatetable, props<{ payload: LabEqRateTableDto }>());
+export const RatetableCreated = createAction(LabEqDbsActionTypes.RatetableCreated, props<{ payload: LabEqRateTableDto }>());
+export const RatetableCreateError  = createAction(LabEqDbsActionTypes.RatetableCreateError , props<{ payload: LabEqRateTableDto, error: any }>());
+
+/** Update Ratetable */
+export const RatetableUpdate  = createAction(LabEqDbsActionTypes.RatetableUpdate , props<{ payload: LabEqRateTableDto }>());
+export const RatetableUpdated  = createAction(LabEqDbsActionTypes.RatetableUpdated , props<{ payload: LabEqRateTableDto }>());
+export const RatetableUpdateError  = createAction(LabEqDbsActionTypes.RatetableUpdateError , props<{ payload: LabEqRateTableDto, error: any }>());
+
+/** Delete Ratetable */
+export const RatetableDelete  = createAction(LabEqDbsActionTypes.RatetableDelete , props<{ id: string }>());
+export const RatetableDeleted  = createAction(LabEqDbsActionTypes.RatetableDeleted , props<{ id: string }>());
+export const RatetableDeleteError  = createAction(LabEqDbsActionTypes.RatetableDeleteError , props<{ error: any }>());
 
 export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
-
 export const fromLabEqDbsActions = {
   CreateLabEqDb,
   LabEqDbCreated,
@@ -298,5 +333,13 @@ export const fromLabEqDbsActions = {
   ClearDeletedLabEqDb,
   ClearLabEqDb,
   ClearDuplicatedLabEqDb,
-  ClearCreatedLabEqDb
+  ClearCreatedLabEqDb,
+  CreateRatetable,
+  RatetableCreated,
+  RatetableUpdate,
+  RatetableUpdated,
+  RatetableUpdateError,
+  RatetableDelete,
+  RatetableDeleted,
+  RatetableDeleteError,
 };
