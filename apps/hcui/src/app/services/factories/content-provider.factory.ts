@@ -155,6 +155,7 @@ export class ContentProviderFactory {
 
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
@@ -174,6 +175,7 @@ export class ContentProviderFactory {
         ]: [boolean, boolean, boolean, Estimate, Region, boolean, boolean]) => {
           return this.getContentProviders(
             isUKLicense,
+            isTopazDiscoveryUKEnabled,
             isCHLicense,
             selectedEstimate.industry,
             region,
