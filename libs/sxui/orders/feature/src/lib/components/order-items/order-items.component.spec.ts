@@ -425,6 +425,14 @@ describe('OrderItemsComponent', () => {
 
       component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
     }));
+
+    it('should not show loading indicator', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
+    });
   });
 
   describe('Order items', () => {
