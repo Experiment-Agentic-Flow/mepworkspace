@@ -44,9 +44,11 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
     this.actions$.pipe(ofType(LabEqActions.CrewLoadError)),
     this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoadError)),
     this.actions$.pipe(ofType(LabEqActions.RatetablesLoadError))
-  ).pipe(switchMap((tradesError, crewsError) => throwError(tradesError ? tradesError : crewsError)));
-
-
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesError$, this.labEqDbFacade.crewsError$, this.labEqDbFacade.blendedRateTableError$, this.labEqDbFacade.ratetableError$])),
+    filter(([tradesError, crewsError, blendedRateTableError, ratetablesError]) => tradesError || crewsError || blendedRateTableError || ratetablesError),
+    mapTo(true)
+  );
+  
     return merge(success$, error$).pipe(take(1));
   }
 }
