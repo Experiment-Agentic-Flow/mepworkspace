@@ -14,7 +14,7 @@ import {
   AssemblyItemsResolverService,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 const routes: Routes = [
@@ -63,7 +63,6 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'apiError/accessDenied' },
-
     },
   },
   {
@@ -79,7 +78,6 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'apiError/accessDenied' },
-
     },
     resolve: { AssemblyItemsResolverService },
   },

@@ -184,7 +184,7 @@ import {
   selectionInfo,
   SourceInfo,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 

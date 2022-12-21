@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasTool, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -361,7 +361,6 @@ describe('ObjectEventsProcessor', () => {
         testCase.groupType
       } and type: ${testCase.type}`, () => {
         ActiveTool.setTool({ name: '' } as CanvasTool);
-        ActiveCanvas.groupMode = true;
 
         const object = {
           groupType: testCase.groupType,
@@ -410,7 +409,6 @@ describe('ObjectEventsProcessor', () => {
         testCase.groupType
       } and type: ${testCase.type}`, () => {
         ActiveTool.setTool({ name: '' } as CanvasTool);
-        ActiveCanvas.groupMode = true;
 
         const object = {
           groupType: testCase.groupType,
