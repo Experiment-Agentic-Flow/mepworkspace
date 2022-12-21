@@ -62,8 +62,9 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(
       (x) => x.id === this.subContractorGroupModel.id
     );
+    //this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
     const newContractPayloadModel = { ...this.contractPayloadModel };
-    const newGroups = [...this.contractPayloadModel.groups];
+    const newGroups = [...newContractPayloadModel.groups];
     newGroups[subContractorGroupModelIndex] = this.subContractorGroupModel;
     newContractPayloadModel.groups = newGroups;
     this.contractPayloadModel = newContractPayloadModel;

@@ -844,14 +844,12 @@ export class CloseoutEffects {
       switchMap(([action, payload]) => {
         const idx = payload.groups.findIndex((x) => x.id === action.data.id);
         if (idx !== -1) {
-          //payload.groups[idx] = action.data;
           const newPayload = { ...payload };
           const newPayloadGroups = [...newPayload.groups];
           newPayloadGroups[idx] = action.data;
           newPayload.groups = newPayloadGroups;
           payload = newPayload;
         } else {
-          //payload.groups.push(action.data);
           const newPayload = { ...payload };
           const newPayloadGroups = [...newPayload.groups];
           newPayloadGroups.push(action.data);
