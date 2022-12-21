@@ -30,5 +30,5 @@ export const getIsTakeoffActive = createSelector(
 
 export const getTakeoffQuantityReadOnly = createSelector(
   getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.isTakefoffQuantityReadOnly
+  (state: SharedTakeoffState) => state.isTakeoffQuantityReadOnly
 );

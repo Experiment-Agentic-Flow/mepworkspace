@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'estimateSharedTakeoffFeature.takeoffPanel'">
+<ng-container *transloco="let t; read: 'sharedTakeoffFeature.takeoffPanel'">
   <mep-slider-panel
     id="sharedTakeoffPanel"
     [canTrapFocus]="true"
@@ -38,7 +38,6 @@
         id="submitButton"
         type="button"
         class="theme-button-primary submit-button"
-        (click)="onCommit()"
         [disabled]="!takeoffPanelForm.valid || !takeoffPanelForm.dirty"
       >
         {{ t('commit') }}

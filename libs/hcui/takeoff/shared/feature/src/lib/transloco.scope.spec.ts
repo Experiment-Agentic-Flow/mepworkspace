@@ -7,10 +7,10 @@ describe('EstimateTakeoff Feature transloco scope', () => {
   });
 
   describe('Each Language Translation strings', () => {
-    describe('assemblyDetails', () => {
+    describe('takeoffMeasure', () => {
       it('should check translation strings for US', async () => {
         const result = await scopeLoader['en-US']();
-        expect(result.assemblyDetails).toEqual(
+        expect(result.takeoffMeasure).toEqual(
           jasmine.objectContaining({
             count: 'Count',
             length: 'Length',
@@ -20,7 +20,7 @@ describe('EstimateTakeoff Feature transloco scope', () => {
 
       it('should check translation strings for UK', async () => {
         const result = await scopeLoader['en-GB']();
-        expect(result.assemblyDetails).toEqual(
+        expect(result.takeoffMeasure).toEqual(
           jasmine.objectContaining({
             count: 'Count',
             length: 'Length',
@@ -30,7 +30,7 @@ describe('EstimateTakeoff Feature transloco scope', () => {
 
       it('should check translation strings for Swiss German', async () => {
         const result = await scopeLoader['de']();
-        expect(result.assemblyDetails).toEqual(
+        expect(result.takeoffMeasure).toEqual(
           jasmine.objectContaining({
             count: 'Anzahl',
             length: 'Länge',
@@ -40,7 +40,7 @@ describe('EstimateTakeoff Feature transloco scope', () => {
 
       it('should check translation strings for Swiss French', async () => {
         const result = await scopeLoader['fr']();
-        expect(result.assemblyDetails).toEqual(
+        expect(result.takeoffMeasure).toEqual(
           jasmine.objectContaining({
             count: 'Nombre',
             length: 'Longueur',
@@ -54,27 +54,27 @@ describe('EstimateTakeoff Feature transloco scope', () => {
     it('should override value when US translation called', async () => {
       HcuiTakeoffSharedFeatureModule.overrideTranslations({
         'en-US': {
-          assemblyDetails: {
-            count: 'Assembly count',
+          takeoffMeasure: {
+            noResultsText: 'No results found spec',
           },
         },
       });
 
       const result = await scopeLoader['en-US']();
-      expect(result.assemblyDetails.count).toEqual('Assembly count');
+      expect(result.takeoffMeasure.noResultsText).toEqual('No results found spec');
     });
 
     it('should not override value when UK translation called', async () => {
       HcuiTakeoffSharedFeatureModule.overrideTranslations({
         'en-US': {
-          assemblyDetails: {
-            count: 'Assembly count',
+          takeoffMeasure: {
+            noResultsText: 'No results found spec',
           },
         },
       });
 
       const result = await scopeLoader['en-GB']();
-      expect(result.assemblyDetails.count).not.toEqual('Assembly count');
+      expect(result.takeoffMeasure.noResultsText).not.toEqual('No results found spec');
     });
   });
 });

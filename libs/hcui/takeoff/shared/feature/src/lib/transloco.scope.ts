@@ -1,6 +1,6 @@
 import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/legacy/util';
 
-export const scopeName = 'estimateSharedTakeoffFeature';
+export const scopeName = 'sharedTakeoffFeature';
 
 let _overrideTranslations = {};
 

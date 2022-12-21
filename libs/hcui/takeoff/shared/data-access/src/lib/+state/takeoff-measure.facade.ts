@@ -8,7 +8,7 @@ import * as TakeoffQuery from './shared-takeoff.selectors';
 
 @Injectable({ providedIn: 'any' })
 export class TakeoffMeasureFacade {
-  readonly activeTakeoff$: Observable<ActiveTakeoff>;
+  activeTakeoff$: Observable<ActiveTakeoff>;
 
   constructor(private store: Store<any>) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
