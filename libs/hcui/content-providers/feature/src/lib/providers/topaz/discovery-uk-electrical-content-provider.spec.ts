@@ -123,7 +123,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         values: ['EU'],
       },
       {
-        property: 'CountryCodes',
+        property: 'CountryCode',
         values: ['GB'],
       },
       {

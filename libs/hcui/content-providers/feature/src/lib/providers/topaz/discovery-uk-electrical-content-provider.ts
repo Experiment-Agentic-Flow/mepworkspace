@@ -53,7 +53,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
           values: ['EU'],
         },
         {
-          property: 'CountryCodes',
+          property: 'CountryCode',
           values: ['GB'],
         },
         {
