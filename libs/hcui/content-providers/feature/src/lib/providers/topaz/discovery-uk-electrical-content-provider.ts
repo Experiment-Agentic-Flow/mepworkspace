@@ -27,7 +27,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
 
     const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
     const translationKeys = [
-      'providerName',
+      'ukProviderName',
       'catalogNumber',
       'description',
       'size',
@@ -36,14 +36,12 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
       'price',
       'laborHours',
       'priceUnit',
-      'priceLaborUnit',
     ];
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
       .pipe(
         map((translatedValues) => {
           const translation: any = {};
           translationKeys.forEach((key, index) => (translation[key] = translatedValues[index]));
-
           return translation;
         })
       )
@@ -62,7 +60,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
         }];
         this.discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
-          providerName: translation.providerName,
+          providerName: translation.ukProviderName,
           providerKey: this.providerKey,
           searchAdapter: this.discoverySearchAdapter,
           components: {
