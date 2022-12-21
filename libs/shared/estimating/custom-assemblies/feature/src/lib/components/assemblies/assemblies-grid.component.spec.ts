@@ -108,8 +108,6 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.folders$ = of(folders);
       initializeComponent();
 
-      component.ngOnInit();
-
       expect(component.hasNoFolders).toEqual(true);
     });
 
@@ -134,8 +132,6 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.folders$ = of(folders);
       initializeComponent();
 
-      component.ngOnInit();
-
       expect(component.hasNoFolders).toEqual(false);
     });
 
@@ -152,8 +148,6 @@ describe('AssembliesGridComponent', () => {
       ];
       assembliesFacade.folders$ = of(folders);
       initializeComponent();
-
-      component.ngOnInit();
 
       expect(component.hasNoFolders).toEqual(true);
     });
