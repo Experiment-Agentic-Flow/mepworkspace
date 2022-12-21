@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 @Injectable({
   providedIn: 'root'
@@ -25,5 +26,26 @@ export class RatetableService {
   }
   deleteRatetable(ratetableId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + ratetableId, this.requestOptions);
+  }
+
+  //Ratetable members
+  getRateTableMemberById(ratetableMemberId: string): Observable<LabEqRateTableMemberDto[]> {
+    return this.httpClient.get<LabEqRateTableMemberDto[]>(this.baseUrl + '/getByDbId/' + ratetableMemberId);
+  }
+
+  getRateTableMembersByTableId(ratetableId: string): Observable<LabEqRateTableMemberDto[]> {
+    return this.httpClient.get<LabEqRateTableMemberDto[]>(this.baseUrl + '/rateTableMember/getByTableId/' + ratetableId);
+  }
+
+  createRatetableMember(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
+    return this.httpClient.post<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
+  }
+
+  updateRatetableMember<LabEqRateTableMemberDto>(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
+    return this.httpClient.put<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
+  }
+
+  deleteRatetableMembers(ratetableIds: string[]): Observable<boolean> {
+    return this.httpClient.delete<boolean>(this.baseUrl+ '/batchDelete/' + ratetableIds);
   }
 }

@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockModule, MockService } from 'ng-mocks';
@@ -77,15 +78,15 @@ describe('AnnotationColorComponent', () => {
           const annotations = [
             {
               id: 'id_1',
-              type: 'circle',
+              type: CANVAS_OBJECT_TYPE.circle,
             },
             {
               id: 'id_2',
-              type: 'line',
+              type: CANVAS_OBJECT_TYPE.line,
             },
             {
               id: 'id_3',
-              type: 'circle',
+              type: CANVAS_OBJECT_TYPE.circle,
             },
           ];
 
@@ -101,6 +102,41 @@ describe('AnnotationColorComponent', () => {
 
           expect(component.annotationColor).toEqual(color);
           expect(component.newColor).toEqual(color);
+        });
+
+        it(`should read '${annotationProperty}' annotation property for first selected segment of ${CANVAS_OBJECT_GROUP_TYPE.highlighterLine} when we have multiple selection`, () => {
+          const color = 'test-color';
+          const annotations = [
+            {
+              id: 'id_1',
+              type: CANVAS_OBJECT_TYPE.circle,
+              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+              connectionIds: [{ attach: 'start', lineId: 'id_2' }],
+            },
+            {
+              id: 'id_2',
+              type: CANVAS_OBJECT_TYPE.line,
+              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            },
+            {
+              id: 'id_3',
+              type: CANVAS_OBJECT_TYPE.circle,
+              groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            },
+          ];
+
+          createComponent();
+
+          annotations.forEach((a, index) => (a[annotationProperty] = color + index));
+          component.annotationProperty = annotationProperty;
+
+          annotationsFacade.selectedAnnotationGroup$ = of({ annotations } as AnnotationGroup);
+          annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
+
+          component.ngOnInit();
+
+          expect(component.annotationColor).toEqual(color + 1);
+          expect(component.newColor).toEqual(color + 1);
         });
       }
     );
@@ -121,7 +157,7 @@ describe('AnnotationColorComponent', () => {
             baseFill: '#009AD9',
           },
         ],
-        id: 'gid1'
+        id: 'gid1',
       } as AnnotationGroup);
       const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
@@ -152,7 +188,7 @@ describe('AnnotationColorComponent', () => {
             baseFill: 'default',
           },
         ],
-        id: 'gid1'
+        id: 'gid1',
       } as AnnotationGroup);
       const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
