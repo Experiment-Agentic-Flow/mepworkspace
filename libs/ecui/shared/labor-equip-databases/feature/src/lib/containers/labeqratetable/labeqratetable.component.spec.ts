@@ -165,6 +165,9 @@ describe(LabEqRateTableComponent.name, () => {
       get selectedRatetableId$() {
         return of(undefined)
       },
+      get allRatetableMembers$() {
+        return of(undefined)
+      },
       updateLabEqTrade: () => {},
       loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
@@ -174,7 +177,8 @@ describe(LabEqRateTableComponent.name, () => {
       duplicateLabEqTrade: () => {},
       restoreLabEqTrade: () => {},
       clearDuplicatedLabEqTrade: () => {},
-      clearCreatedLabEqTrade: () => {}
+      clearCreatedLabEqTrade: () => {},
+      createRatetableMembers: () => {}
     };    
 
     const snackBarServiceStub = <any>{

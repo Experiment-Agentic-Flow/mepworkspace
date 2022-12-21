@@ -224,7 +224,7 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.RatetableMembersUpdate({ payload: ratetableMember }));
   }
 
-  deleteRatetableMemberById(ids: string[]) {
+  deleteRatetableMembersById(ids: string[]) {
     this.store.dispatch(LabEqActions.RatetableMembersDelete({ids}));
   }
 

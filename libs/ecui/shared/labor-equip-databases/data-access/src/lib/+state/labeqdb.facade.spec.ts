@@ -36,7 +36,7 @@ describe('LabEqDbsFacade', () => {
   let createLabeqTrade;
   let createLabeqCrew;
   let createBlendedRateTable;
-  let createLabeqRatetable;``
+  let createLabeqRatetable;
   let createLabeqRatetableMembers;
   beforeEach(() => {
     createLabEqDb = (
@@ -578,7 +578,7 @@ describe('LabEqDbsFacade', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteRatetableMemberById(['ID']);
+        facade.deleteRatetableMembersById(['ID']);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RatetableMembersDelete({ ids: ['ID'] }));
       });
 

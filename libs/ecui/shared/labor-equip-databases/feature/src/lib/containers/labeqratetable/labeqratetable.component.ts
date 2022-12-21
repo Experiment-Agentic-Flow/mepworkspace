@@ -184,7 +184,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   findCmdExecuter: FindCommandExecuter;
   selectedTotalsPageItemId: string;
   focusedTotalsPageFieldName: string;
-
+  allRateTableMembers: LabEqRateTableMemberDto[]
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
@@ -804,11 +804,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       })
       this.tradeCheckboxes = this.allLabEqTradeDtos.map(trade => new TradePieceListCheckBox(trade));
 
-      const allRateTableMemberDtos = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-      // let allRateTableMemberDtos: LabEqRateTableMemberDto[];
-      // this.labEqDbsFacade.allRatetableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe(allRatetableMembers => {
-      //   if(allRatetableMembers) allRateTableMemberDtos =  allRatetableMembers;
-      // })
+      // const allRateTableMemberDtos = MockLabEqRateTableMemberDto.getMockRateTableMembers();      
+      this.labEqDbsFacade.allRatetableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe(allRatetableMembers => {
+        if(allRatetableMembers) this.allRateTableMembers =  allRatetableMembers;
+      })
+
       // this.allLabEqRateTableDtos = MockLabEqRateTableDto.getMockRateTables();
       this.labEqDbsFacade.allRatetables$.pipe(takeUntil(this.unsubscribe)).subscribe(allRatetables => {
         if(allRatetables) this.allLabEqRateTableDtos =  allRatetables;
@@ -834,15 +834,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let databaseId = this.labEqRateTable.databaseId;
 
     this.allLabEqTradeDtos.forEach((trade) => {
-      let memberDto = allRateTableMemberDtos.firstOrDefault((mem) => mem.tradeId == trade.id);
+      let memberDto = this.allRateTableMembers.firstOrDefault((mem) => mem.tradeId == trade.id);
       if (!memberDto) {
         memberDto = new LabEqRateTableMemberDto();
-        memberDto.id = ''; // empty rate for now means there is no actual peristed member (yet)
+        memberDto.id = FieldUtils.createGuidString(); // empty rate for now means there is no actual peristed member (yet)
         memberDto.rateTableId = rateTableId;
         memberDto.tradeId = trade.id;
         memberDto.databaseId = databaseId;
         memberDto.hidden = false;
         memberDto.isDeleted = false;
+        this.labEqDbsFacade.createRatetableMembers(memberDto);
       }
 
       // const br: MemberBaseRate = { baseRate: 10, totalRate: 11 } as MemberBaseRate;

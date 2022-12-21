@@ -11,7 +11,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
   providedIn: 'root',
 })
 
-export class RatetableMemberResolverService {
+export class RatetableMemberResolverService implements Resolve<boolean> {
 
   constructor(
     private labEqDbFacade: LabEqDbsFacade,

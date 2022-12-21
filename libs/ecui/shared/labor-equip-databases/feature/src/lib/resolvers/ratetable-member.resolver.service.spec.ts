@@ -48,7 +48,7 @@ describe('RatetableMemberResolverService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call loadAllLabEqDbs on resolve', fakeAsync(() => {
+  it('should call loadAllRatetableMembers on resolve', fakeAsync(() => {
     const facadeStub = TestBed.inject(LabEqDbsFacade);
     const loadAllSpy = spyOn(facadeStub, 'loadAllRatetableMembers');
     const router = TestBed.inject(Router);
@@ -62,7 +62,7 @@ describe('RatetableMemberResolverService', () => {
     expect(loadAllSpy).toHaveBeenCalled();
   }));
 
-  it('should call loadAllLabEqDbs on resolve', fakeAsync(() => {
+  it('should call loadAllRatetableMembers on resolve', fakeAsync(() => {
     const facadeStub = TestBed.inject(LabEqDbsFacade);
     const loadAllSpy = spyOn(facadeStub, 'loadAllRatetableMembers');
     const router = TestBed.inject(Router);
@@ -76,7 +76,7 @@ describe('RatetableMemberResolverService', () => {
     expect(loadAllSpy).not.toHaveBeenCalled()
   }));
 
-  it('should NOT perform any redirects when there is an error loading databaes ', () => {
+  it('should NOT perform any redirects when there is an error loading ratetableMembers ', () => {
     const loadError = LabEqActions.RatetableMembersLoadError({ error: Error('error') });
     actions$ = hot('a', { a: loadError });
 

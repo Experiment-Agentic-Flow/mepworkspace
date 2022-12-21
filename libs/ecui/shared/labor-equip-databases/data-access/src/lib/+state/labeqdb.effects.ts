@@ -339,7 +339,7 @@ export class LabEqDbsEffects {
   ); 
 
   //RatetableMembers
-  loadLabEqRatetableMembers$ = createEffect(() =>
+  loadRatetableMembers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LabEqActions.LoadRatetableMembers),
       switchMap((_action) => {
