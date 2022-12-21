@@ -4,10 +4,12 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Match,
-  MatchExtended, MatchSelection, PatternSearchArea,
+  MatchExtended,
+  MatchSelection,
+  PatternSearchArea,
   ResultsToDraw,
   SearchResult,
-  SecondarySearchArea
+  SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -33,6 +35,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   subSearchId: string;
   dateTimeFormat: string;
   remainingSelectionCount = 0;
+  isAnyMatchSelected = false;
   allResultsSelected = false;
   selectedAutoCountStyleId: string;
   searchResult: SearchResult;
@@ -48,7 +51,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private mepDialogService: MepDialogService,
     private searchResultService: SearchResultService,
     private stylesFacade: StylesFacade,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
@@ -101,10 +104,14 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       });
 
     this.autocountFacade.selectedMatches$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedMatches) => {
+      this.isAnyMatchSelected = false;
       selectedMatches.forEach((matchSelected) => {
         const match = this.filteredMatches.find((match) => match.className === matchSelected.className);
         if (match) {
           match.selected = matchSelected.selected;
+          if (matchSelected.selected) {
+            this.isAnyMatchSelected = true;
+          }
         }
       });
     });

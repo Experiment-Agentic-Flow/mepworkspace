@@ -43,11 +43,12 @@
     </div>
 
     <div class="form-group" title="{{ t('deleteSelectedResults') }}">
-      <i
+      <button
         id="autoCountSearchResultDeleteSelectedResults"
-        class="ticons ticons-trash_outline action-icon icon-large"
+        class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
+        [disabled]="!isAnyMatchSelected"
         (click)="deleteSelectedMatches()"
-      ></i>
+      ></button>
     </div>
   </div>
 
