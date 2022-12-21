@@ -32,6 +32,7 @@ export interface DrawingsState {
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
+  drawingsListFilterText: string;
 }
 
 export const initialState: DrawingsState = {
@@ -57,6 +58,7 @@ export const initialState: DrawingsState = {
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
   activeSort: { sortBy: 'name', sortOrder: 'asc' },
+  drawingsListFilterText: '',
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -614,6 +616,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
 
+    case DrawingsActionTypes.SetDrawingsListFilterText: {
+      state = {
+        ...state,
+        drawingsListFilterText: action.text || '',
+      };
+      break;
+    }
+
     case DrawingsActionTypes.SortDrawings: {
       state = {
         ...state,
@@ -622,6 +632,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
           sortOrder: action.sortOrder,
         },
       };
+      break;
     }
   }
   return state;
