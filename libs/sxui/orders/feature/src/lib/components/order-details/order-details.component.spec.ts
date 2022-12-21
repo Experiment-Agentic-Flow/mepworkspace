@@ -111,8 +111,8 @@ describe('OrderDetailsComponent', () => {
     expect(component.orderForm.get('contactEmails').markAsDirty).toHaveBeenCalled();
   });
 
-  it('should reset form after order details have been received', () => {
-    component.orderForm.reset = jasmine.createSpy('reset');
+  it('should update form after order details have been received', () => {
+    component.orderForm.patchValue = jasmine.createSpy('patchValue');
 
     const requiredByDate = new Date();
     orderBehaviorSubject$.next({
@@ -140,7 +140,7 @@ describe('OrderDetailsComponent', () => {
       vendorCode: 'vendorCode-test',
     });
 
-    expect(component.orderForm.reset).toHaveBeenCalledWith(
+    expect(component.orderForm.patchValue).toHaveBeenCalledWith(
       {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
@@ -164,7 +164,7 @@ describe('OrderDetailsComponent', () => {
     fixture = TestBed.createComponent(OrderDetailsComponent);
     fixture.detectChanges();
 
-    spyOn(fixture.componentInstance.orderForm, 'reset');
+    spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
     const requiredByDate = new Date();
     orderSubject.next({
@@ -195,7 +195,7 @@ describe('OrderDetailsComponent', () => {
     const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
     expect(statusElement).toBeDefined();
 
-    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith(
+    expect(fixture.componentInstance.orderForm.patchValue).toHaveBeenCalledWith(
       {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
@@ -219,7 +219,7 @@ describe('OrderDetailsComponent', () => {
     fixture = TestBed.createComponent(OrderDetailsComponent);
     fixture.detectChanges();
 
-    spyOn(fixture.componentInstance.orderForm, 'reset');
+    spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
     const requiredByDate = new Date();
     orderSubject.next({
@@ -250,7 +250,7 @@ describe('OrderDetailsComponent', () => {
     const statusElement = fixture.debugElement.query(By.css('#orderStatus'));
     expect(statusElement).toBeDefined();
 
-    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith(
+    expect(fixture.componentInstance.orderForm.patchValue).toHaveBeenCalledWith(
       {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
@@ -889,7 +889,7 @@ describe('OrderDetailsComponent', () => {
 
   describe('Load Order', () => {
     it('should populate the order form with the values from the order model', () => {
-      component.orderForm.reset = jasmine.createSpy('reset');
+      component.orderForm.patchValue = jasmine.createSpy('patchValue');
 
       const expected = {
         id: 'order-2',
@@ -909,7 +909,7 @@ describe('OrderDetailsComponent', () => {
       orderBehaviorSubject$.next(expected);
 
       // Assert
-      expect(component.orderForm.reset).toHaveBeenCalledWith(
+      expect(component.orderForm.patchValue).toHaveBeenCalledWith(
         {
           status: expected.status,
           isEmailToSupplier: expected.isEmailToSupplier,
@@ -927,8 +927,6 @@ describe('OrderDetailsComponent', () => {
     });
 
     it('should populate the order contacts', () => {
-      component.orderForm.reset = jasmine.createSpy('reset');
-
       const expected = {
         id: 'order-2',
         status: OrderStatusEnum.Draft,

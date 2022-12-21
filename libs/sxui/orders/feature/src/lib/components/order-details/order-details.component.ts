@@ -121,7 +121,7 @@ export class OrderDetailsComponent implements OnInit {
         this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
-        this.orderForm.reset(
+        this.orderForm.patchValue(
           {
             status: this.order.status,
             isEmailToSupplier: this.order.isEmailToSupplier,
@@ -140,7 +140,7 @@ export class OrderDetailsComponent implements OnInit {
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
       pairwise(),
-      filter(([previousOrder, currentOrder]) => previousOrder.id != currentOrder.id)
+      filter(([previousOrder, currentOrder]) => previousOrder?.id != currentOrder?.id)
     );
     const saveOrderSuccess$ = this.ordersFacade.isSaveOrderSuccess$;
     const sendOrderSuccess$ = this.ordersFacade.isSendOrderSuccess$;
