@@ -56,10 +56,11 @@ namespace MEP.automation.core.Helpers
       SendKeys(elementName, Text, maxWaitMs);
     }
 
-    public void Click(By locator, int locatorIndex, double maxWaitMs = Times.MINUTE)
+    public IWebElement Click(By locator, int locatorIndex, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsClickable(locator, locatorIndex, maxWaitMs);
       element.Click();
+      return element;
     }
 
     public void Click(By locator, double maxWaitMs = Times.MINUTE)
@@ -361,13 +362,6 @@ namespace MEP.automation.core.Helpers
         result.Add(element.Text);
       }
       return result;
-    }
-
-    public void ClickAndSendKeys(By locator, int locatorIndex, string text, double maxWaitMs = Times.MINUTE)
-    {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, locatorIndex, maxWaitMs);
-      element.Click();
-      element.SendKeys(text);
     }
 
     public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE)
