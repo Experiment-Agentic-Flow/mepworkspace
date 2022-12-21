@@ -49,6 +49,7 @@
 .action-icon {
   @include trimble-toolbar-icon-wrapper;
   cursor: pointer;
+  position: inherit;
 }
 
 #searchConfidenceSlider {

@@ -10,11 +10,11 @@ import {
   MatchSelection,
   PatternSearchArea,
   ResultsToDraw,
-  SearchResult
+  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   DxoTooltipTestDoubleComponent,
-  DxSliderTestDoubleComponent
+  DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -428,6 +428,55 @@ describe('AutoCountSearchResultComponent', () => {
         expect(component.filteredMatches.length).toBe(3);
         expect(component.selectedAutoCountStyleId).toBe('changed-style-id');
         expect(component.currentConfidence).toBe(11);
+      });
+    });
+
+    describe('when selected matches are updated (observable emits again)', () => {
+      it('should set isAnyMatchSelected to false if there are no selected matches', () => {
+        const selectedMatchesSubject = new BehaviorSubject(
+          searchResult.matches.map((m) => ({
+            className: m.className,
+            searchId: searchResult.searchId,
+            selected: true,
+          }))
+        );
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        autocountFacade.selectedMatches$ = selectedMatchesSubject.asObservable();
+
+        createComponent().init(searchResult.searchId);
+
+        const nextMatchSelections = searchResult.matches.map((m) => ({
+          className: m.className,
+          searchId: searchResult.searchId,
+          selected: false,
+        }));
+        selectedMatchesSubject.next(nextMatchSelections);
+
+        expect(component.isAnyMatchSelected).toBe(false);
+      });
+
+      it('should set isAnyMatchSelected to true if any match is selected', () => {
+        const selectedMatchesSubject = new BehaviorSubject(
+          searchResult.matches.map((m) => ({
+            className: m.className,
+            searchId: searchResult.searchId,
+            selected: true,
+          }))
+        );
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        autocountFacade.selectedMatches$ = selectedMatchesSubject.asObservable();
+
+        createComponent().init(searchResult.searchId);
+
+        const nextMatchSelections = searchResult.matches.map((m) => ({
+          className: m.className,
+          searchId: searchResult.searchId,
+          selected: false,
+        }));
+        nextMatchSelections[1].selected = true;
+        selectedMatchesSubject.next(nextMatchSelections);
+
+        expect(component.isAnyMatchSelected).toBe(true);
       });
     });
   });
