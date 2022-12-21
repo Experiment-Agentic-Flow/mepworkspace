@@ -16,7 +16,8 @@
     [tableType]="rateTableType"
     (createItem)="OnRatetableCreate($event)"
     (updateItem)="OnRatetableUpdate($event)"
-    (deleteItem)="OnRatetableDelete($event)">
+    (deleteItem)="OnRatetableDelete($event)"
+    (selectedId)="OnSelectedRatetableIdChanged($event)">
   </twineworkspace-labor-equipment-dbs-table>
   
   <twineworkspace-labor-equipment-dbs-table 
