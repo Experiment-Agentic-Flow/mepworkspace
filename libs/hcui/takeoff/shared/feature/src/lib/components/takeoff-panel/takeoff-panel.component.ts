@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { distinctUntilChanged } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
@@ -20,7 +21,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   isOpen = false;
 
-  private takeoffPanelForm: FormGroup;
+  private unsubscribe$ = new Subject();
+  takeoffPanelForm: FormGroup;
 
   constructor(formBuilder: FormBuilder, private sharedTakeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
@@ -28,6 +30,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.toggleVisibilityOnOpenChange();
+  }
+
+  ngOnDestroy(): void {
+    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
+    this.unsubscribe$.next();
   }
 
   onPanelCloseClicked() {
@@ -46,14 +53,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   private toggleVisibilityOnOpenChange() {
-    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$.pipe(distinctUntilChanged()).subscribe((isOpen) => {
-      this.isOpen = isOpen;
-    });
-  }
-
-  onCommit() {}
-
-  ngOnDestroy(): void {
-    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
+    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
+      .subscribe((isOpen) => {
+        this.isOpen = isOpen;
+      });
   }
 }

@@ -56,7 +56,7 @@ export const measureTypeSelected = createAction(
 
 // Broadcast Events
 
-export const takeoffCommitted = createAction('[Shared Takeoff] Takeoff Committed');
+const takeoffCommitted = createAction('[Shared Takeoff] Takeoff Committed');
 
 const takeoffCountChanged = createAction('[Shared Takeoff] Takeoff Count Changed', props<{ updatedValue: number }>());
 

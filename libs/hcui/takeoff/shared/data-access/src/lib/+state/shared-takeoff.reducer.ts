@@ -19,13 +19,13 @@ export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 
 export interface SharedTakeoffState {
   activeTakeoff: ActiveTakeoff | undefined;
-  isTakefoffQuantityReadOnly: boolean;
+  isTakeoffQuantityReadOnly: boolean;
   isTakeoffPanelOpen: boolean;
 }
 
 export const initialState: SharedTakeoffState = {
   activeTakeoff: undefined,
-  isTakefoffQuantityReadOnly: false,
+  isTakeoffQuantityReadOnly: false,
   isTakeoffPanelOpen: false,
 };
 
@@ -42,7 +42,7 @@ export const sharedTakeoffReducer = createReducer(
   on(takeoffPanelClosed, cancelTakeoff, endTakeoff, (state) => ({
     ...state,
     activeTakeoff: undefined,
-    isTakefoffQuantityReadOnly: false,
+    isTakeoffQuantityReadOnly: false,
     isTakeoffPanelOpen: false,
   })),
   on(startTakeoff, (state, action) => ({
@@ -56,25 +56,23 @@ export const sharedTakeoffReducer = createReducer(
   })),
   on(updateTakeoffCount, (state, action) => ({
     ...state,
-    activeTakeoff: state.activeTakeoff
-      ? { ...state.activeTakeoff, count: action.count, isTakefoffQuantityReadOnly: true }
-      : state.activeTakeoff,
+    isTakeoffQuantityReadOnly: !!state.activeTakeoff,
+    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, count: action.count } : state.activeTakeoff,
   })),
   on(updateTakeoffLength, (state, action) => ({
     ...state,
-    activeTakeoff: state.activeTakeoff
-      ? { ...state.activeTakeoff, length: action.length, isTakefoffQuantityReadOnly: true }
-      : state.activeTakeoff,
+    isTakeoffQuantityReadOnly: !!state.activeTakeoff,
+    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, length: action.length } : state.activeTakeoff,
   })),
   on(takeoffCountCleared, (state) => ({
     ...state,
     activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, count: null } : state.activeTakeoff,
-    isTakefoffQuantityReadOnly: false,
+    isTakeoffQuantityReadOnly: false,
   })),
   on(takeoffLengthCleared, (state) => ({
     ...state,
     activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, length: null } : state.activeTakeoff,
-    isTakefoffQuantityReadOnly: false,
+    isTakeoffQuantityReadOnly: false,
   })),
   on(takeoffCountUpdated, (state, action) => ({
     ...state,
@@ -95,7 +93,7 @@ export const sharedTakeoffReducer = createReducer(
             length: null,
           }
         : state.activeTakeoff,
-      isTakefoffQuantityReadOnly: false,
+      isTakeoffQuantityReadOnly: false,
     };
   })
 );

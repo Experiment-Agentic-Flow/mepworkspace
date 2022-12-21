@@ -35,14 +35,6 @@ export class SharedTakeoffFacade {
     );
   }
 
-  takeoffFinished() {
-    this.store.dispatch(TakeoffActions.endTakeoff());
-  }
-
-  takeoffLaborLoaded() {}
-
-  takeoffPriceLoaded() {}
-
   // Commands
   updateTakeoffCount(count: number) {
     this.store.dispatch(TakeoffActions.updateTakeoffCount({ count }));
@@ -67,6 +59,7 @@ export class SharedTakeoffFacade {
       filter((count) => count !== undefined),
       distinctUntilChanged()
     );
+
     this.takeoffLength$ = this.store.select(TakeoffQuery.getTakeoffLength).pipe(
       filter((length) => length !== undefined),
       distinctUntilChanged()
