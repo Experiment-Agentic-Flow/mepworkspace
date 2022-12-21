@@ -7,7 +7,7 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject, throwError } from 'rxjs';
 
@@ -268,7 +268,7 @@ describe('AssembliesGridComponent', () => {
 
       initializeComponent();
 
-      component.selectedFolderValue = { id: 'testFolder' } as AssemblyFolder;
+      component.selectedFolderId = { id: 'testFolder' } as AssemblyFolder;
       component.hasNoFolders = false;
       fixture.detectChanges();
 
@@ -555,7 +555,7 @@ describe('AssembliesGridComponent', () => {
 
     initializeComponent();
 
-    expect(component.selectedFolderValue).toEqual(item);
+    expect(component.selectedFolderId).toEqual(item);
   });
 
   it('should set selectedFolderValue to null when selectedFolder is undefined ', () => {
@@ -564,7 +564,7 @@ describe('AssembliesGridComponent', () => {
 
     initializeComponent();
 
-    expect(component.selectedFolderValue).toEqual(null);
+    expect(component.selectedFolderId).toEqual(null);
   });
 
   it('should set hasAssemblies to false when selectedFolderValue is null', () => {
@@ -772,7 +772,7 @@ describe('AssembliesGridComponent', () => {
         },
       } as any;
 
-      component.selectedFolderValue = { path: '' } as any;
+      component.selectedFolderId = { path: '' } as any;
       spyOn(component, 'deleteRowFromGridDataSource');
       fixture.detectChanges();
 
@@ -805,7 +805,7 @@ describe('AssembliesGridComponent', () => {
         },
       } as any;
 
-      component.selectedFolderValue = { path: '' } as any;
+      component.selectedFolderId = { path: '' } as any;
       const deleteRowFromGridDataSourceSpy = spyOn(component, 'deleteRowFromGridDataSource');
       fixture.detectChanges();
 
@@ -833,7 +833,7 @@ describe('AssembliesGridComponent', () => {
 
       initializeComponent();
 
-      component.selectedFolderValue = { path: '' } as any;
+      component.selectedFolderId = { path: '' } as any;
       fixture.detectChanges();
 
       component.deleteSelectedAssemblyAction({ id: '1' } as Assembly);
@@ -1048,7 +1048,7 @@ describe('AssembliesGridComponent', () => {
         },
       } as any;
 
-      component.selectedFolderValue = { path: '' } as any;
+      component.selectedFolderId = { path: '' } as any;
       const dataSource = { items: () => {} };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
@@ -1071,7 +1071,7 @@ describe('AssembliesGridComponent', () => {
 
       initializeComponent();
 
-      component.selectedFolderValue = { path: '' } as any;
+      component.selectedFolderId = { path: '' } as any;
       fixture.detectChanges();
 
       component.duplicateSelectedAssembly({ id: '1' } as Assembly);
