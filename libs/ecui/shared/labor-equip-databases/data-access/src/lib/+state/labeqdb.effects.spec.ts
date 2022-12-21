@@ -543,15 +543,15 @@ describe(LabEqDbsEffects.name, () => {
         const serviceStub = TestBed.inject(RatetableService);
         spyOn(serviceStub, 'getRateTableMembersByTableId').and.returnValue(of([]) as any);
         actions = hot('-a-|', { a: LabEqActions.LoadRatetableMembers({ payload: 'RATETABLEMEMBERID' }) });
-        expect(effects.loadLabEqRatetableMembers$).toBeObservable(hot('-a-|', { a: LabEqActions.RatetableMembersLoaded({ payload: [] }) }));
+        expect(effects.loadRatetableMembers$).toBeObservable(hot('-a-|', { a: LabEqActions.RatetableMembersLoaded({ payload: [] }) }));
       });
   
-      it('should emit an error action when there has been error retrieving Ratetable', () => {
+      it('should emit an error action when there has been error retrieving RatetableMember', () => {
         actions = hot('a', { a: LabEqActions.LoadRatetableMembers({ payload: 'RATETABLEMEMBERID' }) });
         const serviceStub = TestBed.inject(RatetableService);
         spyOn(serviceStub, 'getRateTableMembersByTableId').and.returnValue(throwError('test-error'));
         const subject: LabEqDbsEffects = TestBed.inject(LabEqDbsEffects);
-        subject.loadLabEqRatetableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RatetableMembersLoadError.type));
+        subject.loadRatetableMembers$.subscribe((result) => expect(result.type).toEqual(LabEqActions.RatetableMembersLoadError.type));
       });
     });
 

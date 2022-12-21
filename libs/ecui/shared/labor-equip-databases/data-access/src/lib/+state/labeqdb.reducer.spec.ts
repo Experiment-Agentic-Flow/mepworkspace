@@ -445,7 +445,7 @@ describe('LabEqDbs Reducer', () => {
   });
 
   //RatetableMembers
-  describe('valid Ratetables actions ', () => {
+  describe('valid Ratetable members actions ', () => {
     it('should set loadedRatetableMembers as false on LoadRatetableMembers', () => {
       const state = { RatetableMembersLoaded: true };
       const action = LabEqActions.LoadRatetableMembers({payload:"DBID"});

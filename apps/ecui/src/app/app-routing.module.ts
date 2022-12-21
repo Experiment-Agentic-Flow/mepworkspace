@@ -32,6 +32,7 @@ import {
   LabEqDatabasesContainer,
   DatabaseTablesResolver,
   LabEqDatabaseTablesContainer,
+  RatetableMemberResolverService
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
@@ -83,7 +84,7 @@ const appRoutes: Routes = [
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
   { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
-  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
+  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[RatetableMemberResolverService] },
   {
     path: 'libraries/cost/keyquantitytypetable',
     component: KeyQuantityTypeTableComponent,

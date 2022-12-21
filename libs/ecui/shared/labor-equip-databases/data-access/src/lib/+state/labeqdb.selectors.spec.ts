@@ -643,7 +643,7 @@ describe('LabEqDbs Selectors', () => {
 
   //RatetableMembers
   describe("RatetableMembers", () => {
-    it('getAllRatetableMembers should return the list of ratetables', () => {
+    it('getAllRatetableMembers should return the list of ratetablemembers', () => {
       const results = LabEqDbsQuery.getAllRatetableMembers(storeState);
       const ratetableMemberId = getRatetableMemberId(results[1]);
 
@@ -651,13 +651,13 @@ describe('LabEqDbs Selectors', () => {
       expect(ratetableMemberId).toBe('RATETABLEMEMBERID2');
     });
 
-    it("getRatetableMembersLoaded() should return the current ' LabEqDbs Loaded' status", () => {
+    it("getRatetableMembersLoaded() should return the current ' ratetablemembers Loaded' status", () => {
       const result = LabEqDbsQuery.getRatetableMembersLoaded(storeState);
 
       expect(result).toBe(true);
     });
 
-    it("getRatetableMemberError() should return the current 'LabEqDbs Load Error' storeState", () => {
+    it("getRatetableMemberError() should return the current 'ratetablemembers Load Error' storeState", () => {
       const result = LabEqDbsQuery.getRatetableMembersError(storeState);
 
       expect(result).toBe(ERROR_MSG);

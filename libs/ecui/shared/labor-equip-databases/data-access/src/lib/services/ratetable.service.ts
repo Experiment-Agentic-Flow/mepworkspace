@@ -34,7 +34,7 @@ export class RatetableService {
   }
 
   getRateTableMembersByTableId(ratetableId: string): Observable<LabEqRateTableMemberDto[]> {
-    return this.httpClient.get<LabEqRateTableMemberDto[]>(this.baseUrl + '/getByTableId/' + ratetableId);
+    return this.httpClient.get<LabEqRateTableMemberDto[]>(this.baseUrl + '/rateTableMember/getByTableId/' + ratetableId);
   }
 
   createRatetableMember(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
