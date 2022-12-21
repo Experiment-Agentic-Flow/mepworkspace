@@ -5,6 +5,7 @@ import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Selectors', () => {
@@ -14,6 +15,7 @@ describe('LabEqDbs Selectors', () => {
   const getCrewsId = it => it['id'];
   const getBlendedRateTableId = it => it['id'];
   const getRatetableId = it => it['id'];
+  const getRatetableMemberId = it => it['id'];
   const UPDATEDERROR_MSG = 'No Updated Error';
 
   let storeState;
@@ -100,6 +102,28 @@ describe('LabEqDbs Selectors', () => {
         isDeleted,
         lastModified
     });
+    const labeqRatetableMember = (
+      id: string,
+      databaseId: string,
+      rateTableId: string = '',
+      tradeId: string = '',
+      hidden: boolean = false,
+      baseRates: MemberBaseRate[] = [],
+      userRates: MemberUserRate[] = [],
+      isDeleted: boolean = false,
+      lastModified: Date = new Date()
+      ): LabEqRateTableMemberDto => ({
+        id,
+        databaseId,
+        rateTableId,
+        tradeId,
+        hidden,
+        baseRates,
+        userRates,
+        isDeleted,
+        lastModified
+    });
+
     storeState = {
       labeqdb: {
         laborDatabases: [
@@ -168,11 +192,23 @@ describe('LabEqDbs Selectors', () => {
         ],
         ratetablesLoaded: true,
         errorOnRatetableLoad: ERROR_MSG,
-        createdratetable: undefined,
-        createdratetableId: undefined,
-        updatedratetable: undefined,
+        createdRatetable: undefined,
+        createdRatetableId: undefined,
+        updatedRatetable: undefined,
         updatedratetableError: undefined,
-        deletedratetableId: undefined
+        deletedRatetableId: undefined,
+        ratetableMembersList: [
+          labeqRatetableMember("RATETABLEMEMBERID1","DBID"),
+          labeqRatetableMember("RATETABLEMEMBERID2","DBID"),
+          labeqRatetableMember("RATETABLEMEMBERID3","DBID"),
+        ],
+        ratetableMembersLoaded: true,
+        errorOnRatetableMembersLoad: ERROR_MSG,
+        createdRatetableMember: undefined,
+        createdRatetableMemberId: undefined,
+        updatedRatetableMember: undefined,
+        updatedRatetableMemberError: undefined,
+        deletedRatetableMemberId: undefined
       }
     };    
   });
@@ -514,22 +550,23 @@ describe('LabEqDbs Selectors', () => {
     });
   })
 
+  //Ratetables
   describe("Ratetables", () => {
     it('getAllRatetables should return the list of ratetables', () => {
       const results = LabEqDbsQuery.getAllRatetables(storeState);
-      const tradeId = getRatetableId(results[1]);
+      const ratetableId = getRatetableId(results[1]);
 
       expect(results.length).toBe(3);
-      expect(tradeId).toBe('RATETABLEID2');
+      expect(ratetableId).toBe('RATETABLEID2');
     });
 
-    it("getRatetablesLoaded() should return the current ' LabEqRatetable Loaded' status", () => {
+    it("getRatetablesLoaded() should return the current ' LabEqDbs Loaded' status", () => {
       const result = LabEqDbsQuery.getRatetablesLoaded(storeState);
 
       expect(result).toBe(true);
     });
 
-    it("getRatetableError() should return the current 'LabEqRatetable Load Error' storeState", () => {
+    it("getRatetableError() should return the current 'LabEqDbs Load Error' storeState", () => {
       const result = LabEqDbsQuery.getRatetableError(storeState);
 
       expect(result).toBe(ERROR_MSG);
@@ -542,13 +579,13 @@ describe('LabEqDbs Selectors', () => {
       storeState = {
         labeqdb: {
           ...storeState.labeqdb,
-          updatedRatetableError: { LabEqCrew: LabEqRateTable, error: 'error' }
+          updatedRatetableError: { LabEqRatetable: LabEqRateTable, error: 'error' }
         }
       };
 
       result = LabEqDbsQuery.getUpdatedRatetableError(storeState);
       expect(result.error).toBe('error');
-      expect(result.LabEqCrew).toBe(LabEqRateTable);
+      expect(result.LabEqRatetable).toEqual(LabEqRateTable);
     });
 
     it("getCreatedRatetable() should return the current 'created' item", () => {
@@ -601,6 +638,113 @@ describe('LabEqDbs Selectors', () => {
       };
       result = LabEqDbsQuery.getDeletedRatetable(storeState);
       expect(result).toBe('RATETABLEID1');
+    });
+  })
+
+  //RatetableMembers
+  describe("RatetableMembers", () => {
+    it('getAllRatetableMembers should return the list of ratetablemembers', () => {
+      const results = LabEqDbsQuery.getAllRatetableMembers(storeState);
+      const ratetableMemberId = getRatetableMemberId(results[1]);
+
+      expect(results.length).toBe(3);
+      expect(ratetableMemberId).toBe('RATETABLEMEMBERID2');
+    });
+
+    it("getRatetableMembersLoaded() should return the current ' ratetablemembers Loaded' status", () => {
+      const result = LabEqDbsQuery.getRatetableMembersLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getRatetableMemberError() should return the current 'ratetablemembers Load Error' storeState", () => {
+      const result = LabEqDbsQuery.getRatetableMembersError(storeState);
+
+      expect(result).toBe(ERROR_MSG);
+    });
+
+    it("getUpdatedRatetableMemberError() should return the current 'updatederror' storeState", () => {
+      let result = LabEqDbsQuery.getUpdatedRatetableMemberError(storeState);
+      expect(result).toBeUndefined();
+      const LabEqRateTable = new LabEqRateTableMemberDto();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedRatetableMemberError: { LabEqRatetableMember: LabEqRateTable, error: 'error' }
+        }
+      };
+
+      result = LabEqDbsQuery.getUpdatedRatetableMemberError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.LabEqRatetableMember).toEqual(LabEqRateTable);
+    });
+
+    xit("getUpdatedRatetableMemberError() should return the current 'updatederror' storeState", () => {
+      let result = LabEqDbsQuery.getUpdatedRatetableMemberError(storeState);
+      expect(result).toBeUndefined();
+      const LabEqRateTable = new LabEqRateTableMemberDto();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedRatetableMembersError: { LabEqRateTable: LabEqRateTable, error: 'error' }
+        }
+      };
+
+      result = LabEqDbsQuery.getUpdatedRatetableMemberError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.LabEqRatetableMember).toBe(LabEqRateTable);
+    });
+
+    it("getCreatedRatetableMember() should return the current 'created' item", () => {
+      let result = LabEqDbsQuery.getCreatedRatetableMember(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdRatetableMember: storeState.labeqdb.ratetableMembersList[0],
+          createdRatetableMemberId: storeState.labeqdb.ratetableMembersList[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedRatetableMember(storeState);
+      expect(result.id).toBe('RATETABLEMEMBERID1');
+    });
+
+    it("getRatetableMemberCreatedId() should return the current 'created' RatetableMember id", () => {
+      let result = LabEqDbsQuery.getRatetableMemberCreatedId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdRatetableMember: storeState.labeqdb.ratetableMembersList[0],
+          createdRatetableMemberId: storeState.labeqdb.ratetableMembersList[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getRatetableMemberCreatedId(storeState);
+      expect(result).toBe('RATETABLEMEMBERID1');
+    });
+    it("getUpdatedRatetableMember() should return the current 'updated' item", () => {
+      let result = LabEqDbsQuery.getUpdatedRatetableMember(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedRatetableMember: storeState.labeqdb.ratetableMembersList[0]
+        }
+      };
+      result = LabEqDbsQuery.getUpdatedRatetableMember(storeState);
+      expect(result.id).toBe('RATETABLEMEMBERID1');
+    });
+    it("getDeletedRatetableMember() should return the current 'deleted' item", () => {
+      let result = LabEqDbsQuery.getDeletedRatetableMember(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          deletedRatetableMemberId: storeState.labeqdb.ratetableMembersList[0].id
+        }
+      };
+      result = LabEqDbsQuery.getDeletedRatetableMember(storeState);
+      expect(result).toBe('RATETABLEMEMBERID1');
     });
   })
 });

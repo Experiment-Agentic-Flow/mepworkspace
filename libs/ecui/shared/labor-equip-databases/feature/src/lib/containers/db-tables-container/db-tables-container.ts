@@ -47,7 +47,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     private labEqDbsFacade: LabEqDbsFacade,
     private licenseFacade: LicenseFacade,
     private _snackbarService: SnackbarService,
-    private translation: TranslocoService
+    private translation: TranslocoService,
+    private router: Router,
   ) {
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
@@ -171,5 +172,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   OnRatetableDelete(id: string) {
     this.labEqDbsFacade.deleteRatetableById(id);
+  }
+
+  OnSelectedRatetableIdChanged(id: string) {
+    this.labEqDbsFacade.setSelectedRatetableId(id);
+    this.router.navigate(["labor/ratetable/" + id]);
   }
 }
