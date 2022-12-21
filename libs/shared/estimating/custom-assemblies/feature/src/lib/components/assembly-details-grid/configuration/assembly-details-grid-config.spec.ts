@@ -1,15 +1,33 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './assembly-details-grid-config';
 
 describe('AssemblyDetailsGridConfig', () => {
   beforeEach(() => {
+    const assemblyDetailsGridColumnDefinitionStub = MockService(AssemblyDetailsGridColumnDefinition, {
+      itemDescription: {
+        dataField: 'itemDescription',
+      },
+      size: {
+        dataField: 'size',
+      },
+      base: {
+        dataField: 'base',
+      },
+      quantity: {
+        dataField: 'quantity.value',
+      },
+    })
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         AssemblyDetailsGridConfig,
-        AssemblyDetailsGridColumnDefinition,
+        { provide: AssemblyDetailsGridColumnDefinition, useFactory: () => assemblyDetailsGridColumnDefinitionStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
