@@ -50,6 +50,10 @@
   @include trimble-toolbar-icon-wrapper;
   cursor: pointer;
   position: inherit;
+
+  &:disabled, &:disabled:hover {
+    color: $col_gray_2;
+  }
 }
 
 #searchConfidenceSlider {

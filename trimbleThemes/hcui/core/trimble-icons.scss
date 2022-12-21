@@ -45,7 +45,7 @@
 
   &:disabled {
     @include svg-icon-color-applicator($col_gray_2);
-    & > i:before, & > button:before {
+    & > i:before {
       color: $col_gray_2;
       border-color: none;
     }
