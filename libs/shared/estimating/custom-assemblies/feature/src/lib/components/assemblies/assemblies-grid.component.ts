@@ -57,7 +57,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.setupGridOptions();
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      this.hasNoFolders = folders.length == 0;
+      const countWithoutDefaultFolders = folders.filter(e => e.parentId != null).length;
+
+      this.hasNoFolders = countWithoutDefaultFolders == 0;
     });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
