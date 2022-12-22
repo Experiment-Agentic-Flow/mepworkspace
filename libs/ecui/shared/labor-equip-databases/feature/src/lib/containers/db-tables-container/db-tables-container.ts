@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from "@angular/router";
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
