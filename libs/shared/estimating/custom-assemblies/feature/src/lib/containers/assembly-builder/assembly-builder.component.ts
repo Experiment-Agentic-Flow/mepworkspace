@@ -77,7 +77,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.viewer = this.assetManager.getViewer();
 
     this.assetManager.assemblyItemsUpdated();
-    this.assetManager.assemblySavedStatus();
+    //this.assetManager.assemblySavedStatus();
 
     this.assetManager.updatedItems$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
