@@ -219,6 +219,7 @@ export class CostLibrariesFacadeStub {
   // TODO: Finish
   get allCostlibraries$() { return of([]) }
   get costlibrariesWithCostCenters$() { return of([]) }
+  get loadError$() { return of([]) }
   updateCostLibrary() {}
   deleteCostLibrary() {}
   loadAll() {}

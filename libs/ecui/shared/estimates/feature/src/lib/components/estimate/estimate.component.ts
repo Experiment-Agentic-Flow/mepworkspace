@@ -3283,7 +3283,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   assignChosenCrew() {
-    // TODO: save changes
     const crew = this.chooseCrewComponent.state.selectedCrew;
     const rate = this.chooseCrewComponent.state.compositeRate;
     const cellIndexes = this.viewState.getSelectedCellIndexes();
@@ -3315,9 +3314,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       cit.costItem.code = "";
     }
 
-    // TODO: update the labor database
-    // TODO: update the labor ratetable
-    // TODO: update the labor ratetablecolumn
+    cit.costItem.labEqDatabaseId = this.chooseCrewComponent.state.selectedDatabase?.id;
+    cit.costItem.labEqRateTableName = this.chooseCrewComponent.state.selectedRateTable?.name;
+    cit.costItem.labEqRateTableColumnName = this.chooseCrewComponent.state.selectedColumn?.name;
 
     // create history and save changes
     const calculateTotalsPage = this.estimateItemCommandExecuter.processChangedEstimateItem(
@@ -3352,7 +3351,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     {
       this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
     } else if (isLaborCrewField) {
-      this.chooseCrewComponent.state.init(cit.costItem.code); //TODO: add the three other labeq parameters to state.init()
+      const labeqdb = cit.costItem.labEqDatabaseId ? this.chooseCrewComponent.state.allDatabases.find(db => db.id === cit.costItem.labEqDatabaseId) : undefined;
+      const labeqDbName = labeqdb ? labeqdb.name : "";
+      this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
       this.chooseCrewComponent.showSelectedValues();
       this.chooseCrewDialog.show();
     }
