@@ -5,17 +5,20 @@ import {
   ResultFilterCategory,
   SearchFilterCategory
 } from '@hcworkspace/shared/content-search/data-access';
-import {
-  DiscoveryItemResponse,
-  DiscoveryPropertyFilter,
-  DiscoverySearchFilter
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { Guid } from 'guid-typescript';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { DiscoverySearchService } from '../services/discovery-search.service';
+import {
+  DiscoveryItemResponse,
+  DiscoveryPropertyFilter,
+  DiscoverySearchFilter,
+  ProductClassification
+}
+from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
@@ -43,6 +46,15 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     }
 
     const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
+
+    pagedSearchParams.filters.forEach((category) => {
+      if (category.filterValue) {
+        searchOptions.filters.push({
+          property: category.filterKey,
+          values: category.filterValue,
+        });
+      }
+    });
 
     return this.discoverySearchService
       .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, searchOptions)
@@ -102,34 +114,24 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     );
   }
 
-  private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
-    return {
-      filters: [...this.contentFilters, ...resultFilters],
-      search: {
-        mode: 'end',
-        text: searchText,
-      },
-    } as DiscoverySearchFilter;
-  }
-
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     const drilldownFilters = [
       {
-        filterKey: 'componentGroup',
+        filterKey: ProductClassification.componentGroup,
         filterHeading: 'Component Group',
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
       },
       {
-        filterKey: 'manufacturerName',
-        filterHeading: 'Manufacturer ',
+        filterKey: ProductClassification.manufacturerName,
+        filterHeading: 'Manufacturer',
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
       },
     ];
-    return of(<any>drilldownFilters);
+    return of(drilldownFilters);
   }
 
   loadFilterSubCategories(
@@ -138,55 +140,40 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     parentCategories: SearchFilterCategory[] = []
   ): Observable<any[]> {
     const searchOptions = <DiscoverySearchFilter>{
-      filters: [
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        },
-      ],
+      filters: [...this.contentFilters]
     };
 
-    let nextCategoryKey: string;
-    let subCategoryHasChildren = true;
-    console.log({ categoryKey, categoryValue, parentCategories });
-
-    if (parentCategories.length === 0) {
-      // Root category selected. Load sub categories for the root category key
-      nextCategoryKey = categoryKey; 
-    } else {
-      // Child category selected.
-      // Add currently selected category and value to the filters
-      searchOptions.filters.push({ property: categoryKey, values: categoryValue });
-      
-      // Add all previously selected categories to the filters (ignoring root)
-      const selectedCategories = parentCategories.filter((x) => !!x.filterValue);
-      if (selectedCategories.length > 0) {
-        const existingCategoryFilters = selectedCategories.map((category) => {
-          return {
-            property: category.filterKey,
-            values: category.filterValue,
-          };
+    // Add any previously selected categories into the filters to be used for the next set of classifications
+    if (parentCategories.length > 0) {
+      const previouslySelectedCategories = parentCategories.filter((x) => !!x.filterValue);
+      previouslySelectedCategories.forEach((category) => {
+        searchOptions.filters.push({
+          property: category.filterKey,
+          values: category.filterValue,
         });
-        searchOptions.filters.push(...existingCategoryFilters);
-      }
-
-      // Set the next set of categories to load based on current category
-      switch (categoryKey) {
-        case 'componentGroup':
-          nextCategoryKey = 'productClass';
-          break;
-        case 'productClass':
-          nextCategoryKey = 'productType';
-          subCategoryHasChildren = false;
-          break;
-      }
+      });
     }
 
-    return this.discoverySearchService.componentClassifications(nextCategoryKey, searchOptions).pipe(
+    // Add the currently selected category to the filter when a value has been selected i.e. excluding top level categories
+    if (categoryValue) {
+      searchOptions.filters.push({ property: categoryKey, values: categoryValue });
+    }
+
+    // Set the next categories / classifications to load based on the currently selected category
+    let nextClassification: string;
+    switch (categoryKey) {
+      case ProductClassification.componentGroup:
+        nextClassification = parentCategories.length > 0 ? ProductClassification.productClass : categoryKey;
+        break;
+      case ProductClassification.manufacturerName:
+        nextClassification = parentCategories.length > 0 ? ProductClassification.componentGroup : categoryKey;
+        break;
+      case ProductClassification.productClass:
+        nextClassification = ProductClassification.productType;
+        break;
+    }
+
+    return this.discoverySearchService.componentClassifications(nextClassification, searchOptions).pipe(
       map((response) => {
         const subCategories = response.classifications.items.map((classification) => {
           return {
@@ -194,11 +181,21 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
             filterHeading: classification,
             filterKey: response.classifyBy,
             filterValue: [classification],
-            hasChildren: subCategoryHasChildren,
+            hasChildren: response.classifyBy !== ProductClassification.productType,
           } as SearchFilterCategory;
         });
         return subCategories;
       })
     );
+  }
+
+  private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
+    return {
+      filters: [...this.contentFilters, ...resultFilters],
+      search: {
+        mode: 'end',
+        text: searchText,
+      },
+    } as DiscoverySearchFilter;
   }
 }
