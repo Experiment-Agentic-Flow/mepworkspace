@@ -216,8 +216,7 @@ describe('AssembliesGridComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const assembly: Assembly = {
         id: '123',
-        path: '',
-        assemblyDescription: 'assemblyDescription',
+        path: '',        
         createdDate: null,
         createdBy: 'createdBy',
         modifiedDate: null,
@@ -267,8 +266,7 @@ describe('AssembliesGridComponent', () => {
       const assembliesService = TestBed.inject(AssembliesService);
       const assembly: Assembly = {
         id: '123',
-        path: '',
-        assemblyDescription: 'assemblyDescription',
+        path: '',        
         createdDate: null,
         createdBy: 'createdBy',
         modifiedDate: null,
@@ -1034,8 +1032,7 @@ describe('AssembliesGridComponent', () => {
     it('should call duplicateAssembly', () => {
       const assembly: Assembly = {
         id: '123',
-        path: '',
-        assemblyDescription: 'assemblyDescription',
+        path: '',        
         createdDate: null,
         createdBy: 'createdBy',
         modifiedDate: null,

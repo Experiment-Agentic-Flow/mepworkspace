@@ -307,8 +307,7 @@ describe('Assemblies Reducer', () => {
   it('createAssembly - should  set selectedAssembly null and empty assemblyItems', () => {
     const createAssemblyAction = AssembliesActions.createAssembly();
     initialState.selectedAssembly = {
-      id: '1',
-      assemblyDescription: 'name',
+      id: '1',      
       createdDate: new Date().toString(),
       createdBy: 'somebody',
       modifiedDate: new Date().toString(),
