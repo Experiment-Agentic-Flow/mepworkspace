@@ -1,5 +1,5 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { SimpleColumnInfo } from "../../../../../../utils-common/src";
+import { FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { LabEqItemRow } from "./labeqitemrow";
 import {
   FindState,
@@ -8,7 +8,6 @@ import {
   MoreKeys,
   SnackbarService
 } from "@hcworkspace/ecui/ui-common"
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
 
 export enum TableId {
   databases = "databases",

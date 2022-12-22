@@ -79,8 +79,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public keyQuantityTypes: RepositoryById<KeyQuantityType>;
     public units: RepositoryByKey<UnitWithCode>;
     public totalsPageItems: RepositoryById<TotalsPageItem>;
-    public labEqCrews: RepositoryByKeys<LabEqCrew>;
-    public labEqFleets: RepositoryByKeys<LabEqCrew>;
+    public labEqCrews: RepositoryByKeys<LabEqCrewOrFleet>;
+    public labEqFleets: RepositoryByKeys<LabEqCrewOrFleet>;
     public labEqLaborRateTables: RepositoryByKeys<LabEqRateTable>;
     public labEqEquipmentRateTables: RepositoryByKeys<LabEqRateTable>;
     public labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>;
@@ -191,9 +191,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.keyQuantityTypes = new RepositoryById<KeyQuantityType>(undefined, undefined);
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
         
-        let crewCompoundKey = [FieldPath.nameof<LabEqCrew>("databaseId"), FieldPath.nameof<LabEqCrew>("code")];
-        this.labEqCrews = new RepositoryByKeys<LabEqCrew>(crewCompoundKey);
-        this.labEqFleets = new RepositoryByKeys<LabEqCrew>(crewCompoundKey);
+        let crewCompoundKey = [FieldPath.nameof<LabEqCrewOrFleet>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
+        this.labEqCrews = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
+        this.labEqFleets = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
 
         let rtCompoundKey = [FieldPath.nameof<LabEqRateTable>("databaseId"), FieldPath.nameof<LabEqRateTable>("name")];
         this.labEqLaborRateTables = new RepositoryByKeys<LabEqRateTable>(rtCompoundKey);
@@ -1161,14 +1161,14 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 }
 
 
-export interface LabEqTrade {
+export interface LabEqTradeOrPiece {
   id: string;
   databaseId: string;
   code: string;
   name: string; 
 }
 
-export interface LabEqCrew {
+export interface LabEqCrewOrFleet {
   id: string;
   databaseId: string;
   code: string;

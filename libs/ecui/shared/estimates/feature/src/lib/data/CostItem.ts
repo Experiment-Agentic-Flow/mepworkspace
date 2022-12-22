@@ -1,5 +1,5 @@
 import { EstimatingEntity } from './TwineRec';
-import { Estimate, LabEqCrew, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn, LabEqRateTableMember } from './Estimate';
+import { Estimate, LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn, LabEqRateTableMember } from './Estimate';
 import { EstimateItem } from './EstimateItem';
 import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
@@ -10,8 +10,6 @@ import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqBaseRateColumnRowComponent } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/components/base-rate-column-row/base-rate-column-row.component";
-//import { environment } from 'apps/ecui/src/environments/environment';
 
 // tslint:disable:member-ordering
 
@@ -751,6 +749,16 @@ export class CostItem extends CostItemBase {
       })
     }
 */
+
+    static isLabEqFieldName(fieldName: string): boolean {
+      return fieldName === CostItem.nameof("code") || 
+        fieldName === CostItem.nameof("labEqDatabaseId") || 
+        fieldName === CostItem.nameof("labEqDatabaseName") || 
+        fieldName === CostItem.nameof("labEqRateTableName") || 
+        fieldName === CostItem.nameof("labEqRateTableColumnName");
+    }    
+
+
     recalcOnLabEqChange(fieldName: string, oldValue: string): boolean {
         let costItem = this;
         let isEquipment = costItem.costType.costCategory === CostCategory.Equipment;
@@ -759,12 +767,8 @@ export class CostItem extends CostItemBase {
         if ( ! (isLabor || isEquipment))
             return false;
 
-        if (fieldName !== CostItem.nameof("code") && 
-            fieldName !== CostItem.nameof("labEqDatabaseName") &&
-            fieldName !== CostItem.nameof("labEqRateTableName") && 
-            fieldName !== CostItem.nameof("labEqRateTableColumnName")) {
+        if ( ! CostItem.isLabEqFieldName(fieldName))
             return false;
-        }            
 
         const labEqDatabases = this.estimate.labEqDatabases;
         const labEqCrewsFleets = isLabor ? this.estimate.labEqCrews : this.estimate.labEqFleets;
@@ -777,21 +781,40 @@ export class CostItem extends CostItemBase {
     recalcOnLabEqChangeFromLabEqData(
       fieldName: string,
       labEqDatabases: RepositoryById<LabEqDatabase>, 
-      labEqCrewsFleets: RepositoryByKeys<LabEqCrew>, 
+      labEqCrewsFleets: RepositoryByKeys<LabEqCrewOrFleet>, 
       labEqRateTables: RepositoryByKeys<LabEqRateTable>,
       labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>): boolean {
         let costItem = this;        
+        //let oldLabEqDatabaseId = costItem.labEqDatabaseId;
+        let newLabEqDatabaseId = costItem.labEqDatabaseId;
 
-        let selectedDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == costItem.labEqDatabaseId);
-        // TODO: if selectedDatabase in undefined, then labEqDatabaseId is not a valid id and the rest of the stuff will not find data 
+        let selectedDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == newLabEqDatabaseId);
+        if ( ! selectedDatabase) {
+          costItem.labEqDatabaseId = ""              
+          newLabEqDatabaseId = "";
+        }
 
-        if (fieldName === CostItem.nameof("labEqDatabaseName")) {
-            if ( ! costItem.labEqDatabaseId) {
+        if (fieldName === CostItem.nameof("labEqDatabaseId") || fieldName === CostItem.nameof("labEqDatabaseName")) {
+            // if (fieldName === CostItem.nameof("labEqDatabaseName")) {
+            //     // this id already got changed, but we want to detect the change later, so put it back 
+            //     let newDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == newLabEqDatabaseId);
+            //     let oldDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.name == oldValue);
+            //     //newLabEqDatabaseId = costItem.labEqDatabaseId;
+            //     oldLabEqDatabaseId = oldDatabase ? oldDatabase.id : "";
+            //     costItem.labEqDatabaseId = oldLabEqDatabaseId;
+            // } else if (fieldName === CostItem.nameof("labEqDatabaseId")) {
+            //   let newDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == newLabEqDatabaseId);
+            //   let oldDatabase = this.estimate.labEqDatabases.firstOrDefault(db => db.id == oldValue);
+            //   newLabEqDatabaseId = costItem.labEqDatabaseId;
+            //   oldLabEqDatabaseId = oldDatabase ? oldDatabase.id : "";
+            // }
+
+            if ( ! newLabEqDatabaseId) {
                 costItem.labEqRateTableName = "";
                 costItem.labEqRateTableColumnName = "";
                 costItem.code = "";            
             } else {
-                const selectedCrewOrFleet = labEqCrewsFleets.getByKeys([costItem.labEqDatabaseId, costItem.code]);
+                const selectedCrewOrFleet = labEqCrewsFleets.getByKeys([newLabEqDatabaseId, costItem.code]);
                 if ( ! selectedCrewOrFleet) {
                     costItem.code = "";            
                 }
@@ -799,12 +822,12 @@ export class CostItem extends CostItemBase {
                 let selectedRateTable: LabEqRateTable;
                 if ( ! costItem.labEqRateTableName) {
                     // TODO: is this a reasonable idea?  If only one rate table in this db, just choose it for the user?
-                    const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === costItem.labEqDatabaseId);
+                    const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
                     if (labEqRateTablesThisDatabase.length === 1) {
                         selectedRateTable = labEqRateTablesThisDatabase[0]; 
                     }
                 } else if (costItem.labEqRateTableName) {
-                    selectedRateTable = labEqRateTables.getByKeys([costItem.labEqDatabaseId, costItem.labEqRateTableName]);
+                    selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.labEqRateTableName]);
                 }
 
                 if ( ! selectedRateTable) {
@@ -832,7 +855,7 @@ export class CostItem extends CostItemBase {
             if ( ! costItem.labEqRateTableName) {
                 costItem.labEqRateTableColumnName = "";
             } else {
-                const selectedRateTable = labEqRateTables.getByKeys([costItem.labEqDatabaseId, costItem.labEqRateTableName]);
+                const selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.labEqRateTableName]);
                 if ( ! selectedRateTable) {
                     costItem.labEqRateTableColumnName = "";
                 } else {
@@ -853,13 +876,15 @@ export class CostItem extends CostItemBase {
             }
         } 
 
-        if ( ! (costItem.code && costItem.labEqDatabaseId && costItem.labEqRateTableName && costItem.labEqRateTableColumnName))
+        // The current rule is that is we do not have a complete set, do not change the rate.
+        // Another option would be to change the rateto zero, but we are not doing that
+        if ( ! (costItem.code && newLabEqDatabaseId && costItem.labEqRateTableName && costItem.labEqRateTableColumnName))
             return false;
 
         return costItem.labEqRecalculateRate(labEqDatabases, labEqCrewsFleets, labEqRateTables, labEqRateTableMembers);
     }
 
-    labEqRecalculateRate(labEqDatabases: Enumerable<LabEqDatabase>, labEqCrewsFleets: Enumerable<LabEqCrew>, labEqRateTables: Enumerable<LabEqRateTable>, labEqRateTableMembers: Enumerable<LabEqRateTableMember>) {
+    labEqRecalculateRate(labEqDatabases: Enumerable<LabEqDatabase>, labEqCrewsFleets: Enumerable<LabEqCrewOrFleet>, labEqRateTables: Enumerable<LabEqRateTable>, labEqRateTableMembers: Enumerable<LabEqRateTableMember>) {
         let costItem = this;
         let crewRate = 0;
         let compositeRate = 0;
@@ -924,9 +949,14 @@ export class CostItem extends CostItemBase {
         // this.dumpNumericFields("before: ", costItem);
 
         try {
+            if (CostItem.isLabEqFieldName(fieldName)) {
+              const newValue = this[fieldName];
+              this[fieldName] = oldValue;
+              costItem[fieldName] = newValue;
             // see if this fields is a labEq field that recalcs rate, if so recalc from that rate
-            if (costItem.recalcOnLabEqChange(fieldName, oldValue))
-                fieldName = CostItem.nameof("rate");
+              if (costItem.recalcOnLabEqChange(fieldName, oldValue))
+                  fieldName = CostItem.nameof("rate");
+            }
 
             switch (fieldName) {
                 case CostItem.nameof("rate"): {
@@ -1420,6 +1450,7 @@ export class CostItem extends CostItemBase {
                 }
 
                 case CostItem.nameof("code"): 
+                case CostItem.nameof("labEqDatabaseId"): 
                 case CostItem.nameof("labEqDatabaseName"): 
                 case CostItem.nameof("labEqRateTableName"): 
                 case CostItem.nameof("labEqRateTableColumnName"): {
@@ -2068,6 +2099,9 @@ export class CostItem extends CostItemBase {
           return true;
         }
 
+        if (costItem.code || costItem.labEqDatabaseId || costItem.labEqRateTableName || costItem.labEqRateTableName) {
+          return true;
+        }
 
         //TODO: will we have the concept of a Material Supplier  WBS and a Subcontractor WBS?  If so, adjustments should be made...
 

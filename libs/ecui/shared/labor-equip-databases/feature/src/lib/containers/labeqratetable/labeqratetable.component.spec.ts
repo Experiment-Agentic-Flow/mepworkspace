@@ -3,7 +3,6 @@ import { Menu } from "@grapecity/wijmo.input";
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
 import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
 //import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
-import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
@@ -18,7 +17,6 @@ BaseRateColumn,
 UserRateColumn} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { ChangeDetectorRef, Component, ElementRef, Input } from "@angular/core";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {
   SnackbarService,
@@ -38,12 +36,10 @@ import {
   SpreadsheetRowCellCommandNames,
   SpreadsheetComponent,
   CommandInfo,
-  UiCommonModule,
-  TextInputLogic,
-  ViewInfo
+  UiCommonModule
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   TradePieceListCheckBoxChange,
@@ -56,6 +52,8 @@ import { StateService } from 'libs/ecui/shared/components/src/application-servic
 import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
 import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+// import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
+// import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
 describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
@@ -201,6 +199,8 @@ describe(LabEqRateTableComponent.name, () => {
       declarations: [
         LabEqRateTableComponent, 
         TradePieceListSidePanelComponent, 
+        //LabEqBaseRateColumnRowComponent, 
+        //LabEqUserRateColumnRowComponent, 
         CustomCheckBoxComponent,
         TextInputComponent, 
         FormatDatePipe,        

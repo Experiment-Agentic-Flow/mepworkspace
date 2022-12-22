@@ -11,13 +11,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
-import {
-  GridOptions,
-  GridOptionsPopupComponent,
-  RowHeight,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+import { Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
@@ -44,18 +38,20 @@ import {
   SpreadsheetColumnCommandNames,
   TextInputValidator,
   ToolbarItem,
-} from '@hcworkspace/ecui/ui-common';
-import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
-import {
+  SpreadsheetComponent,
+  GridOptionsPopupComponent,
+  SidePanelComponent,
+  TablePopupComponent,
+  BsComponentModalComponent,
   BsConfirmModalComponent,
-  ConfirmModalData,
-} from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
-import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
-import {
+  SnackbarService,
+  SpreadsheetClipboard,
+  ViewColumnInfo,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-} from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
+  ViewConditionInfo,
+  ViewSelection,
+} from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
   CommandRouter,
@@ -73,22 +69,13 @@ import {
   UndoRedoStack,
   ViewPopupComponent,
   TextInputComponent,
+  SelectDialogComponent,
+  ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
-import { ViewColumnInfo, ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-import {
-  SelectionCellRange,
-  ViewSelection,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
-import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
+
 import { HostListener } from '@angular/core';
-import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
-import { StateService } from 'libs/ecui/shared/estimates/feature/src/lib/application-services/state.service';
 import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
-import { EstimateAutoCompleteCustomEditor } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
   BaseRateColumn,
@@ -117,6 +104,8 @@ import {
   TradePieceListCheckBoxChange,
   TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+//import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
+//import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
 export enum PtbItemNames {
   Info = 'info',

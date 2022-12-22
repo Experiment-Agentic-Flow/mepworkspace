@@ -42,6 +42,7 @@ export class TableComponent implements OnInit {
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;
+  @Input() disabled = false;
   @Input() tableTitle: string;
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;
@@ -619,6 +620,9 @@ export class TableComponent implements OnInit {
   }
 
   isDisabledRow(rowIndex: number) {
+      if (this.disabled)
+        return true;
+
       for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);
         if ( ! logic)
