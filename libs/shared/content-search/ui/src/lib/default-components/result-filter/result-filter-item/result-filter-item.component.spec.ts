@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { ResultFilterItemComponent } from './result-filter-item.component';
 import { ResultFilterCategory } from '../../../models/result-filter-category';
 import { FormsModule } from '@angular/forms';
-import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ResultFilterItemComponent', () => {
   let component: ResultFilterItemComponent;
@@ -11,7 +11,7 @@ describe('ResultFilterItemComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule],
+      imports: [FormsModule, TranslocoTestingModule],
       declarations: [ResultFilterItemComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
@@ -44,7 +44,7 @@ describe('ResultFilterItemComponent', () => {
   });
 
   describe('Filter Category Items', () => {
-    it('should show maximum 5 result filter category items', () => {
+    it('should show maximum 4 result filter category items initially', () => {
       component.ngOnChanges({
         filterCategory: {
           currentValue: {
@@ -67,8 +67,39 @@ describe('ResultFilterItemComponent', () => {
       });
       fixture.detectChanges();
 
+      const filterItems = fixture.debugElement.queryAll(By.css('.result-filter-item .filter-item'));
+      expect(filterItems.length).toEqual(4);
+    });
+
+    it('should show all filter category items after clicking the show more option ', () => {
+      component.ngOnChanges({
+        filterCategory: {
+          currentValue: {
+            filterTitle: 'Manufacturer',
+            filterItems: [
+              { description: 'manufacturer-1', isSelected: false },
+              { description: 'manufacturer-2', isSelected: false },
+              { description: 'manufacturer-3', isSelected: false },
+              { description: 'manufacturer-4', isSelected: false },
+              { description: 'manufacturer-5', isSelected: false },
+              { description: 'manufacturer-6', isSelected: false },
+              { description: 'manufacturer-7', isSelected: false },
+              { description: 'manufacturer-8', isSelected: false },
+              { description: 'manufacturer-9', isSelected: false },
+              { description: 'manufacturer-10', isSelected: false },
+              { description: 'manufacturer-11', isSelected: false },
+            ],
+          } as ResultFilterCategory,
+        } as any,
+      });
+
+      const showMoreOption = fixture.debugElement.query(By.css('.show-more')).nativeElement as HTMLDivElement;
+      showMoreOption.click();
+
+      fixture.detectChanges();
+
       const filterItems = fixture.debugElement.queryAll(By.css('.filter-item'));
-      expect(filterItems.length).toEqual(10);
+      expect(filterItems.length).toEqual(11);
     });
   });
 
@@ -103,6 +134,42 @@ describe('ResultFilterItemComponent', () => {
       inputs[0].click();
 
       expect(component.filterItemSelectionChanged.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Show more filters option', () => {
+    it('should be visible when there are more than 4 filter category items', () => {
+      const showMoreOption = fixture.debugElement.query(By.css('.show-more')).nativeElement as HTMLDivElement;
+      fixture.detectChanges();
+
+      expect(showMoreOption).toBeTruthy();
+    });
+
+    it('should become invisible when there are more than 4 filter category items and click the option', () => {
+      component.showMoreFilters();
+      fixture.detectChanges();
+
+      const showMoreOption = fixture.debugElement.query(By.css('.show-more'))?.nativeElement as HTMLDivElement;
+      expect(showMoreOption).toBeFalsy();
+    });
+
+    it('should not be visible when there are less than 4 filter category items', () => {
+      component.ngOnChanges({
+        filterCategory: {
+          currentValue: {
+            filterTitle: 'Manufacturer',
+            filterItems: [
+              { description: 'manufacturer-1', isSelected: false },
+              { description: 'manufacturer-2', isSelected: false },
+              { description: 'manufacturer-3', isSelected: false },
+            ],
+          } as ResultFilterCategory,
+        } as any,
+      });
+      fixture.detectChanges();
+
+      const showMoreOption = fixture.debugElement.query(By.css('.show-more'))?.nativeElement as HTMLDivElement;
+      expect(showMoreOption).toBeFalsy();
     });
   });
 });

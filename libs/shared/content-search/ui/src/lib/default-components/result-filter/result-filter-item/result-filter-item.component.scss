@@ -1,3 +1,5 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 .filter-title {
   padding-bottom: 5px;
 
@@ -21,5 +23,31 @@
     flex: 2 100%;
     font-size: 12px;
     margin-top: 3px;
+  }
+}
+
+.show-more {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: $col_trimble_blue;
+  font-weight: 700;
+
+  .ticons {
+    font-size: 17px;
+  }
+
+  .show-more-text {
+    font-size: 10px;
+  }
+
+  &:hover {
+    cursor: pointer;
+
+    .show-more-text {
+      text-decoration: underline;
+    }
   }
 }
