@@ -14,11 +14,15 @@ import { AuthenticatedHeaderComponent } from './authenticated-header.component';
 import { CustomerRole } from '../../../models/customer-role';
 import { ModalService } from '../../../services/modal.service';
 import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { MockFactory } from '../../../../testing/mock-factory';
+import { CustomerService } from '../../../services/customer.service';
+import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
 
 describe('AuthenticatedHeaderComponent', () => {
   let component: AuthenticatedHeaderComponent;
   let fixture: ComponentFixture<AuthenticatedHeaderComponent>;
 
+  const mockStateService = new MockStateService();
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AuthenticatedHeaderComponent],
@@ -27,8 +31,9 @@ describe('AuthenticatedHeaderComponent', () => {
         BsModalService,
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: UserService, useClass: MockUserService },
-        { provide: StateService, useClass: MockStateService },
-        { provide: ModalService, useClass: MockModalService}
+        { provide: StateService, useValue: mockStateService },
+        { provide: ModalService, useClass: MockModalService},
+        { provide: CustomerService, useClass: MockCustomerService }
       ]
     });
   });
@@ -36,6 +41,9 @@ describe('AuthenticatedHeaderComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AuthenticatedHeaderComponent);
     component = fixture.componentInstance;
+    mockStateService.setEffectiveRole(CustomerRole.manufacturer);
+    mockStateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    mockStateService.setEffectiveChildCustomer(MockFactory.getChildCompany());
     fixture.detectChanges();
   });
 
@@ -60,7 +68,6 @@ describe('AuthenticatedHeaderComponent', () => {
   });
 
   it('should show a modal window when openModalProfile is called', () => {
-    const mockStateService = TestBed.inject(StateService);
     mockStateService.setEffectiveRole(CustomerRole.internal);
     component.openModalProfile(false);
     expect(component.bsModalRef).toBeDefined();

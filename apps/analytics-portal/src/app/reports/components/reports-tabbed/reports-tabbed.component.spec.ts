@@ -19,8 +19,6 @@ import { ModalService } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
 import { StorageService } from '../../../services/storage.service';
-import { UserService } from '../../../services/user.service';
-import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
 import * as models from 'powerbi-models';
 import { ReportsTabbedComponent } from './reports-tabbed.component';
 import { of, throwError } from 'rxjs';
@@ -44,10 +42,10 @@ describe('ReportsTabbedComponent', () => {
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
         { provide: LogService, useClass: MockLogService },
-        { provide: ModalService, useClass: MockModalService },
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
+        { provide: ModalService, useClass: MockModalService},
         { provide: InternalNotificationService, useClass: MockInternalNotificationService}
       ],
       imports: [HttpClientModule,
@@ -67,6 +65,8 @@ describe('ReportsTabbedComponent', () => {
     jasmine.clock().mockDate(new Date());
     fixture = TestBed.createComponent(ReportsTabbedComponent);
     component = fixture.componentInstance;
+    component.stateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    component.stateService.setEffectiveChildCustomer(MockFactory.getChildCompany());
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     fixture.detectChanges();
   });
@@ -99,34 +99,37 @@ describe('ReportsTabbedComponent', () => {
 
   it('should return true with an internal role when calling isInternalRoleSelected', () => {
     const mock = TestBed.inject(StateService);
-    mock.setEffectiveRole(CustomerRole.internal);
+    mock.setEffectiveParentCustomer({
+      id: 999,
+      name: 'internaltest',
+      role: CustomerRole.internal
+    });
     expect(component.isInternalRoleSelected).toEqual(true);
   });
 
   it('should return false with an external role when calling isInternalRoleSelected', () => {
     const mock = TestBed.inject(StateService);
 
-    mock.setEffectiveRole(CustomerRole.contractor);
-    expect(component.isInternalRoleSelected).toEqual(false);
+    mock.setEffectiveParentCustomer({
+      id: 999,
+      name: 'test',
+      role: CustomerRole.manufacturer
+    });
 
-    mock.setEffectiveRole(CustomerRole.distributor);
-    expect(component.isInternalRoleSelected).toEqual(false);
-
-    mock.setEffectiveRole(CustomerRole.manufacturer);
     expect(component.isInternalRoleSelected).toEqual(false);
   });
 
   it('should return true from isChildCustomerSelected when currentParentCustomerId is different from currentChildCustomerId', () => {
     const mock = TestBed.inject(StateService);
-    mock.setEffectiveParentCustomerId('999');
-    mock.setEffectiveChildCustomerId('998');
+    mock.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    mock.setEffectiveChildCustomer(MockFactory.getChildCompany());
     expect(component.isChildCustomerSelected).toEqual(true);
   });
 
   it('should return false from isChildCustomerSelected when currentParentCustomerId is the same as currentChildCustomerId', () => {
     const mock = TestBed.inject(StateService);
-    mock.setEffectiveParentCustomerId('999');
-    mock.setEffectiveChildCustomerId('999');
+    mock.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    mock.setEffectiveChildCustomer(MockFactory.getParentCompany());
     expect(component.isChildCustomerSelected).toEqual(false);
   });
 
@@ -167,101 +170,6 @@ describe('ReportsTabbedComponent', () => {
     expect(component.user).toEqual(user);
   });
 
-  it('should set the reports when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    component.initReportDisplay(mockReports, []);
-    expect(component.reports).toEqual(mockReports);
-  });
-
-  it('should set the child customers when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.childCustomers).toEqual(mockCustomers);
-  });
-
-  it('should set showChooseCompanyButton to true for external users with child customers when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
-    component.user = MockFactory.getMockUserManufacturer();
-    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.showChooseCompanyButton).toEqual(true);
-  });
-
-  it('should set showChooseCompanyButton to true for external users if a child company is selected when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
-    component.user = MockFactory.getMockUserManufacturer();
-    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
-    component.stateService.setEffectiveChildCustomer('999');
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.showChooseCompanyButton).toEqual(true);
-  });
-
-  it('should not set showChooseCompanyButton to true for internal users when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    component.user = MockFactory.getMockUserInternal();
-    component.initReportDisplay(mockReports, []);
-    expect(component.showChooseCompanyButton).toEqual(false);
-  });
-
-  it('should set showChooseCompanyButton to false for external users with no child customers when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
-    component.user = MockFactory.getMockUserManufacturer();
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.showChooseCompanyButton).toEqual(false);
-  });
-
-  it('should show a modal window when calling showChooseCompany', () => {
-    const mockModalService = TestBed.inject(ModalService);
-    const modal = TestBed.createComponent(ChooseCompanyComponent);
-    const mockModalRef = {
-      content: modal.componentInstance
-    } as BsModalRef;
-
-    const spy = spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    component.showChooseCompany();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should close the modal window when the closeEvent is emitted', () => {
-    const mockModalService = TestBed.inject(ModalService);
-    const modal = TestBed.createComponent(ChooseCompanyComponent);
-    const mockModalRef = {
-      content: modal.componentInstance
-    } as BsModalRef;
-
-    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    const spy = spyOn(mockModalService, 'hide');
-    component.showChooseCompany();
-    mockModalRef.content.close();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should close the modal window when the saveEvent is emitted', () => {
-    const mockModalService = TestBed.inject(ModalService);
-    const modal = TestBed.createComponent(ChooseCompanyComponent);
-    const mockModalRef = {
-      content: modal.componentInstance
-    } as BsModalRef;
-
-    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    const spy = spyOn(mockModalService, 'hide');
-    component.showChooseCompany();
-    mockModalRef.content.save();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set childCustomerId when calling changeCustomer', () => {
-    const mock = TestBed.inject(StateService);
-    mock.setEffectiveRole(CustomerRole.manufacturer);
-    mock.setEffectiveParentCustomerId('999');
-    mock.setEffectiveChildCustomerId('999');
-    component.changeCustomer(888);
-    expect(mock.effectiveChildCustomerId).toEqual('888');
-  });
 
   it('should set reportLayoutType when calling handleWindowResize', () => {
     const newLayoutType = models.LayoutType.MobilePortrait;
@@ -281,8 +189,16 @@ describe('ReportsTabbedComponent', () => {
   it('should call embedPowerBIReportChild when calling displayReport as an external user with child companies', () => {
     component.user = MockFactory.getMockUserManufacturer();
     const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomerId('999');
-    state.setEffectiveParentCustomerId('888');
+    state.setEffectiveChildCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    state.setEffectiveParentCustomer({
+      name: 'testchild',
+      id: 888,
+      role: CustomerRole.manufacturer
+    });
     const spy = spyOn(component, 'embedPowerBIReportChild');
     component.displayReport();
     expect(spy).toHaveBeenCalledWith();
@@ -299,8 +215,8 @@ describe('ReportsTabbedComponent', () => {
   it('should call embedPowerBIReport when calling displayReport as an external user with no child companies', () => {
     component.user = MockFactory.getMockUserManufacturer();
     const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomerId('999');
-    state.setEffectiveParentCustomerId('999');
+    state.setEffectiveChildCustomer(MockFactory.getParentCompany());
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
     const spy = spyOn(component, 'embedPowerBIReport');
     component.displayReport();
     expect(spy).toHaveBeenCalledWith();
@@ -309,8 +225,16 @@ describe('ReportsTabbedComponent', () => {
   it('should not call embedPowerBIReport when calling displayReport on a disabled tab', () => {
     component.user = MockFactory.getMockUserManufacturer();
     const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomerId('999');
-    state.setEffectiveParentCustomerId('999');
+    state.setEffectiveChildCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    state.setEffectiveParentCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
 
     component.user.customerIsPremium = false;
     component.createTabs();
@@ -321,19 +245,26 @@ describe('ReportsTabbedComponent', () => {
     expect(spy).not.toHaveBeenCalledWith();
   });
 
-  it('should show an error when calling embedPowerBIReportInternal and recieving an error from the report service', () => {
+  it('should show an error when calling embedPowerBIReportInternal and receiving an error from the report service', () => {
+    const state = TestBed.inject(StateService);
+    state.setEffectiveChildCustomer(MockFactory.getChildCompany());
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    state.setEffectiveRole(CustomerRole.manufacturer);
     const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportInternal();
     expect(component.showError).toEqual(true);
   });
 
-  it('should show an error when calling embedPowerBIReport and recieving an error from the report service', () => {
+  it('should show an error when calling embedPowerBIReport and receiving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReport();
     expect(component.showError).toEqual(true);
   });
 
-  it('should show an error when calling embedPowerBIReportChild and recieving an error from the report service', () => {
+  it('should show an error when calling embedPowerBIReportChild and receiving an error from the report service', () => {
+    const state = TestBed.inject(StateService);
+    state.setEffectiveChildCustomer(MockFactory.getChildCompany());
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
     const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportChild();
     expect(component.showError).toEqual(true);

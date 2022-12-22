@@ -24,6 +24,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { ConversationViewModel } from '../../../src/app/models/conversation-view-model';
 import { NotificationViewModel } from '../../../src/app/models/notification-view-model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
+import { CustomerModel } from '../../app/models/customer-model';
 import { MockFactory } from '../mock-factory';
 
 @Injectable({
@@ -46,13 +47,14 @@ export class MockStateService {
   public refreshTimer: any;
   public bsModalRef: BsModalRef = null;
   public refreshModalIsOpen = false;
+  public readonly settingClaims = new BehaviorSubject<boolean>(false);
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
   private readonly subjectDataSharingAccepted = new BehaviorSubject<boolean>(null);
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
-  private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
-  private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
+  private readonly subjectSelectedParentCustomer = new BehaviorSubject<CustomerModel>(null);
+  private readonly subjectSelectedChildCustomer = new BehaviorSubject<CustomerModel>(null);
   private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
@@ -63,6 +65,7 @@ export class MockStateService {
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
+
 
   constructor() {
     this.accessToken$ = this.subjectAccessToken.asObservable();
@@ -142,12 +145,12 @@ export class MockStateService {
     return this.subjectSelectedRole.getValue();
   }
 
-  public get effectiveParentCustomerId(): string{
-    return this.subjectSelectedParentCustomerId.getValue();
+  public get effectiveParentCustomer(): CustomerModel{
+    return this.subjectSelectedParentCustomer.getValue();
   }
 
-  public get effectiveChildCustomerId(): string{
-    return this.subjectSelectedChildCustomerId.getValue();
+  public get effectiveChildCustomer(): CustomerModel{
+    return this.subjectSelectedChildCustomer.getValue();
   }
 
   public updateConversationReadStatus(): void {
@@ -214,12 +217,16 @@ export class MockStateService {
     this.subjectSelectedRole.next(role);
   }
 
-  public setEffectiveParentCustomerId(parentCustomerId: string){
-    this.subjectSelectedParentCustomerId.next(parentCustomerId);
+  public setEffectiveParentCustomer(parentCustomer: CustomerModel){
+    this.subjectSelectedParentCustomer.next(parentCustomer);
   }
 
-  public setEffectiveChildCustomerId(childCustomerId: string){
-    this.subjectSelectedChildCustomerId.next(childCustomerId);
+  public setEffectiveChildCustomer(childCustomer: CustomerModel){
+    this.subjectSelectedChildCustomer.next(childCustomer);
+  }
+
+  public setSettingClaims(settingClaims: boolean) {
+    this.settingClaims.next(settingClaims);
   }
 
   public isDirty(): boolean {

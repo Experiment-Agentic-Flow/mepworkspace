@@ -46,6 +46,9 @@ describe('ReportsDefaultComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ReportsDefaultComponent);
     component = fixture.componentInstance;
+    component.stateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    component.stateService.setEffectiveChildCustomer(MockFactory.getChildCompany());
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     fixture.detectChanges();
   });
 
@@ -94,28 +97,6 @@ describe('ReportsDefaultComponent', () => {
     expect(component.isInternalRoleSelected).toEqual(false);
   });
 
-  it('should return true from showBookmarkButtons when the bookmarkState is set and the user is external', () => {
-    component.isBookmarkStateSet = true;
-    component.user = MockFactory.getMockUserContractor();
-    expect(component.showBookmarkButtons).toEqual(true);
-
-    component.user = MockFactory.getMockUserDistributor();
-    expect(component.showBookmarkButtons).toEqual(true);
-
-    component.user = MockFactory.getMockUserManufacturer();
-    expect(component.showBookmarkButtons).toEqual(true);
-  });
-
-  it('should return false from showBookmarkButtons when the bookmarkState is not set or the user is internal', () => {
-    component.isBookmarkStateSet = false;
-    component.user = MockFactory.getMockUserContractor();
-    expect(component.showBookmarkButtons).toEqual(false);
-
-    component.isBookmarkStateSet = true;
-    component.user = MockFactory.getMockUserInternal();
-    expect(component.showBookmarkButtons).toEqual(false);
-  });
-
   it('should trigger onResize method when window is resized', () => {
     const spy = spyOn(component, 'onResize').and.callThrough();
     window.dispatchEvent(new Event('resize'));
@@ -130,89 +111,11 @@ describe('ReportsDefaultComponent', () => {
 
   it('should set the reports when calling initReportDisplay', () => {
     const mockReports = MockFactory.getMockAllReports();
-    component.initReportDisplay(mockReports, []);
+    component.initReportDisplay(mockReports);
     expect(component.reports).toEqual(mockReports);
   });
 
-  it('should set the child customers when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.childCustomers).toEqual(mockCustomers);
-  });
 
-  it('should set showChooseCompanyButton to true for external users with child customers when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor(), MockFactory.getMockCustomerDistributor()];
-    component.user = MockFactory.getMockUserManufacturer();
-    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.showChooseCompanyButton).toEqual(true);
-  });
-
-  it('should not set showChooseCompanyButton to true for internal users when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    component.user = MockFactory.getMockUserInternal();
-    component.initReportDisplay(mockReports, []);
-    expect(component.showChooseCompanyButton).toEqual(false);
-  });
-
-  it('should set showChooseCompanyButton to false for external users with no child customers when calling initReportDisplay', () => {
-    const mockReports = MockFactory.getMockAllReports();
-    const mockCustomers = [MockFactory.getMockCustomerDistributor()];
-    component.user = MockFactory.getMockUserManufacturer();
-    component.initReportDisplay(mockReports, mockCustomers);
-    expect(component.showChooseCompanyButton).toEqual(false);
-  });
-
-  it('should show a modal window when calling showChooseCompany', () => {
-    const mockModalService = TestBed.inject(ModalService);
-    const modal = TestBed.createComponent(ChooseCompanyComponent);
-    const mockModalRef = {
-      content: modal.componentInstance
-    } as BsModalRef;
-
-    const spy = spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    component.showChooseCompany();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should close the modal window when the closeEvent is emitted', () => {
-    const mockModalService = TestBed.inject(ModalService);
-    const modal = TestBed.createComponent(ChooseCompanyComponent);
-    const mockModalRef = {
-      content: modal.componentInstance
-    } as BsModalRef;
-
-    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    const spy = spyOn(mockModalService, 'hide');
-    component.showChooseCompany();
-    mockModalRef.content.close();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should close the modal window when the saveEvent is emitted', () => {
-    const mockModalService = TestBed.inject(ModalService);
-    const modal = TestBed.createComponent(ChooseCompanyComponent);
-    const mockModalRef = {
-      content: modal.componentInstance
-    } as BsModalRef;
-
-    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    const spy = spyOn(mockModalService, 'hide');
-    component.showChooseCompany();
-    mockModalRef.content.save();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set childCustomerId when calling changeCustomer', () => {
-    const mock = TestBed.inject(StateService);
-    mock.setEffectiveRole(CustomerRole.manufacturer);
-    mock.setEffectiveParentCustomerId('999');
-    mock.setEffectiveChildCustomerId('999');
-    component.changeCustomer(888);
-    expect(mock.effectiveChildCustomerId).toEqual('888');
-  });
 
   it('should set reportLayoutType when calling handleWindowResize', () => {
     const newLayoutType = models.LayoutType.MobilePortrait;
@@ -236,39 +139,19 @@ describe('ReportsDefaultComponent', () => {
     expect(spy).toHaveBeenCalledWith();
   });
 
-  it('should call embedPowerBIReportChild when calling displayReport as an external user with child companies', () => {
-    component.user = MockFactory.getMockUserManufacturer();
-    const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomerId('999');
-    state.setEffectiveParentCustomerId('888');
-    const spy = spyOn(component, 'embedPowerBIReportChild');
-    component.displayReport();
-    expect(spy).toHaveBeenCalledWith();
-  });
-
-  it('should call embedPowerBIReport when calling displayReport as an external user with no child companies', () => {
-    component.user = MockFactory.getMockUserManufacturer();
-    const state = TestBed.inject(StateService);
-    state.setEffectiveChildCustomerId('999');
-    state.setEffectiveParentCustomerId('999');
-    const spy = spyOn(component, 'embedPowerBIReport');
-    component.displayReport();
-    expect(spy).toHaveBeenCalledWith();
-  });
-
-  it('should show an error when calling embedPowerBIReportInternal and recieving an error from the report service', () => {
+  it('should show an error when calling embedPowerBIReportInternal and receiving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportInternal();
     expect(component.showError).toEqual(true);
   });
 
-  it('should show an error when calling embedPowerBIReport and recieving an error from the report service', () => {
+  it('should show an error when calling embedPowerBIReport and receiving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReport();
     expect(component.showError).toEqual(true);
   });
 
-  it('should show an error when calling embedPowerBIReportChild and recieving an error from the report service', () => {
+  it('should show an error when calling embedPowerBIReportChild and receiving an error from the report service', () => {
     const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
     component.embedPowerBIReportChild();
     expect(component.showError).toEqual(true);

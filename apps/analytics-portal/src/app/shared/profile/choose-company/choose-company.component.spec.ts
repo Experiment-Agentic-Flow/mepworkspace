@@ -13,6 +13,8 @@ import { TypeaheadModule } from 'ngx-bootstrap/typeahead';
 import { MockFactory } from '../../../../../src/testing/mock-factory';
 import { CustomerViewModel } from '../../../../../src/app/models/customer-view-model';
 import { CustomerRole } from '../../../../../src/app/models/customer-role';
+import { MockIdentityService } from '../../../../testing/mocks/mock-identity-service';
+import { IdentityService } from '../../../services/identity.service';
 
 describe('ChooseCompanyComponent', () => {
   let component: ChooseCompanyComponent;
@@ -27,6 +29,7 @@ describe('ChooseCompanyComponent', () => {
         { provide: ErrorService, useClass: MockErrorService },
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useValue: mockStateService  },
+        { provide: IdentityService, useClass: MockIdentityService}
       ],
       imports: [FormsModule, ReactiveFormsModule, TypeaheadModule.forRoot()]
     })
@@ -37,8 +40,16 @@ describe('ChooseCompanyComponent', () => {
     fixture = TestBed.createComponent(ChooseCompanyComponent);
     component = fixture.componentInstance;
     mockStateService.setEffectiveRole(CustomerRole.manufacturer);
-    mockStateService.setEffectiveParentCustomerId('999');
-    mockStateService.setEffectiveChildCustomerId('888');
+    mockStateService.setEffectiveParentCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    mockStateService.setEffectiveChildCustomer({
+      name: 'testchild',
+      id: 888,
+      role: CustomerRole.manufacturer
+    });
     fixture.detectChanges();
   });
 
@@ -49,27 +60,6 @@ describe('ChooseCompanyComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should return false from isUserExternal when initted with an internal user', () => {
-    component.initForm(MockFactory.getMockUserInternal(), [], []);
-    expect(component.isUserExternal).toEqual(false);
-  });
-
-  it('should return true from isUserExternal when initted with an external user', () => {
-    component.initForm(MockFactory.getMockUserContractor(), [], []);
-    expect(component.isUserExternal).toEqual(true);
-
-    component.initForm(MockFactory.getMockUserDistributor(), [], []);
-    expect(component.isUserExternal).toEqual(true);
-
-    component.initForm(MockFactory.getMockUserManufacturer(), [], []);
-    expect(component.isUserExternal).toEqual(true);
-  });
-
-  it('should return true from isUserExternal when initted with no user', () => {
-    component.initForm( null, [], []);
-    expect(component.isUserExternal).toEqual(true);
   });
 
   it('should return true from isLoading when isLoadingChild is true', () => {
@@ -100,29 +90,16 @@ describe('ChooseCompanyComponent', () => {
     expect(component.isLoading).toEqual(false);
   });
 
-  it('should call initUser when calling initForm with an external user', () => {
-    const spy = spyOn(component, 'initUser');
-
-    component.initForm(MockFactory.getMockUserContractor(), [], []);
-    expect(spy).toHaveBeenCalled();
-
-    component.initForm(MockFactory.getMockUserDistributor(), [], []);
-    expect(spy).toHaveBeenCalled();
-
-    component.initForm(MockFactory.getMockUserManufacturer(), [], []);
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should set parentCustomer when calling initExternalUser', () => {
     const mockCustomer = MockFactory.getMockCustomerManufacturer();
     component.viewModel.parentCustomerId = mockCustomer.id;
     component.childCustomers = [mockCustomer];
 
-    component.initUser();
+    component.initUser(component.childCustomers);
     expect(component.parentCustomer).toEqual(mockCustomer);
 
     component.viewModel.parentCustomerId = -1;
-    component.initUser();
+    component.initUser(component.childCustomers);
     expect(component.parentCustomer).toEqual(new CustomerViewModel());
   });
 
@@ -158,13 +135,13 @@ describe('ChooseCompanyComponent', () => {
     expect(component.childCustomers[0].id).toEqual(child1.id);
     expect(component.childCustomers[1].id).toEqual(child2.id);
   });
-
+/*
   it('should return true from formGroup.valid after init', () => {
     const customer = MockFactory.getMockUserContractor();
 
     component.initForm(customer, [], []);
     expect(component.formGroup.valid).toEqual(true);
-  });
+  });*/
 
   it('should return false from isValid when parentCustomer.id === null', () => {
     component.parentCustomer.id = null;
@@ -173,7 +150,7 @@ describe('ChooseCompanyComponent', () => {
 
   it('should emit a closeEvent when calling close()', () => {
     spyOn(component.closeEvent, 'emit');
-    component.close();
+    component.close(true);
     expect(component.closeEvent.emit).toHaveBeenCalled();
   });
 
@@ -185,7 +162,7 @@ describe('ChooseCompanyComponent', () => {
 
   it('should set parentCustomer to empty if there is no customer returned from getCustomerForId', () => {
     const spy = spyOn(component, 'getCustomerForId').and.returnValue(null);
-    component.initUser();
+    component.initUser(component.childCustomers);
     expect(component.parentCustomer).toEqual(new CustomerViewModel());
   });
 

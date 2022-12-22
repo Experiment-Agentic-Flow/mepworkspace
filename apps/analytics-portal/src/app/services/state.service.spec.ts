@@ -414,8 +414,10 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
     service.setCurrentUser(user);
-    service.storageService.setParentCustomer('999');
-    expect(service.effectiveParentCustomer).toEqual('999');
+    service.setEffectiveParentCustomer(null);
+    service.storageService.setParentCustomer('999', 'test');
+    service.storageService.setReportRoleChoice(CustomerRole.manufacturer);
+    expect(service.effectiveParentCustomer.id).toEqual(999);
   });
 
   it('should return user id for parent if user is external', () => {
@@ -423,7 +425,7 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.manufacturer;
     user.customerId = 999;
     service.setCurrentUser(user);
-    expect(service.effectiveParentCustomer).toEqual('999');
+    expect(service.effectiveParentCustomer.id).toEqual(999);
   });
 
   it('should return user id for parent if user is internal, role is not set, and storage is empty', () =>{
@@ -432,7 +434,7 @@ describe('StateService', () => {
     user.customerId = 888;
     service.setCurrentUser(user);
     service.storageService.clearParentCustomer();
-    expect(service.effectiveParentCustomer).toEqual('888');
+    expect(service.effectiveParentCustomer.id).toEqual(888);
   });
 
   it('should return state id for parent if set and user is internal', () => {
@@ -440,8 +442,12 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
     service.setCurrentUser(user);
-    service.setEffectiveParentCustomer('999');
-    expect(service.effectiveParentCustomer).toEqual('999');
+    service.setEffectiveParentCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    expect(service.effectiveParentCustomer.id).toEqual(999);
   });
 
   it('should return stored id for parent if user is internal, and id is not set', () =>{
@@ -449,8 +455,9 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
     service.setCurrentUser(user);
-    service.storageService.setParentCustomer('999');
-    expect(service.effectiveParentCustomer).toEqual('999');
+    service.setEffectiveParentCustomer(null);
+    service.storageService.setParentCustomer('999', 'test');
+    expect(service.effectiveParentCustomer.id).toEqual(999);
   });
 
   it('should return user id for child if user is external and child is not set', () => {
@@ -458,7 +465,7 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.manufacturer;
     user.customerId = 999;
     service.setCurrentUser(user);
-    expect(service.effectiveChildCustomer).toEqual('999');
+    expect(service.effectiveChildCustomer.id).toEqual(999);
   });
 
   it('should return state id for child if user is external and child is set', () => {
@@ -466,8 +473,12 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.manufacturer;
     user.customerId = 999;
     service.setCurrentUser(user);
-    service.setEffectiveChildCustomer('888');
-    expect(service.effectiveChildCustomer).toEqual('888');
+    service.setEffectiveChildCustomer({
+      name: 'testchild',
+      id: 888,
+      role: CustomerRole.manufacturer
+    });
+    expect(service.effectiveChildCustomer.id).toEqual(888);
   });
 
   it('should return user id for child if user is internal, role is not set, and storage is empty', () =>{
@@ -476,7 +487,7 @@ describe('StateService', () => {
     user.customerId = 888;
     service.setCurrentUser(user);
     service.storageService.clearChildCustomer();
-    expect(service.effectiveChildCustomer).toEqual('888');
+    expect(service.effectiveChildCustomer.id).toEqual(888);
   });
 
   it('should return state id for child if set and user is internal', () => {
@@ -484,8 +495,12 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
     service.setCurrentUser(user);
-    service.setEffectiveChildCustomer('999');
-    expect(service.effectiveChildCustomer).toEqual('999');
+    service.setEffectiveChildCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    expect(service.effectiveChildCustomer.id).toEqual(999);
   });
 
   it('should return stored id for child if user is internal, and id is not set', () =>{
@@ -493,8 +508,10 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.internal;
     user.customerId = 888;
     service.setCurrentUser(user);
-    service.storageService.setChildCustomer('999');
-    expect(service.effectiveChildCustomer).toEqual('999');
+    service.setEffectiveChildCustomer(null);
+    service.storageService.setChildCustomer('999', 'test');
+    service.storageService.setReportRoleChoice(CustomerRole.manufacturer);
+    expect(service.effectiveChildCustomer.id).toEqual(999);
   });
 
   it('should return user id for child if user is external and child is not set', () => {
@@ -502,7 +519,7 @@ describe('StateService', () => {
     user.customerRole = CustomerRole.manufacturer;
     user.customerId = 999;
     service.setCurrentUser(user);
-    expect(service.effectiveChildCustomer).toEqual('999');
+    expect(service.effectiveChildCustomer.id).toEqual(999);
   });
 
   it('should return the reports route if a manufacturer user is non-premium', () => {

@@ -13,6 +13,7 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
 import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
+import { MockFactory } from '../../testing/mock-factory';
 import { LogoutReasons } from '../home/models/logout-reasons';
 import { AuthExchangeResponseModel } from '../models/responses/auth-exchange-response-model.model';
 import { UserViewModel } from '../models/user-view-model';
@@ -46,9 +47,12 @@ const mockStateService = {
   setCurrentUser: () => { },
   refreshNotifications: () => { },
   setDataSharingAccepted: () => { },
+  setSettingClaims: () => {},
   accessToken: 'testAccessToken',
   currentUser: new UserViewModel(),
-  dataSharingAccepted: null
+  dataSharingAccepted: null,
+  effectiveParentCustomer: MockFactory.getParentCompany(),
+  effectiveChildCustomer: MockFactory.getChildCompany()
 };
 
 const mockRouter = {

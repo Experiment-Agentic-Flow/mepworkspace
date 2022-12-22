@@ -89,7 +89,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   ) { }
 
   public get isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomer !== this.stateService.effectiveParentCustomer;
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
 
   public get isUserParent(): boolean {

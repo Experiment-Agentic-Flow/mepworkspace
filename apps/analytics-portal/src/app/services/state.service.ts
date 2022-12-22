@@ -170,7 +170,6 @@ export class StateService {
     }
   }
 
-  //TODO make these role agnostic, everyone can store
   public get effectiveParentCustomer(): CustomerModel {
     this.clearBadStorage();
     if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){

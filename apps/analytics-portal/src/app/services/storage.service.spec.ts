@@ -44,7 +44,7 @@ describe('StorageService', () => {
   it('should set customer_id without error when client storage is supported ' +
     'when calling setReportParentCustomerId() and getReportParentCustomerId()', () => {
       service.isClientStorageSupported = true;
-      service.setParentCustomer(sampleValue);
+      service.setParentCustomer(sampleValue, sampleValue);
       const result = service.getParentCustomerId();
       expect(result).toEqual(sampleValue);
     });
@@ -65,7 +65,7 @@ describe('StorageService', () => {
   it('should set customer_id without error when client storage is supported ' +
     'when calling setReportChildCustomerId() and getReportChildCustomerId()', () => {
       service.isClientStorageSupported = true;
-      service.setChildCustomer(sampleValue);
+      service.setChildCustomer(sampleValue, sampleValue);
       const result = service.getChildCustomerId();
       expect(result).toEqual(sampleValue);
     });
