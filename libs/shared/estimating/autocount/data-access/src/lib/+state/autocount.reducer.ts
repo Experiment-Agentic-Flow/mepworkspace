@@ -1,4 +1,4 @@
-import { Match, SelectedMatch, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { Match, MatchExtended, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -22,10 +22,13 @@ export interface AutocountState {
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
   deletedSubSearchIds: Array<string>;
+
   selectedSearchId: string;
+  /** Selection information for every match of the selected search (as defined by `selectedSearchId`) */
+  selectedMatches: MatchSelection[];
+
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
-  selectedMatches: SelectedMatch[];
 }
 
 export interface AutocountPartialState {
@@ -37,10 +40,12 @@ export const initialState: AutocountState = {
   activeDrawingSearches: null,
   deletedSearchIds: [],
   deletedSubSearchIds: [],
+
   selectedSearchId: null,
+  selectedMatches: [],
+
   isTranslationLoaded: false,
   isCountedUpdated: false,
-  selectedMatches: [],
 };
 
 const reducer = createReducer(
@@ -52,6 +57,7 @@ const reducer = createReducer(
         activeDrawingUrl: action.drawingUrl,
         activeDrawingSearches: [],
         selectedSearchId: null,
+        selectedMatches: [],
       };
     }
     return state;
@@ -63,15 +69,20 @@ const reducer = createReducer(
         .filter((id) => state.deletedSearchIds.includes(id));
 
       const searchResults = action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId));
-
       searchResults.forEach((search) => {
         updateTotals(search);
       });
+
+      const selectedSearch = searchResults.find((search) => search.searchId === state.selectedSearchId);
+      const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
+
       state = {
         ...state,
         activeDrawingSearches: searchResults,
         deletedSearchIds: [...toDeleteIds],
         isCountedUpdated: false,
+        selectedSearchId: selectedSearch?.searchId || null,
+        selectedMatches,
       };
     }
     return state;
@@ -79,15 +90,17 @@ const reducer = createReducer(
   on(deletePatternSearch, (state, action) => {
     const deletedSearchIdsSet = new Set(state.deletedSearchIds);
     deletedSearchIdsSet.add(action.searchId);
-    let searchId = state.selectedSearchId;
-    if (action.searchId === state.selectedSearchId) {
-      searchId = null;
-    }
+
+    const activeDrawingSearches = state.activeDrawingSearches.filter((s) => s.searchId !== action.searchId);
+    const selectedSearch = activeDrawingSearches.find((search) => search.searchId === state.selectedSearchId);
+    const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
+
     state = {
       ...state,
-      activeDrawingSearches: state.activeDrawingSearches.filter((s) => s.searchId !== action.searchId),
+      activeDrawingSearches,
       deletedSearchIds: [...deletedSearchIdsSet],
-      selectedSearchId: searchId,
+      selectedSearchId: selectedSearch?.searchId || null,
+      selectedMatches,
     };
 
     return state;
@@ -104,17 +117,21 @@ const reducer = createReducer(
     const deletedSubSearchIdsSet = new Set(state.deletedSubSearchIds);
     deletedSubSearchIdsSet.add(action.subSearchId);
 
-    const activeSearches = cloneDeep(state.activeDrawingSearches);
-    const parentSearch = activeSearches.find((search) => search.searchId === action.searchId);
-
+    const activeDrawingSearches: SearchResult[] = cloneDeep(state.activeDrawingSearches);
+    const parentSearch = activeDrawingSearches.find((search) => search.searchId === action.searchId);
     if (parentSearch) {
       removeSubSearchesFromSearch(parentSearch, new Set([action.subSearchId]));
     }
 
+    const selectedSearch = activeDrawingSearches.find((search) => search.searchId === state.selectedSearchId);
+    const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
+
     state = {
       ...state,
-      activeDrawingSearches: activeSearches,
+      activeDrawingSearches,
       deletedSubSearchIds: [...deletedSubSearchIdsSet],
+      selectedSearchId: selectedSearch?.searchId || null,
+      selectedMatches,
     };
 
     return state;
@@ -128,22 +145,22 @@ const reducer = createReducer(
     return state;
   }),
   on(setSelectedSearchId, (state, action) => {
-    //selectedMatches should store only information about active search or sub search
-    //otherwise clean it
-    const shouldResetSelectedMatches: boolean = state.selectedSearchId !== action.searchId;
-    if (shouldResetSelectedMatches) {
-      state = { ...state, selectedSearchId: action.searchId, selectedMatches: [] };
-    } else {
-      state = { ...state, selectedSearchId: action.searchId };
-    }
-    return state;
+    const selectedSearchId = action.searchId;
+    const selectedSearch = state.activeDrawingSearches.find((search) => search.searchId === selectedSearchId);
+    const selectedMatches = getNewSelectedMatches(state.selectedMatches, selectedSearch);
+
+    return {
+      ...state,
+      selectedSearchId,
+      selectedMatches,
+    };
   }),
   on(setTranslationLoaded, (state, action) => {
     state = { ...state, isTranslationLoaded: action.isTranslationLoaded };
     return state;
   }),
   on(updateSelectedMatches, (state, action) => {
-    const selectedMatches: SelectedMatch[] = cloneDeep(state.selectedMatches);
+    const selectedMatches: MatchSelection[] = cloneDeep(state.selectedMatches);
 
     action.selectedMatches.forEach((selectedMatch) => {
       const index = selectedMatches.findIndex(
@@ -163,17 +180,21 @@ const reducer = createReducer(
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {
-    const activeSearches = cloneDeep(state.activeDrawingSearches);
+    const activeDrawingSearches: SearchResult[] = cloneDeep(state.activeDrawingSearches);
 
-    const activeSearch = activeSearches.find((s) => s.searchId === action.searchId);
-
+    const activeSearch = activeDrawingSearches.find((s) => s.searchId === action.searchId);
     if (activeSearch) {
-      activeSearch.matches = activeSearch.matches.filter((m) => !action.matches.includes(m.className));
+      activeSearch.matches = activeSearch.matches.filter((m) => !action.matchClassNames.includes(m.className));
     }
+
+    const selectedSearch = activeDrawingSearches.find((search) => search.searchId === state.selectedSearchId);
+    const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
 
     state = {
       ...state,
-      activeDrawingSearches: activeSearches,
+      activeDrawingSearches,
+      selectedSearchId: selectedSearch?.searchId || null,
+      selectedMatches,
     };
 
     return state;
@@ -209,6 +230,44 @@ function updateTotals(search: SearchResult) {
   if (Array.isArray(search.subSearches)) {
     search.subSearches.forEach((subSearch) => (subSearch.totalCounted = getTotalCounted(subSearch.matches)));
   }
+}
+
+/**
+ * Returns only selected matches that are still found among the matches of the given selected search.
+ */
+function getNewSelectedMatches(oldMatches: MatchSelection[], newSelectedSearch: SearchResult) {
+  return getNewSelectedMatchesAndSearchResult(oldMatches, newSelectedSearch, false);
+}
+
+/**
+ * Returns only selected matches that are still found among the matches of the given selected search.
+ * @param updateMatchSelected If true, the match selected values are updated in place for given selected search.
+ */
+function getNewSelectedMatchesAndSearchResult(
+  oldMatches: MatchSelection[],
+  newSelectedSearch: SearchResult,
+  updateMatchSelected = true
+) {
+  if (!newSelectedSearch) {
+    return [];
+  }
+
+  const newMatches = oldMatches.filter((selectedMatch) => {
+    if (selectedMatch.searchId !== newSelectedSearch.searchId) {
+      return false;
+    }
+
+    const match = newSelectedSearch.matches.find((match) => match.className === selectedMatch.className);
+    if (!match) {
+      return false;
+    }
+
+    if (updateMatchSelected) {
+      (match as MatchExtended).selected = selectedMatch.selected;
+    }
+    return true;
+  });
+  return newMatches;
 }
 
 function removeSubSearchesFromSearch(search: SearchResult, subSearchIdsToRemove: Set<string>) {
