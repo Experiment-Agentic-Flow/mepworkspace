@@ -254,7 +254,9 @@ export class Transition {
 
         if (this._estimate) {
             this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
-            this._estimate.formulaRepository = new RepositoryById<Formula>();
+            if ( ! this._estimate.formulaRepository)
+              this._estimate.formulaRepository = new RepositoryById<Formula>();
+              
             if (this.formulaRepository) {
                 this.formulaRepository.getFormulas().subscribe(formulas => {
                     this._estimate.formulaRepository.load(formulas);

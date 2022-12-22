@@ -819,14 +819,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           //   }
         } else if (destFieldName === EstimateItem.nameof('formulaName')) {
           if (typeof value === 'string') {
-            const item = estimate.formulaRepository.getAll().firstOrDefault((item) => item.name === value);
-            allowPaste = item !== undefined && item != undefined;
+            const item = estimate.formulaRepository.firstOrDefault((item) => item.name === value);
+            allowPaste = item != undefined;
           }
         } else if (destDataType !== copiedCell.dataType) {
           allowPaste = false;
         } else {
           const cifnDest = entity.getCostItemAndFieldName(destFieldName);
-          if (cifnDest) {
+          if ( ! cifnDest) {
+            allowPaste = true;
+          } else {
             if (CostItem.isLabEqFieldName(cifnDest.fieldName)) {
               allowPaste = this.allowableLabEqValue(estimate, cifnDest.costItem, cifnDest.fieldName, value.toString());
             } else {
@@ -851,29 +853,29 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   allowableLabEqValue(estimate: Estimate, costItem: CostItem, fieldName: string, value: string): boolean {
-    let match: object;
+    let match = false;
 
     if (fieldName === CostItem.nameof("labEqDatabaseId")) {
-      match = estimate.labEqDatabases.getByKey(value);
+      match = estimate.labEqDatabases?.getByKey(value) != undefined;
     } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
       const isEquipment = costItem.costCategory === CostCategory.Equipment;
       if (fieldName === CostItem.nameof("code")) {
         const rep = isEquipment ? estimate.labEqFleets : estimate.labEqCrews;
-        match = rep.getByKeys([costItem.labEqDatabaseId, value]);
+        match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
       } else if (fieldName === CostItem.nameof("labEqRateTableName")) {
         const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqEquipmentRateTables;
-        match = rep.getByKeys([costItem.labEqDatabaseId, value]);
+        match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
       } else if (fieldName === CostItem.nameof("labEqRateTableColumnName")) {
         const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqEquipmentRateTables;
-        match = rep.getByKeys([costItem.labEqDatabaseId, value]);
-        if (match) {
-          const rateTable = match as LabEqRateTable;
-          match = rateTable.baseRateColumns.firstOrDefault(br => br.name === value);
+        const matchObj = rep?.getByKeys([costItem.labEqDatabaseId, value]);
+        if (matchObj) {
+          const rateTable = matchObj as LabEqRateTable;
+          match = rateTable.baseRateColumns.firstOrDefault(br => br.name === value) != undefined;
         }
       }
     }
 
-    return !!match;
+    return match;
   }
 
 

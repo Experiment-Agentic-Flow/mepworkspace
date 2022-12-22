@@ -18,6 +18,7 @@ import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem
 
 //type breadcrumbAction2 = "to-estimate" | "none";
 export enum BreadcrumbAction {
+  None = 0,
   ToEstimate = 1
 }
 
@@ -280,8 +281,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
     const currentItem = this.totalsPageItemList[index];
     const previousItem  = this.totalsPageItemList[index-1];
-    const diff = currentItem.totalsPageItem.order - previousItem.totalsPageItem.order;
-    const order = previousItem.totalsPageItem.order + diff/2;
+    const diff = currentItem && previousItem ? currentItem.totalsPageItem.order - previousItem.totalsPageItem.order : 0;
+    const order = previousItem ? previousItem.totalsPageItem.order + diff/2 : 0;
 
     return order;
   }

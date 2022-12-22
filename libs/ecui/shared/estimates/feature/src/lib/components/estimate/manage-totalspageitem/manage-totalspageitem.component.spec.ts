@@ -12,9 +12,7 @@ import { ProjectDetails, ProjectService } from '@hcworkspace/ecui/shared/project
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsConfirmModalComponent, MoreKeys, SnackbarEntryMessageType, SnackbarEntryActionType, UiCommonModule, CommandRouter } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../../data/totalspageitem';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
-import { Component, Input } from '@angular/core';
 
 describe('ManageTotalsPageItemComponent', () => {
   let component: ManageTotalsPageItemComponent;
@@ -131,16 +129,82 @@ describe('ManageTotalsPageItemComponent', () => {
     expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toEqual(true);
   });
 
-  xit('create new one', ()=> {
+  it('create new one', ()=> {
+    const length = component.totalsPageItemList.length
     const subtotal = 'subtotal';
     component.createTotalsPageItem(subtotal);
-    expect(component.showEditSubtotalPanel).toBeTruthy();
+    expect(component.totalsPageItemList.length).toBe(length+1);
     const markup = 'markup';
     component.createTotalsPageItem(markup);
-    expect(component.showEditMarkupPanel).toBeTruthy();
+    expect(component.totalsPageItemList.length).toBe(length+2);
     const spacer = 'spacer';
     component.createTotalsPageItem(spacer);
-    expect(component.showEditSpacerPanel).toBeTruthy();
+    expect(component.totalsPageItemList.length).toBe(length+3);
+  });
+
+  it('check totalsPageItemGetRowToggleInfo', ()=> {
+    let item = new TotalsPageEditItem();
+
+    item.totalsPageItem.active = false;
+
+    let result = component.totalsPageItemGetRowToggleInfo(item);
+
+    expect(result.toggleIsOn).toBeFalsy();
+
+    item.totalsPageItem.active = true;
+    result = component.totalsPageItemGetRowToggleInfo(item);
+
+    expect(result.toggleIsOn).toBeTruthy();
+
+    item.totalsPageItem.type = TotalsPageItemType.NetCosts;    
+    result = component.totalsPageItemGetRowToggleInfo(item);
+    expect(result.hideToggle).toBeTruthy();
+
+    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;    
+    result = component.totalsPageItemGetRowToggleInfo(item);
+    expect(result.hideToggle).toBeTruthy();
+  });
+
+  it('check getRowDragDropInfo', ()=> {
+    let item = new TotalsPageEditItem();
+
+    item.totalsPageItem.type = TotalsPageItemType.NetCosts;    
+    let result = component.getRowDragDropInfo(item);
+    expect(result.isRowToDrag).toBeFalse();
+
+    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;    
+    result = component.getRowDragDropInfo(item);
+    expect(result.isRowToDrag).toBeFalse();
+
+    item.totalsPageItem.type = TotalsPageItemType.Markup;    
+    result = component.getRowDragDropInfo(item);
+    expect(result.isRowToDrag).toBeTrue();
+  });
+
+  it('check getRowDisplayInfo', ()=> {
+    let item = new TotalsPageEditItem();
+
+    item.totalsPageItem.type = TotalsPageItemType.Markup;    
+    let result = component.getRowDisplayInfo(item);
+    expect(result.bkgdColor).toBeFalsy();
+
+    item.totalsPageItem.type = TotalsPageItemType.Subtotal;    
+    result = component.getRowDisplayInfo(item);
+    expect(result.bkgdColor).toBeTruthy();
+  });
+
+  it('check breadcrumbClicked and loadFromTotalsPageItems', ()=> {
+    let item = new TotalsPageItem("", "");
+    item.type = TotalsPageItemType.Subtotal;
+    component.totalsPageItems = [item];
+    component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+    expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+    component.breadcrumbClicked({ action: BreadcrumbAction.None});
+    expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+    component.panelVisible = undefined;
+    component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+    expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+
   });
 
   it('create duplicate', ()=> {
