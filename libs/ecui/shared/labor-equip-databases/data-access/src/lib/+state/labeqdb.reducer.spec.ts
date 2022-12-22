@@ -5,6 +5,7 @@ import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 
 describe('LabEqDbs Reducer', () => {
   let createLabEqDb;
@@ -12,6 +13,7 @@ describe('LabEqDbs Reducer', () => {
   let createLabeqCrew;
   let createBlendedRateTable;
   let createLabeqRatetable;
+  let createLabeqRatetableMember;
 
   beforeEach(() => {
     createLabEqDb = (
@@ -95,6 +97,28 @@ describe('LabEqDbs Reducer', () => {
         isDeleted,
         lastModified
     });
+  });
+
+  createLabeqRatetableMember = (
+    id: string,
+    databaseId: string,
+    rateTableId: string = '12',
+    tradeId: string = '34',
+    hidden: boolean = false,
+    baseRates: MemberBaseRate[] = [],
+    userRates: MemberUserRate[] = [],
+    isDeleted: boolean = false,
+    lastModified: Date = new Date()
+    ): LabEqRateTableMemberDto => ({
+      id,
+      databaseId,
+      rateTableId,
+      tradeId,
+      hidden,
+      baseRates,
+      userRates,
+      isDeleted,
+      lastModified
   });
 
   describe('valid LabEqDbs actions ', () => {
@@ -356,6 +380,7 @@ describe('LabEqDbs Reducer', () => {
     });
   });
 
+  //Ratetables
   describe('valid Ratetables actions ', () => {
     it('should set loadedRatetables as false on LoadRatetables', () => {
       const state = { RatetableLoaded: true };
@@ -417,6 +442,65 @@ describe('LabEqDbs Reducer', () => {
       expect(result.ratetablesList[0].name).toBe(LabEqRatetable.name)
     });
 
+  });
+
+  //RatetableMembers
+  describe('valid Ratetable members actions ', () => {
+    it('should set loadedRatetableMembers as false on LoadRatetableMembers', () => {
+      const state = { RatetableMembersLoaded: true };
+      const action = LabEqActions.LoadRatetableMembers({payload:"DBID"});
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.ratetableMembersLoaded).toBe(false);
+    });
+
+    it('should set error & clear existing(if any) on RatetableMembersLoadedError', () => {
+      const LabEqRatetableMembers = [createLabeqRatetableMember('RATETABLEMEMBERID 1','DBID'), createLabeqRatetableMember('RATETABLEMEMBERID 1','DBID')];
+      const state = {
+        ratetableMembersList: LabEqRatetableMembers,
+        ratetableMembersLoaded: true,
+        errorOnRatetableMembersLoad: undefined
+      };
+      const action = LabEqActions.RatetableMembersLoadError({ error: "load error" });
+      const result: LabEqDbsState = reducer(<any>state, action);
+
+      expect(result.ratetableMembersLoaded).toBe(false);
+      expect(result.ratetableMembersList.length).toBe(0);
+      expect(result.errorOnRatetableMembersLoad).toEqual("load error");
+    });
+
+    it('should return set the list of known RatetableMembers', () => {
+      const LabEqRatetableMembers = [createLabeqRatetableMember('RATETABLEMEMBERID 1','DBID'), createLabeqRatetableMember('RATETABLEMEMBERID 1','DBID')];
+      const action = LabEqActions.RatetableMembersLoaded({ payload: LabEqRatetableMembers });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
+
+      expect(result.ratetableMembersLoaded).toBe(true);
+      expect(result.ratetableMembersList.length).toBe(2);
+    });
+
+    it('should create RateTableMember', () => {
+      const RateTableMember = createLabeqRatetableMember('RateTableMember 1', 'DBID');
+      const action = LabEqActions.RatetableMembersCreated({ payload: RateTableMember });
+      const result: LabEqDbsState = reducer(initialLabEqDbState, action);
+      expect(result.ratetableMembersList.length).toBe(1);
+    });
+
+    it('should delete RatetableMember', () => {
+      const RateTableMembers = [createLabeqRatetableMember('RateTableMember 1', 'DBID')];
+      const state = { ratetableMembersList: RateTableMembers };
+      const result: LabEqDbsState = reducer(<any>state, LabEqActions.RatetableMembersDeleted({ ids: ['RateTableMember 1'] }));
+      expect(result.ratetableMembersList.length).toBe(0);
+    });
+
+    it('should update RatetableMembers', () => {
+      const LabEqRatetableMembers = [createLabeqRatetableMember('RATETABLEID 1','DBID')];
+      const state = { ratetableMembersList: LabEqRatetableMembers };
+      const LabEqRatetableMember = LabEqRatetableMembers[0];
+      LabEqRatetableMember.databaseId = 'UPDATED-RATETABLE-ID';
+      const action = LabEqActions.RatetableMembersUpdated({ payload: LabEqRatetableMember });
+      const result: LabEqDbsState = reducer(<any>state, action);
+      expect(result.ratetableMembersList[0].databaseId).toBe(LabEqRatetableMember.databaseId)
+    });
   });
 
   describe('unknown action', () => {

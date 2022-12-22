@@ -270,7 +270,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolderId);
       this.treeList.instance.expandRow(destinationFolderId);
     } else {
-      console.log('eror on drop, unknown item type');
+      console.log('error on drop-onAdd: unknown dragged item type!');
     }
   }
 
