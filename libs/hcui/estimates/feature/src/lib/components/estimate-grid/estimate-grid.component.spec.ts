@@ -137,7 +137,7 @@ describe('EstimateGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: MepDialogService,
-          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} }),
+          useFactory: () => MockService(MepDialogService),
         },
       ],
     }).compileComponents();

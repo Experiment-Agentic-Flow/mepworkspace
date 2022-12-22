@@ -8,7 +8,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
@@ -669,7 +669,7 @@ describe('SharedAnnotationStateService', () => {
       const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: 'search-Id1',
           className: 'match1',
