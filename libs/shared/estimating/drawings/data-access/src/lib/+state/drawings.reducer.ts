@@ -32,6 +32,7 @@ export interface DrawingsState {
   isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
+  drawingsListFilterText: string;
 }
 
 export const initialState: DrawingsState = {
@@ -57,6 +58,7 @@ export const initialState: DrawingsState = {
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
   activeSort: { sortBy: 'name', sortOrder: 'asc' },
+  drawingsListFilterText: '',
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -135,7 +137,11 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const previousSelectedIds = state.previousSelectedIds.filter((d) => drawingIds.includes(d));
       const nextSelectedIds = state.nextSelectedIds.filter((d) => drawingIds.includes(d));
       const selectedIdExists = drawingsList.find((d) => d.id === state.selectedId);
-      const selectedId = selectedIdExists ? state.selectedId : getDigitalDrawingIdOrDefault(drawingsList);
+      const noDrawingId = drawingsList.find((drawing) => drawing.order === 1000000)?.id;
+      const selectedId =
+        noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
+          ? getDigitalDrawingIdOrDefault(drawingsList)
+          : state.selectedId;
 
       state = {
         ...state,
@@ -615,6 +621,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
 
+    case DrawingsActionTypes.SetDrawingsListFilterText: {
+      state = {
+        ...state,
+        drawingsListFilterText: action.text || '',
+      };
+      break;
+    }
+
     case DrawingsActionTypes.SortDrawings: {
       state = {
         ...state,
@@ -623,6 +637,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
           sortOrder: action.sortOrder,
         },
       };
+      break;
     }
   }
   return state;

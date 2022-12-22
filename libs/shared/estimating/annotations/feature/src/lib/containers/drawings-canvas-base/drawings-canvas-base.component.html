@@ -5,7 +5,6 @@
     [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
@@ -196,6 +195,7 @@
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="canRotate"
+    [toolbarPosition]="drawingViewToolbarPosition"
     [disabled]="navigationToolsDisabled$ | async"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
@@ -302,6 +302,12 @@
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
+
+<mep-drawing-compare-side-panel
+  [isOpen]="isDrawingComparePanelOpen"
+  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+>
+</mep-drawing-compare-side-panel>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"
