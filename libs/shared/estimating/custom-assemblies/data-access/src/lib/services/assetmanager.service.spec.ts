@@ -3,8 +3,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Web3DViewer } from '@technology/web3d';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
-import { AssetData } from '@trimble-creator/shared/business-layer';
-import { FileViewModel } from '@trimble-creator/shared/data-layer';
+import { AssetData, FileViewModel } from '@trimble-creator/creator-craft-table';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
@@ -59,7 +58,7 @@ describe('AssetManagerService', () => {
       updateItemCount: function (id: string, count: number): Promise<void> {
         return;
       },
-      assemblySavedSubject: undefined,
+      assemblySaved$: undefined,
     };
 
     TestBed.configureTestingModule({

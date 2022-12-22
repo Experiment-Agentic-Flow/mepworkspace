@@ -27,7 +27,7 @@ export class AssetManagerService {
   }
 
   assemblySavedStatus() {
-    this.assetManager.assemblySavedSubject.pipe(distinctUntilChanged()).subscribe((state: boolean) => {
+    this.assetManager.assemblySaved$.pipe(distinctUntilChanged()).subscribe((state: boolean) => {
       console.log(`%cCurrent state of assembly: ${!state ? 'unsaved' : 'saved'}`, 'color:#EB0EDC;font-weight:bold');
     });
   }
