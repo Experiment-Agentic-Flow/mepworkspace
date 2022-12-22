@@ -6,7 +6,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
-  DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -20,10 +20,22 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private discoverySearchAdapter: DiscoverySearchAdapter,
+    private searchAdapterFactory: DiscoverySearchAdapterFactory,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
+    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([{
+      property: 'ContinentCode',
+      values: ['EU'],
+    },
+    {
+      property: 'CountryCodes',
+      values: ['GB'],
+    },
+    {
+      property: 'TradeDisciplines',
+      values: ['Electrical'],
+    }]);
 
     const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
     const translationKeys = [
@@ -37,6 +49,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
       'laborHours',
       'priceUnit',
     ];
+
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
       .pipe(
         map((translatedValues) => {
@@ -46,23 +59,11 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
-        this.discoverySearchAdapter.contentFilters = [{
-          property: 'ContinentCode',
-          values: ['EU'],
-        },
-        {
-          property: 'CountryCode',
-          values: ['GB'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['Electrical'],
-        }];
-        this.discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
+        discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
           providerName: translation.ukProviderName,
           providerKey: this.providerKey,
-          searchAdapter: this.discoverySearchAdapter,
+          searchAdapter: discoverySearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {
