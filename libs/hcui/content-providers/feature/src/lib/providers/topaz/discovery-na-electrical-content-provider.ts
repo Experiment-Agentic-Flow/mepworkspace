@@ -30,7 +30,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     },
     {
       property: 'TradeDisciplines',
-      values: ['electrical'],
+      values: ['Electrical'],
     }]);
     
     const scope = this.translocoScopes.find(scope => scope.scope === scopeName);
@@ -45,8 +45,6 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       'laborHours',
       'priceUnit',
     ];
-
-    
 
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
       .pipe(

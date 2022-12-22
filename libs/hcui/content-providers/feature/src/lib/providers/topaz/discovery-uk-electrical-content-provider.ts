@@ -10,7 +10,7 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { combineLatest } from 'rxjs';
+import { combineLatest, zip } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -24,18 +24,20 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([{
-      property: 'ContinentCode',
-      values: ['EU'],
-    },
-    {
-      property: 'CountryCodes',
-      values: ['GB'],
-    },
-    {
-      property: 'TradeDisciplines',
-      values: ['Electrical'],
-    }]);
+    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([
+      {
+        property: 'ContinentCode',
+        values: ['EU'],
+      },
+      {
+        property: 'CountryCode',
+        values: ['GB'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['Electrical'],
+      },
+    ]);
 
     const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
     const translationKeys = [
@@ -50,7 +52,9 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
       'priceUnit',
     ];
 
-    combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
+    combineLatest(
+      translationKeys.map((key) => this.translocoService.selectTranslate<string>(`topaz.${key}`, {}, scope))
+    )
       .pipe(
         map((translatedValues) => {
           const translation: any = {};
