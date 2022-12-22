@@ -25,7 +25,6 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-
   displayFolderNameToolbarItem: MEPToolbarItem = {
     location: 'before',
   };
@@ -136,8 +135,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setupDataSource(folderId) {
+    this.hasAssemblies = true;
     this.setFolderName();
-
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
