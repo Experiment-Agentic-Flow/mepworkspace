@@ -931,7 +931,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateMaterialPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.materialPricing = action.data;
+        const newPayload = { ...payload };
+        newPayload.materialPricing = action.data;
+        payload = newPayload;
         return this.closeoutService.updateMaterialPricingUsingLineItemData(payload).pipe(
           map((data) => {
             return CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess({ data });
@@ -951,7 +953,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateLaborPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.laborPricing = action.data;
+        const newPayload = { ...payload };
+        newPayload.laborPricing = action.data;
+        payload = newPayload;
         return this.closeoutService.updateLaborPricingUsingLineItemData(payload).pipe(
           map((data) => {
             return CloseoutActions.updateLaborPricingModelUsingLineItemSuccess({ data });
@@ -971,7 +975,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.rentalEquipmentPricing = action.data;
+        const newPayload = { ...payload };
+        newPayload.rentalEquipmentPricing = action.data;
+        payload = newPayload;
         return this.closeoutService.adjustRentalEquipmentUsingLineItemData(payload).pipe(
           map((data) => {
             return CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess({ data });
@@ -991,7 +997,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateGeneralExpensePricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.generalExpensePricing = action.data;
+        const newPayload = { ...payload };
+        newPayload.generalExpensePricing = action.data;
+        payload = newPayload;
         return this.closeoutService.adjustGeneralExpenseUsingLineItemData(payload).pipe(
           map((data) => {
             return CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess({ data });
@@ -1011,7 +1019,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateSubContractorsPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.subContractorsPricing = action.data;
+        const newPayload = { ...payload };
+        newPayload.subContractorsPricing = action.data;
+        payload = newPayload;
         return this.closeoutService.adjustSubContractorUsingLineItemData(payload).pipe(
           map((data) => {
             return CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess({ data });
@@ -1031,9 +1041,11 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateTotalsUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.footerTax = action.data.footerTax;
-        payload.footerOverhead = action.data.footerOverhead;
-        payload.footerMarkup = action.data.footerMarkup;
+        const newPayload = { ...payload };
+        newPayload.footerTax = action.data.footerTax;
+        newPayload.footerOverhead = action.data.footerOverhead;
+        newPayload.footerMarkup = action.data.footerMarkup;
+        payload = newPayload;
 
         return this.closeoutService.updateFinalPricingTotalsUsingLineItemData(payload).pipe(
           concatMap((data) => [CloseoutActions.updateTotalsUsingLineItemSuccess({ data })]),

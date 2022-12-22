@@ -12,7 +12,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { closeoutQuery } from './closeout.selectors';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { BreakdownsPayload } from '../models';
+import { BreakdownsPayload, ContractPayloadModel, SubContractorGroup } from '../models';
 
 interface TestSchema {
   closeouts: CloseoutState;
@@ -590,6 +590,17 @@ describe('CloseoutFacade', () => {
     facade.sectionStartedUsingLineItemData(finalPricingPayload, estimateId);
     expect(spy).toHaveBeenCalledWith(
       CloseoutActions.startLaborUsingLineItem({ data: finalPricingPayload, estimateId: estimateId })
+    );
+  });
+
+  it('updateSubPayloadState() should dispatch updateSubPayloadState', () => {
+    const spy = spyOn(store, 'dispatch');
+    const contractPayload = <ContractPayloadModel>{};
+    const subContractorGroup = <SubContractorGroup>{};
+    const estimateId = '123';
+    facade.updateSubPayloadState(contractPayload, subContractorGroup, estimateId);
+    expect(spy).toHaveBeenCalledWith(
+      CloseoutActions.updateSubPayloadState({ contractPayload: contractPayload, subContractorGroup: subContractorGroup, estimateId: estimateId })
     );
   });
 });

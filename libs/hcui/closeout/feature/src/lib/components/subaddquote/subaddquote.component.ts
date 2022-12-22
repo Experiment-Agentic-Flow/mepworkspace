@@ -59,16 +59,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
 
   addSubContractor() {
     this.subContractorGroupModel.subContractors.push(this.subContractorsSingle);
-    const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(
-      (x) => x.id === this.subContractorGroupModel.id
-    );
-    //this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
-    const newContractPayloadModel = { ...this.contractPayloadModel };
-    const newGroups = [...newContractPayloadModel.groups];
-    newGroups[subContractorGroupModelIndex] = this.subContractorGroupModel;
-    newContractPayloadModel.groups = newGroups;
-    this.contractPayloadModel = newContractPayloadModel;
-    this.contractPayloadModel.estimateId = this.estimateId;
+    this.closeoutFacade.updateSubPayloadState(this.contractPayloadModel, this.subContractorGroupModel, this.estimateId);
 
     //if only one subContractor, we're creating a subContractor
     //and need context to which subcontractorgroup to add

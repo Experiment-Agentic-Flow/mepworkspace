@@ -70,7 +70,6 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   }
 
   addSubContractorGroupClick() {
-    //this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
     const newContractPayloadModel = { ...this.contractPayloadModel };
     const newGroups = [...newContractPayloadModel.groups];
     newGroups.push(this.subContractorGroupSingle);

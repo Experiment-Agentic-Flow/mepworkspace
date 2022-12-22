@@ -1,5 +1,5 @@
-import * as CloseoutActions from './closeout.actions';
-import { Action, createReducer, on } from '@ngrx/store';
+import { createReducer, on } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   LaborPayloadModel,
   EquipmentPayloadModel,
@@ -13,7 +13,7 @@ import {
   BreakdownPayloadModel,
   LaborHoursBreakdown,
 } from '../models';
-import cloneDeep from 'lodash/cloneDeep';
+import * as CloseoutActions from './closeout.actions';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
@@ -199,19 +199,20 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess, (state, action) => {
-    state.finalPricing = {
-      ...state.finalPricing,
-      footerProjectTotal: action.data.projectTotal,
-    };
-    state.finalPricing.materialPricing = {
+    const finalPricing = { ...state.finalPricing };
+
+    finalPricing.footerProjectTotal = action.data.projectTotal;
+    finalPricing.materialPricing = {
       ...state.finalPricing.materialPricing,
       tax: action.data.tax,
       overhead: action.data.overhead,
       markup: action.data.markup,
       total: action.data.total,
-    };
+    }
+
     return {
       ...state,
+      finalPricing: finalPricing,
       finalMaterialUpdated: true,
       isBusy: false,
     };
@@ -370,7 +371,24 @@ const reducer = createReducer(
       ...state,
       labor: null,
     };
-  })
+  }),
+
+  on(CloseoutActions.updateSubPayloadState, (state, action) => {
+    const subContractorGroupModelIndex = action.contractPayload.groups.findIndex(
+      (x) => x.id === action.subContractorGroup.id
+    );
+
+    const newContractPayloadModel = { ...action.contractPayload };
+    const newGroups = [...newContractPayloadModel.groups];
+    newGroups[subContractorGroupModelIndex] = action.subContractorGroup;
+    newContractPayloadModel.groups = newGroups;
+    newContractPayloadModel.estimateId = action.estimateId;
+
+    return {
+      ...state,
+      sub: newContractPayloadModel,
+    };
+  }),
 );
 
 export function closeoutReducer(
@@ -592,7 +610,7 @@ export function closeoutReducer(
 
       const finalPricing = cloneDeep(state.finalPricing);
 
-      finalPricing.footerProjectTotal =action.payload.projectTotal;
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
       finalPricing.rentalEquipmentPricing = {
         ...state.finalPricing.rentalEquipmentPricing,
         adjustment: action.payload.adjustment,
@@ -655,7 +673,7 @@ export function closeoutReducer(
         total: action.payload.total,
       };
 
-        state = {
+      state = {
         ...state,
         finalPricing: finalPricing,
         finalLaborUpdated: true,
@@ -689,7 +707,7 @@ export function closeoutReducer(
 
       state = {
         ...state,
-        finalPricing :finalPricing,
+        finalPricing: finalPricing,
         finalTotalsUpdated: true,
         isBusy: false,
       };
@@ -699,7 +717,7 @@ export function closeoutReducer(
     case CloseoutActions.CloseoutActionTypes.GeneralExpenseUpdated: {
       const finalPricing = cloneDeep(state.finalPricing);
 
-      finalPricing.footerProjectTotal= action.payload.projectTotal;
+      finalPricing.footerProjectTotal = action.payload.projectTotal;
       finalPricing.generalExpensePricing = {
         ...state.finalPricing.generalExpensePricing,
         adjustment: action.payload.adjustment,
