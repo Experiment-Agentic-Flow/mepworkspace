@@ -3,6 +3,9 @@ import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 
+/**
+ * @deprecated Use MepDialogService from shared/user-interface/mep-dialog instead.
+ */
 @Injectable({
   providedIn: 'root',
 })

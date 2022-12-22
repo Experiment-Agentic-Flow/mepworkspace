@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, MatchExtended, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { Match, MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-autocount-result-matches',
@@ -13,39 +13,38 @@ export class AutocountResultMatchesComponent {
   @Input() subSearchId?: string;
   @Input() matches: MatchExtended[];
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
-  @Output() updateMatchesList: EventEmitter<number> = new EventEmitter<number>();
 
   lastState: boolean = false;
   lastClicked: number = 0;
 
-  constructor(private autocountFacade: AutocountFacade, private confirmationDialog: ConfirmationDialog) {}
+  constructor(private autocountFacade: AutocountFacade, private mepDialogService: MepDialogService) {}
 
   toggleSelected($event, index) {
     $event.preventDefault();
 
     this.lastState = this.matches[index].selected;
 
-    const selectedMatches: SelectedMatch[] = [];
+    const matchSelections: MatchSelection[] = [];
     if ($event.shiftKey) {
       //if shift is held iterate up or down the matches array and set them to the next state
       const upIndex = index > this.lastClicked ? index : this.lastClicked;
       const lowIndex = index <= this.lastClicked ? index : this.lastClicked;
       for (let i = lowIndex; i <= upIndex; i++) {
-        selectedMatches.push({
+        matchSelections.push({
           searchId: this.subSearchId || this.searchId,
           className: this.matches[i].className,
           selected: !this.lastState,
         });
       }
-      this.autocountFacade.updateSelectedMatches(selectedMatches);
+      this.autocountFacade.updateSelectedMatches(matchSelections);
     } else {
       //just toggle the one match
-      selectedMatches.push({
+      matchSelections.push({
         searchId: this.subSearchId || this.searchId,
         className: this.matches[index].className,
         selected: !this.matches[index].selected,
       });
-      this.autocountFacade.updateSelectedMatches(selectedMatches);
+      this.autocountFacade.updateSelectedMatches(matchSelections);
     }
 
     this.lastClicked = index;
@@ -56,7 +55,7 @@ export class AutocountResultMatchesComponent {
   }
 
   onDeleteMatch(match: Match) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.mepDialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         const matchesToDelete = [match.className];
@@ -65,18 +64,7 @@ export class AutocountResultMatchesComponent {
           this.subSearchId ? this.subSearchId : this.searchId,
           matchesToDelete
         );
-
-        this.removeMatches(matchesToDelete);
-
-        this.updateMatchesList.emit(this.matches.length);
       }
-    });
-  }
-
-  private removeMatches(classNamesToDelete: string[]) {
-    classNamesToDelete.forEach((className) => {
-      const indexToDelete = this.matches.findIndex((match) => match.className === className);
-      this.matches.splice(indexToDelete, 1);
     });
   }
 }
