@@ -1,7 +1,10 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Web3DViewer } from '@technology/web3d';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
+import { AssetData } from '@trimble-creator/shared/business-layer';
+import { FileViewModel } from '@trimble-creator/shared/data-layer';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
@@ -10,24 +13,54 @@ import { AssetManagerService } from './assetmanager.service';
 describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
-
     const assetManager: IAssetManager = {
-      createAssembly() {},
-      createLengthTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
-      createCountTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
-      deleteItem(itemId: string) {},
-      getItems() {},
-      getItem(id: string) {},
-      getCurrentAssemblyFromInMemoryDB(assemblyName: string, userName: string) {},
-      openAssembly(id: string, accessToken: string) {},
-      saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {},
-      clearInMemoryDatabase() {},
-      initWeb3d() {},
-      fitGridToView() {},
-      assemblyItemsUpdated(callback: (assemblyItemList: Item[]) => void) {},
-      updateItemLength(id: string, length: number) {},
-      updateItemCount(id: string, count: number) {},
-    } as IAssetManager;
+      createAssembly: function (): Promise<void> {
+        return;
+      },
+      createLengthTypeItem: function (assemblyItemData: AssemblyItemData, accessToken: string): Promise<void> {
+        return;
+      },
+      createCountTypeItem: function (assemblyItemData: AssemblyItemData, accessToken: string): Promise<void> {
+        return;
+      },
+      deleteItem: function (itemId: string): Promise<void> {
+        return;
+      },
+      getItems: function (): Item[] {
+        return;
+      },
+      getItem: function (id: string): Item {
+        return;
+      },
+      getCurrentAssemblyFromInMemoryDB: function (assemblyName: string, userName: string) {
+        return;
+      },
+      openAssembly: function (id: string, accessToken: string): Promise<void> {
+        return;
+      },
+      saveAssembly: function (assetData: AssetData, accessToken: string): Promise<FileViewModel> {
+        return;
+      },
+      clearInMemoryDatabase: function (): void {
+        return;
+      },
+      initWeb3d: function (): Web3DViewer {
+        return;
+      },
+      fitGridToView: function (): Promise<void> {
+        return;
+      },
+      assemblyItemsUpdated: function (callback: (assemblyItemList: Item[]) => void): void {
+        return;
+      },
+      updateItemLength: function (id: string, length: number): void {
+        return;
+      },
+      updateItemCount: function (id: string, count: number): Promise<void> {
+        return;
+      },
+      assemblySavedSubject: undefined,
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -175,8 +208,14 @@ describe('AssetManagerService', () => {
       Promise.resolve({ id: '1' } as any)
     );
 
-    assembliesService.saveAssembly('name', 'id', 'username', 'accessToken');
-    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'id', 'username', 'accessToken');
+    assembliesService.saveAssembly('name', 'id', 'userName', 'accessToken', 'fileName');
+    const assemblyData: AssetData = {
+      assetName: 'name',
+      parentFolderId: 'id',
+      userName: 'userName',
+      fileName: 'fileName',
+    };
+    expect(saveAssemblySpy).toHaveBeenCalledWith(assemblyData, 'accessToken');
   }));
 
   it('should open assembly when openAssembly is called', fakeAsync(function () {

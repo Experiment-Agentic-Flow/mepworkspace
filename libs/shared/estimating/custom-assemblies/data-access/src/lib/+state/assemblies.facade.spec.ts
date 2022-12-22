@@ -257,8 +257,7 @@ describe('AssembliesFacade', () => {
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const selectedAssembly: Assembly = {
-      assemblyDescription: 'descr',
+    const selectedAssembly: Assembly = {      
       assetName: 'name',
       createdBy: 'smb',
       createdDate: new Date().toString(),
