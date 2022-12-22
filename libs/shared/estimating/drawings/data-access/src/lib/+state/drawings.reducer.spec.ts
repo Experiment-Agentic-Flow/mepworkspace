@@ -313,6 +313,20 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
     });
 
+    it('RefreshDrawingsSuccess - should add drawing id to selectedId', () => {
+      const drawings = [createDrawings('drawing-1')];
+      drawings[0].imagePath = 'drawing-1.svg';
+      drawings[0].order = 1000000;
+      initialState.selectedId = 'drawing-1';
+
+      const action = new RefreshDrawingsSuccess(drawings);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList.length).toBe(1);
+      expect(result.selectedId).toBe('drawing-1');
+      expect(result.loaded).toBe(true);
+    });
+
     it('DeleteDrawingSuccess - should delete the drawing from state', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2'), createDrawings('drawing-3')];
       const nextSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
