@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -58,7 +59,9 @@ describe('Discovery Uk Electrical Content Provider', () => {
       },
     });
 
-    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
+    const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
+      createAdapter: () => MockService(DiscoverySearchAdapter)
+    });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
@@ -71,7 +74,7 @@ describe('Discovery Uk Electrical Content Provider', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryUKElectricalContentProvider,
-        { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
+        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
@@ -107,18 +110,9 @@ describe('Discovery Uk Electrical Content Provider', () => {
 
     it('should configure the content search adapter', () => {
       translationLoaded = true;
-      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
-      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-      expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
-    });
-
-    it('should set continent code as EU into the search provider filters', () => {
-      translationLoaded = true;
-      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
-      TestBed.inject(DiscoveryUKElectricalContentProvider);
-
-      expect(searchAdapter.contentFilters).toEqual([{
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      spyOn(searchAdapterFactory, 'createAdapter').withArgs([{
         property: 'ContinentCode',
         values: ['EU'],
       },
@@ -129,7 +123,11 @@ describe('Discovery Uk Electrical Content Provider', () => {
       {
         property: 'TradeDisciplines',
         values: ['Electrical'],
-      }]);
+      }]).and.returnValue(expectedAdapter);
+
+      const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+
+      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
 
     describe('Results Component Configuration', () => {
