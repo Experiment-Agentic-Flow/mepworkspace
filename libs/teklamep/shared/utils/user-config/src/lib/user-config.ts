@@ -20,14 +20,6 @@ export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
-
-  private static readonly openModeFromClient: Record<string, OpenMode> = {
-    '0': OpenMode.ForFlowpaths,
-    '1': OpenMode.ForFittings,
-    '2': OpenMode.ForEquipment,
-    '3': OpenMode.ForSystems,
-  };
-
   private static openMode = OpenMode.ForFittings;
   private static discipline = UserConfig.stringEmpty;
   private static shape = UserConfig.stringEmpty;
@@ -274,7 +266,7 @@ export class UserConfig {
   private static getParametersFromBoundObject(): void {
     const wpfTrimbleId = 'trimbleID';
     const wpfAccessToken = 'accessToken';
-    const wpfOpenModeUrlParam = 'openMode';
+    const wpfOpenModeUrlParam = 'openModeDescription';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
     const wpfCommonProperties = 'commonProperties';
@@ -292,9 +284,7 @@ export class UserConfig {
     if(openModeClientKey === undefined || openModeClientKey === '' ){
       this.openMode = OpenMode.ForFlowpaths;
     }else{
-    this.openMode = this.openModeFromClient[openModeClientKey]
-      ? this.openModeFromClient[openModeClientKey]
-      : openModeClientKey.toString().toLowerCase() as OpenMode;
+    this.openMode = openModeClientKey.toString().toLowerCase() as OpenMode;
     }
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
