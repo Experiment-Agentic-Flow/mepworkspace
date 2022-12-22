@@ -6,8 +6,8 @@ describe('Shared Application Settings transloco scope', () => {
     SharedApplicationSettingsFeatureModule.overrideTranslations({});
   });
 
-  xdescribe('Each Language Translation strings', () => {
-    //TODO: HON-19478
+  //TODO: HON-19478
+  xdescribe('Each Language Translation strings', () => {    
     it('Should check translation strings for US', async () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(jasmine.objectContaining({
