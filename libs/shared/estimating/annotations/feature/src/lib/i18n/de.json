@@ -135,6 +135,7 @@
   },
   "drawingCompare": {
     "title": "Zeichnung vergleichen",
+    "savedOverlays": "Gespeicherte Überlagerungen",
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
     "manualAlignButton": "Manuell ausrichten",

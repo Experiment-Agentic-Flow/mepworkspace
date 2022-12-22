@@ -27,6 +27,7 @@ export abstract class StateService {
   abstract featureAnnotationProperties$: Observable<boolean>;
   abstract featureLayers$: Observable<boolean>;
   abstract featureStyles$: Observable<boolean>;
+  abstract featureSaveOverlays$: Observable<boolean>;
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
