@@ -5,7 +5,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';

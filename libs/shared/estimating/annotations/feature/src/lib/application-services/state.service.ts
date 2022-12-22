@@ -27,6 +27,7 @@ export abstract class StateService {
   abstract featureAnnotationProperties$: Observable<boolean>;
   abstract featureLayers$: Observable<boolean>;
   abstract featureStyles$: Observable<boolean>;
+  abstract featureSaveOverlays$: Observable<boolean>;
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
@@ -45,6 +46,7 @@ export abstract class StateService {
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   abstract currentAdderOrElevationValue$: Observable<number>;
+  abstract drawingsListFilterText$: Observable<string>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
@@ -64,4 +66,5 @@ export abstract class StateService {
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
+  abstract setDrawingsListFilterText(filteredText: string);
 }

@@ -26,7 +26,7 @@ import { AppliedResultFilterPanelComponent } from './components/content-panels/a
     SharedContentSearchUiModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
