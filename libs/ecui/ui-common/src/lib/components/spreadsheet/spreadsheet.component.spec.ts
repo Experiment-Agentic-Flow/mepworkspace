@@ -814,7 +814,7 @@ describe(SpreadsheetComponent.name, () => {
     let disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((dataItem, fieldName, value, method) => component.viewState.applyUserChange(dataItem as ViewRec, fieldName, value, method), undefined);
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
     const save = component.getSelectedColumnInfo;
     component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
@@ -850,7 +850,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   it('should work w/ formulas', () => {
-    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((dataItem, fieldName, value, method) => component.viewState.applyUserChange(dataItem as ViewRec, fieldName, value, method), undefined);
 
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
 
