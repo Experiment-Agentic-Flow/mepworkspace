@@ -450,16 +450,6 @@ describe('StateService', () => {
     expect(service.effectiveParentCustomer.id).toEqual(999);
   });
 
-  it('should return stored id for parent if user is internal, and id is not set', () =>{
-    const user = new UserViewModel();
-    user.customerRole = CustomerRole.internal;
-    user.customerId = 888;
-    service.setCurrentUser(user);
-    service.setEffectiveParentCustomer(null);
-    service.storageService.setParentCustomer('999', 'test');
-    expect(service.effectiveParentCustomer.id).toEqual(999);
-  });
-
   it('should return user id for child if user is external and child is not set', () => {
     const user = new UserViewModel();
     user.customerRole = CustomerRole.manufacturer;
