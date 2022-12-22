@@ -1,19 +1,21 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, PatternSearchArea, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import {
+  DxAccordionTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxAccordionTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { hot } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { CropImageService } from '../../application-services/crop-image.service';
+import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
 import { AutoCountSidePanelComponent, AUTOCOUNT_POLL_INTERVAL_MS } from './autocount-side-panel.component';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { MockComponent } from 'ng-mocks';
-import { hot } from 'jasmine-marbles';
-import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -356,6 +358,21 @@ describe('AutocountSidePanelComponent', () => {
             isAbandoned: false,
             isDone: true,
           } as SearchResult,
+        ]);
+
+        initComponent();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for an undefined search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+          } as SearchResult,
+          undefined,
         ]);
 
         initComponent();
