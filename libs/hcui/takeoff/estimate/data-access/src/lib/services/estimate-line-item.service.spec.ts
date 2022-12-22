@@ -883,7 +883,7 @@ describe('EstimateLineItemService', () => {
       const request = httpTestingController.expectOne(
         `${config.estimateLineItemURIV2}/estimatelineitem/records/replace`
       );
-      expect(selectedLineItem.id).toEqual(null);
+      expect(request.request.body.substituteItem.id).toEqual(null);
       expect(request.request.method).toEqual('PUT');
       expect(request.request.body.estimateId).toEqual(requestData.estimateId);
       expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
