@@ -215,7 +215,7 @@ export class AssembliesEffects {
             selectedFolder.id,
             sessionToken.name,
             sessionToken.accessToken,
-            selectedAssembly?.path.split('/').pop()
+            selectedAssembly?.path.split('/').pop() //TODO: should be replace with selectedAssembly?.id
           )
           .pipe(
             map((assembly) => {

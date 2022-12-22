@@ -72,8 +72,8 @@ export class AssetManagerService {
     const assemblyData: AssetData = {
       assetName: name,
       parentFolderId: folderId,
-      userName: userName,
-      fileName: fileName,
+      userName,
+      fileName,
     };
 
     return from(this.assetManager.saveAssembly(assemblyData, accessToken));
