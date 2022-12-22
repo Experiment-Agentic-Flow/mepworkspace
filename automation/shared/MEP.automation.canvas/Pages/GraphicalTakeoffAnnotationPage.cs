@@ -37,7 +37,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
     private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
     private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
-    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
     private IWebElement PolarModeButton => WebDriver.FindElement(_byPolarModeButton);
     private IWebElement PolygonAnnotationButton => WebDriver.FindElement(_byPolygonAnnotationButton);
     private IWebElement PolygonWorkspaceAnnotationButton => WebDriver.FindElement(_byPolygonWorkspaceAnnotationButton);
@@ -89,7 +88,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
 
         case "UnlinkedManualCount":
-          ActionsHelper.Click(ManualCountButton);
+          ActionsHelper.Click(_byCanvasToolManualCount);
           break;
 
         default:
