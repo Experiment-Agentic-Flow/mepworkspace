@@ -28,7 +28,8 @@ export class MockStorageService {
   public readonly keyReportParentCustomerId: string = 'reportParentCustomerId';
   public readonly keyRedirectUrl: string = 'redirectUrl';
   public readonly keyReportChildCustomerId: string = 'reportChildCustomerId';
-
+  public parentCustomerId: string = null;
+  public childCustomerId: string = null;
   public isClientStorageSupported = true;
 
   constructor() {
@@ -48,26 +49,37 @@ export class MockStorageService {
 
   // ReportParentCustomerId
 
-  public getReportParentCustomerId(): string {
-    return 'getReportRoleChoice';
+  public getParentCustomerId(): string {
+    return this.parentCustomerId;
   }
 
-  public setReportParentCustomerId(value: string): void {
+  public getParentCustomerName(): string {
+    return 'parentCustomerName';
+  }
+  public setParentCustomer(id: string, name: string): void {
+    this.parentCustomerId = id;
   }
 
-  public clearReportParentCustomerId(): void {
+  public clearParentCustomer(): void {
+    this.parentCustomerId = null;
   }
 
   // ReportChildCustomerId
 
-  public getReportChildCustomerId(): string {
-    return 'getReportRoleChoice';
+  public getChildCustomerId(): string {
+    return this.childCustomerId;
   }
 
-  public setReportChildCustomerId(value: string): void {
+  public setChildCustomer(id: string, name: string): void {
+    this.childCustomerId = id;
   }
 
-  public clearReportChildCustomerId(): void {
+  public getChildCustomerName(): string {
+    return 'childCustomerId';
+  }
+
+  public clearChildCustomer(): void {
+    this.childCustomerId = null;
   }
 
   // RedirectUrl

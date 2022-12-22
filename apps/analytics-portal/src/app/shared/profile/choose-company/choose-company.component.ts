@@ -49,8 +49,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public storageService: StorageService,
     public errorService: ErrorService,
-    public identityService: IdentityService,
-    private router: Router) {
+    public identityService: IdentityService) {
   }
 
   public get isUserExternal(): boolean {

@@ -21,6 +21,8 @@ import { EmbedReportViewModel } from '../../src/app/models/embed-report-view-mod
 import { EmbedTokenViewModel } from '../../src/app/models/embed-token-view-model';
 import { ReportViewModel } from '../../src/app/models/report-view-model';
 import { UserViewModel } from '../../src/app/models/user-view-model';
+import { CustomerModel } from '../app/models/customer-model';
+import { CustomerRole } from '../app/models/customer-role';
 
 export class MockFactory {
 
@@ -265,5 +267,21 @@ export class MockFactory {
       id: '229b0d62-3cc3-4d08-a2df-f1d6e5a58fc7',
       name: 'TBC_DISTRIBUTOR_ANALYTICS',
     }];
+  }
+
+  public static getParentCompany(): CustomerModel{
+    return {
+      id: 999,
+      name: 'testParent',
+      role: CustomerRole.manufacturer
+    } as CustomerModel;
+  }
+
+  public static getChildCompany(): CustomerModel{
+    return {
+      id: 888,
+      name: 'testChild',
+      role: CustomerRole.manufacturer
+    } as CustomerModel;
   }
 }

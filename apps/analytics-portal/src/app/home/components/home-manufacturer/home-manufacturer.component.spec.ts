@@ -100,25 +100,6 @@ describe('HomeManufacturerComponent', () => {
     }
   });
 
-  it('should call isChildCustomerSelected when internal role is not selected', () => {
-    const spy = spyOn(component, 'isChildCustomerSelected', 'get');
-    const state = TestBed.inject(StateService);
-    state.setCurrentUser(MockFactory.getMockUserManufacturer());
-    state.setEffectiveRole(CustomerRole.manufacturer);
-    state.setEffectiveParentCustomer({
-      name: 'test',
-      id: 999,
-      role: CustomerRole.manufacturer
-    });
-    state.setEffectiveChildCustomer({
-      name: 'test',
-      id: 999,
-      role: CustomerRole.manufacturer
-    });
-    component.initReportsInternal();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
     const spy = spyOn(component.logService, 'writeLine');
     component.setTokenExpirationListener(new EmbedTokenViewModel(), 'id', null);

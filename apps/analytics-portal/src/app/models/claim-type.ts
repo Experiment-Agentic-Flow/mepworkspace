@@ -17,6 +17,6 @@
 */
 
 export enum ClaimType {
-  parentCustomerId = 0,
-  childCustomerId = 1
+  parentCustomerId = 1,
+  childCustomerId = 2
 }
