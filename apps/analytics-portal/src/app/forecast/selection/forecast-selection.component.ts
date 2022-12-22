@@ -19,7 +19,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import moment from "moment";
-import { EmbedReportViewModel } from "../../models/embed-report-view-model";
 import { ForecastRequestModel } from "../../models/requests/forecast-request";
 import { ErrorService } from "../../services/error.service";
 import { ReportsService } from "../../services/reports.service";
@@ -64,8 +63,8 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     }
 
     submit(): void {
-        // this.forecastReq.userInputType = this.forecastForm.value.forecastAggregation;
-        this.forecastReq.commodity = this.forecastForm.value.forecastProductOrCommodity;
+        this.forecastReq.forecastType = "COMMODITY";
+        this.forecastReq.forecastValue = this.forecastForm.value.forecastProductOrCommodity;
         this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
         this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
         this.forecastReq.predictionRange = this.forecastForm.value.forecastPredictionRange;

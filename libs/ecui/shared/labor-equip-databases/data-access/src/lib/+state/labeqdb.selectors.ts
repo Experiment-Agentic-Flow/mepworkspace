@@ -16,6 +16,7 @@ const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded,
   return isLoaded ? state.laborDatabases : [];
 });
 const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
+const getSelectedRatetableId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedRatetableId);
 
 const getCreatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
 
@@ -101,11 +102,26 @@ const getDeletedRatetable = createSelector(getLabEqDbsState, (state: LabEqDbsSta
   return state.deletedRatetableId;
 });
 
+//RateTableMembers
+const getRatetableMembersLoaded = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.ratetableMembersLoaded);
+const getRatetableMembersError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.errorOnRatetableMembersLoad);
+const getCreatedRatetableMember = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRatetableMember);
+const getRatetableMemberCreatedId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdRatetableMemberId);
+const getUpdatedRatetableMember = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRatetableMember);
+const getUpdatedRatetableMemberError = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.updatedRatetableMemberError);
+const getAllRatetableMembers = createSelector(getLabEqDbsState, getRatetableMembersLoaded, (state: LabEqDbsState, isLoaded) => {
+  return isLoaded ? state.ratetableMembersList : [];
+});
+const getDeletedRatetableMember = createSelector(getLabEqDbsState, (state: LabEqDbsState) => {
+  return state.deletedRatetableMemberId;
+});
+
 export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
   getLaborDatabasesError,
   getAllLabEqDbs,
   getSelectedDbId,
+  getSelectedRatetableId,
   getCreatedDb,
   getCreatedDbId,
   getUpdatedDb,
@@ -146,5 +162,13 @@ export const LabEqDbsQuery = {
   getRatetableCreatedId,
   getUpdatedRatetable,
   getUpdatedRatetableError,
-  getDeletedRatetable
+  getDeletedRatetable,
+  getRatetableMembersLoaded,
+  getRatetableMembersError,
+  getAllRatetableMembers,
+  getCreatedRatetableMember,
+  getRatetableMemberCreatedId,
+  getUpdatedRatetableMember,
+  getUpdatedRatetableMemberError,
+  getDeletedRatetableMember
 };
