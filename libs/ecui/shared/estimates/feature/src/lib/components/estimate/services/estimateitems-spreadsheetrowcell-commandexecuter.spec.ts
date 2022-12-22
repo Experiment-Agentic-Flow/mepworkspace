@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
@@ -432,8 +432,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         copied.fieldName = "code";
         expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
 
-        copied.fieldName = "costItemsByCode.labor.conversionUnit";
-        expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeFalsy();
+        copied.fieldName = EstimateItem.composeCostItemFieldName({code: "labor", costCategory: CostCategory.Labor}, "conversionUnit");
+        expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
 
         copied.fieldName = "code";
         let costItem = new CostItem('1', '1');

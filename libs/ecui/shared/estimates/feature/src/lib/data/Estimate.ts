@@ -182,13 +182,13 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._mapRepositories = new Map<string, RepositoryById<{ id: string }>>();
 
         this.estimateItems = new RepositoryById<EstimateItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeEstimateItem(entity));
-        this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity), undefined);
-        this.wbsHierarchies = new RepositoryById<WbsHierarchy>(undefined, undefined);
+        this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity));
+        this.wbsHierarchies = new RepositoryById<WbsHierarchy>();
 
         this.wbsItems = new RepositoryById<WbsItem>(entity => this.addWbsItem(this, entity), entity => this.removeWbsItem(entity));
-        this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity), undefined);
-        this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity), undefined);
-        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>(undefined, undefined);
+        this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity));
+        this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity));
+        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>();
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
         
         let crewCompoundKey = [FieldPath.nameof<LabEqCrewOrFleet>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
@@ -202,9 +202,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         let rtmCompoundKey = [FieldPath.nameof<LabEqRateTableMember>("rateTableId"), FieldPath.nameof<LabEqRateTableMember>("tradeId")];
         this.labEqRateTableMembers = new RepositoryByKeys<LabEqRateTableMember>(rtmCompoundKey);
 
-        this.labEqDatabases = new RepositoryById<LabEqDatabase>(undefined, undefined);
+        this.labEqDatabases = new RepositoryById<LabEqDatabase>();
 
-        this.totalsPageItems = new RepositoryById<TotalsPageItem>(undefined, undefined);
+        this.totalsPageItems = new RepositoryById<TotalsPageItem>();
+
+        this.formulaRepository = new RepositoryById<Formula>();
 
         this._mapRepositories.set(EstimateItem.typeId, this.estimateItems);
         this._mapRepositories.set(TypeId.WbsType, this.wbsTypes);
