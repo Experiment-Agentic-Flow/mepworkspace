@@ -165,6 +165,63 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
       }
     }
 
+    [When(@"the estimator draws one segment linked length annotation and a two point unlinked manual count point group on default layer with default style")]
+    public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationAndATwoPointUnlinkedManualCountPointGroupOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoordsCount = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy100CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      int[] xyCoordsLength = {
+        //start xy
+        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy300CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsLength);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoordsCount);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator draws one segment linked length annotation and a two point linked manual count point group on default layer with default style")]
+    public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationAndATwoPointLinkedManualCountPointGroupOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoordsCount = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy100CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      int[] xyCoordsLength = {
+        //start xy
+        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy300CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsLength);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoordsCount);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+
     [Then(@"the estimator validates the toaster message for linked length merged into itself")]
     public void ThenTheEstimatorValidatesTheToasterMessageForLinkedLengthMergedIntoItself()
     {
