@@ -17,16 +17,18 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
-@Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
   resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
-  contentFilters: Array<DiscoveryPropertyFilter> = [];
 
-  constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
+  constructor(
+    private discoverySearchService: DiscoverySearchService,
+    private toastService: MepToastService,
+    private contentFilters: Array<DiscoveryPropertyFilter>
+  ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let filters: Array<DiscoveryPropertyFilter> = [];
@@ -102,10 +104,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
 
   private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
     return {
-      filters: [
-        ...this.contentFilters,
-        ...resultFilters,
-      ],
+      filters: [...this.contentFilters, ...resultFilters],
       search: {
         mode: 'end',
         text: searchText,
