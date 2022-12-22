@@ -135,7 +135,11 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const previousSelectedIds = state.previousSelectedIds.filter((d) => drawingIds.includes(d));
       const nextSelectedIds = state.nextSelectedIds.filter((d) => drawingIds.includes(d));
       const selectedIdExists = drawingsList.find((d) => d.id === state.selectedId);
-      const selectedId = selectedIdExists ? state.selectedId : getDigitalDrawingIdOrDefault(drawingsList);
+      const noDrawingId = drawingsList.find((drawing) => drawing.order === 1000000)?.id;
+      const selectedId =
+        noDrawingId === state.selectedId || !selectedIdExists || !state.selectedId
+          ? getDigitalDrawingIdOrDefault(drawingsList)
+          : state.selectedId;
 
       state = {
         ...state,
