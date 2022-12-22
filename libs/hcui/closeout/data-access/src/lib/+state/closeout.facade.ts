@@ -336,4 +336,8 @@ export class CloseoutFacade {
   setCloseoutNavModel(closeoutNavModel: {}) {
     this.closeoutNavModel.next(closeoutNavModel);
   }
+
+  updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string ) {
+    this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
+  }
 }

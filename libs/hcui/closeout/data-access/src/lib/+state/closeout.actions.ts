@@ -660,6 +660,11 @@ export const createLineItemPayload = createAction(
   '[Closeout] Create Line Item Payload',
   props<{ estimateId: string }>()
 );
+
+export const updateSubPayloadState = createAction(
+  '[Closeout] Update Sub Payload State',
+  props<{ contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string }>()
+);
 //END CLOSEOUT USING LINE ITEM DATA
 
 export type CloseoutAction =
