@@ -11,6 +11,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
@@ -89,8 +90,8 @@ export class AssembliesTakeoffComponent {
     this.takeoffQuantityCleared.emit(e);
   }
 
-  onTakeoffItemCommitted() {
-    this.takeoffCommitted.emit();
+  onTakeoffItemCommitted(e: TakeoffCommittedEventArgs) {
+    this.takeoffCommitted.emit(e);
   }
 
   onTakeoffItemCancelled() {

@@ -1,12 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import {
-  AssembliesFacade,
-  AssembliesService,
-  AssetManagerConfig,
-  AssetManagerService,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyFolder,
@@ -17,9 +12,9 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
-import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Item } from '@trimble-creator/creator-craft-table';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
@@ -30,12 +25,14 @@ describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
+  let assetManagerService: AssetManagerService;
+  let stateService: StateService;
 
   const router: Router = <any>{
     navigate() {},
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
@@ -44,66 +41,16 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
 
-    const stateServiceStub = {
-      selectedCustomerId$: of(''),
-      access3DViewer$: of(true),
-    } as StateService;
+    stateService = MockService(StateService, {
+      selectedCustomerId$: EMPTY,
+      access3DViewer$: EMPTY,
+    });
+  
+    assetManagerService = MockService(AssetManagerService);
+    spyOnAllFunctions(assetManagerService);
+    assetManagerService.updatedItems$ = of([]);
 
-    const assetManager: AssetManagerService = {
-      addItem() {
-        return of();
-      },
-      getAssembly() {
-        return of();
-      },
-      getItems() {
-        return of([]);
-      },
-      updateItem() {
-        return of();
-      },
-      deleteItem() {
-        return of();
-      },
-      clearInMemoryDatabase() {},
-      createAssembly() {
-        return of();
-      },
-      getViewer() {
-        return '<div>viewer<div/>' as any;
-      },
-      fitGridToView() {
-        return Promise.resolve();
-      },
-      initWeb3d() {
-        return null;
-      },
-      assemblyItemsUpdated() {},
-      saveAssembly() {
-        return of();
-      },
-      openAssembly() {
-        return of();
-      },
-      addedItem$: NEVER,
-      updatedItems$: [
-        {
-          id: '1',
-          base: 'Count',
-          quantity: 40,
-          topazId: '1topazId',
-        },
-        {
-          id: '2',
-          base: 'Count',
-          quantity: 50,
-          topazId: '2topazId',
-        },
-      ],
-      deletedItem$: NEVER,
-    } as any;
-
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [
@@ -115,10 +62,9 @@ describe('AssemblyBuilderComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
-        { provide: AssetManagerConfig, useFactory: () => assetManager },
+        { provide: StateService, useFactory: () => stateService },
         { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
@@ -181,8 +127,7 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('selectedCustomerId$ subscription', () => {
-      const stateService = TestBed.inject(StateService);
+    it('selectedCustomerId$ subscription', () => {      
       stateService.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -195,8 +140,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-    it('selectedFolder$ subscription', () => {
-      const stateService = TestBed.inject(StateService);
+    it('selectedFolder$ subscription', () => {      
       stateService.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -209,8 +153,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.selectedFolderPath).toEqual(expectedAssemblyFolder.path);
     });
 
-    it('should set breadCrumbs to null when selectedFolderPath is null', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
+    it('should set breadCrumbs to null when selectedFolderPath is null', () => {      
       assembliesFacade.selectedFolder$ = of(null);
 
       initComponent();
@@ -219,9 +162,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.breadCrumbs).toBeNull();
     });
 
-    it('setupBreadCrumb() should set up the folder breadcrumb for current selectedFolderPath', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const stateService = TestBed.inject(StateService);
+    it('setupBreadCrumb() should set up the folder breadcrumb for current selectedFolderPath', () => {      
       stateService.selectedCustomerId$ = of('1589441609285550');
 
       const expectedAssemblyFolder = {
@@ -235,9 +176,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.breadCrumbs.length).toEqual(2);
     });
 
-    it('setupBreadCrumb() empty filtered out folder', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const stateService = TestBed.inject(StateService);
+    it('setupBreadCrumb() empty filtered out folder', () => {      
       stateService.selectedCustomerId$ = of('1589441609285550');
 
       const expectedAssemblyFolder = {
@@ -253,8 +192,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should initiate viewer', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      spyOn(assetManagerService, 'getViewer');
 
       initComponent();
 
@@ -262,9 +199,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should make isAssemblyValid true when assembly has items and name', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
-        assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
         assetName: 'name',
@@ -285,9 +220,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should set assemblyName if an assembly is selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
-        assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
         assetName: 'name',
@@ -309,9 +242,7 @@ describe('AssemblyBuilderComponent', () => {
 
     [null, undefined].forEach((name) => {
       it(`should set assemblyName from selectedAssembly if assemblyName is ${JSON.stringify(name)}`, () => {
-        const assembliesFacade = TestBed.inject(AssembliesFacade);
         const expectedSelectedAssembly = {
-          assemblyDescription: 'name',
           id: '123456',
           path: 'assemblies/Sewerage_0/Pipe_0',
           assetName: 'assetName',
@@ -337,9 +268,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it(`should keep assemblyName when the assemblyName is not null or undefined`, () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
-        assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
         assetName: 'assetName',
@@ -364,7 +293,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should not set assemblyName if no assembly is selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
 
       initComponent();
@@ -391,7 +319,6 @@ describe('AssemblyBuilderComponent', () => {
         },
       ] as TopazItem[];
 
-      const assetManagerService = TestBed.inject(AssetManagerService);
       assetManagerService.updatedItems$ = new Subject<Item[]>();
 
       initComponent();
@@ -402,16 +329,14 @@ describe('AssemblyBuilderComponent', () => {
       expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
     });
 
-    it('should have 3DViewer when have access to it', () => {
-      const stateService = TestBed.inject(StateService);
+    it('should have 3DViewer when have access to it', () => {      
       stateService.access3DViewer$ = of(true);
 
       initComponent();
       expect(component.viewerParent).toBeTruthy();
     });
 
-    it('should NOT have 3DViewer when NOT have access to it', () => {
-      const stateService = TestBed.inject(StateService);
+    it('should NOT have 3DViewer when NOT have access to it', () => {      
       stateService.access3DViewer$ = of(false);
 
       initComponent();
@@ -421,14 +346,12 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call clearInMemoryDatabase', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'clearInMemoryDatabase');
 
       initComponent();
 
       component.ngOnDestroy();
 
-      expect(spy).toHaveBeenCalled();
+      expect(assetManagerService.clearInMemoryDatabase).toHaveBeenCalled();
     });
   });
 

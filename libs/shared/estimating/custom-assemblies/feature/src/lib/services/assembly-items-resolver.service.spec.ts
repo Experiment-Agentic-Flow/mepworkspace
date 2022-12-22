@@ -22,8 +22,7 @@ describe('AssemblyItemsResolverService', () =>{
   };
 
   const selectedAssembly: Assembly = {
-    id: "10",
-    assemblyDescription: "10",
+    id: "10",    
     assetName: "10",
     createdDate: "10",
     createdBy: "10",

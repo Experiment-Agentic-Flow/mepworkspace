@@ -7,3 +7,4 @@ export * from './lib/components/labeq-db-table/labeq-db-table.component';
 export * from './lib/containers/db-container/labeqdb.container';
 export * from './lib/containers/db-tables-container/db-tables-container';
 export * from './lib/resolvers/database-tables.resolver';
+export * from './lib/resolvers/ratetable-member.resolver.service';
