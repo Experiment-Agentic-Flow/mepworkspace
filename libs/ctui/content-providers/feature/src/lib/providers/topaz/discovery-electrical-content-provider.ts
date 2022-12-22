@@ -33,7 +33,7 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
     },
     {
       property: 'TradeDisciplines',
-      values: ['electrical'],
+      values: ['Electrical'],
     }]);
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
