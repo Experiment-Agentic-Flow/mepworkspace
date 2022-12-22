@@ -23,6 +23,15 @@ describe('DatabaseTablesResolverService', () => {
       get tradesError$() {
         return;
       },
+      get crewsError$() {
+        return;
+      },
+      get blendedRateTableError$() {
+        return;
+      },
+      get ratetableError$() {
+        return;
+      },
       selectedDbId$: of('some-id'),
     };
     const routerStub: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
@@ -70,10 +79,11 @@ describe('DatabaseTablesResolverService', () => {
 
     const facadeStub = TestBed.inject(LabEqDbsFacade);
     spyOn(facadeStub, 'loadAllTrades');
-    spyOnProperty(facadeStub, 'tradesError$').and.returnValue(hot('a', { a: 'error' }));
+    const spy = spyOnProperty(facadeStub, 'tradesError$').and.returnValue(hot('a', { a: 'error' }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, loadError);
-    expect(service.resolve(route, <any>{})).toBeObservable(expected$);
+    service.resolve(route, <any>{});
+    expect(spy).toHaveBeenCalled();
   });
 });

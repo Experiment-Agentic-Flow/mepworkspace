@@ -13,6 +13,7 @@ import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { RatetableService } from '../services/ratetable.service';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
 import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 @Injectable()
 export class LabEqDbsEffects {
@@ -336,6 +337,71 @@ export class LabEqDbsEffects {
     })
   )
   ); 
+
+  //RatetableMembers
+  loadRatetableMembers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LoadRatetableMembers),
+      switchMap((_action) => {
+        return this.ratetableService.getRateTableMembersByTableId(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.RatetableMembersLoaded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RatetableMembersLoadError(error));
+          })
+        );
+      })
+    )
+  );
+
+  createRatetableMember$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateRatetableMembers),
+      switchMap((_action) => {
+        return this.ratetableService.createRatetableMember(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.RatetableMembersCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RatetableMembersCreateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateRatetableMember$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.RatetableMembersUpdate),
+      switchMap((_action) => {
+        return this.ratetableService.updateRatetableMember<LabEqRateTableMemberDto>(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.RatetableMembersUpdated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RatetableMembersUpdateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  deleteRatetableMembers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.RatetableMembersDelete),
+      switchMap((_action) => {
+        return this.ratetableService.deleteRatetableMembers(_action.ids).pipe(
+          map((data) => {
+            return LabEqActions.RatetableMembersDeleted({ ids: _action.ids });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RatetableMembersDeleteError(error));
+          })
+        );
+      })
+    )
+  );
 
   constructor(
     private actions$: Actions,

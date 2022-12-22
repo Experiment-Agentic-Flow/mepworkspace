@@ -108,8 +108,6 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.folders$ = of(folders);
       initializeComponent();
 
-      component.ngOnInit();
-
       expect(component.hasNoFolders).toEqual(true);
     });
 
@@ -134,9 +132,24 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.folders$ = of(folders);
       initializeComponent();
 
-      component.ngOnInit();
-
       expect(component.hasNoFolders).toEqual(false);
+    });
+
+    it('should set hasNoFolders on true if the folder has the parentId equal to null', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders = [
+        {
+          id: '1',
+          path: 'path1',
+          parentId: null,
+          folderName: 'Folder1',
+          hasItems: true,
+        }
+      ];
+      assembliesFacade.folders$ = of(folders);
+      initializeComponent();
+
+      expect(component.hasNoFolders).toEqual(true);
     });
 
     it('should call deleteRow when isAssemblyMovedSuccessfully$ is true and draggedRowIndex is >= 0', () => {
