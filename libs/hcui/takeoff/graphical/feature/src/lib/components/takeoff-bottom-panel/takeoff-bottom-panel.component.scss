@@ -26,7 +26,7 @@
   display: none;
 }
 
-::ng-deep .takeoff-audit-trail-container {
+:host ::ng-deep .takeoff-audit-trail-container {
   height: 100% !important;
 }
 
