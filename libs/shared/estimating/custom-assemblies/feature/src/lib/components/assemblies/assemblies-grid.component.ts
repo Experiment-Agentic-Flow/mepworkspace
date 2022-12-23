@@ -177,7 +177,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
-        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !row)),
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>
             row
@@ -193,7 +193,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !row)),
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>
             row

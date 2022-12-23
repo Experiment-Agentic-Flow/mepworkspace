@@ -173,7 +173,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !val)),
+        disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
           map((folder) =>
             folder
@@ -194,7 +194,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
-        disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !val)),
+        disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
           map((folder) =>
             folder
@@ -214,12 +214,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let addToState: boolean;
+    let addToState = false;
     if (newFolderData.topLevelFolder) {
       this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
     } else {
-      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder?.id);
-      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder?.id, addToState);
+      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.id);
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id, addToState);
     }
   }
 
@@ -233,7 +233,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     //dragged folder not selected in the UI on failure
     this.treeList.instance.refresh();
 
-    if ((e.itemData as AssemblyFolder).id !== this.selectedFolder.id) {
+    if ((e.itemData as AssemblyFolder).id !== this.selectedFolder?.id) {
       this.assembliesFacade.selectedFolderChanged(e.itemData);
     }
   }
