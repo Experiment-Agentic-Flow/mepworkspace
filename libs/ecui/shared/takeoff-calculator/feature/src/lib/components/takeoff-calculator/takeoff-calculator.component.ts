@@ -710,12 +710,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.linked = false;
         variable.annotationId = null;
         variable.drawingId = null;
-        
-        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation.takeoffId) {
+
+        this.doCheckUnlinkedVariables();
+
+        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
           this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;
         }
         this.quantityResult.setValueDirect(0);
-        this.doCheckUnlinkedVariables();
         this.onLinkingVariable.emit(true);
       }
 
@@ -756,7 +757,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     let linkedVariables = this.variablesList.filter((variable) => variable.linked);
 
     if (linkedVariables.length <= 0) {
-      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.id };
+      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.takeoffId };
       this.stateService.unlinkTakeoffs([unlinkTakeoffId]);
     }
   }
