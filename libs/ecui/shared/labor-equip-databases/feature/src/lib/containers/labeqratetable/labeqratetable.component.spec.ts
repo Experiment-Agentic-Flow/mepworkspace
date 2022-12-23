@@ -74,115 +74,19 @@ describe(LabEqRateTableComponent.name, () => {
       updateUserSettings: (propertyPath: string, data: any) => {}
     };
 
-    const LabEqRateTableFacadeStub = <any>{
-      get allLabEqRateTables$() {
-        return of([]);
-      },
-      get loaded$() {
-        return of(true);
-      },
-      get error$() {
-        return of({});
-      },           
-      get restoredLabEqRateTable$() {
-        return of(undefined);
-      },
-      get deletedLabEqRateTable$() {
-        return of(undefined);
-      },
-      get duplicatedLabEqRateTableId$() {
-        return of(undefined);
-      },
-      get updateError$() {
-        return of(undefined);
-      },
-      get createdId$() {
-        return of(undefined);
-      },
-      get getCreated$() {
-        return of(undefined);
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      get getDuplicatedLabEqRateTable$() {
-        return of(undefined);
-      },
-      get restoredLabEqRateTableId$() {
-        return of(undefined);
-      },
-      updateLabEqRateTable: () => {},
-      loadAllLabEqRateTables: () => {},
-      clearDeletedLabEqRateTable: () => {},
-      clearRestoredLabEqRateTable: () => {},
-      clearLabEqRateTable: () => {},
-      deleteLabEqRateTable: () => {},
-      duplicateLabEqRateTable: () => {},
-      restoreLabEqRateTable: () => {},
-      clearDuplicatedLabEqRateTable: () => {},
-      clearCreatedLabEqRateTable: () => {}
-    };
-
     const LabEqDbsFacadeStub = <any>{
-      get allLabEqTrades$() {
+      get allTrades$() {
         return of([]);
       },
-      get loaded$() {
-        return of(true);
+      get allRateTables$() {
+        return of([]);
       },
-      get error$() {
-        return of({});
-      },           
-      get restoredLabEqTrade$() {
-        return of(undefined);
+      get allRateTableMembers$() {
+        return of([]);
       },
-      get deletedLabEqTrade$() {
-        return of(undefined);
-      },
-      get duplicatedLabEqTradeId$() {
-        return of(undefined);
-      },
-      get updateError$() {
-        return of(undefined);
-      },
-      get createdId$() {
-        return of(undefined);
-      },
-      get getCreated$() {
-        return of(undefined);
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      get getDuplicatedLabEqTrade$() {
-        return of(undefined);
-      },
-      get restoredLabEqTradeId$() {
-        return of(undefined);
-      },
-      get allTrades$() {
-        return of(undefined);
-      },
-      get allRatetables$() {
-        return of(undefined);
-      },
-      get selectedRatetableId$() {
-        return of(undefined)
-      },
-      get allRatetableMembers$() {
-        return of(undefined)
-      },
-      updateLabEqTrade: () => {},
-      loadAllLabEqTrades: (databaseId: string) => {},
-      clearDeletedLabEqTrade: () => {},
-      clearRestoredLabEqTrade: () => {},
-      clearLabEqTrade: () => {},
-      deleteLabEqTrade: () => {},
-      duplicateLabEqTrade: () => {},
-      restoreLabEqTrade: () => {},
-      clearDuplicatedLabEqTrade: () => {},
-      clearCreatedLabEqTrade: () => {},
-      createRatetableMembers: () => {}
+
+      updateRateTableMember(member: LabEqRateTableMemberDto) {}
+
     };    
 
     const snackBarServiceStub = <any>{
@@ -235,7 +139,6 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        //{ provide: LabEqRateTablesFacade, useFactory: () => LabEqRateTableFacadeStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbsFacadeStub },
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },

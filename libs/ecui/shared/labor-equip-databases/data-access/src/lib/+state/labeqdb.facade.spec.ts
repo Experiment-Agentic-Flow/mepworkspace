@@ -36,8 +36,8 @@ describe('LabEqDbsFacade', () => {
   let createLabeqTrade;
   let createLabeqCrew;
   let createBlendedRateTable;
-  let createLabeqRatetable;
-  let createLabeqRatetableMembers;
+  let createLabEqRateTable;
+  let createLabEqRateTableMember;
   beforeEach(() => {
     createLabEqDb = (
       id: string,
@@ -86,7 +86,7 @@ describe('LabEqDbsFacade', () => {
       isDeleted,
       lastModified
   });
-  createLabeqRatetable = (
+  createLabEqRateTable = (
     id: string,
     databaseId: string,
     code: string = '',
@@ -124,7 +124,7 @@ describe('LabEqDbsFacade', () => {
       lastModified
   });
 
-  createLabeqRatetableMembers = (
+  createLabEqRateTableMember = (
     id: string,
     databaseId: string,
     rateTableId: string = '34',
@@ -367,37 +367,37 @@ describe('LabEqDbsFacade', () => {
 
     describe("Ratetables", () => {
       it('allRatetables$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allRatetables$);
-        let isLoaded = await readFirst(facade.ratetablesLoaded$);
+        let list = await readFirst(facade.allRateTables$);
+        let isLoaded = await readFirst(facade.rateTablesLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(LabEqActions.RatetablesLoaded({ payload: [createLabeqRatetable('ratetable1', 'DBID'), createLabeqCrew('ratetable2', 'DBID')] }));
+        store.dispatch(LabEqActions.RateTablesLoaded({ payload: [createLabEqRateTable('ratetable1', 'DBID'), createLabeqCrew('ratetable2', 'DBID')] }));
 
-        list = await readFirst(facade.allRatetables$);
-        isLoaded = await readFirst(facade.ratetablesLoaded$);
+        list = await readFirst(facade.allRateTables$);
+        isLoaded = await readFirst(facade.rateTablesLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
       });
 
-      it('loadAllRatetables should dispatch appropriate action', () => {
+      it('loadAllRateTables should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const databaseId = "DBID";
-        facade.loadAllRatetables(databaseId);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRatetables({ payload: databaseId }));
+        facade.loadAllRateTables(databaseId);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRateTables({ payload: databaseId }));
       });
 
       it('createRatetable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         storeStub.dispatch = jasmine.createSpy('dispatch');
 
-        const LabEqRatetable= createLabeqRatetable('Ratetable', 'DBID');
-        facade.createRatetable(LabEqRatetable);
+        const LabEqRatetable= createLabEqRateTable('Ratetable', 'DBID');
+        facade.createRateTable(LabEqRatetable);
         expect(storeStub.dispatch).toHaveBeenCalledWith(
-          LabEqActions.CreateRatetable({ payload: LabEqRatetable })
+          LabEqActions.CreateRateTable({ payload: LabEqRatetable })
         );
       });
 
@@ -405,17 +405,17 @@ describe('LabEqDbsFacade', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const LabEqRatetable = createLabeqRatetable('Trade1', 'DBID');
-        facade.updateRatetable(LabEqRatetable);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RatetableUpdate({ payload: LabEqRatetable }));
+        const LabEqRatetable = createLabEqRateTable('Trade1', 'DBID');
+        facade.updateRateTable(LabEqRatetable);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableUpdate({ payload: LabEqRatetable }));
       });
 
       it('deleteRatetable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteRatetableById('ID');
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RatetableDelete({ id: 'ID' }));
+        facade.deleteRateTableById('ID');
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableDelete({ id: 'ID' }));
       });
 
     });
@@ -530,56 +530,56 @@ describe('LabEqDbsFacade', () => {
 
     });
 
-    describe("RatetableMembers", () => {
-      it('allRatetableMembers$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allRatetableMembers$);
-        let isLoaded = await readFirst(facade.ratetableMembersLoaded$);
+    describe("RateTableMembers", () => {
+      it('allRateTableMembers$ should return the loaded list; and loaded flag == true', async () => {
+        let list = await readFirst(facade.allRateTableMembers$);
+        let isLoaded = await readFirst(facade.rateTableMembersLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-        let dtos = [createLabeqRatetableMembers('ratetable1', 'DBID'), createLabeqRatetableMembers('ratetable2', 'DBID')];
-        store.dispatch(LabEqActions.RatetableMembersLoaded({ payload: dtos }));
-        list = await readFirst(facade.allRatetableMembers$);
-        isLoaded = await readFirst(facade.ratetableMembersLoaded$);
+        let dtos = [createLabEqRateTableMember('rateTable1', 'DBID'), createLabEqRateTableMember('rateTable2', 'DBID')];
+        store.dispatch(LabEqActions.RateTableMembersLoaded({ payload: dtos }));
+        list = await readFirst(facade.allRateTableMembers$);
+        isLoaded = await readFirst(facade.rateTableMembersLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
       });
 
-      it('loadAllRatetableMembers should dispatch appropriate action', () => {
+      it('loadAllRateTableMembers should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const databaseId = "DBID";
-        facade.loadAllRatetableMembers(databaseId);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRatetableMembers({ payload: databaseId }));
+        facade.loadAllRateTableMembers(databaseId);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRateTableMembers({ payload: databaseId }));
       });
 
-      it('createRatetableMember should dispatch appropriate action', () => {
+      it('createRateTableMember should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         storeStub.dispatch = jasmine.createSpy('dispatch');
 
-        const LabEqRatetable= createLabeqRatetableMembers('Ratetable', 'DBID');
-        facade.createRatetableMembers(LabEqRatetable);
+        const LabEqRateTable = createLabEqRateTableMember('RateTable', 'DBID');
+        facade.createRateTableMembers(LabEqRateTable);
         expect(storeStub.dispatch).toHaveBeenCalledWith(
-          LabEqActions.CreateRatetableMembers({ payload: LabEqRatetable })
+          LabEqActions.CreateRateTableMember({ payload: LabEqRateTable })
         );
       });
 
-      it('updateRatetableMember should dispatch appropriate action', () => {
+      it('updateRateTableMember should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const LabEqRatetable = createLabeqRatetableMembers('Trade1', 'DBID');
-        facade.updateRatetableMembers(LabEqRatetable);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RatetableMembersUpdate({ payload: LabEqRatetable }));
+        const LabEqRateTable = createLabEqRateTableMember('Trade1', 'DBID');
+        facade.updateRateTableMember(LabEqRateTable);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableMemberUpdate({ payload: LabEqRateTable }));
       });
 
-      it('deleteRatetableMember should dispatch appropriate action', () => {
+      it('deleteRateTableMember should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteRatetableMembersById(['ID']);
-        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RatetableMembersDelete({ ids: ['ID'] }));
+        facade.deleteRateTableMembersById(['ID']);
+        expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableMembersDelete({ ids: ['ID'] }));
       });
 
     });

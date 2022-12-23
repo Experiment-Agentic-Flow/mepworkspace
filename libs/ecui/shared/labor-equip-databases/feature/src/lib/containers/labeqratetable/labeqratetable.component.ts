@@ -319,7 +319,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       translation,
       this.undoRedoStack
     );
-    this.viewRecManager.labEqDbsFacade = this.labEqDbsFacade;
+    
+    this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
+      if (this.labEqDbsFacade)
+        this.labEqDbsFacade.updateRateTableMember(row.memberDto);
+    }
+
     this.viewState.viewRecManager = this.viewRecManager;
 
     //this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
@@ -779,7 +784,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   acquireAllData(labEqRateTableId: string) {
 
     this.rateTableIsLoading = true;
-    forkJoin([this.labEqDbsFacade.allTrades$.pipe(take(1)),  this.labEqDbsFacade.allRatetables$.pipe(take(1)), this.labEqDbsFacade.allRatetableMembers$.pipe(take(1))]).subscribe(results => {
+    forkJoin([this.labEqDbsFacade.allTrades$.pipe(take(1)),  this.labEqDbsFacade.allRateTables$.pipe(take(1)), this.labEqDbsFacade.allRateTableMembers$.pipe(take(1))]).subscribe(results => {
       let allTrades = results[0];
       let allRateTables = results[1];
       let allRateTableMembers = results[2];
@@ -829,22 +834,19 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.allLabEqTradeDtos.forEach((trade) => {
       let memberDto = this.allRateTableMembers.firstOrDefault((mem) => mem.tradeId == trade.id);
+      let isNewItem = false;
       if (!memberDto) {
         memberDto = new LabEqRateTableMemberDto();
-        memberDto.id = FieldUtils.createGuidString(); // empty rate for now means there is no actual peristed member (yet)
+        memberDto.id = FieldUtils.createGuidString(); 
         memberDto.rateTableId = rateTableId;
         memberDto.tradeId = trade.id;
         memberDto.databaseId = databaseId;
         memberDto.hidden = false;
         memberDto.isDeleted = false;
-        this.labEqDbsFacade.createRatetableMembers(memberDto);
+        isNewItem = true;
       }
 
-      // const br: MemberBaseRate = { baseRate: 10, totalRate: 11 } as MemberBaseRate;
-      // const ur: MemberUserRate = { value: 1, } as MemberUserRate;
-      const member = new LabEqRateTableMemberRow(memberDto, trade);
-      // member.baseRates.push(br);
-      // member.userRates.push(ur);
+      const member = new LabEqRateTableMemberRow(memberDto, trade, isNewItem);
       this.labEqRateTable.memberRows.push(member);
     });
 

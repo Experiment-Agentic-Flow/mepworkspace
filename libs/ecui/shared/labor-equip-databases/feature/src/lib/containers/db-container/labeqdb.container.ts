@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
-import { LabEqDbTableDefinition, TableId } from '../../models/tables';
+import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -20,7 +20,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   databaseTable: LabEqDbTableDefinition;
-  tableType = TableId.databases;
+  tableType = TableType.databases;
 
   private translationLanguageChanged: TranslationLanguageChanged;  
 
@@ -52,7 +52,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   }
 
   initTables() {
-    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, this.translation, this._snackbarService);
+    this.databaseTable = new LabEqDbTableDefinition(TableType.databases, this.translation, this._snackbarService);
   }
 
   ngOnDestroy(): void {

@@ -9,10 +9,7 @@ import {
 } from "@hcworkspace/ecui/ui-common"
 import { FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 
-//
-// Vasi, I would like to rename this enum to TableType, which I suspect you were already thinking of
-//
-export enum TableId {
+export enum TableType {
   databases = "databases",
   trades = "trades",
   pieces = "pieces",
@@ -24,7 +21,7 @@ export enum TableId {
 
 export class LabEqDbTableDefinition {
   static resizableDivHeightDefault = "260px";
-  id: TableId;
+  tableType: TableType;
   title: string;
   titleForCreate: string;
   titleForEdit: string;
@@ -55,10 +52,10 @@ export class LabEqDbTableDefinition {
     this.selectedRow = this.items.firstOrDefault(item => item.id === value);
   }
 
-  constructor(tableId: TableId, private translation: TranslocoService, snackbarService: SnackbarService) {
-    this.id = tableId;
-    this.isResizable = tableId !== TableId.databases;
-    this.containerDivId = tableId + "-table-div-container";
+  constructor(tableType: TableType, private translation: TranslocoService, snackbarService: SnackbarService) {
+    this.tableType = tableType;
+    this.isResizable = tableType !== TableType.databases;
+    this.containerDivId = tableType + "-table-div-container";
     this.containerDivHeight = this.isResizable ? LabEqDbTableDefinition.resizableDivHeightDefault : "900px";
     this.items = [];
     this.initializeTitles();
@@ -79,8 +76,8 @@ export class LabEqDbTableDefinition {
   }
 
   initializeEmptyState() {
-    let prefix = "labeq." + this.id;
-    if (this.id == TableId.databases)
+    let prefix = "labeq." + this.tableType;
+    if (this.tableType == TableType.databases)
       prefix += (this.isEquipment ? ".equipment" : ".labor");
       
     this.emptyStateData = new EmptyStateData();
@@ -90,8 +87,8 @@ export class LabEqDbTableDefinition {
   }
 
   initializeTitles() {
-    let prefix = "labeq." + this.id;
-    if (this.id == TableId.databases)
+    let prefix = "labeq." + this.tableType;
+    if (this.tableType == TableType.databases)
       prefix += (this.isEquipment ? ".equipment" : ".labor");
     this.title = this.translation.translate(prefix + ".title");
     this.titleForCreate = this.translation.translate(prefix + ".titleForCreate");
@@ -125,7 +122,7 @@ export class LabEqDbTableDefinition {
     moreMenuItem.isSvgIcon = false;
     this.moreMenuItems.push(moreMenuItem);
 
-    if (this.id != TableId.trades) {
+    if (this.tableType != TableType.trades) {
       moreMenuItem = new DropdownItem(this.translation.translate("edit"));
       moreMenuItem.key = MoreKeys.Edit;
       moreMenuItem.icon = "edit";
@@ -180,6 +177,6 @@ export class LabEqDbTableDefinition {
     const codeLabel = this.translation.translate("code");
     const nameLabel = this.translation.translate("name");
     const lastModifiedLabel = this.translation.translate("lastModified");
-    return LabEqItemRow.createTableColumnInfos(this.id, codeLabel, nameLabel, lastModifiedLabel);  
+    return LabEqItemRow.createTableColumnInfos(this.tableType, codeLabel, nameLabel, lastModifiedLabel);  
   }  
 }

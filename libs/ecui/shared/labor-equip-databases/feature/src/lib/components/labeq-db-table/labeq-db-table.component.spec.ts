@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
-import { LabEqDbTableDefinition, TableId } from '../../models/tables';
+import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
 import { LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -76,10 +76,10 @@ describe('LabEqDbTableComponent', () => {
         const snackbarServiceStub = TestBed.inject(SnackbarService);
         const translocoServiceStub = TestBed.inject(TranslocoService);
 
-        const databaseTable = new LabEqDbTableDefinition(TableId.databases, translocoServiceStub, snackbarServiceStub);
+        const databaseTable = new LabEqDbTableDefinition(TableType.databases, translocoServiceStub, snackbarServiceStub);
 
         component.table = databaseTable;
-        component.tableType = TableId.databases;
+        component.tableType = TableType.databases;
         items = [
             <any>{
                 id: 'item1',
@@ -99,7 +99,7 @@ describe('LabEqDbTableComponent', () => {
         ];
         component.items = of(items);
 
-        component.table.items = items.map(item => new LabEqItemRow(TableId.databases, item));
+        component.table.items = items.map(item => new LabEqItemRow(TableType.databases, item));
 
         databaseTable.selectedId = "item2";
 
@@ -352,7 +352,7 @@ describe('LabEqDbTableComponent', () => {
     describe('deleteLabEqItemRow', () => {
         it('should assign next item as selectedId', () => {
             const table = component.table;
-            table.items = trades.map(elem => new LabEqItemRow(TableId.databases, elem, true));  
+            table.items = trades.map(elem => new LabEqItemRow(TableType.databases, elem, true));  
             const item = component.table.items[1];
             component.deleteLabEqItemRow(item);
             //expect(component.table.selectedId).toBe("item3");
@@ -485,7 +485,7 @@ describe('LabEqDbTableComponent', () => {
    
     it('should duplicateLabEqItemRow', () => {
       const table = component.table;
-      table.items = rateTables.map(elem => new LabEqItemRow(TableId.databases, elem, true));
+      table.items = rateTables.map(elem => new LabEqItemRow(TableType.databases, elem, true));
       const numberOfRows = table.items.length
       let row0 = table.items[0];
       component.duplicateLabEqItemRow(row0);
@@ -495,17 +495,17 @@ describe('LabEqDbTableComponent', () => {
     });
  
     it('should createLabEqItemDto', () => {
-      let item = LabEqItemRow.createLabEqItemDto(TableId.crews);
-      item = LabEqItemRow.createLabEqItemDto(TableId.trades);
-      item = LabEqItemRow.createLabEqItemDto(TableId.rateTables);
-      item = LabEqItemRow.createLabEqItemDto(TableId.blends);
+      let item = LabEqItemRow.createLabEqItemDto(TableType.crews);
+      item = LabEqItemRow.createLabEqItemDto(TableType.trades);
+      item = LabEqItemRow.createLabEqItemDto(TableType.rateTables);
+      item = LabEqItemRow.createLabEqItemDto(TableType.blends);
     });
   
     it("loadUserSettings", () => {
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
-      let tableTrades = new LabEqDbTableDefinition(TableId.databases, translocoServiceStub, snackbarServiceStub);      
+      let tableTrades = new LabEqDbTableDefinition(TableType.databases, translocoServiceStub, snackbarServiceStub);      
       settings.page = { closedTables: {}, tableHeights: {} };
       settings.page.closedTables = undefined;
       settings.page.tableHeights = undefined;
@@ -513,14 +513,14 @@ describe('LabEqDbTableComponent', () => {
   
       tableTrades.isVisible = true;
       settings.page.closedTables = {};
-      settings.page.closedTables[TableId.trades] = true;
+      settings.page.closedTables[TableType.trades] = true;
       component.loadUserSettings();
       //expect(tableTrades.isVisible).toBe(false);
   
       settings.page.tableHeights = {};
-      settings.page.tableHeights[TableId.trades] = "";
+      settings.page.tableHeights[TableType.trades] = "";
       component.loadUserSettings();
-      settings.page.tableHeights[TableId.trades] = "1px";
+      settings.page.tableHeights[TableType.trades] = "1px";
       component.loadUserSettings();
       //expect(tableTrades.containerDivHeight).toBe("1px");
   
@@ -531,7 +531,7 @@ describe('LabEqDbTableComponent', () => {
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
-      let tableTrades = new LabEqDbTableDefinition(TableId.databases, translocoServiceStub, snackbarServiceStub);      
+      let tableTrades = new LabEqDbTableDefinition(TableType.databases, translocoServiceStub, snackbarServiceStub);      
       settings.page = { closedTables: {}, tableHeights: {} };
   
       settings.page.closedTables = undefined;
@@ -541,11 +541,11 @@ describe('LabEqDbTableComponent', () => {
   
       tableTrades.isVisible = false;
       settings.page.closedTables = {};
-      settings.page.closedTables[TableId.trades] = true;
+      settings.page.closedTables[TableType.trades] = true;
       component.saveUserSettings();
   
       settings.page.tableHeights = {};
-      settings.page.tableHeights[TableId.trades] = "1px";
+      settings.page.tableHeights[TableType.trades] = "1px";
       component.saveUserSettings();
     });
   
@@ -553,7 +553,7 @@ describe('LabEqDbTableComponent', () => {
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
-      let tableTrades = new LabEqDbTableDefinition(TableId.databases, translocoServiceStub, snackbarServiceStub);      
+      let tableTrades = new LabEqDbTableDefinition(TableType.databases, translocoServiceStub, snackbarServiceStub);      
       if (!tableTrades.containerDiv) {
         tableTrades.containerDiv = document.createElement("div");
         tableTrades.containerDiv.id = tableTrades.containerDivId;
@@ -571,9 +571,9 @@ describe('LabEqDbTableComponent', () => {
       const snackbarServiceStub = TestBed.inject(SnackbarService);
       const translocoServiceStub = TestBed.inject(TranslocoService);
 
-      let table = new LabEqDbTableDefinition(TableId.databases, translocoServiceStub, snackbarServiceStub);      
+      let table = new LabEqDbTableDefinition(TableType.databases, translocoServiceStub, snackbarServiceStub);      
 
-      table.items = trades.map(item => new LabEqItemRow(TableId.trades, item, true));
+      table.items = trades.map(item => new LabEqItemRow(TableType.trades, item, true));
       let row0 = table.items[0];
       let row1 = table.items[1];
   
@@ -584,17 +584,17 @@ describe('LabEqDbTableComponent', () => {
 
 
     it('should create crews columns', () => {
-      const cols = LabEqItemRow.createTableColumnInfos(TableId.crews, "code", "name", "lastmodified")
+      const cols = LabEqItemRow.createTableColumnInfos(TableType.crews, "code", "name", "lastmodified")
       expect(cols.length).toEqual(3);
     });
 
     it('should create rateTables table', () => {
-        const cols = LabEqItemRow.createTableColumnInfos(TableId.rateTables, "code", "name", "lastmodified")
-        expect(cols.length).toEqual(3);
+        const cols = LabEqItemRow.createTableColumnInfos(TableType.rateTables, "code", "name", "lastmodified")
+        expect(cols.length).toEqual(2);
     });
 
     it('should create blends table', () => {
-        const cols = LabEqItemRow.createTableColumnInfos(TableId.blends, "code", "name", "lastmodified")
+        const cols = LabEqItemRow.createTableColumnInfos(TableType.blends, "code", "name", "lastmodified")
         expect(cols.length).toEqual(2);
     });    
 });

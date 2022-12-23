@@ -14,7 +14,7 @@ import {
   MoreKeys
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { LabEqDbTableDefinition, TableId } from '../../models/tables'
+import { LabEqDbTableDefinition, TableType } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
@@ -26,7 +26,7 @@ import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } fro
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input() items: Observable<LabEqItem[]>;
   @Input() table: LabEqDbTableDefinition;
-  @Input() tableType: TableId;
+  @Input() tableType: TableType;
 
   @Output() createItem = new EventEmitter<LabEqItem>();
   @Output() updateItem = new EventEmitter<LabEqItem>();
@@ -81,7 +81,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
           }
         });
 
-        if (this.tableType === TableId.databases) {
+        if (this.tableType === TableType.databases) {
           let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
           if (labEqDbDto) {
             this.labEqDbDto = labEqDbDto as LabEqDbDto;
@@ -99,7 +99,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
         this.table.isLoading = false;
       },
       error => {
-        console.log("error loading LabEqTable " + this.table.id + " :" + JSON.stringify(error));
+        console.log("error loading LabEqTable " + this.table.tableType + " :" + JSON.stringify(error));
         this.table.isLoading = false;
       });
     }
@@ -156,7 +156,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   onTableKey(event: KeyboardEvent, table: LabEqDbTableDefinition) {
     if (event.ctrlKey && event.key === "f") {
-      table.findState.setFocusToTextInput(table.id + "-");
+      table.findState.setFocusToTextInput(table.tableType + "-");
 
       event.stopPropagation();
       event.preventDefault();
@@ -215,8 +215,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   createLabEqItemRow(duplicateFromRow?: LabEqItemRow): LabEqItemRow {
-    const tableId = this.table.id;
-    // if (tableId !== TableId.databases && this.isNewLabEqDb && this.showHeaderCard) {
+    const tableType = this.table.tableType;
+    // if (tableType !== tableType.databases && this.isNewLabEqDb && this.showHeaderCard) {
     //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");
     //   this.focusHelper.requestFocusOnId("databaseName");
     //   this.showSnackbar(message, SnackbarEntryMessageType.Error);
@@ -224,9 +224,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     // }
 
     const table = this.table;
-    let dto = LabEqItemRow.createLabEqItemDto(tableId);
+    let dto = LabEqItemRow.createLabEqItemDto(tableType);
 
-    let newLabEqItemRow = new LabEqItemRow(tableId, dto, true);
+    let newLabEqItemRow = new LabEqItemRow(tableType, dto, true);
 
     if (duplicateFromRow)
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
@@ -293,13 +293,13 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       if (this.table) {
         this.userSettings = settings ?? {} as UserAppSettingsLabEqDb;
         if (this.userSettings.page?.closedTables) {
-          let isClosed = this.userSettings.page.closedTables[this.table.id] ?? false;
+          let isClosed = this.userSettings.page.closedTables[this.table.tableType] ?? false;
 
           this.table.isVisible = !isClosed;
         }
 
         if (this.userSettings.page?.tableHeights) {
-          let height = this.userSettings.page.tableHeights[this.table.id];
+          let height = this.userSettings.page.tableHeights[this.table.tableType];
           if (height)
             this.table.containerDivHeight = height;
         }
@@ -322,8 +322,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       }
 
       if (this.table.isResizable) {
-        this.userSettings.page.closedTables[this.table.id] = !this.table.isVisible;
-        this.userSettings.page.tableHeights[this.table.id] = this.table.containerDivHeight;
+        this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
+        this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
       }
 
       this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
