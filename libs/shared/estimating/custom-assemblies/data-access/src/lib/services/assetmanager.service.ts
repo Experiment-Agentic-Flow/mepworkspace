@@ -12,6 +12,7 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   private updatedItemsSubject = new Subject<Item[]>();
   updatedItems$ = this.updatedItemsSubject.asObservable();
+  assemblyIsSaved$ = this.assetManager.assemblySaved$;
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
@@ -23,12 +24,6 @@ export class AssetManagerService {
   assemblyItemsUpdated() {
     this.assetManager.assemblyItemsUpdated((items) => {
       this.updatedItemsSubject.next(items);
-    });
-  }
-
-  assemblySavedStatus() {
-    this.assetManager.assemblySaved$.pipe(distinctUntilChanged()).subscribe((state: boolean) => {
-      console.log(`%cCurrent state of assembly: ${!state ? 'unsaved' : 'saved'}`, 'color:#EB0EDC;font-weight:bold');
     });
   }
 
