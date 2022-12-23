@@ -1,11 +1,10 @@
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { SharedTakeoffPartialState, SharedTakeoffState } from './shared-takeoff.reducer';
-import { SharedTakeoffFacade } from './shared-takeoff.facade';
-import * as TakeoffActions from './shared-takeoff.actions';
-import { Actions } from '@ngrx/effects';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as TakeoffActions from './shared-takeoff.actions';
+import { SharedTakeoffFacade } from './shared-takeoff.facade';
+import { SharedTakeoffState } from './shared-takeoff.reducer';
+import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
   const initialState: SharedTakeoffState = {
@@ -13,9 +12,6 @@ describe('SharedTakeoffFacade', () => {
     isTakeoffQuantityReadOnly: false,
     isTakeoffPanelOpen: false,
   };
-
-  let actions = new Actions();
-  let store: MockStore<SharedTakeoffPartialState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -27,17 +23,20 @@ describe('SharedTakeoffFacade', () => {
         }),
       ],
     });
-    store = TestBed.inject(Store) as MockStore<SharedTakeoffPartialState>;
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   it('takeoffStarted() should dispatch start takeoff action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new SharedTakeoffFacade(actions, store);
+    const storeMock = TestBed.inject(MockStore);
+    const dispatchSpy = spyOn(storeMock, 'dispatch');
 
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
     sharedTakeoffFacade.takeoffStarted(Catalog.Topaz, '', '', '', '', ItemMeasureType.Count);
-    const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(
+    expect(dispatchSpy).toHaveBeenCalledWith(
       TakeoffActions.startTakeoff({
         catalog: Catalog.Topaz,
         description: '',
@@ -49,43 +48,33 @@ describe('SharedTakeoffFacade', () => {
     );
   });
 
-  it('updateTakeoffCount() should dispatch updateTakeoffCount action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new SharedTakeoffFacade(actions, store);
+  describe('activeTakeoff$', () => {
+    it('should emit the currently active takeoff', () => {
+      const activeTakeoff = {
+        count: 1,
+        length: 2,
+        measureType: ItemMeasureType.Length,
+      };
 
-    sharedTakeoffFacade.updateTakeoffCount(123);
-    const action = dispatchSpy.calls.first().args[0];
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
 
-    expect(action).toEqual(TakeoffActions.updateTakeoffCount({ count: 123 }));
-  });
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+      subject.activeTakeoff$.subscribe((takeoff) => emits.push(takeoff));
 
-  it('updateTakeoffLength() should dispatch updateTakeoffLength action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new SharedTakeoffFacade(actions, store);
+      expect(emits[0]).toEqual(activeTakeoff);
+    });
 
-    sharedTakeoffFacade.updateTakeoffLength(123);
-    const action = dispatchSpy.calls.first().args[0];
+    it('should not emit when there is no currently active takeoff', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, null);
 
-    expect(action).toEqual(TakeoffActions.updateTakeoffLength({ length: 123 }));
-  });
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+      subject.activeTakeoff$.subscribe((takeoff) => emits.push(takeoff));
 
-  it('cancelTakeoff() should dispatch cancelTakeoff action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new SharedTakeoffFacade(actions, store);
-
-    sharedTakeoffFacade.cancelTakeoff();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(TakeoffActions.cancelTakeoff());
-  });
-
-  it('commitTakeoff() should dispatch commitTakeoff action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new SharedTakeoffFacade(actions, store);
-
-    sharedTakeoffFacade.commitTakeoff();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(TakeoffActions.commitTakeoff());
+      expect(emits.length).toEqual(0);
+    });
   });
 });

@@ -16,7 +16,6 @@
           #countInput
           id="countInput"
           class="count-input"
-          [readOnly]="isQuantityReadOnly$ | async"
           [placeholder]="t('countPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onCountCleared()"
@@ -44,7 +43,6 @@
           #lengthInput
           id="lengthInput"
           class="length-input"
-          [readOnly]="isQuantityReadOnly$ | async"
           [placeholder]="t('lengthPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onLengthCleared()"

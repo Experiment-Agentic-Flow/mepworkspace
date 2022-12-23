@@ -1,16 +1,16 @@
+import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { DxNumberBoxModule } from 'devextreme-angular';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 import { HcuiTakeoffSharedDataAccessModule } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-measure.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-measure.component';
+import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 
 @NgModule({
   imports: [
@@ -29,16 +29,12 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
+        scope: featureScopeName,
+        loader: featureScopeLoader,
       },
       multi: true,
     },
   ],
   exports: [TakeoffPanelComponent, TakeoffMeasureComponent],
 })
-export class HcuiTakeoffSharedFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class HcuiTakeoffSharedFeatureModule {}

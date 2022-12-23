@@ -1,7 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  cancelTakeoff,
-  endTakeoff,
   measureTypeSelected,
   startTakeoff,
   takeoffCountCleared,
@@ -10,8 +8,6 @@ import {
   takeoffLengthCleared,
   takeoffLengthUpdated,
   takeoffPanelClosed,
-  updateTakeoffCount,
-  updateTakeoffLength,
 } from './shared-takeoff.actions';
 import { initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 
@@ -56,48 +52,6 @@ describe('SharedTakeoffReducer', () => {
       const result = sharedTakeoffReducer(state, takeoffPanelClosed());
 
       expect(result.isTakeoffPanelOpen).toEqual(false);
-    });
-  });
-
-  describe('cancelTakeoff', () => {
-    it('should set isTakeoffPanelOpen to true', () => {
-      state.isTakeoffPanelOpen = true;
-
-      const result = sharedTakeoffReducer(state, cancelTakeoff());
-
-      expect(result.isTakeoffPanelOpen).toEqual(false);
-    });
-  });
-
-  describe('endTakeoff', () => {
-    it('should set isTakeoffPanelOpen to true', () => {
-      state.isTakeoffPanelOpen = true;
-
-      const result = sharedTakeoffReducer(state, endTakeoff());
-
-      expect(result.isTakeoffPanelOpen).toEqual(false);
-    });
-  });
-
-  describe('updateTakeoffCount', () => {
-    it('should update the takeoff count and make the quantity read-only', () => {
-      state.activeTakeoff = <any>{ count: undefined };
-
-      const result = sharedTakeoffReducer(state, updateTakeoffCount({ count: 123 }));
-
-      expect(result.activeTakeoff.count).toEqual(123);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(true);
-    });
-  });
-
-  describe('updateTakeoffLength', () => {
-    it('should update the takeoff length and make the quantity read-only', () => {
-      state.activeTakeoff = <any>{ length: undefined };
-
-      const result = sharedTakeoffReducer(state, updateTakeoffLength({ length: 123 }));
-
-      expect(result.activeTakeoff.length).toEqual(123);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(true);
     });
   });
 
