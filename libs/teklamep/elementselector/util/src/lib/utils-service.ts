@@ -172,7 +172,7 @@ export class UtilsService {
       let displayValue = valueToAdd.replace(/DN/im, 'DN ');
       displayValue = displayValue.replace(/''/im, ' in');
 
-      if (!isNaN(valueToAdd) && selectableProperty.propertyName.includes('diameter')) {
+      if (!isNaN(valueToAdd) && !selectableProperty.propertyName.includes('type')) {
         displayValue += ' mm';
         measureUnitToAdd = MeasureUnit.mm;
       }
@@ -276,9 +276,9 @@ export class UtilsService {
   private transformToSelectableItem(valueDescription: string, valueToAdd: number): SelectableItem {
     return {
       sortingValue: valueToAdd,
-      displayValue: valueDescription,
+      displayValue: valueDescription + ' mm',
       value: valueToAdd.toString(),
-      measureUnit: this.determineMeasureUnit(valueDescription),
+      measureUnit: MeasureUnit.mm,
       disabled: false,
       softSelected: false,
     };
