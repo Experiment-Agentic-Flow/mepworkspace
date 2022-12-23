@@ -307,8 +307,7 @@ describe('Assemblies Reducer', () => {
   it('createAssembly - should  set selectedAssembly null and empty assemblyItems', () => {
     const createAssemblyAction = AssembliesActions.createAssembly();
     initialState.selectedAssembly = {
-      id: '1',
-      assemblyDescription: 'name',
+      id: '1',      
       createdDate: new Date().toString(),
       createdBy: 'somebody',
       modifiedDate: new Date().toString(),
@@ -717,6 +716,13 @@ describe('Assemblies Reducer', () => {
           hasItems: true,
         },
         {
+          id: '3',
+          path: 'path/parent/name2/name2-1',
+          parentId: '2',
+          folderName: 'name2-1',
+          hasItems: true,
+        },
+        {
           id: '2',
           path: 'path/parent/name2',
           parentId: 'pId',
@@ -737,6 +743,13 @@ describe('Assemblies Reducer', () => {
           path: 'path/parent/name',
           parentId: 'pId',
           folderName: 'name',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent2/name2/name2-1',
+          parentId: '2',
+          folderName: 'name2-1',
           hasItems: true,
         },
         {
@@ -770,8 +783,162 @@ describe('Assemblies Reducer', () => {
       expect(newState.folders).toEqual(expectedFolders);
     });
 
-    it('should stop spinner when a folder is moved successfully', () => {
+    it('should update the paths of both the moved folder and its hierarchy of children', () => {
+      const folders: AssemblyFolder[] = [
+        {
+          id: '1',
+          path: 'path/parent/folder',
+          parentId: 'pId',
+          folderName: 'folder',
+          hasItems: true,
+        },
+        {
+          id: '11',
+          path: 'path/parent/folder/f2',
+          parentId: '1',
+          folderName: 'f2',
+          hasItems: true,
+        },
+        {
+          id: '111',
+          path: 'path/parent/folder/f2/level1',
+          parentId: '11',
+          folderName: 'level1',
+          hasItems: true,
+        },
+        {
+          id: '1111',
+          path: 'path/parent/folder/f2/level1/l1',
+          parentId: '111',
+          folderName: 'l1',
+          hasItems: true,
+        },
+        {
+          id: '1112',
+          path: 'path/parent/folder/f2/level1/l2',
+          parentId: '111',
+          folderName: 'l2',
+          hasItems: true,
+        },
+        {
+          id: '11121',
+          path: 'path/parent/folder/f2/level1/l2/l',
+          parentId: '1112',
+          folderName: 'l',
+          hasItems: true,
+        },
+        {
+          id: '112',
+          path: 'path/parent/folder/f2/level2',
+          parentId: '11',
+          folderName: 'level2',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          path: 'path/parent/folder2',
+          parentId: 'pId',
+          folderName: 'folder2',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent/folder2/destination',
+          parentId: '2',
+          folderName: 'destination',
+          hasItems: true,
+        },
+      ];
+      const expectedFolders: AssemblyFolder[] = [
+        {
+          id: '1',
+          path: 'path/parent/folder',
+          parentId: 'pId',
+          folderName: 'folder',
+          hasItems: true,
+        },
+        {
+          id: '11',
+          path: 'path/parent/folder2/destination/f2',
+          parentId: '3',
+          folderName: 'f2',
+          hasItems: true,
+        },
+        {
+          id: '111',
+          path: 'path/parent/folder2/destination/f2/level1',
+          parentId: '11',
+          folderName: 'level1',
+          hasItems: true,
+        },
+        {
+          id: '1111',
+          path: 'path/parent/folder2/destination/f2/level1/l1',
+          parentId: '111',
+          folderName: 'l1',
+          hasItems: true,
+        },
+        {
+          id: '1112',
+          path: 'path/parent/folder2/destination/f2/level1/l2',
+          parentId: '111',
+          folderName: 'l2',
+          hasItems: true,
+        },
+        {
+          id: '11121',
+          path: 'path/parent/folder2/destination/f2/level1/l2/l',
+          parentId: '1112',
+          folderName: 'l',
+          hasItems: true,
+        },
+        {
+          id: '112',
+          path: 'path/parent/folder2/destination/f2/level2',
+          parentId: '11',
+          folderName: 'level2',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          path: 'path/parent/folder2',
+          parentId: 'pId',
+          folderName: 'folder2',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent/folder2/destination',
+          parentId: '2',
+          folderName: 'destination',
+          hasItems: true,
+        },
+      ];
+      const movedFolder: AssemblyFolder = {
+        id: '11',
+        path: 'path/parent/folder2/destination/f2',
+        parentId: '3',
+        folderName: 'f2',
+        hasItems: true,
+      };
+      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
+        movedFolder: movedFolder,
+      });
+      initialState.folders = folders;
+
+      const newState = reducer(initialState, moveFolderSuccessAction);
+      expect(newState.folders).toEqual(expectedFolders);
+    });
+
+    it('should stop spinner when a folder is moved successfully and set selectedFolder to moved one', () => {
       initialState.isSpinnerVisible = true;
+      initialState.selectedFolder = {
+        id: '112',
+        path: 'path/parent2',
+        parentId: 'pId',
+        folderName: 'name',
+        hasItems: true,
+      };
       const movedFolder: AssemblyFolder = {
         id: '2',
         path: 'path/parent2/name2',
@@ -785,6 +952,7 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.selectedFolder).toEqual(movedFolder);
     });
   });
 

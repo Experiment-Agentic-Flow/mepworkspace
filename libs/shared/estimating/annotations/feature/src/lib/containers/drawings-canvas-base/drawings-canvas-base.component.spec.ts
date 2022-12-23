@@ -55,7 +55,7 @@ import {
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -267,6 +267,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
+      featureSaveOverlays$: of(false),
       selectedOrDefaultStyle$: of({}),
       canvasSettings$: of({
         verticalLength: 'Adder',
@@ -1537,10 +1538,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should open the drawing compare dialog if command is canvasDrawingCompare', () => {
-        spyOn(component, 'showDrawingComparePopup');
+      it('should open the drawing compare if command is canvasDrawingCompare', () => {
+        spyOn(component, 'showDrawingCompare');
         component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.showDrawingComparePopup).toHaveBeenCalled();
+        expect(component.showDrawingCompare).toHaveBeenCalled();
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
@@ -1920,13 +1921,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    describe('showDrawingComparePopup()', () => {
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays on', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(true);
+      });
+
+      it('should open the drawing compare side panel', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+    
+        component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
+        fixture.detectChanges();
+
+        component.showDrawingCompare();
+
+        expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(true);
+      });
+    });
+
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays off', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(false);
+      });
+
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
 
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
@@ -1941,12 +1968,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(2);
         expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
       });
@@ -1957,7 +1986,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.drawingCompareList.length).toBe(0);
@@ -1973,12 +2002,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(0);
       });
     });
@@ -4722,7 +4753,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         className: 'match1',
         selected: false,
       };
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: 'search-Id1',
           className: 'match1',
