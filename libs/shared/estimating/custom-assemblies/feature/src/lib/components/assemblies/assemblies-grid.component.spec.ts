@@ -546,6 +546,8 @@ describe('AssembliesGridComponent', () => {
 
   it('hasAssemblies should be false if there are no assemblies', () => {
     const assembliesService = TestBed.inject(AssembliesService);
+    spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(of(undefined));
+
     assembliesFacade.selectedAssembly$ = of(null);
 
     initializeComponent();
