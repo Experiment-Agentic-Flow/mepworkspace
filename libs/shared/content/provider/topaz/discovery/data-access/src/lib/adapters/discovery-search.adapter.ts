@@ -31,17 +31,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    let filters: Array<DiscoveryPropertyFilter> = [];
-
-    if (pagedSearchParams.resultFilters?.length > 0) {
-      filters.push(
-        ...pagedSearchParams.resultFilters.map((filter) => ({
-          property: filter.filterKey,
-          values: filter.filterItems,
-        }))
-      );
-    }
-
+    const filters = this.cleanupResultFilters(pagedSearchParams.resultFilters);
     const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
     return this.discoverySearchService
@@ -100,6 +90,22 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         return throwError(error);
       })
     );
+  }
+
+  private cleanupResultFilters(resultFilters) {
+    if (!resultFilters || resultFilters.length === 0) {
+      return [];
+    }
+
+    return resultFilters.map((filter) => ({
+      property: filter.filterKey,
+      values: filter.filterItems.map((filterItem) => {
+        let escapedDescription = JSON.stringify(filterItem);
+        escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
+
+        return escapedDescription;
+      }),
+    }));
   }
 
   private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
