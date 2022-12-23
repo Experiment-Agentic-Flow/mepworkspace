@@ -10,13 +10,13 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('HvacTakeoffComponent', () => {
-  const stateServiceStub = MockService(StateService, {
-    hvacContentProviders$: EMPTY,
-  });
-
-  const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
-
   beforeEach(waitForAsync(() => {
+    const stateServiceStub = MockService(StateService, {
+      hvacContentProviders$: EMPTY,
+    });
+  
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [HvacTakeoffComponent, MockComponent(ContentSearchComponent)],
@@ -27,8 +27,6 @@ describe('HvacTakeoffComponent', () => {
       ],
     }).compileComponents();
   }));
-
-  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacTakeoffComponent);

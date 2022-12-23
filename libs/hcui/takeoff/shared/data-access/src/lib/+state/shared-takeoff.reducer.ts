@@ -2,17 +2,13 @@ import { createReducer, on } from '@ngrx/store';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import {
   takeoffDetailsLoaded,
-  cancelTakeoff,
   startTakeoff,
-  updateTakeoffCount,
-  updateTakeoffLength,
   takeoffCountCleared,
   takeoffLengthCleared,
   measureTypeSelected,
   takeoffPanelClosed,
   takeoffCountUpdated,
   takeoffLengthUpdated,
-  endTakeoff,
 } from './shared-takeoff.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
@@ -39,7 +35,7 @@ export const sharedTakeoffReducer = createReducer(
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
   })),
-  on(takeoffPanelClosed, cancelTakeoff, endTakeoff, (state) => ({
+  on(takeoffPanelClosed, (state) => ({
     ...state,
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
@@ -54,45 +50,33 @@ export const sharedTakeoffReducer = createReducer(
     },
     isTakeoffPanelOpen: true,
   })),
-  on(updateTakeoffCount, (state, action) => ({
-    ...state,
-    isTakeoffQuantityReadOnly: !!state.activeTakeoff,
-    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, count: action.count } : state.activeTakeoff,
-  })),
-  on(updateTakeoffLength, (state, action) => ({
-    ...state,
-    isTakeoffQuantityReadOnly: !!state.activeTakeoff,
-    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, length: action.length } : state.activeTakeoff,
-  })),
   on(takeoffCountCleared, (state) => ({
     ...state,
-    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, count: null } : state.activeTakeoff,
+    activeTakeoff: { ...state.activeTakeoff, count: null },
     isTakeoffQuantityReadOnly: false,
   })),
   on(takeoffLengthCleared, (state) => ({
     ...state,
-    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, length: null } : state.activeTakeoff,
+    activeTakeoff: { ...state.activeTakeoff, length: null },
     isTakeoffQuantityReadOnly: false,
   })),
   on(takeoffCountUpdated, (state, action) => ({
     ...state,
-    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, count: action.count } : state.activeTakeoff,
+    activeTakeoff: { ...state.activeTakeoff, count: action.count },
   })),
   on(takeoffLengthUpdated, (state, action) => ({
     ...state,
-    activeTakeoff: state.activeTakeoff ? { ...state.activeTakeoff, length: action.length } : state.activeTakeoff,
+    activeTakeoff: { ...state.activeTakeoff, length: action.length },
   })),
   on(measureTypeSelected, (state, action) => {
     return {
       ...state,
-      activeTakeoff: state.activeTakeoff
-        ? {
-            ...state.activeTakeoff,
-            measureType: action.measureType,
-            count: null,
-            length: null,
-          }
-        : state.activeTakeoff,
+      activeTakeoff: {
+        ...state.activeTakeoff,
+        measureType: action.measureType,
+        count: null,
+        length: null,
+      },
       isTakeoffQuantityReadOnly: false,
     };
   })

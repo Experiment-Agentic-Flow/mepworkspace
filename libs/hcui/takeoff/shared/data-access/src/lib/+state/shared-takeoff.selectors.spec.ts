@@ -4,12 +4,11 @@ import {
   getIsTakeoffPanelOpen,
   getTakeoffCount,
   getTakeoffLength,
-  getTakeoffQuantityReadOnly,
 } from './shared-takeoff.selectors';
 import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } from './shared-takeoff.reducer';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
-describe('Livecount Jobs Selectors', () => {
+describe('Shared Takeoff Selectors', () => {
   let state: SharedTakeoffPartialState;
 
   beforeEach(() => {
@@ -76,16 +75,6 @@ describe('Livecount Jobs Selectors', () => {
       };
 
       const result = getIsTakeoffActive(state);
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('getTakeoffQuantityReadOnly', () => {
-    it('should return isTakeoffQuantityReadOnly status', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY].isTakeoffQuantityReadOnly = true;
-
-      const result = getTakeoffQuantityReadOnly(state);
 
       expect(result).toEqual(true);
     });

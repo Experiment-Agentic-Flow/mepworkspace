@@ -3,6 +3,5 @@ import { Actions } from '@ngrx/effects';
 
 @Injectable()
 export class SharedTakeoffEffects {
-  
   constructor(private actions$: Actions) {}
 }

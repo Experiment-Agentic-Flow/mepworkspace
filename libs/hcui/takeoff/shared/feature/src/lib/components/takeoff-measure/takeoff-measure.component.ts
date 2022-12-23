@@ -23,7 +23,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     length: new FormControl<number>(null, [this.validateLength.bind(this)]),
   });
 
-  readonly isQuantityReadOnly$: Observable<boolean> = of(false);
   readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
 
   constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
