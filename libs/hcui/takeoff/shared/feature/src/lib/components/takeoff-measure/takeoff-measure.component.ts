@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Observable, of, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
@@ -29,7 +29,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
   }
 
-  validateCount(control: FormControl) {
+  private validateCount(control: FormControl) {
     const valueIsValid = control.value || control.value === 0;
     if (this.measureForm && this.measureForm.controls.measureType.value === ItemMeasureType.Count && !valueIsValid) {
       return { required: true };
@@ -37,7 +37,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  validateLength(control: FormControl) {
+  private validateLength(control: FormControl) {
     const valueIsValid = control.value || control.value === 0;
     if (this.measureForm && this.measureForm.controls.measureType.value === ItemMeasureType.Length && !valueIsValid) {
       return { required: true };
@@ -92,8 +92,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((measureType: ItemMeasureType) => {
         this.takeoffMeasureFacade.measureTypeSelected(measureType);
-        this.measureForm.controls.count.updateValueAndValidity();
-        this.measureForm.controls.length.updateValueAndValidity();
       });
   }
 }

@@ -1,14 +1,15 @@
-import { of, Subject } from 'rxjs';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { DxNumberBoxComponent } from 'devextreme-angular';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxNumberBoxComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
-import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 
 describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -94,111 +95,101 @@ describe('TakeoffMeasureComponent', () => {
     expect(spyTakeoffLengthCleared).toHaveBeenCalled();
   });
 
-  describe('validateCount()', () => {
-    it('should reject null value when Count measure type is selected', () => {
+  describe('Count Validation', () => {
+    it('should fail validation when value is null', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
-      const control = { value: null };
-      const result = component.validateCount(control as any);
+      component.measureForm.controls.count.setValue(null);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
 
-      expect(result).toEqual({ required: true });
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).not.toBeNull();
     });
 
-    it('should accept null value when Length measure type is selected', () => {
+    it('should pass validation when value is zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
-
-      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-      const control = { value: null };
-      const result = component.validateCount(control as any);
-
-      expect(result).toEqual(null);
-    });
-
-    it('should accept zero value when Count measure type is selected', () => {
-      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
-      const control = { value: 0 };
-      const result = component.validateCount(control as any);
+      component.measureForm.controls.count.setValue(0);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
 
-      expect(result).toEqual(null);
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).toBeNull();
     });
 
-    it('should accept non-zero value when Count measure type is selected', () => {
+    it('should pass validation when value is non-zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
-      const control = { value: 123 };
-      const result = component.validateCount(control as any);
+      component.measureForm.controls.count.setValue(123);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
 
-      expect(result).toEqual(null);
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).toBeNull();
     });
   });
 
-  describe('validateLength()', () => {
-    it('should reject null value when Length measure type is selected', () => {
+  describe('Length Validation', () => {
+    it('should fail validation when value is null', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-      const control = { value: null };
-      const result = component.validateLength(control as any);
+      component.measureForm.controls.length.setValue(null);
+      setTouchedPropertyHelper(component.measureForm.controls.length);
+      fixture.detectChanges();
 
-      expect(result).toEqual({ required: true });
+      const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
+
+      expect(error).not.toBeNull();
     });
 
-    it('should accept null value when Count measure type is selected', () => {
+    it('should pass validation when value is zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
-
-      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
-      const control = { value: null };
-      const result = component.validateLength(control as any);
-
-      expect(result).toEqual(null);
-    });
-
-    it('should accept zero value when Length measure type is selected', () => {
-      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-      const component = fixture.componentInstance;
-      component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-      const control = { value: 0 };
-      const result = component.validateLength(control as any);
+      component.measureForm.controls.length.setValue(0);
+      setTouchedPropertyHelper(component.measureForm.controls.length);
+      fixture.detectChanges();
 
-      expect(result).toEqual(null);
+      const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
+
+      expect(error).toBeNull();
     });
 
-    it('should accept non-zero value when Length measure type is selected', () => {
+    it('should pass validation when value is non-zero', () => {
       const fixture = TestBed.createComponent(TakeoffMeasureComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      fixture.detectChanges();
 
       component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-      const control = { value: 123 };
-      const result = component.validateLength(control as any);
+      component.measureForm.controls.length.setValue(123);
+      setTouchedPropertyHelper(component.measureForm.controls.length);
+      fixture.detectChanges();
 
-      expect(result).toEqual(null);
+      const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
+
+      expect(error).toBeNull();
     });
   });
+
+  function setTouchedPropertyHelper(object: any) {
+    Object.defineProperty(object, 'touched', { value: true });
+  }
 });
