@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
-import { LabEqDbTableDefinition, TableId } from '../../models/tables';
+import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
@@ -21,19 +21,19 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   trades$ = this.labEqDbsFacade.allTrades$;
   tradesTable: LabEqDbTableDefinition;
-  tradeTableType = TableId.trades;
+  tradeTableType = TableType.trades;
 
   crews$ = this.labEqDbsFacade.allCrews$;
   crewsTable: LabEqDbTableDefinition;
-  crewTableType = TableId.crews;
+  crewTableType = TableType.crews;
 
   rateTables$ = of([]);
   rateTablesTable: LabEqDbTableDefinition;
-  rateTableTableType = TableId.rateTables;
+  rateTableTableType = TableType.rateTables;
 
   blends$ = this.labEqDbsFacade.blendedRateTable$;
   blendTable: LabEqDbTableDefinition;
-  blendTableType = TableId.blends;
+  blendTableType = TableType.blends;
 
   currentDbId: string;
   isEquipment = false;
@@ -80,13 +80,13 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   initTables() {
-    this.tradesTable = new LabEqDbTableDefinition(TableId.trades, this.translation, this._snackbarService);
+    this.tradesTable = new LabEqDbTableDefinition(TableType.trades, this.translation, this._snackbarService);
 
-    this.crewsTable = new LabEqDbTableDefinition(TableId.crews, this.translation, this._snackbarService);
+    this.crewsTable = new LabEqDbTableDefinition(TableType.crews, this.translation, this._snackbarService);
     
-    this.rateTablesTable = new LabEqDbTableDefinition(TableId.rateTables, this.translation, this._snackbarService);
+    this.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, this.translation, this._snackbarService);
 
-    this.blendTable = new LabEqDbTableDefinition(TableId.blends, this.translation, this._snackbarService);
+    this.blendTable = new LabEqDbTableDefinition(TableType.blends, this.translation, this._snackbarService);
   }
 
   ngOnDestroy(): void {
@@ -180,7 +180,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }  
 
 
-  onTableToggleClicked(tableId: TableId) {
+  onTableToggleClicked(tableType: TableType) {
     let breakpoint = 0;
   }
 
@@ -204,24 +204,24 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.labEqDbsFacade.deleteBlendedRateTableById(id);
   }
 
-  //Ratetables
-  onRatetableCreate(item: LabEqItem) {
-    const ratetable = item as LabEqRateTableDto;
-    ratetable.databaseId = this.currentDbId;
+  //RateTables
+  onRateTableCreate(item: LabEqItem) {
+    const rateTable = item as LabEqRateTableDto;
+    rateTable.databaseId = this.currentDbId;
 
-    this.labEqDbsFacade.createRatetable(ratetable);
+    this.labEqDbsFacade.createRateTable(rateTable);
   }
 
-  onRatetableUpdate(item: LabEqItem) {
-    this.labEqDbsFacade.updateRatetable(item as LabEqRateTableDto);
+  onRateTableUpdate(item: LabEqItem) {
+    this.labEqDbsFacade.updateRateTable(item as LabEqRateTableDto);
   }
 
-  onRatetableDelete(id: string) {
-    this.labEqDbsFacade.deleteRatetableById(id);
+  onRateTableDelete(id: string) {
+    this.labEqDbsFacade.deleteRateTableById(id);
   }
 
-  onSelectedRatetableIdChanged(id: string) {
-    this.labEqDbsFacade.setSelectedRatetableId(id);
+  onSelectedRateTableIdChanged(id: string) {
+    this.labEqDbsFacade.setSelectedRateTableId(id);
     this.router.navigate(["labor/ratetable/" + id]);
   }
 }

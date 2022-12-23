@@ -1,7 +1,7 @@
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TextInputLogic, TextInputValidator } from "@hcworkspace/ecui/ui-common";
 import { DataType, FieldPath, FieldUtils, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { TableId } from "./tables";
+import { TableType } from "./tables";
 import * as cloneDeep from 'lodash/cloneDeep';
 
 // basic record interface to cover all labeq dto items this panel manages
@@ -28,7 +28,7 @@ export class LabEqItemRow {
   nameLogic: TextInputLogic = new TextInputLogic();
   codeLogic: TextInputLogic = new TextInputLogic();
 
-  constructor(public tableId: TableId, labeqItem: LabEqItem, isNewItem = false) {
+  constructor(public tableType: TableType, labeqItem: LabEqItem, isNewItem = false) {
     this.isNewItem = isNewItem;
     
     if (this.isNewItem && ! labeqItem.id)
@@ -39,19 +39,19 @@ export class LabEqItemRow {
 
     this.labEqItem = labeqItem;
 
-    if (tableId === TableId.trades) {
+    if (tableType === TableType.trades) {
       this.maxLengthCode = LabEqTradeDto.constraints.code.maxLength;
       this.maxLengthName = LabEqTradeDto.constraints.name.maxLength;
-    } else if (tableId === TableId.crews) {
+    } else if (tableType === TableType.crews) {
       this.maxLengthCode = LabEqCrewDto.constraints.code.maxLength;
       this.maxLengthName = LabEqCrewDto.constraints.name.maxLength;
-    } else if (tableId === TableId.rateTables) {
+    } else if (tableType === TableType.rateTables) {
       this.maxLengthCode = LabEqRateTableDto.constraints.code.maxLength;
       this.maxLengthName = LabEqRateTableDto.constraints.name.maxLength;
-    } else if (tableId === TableId.blends) {
+    } else if (tableType === TableType.blends) {
       this.maxLengthCode = LabEqBlendedRateTableDto.constraints.code.maxLength;
       this.maxLengthName = LabEqBlendedRateTableDto.constraints.name.maxLength;
-    } else if (tableId === TableId.databases) {
+    } else if (tableType === TableType.databases) {
       this.maxLengthName = LabEqDbDto.constraints.name.maxLength;
     }
 
@@ -83,17 +83,17 @@ export class LabEqItemRow {
   set isDeleted(value: boolean) { this.labEqItem.isDeleted = value;}  
 
 
-  static createLabEqItemDto(tableId: TableId): LabEqItem {
+  static createLabEqItemDto(tableType: TableType): LabEqItem {
     let item: LabEqItem;
-    if (tableId === TableId.trades)
+    if (tableType === TableType.trades)
       item = new LabEqTradeDto();
-    else if (tableId === TableId.crews)
+    else if (tableType === TableType.crews)
       item = new LabEqCrewDto();
-    else if (tableId === TableId.rateTables)
+    else if (tableType === TableType.rateTables)
       item = new LabEqRateTableDto();
-    else if (tableId === TableId.blends)
+    else if (tableType === TableType.blends)
       item = new LabEqBlendedRateTableDto();
-    else if (tableId === TableId.databases)
+    else if (tableType === TableType.databases)
       item = new LabEqDbDto();
 
     return item;
@@ -105,7 +105,7 @@ export class LabEqItemRow {
     Object.assign(this.labEqItem, objectCloned);
   }
 
-  static createTableColumnInfos(tableId: TableId, codeLabel: string, nameLabel: string, lastModifiedLabel: string): SimpleColumnInfo[] {
+  static createTableColumnInfos(tableType: TableType, codeLabel: string, nameLabel: string, lastModifiedLabel: string): SimpleColumnInfo[] {
     const bShowStatsColumns = false;
     const isEquipment = false;
     const codeFieldName = FieldPath.nameof<LabEqItemRow>("code")
@@ -115,17 +115,17 @@ export class LabEqItemRow {
     const labEqItemColumnInfos: SimpleColumnInfo[] = [];
 
     // make all maxLengths +1 so we can validate and show error when exceeded
-    if (tableId == TableId.trades) {
+    if (tableType == TableType.trades) {
         labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, codeLabel, 30, DataType.String, LabEqTradeDto.constraints.code.maxLength + 1));
         labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 60, DataType.String, LabEqTradeDto.constraints.name.maxLength + 1));
-    } else if (tableId == TableId.crews) {
+    } else if (tableType == TableType.crews) {
         labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, codeLabel, 30, DataType.String, LabEqCrewDto.constraints.code.maxLength + 1));
         labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 60, DataType.String, LabEqCrewDto.constraints.name.maxLength + 1));
-    } else if (tableId == TableId.rateTables) {
+    } else if (tableType == TableType.rateTables) {
         labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqRateTableDto.constraints.name.maxLength + 1));
-    } else if (tableId == TableId.blends) {
+    } else if (tableType == TableType.blends) {
         labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqBlendedRateTableDto.constraints.name.maxLength + 1));
-    } else if (tableId == TableId.databases) {
+    } else if (tableType == TableType.databases) {
         labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength + 1));
     }
 
@@ -146,15 +146,15 @@ export class LabEqItemRow {
       const numberOfRateTablesLabel = "Rate Tables";
       const lastColumnInfo = labEqItemColumnInfos.last(); 
 
-      if (tableId == TableId.crews || tableId == TableId.fleets) {
-        const label = tableId == TableId.crews ? crewQuantityLabel : fleetQuantityLabel;
+      if (tableType == tableType.crews || tableType == tableType.fleets) {
+        const label = tableType == tableType.crews ? crewQuantityLabel : fleetQuantityLabel;
         lastColumnInfo.width -= 10;
         labEqItemColumnInfos.push(this.createColumnInfo(crewFleetQuantityFieldName, label, 10, DataType.Number));
-      } else if (tableId == TableId.rateTables) {
+      } else if (tableType == tableType.rateTables) {
         const label = isEquipment ? numberOfFleetsLabel : numberOfTradesLabel;
         lastColumnInfo.width -= 10;
         labEqItemColumnInfos.push(this.createColumnInfo(numberOfTradesFieldName, label, 10, DataType.Number));
-      } else if (tableId == TableId.databases) {
+      } else if (tableType == tableType.databases) {
         lastColumnInfo.width -= 30;
         labEqItemColumnInfos.push(this.createColumnInfo(numberOfTradesFieldName, isEquipment ? numberOfPiecesLabel : numberOfTradesLabel, 10, DataType.Number));
         labEqItemColumnInfos.push(this.createColumnInfo(numberOfCrewsFieldName, isEquipment ? numberOfFleetsLabel : numberOfCrewsLabel, 10, DataType.Number));
