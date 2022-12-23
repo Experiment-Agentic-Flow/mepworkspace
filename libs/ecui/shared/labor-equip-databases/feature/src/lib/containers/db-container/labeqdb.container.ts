@@ -1,15 +1,14 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableId } from '../../models/tables';
-import { TablesHelper } from '../../utils/table.helper';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -22,10 +21,8 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   featureRateTablesAndCrews = false;
   databaseTable: LabEqDbTableDefinition;
   tableType = TableId.databases;
-  
-  codeLabel: string = "Code";
-  nameLabel: string = "Name";
-  lastModifiedLabel: string = "Last Modified";
+
+  private translationLanguageChanged: TranslationLanguageChanged;  
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
@@ -43,50 +40,51 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
         });
       });
     }
-    
+
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+
+    this.languageChanged();
   }
+
+ 
   ngOnInit(): void {
     this.initTables();
   }
 
   initTables() {
-    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, TablesHelper.createTableColumnInfos(TableId.databases, this.codeLabel, this.nameLabel, this.lastModifiedLabel), this.translation, this._snackbarService);
-    this.loadMemberMoreMenuItems(this.databaseTable);
-  }
-
-  loadMemberMoreMenuItems(table: LabEqDbTableDefinition) {
-    table.moreMenuItems.clear();
-
-    let moreMenuItem = new DropdownItem(this.translation.translate("delete"));
-    moreMenuItem.key = MoreKeys.Delete;
-    moreMenuItem.icon = "delete";
-    moreMenuItem.isSvgIcon = false;
-    table.moreMenuItems.push(moreMenuItem);
-
-    moreMenuItem = new DropdownItem(this.translation.translate("duplicate"));
-    moreMenuItem.key = MoreKeys.Duplicate;
-    moreMenuItem.icon = "content_copy";
-    moreMenuItem.isSvgIcon = false;
-    table.moreMenuItems.push(moreMenuItem);
+    this.databaseTable = new LabEqDbTableDefinition(TableId.databases, this.translation, this._snackbarService);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+    this.translationLanguageChanged.destroy();    
   }
 
-  OnCreateItem(item: LabEqItem) {
+  languageChanged() {
+    if (this.databaseTable)
+      this.databaseTable.languageChanged();
+  }
+
+  onCreateItem(item: LabEqItem) {
     this.labEqDbsFacade.createLabEqDb(item as LabEqDbDto);
   }
 
-  OnUpdateItem(item: LabEqItem) {
+  onUpdateItem(item: LabEqItem) {
     this.labEqDbsFacade.updateLabEqDb(item as LabEqDbDto);
   }
 
-  OnDeleteItem(id: string) {
+  onDeleteItem(id: string) {
     this.labEqDbsFacade.deleteLabEqDb(id);
   }
 
-  OnSelectedIdChanged(id: string) {
+  onDuplicateItem(item: LabEqItem) {
+    // TODO: duplicate
+    // Note that the passed in 'item' has the new 'name' for the duplicated database, as well as the new 'id'.
+    // We need to add code to create the new database record on the service/facade, as well as all the trades, crews, rate tables, to their respective services/facades.     
+  }
+
+  onEditItem(item: LabEqItem) {
+    const id = item.id;
     this.labEqDbsFacade.setSelectedDbId(id);
     this.router.navigate(["labor/tables/" + id]);
   }

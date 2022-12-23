@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -13,77 +13,96 @@ import {
   SnackbarEntryActionType,
   MoreKeys
 } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableId } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
+import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
   styleUrls: ['./labeq-db-table.component.scss']
 })
-export class LabEqDbTableComponent implements OnInit, OnDestroy {
+export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input() items: Observable<LabEqItem[]>;
   @Input() table: LabEqDbTableDefinition;
   @Input() tableType: TableId;
 
-  @ViewChild("newRecordModal") newRecordModal: BsComponentModalComponent;
-
   @Output() createItem = new EventEmitter<LabEqItem>();
   @Output() updateItem = new EventEmitter<LabEqItem>();
   @Output() deleteItem = new EventEmitter<string>();
-  @Output() selectedId = new EventEmitter<string>();
+  @Output() editItem = new EventEmitter<LabEqItem>();
+  @Output() duplicateItem = new EventEmitter<LabEqItem>();
 
-
-  codeLabel: string = "Code";
-  nameLabel: string = "Name";
-  lastModifiedLabel: string = "Last Modified";
-  
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
+  private userSettings = {} as UserAppSettingsLabEqDb;
+  private userSettingsKey = FieldPath.nameof<UserDataModelValue>("labEqDbTables");
   public labEqDbDto: LabEqDbDto = {} as LabEqDbDto;
   public isNewLabEqDb = false;
   public databaseNameLogic = new TextInputLogic();
   public existingOtherLabEqDbNames: string[] = [];
   private focusHelper = new FocusHelper();
   public showHeaderCard = false;
-
+  private translationLanguageChanged: TranslationLanguageChanged;  
+  public tableDivObserver : { disconnect: () => void, observe:(HTMLElement) => void};
+  
   constructor(
     private readonly _snackbarService: SnackbarService,
+    private userAppSettingManager: UserAppSettingManager,    
     private translation: TranslocoService
   ) {
 
     this.validateInputField = new TableValidateInputField();
     this.validateInputField.testChangedValue = (item: LabEqItemRow, fieldName: string, newValue: any) => { return this.validateFieldChange(item, fieldName, newValue); };
+
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+  }
+
+  languageChanged() {
+    if (this.table)
+      this.table.languageChanged();
   }
 
   initData() {
-    this.table.isLoading = true;
-    this.items?.pipe(takeUntil(this.unsubscribe)).subscribe((items) => {
-      this.table.items = [];
+    if (this.table)
+      this.loadUserSettings();
 
-      items.forEach(labEqDbDto => {
-        let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto);
-        this.table.items.push(newLabEqItem);
-      });
+    if (this.items && this.table) {
+      this.table.isLoading = true;
+      this.items.pipe(takeUntil(this.unsubscribe)).subscribe((items) => {
+        this.table.items = [];
 
-      if (this.tableType === TableId.databases) {
-        let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
-        if (labEqDbDto) {
-          this.labEqDbDto = labEqDbDto as LabEqDbDto;
-        } else {
-          this.isNewLabEqDb = true;
-          this.labEqDbDto.name = "";
-          this.labEqDbDto.type = LabEqType.Labor;
-          this.labEqDbDto.id = this.tableType;
+        items.forEach(labEqDbDto => {
+          if ( ! labEqDbDto.isDeleted) {
+            let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto);
+            this.table.items.push(newLabEqItem);
+          }
+        });
+
+        if (this.tableType === TableId.databases) {
+          let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
+          if (labEqDbDto) {
+            this.labEqDbDto = labEqDbDto as LabEqDbDto;
+          } else {
+            this.isNewLabEqDb = true;
+            this.labEqDbDto.name = "";
+            this.labEqDbDto.type = LabEqType.Labor;
+            this.labEqDbDto.id = this.tableType;
+          }
+
+          this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
+          this.existingOtherLabEqDbNames = items.filter(dto => dto.id !== this.tableType).map(rec => rec.name ?? "");
         }
 
-        this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
-        this.existingOtherLabEqDbNames = items.filter(dto => dto.id !== this.tableType).map(rec => rec.name ?? "");
-      }
-      this.table.isLoading = false;
-    });
+        this.table.isLoading = false;
+      },
+      error => {
+        console.log("error loading LabEqTable " + this.table.id + " :" + JSON.stringify(error));
+        this.table.isLoading = false;
+      });
+    }
   }
 
   validateFieldChange(row: LabEqItemRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
@@ -109,41 +128,30 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
     return error;
   }
 
-  databaseNameEditingComplete() {
-    if (this.databaseNameLogic.hasChanges) {
-      let currentName = this.labEqDbDto ? this.labEqDbDto.name : "";
-      let newName = this.databaseNameLogic.value.trim();
-
-      if (newName != currentName) {
-        // update to db
-        if (!newName) {
-          this.databaseNameLogic.errorCode = "fieldIsRequired";
-        } else if (this.existingOtherLabEqDbNames.includes(newName)) {
-          this.databaseNameLogic.errorCode = "nameAlreadyExists2";
-        } else {
-          this.labEqDbDto.name = newName;
-          this.labEqDbDto.lastModified = new Date();
-          if (!this.labEqDbDto.id)
-            this.labEqDbDto.id = FieldUtils.createGuidString();
-
-          if (this.isNewLabEqDb) {
-            this.isNewLabEqDb = false;
-            this.createItem.emit(this.labEqDbDto);
-          } else {
-            this.updateItem.emit(this.labEqDbDto);
-            this.databaseNameLogic.value = newName;
-          }
-        }
-      }
-    }
-  }
-
   ngOnInit(): void {
+    this.tableDivObserver = new ResizeObserver((entries) => this.resizeObserverCallback(entries));
+
     this.initData();
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next()
+    this.unsubscribe.next();
+    this.translationLanguageChanged.destroy();      
+    this.destroyTableSizeObserver();    
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }  
+
+  ngAfterViewInit() {
+    if (this.table && this.table.isVisible) {
+      this.table.containerDiv = document.getElementById(this.table.containerDivId);
+      if (this.table.containerDiv) {
+        const height = this.table.containerDiv.style.height;
+        this.tableDivObserver.observe(this.table.containerDiv);
+      }
+    }
   }
 
   onTableKey(event: KeyboardEvent, table: LabEqDbTableDefinition) {
@@ -174,26 +182,54 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
   }
 
   editLabEqItemRow(row: LabEqItemRow) {
-    this.selectedId.emit(row.id);
+    this.editItem.emit(row.labEqItem);
   }
 
-  onNonRowClick(tableId: TableId) {
-    this.table.selectedId = undefined;
+  onNonRowClick() {
+    this.table.selectedRow = undefined;
     this.table.refreshMoreMenuItems();
   }
 
-  createLabEqItemRow(tableId: TableId, duplicateFromRow?: LabEqItemRow): LabEqItemRow {
-    if (tableId !== TableId.databases && this.isNewLabEqDb && this.showHeaderCard) {
-      const message = this.translation.translate("labeqdbs.nameRequiredMessage");
-      this.focusHelper.requestFocusOnId("databaseName");
-      this.showSnackbar(message, SnackbarEntryMessageType.Error);
-      return undefined;
+  copyFromItemRow(copyTo: LabEqItemRow, copyFrom: LabEqItemRow) {
+    const copyOfTemplate = this.translation.translate("copyOf");
+    const copyCountOfTemplate = this.translation.translate("copyCountOf");
+    const idTo = copyTo.id;
+
+    copyTo.copyFrom(copyFrom);
+
+    copyTo.id = idTo;
+
+    // now make a new code/name
+    if (this.table.hasCodeField) {
+      const maxLength = this.table.columnInfos[0].maxLengthOrValue;
+      const newCode = FieldUtils.getCopyOfName(copyFrom.code, this.table.items.map(i => i.code), maxLength, copyOfTemplate, copyCountOfTemplate);
+
+      copyTo.code = newCode;
+      copyTo.name = copyFrom.name;
+    } else {
+      const maxLength = this.table.columnInfos[0].maxLengthOrValue;
+      const newName = FieldUtils.getCopyOfName(copyFrom.name, this.table.items.map(i => i.name), maxLength, copyOfTemplate, copyCountOfTemplate);
+
+      copyTo.name = newName;
     }
+  }
+
+  createLabEqItemRow(duplicateFromRow?: LabEqItemRow): LabEqItemRow {
+    const tableId = this.table.id;
+    // if (tableId !== TableId.databases && this.isNewLabEqDb && this.showHeaderCard) {
+    //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");
+    //   this.focusHelper.requestFocusOnId("databaseName");
+    //   this.showSnackbar(message, SnackbarEntryMessageType.Error);
+    //   return undefined;
+    // }
 
     const table = this.table;
-    let item = this.createLabEqItemDto(tableId);
+    let dto = LabEqItemRow.createLabEqItemDto(tableId);
 
-    let newLabEqItemRow = new LabEqItemRow(tableId, item, true);
+    let newLabEqItemRow = new LabEqItemRow(tableId, dto, true);
+
+    if (duplicateFromRow)
+      this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
 
     table.items = [...table.items, newLabEqItemRow];
 
@@ -203,30 +239,18 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
       // if the selection is already on a new item, don't move to another new item
       codeElementId = TableComponent.getTextInputId(current.id, 0);
     } else {
-      codeElementId = TableComponent.getTextInputId(item.id, 0);
-      table.selectedId = item.id;
+      codeElementId = TableComponent.getTextInputId(dto.id, 0);
+      table.selectedRow = newLabEqItemRow;
     }
 
     this.focusHelper.requestFocusOnId(codeElementId);
 
+    if (duplicateFromRow && this.duplicateItem)
+      this.duplicateItem.emit(newLabEqItemRow.labEqItem);
+
     return newLabEqItemRow;
   }
 
-  createLabEqItemDto(tableId: TableId): LabEqItem {
-    let item: LabEqItem;
-    if (tableId === TableId.trades)
-      item = new LabEqTradeDto();
-    else if (tableId === TableId.crews)
-      item = new LabEqCrewDto();
-    else if (tableId === TableId.rateTables)
-      item = new LabEqRateTableDto();
-    else if (tableId === TableId.blends)
-      item = new LabEqBlendedRateTableDto();
-    else if (tableId === TableId.databases)
-      item = new LabEqDbDto();
-
-    return item;
-  }
 
   showSnackbar(
     message: string,
@@ -242,51 +266,132 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  resizeObserverCallback(entries: ResizeObserverEntry[]) {
+    entries.forEach(entry => {
+      if (this.table && this.table.isVisible) {
+        const element = this.table.containerDiv;
+        if (element && element.style) {
+          const height = element.style.height;
+          if (this.table.containerDivHeight != height) {
+            this.table.containerDivHeight = height;
+          }
+        }
+      }
+    });
+
+    this.saveUserSettings();
+  }
+
+  destroyTableSizeObserver() {
+    if (this.tableDivObserver)
+      this.tableDivObserver.disconnect();
+  }
+
+  loadUserSettings() {
+    this.userAppSettingManager.getSettingByKeys(this.userSettingsKey).subscribe(settings => {
+      if (this.table) {
+        this.userSettings = settings ?? {} as UserAppSettingsLabEqDb;
+        if (this.userSettings.page?.closedTables) {
+          let isClosed = this.userSettings.page.closedTables[this.table.id] ?? false;
+
+          this.table.isVisible = !isClosed;
+        }
+
+        if (this.userSettings.page?.tableHeights) {
+          let height = this.userSettings.page.tableHeights[this.table.id];
+          if (height)
+            this.table.containerDivHeight = height;
+        }
+      }
+    });
+  }
+
+  saveUserSettings() {
+    let anyNonDefaults = (!this.table.isVisible || (this.table.isResizable && this.table.containerDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault));
+
+    if (anyNonDefaults) {
+      if (!this.userSettings.page)
+        this.userSettings.page = { tableHeights: {}, closedTables: {} };
+      else {
+        if (!this.userSettings.page.tableHeights)
+          this.userSettings.page.tableHeights = {};
+
+        if (!this.userSettings.page.closedTables)
+          this.userSettings.page.closedTables = {};
+      }
+
+      if (this.table.isResizable) {
+        this.userSettings.page.closedTables[this.table.id] = !this.table.isVisible;
+        this.userSettings.page.tableHeights[this.table.id] = this.table.containerDivHeight;
+      }
+
+      this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
+    }
+  }
+
+
   invokeCommandOnRow(event: { row: LabEqItemRow, menuItem: string }) {
     if (!event)
       return;
 
     if (event.menuItem === MoreKeys.Delete) {
-      this.deleteItemFromService(event.row)
+      this.deleteLabEqItemRow(event.row);
     } else if (event.menuItem === MoreKeys.Edit) {
-      this.editLabEqItemRow(event.row)
+      this.editLabEqItemRow(event.row);
+    } else if (event.menuItem === MoreKeys.Duplicate) {
+      this.duplicateLabEqItemRow(event.row);      
     } else if (event.menuItem === MoreKeys.Up || event.menuItem === MoreKeys.Down) {
       const table = this.table;
       let index = table.items.indexOf(event.row);
       if (event.menuItem === MoreKeys.Up && index > 0)
-        table.selectedId = table.items[index - 1].id;
+        table.selectedRow = table.items[index - 1];
       else if (event.menuItem === MoreKeys.Down && index + 1 < table.items.length)
-        table.selectedId = table.items[index + 1].id;
+        table.selectedRow = table.items[index + 1];
     }
   }
 
-  deleteItemFromService(row: LabEqItemRow) {
+  duplicateLabEqItemRow(rowToDuplicate: LabEqItemRow) {
+    this.createLabEqItemRow(rowToDuplicate);     
+  }  
+
+  deleteLabEqItemRow(row: LabEqItemRow) {
     if (row.isNewItem) {
       // wait, it's a new item (never created in service) so nothing to do, actually
-      this.deleteSucceeded(row);
+      this.removeItemRow(row);
     } else {
-      row.isNewItem = false;
-      this.table.refreshMoreMenuItems();
-      this.deleteItem.emit(row.labEqItem.id);
+      if (this.deleteItem)
+        this.deleteItem.emit(row.labEqItem.id);
+
+      this.removeItemRow(row);
     }
   }
 
-  deleteSucceeded(item: LabEqItemRow) {
+  removeItemRow(item: LabEqItemRow) {
     const table = this.table;
     let index = table.items.indexOf(item);
     if (index >= 0) {
+      /*
       //item.labeqItem.isDeleted = true;
       table.items.remove(item);
       table.items = [...table.items];
+      */
+
+      if (item.isNewItem)
+        table.items.remove(item);
+      else
+        item.isDeleted = true;
+
+      table.items = table.items.filter(elem => ! elem.isDeleted);
       if (index >= table.items.length)
         index = table.items.length - 1;
 
-      table.selectedId = undefined;
+      table.selectedRow = undefined;
       if (index >= 0)
-        table.selectedId = table.items[index].id;
-
-      //table.setEmptyState();
+        table.selectedRow = table.items[index];
     }
+
+    this.table.refreshMoreMenuItems();
   }
 
   onTextEditChanged(event: { row: LabEqItemRow, fieldName: string, newValue: string }) {
@@ -306,13 +411,23 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
 
     if (oldValue != newValue) {
       if (!row.isNewItem) {
-        this.updateFieldToService(row);
+        row.labEqItem.lastModified = new Date();
+        if (this.updateItem)
+          this.updateItem.emit(row.labEqItem)
       } else if (newValue) {
-        this.addItemToService(row);
+        row.isNewItem = false;
+        row.labEqItem.lastModified = new Date();
+        this.table.refreshMoreMenuItems();
+
+        if (!row.id)
+          row.id = FieldUtils.createGuidString();
+    
+        if (this.createItem)
+          this.createItem.emit(row.labEqItem);
       }
     }
   }
-
+/*
   updateFieldToService(row: LabEqItemRow) {
     row.labEqItem.lastModified = new Date();
     this.updateItem.emit(row.labEqItem)
@@ -322,11 +437,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy {
     row.labEqItem.lastModified = new Date();
     row.isNewItem = false;
     this.table.refreshMoreMenuItems();
-
+    
     if (!row.id)
       row.id = FieldUtils.createGuidString();
 
     this.createItem.emit(row.labEqItem);
   }
-
+*/
 }
