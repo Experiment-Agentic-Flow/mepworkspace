@@ -6,7 +6,7 @@ import {
   RepeatSearchTarget,
   SearchResult,
   SearchTemplate,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -113,7 +113,7 @@ describe('AutocountFacade', () => {
 
   describe('updateSelectedMatches', () => {
     it('should dispatch updateSelectedMatches action', () => {
-      const selectedMatches: SelectedMatch[] = [{ searchId: 'search-Id1', className: 'match2', selected: true }];
+      const selectedMatches: MatchSelection[] = [{ searchId: 'search-Id1', className: 'match2', selected: true }];
 
       autocountFacade = TestBed.inject(AutocountFacade);
 
@@ -130,6 +130,16 @@ describe('AutocountFacade', () => {
       autocountFacade.deletePatternSearchMatches('searchId', ['match23']);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSearchMatches('searchId', ['match23']));
+    });
+  });
+
+  describe('deleteSelectedMatches', () => {
+    it('should dispatch deleteSelectedMatches', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deleteSelectedMatches();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deleteSelectedMatches());
     });
   });
 

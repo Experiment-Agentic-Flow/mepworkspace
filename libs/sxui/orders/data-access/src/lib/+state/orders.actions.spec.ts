@@ -120,4 +120,8 @@ describe('Orders Actions', () => {
   it('should return Confirm Order Success action', () => {
     expect(OrdersActions.confirmOrderSuccess.type).toEqual('[Orders] Confirm Order Success');
   });
+
+  it('should return Order Details Changed action', () => {
+    expect(OrdersActions.orderDetailsChanged.type).toEqual('[Orders] Order Details Changed');
+  });
 });
