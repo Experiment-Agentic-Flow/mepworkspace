@@ -104,8 +104,7 @@ export class ApplicationSettingsEffects {
         const newEstimationSettings = { ...newApplicationSettings.estimationSettings };
         newEstimationSettings.defaultMeasurementUnits = action.measurementUnits;
         newApplicationSettings.estimationSettings = newEstimationSettings;
-        applicationSettings = newApplicationSettings;
-        return this.applicationSettingsService.saveApplicationSettings(applicationSettings).pipe(
+        return this.applicationSettingsService.saveApplicationSettings(newApplicationSettings).pipe(
           map((applicationSettings) => {
             return ApplicationActions.saveDefaultMeasurementUnitsSuccess({ applicationSettings: applicationSettings });
           }),
