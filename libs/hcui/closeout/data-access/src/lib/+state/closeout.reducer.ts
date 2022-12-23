@@ -199,9 +199,11 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess, (state, action) => {
-    const finalPricing = { ...state.finalPricing };
+    const finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal:action.data.projectTotal,
+    };
 
-    finalPricing.footerProjectTotal = action.data.projectTotal;
     finalPricing.materialPricing = {
       ...state.finalPricing.materialPricing,
       tax: action.data.tax,

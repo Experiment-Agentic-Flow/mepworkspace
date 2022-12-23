@@ -124,6 +124,8 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(requestData) {
+    // As per HON-19355 direct state change has been fixed.
+    // The replace functionality laks state so the change is done in the service
     //set the id of the selectedLineItem with null because because its not used for replacement on server
     const selectedItemUpdate = { ...requestData.selectedLineItem };
     selectedItemUpdate.id = null;

@@ -126,6 +126,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
           const scale = allScales.find((x) => x.id === drawing?.scaleId);
           if (!drawing.imagePath && !drawing.pngPath) {
+            // As part of HON-19335 the direct state change has been resolved
+            // This update should be moved into the reducer, but remains here as per last owner implementation
             const updatedDrawing = { ...drawing };
             updatedDrawing.createdDate = null;
             drawing = updatedDrawing;
