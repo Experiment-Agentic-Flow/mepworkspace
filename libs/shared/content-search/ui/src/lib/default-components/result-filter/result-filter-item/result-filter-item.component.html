@@ -2,6 +2,14 @@
   <label class="filter-title-label"> {{ filterCategory.filterTitle }}</label>
 </div>
 <div class="filter-item" *ngFor="let filterItem of filterCategoryItems">
-  <input type="checkbox" class="filter-item-checkbox" (change)="onFilterItemSelectionChanged()" [(ngModel)]="filterItem.isSelected" />
-  <label class="filter-item-description"> {{ filterItem.description }}</label>
+  <input
+    type="checkbox"
+    class="filter-item-checkbox"
+    (change)="onFilterItemSelectionChanged()"
+    [(ngModel)]="filterItem.isSelected"
+  />
+  <label #filterDescription class="filter-item-description truncate"> {{ filterItem.description }}</label>
+  <dx-tooltip [target]="filterDescription" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
+    {{ filterItem.description }}
+  </dx-tooltip>
 </div>
