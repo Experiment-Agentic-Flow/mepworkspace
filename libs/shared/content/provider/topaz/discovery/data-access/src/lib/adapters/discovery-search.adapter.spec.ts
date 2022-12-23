@@ -1,26 +1,21 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EMPTY, of, throwError } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
 
-import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
-import { DiscoverySearchService } from '../services/discovery-search.service';
-import { DiscoverySearchAdapter } from './discovery-search.adapter';
+import { PagedSearchParams, ResultFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
-  DiscoveryItemResponse,
-  DiscoveryItem,
-  DiscoverySearchFilter,
-  DiscoveryResultFilterResponse,
+  DiscoveryItem, DiscoveryItemResponse, DiscoveryResultFilterResponse, DiscoverySearchFilter
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { PagedSearchParams, ResultFilterCategory } from '@hcworkspace/shared/content-search/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { DiscoverySearchService } from '../services/discovery-search.service';
+import { DiscoverySearchAdapter } from './discovery-search.adapter';
 
 describe('DiscoverySearchAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
   beforeEach(() => {
-    const config: DiscoveryDataAccessConfig = <any>{ topazURI: 'testTopaz' };
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       search(pageNumber: number, pageSize: number, searchOptions: DiscoverySearchFilter) {
         return EMPTY;
@@ -33,16 +28,7 @@ describe('DiscoverySearchAdapter', () => {
       error() {},
     });
     searchOptions = <DiscoverySearchFilter>{
-      filters: [
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        },
-      ],
+      filters: [],
       search: {
         mode: 'end',
         text: 'steel',
@@ -52,8 +38,7 @@ describe('DiscoverySearchAdapter', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        DiscoverySearchAdapter,
-        { provide: DiscoveryDataAccessConfig, useFactory: () => config },
+        { provide: DiscoverySearchAdapter, useFactory: () => new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, []) },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
@@ -405,16 +390,7 @@ describe('DiscoverySearchAdapter', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
         const searchOptions = {
-          filters: [
-            {
-              property: 'ContinentCode',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDisciplines',
-              values: ['electrical'],
-            },
-          ],
+          filters: [],
           search: {
             mode: 'end',
             text: 'steel',
@@ -449,16 +425,7 @@ describe('DiscoverySearchAdapter', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilterFields = [{ fieldKey: 'componentName', fieldDescription: 'Size' }];
         const searchOptions = {
-          filters: [
-            {
-              property: 'ContinentCode',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDisciplines',
-              values: ['electrical'],
-            },
-          ],
+          filters: [],
           search: {
             mode: 'end',
             text: 'steel',
@@ -494,16 +461,7 @@ describe('DiscoverySearchAdapter', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
         subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
         const searchOptions = {
-          filters: [
-            {
-              property: 'ContinentCode',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDisciplines',
-              values: ['electrical'],
-            },
-          ],
+          filters: [],
           search: {
             mode: 'end',
             text: 'steel',
@@ -554,16 +512,7 @@ describe('DiscoverySearchAdapter', () => {
           const subject = TestBed.inject(DiscoverySearchAdapter);
           subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
           const searchOptions = {
-            filters: [
-              {
-                property: 'ContinentCode',
-                values: ['NA'],
-              },
-              {
-                property: 'TradeDisciplines',
-                values: ['electrical'],
-              },
-            ],
+            filters: [],
             search: {
               mode: 'end',
               text: 'steel',
@@ -591,16 +540,7 @@ describe('DiscoverySearchAdapter', () => {
           const subject = TestBed.inject(DiscoverySearchAdapter);
           subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
           const searchOptions = {
-            filters: [
-              {
-                property: 'ContinentCode',
-                values: ['NA'],
-              },
-              {
-                property: 'TradeDisciplines',
-                values: ['electrical'],
-              },
-            ],
+            filters: [],
             search: {
               mode: 'end',
               text: 'steel',
