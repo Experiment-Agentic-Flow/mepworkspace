@@ -62,21 +62,16 @@ export class IndirectlaborComponent implements AfterViewInit {
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
     const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
-
+    const newPayloadModel = { ...this._payloadModel }
+    const newIndirectLaborCrewItemList = [...newPayloadModel.indirectLaborCrewItemList];
     if (targetIndex === -1) {
-      const newPayloadModel = { ...this._payloadModel }
-      const newIndirectLaborCrewItemList = [...newPayloadModel.indirectLaborCrewItemList];
       newIndirectLaborCrewItemList.push(item);
-      newPayloadModel.indirectLaborCrewItemList = newIndirectLaborCrewItemList;
-      this._payloadModel = newPayloadModel;
     }
     else {
-      const newPayloadModel = { ...this._payloadModel }
-      const newIndirectLaborCrewItemList = [...newPayloadModel.indirectLaborCrewItemList];
       newIndirectLaborCrewItemList[targetIndex] = item;
-      newPayloadModel.indirectLaborCrewItemList = newIndirectLaborCrewItemList;
-      this._payloadModel = newPayloadModel;
     }
+    newPayloadModel.indirectLaborCrewItemList = newIndirectLaborCrewItemList;
+    this._payloadModel = newPayloadModel;
     return this._payloadModel;
   }
 
