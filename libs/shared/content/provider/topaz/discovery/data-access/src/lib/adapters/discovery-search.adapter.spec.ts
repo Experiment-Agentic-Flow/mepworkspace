@@ -345,6 +345,42 @@ describe('DiscoverySearchAdapter', () => {
         ]);
       });
 
+      it('should perorm a search using the specified category filters that have a value', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: []} as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter)
+
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: '',
+            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }, { filterKey: 'componantGroup', filterValue: null }]
+          })
+          .subscribe();
+
+          expect(searchSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), 
+          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] }));
+      });
+
+      it('should a search using the specified category filters', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: []} as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter)
+
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: '',
+            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }]
+          })
+          .subscribe();
+
+          expect(searchSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), 
+          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] }));
+      });
+
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);

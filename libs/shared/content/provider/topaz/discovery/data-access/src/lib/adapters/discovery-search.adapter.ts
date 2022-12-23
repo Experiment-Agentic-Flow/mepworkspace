@@ -45,16 +45,16 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       );
     }
 
-    const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
-
     pagedSearchParams.filters?.forEach((category) => {
       if (category.filterValue) {
-        searchOptions.filters.push({
+        filters.push({
           property: category.filterKey,
           values: category.filterValue,
         });
       }
     });
+
+    const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
     return this.discoverySearchService
       .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, searchOptions)
@@ -137,7 +137,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   loadFilterSubCategories(
     categoryKey: string,
     categoryValue: any,
-    parentCategories: SearchFilterCategory[] = []
+    parentCategories: SearchFilterCategory[]
   ): Observable<any[]> {
     let classificationToLoad: string;
     const searchOptions = <DiscoverySearchFilter>{
@@ -189,9 +189,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     );
   }
 
-  private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
+  private getSearchOptions(searchText: string, filters: Array<DiscoveryPropertyFilter> = []) {
     return {
-      filters: [...this.contentFilters, ...resultFilters],
+      filters: [...this.contentFilters, ...filters],
       search: {
         mode: 'end',
         text: searchText,
