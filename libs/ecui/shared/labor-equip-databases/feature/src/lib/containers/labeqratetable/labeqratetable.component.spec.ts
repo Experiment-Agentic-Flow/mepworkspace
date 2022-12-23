@@ -43,7 +43,7 @@ import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
-  TradePieceListCheckBoxChange,
+  TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
@@ -108,9 +108,9 @@ describe(LabEqRateTableComponent.name, () => {
     TestBed.configureTestingModule({
       declarations: [
         LabEqRateTableComponent, 
-        //TradePieceListSidePanelComponent, 
-        //LabEqBaseRateColumnRowComponent, 
-        //LabEqUserRateColumnRowComponent, 
+        TradePieceListSidePanelComponent, 
+        LabEqBaseRateColumnRowComponent, 
+        LabEqUserRateColumnRowComponent, 
         CustomCheckBoxComponent,
         TextInputComponent, 
         FormatDatePipe,        

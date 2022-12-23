@@ -121,6 +121,7 @@ export enum PtbItemNames {
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto());
   public allLabEqRateTableDtos: LabEqRateTableDto[] = [];
+  public allRateTableMemberDtos: LabEqRateTableMemberDto[];
   public allLabEqTradeDtos: LabEqTradeDto[] = [];
   public tradeCheckboxes: TradePieceListCheckBox[];
   public includeAllTrades = false;
@@ -171,7 +172,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   findCmdExecuter: FindCommandExecuter;
   selectedTotalsPageItemId: string;
   focusedTotalsPageFieldName: string;
-  allRateTableMembers: LabEqRateTableMemberDto[]
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
@@ -782,8 +782,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   acquireAllData(labEqRateTableId: string) {
+    this.acquireAllMockData(labEqRateTableId);
+    return;
 
     this.rateTableIsLoading = true;
+    this.labEqDbsFacade.loadAllRateTableMembers(labEqRateTableId);
+
     forkJoin([this.labEqDbsFacade.allTrades$.pipe(take(1)),  this.labEqDbsFacade.allRateTables$.pipe(take(1)), this.labEqDbsFacade.allRateTableMembers$.pipe(take(1))]).subscribe(results => {
       let allTrades = results[0];
       let allRateTables = results[1];
@@ -793,20 +797,38 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }, 
     error => {
       console.log("LabEqRateTableComponent forkJoin failed: " + JSON.stringify(error));
+      this.loadRateTableData(labEqRateTableId, [], [], []);
+
       this.rateTableIsLoading = false;
     });
   }      
 
+  acquireAllMockData(labEqRateTableId: string) {
+
+    this.rateTableIsLoading = true;
+
+    let allTrades = MockLabEqTradeDto.getMockTrades();
+    let allRateTables = MockLabEqRateTableDto.getMockRateTables();
+    let allRateTableMembers = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+      
+    this.loadRateTableData(labEqRateTableId, allRateTables, allRateTableMembers, allTrades)
+
+    this.rateTableIsLoading = false;
+  }      
+
+
   loadRateTableData(labEqRateTableId: string, allRateTableDtos: LabEqRateTableDto[], allRateTableMemberDtos: LabEqRateTableMemberDto[], allTradeDtos: LabEqTradeDto[]) {
-    this.allLabEqTradeDtos = allTradeDtos;
-    this.allRateTableMembers = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === labEqRateTableId);
+    this.allLabEqTradeDtos = [];
+    this.allRateTableMemberDtos = [];
     this.allLabEqRateTableDtos = allRateTableDtos;
     
     const rateTableDto = this.allLabEqRateTableDtos.firstOrDefault(rt => rt.id === labEqRateTableId);
     
-    if (rateTableDto)
+    if (rateTableDto) {
+      this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
+      this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === labEqRateTableId);      
       this.labEqRateTable = new LabEqRateTable(rateTableDto);
-    else {
+    } else {
       let dto = new LabEqRateTableDto();
       this.labEqRateTable = new LabEqRateTable(dto);
       this.labEqRateTable.name = 'Rates for 2022';
@@ -833,7 +855,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let databaseId = this.labEqRateTable.databaseId;
 
     this.allLabEqTradeDtos.forEach((trade) => {
-      let memberDto = this.allRateTableMembers.firstOrDefault((mem) => mem.tradeId == trade.id);
+      let memberDto = this.allRateTableMemberDtos.firstOrDefault((mem) => mem.tradeId == trade.id);
       let isNewItem = false;
       if (!memberDto) {
         memberDto = new LabEqRateTableMemberDto();

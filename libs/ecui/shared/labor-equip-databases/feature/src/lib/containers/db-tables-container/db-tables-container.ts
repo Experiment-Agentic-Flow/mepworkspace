@@ -5,7 +5,7 @@ import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
@@ -27,11 +27,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   crewsTable: LabEqDbTableDefinition;
   crewTableType = TableType.crews;
 
-  rateTables$ = of([]);
+  rateTables$ = this.labEqDbsFacade.allRateTables$;
   rateTablesTable: LabEqDbTableDefinition;
   rateTableTableType = TableType.rateTables;
 
-  blends$ = this.labEqDbsFacade.blendedRateTable$;
+  blends$ = this.labEqDbsFacade.allBlendedRateTables$;
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableType.blends;
 
@@ -98,9 +98,15 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     // if you have an UI in this panel, update translated UI here
   }
 
-  //
-  // Vasi, all these methods that start with "On", can we change them to camelCase and start them with "on" instead?
-  //
+  onTableToggleClicked(tableType: TableType) {
+    let breakpoint = 0;
+  }
+
+  onBackToDbClicked() {
+    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
+    this.router.navigate([laborOrEquip + "/databases"]);
+  }  
+
   onTradeCreateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
     dto.databaseId = this.currentDbId;
@@ -156,16 +162,15 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const updatedItem = item as LabEqRateTableDto;
     updatedItem.databaseId = this.currentDbId;
 
-    //this.labEqDbsFacade.createRateTable(updatedItem);
+    this.labEqDbsFacade.createRateTable(updatedItem);
   }
 
   onRateTableUpdateItem(item: LabEqItem) {
-    //this.labEqDbsFacade.updateRateTable(item as LabEqRateTableDto);
+    this.labEqDbsFacade.updateRateTable(item as LabEqRateTableDto);
   }
 
   onRateTableDeleteItem(id: string) {
-    // TODO: deleting a rate table means also deleting rateTableMembers, so there
-    // is a bit of work to do here or maybe it should be done in the service itself?
+    this.labEqDbsFacade.deleteRateTableById(id);
   }
 
   onRateTableDuplicateItem(item: LabEqItem) {
@@ -177,16 +182,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const id = item.id;
     const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
     this.router.navigate([laborOrEquip + "/ratetable/" + id]);
-  }  
-
-
-  onTableToggleClicked(tableType: TableType) {
-    let breakpoint = 0;
-  }
-
-  onBackToDbClicked() {
-    const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
-    this.router.navigate([laborOrEquip + "/databases"]);
   }  
 
   onBlendedRateTableCreate(item: LabEqItem) {
@@ -202,26 +197,5 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onBlendedRateTableDelete(id: string) {
     this.labEqDbsFacade.deleteBlendedRateTableById(id);
-  }
-
-  //RateTables
-  onRateTableCreate(item: LabEqItem) {
-    const rateTable = item as LabEqRateTableDto;
-    rateTable.databaseId = this.currentDbId;
-
-    this.labEqDbsFacade.createRateTable(rateTable);
-  }
-
-  onRateTableUpdate(item: LabEqItem) {
-    this.labEqDbsFacade.updateRateTable(item as LabEqRateTableDto);
-  }
-
-  onRateTableDelete(id: string) {
-    this.labEqDbsFacade.deleteRateTableById(id);
-  }
-
-  onSelectedRateTableIdChanged(id: string) {
-    this.labEqDbsFacade.setSelectedRateTableId(id);
-    this.router.navigate(["labor/ratetable/" + id]);
   }
 }
