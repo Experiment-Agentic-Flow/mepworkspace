@@ -47,7 +47,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
 
     const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
-    pagedSearchParams.filters.forEach((category) => {
+    pagedSearchParams.filters?.forEach((category) => {
       if (category.filterValue) {
         searchOptions.filters.push({
           property: category.filterKey,
@@ -139,12 +139,12 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     categoryValue: any,
     parentCategories: SearchFilterCategory[] = []
   ): Observable<any[]> {
+    let classificationToLoad: string;
     const searchOptions = <DiscoverySearchFilter>{
       filters: [...this.contentFilters]
     };
 
-    // Add any previously selected categories into the filters to be used for the next set of classifications
-    if (parentCategories.length > 0) {
+    if (categoryValue) {
       const previouslySelectedCategories = parentCategories.filter((x) => !!x.filterValue);
       previouslySelectedCategories.forEach((category) => {
         searchOptions.filters.push({
@@ -152,35 +152,35 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
           values: category.filterValue,
         });
       });
-    }
 
-    // Add the currently selected category to the filter when a value has been selected i.e. excluding top level categories
-    if (categoryValue) {
       searchOptions.filters.push({ property: categoryKey, values: categoryValue });
+
+      // Determine the next set of classifications to load based on the current category key
+      switch (categoryKey) {
+        case ProductClassification.componentGroup:
+          classificationToLoad = ProductClassification.productClass;
+          break;
+        case ProductClassification.manufacturerName:
+          classificationToLoad = ProductClassification.componentGroup;
+          break;
+        case ProductClassification.productClass:
+          classificationToLoad = ProductClassification.productType;
+          break;
+      }
+    }
+    else {
+      // Top level category with no values i.e. no filters to generate. Load classifications for the current category
+      classificationToLoad = categoryKey;      
     }
 
-    // Set the next categories / classifications to load based on the currently selected category
-    let nextClassification: string;
-    switch (categoryKey) {
-      case ProductClassification.componentGroup:
-        nextClassification = parentCategories.length > 0 ? ProductClassification.productClass : categoryKey;
-        break;
-      case ProductClassification.manufacturerName:
-        nextClassification = parentCategories.length > 0 ? ProductClassification.componentGroup : categoryKey;
-        break;
-      case ProductClassification.productClass:
-        nextClassification = ProductClassification.productType;
-        break;
-    }
-
-    return this.discoverySearchService.componentClassifications(nextClassification, searchOptions).pipe(
+    return this.discoverySearchService.componentClassifications(classificationToLoad, searchOptions).pipe(
       map((response) => {
-        const subCategories = response.classifications.items.map((classification) => {
+        const subCategories = response.classifications.items.map((classificationValue) => {
           return {
             id: Guid.create().toString(),
-            filterHeading: classification,
+            filterHeading: classificationValue,
             filterKey: response.classifyBy,
-            filterValue: [classification],
+            filterValue: [classificationValue],
             hasChildren: response.classifyBy !== ProductClassification.productType,
           } as SearchFilterCategory;
         });
