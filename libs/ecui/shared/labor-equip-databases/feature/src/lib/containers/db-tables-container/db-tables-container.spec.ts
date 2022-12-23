@@ -249,7 +249,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.onRateTableCreate(item);
+        component.onRateTableCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
     });
 
@@ -262,7 +262,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.onRateTableUpdate(item);
+        component.onRateTableUpdateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
     });
 
@@ -274,7 +274,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.onRateTableDelete(item.id);
+        component.onRateTableDeleteItem(item.id);
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
 
