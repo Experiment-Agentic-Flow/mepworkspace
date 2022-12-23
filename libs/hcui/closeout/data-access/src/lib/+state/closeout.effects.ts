@@ -845,11 +845,10 @@ export class CloseoutEffects {
         const newPayloadGroups = [...newPayload.groups];
         if (idx !== -1) {
           newPayloadGroups[idx] = action.data;
-          newPayload.groups = newPayloadGroups;
         } else {
           newPayloadGroups.push(action.data);
-          newPayload.groups = newPayloadGroups;
         }
+        newPayload.groups = newPayloadGroups;
         return this.closeoutService.saveSub(newPayload).pipe(
           concatMap((data) => [
             CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data }),
