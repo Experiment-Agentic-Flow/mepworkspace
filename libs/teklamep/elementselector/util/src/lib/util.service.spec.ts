@@ -283,13 +283,11 @@ describe('UtilsService', () => {
 
   it('transformToSelectableItem', () => {
     const value = 'value';
-    const spy = spyOn(utilService as any, 'determineMeasureUnit');
 
     const result = (utilService as any).transformToSelectableItem(value, value);
 
-    expect(result.displayValue).toEqual(value);
+    expect(result.displayValue).toEqual(value + ' mm');
     expect(result.value).toEqual(value);
-    expect(spy).toHaveBeenCalledWith(value);
     expect(result.disabled).toEqual(false);
     expect(result.softSelected).toEqual(false);
   });
@@ -300,15 +298,15 @@ describe('UtilsService', () => {
       categoryData: [{ type: 'someType' }],
       connectionTypes: {},
       openingsValues: { width: [15, 30] },
-      openingsDescriptions: { widthDescription: ['DN15', '30'] },
+      openingsDescriptions: { widthDescription: ['15', '30'] },
     };
     const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'widthDescription' }];
 
     (utilService as any).addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
 
     expect(selectableItems.type[0].value).toEqual('someType');
-    expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
-    expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
+    expect(selectableItems.widthDescription[0].displayValue).toEqual('15 mm');
+    expect(selectableItems.widthDescription[1].displayValue).toEqual('30 mm');
   });
 
   it('addSelectableItemsForUnspecifiedPLS no generatedArrays', () => {
@@ -317,15 +315,15 @@ describe('UtilsService', () => {
       categoryData: [{ type: 'someType' }],
       connectionTypes: {},
       openingsValues: { width: [15, 30] },
-      openingsDescriptions: { widthDescription: ['DN15', '30'] },
+      openingsDescriptions: { widthDescription: ['15', '30'] },
     };
     const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'widthDescription' }];
 
     (utilService as any).addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
 
     expect(selectableItems.type[0].value).toEqual('someType');
-    expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
-    expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
+    expect(selectableItems.widthDescription[0].displayValue).toEqual('15 mm');
+    expect(selectableItems.widthDescription[1].displayValue).toEqual('30 mm');
   });
 
   [
