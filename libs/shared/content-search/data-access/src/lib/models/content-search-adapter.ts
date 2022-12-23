@@ -21,6 +21,5 @@ export interface ContentSearchAdapter {
     parentCategories: SearchFilterCategory[]
   ) => Observable<SearchFilterCategory[]>;
 
-  resultFilterFields?: Array<{ fieldKey: string; fieldDescription: string }>;
   loadResultFilters?: (searchText: string) => Observable<Array<ResultFilterCategory>>;
 }
