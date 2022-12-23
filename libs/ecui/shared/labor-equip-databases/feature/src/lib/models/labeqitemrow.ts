@@ -46,10 +46,8 @@ export class LabEqItemRow {
       this.maxLengthCode = LabEqCrewDto.constraints.code.maxLength;
       this.maxLengthName = LabEqCrewDto.constraints.name.maxLength;
     } else if (tableType === TableType.rateTables) {
-      this.maxLengthCode = LabEqRateTableDto.constraints.code.maxLength;
       this.maxLengthName = LabEqRateTableDto.constraints.name.maxLength;
     } else if (tableType === TableType.blends) {
-      this.maxLengthCode = LabEqBlendedRateTableDto.constraints.code.maxLength;
       this.maxLengthName = LabEqBlendedRateTableDto.constraints.name.maxLength;
     } else if (tableType === TableType.databases) {
       this.maxLengthName = LabEqDbDto.constraints.name.maxLength;

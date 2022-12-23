@@ -72,7 +72,6 @@ describe('LabEqDbs Reducer', () => {
       ): LabEqBlendedRateTableDto => ({
         id,
         databaseId,
-        code,
         name,
         rateTableBlends,
         isDeleted,
@@ -90,7 +89,6 @@ describe('LabEqDbs Reducer', () => {
       ): LabEqRateTableDto => ({
         id,
         databaseId,
-        code,
         name,
         baseRateColumns,
         userRateColumns,
@@ -321,33 +319,33 @@ describe('LabEqDbs Reducer', () => {
   //BlendedRateTable
   describe('valid BlendedRateTable actions ', () => {
     it('should set loadedBlendedRateTable as false on LoadBlendedRateTable', () => {
-      const state = { blendedRateTableLoaded: true };
+      const state = { blendedRateTablesLoaded: true };
       const action = LabEqActions.LoadBlendedRateTable({ payload: "DBID" });
       const result: LabEqDbsState = reducer(<any>state, action);
 
-      expect(result.blendedRateTableLoaded).toBe(false);
+      expect(result.blendedRateTablesLoaded).toBe(false);
     });
 
-    it('should set error & clear existing(if any) on BlendedRateTableLoadedError', () => {
+    it('should set error & clear existing(if any) on BlendedRateTablesLoadedError', () => {
       const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID'), createBlendedRateTable('BlendedRateTable 2', 'DBID')];
       const state = {
         blendedRateTable: BlendedRateTable,
-        blendedRateTableLoaded: true,
+        blendedRateTablesLoaded: true,
         errorOnBlendedRateTable: undefined
       };
       const action = LabEqActions.BlendedRateTableLoadError({ error: "load error" });
       const result: LabEqDbsState = reducer(<any>state, action);
 
-      expect(result.blendedRateTableLoaded).toBe(false);
+      expect(result.blendedRateTablesLoaded).toBe(false);
       expect(result.blendedRateTable.length).toBe(0);
     });
 
     it('should return set the list of known BlendedRateTable', () => {
       const BlendedRateTable = [createBlendedRateTable('BlendedRateTable 1', 'DBID'), createBlendedRateTable('BlendedRateTable 2', 'DBID')];
-      const action = LabEqActions.BlendedRateTableLoaded({ payload: BlendedRateTable });
+      const action = LabEqActions.BlendedRateTablesLoaded({ payload: BlendedRateTable });
       const result: LabEqDbsState = reducer(initialLabEqDbState, action);
 
-      expect(result.blendedRateTableLoaded).toBe(true);
+      expect(result.blendedRateTablesLoaded).toBe(true);
       expect(result.blendedRateTable.length).toBe(2);
     });
 

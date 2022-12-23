@@ -31,9 +31,9 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
    const success$ = zip(
     this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
     this.actions$.pipe(ofType(LabEqActions.CrewsLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoaded)),
+    this.actions$.pipe(ofType(LabEqActions.BlendedRateTablesLoaded)),
     this.actions$.pipe(ofType(LabEqActions.RateTablesLoaded))
-  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$, this.labEqDbFacade.blendedRateTableLoaded$, this.labEqDbFacade.rateTablesLoaded$])),
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$, this.labEqDbFacade.blendedRateTablesLoaded$, this.labEqDbFacade.rateTablesLoaded$])),
     filter(([tradesLoaded, crewsLoaded, blendedRateTableLoded, ratetablesLoaded]) => tradesLoaded && crewsLoaded && blendedRateTableLoded && ratetablesLoaded),
 
     mapTo(true)
