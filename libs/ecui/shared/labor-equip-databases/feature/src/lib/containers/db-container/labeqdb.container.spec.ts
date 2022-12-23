@@ -88,7 +88,7 @@ describe('LabEqDatabasesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.OnCreateItem(item);
+        component.onCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
     });
 
@@ -101,7 +101,7 @@ describe('LabEqDatabasesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.OnUpdateItem(item);
+        component.onUpdateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
     });
 
@@ -113,11 +113,11 @@ describe('LabEqDatabasesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.OnDeleteItem(item.id);
+        component.onDeleteItem(item.id);
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
 
-    it('should call setSelectedDbId when OnSelectedIdChanged', () => {
+    it('should call setSelectedDbId when onEditItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
         const facadeStubSpy = spyOn(facadeStub, 'setSelectedDbId');
         const item = <LabEqItem>{
@@ -125,7 +125,7 @@ describe('LabEqDatabasesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.OnSelectedIdChanged(item.id);
+        component.onEditItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
 
