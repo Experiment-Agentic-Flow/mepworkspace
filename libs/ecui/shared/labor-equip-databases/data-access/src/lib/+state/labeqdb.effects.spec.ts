@@ -50,7 +50,7 @@ describe(LabEqDbsEffects.name, () => {
       deleteCrewByID() { },
     };
     
-    const ratetableServiceStub: RateTableService = <any>{
+    const rateTableServiceStub: RateTableService = <any>{
       getDbRateTables() { },
       createRateTable() { },
       updateRateTable() { },
@@ -77,7 +77,7 @@ describe(LabEqDbsEffects.name, () => {
         { provide: LabEqTradeService, useFactory: () => tradeServiceStub },
         { provide: CrewService, useFactory: () => crewServiceStub },
         { provide: BlendedRateTableService, useFactory: () => blendedRateTableServiceStub },
-        { provide: RateTableService, useFactory: () => ratetableServiceStub}
+        { provide: RateTableService, useFactory: () => rateTableServiceStub}
       ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
@@ -375,7 +375,7 @@ describe(LabEqDbsEffects.name, () => {
       const serviceStub = TestBed.inject(BlendedRateTableService);
       spyOn(serviceStub, 'getDbBlendedRateTables').and.returnValue(of([]) as any);
       actions = hot('-a-|', { a: LabEqActions.LoadBlendedRateTable({ payload: 'DBID' }) });
-      expect(effects.loadBlendedRateTable$).toBeObservable(hot('-a-|', { a: LabEqActions.BlendedRateTableLoaded({ payload: [] }) }));
+      expect(effects.loadBlendedRateTable$).toBeObservable(hot('-a-|', { a: LabEqActions.BlendedRateTablesLoaded({ payload: [] }) }));
     });
 
     it('should emit an error action when there has been error retrieving blendedRateTable', () => {
@@ -558,10 +558,10 @@ describe(LabEqDbsEffects.name, () => {
     describe('createRateTableMember$', () => {
       it('should work', () => {
         const serviceStub = TestBed.inject(RateTableService);
-        const LabEqRateTableMember = new LabEqRateTableMemberDto();
-        spyOn(serviceStub, 'createRateTableMember').and.returnValue(of(LabEqRateTableMember));
-        actions = hot('-a-|', { a: LabEqActions.CreateRateTableMember({ payload: LabEqRateTableMember }) });
-        expect(effects.createRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberCreated({ payload: LabEqRateTableMember }) }));
+        const labEqRateTableMember = new LabEqRateTableMemberDto();
+        spyOn(serviceStub, 'createRateTableMember').and.returnValue(of(labEqRateTableMember));
+        actions = hot('-a-|', { a: LabEqActions.CreateRateTableMember({ payload: labEqRateTableMember }) });
+        expect(effects.createRateTableMember$).toBeObservable(hot('-a-|', { a: LabEqActions.RateTableMemberCreated({ payload: labEqRateTableMember }) }));
       });
   
   

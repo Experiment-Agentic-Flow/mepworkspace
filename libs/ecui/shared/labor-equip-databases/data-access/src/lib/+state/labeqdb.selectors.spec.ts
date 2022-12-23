@@ -77,7 +77,6 @@ describe('LabEqDbs Selectors', () => {
       ): LabEqBlendedRateTableDto => ({
         id,
         databaseId,
-        code,
         name,
         rateTableBlends,
         isDeleted,
@@ -86,7 +85,6 @@ describe('LabEqDbs Selectors', () => {
     const labeqRateTable = (
       id: string,
       databaseId: string,
-      code: string = '',
       name: string = '',
       baseRateColumns: BaseRateColumn[] = [],
       userRateColumns: UserRateColumn[] = [],
@@ -95,7 +93,6 @@ describe('LabEqDbs Selectors', () => {
       ): LabEqRateTableDto => ({
         id,
         databaseId,
-        code,
         name,
         baseRateColumns,
         userRateColumns,
@@ -178,7 +175,7 @@ describe('LabEqDbs Selectors', () => {
           createBlendedRateTable("BlendedRateTableId 2","DBID"),
           createBlendedRateTable("BlendedRateTableId 3","DBID")
         ],
-        blendedRateTableLoaded:true,
+        blendedRateTablesLoaded:true,
         createdBlendedRateTable:undefined,
         createdBlendedRateTableId:undefined,
         errorOnBlendedRateTable: ERROR_MSG,
@@ -459,16 +456,16 @@ describe('LabEqDbs Selectors', () => {
 
   //BlendedRateTable
   describe("BlendedRateTable", () => {
-    it('getBlendedRateTable should return the list of BlendedRateTable', () => {
-      const results = LabEqDbsQuery.getBlendedRateTable(storeState);
+    it('getAllBlendedRateTables should return the list of BlendedRateTable', () => {
+      const results = LabEqDbsQuery.getAllBlendedRateTables(storeState);
       const blendedRateTableId = getBlendedRateTableId(results[1]);
 
       expect(results.length).toBe(3);
       expect(blendedRateTableId).toBe('BlendedRateTableId 2');
     });
 
-    it("getBlendedRateTableLoaded() should return the current 'BlendedRateTable Loaded' status", () => {
-      const result = LabEqDbsQuery.getBlendedRateTableLoaded(storeState);
+    it("getBlendedRateTablesLoaded() should return the current 'BlendedRateTable Loaded' status", () => {
+      const result = LabEqDbsQuery.getBlendedRateTablesLoaded(storeState);
 
       expect(result).toBe(true);
     });
@@ -658,7 +655,7 @@ describe('LabEqDbs Selectors', () => {
     });
 
     it("getRateTableMemberError() should return the current 'rateTablemembers Load Error' storeState", () => {
-      const result = LabEqDbsQuery.getRateTableMembersError(storeState);
+      const result = LabEqDbsQuery.getRateTableMemberError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });

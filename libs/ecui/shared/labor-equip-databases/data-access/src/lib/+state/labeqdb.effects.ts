@@ -215,7 +215,7 @@ export class LabEqDbsEffects {
     switchMap((_action) => {
       return this.blendedRateTableService.getDbBlendedRateTables(_action.payload).pipe(
         map((data) => {
-          return LabEqActions.BlendedRateTableLoaded({ payload: data });
+          return LabEqActions.BlendedRateTablesLoaded({ payload: data });
         }),
         catchError((error) => {
           return of(LabEqActions.BlendedRateTableLoadError(error));

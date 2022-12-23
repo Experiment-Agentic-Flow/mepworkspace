@@ -44,7 +44,7 @@ export interface LabEqDbsState {
   deletedCrewId?: string;
   //BlendedRateTable
   blendedRateTable:LabEqBlendedRateTableDto[];
-  blendedRateTableLoaded:boolean;
+  blendedRateTablesLoaded:boolean;
   createdBlendedRateTable:LabEqBlendedRateTableDto;
   createdBlendedRateTableId?:string;
   errorOnBlendedRateTable?: any;
@@ -114,7 +114,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   deletedCrewId: undefined,
   /**BlendedRateTable */
   blendedRateTable: [],
-  blendedRateTableLoaded:false,
+  blendedRateTablesLoaded:false,
   createdBlendedRateTable:undefined,
   createdBlendedRateTableId:undefined,
   errorOnBlendedRateTable: undefined,
@@ -275,20 +275,20 @@ const labEqDbReducer = createReducer(
   //BlendedRateTable
   on(LabEqActions.LoadBlendedRateTable, (state: LabEqDbsState, action) => ({
     ...state,
-    blendedRateTableLoaded: false,
+    blendedRateTablesLoaded: false,
   })),
   
-  on(LabEqActions.BlendedRateTableLoaded, (state: LabEqDbsState, action) => ({
+  on(LabEqActions.BlendedRateTablesLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     blendedRateTable: action.payload,
-    blendedRateTableLoaded: true,
+    blendedRateTablesLoaded: true,
   })),
 
   on(LabEqActions.BlendedRateTableLoadError, (state: LabEqDbsState, action) => ({
     ...state,
     blendedRateTable: [],
     errorOnBlendedRateLoad: action.error,
-    blendedRateTableLoaded: false,
+    blendedRateTablesLoaded: false,
   })),
 
   on(LabEqActions.BlendedRateTableCreated, (state: LabEqDbsState, action) => ({

@@ -98,7 +98,6 @@ describe('LabEqDbsFacade', () => {
     ): LabEqRateTableDto => ({
       id,
       databaseId,
-      code,
       name,
       baseRateColumns,
       userRateColumns,
@@ -109,7 +108,6 @@ describe('LabEqDbsFacade', () => {
   createBlendedRateTable = (
     id: string,
     databaseId: string,
-    code: string = '',
     name: string = '',
     rateTableBlends: RateTableBlend[] = [],
     isDeleted: boolean = false,
@@ -117,7 +115,6 @@ describe('LabEqDbsFacade', () => {
     ): LabEqBlendedRateTableDto => ({
       id,
       databaseId,
-      code,
       name,
       rateTableBlends,
       isDeleted,
@@ -477,16 +474,16 @@ describe('LabEqDbsFacade', () => {
 
     describe("BlendedRateTable", () => {
       it('BlendedRateTable$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.blendedRateTable$);
-        let isLoaded = await readFirst(facade.blendedRateTableLoaded$);
+        let list = await readFirst(facade.allBlendedRateTables$);
+        let isLoaded = await readFirst(facade.blendedRateTablesLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(LabEqActions.BlendedRateTableLoaded({ payload: [createBlendedRateTable('crew1', 'DBID'), createBlendedRateTable('crew2', 'DBID')] }));
+        store.dispatch(LabEqActions.BlendedRateTablesLoaded({ payload: [createBlendedRateTable('crew1', 'DBID'), createBlendedRateTable('crew2', 'DBID')] }));
 
-        list = await readFirst(facade.blendedRateTable$);
-        isLoaded = await readFirst(facade.blendedRateTableLoaded$);
+        list = await readFirst(facade.allBlendedRateTables$);
+        isLoaded = await readFirst(facade.blendedRateTablesLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);

@@ -48,8 +48,8 @@ export class LabEqDbsFacade {
   updateCrewError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrewError));
   deletedCrew$ = this.store.pipe(select(LabEqDbsQuery.getDeletedCrew));
   //BlendedRateTable
-  blendedRateTableLoaded$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTableLoaded));
-  blendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTable));
+  blendedRateTablesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTablesLoaded));
+  allBlendedRateTables$ = this.store.pipe(select(LabEqDbsQuery.getAllBlendedRateTables));
   blendedRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTableError));
   getCreatedBlendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedBlendedRateTable));
   createdBlendedRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTableCreatedId));
@@ -67,7 +67,7 @@ export class LabEqDbsFacade {
   deletedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRateTable));
 
   //RateTableMembers
-  rateTableMembersLoaded$ = this.store.pipe(select(LabEqDbsQuery.getRateTableMemberLoaded));
+  rateTableMembersLoaded$ = this.store.pipe(select(LabEqDbsQuery.getRateTableMembersLoaded));
   allRateTableMembers$ = this.store.pipe(select(LabEqDbsQuery.getAllRateTableMembers));
   rateTableMemberError$ = this.store.pipe(select(LabEqDbsQuery.getRateTableMemberError));
   selectedRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedRateTableId));

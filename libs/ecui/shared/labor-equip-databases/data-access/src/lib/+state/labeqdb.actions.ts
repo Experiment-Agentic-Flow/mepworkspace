@@ -85,7 +85,7 @@ export enum LabEqDbsActionTypes {
 
   // Blends
   LoadBlendedRateTable = '[LabEqDbs] Load BlendedRateTable',
-  BlendedRateTableLoaded = '[LabEqDbs] BlendedRateTable Loaded',
+  BlendedRateTablesLoaded = '[LabEqDbs] BlendedRateTables Loaded',
   BlendedRateTableLoadError = '[LabEqDbs] BlendedRateTable Load Error',
 
   CreateBlendedRateTable = '[LabEqDbs] BlendedRateTable Create',
@@ -102,7 +102,7 @@ export enum LabEqDbsActionTypes {
 
   // RateTable
   LoadRateTable = '[LabEqDbs] Load RateTables',
-  RateTableLoaded = '[LabEqDbs] RateTables Loaded',
+  RateTablesLoaded = '[LabEqDbs] RateTables Loaded',
   RateTableLoadError = '[LabEqDbs] RateTables Load Error',
   SelectedRateTableIdChanged = '[LabEqDbs] Set Selected RateTable Id',
 
@@ -188,7 +188,7 @@ export const CrewDeleteError  = createAction(LabEqDbsActionTypes.CrewDeleteError
 
 //BlendedRateTable
 export const LoadBlendedRateTable = createAction(LabEqDbsActionTypes.LoadBlendedRateTable , props<{ payload: string}>());
-export const BlendedRateTableLoaded = createAction(LabEqDbsActionTypes.BlendedRateTableLoaded , props<{ payload: LabEqBlendedRateTableDto[]}>());
+export const BlendedRateTablesLoaded = createAction(LabEqDbsActionTypes.BlendedRateTablesLoaded , props<{ payload: LabEqBlendedRateTableDto[]}>());
 export const BlendedRateTableLoadError = createAction(LabEqDbsActionTypes.BlendedRateTableLoadError , props<{ error: any}>());
 
 /** Create BlendedRateTable */
@@ -303,7 +303,7 @@ export const TradeDeleteError  = createAction(LabEqDbsActionTypes.TradeDeleteErr
 /** Load RateTable */
 export const LoadRateTables = createAction(LabEqDbsActionTypes.LoadRateTable, props<{ payload:string}>());
 export const RateTablesLoadError = createAction(LabEqDbsActionTypes.RateTableLoadError, props<{ error: any }>());
-export const RateTablesLoaded = createAction(LabEqDbsActionTypes.RateTableLoaded, props<{ payload: LabEqRateTableDto[] }>());
+export const RateTablesLoaded = createAction(LabEqDbsActionTypes.RateTablesLoaded, props<{ payload: LabEqRateTableDto[] }>());
 export const SelectedRateTableIdChanged = createAction(LabEqDbsActionTypes.SelectedRateTableIdChanged, props<{ id: string }>());
 
 /** Create RateTable */

@@ -18,7 +18,7 @@ describe('DatabaseTablesResolverService', () => {
       loadAllRateTables() {},
       tradesLoaded$: of(true),
       crewsLoaded$: of(true),
-      blendedRateTableLoaded$: of(true),
+      blendedRateTablesLoaded$: of(true),
       rateTablesLoaded$: of(true),
       get tradesError$() {
         return;
