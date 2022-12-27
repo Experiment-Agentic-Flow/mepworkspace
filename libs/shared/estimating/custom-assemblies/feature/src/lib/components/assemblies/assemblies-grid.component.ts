@@ -25,6 +25,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
+  private selectedAssemblyId: string;
 
   displayFolderNameToolbarItem: MEPToolbarItem = {
     location: 'before',
@@ -57,7 +58,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.setupGridOptions();
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      const countWithoutDefaultFolders = folders.filter(e => e.parentId !== null).length;
+      const countWithoutDefaultFolders = folders.filter((e) => e.parentId !== null).length;
 
       this.hasNoFolders = countWithoutDefaultFolders === 0;
     });
@@ -81,9 +82,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       }
     });
 
-    this.assembliesFacade.selectedAssembly$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedAssembly) => this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false));
+    this.assembliesFacade.selectedAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAssembly) => {
+      this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false);
+      this.selectedAssemblyId = selectedAssembly?.id;
+    });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -235,7 +237,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.router.navigate(['/assembly-builder', e.data.id]);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
+    //this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
   onSelectionChanged(e) {
