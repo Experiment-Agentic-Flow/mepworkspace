@@ -410,7 +410,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   takeoffQuantityResultKey = "takeoffQuantityResult";
   variableKey = "variable";
   unlinkKey = 'unlink';
-  variablesLink: CanvasLink;
+  variablesLinks: { [variableName: string]: CanvasLink };
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
@@ -3772,7 +3772,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       trackableChangeUpdate.fromValues = {};
     }
 
-    this.variablesLink = newCanvasLink;
+    this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
 
     const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
     estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);

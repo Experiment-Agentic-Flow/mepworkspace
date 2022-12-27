@@ -142,20 +142,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       const unlinkTakeoffId: string = itemId.split('_', 2)[0];
       const deletedAnnotationGroup = this.annotationGroups.find(annotationGroup => annotationGroup.estimateLineItemId === unlinkTakeoffId);
 
-      console.log('INPUT unlinkItemId unlinkTakeoffId ', unlinkTakeoffId)
-      console.log('INPUT unlinkItemId deletedAnnotationGroupId ', deletedAnnotationGroup.id)
       let value = JSON.stringify({ unlinkItemId: itemId, deletedAnnotationGroupId: deletedAnnotationGroup?.id });
       this.takeoffCalculatorService.store(this.unlinkKey, { value });
     }
   }
 
-  @Input("variableLinkStatus") set setVariableLinkStatus(canvasLink: CanvasLink) {
-    if (canvasLink) {
+  @Input("variableLinkStatus") set setVariableLinkStatus(canvasLinks: { [variableName: string]: CanvasLink }) {
+    if (canvasLinks) {
       this.variablesList.forEach((variable) => {
-        if (variable.variable.name == canvasLink.variableName) {
-          variable.linked = canvasLink.annotationId != null;
-          this.linkedVariable = variable;
-        }
+        Object.values(canvasLinks).forEach((canvasLink) => {
+          if (variable.variable.name == canvasLink.variableName) {
+            variable.linked = canvasLink.annotationId != null;
+            this.linkedVariable = variable;
+          }
+        })
       });
 
       this.changeDetectionRef.detectChanges();
