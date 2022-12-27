@@ -16,7 +16,7 @@ export class AssetManagerService {
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  createAssembly() {
+  createAssembly(): Observable<void> {
     return from(this.assetManager.createAssembly());
   }
 
@@ -96,7 +96,7 @@ export class AssetManagerService {
   }
 
   //clears the database and stops the notifications
-  clearInMemoryDatabase() {
-    this.assetManager.clearInMemoryDatabase();
+  clearInMemoryDatabase(): Observable<void> {
+    return of(this.assetManager.clearInMemoryDatabase());
   }
 }

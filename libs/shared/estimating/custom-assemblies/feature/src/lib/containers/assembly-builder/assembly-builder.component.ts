@@ -186,6 +186,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.assetManager.clearInMemoryDatabase();
+    this.assembliesFacade.clearInMemoryDatabase();
   }
 }
