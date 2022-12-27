@@ -74,7 +74,7 @@ import {
   AssembliesComponent,
   AssembliesGuard,
   AssemblyBuilderComponent,
-  AssemblyItemsResolverService,
+  AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 
 const appRoutes: Routes = [
@@ -292,7 +292,14 @@ const appRoutes: Routes = [
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canActivate: [
+      MepAuthenticateGuard,
+      AccessGuard,
+      AssembliesGuard,
+      AssemblyBuilderGuard,
+      FeatureFlagGuard,
+      FeatureGuard,
+    ],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
@@ -302,22 +309,8 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
+      assemblyBuilderGuard: { redirectTo: 'assemblies' },
     },
-  },
-  {
-    path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
-    canDeactivate: [CanDeactivateGuard],
-    component: AssemblyBuilderComponent,
-    data: {
-      breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
-      assembliesGuard: { redirectTo: '' },
-    },
-    resolve: { AssemblyItemsResolverService },
   },
   {
     path: 'takeoff',
