@@ -16,8 +16,9 @@ export class AssetManagerService {
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  createAssembly(): Observable<void> {
-    return from(this.assetManager.createAssembly());
+  createAssembly(): Observable<boolean> {
+    this.assetManager.createAssembly();
+    return of(true);
   }
 
   // the subscribe should be done after createAssembly or openAssembly
@@ -96,7 +97,8 @@ export class AssetManagerService {
   }
 
   //clears the database and stops the notifications
-  clearInMemoryDatabase(): Observable<void> {
-    return of(this.assetManager.clearInMemoryDatabase());
+  clearInMemoryDatabase(): Observable<boolean> {
+    this.assetManager.clearInMemoryDatabase();
+    return of(true);
   }
 }
