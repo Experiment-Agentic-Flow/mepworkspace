@@ -237,8 +237,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
-    //this.router.navigate(['/assembly-builder', e.data.id]);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);    
   };
 
   onSelectionChanged(e) {

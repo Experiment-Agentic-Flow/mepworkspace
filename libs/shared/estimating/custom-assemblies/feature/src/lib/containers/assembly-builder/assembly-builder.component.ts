@@ -1,22 +1,13 @@
-import {
-  AfterContentInit,
-  AfterViewChecked,
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
-import { Router } from '@angular/router';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Web3DViewer } from '@technology/web3d';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
 export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = 'Electrical';
