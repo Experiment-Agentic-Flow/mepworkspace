@@ -591,7 +591,7 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('should navigate to assembly builder page on onRowDblClick', () => {
+    it('should load assembly items', () => {
       assembliesFacade.selectedAssembly$ = of({ id: 'selectedAssemblyId' } as Assembly);
       initializeComponent();
 

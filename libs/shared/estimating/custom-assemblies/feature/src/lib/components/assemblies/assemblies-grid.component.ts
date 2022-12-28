@@ -44,7 +44,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   @Input() dragAndDropGroup = 'none';
   constructor(
     private gridConfig: AssembliesGridConfig,
-    private assembliesService: AssembliesService,    
+    private assembliesService: AssembliesService,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
@@ -235,7 +235,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);    
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
   };
 
   onSelectionChanged(e) {
