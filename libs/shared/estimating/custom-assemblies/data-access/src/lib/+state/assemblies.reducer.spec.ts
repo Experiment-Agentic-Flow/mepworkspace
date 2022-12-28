@@ -243,7 +243,8 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadAssemblyItems', () => {
-    it('should reset assembliesItems, topazItems and make visible the spinner ', () => {
+    it('should reset assembliesItems, topazItems and make visible the spinner', () => {
+      initialState.isSpinnerVisible = false;
       initialState.assemblyItems = [
         {
           id: '1',
@@ -261,7 +262,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('loadAssemblyItemsSuccess', () => {
-    it('should hide the spinner and set the initialization of creator on true ', () => {
+    it('should hide the spinner and set the initialization of creator on true', () => {
       initialState.isSpinnerVisible = true;
       initialState.isCreatorInitialized = false;
 
@@ -362,7 +363,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('createAssembly', () => {
+  describe('createAssemblySuccess', () => {
     it('should put creator initialization on true', () => {
       initialState.isCreatorInitialized = false;
 
