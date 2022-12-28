@@ -61,7 +61,7 @@ describe('AssembliesEffects', () => {
         AssembliesEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: AssetManagerService, useFactory: () => assetManagerService },
+        { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
