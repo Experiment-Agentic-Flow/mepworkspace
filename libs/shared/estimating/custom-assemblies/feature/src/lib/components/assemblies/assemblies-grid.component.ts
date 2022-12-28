@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -45,8 +44,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   @Input() dragAndDropGroup = 'none';
   constructor(
     private gridConfig: AssembliesGridConfig,
-    private assembliesService: AssembliesService,
-    private router: Router,
+    private assembliesService: AssembliesService,    
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,

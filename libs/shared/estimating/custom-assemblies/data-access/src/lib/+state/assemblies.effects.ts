@@ -12,6 +12,7 @@ import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
+import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
@@ -137,7 +138,7 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.loadAssemblyItemsSuccess),
-        tap(() => this.router.navigate(['assembly-builder']))
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
       ),
     { dispatch: false }
   );
@@ -218,7 +219,7 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.createAssemblySuccess),
-        tap(() => this.router.navigate(['assembly-builder']))
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
       ),
     { dispatch: false }
   );

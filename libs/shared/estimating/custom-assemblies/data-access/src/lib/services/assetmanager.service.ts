@@ -1,10 +1,8 @@
-import { Inject, Injectable } from '@angular/core';
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
-import { Subject, from, Observable, of } from 'rxjs';
-import { distinctUntilChanged } from 'rxjs/operators';
-
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
+import { Inject, Injectable } from '@angular/core';
+import { Subject, from, Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

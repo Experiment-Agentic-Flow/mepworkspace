@@ -76,6 +76,7 @@ import {
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -278,7 +279,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'assemblies',
+    path: ROUTE_PATHS.ASSEMBLIES,
     component: AssembliesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     data: {
@@ -291,7 +292,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'assembly-builder',
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER,
     canActivate: [
       MepAuthenticateGuard,
       AccessGuard,
@@ -309,7 +310,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
-      assemblyBuilderGuard: { redirectTo: 'assemblies' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
   },
   {

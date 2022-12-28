@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -39,10 +38,6 @@ describe('AssembliesGridComponent', () => {
       getAssembliesGridDataSource: () => of([]),
     });
 
-    const routerStub: Router = {
-      navigate: () => {},
-    } as any;
-
     const translocoServiceStub: TranslocoService = {
       translateObject: () => {},
       translate: (item) => item,
@@ -74,7 +69,6 @@ describe('AssembliesGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
         { provide: AssembliesService, useFactory: () => assembliesServiceStub },
-        { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: ConfirmationDialog,
