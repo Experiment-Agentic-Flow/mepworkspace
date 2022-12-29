@@ -25,7 +25,6 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-
   displayFolderNameToolbarItem: MEPToolbarItem = {
     location: 'before',
   };
@@ -68,6 +67,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       if (folder) {
         this.selectedFolderValue = folder;
         this.isSpinnerVisible = true;
+        // hasAssemblies is set as true because when selecting a folder with considerate number of assemblies 
+        // the message with no assemblies would appear until the grid it's populated with data
+        this.hasAssemblies = true;
         this.setupDataSource(this.selectedFolderValue.id);
       } else {
         this.selectedFolderValue = null;
@@ -137,7 +139,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setupDataSource(folderId) {
     this.setFolderName();
-
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))

@@ -9,7 +9,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -59,7 +59,7 @@ describe('AssembliesGridComponent', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = of({ id: 'testFolder', path: '' } as AssemblyFolder);
     assembliesFacade.folders$ = of([]);
-    assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
+    assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
 
     await TestBed.configureTestingModule({
@@ -547,6 +547,8 @@ describe('AssembliesGridComponent', () => {
   it('hasAssemblies should be false if there are no assemblies', () => {
     const assembliesService = TestBed.inject(AssembliesService);
     spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(of(undefined));
+
+    assembliesFacade.selectedAssembly$ = of(null);
 
     initializeComponent();
 
