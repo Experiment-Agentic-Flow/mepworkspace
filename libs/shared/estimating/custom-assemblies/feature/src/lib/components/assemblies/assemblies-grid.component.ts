@@ -34,10 +34,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   isSpinnerVisible = false;
   gridOptions: MEPGridOptions;
   selectedFolderId: string;
-  selectedAssemblyId: string;
+  private selectedAssemblyId: string;
   toolbarItems = [];
   draggedRowIndex = -1;
-  folderNameItem: MEPToolbarItem;
+  private folderNameItem: MEPToolbarItem;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -56,7 +56,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.setupGridOptions();
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      const countWithoutDefaultFolders = folders.filter(e => e.parentId !== null).length;
+      const countWithoutDefaultFolders = folders.filter((e) => e.parentId !== null).length;
 
       this.hasNoFolders = countWithoutDefaultFolders === 0;
     });
@@ -87,21 +87,21 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
   }
 
-  deleteSelectedAssembly(assemblyIdToDelete: string) {
+  deleteSelectedAssembly(assemblyId: string) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation(
       this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly')
     );
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.deleteSelectedAssemblyAction(assemblyIdToDelete);
+        this.deleteSelectedAssemblyAction(assemblyId);
       }
     });
   }
 
-  deleteSelectedAssemblyAction(assemblyIdToDelete: string) {
+  deleteSelectedAssemblyAction(assemblyId: string) {
     this.isSpinnerVisible = true;
-    this.assembliesService.deleteAssembly(assemblyIdToDelete).subscribe(
+    this.assembliesService.deleteAssembly(assemblyId).subscribe(
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
@@ -115,9 +115,16 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     );
   }
 
-  duplicateSelectedAssembly(duplicateAssemblyId: string) {
+  deleteRowFromGridDataSource(key: any) {
+    this.hasAssemblies = this.mepGrid.dxGrid.instance.getDataSource().items().length > 1;
+
+    const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
+    this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
+  }
+
+  duplicateSelectedAssembly(assemblyId: string) {
     this.isSpinnerVisible = true;
-    this.assembliesService.duplicateAssembly(duplicateAssemblyId).subscribe(
+    this.assembliesService.duplicateAssembly(assemblyId).subscribe(
       (item) => {
         let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
         let assembliesNew = [item];
@@ -244,13 +251,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  deleteRowFromGridDataSource(key: any) {
-    this.hasAssemblies = this.mepGrid.dxGrid.instance.getDataSource().items().length > 1;
-
-    const rowIndex = this.mepGrid.dxGrid.instance.getRowIndexByKey(key);
-    this.mepGrid.dxGrid.instance.deleteRow(rowIndex);
   }
 
   createAssembly() {
