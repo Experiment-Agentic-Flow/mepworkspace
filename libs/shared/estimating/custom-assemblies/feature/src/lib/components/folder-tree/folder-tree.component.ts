@@ -6,7 +6,6 @@ import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
-  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,

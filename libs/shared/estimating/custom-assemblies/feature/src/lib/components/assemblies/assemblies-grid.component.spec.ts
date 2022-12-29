@@ -45,7 +45,7 @@ describe('AssembliesGridComponent', () => {
 
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
-    assembliesFacade.selectedFolder$ = EMPTY; 
+    assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.folders$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
@@ -467,7 +467,7 @@ describe('AssembliesGridComponent', () => {
           hasItems: false,
         };
 
-        assembliesFacade.selectedFolder$ = of (assemblyFolder)
+        assembliesFacade.selectedFolder$ = of(assemblyFolder);
         initializeComponent();
 
         let folderNameItemText = component.gridOptions.toolbarOptions.items[3].text;
@@ -489,7 +489,6 @@ describe('AssembliesGridComponent', () => {
       expect(component.createAssembly).toHaveBeenCalled();
     });
   });
-
 
   it('should remove loading spinner when data is loaded', () => {
     const assembly = {
@@ -988,7 +987,6 @@ describe('AssembliesGridComponent', () => {
         },
       } as any;
 
-      component.selectedFolderId = { path: '' } as any;
       const dataSource = { items: () => {} };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
@@ -1000,7 +998,7 @@ describe('AssembliesGridComponent', () => {
 
       component.duplicateSelectedAssembly('1');
 
-      expect(duplicateAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(duplicateAssemblySpy).toHaveBeenCalledOnceWith('1');
       expect(component.isSpinnerVisible).toBeFalsy();
     });
 
@@ -1012,7 +1010,6 @@ describe('AssembliesGridComponent', () => {
 
       initializeComponent();
 
-      component.selectedFolderId = { path: '' } as any;
       fixture.detectChanges();
 
       component.duplicateSelectedAssembly('1');
