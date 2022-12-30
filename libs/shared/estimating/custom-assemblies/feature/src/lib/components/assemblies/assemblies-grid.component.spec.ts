@@ -57,7 +57,6 @@ describe('AssembliesGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
         { provide: AssembliesService, useFactory: () => assembliesServiceStub },        
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: ConfirmationDialog,
           useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
