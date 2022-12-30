@@ -371,17 +371,24 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
         jasmine.objectContaining({
+          template: 'customAction',
+          location: 'after',
+        })
+      );
+
+      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+        jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
         jasmine.objectContaining({
           template: 'createAction',
           location: 'after',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[4]).toEqual(
         jasmine.objectContaining({
           cssClass: 'displayFolderName',
           location: 'before',
@@ -398,7 +405,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
@@ -414,7 +421,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
@@ -448,7 +455,7 @@ describe('AssembliesGridComponent', () => {
 
         spyOn(component, 'deleteSelectedAssembly');
 
-        component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+        component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
         expect(component.deleteSelectedAssembly).toHaveBeenCalledWith('1');
       });
@@ -470,11 +477,76 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedFolder$ = of(assemblyFolder);
         initializeComponent();
 
-        let folderNameItemText = component.gridOptions.toolbarOptions.items[3].text;
+        let folderNameItemText = component.gridOptions.toolbarOptions.items[4].text;
         expect(folderNameItemText).toBe('en.assemblies.assembliesGrid.viewAssemblyInFolder');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: 'Test Assembly Folder 1',
         });
+      });
+    });
+
+    describe('edit assembly', () => {
+      it('should be disabled if no rows are selected', () => {
+        assembliesFacade.selectedAssembly$ = of(null);
+        initializeComponent();
+  
+        let expected: boolean;
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+  
+        expect(expected).toEqual(true);
+      });
+  
+      it('should be enabled if one row is selected while list has more than one item', () => {
+        assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
+        initializeComponent();
+  
+        let expected: boolean;
+        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+  
+        expect(expected).toEqual(false);
+      });
+  
+      it('should navigate to assembly builder page when clicked', () => {
+        let selectedAssemblyId: string;
+        assembliesFacade.selectedAssembly$.subscribe((selectedAssembly)=> {selectedAssemblyId = selectedAssembly.id})
+        
+        initializeComponent();
+        
+        const routerStub = TestBed.inject(Router);
+        const routeSpy = spyOn(routerStub, 'navigate');
+  
+        component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+        expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder', selectedAssemblyId]);
+      });
+  
+      it('should provide translated tooltip of editItem when row is selected', () => { 
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+
+        assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
+
+        initializeComponent();
+
+        let editTooltipText = '';
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
+          (tooltipText) => (editTooltipText = tooltipText)
+        );
+
+        expect(editTooltipText).toEqual('en.assemblies.assembliesGrid.editButtonTooltip');
+        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonTooltip');
+      });
+  
+      it('should provide translated tooltip of editItem when NO row is selected', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+  
+        assembliesFacade.selectedAssembly$ = of(null);
+
+        initializeComponent();
+  
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+  
+        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonDisabledTooltip');
       });
     });
   });
@@ -484,7 +556,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       spyOn(component, 'createAssembly');
-      component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[3].itemClicked(undefined);
 
       expect(component.createAssembly).toHaveBeenCalled();
     });
@@ -951,7 +1023,7 @@ describe('AssembliesGridComponent', () => {
       component.gridOptions.dataSource = [{}, {}, { id: '1' }] as any;
 
       spyOn(component, 'duplicateSelectedAssembly');
-      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.duplicateSelectedAssembly).toHaveBeenCalledWith('1');
     });

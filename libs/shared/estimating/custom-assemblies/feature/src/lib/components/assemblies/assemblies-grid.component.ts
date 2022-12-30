@@ -190,6 +190,22 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>
             row
+              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editAssembly();
+        },
+        id: 'editAssembly',
+        templateCssClass: 't-input-icon t-input-icon-new ticons ticons-edit action-icon',
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
               ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
               : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
           )
@@ -275,5 +291,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.folderNameItem = this.createDisplayFolderNameToolbarItem({
       cssClass: 'displayFolderName',
     });
+  }
+
+  private editAssembly() {
+    this.router.navigate(['/assembly-builder', this.selectedAssemblyId]);
   }
 }
