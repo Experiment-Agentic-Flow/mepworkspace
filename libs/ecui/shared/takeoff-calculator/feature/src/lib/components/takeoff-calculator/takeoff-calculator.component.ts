@@ -135,14 +135,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     });
   }
 
-  @Input("unlinkItemId") set setUnlinkItemId(itemId: string) {
-    if (itemId) {
+  @Input("unlinkDetails") set setUnlinkItem(unlinkDetails: {itemId: string, annotationGroupId: string}) {
+    if (unlinkDetails?.itemId) {
+      let itemId = unlinkDetails.itemId;
       this.takeoffCalculatorService.clear(this.unlinkKey);
 
-      const unlinkTakeoffId: string = itemId.split('_', 2)[0];
-      const deletedAnnotationGroup = this.annotationGroups.find(annotationGroup => annotationGroup.estimateLineItemId === unlinkTakeoffId);
-
-      let value = JSON.stringify({ unlinkItemId: itemId, deletedAnnotationGroupId: deletedAnnotationGroup?.id });
+      let value = JSON.stringify({ unlinkItemId: itemId, deletedAnnotationGroupId: unlinkDetails.annotationGroupId });
       this.takeoffCalculatorService.store(this.unlinkKey, { value });
     }
   }
