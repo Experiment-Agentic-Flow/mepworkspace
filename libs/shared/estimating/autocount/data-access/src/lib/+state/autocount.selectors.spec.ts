@@ -1,4 +1,4 @@
-import { SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
 import {
   getActiveDrawingSearches,
@@ -89,7 +89,7 @@ describe('Autocount Selectors', () => {
           className: 'match2',
           selected: false,
         },
-      ] as SelectedMatch[];
+      ] as MatchSelection[];
 
       state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
 

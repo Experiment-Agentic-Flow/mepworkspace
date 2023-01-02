@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -14,7 +15,6 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
-  let isSplitPriceLaborEnabledSubject: BehaviorSubject<boolean>;
   let translationLoaded: boolean;
   beforeEach(() => {
     translationLoaded = false;
@@ -56,7 +56,9 @@ describe('Discovery NA Electrical Content Provider', () => {
       },
     });
 
-    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
+    const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
+      createAdapter: () => MockService(DiscoverySearchAdapter)
+    });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
@@ -69,7 +71,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryElectricalContentProvider,
-        { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
+        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
@@ -105,10 +107,19 @@ describe('Discovery NA Electrical Content Provider', () => {
 
     it('should configure the content search adapter', () => {
       translationLoaded = true;
-      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      spyOn(searchAdapterFactory, 'createAdapter').withArgs([{
+        property: 'ContinentCode',
+        values: ['NA'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['Electrical'],
+      }]).and.returnValue(expectedAdapter);
       const subject = TestBed.inject(DiscoveryElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
+      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
 
     describe('Results Component Configuration', () => {

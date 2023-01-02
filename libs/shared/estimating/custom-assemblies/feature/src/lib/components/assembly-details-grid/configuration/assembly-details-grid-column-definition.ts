@@ -7,7 +7,7 @@ import { StateService } from '../../../application-services/state.service';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 
 @Injectable()
-export class AssemblyDetailsGridColumnDefinition {
+export class AssemblyDetailsGridColumnDefinition {  
    private access3DViewer = false;
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
