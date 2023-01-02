@@ -55,6 +55,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public largeSelectAll = false;
   public filtersLoaded = false;
   public subscriptions: Subscription[] = [];
+  public noAds: boolean = false;
 
 
   constructor(
@@ -210,6 +211,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
         this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response? response.data : [];
+          this.noAds = response? false : true;
         },
         (err) => this.errorService.navigateToErrorPage()));
       }

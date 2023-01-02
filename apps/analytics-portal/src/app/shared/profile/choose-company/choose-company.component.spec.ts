@@ -15,6 +15,7 @@ import { CustomerViewModel } from '../../../../../src/app/models/customer-view-m
 import { CustomerRole } from '../../../../../src/app/models/customer-role';
 import { MockIdentityService } from '../../../../testing/mocks/mock-identity-service';
 import { IdentityService } from '../../../services/identity.service';
+import { throwError } from 'rxjs';
 
 describe('ChooseCompanyComponent', () => {
   let component: ChooseCompanyComponent;
@@ -39,6 +40,7 @@ describe('ChooseCompanyComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ChooseCompanyComponent);
     component = fixture.componentInstance;
+    mockStateService.setCurrentUser(MockFactory.getMockUserManufacturer());
     mockStateService.setEffectiveRole(CustomerRole.manufacturer);
     mockStateService.setEffectiveParentCustomer({
       name: 'test',
@@ -60,6 +62,14 @@ describe('ChooseCompanyComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call initFormInternal if the user is internal', () => {
+    component.stateService.setCurrentUser(MockFactory.getMockUserInternal());
+    const spy = spyOn(component, 'initFormInternal').and.callFake(()=>{});
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should return true from isLoading when isLoadingChild is true', () => {
@@ -90,17 +100,55 @@ describe('ChooseCompanyComponent', () => {
     expect(component.isLoading).toEqual(false);
   });
 
-  it('should set parentCustomer when calling initExternalUser', () => {
-    const mockCustomer = MockFactory.getMockCustomerManufacturer();
-    component.viewModel.parentCustomerId = mockCustomer.id;
-    component.childCustomers = [mockCustomer];
+  it('should call initInternalUser when calling initCustomerForm with an internal user', () => {
+    const spy = spyOn(component, 'initInternalUser');
 
-    component.initUser(component.childCustomers);
-    expect(component.parentCustomer).toEqual(mockCustomer);
+    component.initFormInternal();
+    expect(spy).toHaveBeenCalled();
+  });
 
-    component.viewModel.parentCustomerId = -1;
-    component.initUser(component.childCustomers);
-    expect(component.parentCustomer).toEqual(new CustomerViewModel());
+  it('should set contractorList when calling initInternalUser', () => {
+    const contractorList = [MockFactory.getMockCustomerContractor()];
+    component.childCustomers = contractorList;
+    component.initInternalUser(contractorList, [], []);
+    expect(component.contractorList).toEqual(contractorList);
+  });
+
+  it('should set distributorList when calling initInternalUser', () => {
+    const distributorList = [MockFactory.getMockCustomerDistributor()];
+    component.initInternalUser([], distributorList, []);
+    expect(component.distributorList).toEqual(distributorList);
+  });
+
+  it('should navigate to the error page in initFormInternal if there is an issue retrieving customer lists', () =>{
+    spyOn(component.customerService, 'getAllCustomersByRole').and.returnValue(throwError({status:500}));
+    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.initFormInternal();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set names with count in initExternalUser to names', () => {
+    const childCustomer = MockFactory.getMockCustomerManufacturer();
+    component.initExternalUser([childCustomer]);
+
+    expect(component.childCustomers[0].nameWithCount).toEqual(childCustomer.name);
+  });
+
+  it('should navigate to the error page in initFormExternal if there is an issue retrieving customer lists', () =>{
+    spyOn(component.customerService, 'getAllChildrenForCustomer').and.returnValue(throwError({status:500}));
+    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.initFormExternal();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set manufacturerList when calling initInternalUser', () => {
+    const manufacturerList = [MockFactory.getMockCustomerManufacturer()];
+    component.initInternalUser([], [], manufacturerList);
+    expect(component.manufacturerList).toEqual(manufacturerList);
   });
 
   it('should sort the list properly when calling sortCustomerList', () => {
@@ -135,13 +183,6 @@ describe('ChooseCompanyComponent', () => {
     expect(component.childCustomers[0].id).toEqual(child1.id);
     expect(component.childCustomers[1].id).toEqual(child2.id);
   });
-/*
-  it('should return true from formGroup.valid after init', () => {
-    const customer = MockFactory.getMockUserContractor();
-
-    component.initForm(customer, [], []);
-    expect(component.formGroup.valid).toEqual(true);
-  });*/
 
   it('should return false from isValid when parentCustomer.id === null', () => {
     component.parentCustomer.id = null;
@@ -160,12 +201,6 @@ describe('ChooseCompanyComponent', () => {
     expect(component.saveEvent.emit).toHaveBeenCalled();
   });
 
-  it('should set parentCustomer to empty if there is no customer returned from getCustomerForId', () => {
-    const spy = spyOn(component, 'getCustomerForId').and.returnValue(null);
-    component.initUser(component.childCustomers);
-    expect(component.parentCustomer).toEqual(new CustomerViewModel());
-  });
-
   it('should return a count of 0 for an empty customerViewModel when getNameWithCount is called', () => {
     const ret = component.getNameWithCount(new CustomerViewModel());
     expect(ret).toEqual(' (0)');
@@ -181,5 +216,96 @@ describe('ChooseCompanyComponent', () => {
     const spy = spyOn(component.formGroup.controls['roleFriendlyName'], 'updateValueAndValidity');
     component.updateValidState();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call handleRoleChange in clearParent', () => {
+    const spy = spyOn(component, 'handleRoleChange');
+    component.clearParent();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set parentCustomers when calling handleRoleChange', () => {
+    component.contractorList = [MockFactory.getMockCustomerContractor()];
+    component.distributorList = [MockFactory.getMockCustomerDistributor()];
+    component.manufacturerList = [MockFactory.getMockCustomerManufacturer()];
+    component.internalList = [MockFactory.getMockCustomerManufacturer()];
+
+    component.formGroup.value.roleFriendlyName = CustomerRole.contractor;
+    component.handleRoleChange();
+    expect(component.parentCustomers[0].id).toEqual(component.contractorList[0].id);
+
+    component.formGroup.value.roleFriendlyName = CustomerRole.distributor;
+    component.handleRoleChange();
+    expect(component.parentCustomers[0].id).toEqual(component.distributorList[0].id);
+
+    component.formGroup.value.roleFriendlyName = CustomerRole.manufacturer;
+    component.handleRoleChange();
+    expect(component.parentCustomers[0].id).toEqual(component.manufacturerList[0].id);
+
+    component.formGroup.value.roleFriendlyName = CustomerRole.internal;
+    component.handleRoleChange();
+    expect(component.parentCustomers[0].id).toEqual(component.internalList[0].id);
+  });
+
+  it('should set parentCustomer to empty when calling handleRoleChange with more than one entry in parentCustomers', () => {
+    component.contractorList = [MockFactory.getMockCustomerContractor(), MockFactory.getMockCustomerContractor()];
+
+    component.formGroup.value.roleFriendlyName = CustomerRole.contractor;
+    component.handleRoleChange();
+    expect(component.parentCustomer).toEqual(new CustomerViewModel());
+  });
+
+  it('should set parentCustomer to the first parent customer when calling handleRoleChange with just one entry in parentCustomers', () => {
+    component.contractorList = [MockFactory.getMockCustomerContractor()];
+
+    component.formGroup.value.roleFriendlyName = CustomerRole.contractor;
+    component.handleRoleChange();
+    expect(component.parentCustomer).toEqual(MockFactory.getMockCustomerContractor());
+  });
+
+  it('should set childCustomers to empty when calling handleParentChange', () => {
+    component.handleParentChange(MockFactory.getMockCustomerContractor());
+    expect(component.childCustomers).toEqual([]);
+  });
+
+  it('should return the first customer for a given id in getCustomerForId if that customer has the given id', () => {
+    const customer1 = new CustomerViewModel();
+    customer1.id = 8888;
+    const customer2 = new CustomerViewModel();
+    customer2.id = 9999;
+    const customerArray = [customer1, customer2];
+
+    expect(component.getCustomerForId(8888, customerArray)).toEqual(customer1);
+  });
+
+  it('should clear state if the user is internal and an internal role is selected', () => {
+    component.user = MockFactory.getMockUserInternal();
+
+    component.changeCustomer(CustomerRole.internal, 123, 456);
+    expect(component.stateService.effectiveParentCustomer.id).toEqual(0);
+    expect(component.stateService.effectiveChildCustomer.id).toEqual(0);
+  });
+
+  it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
+    component.user = MockFactory.getMockUserInternal();
+    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
+
+    expect(component.stateService.effectiveParentCustomer.id).toEqual(123);
+    expect(component.stateService.effectiveChildCustomer.id).toEqual(456);
+  });
+
+  it('should set only the child customer id as passed if the user is external', () => {
+    component.user = MockFactory.getMockUserManufacturer();
+    //because of mock, need to set this explicitly
+    component.stateService.setEffectiveParentCustomer({
+      name: component.user.customerCName,
+      id: component.user.customerId,
+      role: CustomerRole[component.user.customerRole]
+    });
+
+    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
+
+    expect(component.stateService.effectiveParentCustomer.id).toEqual(component.user.customerId);
+    expect(component.stateService.effectiveChildCustomer.id).toEqual(456);
   });
 });

@@ -30,13 +30,13 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   public isLoadingRole = false;
   public isLoadingParent = false;
   public isLoadingChild = false;
-  public reports: ReportViewModel[];
   public viewModel: ChooseCompanyViewModel;
   public user: UserViewModel;
   public parentCustomer: CustomerViewModel;
   public selectedNameWithCount = '';
 
   public childCustomers: CustomerViewModel[] = [];
+  public roles: string[] = [];
   public contractorList: CustomerViewModel[] = [];
   public distributorList: CustomerViewModel[] = [];
   public internalList: CustomerViewModel[] = [];
@@ -63,6 +63,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.user = this.stateService.currentUser;
 
+    // initial state of form is currently selected customer
     this.viewModel = {
       roleFriendlyName: this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole),
       parentCustomerId: this.stateService.effectiveParentCustomer.id,
@@ -88,10 +89,18 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   }
 
   public initFormInternal(): void {
-    this.isLoadingRole = true;
     this.isLoadingChild = true;
     this.isLoadingParent = true;
 
+    // Role options
+    this.roles = [
+      CustomerRole.internal,
+      CustomerRole.manufacturer,
+      CustomerRole.contractor,
+      CustomerRole.distributor
+    ];
+
+    // only one option
     this.internalList = [{
       id: +this.user.customerId,
       name: 'TRIMBLE INTERNAL',
@@ -100,17 +109,16 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
       count: 0
     }] as CustomerViewModel[];
 
+    // get the list for each role
     const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
     const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
     const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
-    const reportsObservable = this.reportsService.getAllReports(CustomerRole.internal, this.user.customerIsPremium);
-
-    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable, reportsObservable])
+    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable])
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
 
     this.subscriptions.push(
       joinObservable.subscribe(result => {
-        this.initInternalUser(result[0], result[1], result[2], result[3]);
+        this.initInternalUser(result[0], result[1], result[2]);
       },
         async () => {
           this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
@@ -118,82 +126,84 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     );
   }
 
-  public initInternalUser(contractorList: CustomerViewModel[], distributorList: CustomerViewModel[],
-    manufacturerList: CustomerViewModel[], reportsList: ReportViewModel[]): void {
+/**
+ *Populate the form with all customer options
+ *
+ * @param contractorList List of all contractors.
+ * @param distributorList List of all distributors.
+ * @param manufacturerList List of all manufacturers.
+ * @memberof ChooseCompanyComponent
+ */
+public initInternalUser(contractorList: CustomerViewModel[], distributorList: CustomerViewModel[],
+    manufacturerList: CustomerViewModel[]): void {
     this.contractorList = contractorList;
     this.distributorList = distributorList;
     this.manufacturerList = manufacturerList;
-    this.reports = reportsList;
 
     this.sortCustomerList(this.contractorList);
     this.sortCustomerList(this.distributorList);
     this.sortCustomerList(this.manufacturerList);
 
+    // Populate nameWithCount
     this.childCustomers.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x, false);
+      x.nameWithCount = this.getNameWithCount(x);
     });
-
     this.contractorList.forEach(x => {
       x.nameWithCount = this.getNameWithCount(x);
     });
-
     this.distributorList.forEach(x => {
       x.nameWithCount = this.getNameWithCount(x);
     });
-
     this.manufacturerList.forEach(x => {
       x.nameWithCount = this.getNameWithCount(x);
     });
 
+    // "Select" currently set role
     this.handleRoleChange();
-
+    // "Select" currently set parent
     this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.parentCustomers);
     this.parentCustomer.nameWithCount = this.getNameWithCount(this.parentCustomer);
     this.selectedNameWithCount = this.parentCustomer.nameWithCount;
-
     this.handleParentChange(this.parentCustomer);
 
+    // Stop the spinner
     this.isLoadingParent = false;
-    this.isLoadingRole = false;
   }
 
-  public initFormExternal(): void {
+public initFormExternal(): void {
     const childObservable = this.customerService.getAllChildrenForCustomer(this.stateService.effectiveParentCustomer.id);
 
     this.subscriptions.push(
       childObservable.subscribe(result => {
-        this.initUser(result);
+        this.initExternalUser(result);
       },
         async () => {
           this.errorService.navigateToErrorPage('An error was encountered while fetching the report list');
         })
     );
-
   }
 
-  public initUser(
-    /*reports: ReportViewModel[], */childCustomers: CustomerViewModel[]) {
-    //this.reports = reports;
+/**
+ * Populate form with list of all child cutomers for the user.
+ *
+ * @param childCustomers
+ * @memberof ChooseCompanyComponent
+ */
+public initExternalUser(childCustomers: CustomerViewModel[]) {
     this.childCustomers = childCustomers;
     this.sortCustomerList(this.childCustomers);
 
-    this.formGroup = new FormGroup({
-      roleFriendlyName: new FormControl(this.viewModel.roleFriendlyName, [Validators.required]),
-      parentCustomerId: new FormControl(this.viewModel.parentCustomerId, [Validators.required]),
-      childCustomerId: new FormControl(this.viewModel.childCustomerId, [Validators.required]),
-    });
-
-    this.parentCustomer = this.getCustomerForId(this.viewModel.parentCustomerId, this.childCustomers) ||
-      new CustomerViewModel();
-
-    this.parentCustomers.push(this.parentCustomer);
-
-    this.parentCustomers.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x, false);
-    });
+    //set up current parent for validation - count not required atm
+    this.parentCustomer = {
+      id: this.stateService.currentUser.customerId,
+      name: this.stateService.currentUser.customerCName,
+      nameWithCount: this.stateService.currentUser.customerCName,
+      count: 0,
+      role: this.stateService.effectiveParentCustomer.role
+    };
 
     this.childCustomers.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x, false);
+      x.nameWithCount = x.name;
     });
   }
 
@@ -260,11 +270,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     );
   }
 
-  public getNameWithCount(customerViewModel: CustomerViewModel, includeCount: boolean = true): string {
-    if (!includeCount) {
-      return customerViewModel.name;
-    }
-
+  public getNameWithCount(customerViewModel: CustomerViewModel): string {
     return customerViewModel.count ?
       `${customerViewModel.name} (${customerViewModel.count})` :
       `${customerViewModel.name} (0)`;
@@ -273,17 +279,22 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   public clearParent() {
     this.handleRoleChange();
   }
-
-  public setChildCustomers(children: CustomerViewModel[]) {
+/**
+ *Set a new list of child customers in the form
+ *
+ * @param children the new list of child customers
+ * @memberof ChooseCompanyComponent
+ */
+public setChildCustomers(children: CustomerViewModel[]) {
     this.childCustomers = [...children];
     this.sortCustomerList(this.childCustomers);
     this.childCustomers.forEach(x => {
       x.nameWithCount = this.getNameWithCount(x);
     });
 
+    // if the currently selected child is not in the list, patch with the first
     const isChildCompanyIdInChildCustomers =
       this.childCustomers.filter(c => c.id === this.viewModel.childCustomerId).length > 0;
-
     if (this.childCustomers.length > 0 && !isChildCompanyIdInChildCustomers) {
       this.formGroup.patchValue({
         childCustomerId: this.childCustomers[0].id
@@ -310,8 +321,17 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     }
   }
 
-  public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childCustomerId: number) {
-    const newParentCustomer = {
+/**
+ * Save the selection of a new customer in state and storage
+ *
+ * @param roleFriendlyName
+ * @param parentCustomerId
+ * @param childCustomerId
+ * @memberof ChooseCompanyComponent
+ */
+public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childCustomerId: number) {
+  //convert form selections to CustomerModel
+  const newParentCustomer = {
       id: parentCustomerId,
       name: this.parentCustomer.name,
       role: roleFriendlyName as CustomerRole
@@ -323,33 +343,34 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
       role: roleFriendlyName as CustomerRole
     } as CustomerModel;
 
+    //set effective child
     this.stateService.setEffectiveChildCustomer(newChildCustomer);
-    const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
 
+    const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
+    // Internal users
     if (!this.isUserExternal) {
       this.stateService.setEffectiveRole(role);
+      //clear state if switch to internal role
       if (roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()) {
         this.stateService.setEffectiveParentCustomer(null);
         this.stateService.setEffectiveChildCustomer(null);
       }
+      // save external customer choices
       else {
         this.stateService.setEffectiveParentCustomer(newParentCustomer);
         this.stateService.setEffectiveChildCustomer(newChildCustomer);
       }
 
-      // Apply persistent options to session storage
+      // Save role
       this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
     }
-    else{
-      this.storageService.clearReportRoleChoice();
-    }
 
+    // We save parent for external users as well to validate
     this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
       this.stateService.effectiveParentCustomer.name);
-
     this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
       this.stateService.effectiveChildCustomer.name);
-
+    // Get Customer Id Claims for the selected customer
     this.identityService.addCustomerIdClaims();
   };
 

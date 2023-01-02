@@ -92,10 +92,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
 
-  public get isUserParent(): boolean {
-    return (this.user.customerId === this.stateService.effectiveParentCustomer.id);
-  }
-
   public get role(): string {
     return this.stateService.effectiveParentCustomer.role;
 
