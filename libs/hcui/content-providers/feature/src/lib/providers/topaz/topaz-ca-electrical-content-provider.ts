@@ -10,7 +10,6 @@ import {
 } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -20,9 +19,7 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
   constructor(
     topazContentSearchAdapter: TopazSearchAdapter,
     private translocoService: TranslocoService,
-    private topazSearchService: TopazSearchService,
-    private stateService: StateService
-  ) {
+    private topazSearchService: TopazSearchService  ) {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)

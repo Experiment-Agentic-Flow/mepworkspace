@@ -147,6 +147,10 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         fieldKey: 'productClass',
         fieldDescription: translation.itemType,
       },
+      {
+        fieldKey: 'componentName',
+        fieldDescription: translation.size,
+      },
     ];
   }
 }
