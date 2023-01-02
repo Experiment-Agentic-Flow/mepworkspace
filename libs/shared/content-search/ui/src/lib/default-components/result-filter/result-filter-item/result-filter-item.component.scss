@@ -13,13 +13,16 @@
   gap: 10px;
   padding-left: 3px;
 
-  .filter-item-checkbox {
-    flex: 1;
-  }
-
   .filter-item-description {
-    flex: 2 100%;
     font-size: 12px;
-    margin-top: 3px;
+    margin-top: 0.25rem;
+    margin-bottom: 0px;
   }
+}
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 175px;
 }
