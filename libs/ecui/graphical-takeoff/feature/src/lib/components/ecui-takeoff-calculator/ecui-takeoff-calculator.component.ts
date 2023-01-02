@@ -33,8 +33,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Input() unlinkItemId: string;
+  @Input() unlinkDetails: {itemId: string, annotationGroupId: string};
   @Output() isInvalidLink = new EventEmitter<boolean>();
+  @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
   private readonly unsubscribe$ = new Subject();
 
@@ -69,6 +70,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       if (!this.keepAnnotationSelected) {
         this.selectedAnnotationGroup = annotationGroup;
         this.showAnnotationDetails = !!annotationGroup;
+        this.onSelectedAnnotationGroup.emit(this.selectedAnnotationGroup);
       }
       if ((this.estimateItemAddInProgress || this.keepAnnotationSelected) && this.selectedAnnotationGroup && !annotationGroup) {
         this.selectAnnotationAndValue();

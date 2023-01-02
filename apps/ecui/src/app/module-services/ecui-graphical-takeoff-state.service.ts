@@ -42,7 +42,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     this.annotationsFacade.clearSelectedAnnotationIds();
   }
 
-  deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {
-    this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId);
+  deleteAnnotationGroupById(id: string) {
+    this.annotationsFacade.deleteAnnotationGroupById(id);
   }
 }

@@ -23,7 +23,8 @@ import { Guid } from 'guid-typescript';
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
-  unlinkItemId: string;
+  unlinkDetails: {itemId: string, annotationGroupId: string};
+  selectedAnnotationGroup: AnnotationGroup;
 
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
@@ -128,11 +129,22 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  onSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
+    if (selectedAnnotationGroup) {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    }
+  }
+
   onCanvasAnnotationsDeleted({ itemId }) {
     if (itemId) {
+      let annotationGroupId: string = this.selectedAnnotationGroup.estimateLineItemId === itemId ? this.selectedAnnotationGroup.id : undefined;
       let randomGuid = Guid.create().toString();
-      this.unlinkItemId = `${itemId}_${randomGuid}`;
-      this.stateService.deleteAnnotationGroupByEstimateLineItemId(itemId);
+      let unlinkItemId = `${itemId}_${randomGuid}`;
+      
+      if (annotationGroupId) {
+        this.unlinkDetails = { itemId: unlinkItemId,  annotationGroupId };
+        this.stateService.deleteAnnotationGroupById(annotationGroupId);
+      }
     }
   }
 }
