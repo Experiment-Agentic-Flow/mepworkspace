@@ -9,7 +9,10 @@
       (change)="onFilterItemSelectionChanged()"
       [(ngModel)]="filterItem.isSelected"
     />
-    <label class="filter-item-description"> {{ filterItem.description }}</label>
+    <label #filterDescription class="filter-item-description truncate"> {{ filterItem.description }}</label>
+    <dx-tooltip [target]="filterDescription" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      {{ filterItem.description }}
+    </dx-tooltip>
   </div>
   <div class="show-more" *ngIf="isShowMoreFiltersVisible" (click)="showMoreFilters()">
     <i class="ticons ticons-chevron_down"> </i>
