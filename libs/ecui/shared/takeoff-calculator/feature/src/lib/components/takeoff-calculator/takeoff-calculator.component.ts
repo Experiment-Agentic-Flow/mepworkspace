@@ -135,7 +135,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     });
   }
 
-  @Input("unlinkDetails") set setUnlinkItem(unlinkDetails: {itemId: string, annotationGroupId: string}) {
+  @Input("unlinkDetails") set setUnlinkDetails(unlinkDetails: {itemId: string, annotationGroupId: string}) {
     if (unlinkDetails?.itemId) {
       let itemId = unlinkDetails.itemId;
       this.takeoffCalculatorService.clear(this.unlinkKey);
