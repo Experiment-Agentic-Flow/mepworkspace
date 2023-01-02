@@ -1118,44 +1118,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
 
         if (change.key === this.unlinkKey) {
-          let value = JSON.parse(change.value.value);
-          const unlinkTakeoffId: string = value.unlinkItemId.split('_', 2)[0];
-          const deletedAnnotationGroupId = value.deletedAnnotationGroupId;
-
-          console.log('Unlinked takeoff id ', unlinkTakeoffId);
-          console.log('Unlinked deletedAnnotationGroupId', deletedAnnotationGroupId);
-
-          let oldCanvasLink: CanvasLink;
-          let oldValue: string;
-
-          this.estimate.estimateItems.forEach((estimateItem) => {
-            if (estimateItem.takeoffId === unlinkTakeoffId) {
-              if (Object.keys(estimateItem.canvasLinks).length >= 1) {
-                Object.keys(estimateItem.canvasLinks).forEach((key) => {
-                  oldCanvasLink = new CanvasLink();
-                  oldCanvasLink = estimateItem.canvasLinks[key];
-
-                  console.log('oldCanvasLink.annotationId ', oldCanvasLink.annotationId);
-
-                  if (oldCanvasLink.annotationId == null) {
-                    console.log('estimateItem.canvasLinks', estimateItem.canvasLinks);
-                  }
-                  if (oldCanvasLink.annotationId === deletedAnnotationGroupId) {
-                    oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
-
-                    console.log('oldCanvasLink.annotationId === deletedAnnotationGroupId ');
-                    let newCanvasLink = new CanvasLink();
-                    newCanvasLink.annotationId = null;
-                    newCanvasLink.drawingId = null;
-                    newCanvasLink.variableId = oldCanvasLink.variableId;
-                    newCanvasLink.variableName = oldCanvasLink.variableName;
-
-                    this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue, true);
-                  }
-                });
-              }
-            }
-          });
+          this.unLinkAnnotationToVariable(change);
         }
       }
     });
@@ -1189,6 +1152,37 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private selectedEstimateLoading = false;
+
+  private unLinkAnnotationToVariable(change: { key: string; value: any }) {
+    const value = JSON.parse(change.value.value);
+    const unlinkTakeoffId: string = value.unlinkItemId.split('_', 2)[0];
+    const deletedAnnotationGroupId = value.deletedAnnotationGroupId;
+    let oldCanvasLink: CanvasLink;
+    let oldValue: string;
+
+    this.estimate.estimateItems.forEach((estimateItem) => {
+      if (estimateItem.takeoffId === unlinkTakeoffId) {
+        if (Object.keys(estimateItem.canvasLinks).length >= 1) {
+          Object.keys(estimateItem.canvasLinks).forEach((key) => {
+            oldCanvasLink = new CanvasLink();
+            oldCanvasLink = estimateItem.canvasLinks[key];
+
+            if (oldCanvasLink.annotationId === deletedAnnotationGroupId) {
+              oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
+
+              let newCanvasLink = new CanvasLink();
+              newCanvasLink.annotationId = null;
+              newCanvasLink.drawingId = null;
+              newCanvasLink.variableId = oldCanvasLink.variableId;
+              newCanvasLink.variableName = oldCanvasLink.variableName;
+
+              this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue, true);
+            }
+          });
+        }
+      }
+    });
+  }
 
   resetForEstimate() {
     this.sharedEstimateService.setEstimate(undefined);
