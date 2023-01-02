@@ -1150,7 +1150,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
                     newCanvasLink.variableId = oldCanvasLink.variableId;
                     newCanvasLink.variableName = oldCanvasLink.variableName;
 
-                    this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
+                    this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue, true);
                   }
                 });
               }
@@ -3755,7 +3755,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string) {
+  private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string, isLinkedAnnotationDeleted: boolean = false) {
     let newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
 
     let trackableChangeUpdate = new TrackableChangeUpdate(
@@ -3772,7 +3772,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       trackableChangeUpdate.fromValues = {};
     }
 
-    this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
+    if (isLinkedAnnotationDeleted) {
+      this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
+    } else {
+      this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink }
+    }
 
     const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
     estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
