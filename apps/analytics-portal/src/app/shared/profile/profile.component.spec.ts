@@ -113,111 +113,7 @@ describe('ProfileComponent', () => {
   it('should return false when calling isUserExternal for an internal user', () => {
     expect(component.isUserExternal).toEqual(false);
   });
-/*
-  it('should call initInternalUser when calling initCustomerForm with an internal user', () => {
-    const spy = spyOn(component, 'initInternalUser');
 
-    component.initCustomerForm();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set contractorList when calling initInternalUser', () => {
-    const contractorList = [MockFactory.getMockCustomerContractor()];
-    component.childCustomers = contractorList;
-    component.initInternalUser(contractorList, [], [], []);
-    expect(component.contractorList).toEqual(contractorList);
-  });
-
-  it('should set distributorList when calling initInternalUser', () => {
-    const distributorList = [MockFactory.getMockCustomerDistributor()];
-    component.initInternalUser([], distributorList, [], []);
-    expect(component.distributorList).toEqual(distributorList);
-  });
-
-  it('should set manufacturerList when calling initInternalUser', () => {
-    const manufacturerList = [MockFactory.getMockCustomerManufacturer()];
-    component.initInternalUser([], [], manufacturerList, []);
-    expect(component.manufacturerList).toEqual(manufacturerList);
-  });
-
-  it('should set reports when calling initInternalUser', () => {
-    const reports = MockFactory.getMockAllReports();
-    component.initInternalUser([], [], [], reports);
-    expect(component.reports).toEqual(reports);
-  });
-
-  it('should sort the list properly when calling sortCustomerList', () => {
-    const customerStartsWithA = new CustomerViewModel();
-    customerStartsWithA.name = 'Aaron Adams';
-
-    const customerStartsWithB = new CustomerViewModel();
-    customerStartsWithB.name = 'Barry Bonds';
-
-    let array: CustomerViewModel[] = [customerStartsWithB, customerStartsWithA];
-
-    component.sortCustomerList(array);
-
-    expect(array[0].name).toEqual(customerStartsWithA.name);
-    expect(array[1].name).toEqual(customerStartsWithB.name);
-
-    array = [customerStartsWithA, customerStartsWithB];
-
-    component.sortCustomerList(array);
-
-    expect(array[0].name).toEqual(customerStartsWithA.name);
-    expect(array[1].name).toEqual(customerStartsWithB.name);
-  });
-
-  it('should call handleRoleChange when calling clearParent', () => {
-    const spy = spyOn(component, 'handleRoleChange');
-    component.clearParent();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set parentCustomers when calling handleRoleChange', () => {
-    component.contractorList = [MockFactory.getMockCustomerContractor()];
-    component.distributorList = [MockFactory.getMockCustomerDistributor()];
-    component.manufacturerList = [MockFactory.getMockCustomerManufacturer()];
-    component.internalList = [MockFactory.getMockCustomerManufacturer()];
-
-    component.customerForm.value.roleFriendlyName = CustomerRole.contractor;
-    component.handleRoleChange();
-    expect(component.parentCustomers[0].id).toEqual(component.contractorList[0].id);
-
-    component.customerForm.value.roleFriendlyName = CustomerRole.distributor;
-    component.handleRoleChange();
-    expect(component.parentCustomers[0].id).toEqual(component.distributorList[0].id);
-
-    component.customerForm.value.roleFriendlyName = CustomerRole.manufacturer;
-    component.handleRoleChange();
-    expect(component.parentCustomers[0].id).toEqual(component.manufacturerList[0].id);
-
-    component.customerForm.value.roleFriendlyName = CustomerRole.internal;
-    component.handleRoleChange();
-    expect(component.parentCustomers[0].id).toEqual(component.internalList[0].id);
-  });
-
-  it('should set parentCustomer to empty when calling handleRoleChange with more than one entry in parentCustomers', () => {
-    component.contractorList = [MockFactory.getMockCustomerContractor(), MockFactory.getMockCustomerContractor()];
-
-    component.customerForm.value.roleFriendlyName = CustomerRole.contractor;
-    component.handleRoleChange();
-    expect(component.parentCustomer).toEqual(new CustomerViewModel());
-  });
-
-  it('should set parentCustomer to the first parent customer when calling handleRoleChange with just one entry in parentCustomers', () => {
-    component.contractorList = [MockFactory.getMockCustomerContractor()];
-
-    component.customerForm.value.roleFriendlyName = CustomerRole.contractor;
-    component.handleRoleChange();
-    expect(component.parentCustomer).toEqual(MockFactory.getMockCustomerContractor());
-  });
-
-  it('should set childCustomers to empty when calling handleParentChange', () => {
-    component.handleParentChange(MockFactory.getMockCustomerContractor());
-    expect(component.childCustomers).toEqual([]);
-  });
-*/
   it('should emit a closeEvent when calling close', () => {
     spyOn(component.closeEvent, 'emit');
     const closeButton = compiled.querySelector('.close');
@@ -244,79 +140,13 @@ describe('ProfileComponent', () => {
     component.profileSave();
     expect(component.user.phoneNumber).toEqual(value);
   });
-/*
-  it('should update stateService when calling customerSave with an internal role', () => {
-    component.customerForm.patchValue({roleFriendlyName: CustomerRole.internal});
-    component.customerSave();
-    expect(mockStateService.effectiveRole).toEqual(CustomerRole.internal);
-    expect(mockStateService.effectiveParentCustomerId).toEqual(mockStateService.currentUser.customerId.toString());
-    expect(mockStateService.effectiveChildCustomerId).toEqual(mockStateService.currentUser.customerId.toString());
-  });
 
-  it('should update stateService when calling customerSave with an external role', () =>{
-    component.customerForm.patchValue({
-      roleFriendlyName: CustomerRole.manufacturer,
-      parentCustomerId: '999',
-      childCustomerId: '888'
-    });
-    expect(mockStateService.effectiveRole).toEqual(CustomerRole.manufacturer);
-    expect(mockStateService.effectiveParentCustomer.id).toEqual(999);
-    expect(mockStateService.effectiveChildCustomer.id).toEqual(888);
-  });
-*/
   it('should call stateService.isDirty when calling isDirty', () => {
     const spy = spyOn(component.stateService, 'isDirty');
     component.isDirty();
     expect(spy).toHaveBeenCalled();
   });
-/*
-  it('should set childCustomers when calling setChildCustomers', () => {
-    const child1 = MockFactory.getMockCustomerManufacturer();
-    const child2 = { ...child1 };
-    child2.id = 123456;
 
-    component.setChildCustomers([child1, child2]);
-    expect(component.childCustomers.length).toEqual(2);
-    expect(component.childCustomers[0].id).toEqual(child1.id);
-    expect(component.childCustomers[1].id).toEqual(child2.id);
-  });
-
-  it('should navigate to an error page if there is an issue loading customers', () => {
-    const customer = MockFactory.getMockUserInternal();
-    const viewModel = {
-      roleFriendlyName: CustomerRole.manufacturer,
-      parentCustomerId: customer.customerId,
-      childCustomerId: customer.customerId
-    } as ChooseCompanyViewModel;
-    const customerSpy = spyOn(component.customerService, 'getAllCustomersByRole').and.returnValue(
-      throwError({status: 404})
-    );
-    const reportSpy = spyOn(component.reportsService, 'getAllReports').and.returnValue(
-      throwError({status: 404})
-    );
-
-    const spy = spyOn(component.errorService, 'navigateToErrorPage');
-    component.initCustomerForm();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should define internalList after init', () => {
-    component.initCustomerForm();
-    expect(component.internalList).toBeTruthy();
-    expect(component.internalList.length).toEqual(1);
-  });
-
-  it('should return false from customerIsValid when parentCustomer.id === null', () => {
-    component.parentCustomer.id = null;
-    expect(component.customerIsValid()).toEqual(false);
-  });
-
-  it('should call stateService.isDirty when calling customerIsDirty', () => {
-    const spy = spyOn(component.stateService, 'isDirty');
-    component.customerIsDirty();
-    expect(spy).toHaveBeenCalled();
-  });
-*/
   it('should call stateService.isDirty when calling isDirty', () => {
     const spy = spyOn(component.stateService, 'isDirty');
     component.isDirty();
@@ -353,50 +183,23 @@ describe('ProfileComponent', () => {
 
     expect(component.isLoading).toEqual(false);
   });
-/*
-  it('should return the first customer for a given id in getCustomerForId if that customer has the given id', () => {
-    const customer1 = new CustomerViewModel();
-    customer1.id = 8888;
-    const customer2 = new CustomerViewModel();
-    customer2.id = 9999;
-    const customerArray = [customer1, customer2];
 
-    expect(component.getCustomerForId(8888, customerArray)).toEqual(customer1);
-  });
-
-  it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
-    component.user = MockFactory.getMockUserInternal();
-    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
-
-    expect(component.stateService.effectiveParentCustomer).toEqual('123');
-    expect(component.stateService.effectiveChildCustomer).toEqual('456');
-  });
-
-  it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
-    component.user = MockFactory.getMockUserInternal();
-    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
-
-    expect(component.stateService.effectiveParentCustomer).toEqual('123');
-    expect(component.stateService.effectiveChildCustomer).toEqual('456');
-  });
-
-  it('should set only the child customer id as passed if the user is external', () => {
-    component.user = MockFactory.getMockUserManufacturer();
-    //because of mock, need to set this explicitly
-    component.stateService.setEffectiveParentCustomer(component.user.customerId.toString());
-
-    component.changeCustomer(CustomerRole.manufacturer, 123, 456);
-
-    expect(component.stateService.effectiveParentCustomer).toEqual(component.user.customerId.toString());
-    expect(component.stateService.effectiveChildCustomer).toEqual('456');
-  });
-
-  it('should set the value to change whether the choose customer menu is shown', () => {
-    component.handleCustomerSelection(true);
+  it('should set isSelectingCustomer to true when showChooseCompany is called', () => {
+    component.showChooseCompany();
     expect(component.isSelectingCustomer).toEqual(true);
-
-    component.handleCustomerSelection(false);
-    expect(component.isSelectingCustomer).toEqual(false);
   });
-  */
+
+  it('should refresh the page if hideChooseCompany is called the customer has been changed and the profile modal is skipped', () => {
+    component.skipProfile = true;
+    const spy = spyOn(component, 'close').and.callThrough();
+    component.hideChooseCompany(true);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should leave the modal open if the customer has been changed and the profile modal is not skipped', () => {
+    component.skipProfile = false;
+    const spy = spyOn(component, 'close').and.callThrough();
+    component.hideChooseCompany(true);
+    expect(spy).not.toHaveBeenCalled();
+  });
 });

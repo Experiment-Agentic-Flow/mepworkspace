@@ -43,21 +43,21 @@ export class AuthenticatedHeaderComponent implements OnInit {
     public customerService: CustomerService) { }
 
   ngOnInit(): void {
+    //to see if customer name should be clickable
     this.checkHasChildren();
   }
 
   public logout(): void {
-    sessionStorage.removeItem('customer_name');
-    sessionStorage.removeItem('customer_id');
-    sessionStorage.removeItem('role_choice');
     this.identityService.logout();
   }
 
   public openModalProfile(chooseCustomer: boolean): void {
     this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
 
+    // To hide or show the choose company button without making an extra call
     this.bsModalRef.content.hasChildren = this.hasChildren;
 
+    //go straight to choose company
     if(chooseCustomer){
       this.bsModalRef.content.isSelectingCustomer = true;
       this.bsModalRef.content.skipProfile = true;
@@ -77,7 +77,12 @@ export class AuthenticatedHeaderComponent implements OnInit {
     return this.stateService.effectiveParentCustomer.name;
   }
 
-  public checkHasChildren(){
+/**
+ *Initial check on if the user's company has any child options.
+ *
+ * @memberof AuthenticatedHeaderComponent
+ */
+public checkHasChildren(){
     if(this.stateService.currentUser.customerRole.toLowerCase()
       === CustomerRole.internal.toLowerCase()){
       this.hasChildren = true;

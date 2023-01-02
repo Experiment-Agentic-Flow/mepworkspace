@@ -54,6 +54,9 @@ describe('HomeManufacturerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(HomeManufacturerComponent);
     component = fixture.componentInstance;
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
+    component.stateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    component.stateService.setEffectiveChildCustomer(MockFactory.getChildCompany());
     fixture.detectChanges();
   });
 
@@ -63,7 +66,21 @@ describe('HomeManufacturerComponent', () => {
 
   it('should call embedReport() 6 times when calling initReportsExternal()', () => {
     const spy = spyOn(component, 'embedReport');
-    component.initReportsExternal();
+    const state = TestBed.inject(StateService);
+    state.setEffectiveRole(CustomerRole.manufacturer);
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    state.setEffectiveChildCustomer(MockFactory.getParentCompany());
+    component.ngAfterViewInit();
+    expect(spy).toHaveBeenCalledTimes(6);
+  });
+
+  it('should call embedReport() 6 times when calling initReportsChild()', () => {
+    const spy = spyOn(component, 'embedReport');
+    const state = TestBed.inject(StateService);
+    state.setEffectiveRole(CustomerRole.manufacturer);
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    state.setEffectiveChildCustomer(MockFactory.getChildCompany());
+    component.ngAfterViewInit();
     expect(spy).toHaveBeenCalledTimes(6);
   });
 
@@ -86,7 +103,7 @@ describe('HomeManufacturerComponent', () => {
     expect(spy).toHaveBeenCalledTimes(6);
   });
 
-  it('should create 7 tiles in the array', () => {
+  it('should create 6 tiles in the array', () => {
     component.createTiles();
     expect(component.reportTiles.length).toEqual(6);
   });
@@ -110,6 +127,46 @@ describe('HomeManufacturerComponent', () => {
     const spy = spyOn(component, 'initReportsInternal');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
+    const token: EmbedTokenViewModel = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+    component.setTokenExpirationListener(token, 'id', null, 10);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call initReportsInternal when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'initReportsInternal');
+    const state = TestBed.inject(StateService);
+    state.setCurrentUser(MockFactory.getMockUserInternal());
+    const token: EmbedTokenViewModel = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+    component.setTokenExpirationListener(token, 'id', null, 10);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call initReportsChild when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'initReportsChild');
+    const state = TestBed.inject(StateService);
+    state.setEffectiveRole(CustomerRole.manufacturer);
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    state.setEffectiveChildCustomer(MockFactory.getChildCompany());
+    const token: EmbedTokenViewModel = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+    component.setTokenExpirationListener(token, 'id', null, 10);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call initReportsExternal when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'initReportsExternal');
+    const state = TestBed.inject(StateService);
+    state.setEffectiveRole(CustomerRole.manufacturer);
+    state.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    state.setEffectiveChildCustomer(MockFactory.getParentCompany());
     const token: EmbedTokenViewModel = {
       token: 'token',
       expiration: (new Date()).toString()

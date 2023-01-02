@@ -17,6 +17,7 @@ import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-m
 import { MockFactory } from '../../../../testing/mock-factory';
 import { CustomerService } from '../../../services/customer.service';
 import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
+import { of } from 'rxjs';
 
 describe('AuthenticatedHeaderComponent', () => {
   let component: AuthenticatedHeaderComponent;
@@ -74,5 +75,24 @@ describe('AuthenticatedHeaderComponent', () => {
     expect(component.bsModalRef.content).toBeDefined();
     expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
     component.bsModalRef.content.closeEvent.emit();
+  });
+
+  it('should set the correct values in the profile if choose customer is selected', () => {
+    component.openModalProfile(true);
+    expect(component.bsModalRef.content.isSelectingCustomer).toEqual(true);
+    expect(component.bsModalRef.content.skipProfile).toEqual(true);
+  });
+
+  it('should set hasChildren to true if the user is internal', () => {
+    component.stateService.setCurrentUser(MockFactory.getMockUserInternal());
+    component.checkHasChildren();
+    expect(component.hasChildren).toBeTrue();
+  });
+
+  it('should set hasChildren to true if there are children for the users company', () => {
+    spyOn(component.customerService, 'getAllChildrenForCustomer').and.returnValue(
+      of([MockFactory.getMockCustomerManufacturer(), MockFactory.getMockCustomerContractor()]));
+    component.checkHasChildren();
+    expect(component.hasChildren).toBeTrue();
   });
 });

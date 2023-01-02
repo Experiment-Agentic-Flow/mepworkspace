@@ -25,6 +25,7 @@ import { ConversationViewModel } from '../../../src/app/models/conversation-view
 import { NotificationViewModel } from '../../../src/app/models/notification-view-model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { CustomerModel } from '../../app/models/customer-model';
+import { CustomerRole } from '../../app/models/customer-role';
 import { MockFactory } from '../mock-factory';
 
 @Injectable({
@@ -146,11 +147,31 @@ export class MockStateService {
   }
 
   public get effectiveParentCustomer(): CustomerModel{
-    return this.subjectSelectedParentCustomer.getValue();
+    const ret = this.subjectSelectedParentCustomer.getValue();
+    if(ret){
+      return ret;
+    }
+    else{
+      return {
+        id: 0,
+        name: 'UserCompany',
+        role: CustomerRole.internal
+      };
+    }
   }
 
   public get effectiveChildCustomer(): CustomerModel{
-    return this.subjectSelectedChildCustomer.getValue();
+    const ret = this.subjectSelectedChildCustomer.getValue();
+    if(ret){
+      return ret;
+    }
+    else{
+      return {
+        id: 0,
+        name: 'UserCompany',
+        role: CustomerRole.internal
+      };
+    }
   }
 
   public updateConversationReadStatus(): void {

@@ -60,7 +60,7 @@ export class ProfileComponent implements OnInit {
   public hasChildren;
 
   public isSelectingCustomer = false;
-  public skipProfile = false;
+  public skipProfile = false; //if the user is going directly to choose company
 
   public reports: ReportViewModel[];
   public selectedNameWithCount = '';
@@ -106,14 +106,26 @@ export class ProfileComponent implements OnInit {
 
   }
 
-  public showChooseCompany(): void {
+/**
+ *Show Choose company component.
+ *
+ * @memberof ProfileComponent
+ */
+public showChooseCompany(): void {
     this.isSelectingCustomer = true;
   }
 
-  public hideChooseCompany(customerChanged: boolean, goBack = false){
+/**
+ * Hide the "Choose Company view"
+ *
+ * @param customerChanged A new  customer was selected.
+ * @param goBack True if the user selected the "My Profile" link explicitly.
+ * @memberof ProfileComponent
+ */
+public hideChooseCompany(customerChanged: boolean, goBack = false){
     this.customerChanged = customerChanged;
     if(this.skipProfile && !goBack){
-      this.close();
+      this.close(); //close directly if the user started in the choose company modal
     }
     else{
       this.isSelectingCustomer = false;
@@ -121,7 +133,7 @@ export class ProfileComponent implements OnInit {
   }
 
   public close(): void {
-    if(this.customerChanged){
+    if(this.customerChanged){ //refresh the page to show the new customer information
       const currentLocation = this.router.url;
       this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
         this.router.navigate([currentLocation]);
