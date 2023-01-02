@@ -211,7 +211,13 @@ public initExternalUser(childCustomers: CustomerViewModel[]) {
     const filtered = customerArray.filter(s => s.id === customerId);
     return filtered.length > 0 ? filtered[0] : new CustomerViewModel();
   }
-
+ /**
+  *Clear parent/child selections if role is changed
+  *and populate parent customers with the correct list.
+  *Internal only.
+  *
+  * @memberof ChooseCompanyComponent
+  */
   public handleRoleChange(): void {
     const selectedRole = this.formGroup.value.roleFriendlyName;
     this.selectedNameWithCount = '';
@@ -244,7 +250,14 @@ public initExternalUser(childCustomers: CustomerViewModel[]) {
       this.updateValidState();
     }
   }
-
+ /**
+  *Clear child selection if Parent customer is changed,
+  *and populate child customers with the correct list.
+  *Internal only.
+  *
+  * @param parent
+  * @memberof ChooseCompanyComponent
+  */
   public handleParentChange(parent: CustomerViewModel): void {
     this.parentCustomer = parent;
     this.isLoadingChild = true;
