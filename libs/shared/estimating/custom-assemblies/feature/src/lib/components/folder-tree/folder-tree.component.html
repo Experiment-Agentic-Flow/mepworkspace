@@ -26,7 +26,7 @@
     (onRowExpanding)="onRowExpanding($event)"
     (onContentReady)="onContentReady()"
     [expandedRowKeys]="folderIdsToExpand"
-    [selectedRowKeys]="selectedFolderId"
+    [selectedRowKeys]="selectedFolder?.id"
     (onCellClick)="onCellClick($event)"
     [rootValue] = "rootValue"
   >

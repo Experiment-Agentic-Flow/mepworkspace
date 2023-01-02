@@ -4,7 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  TopazItem,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -12,7 +17,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 
 import { StateService } from '../application-services/state.service';
 import { AssembliesConfig } from '../config/assemblies.config';
@@ -25,15 +30,13 @@ import { AssembliesFacade } from './assemblies.facade';
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
   let stateService: StateService;
+  let assembliesFacade: AssembliesFacade;
 
   const assembliesConfig: AssembliesConfig = <any>{
     connectURI: 'https://assemblies.service',
   };
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
-  };
-  const assembliesFacadeStub = <AssembliesFacade>{
-    selectedFolder$: of({ id: 'id' }),
   };
 
   const assetManagerServiceStub = {
@@ -48,6 +51,11 @@ describe('AssembliesEffects', () => {
   beforeEach(() => {
     stateService = MockService(StateService);
     spyOnAllFunctions(stateService);
+
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.selectedFolder$ = EMPTY;
+    assembliesFacade.selectedAssembly$ = EMPTY;
 
     const router: Router = {
       navigate: () => {},
@@ -72,7 +80,7 @@ describe('AssembliesEffects', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
         },
-        { provide: AssembliesFacade, useFactory: () => MockService(AssembliesFacade, assembliesFacadeStub) },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
         {
           provide: StateService,
           useValue: stateService,
@@ -483,6 +491,9 @@ describe('AssembliesEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
+      assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
+      assembliesFacade.selectedAssembly$ = of({ path: 'parentFolder/fileName' } as Assembly);
+
       actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
@@ -493,7 +504,13 @@ describe('AssembliesEffects', () => {
       expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess({ assembly }) }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith('assemblyName', 'id', 'sessionTokenName', 'accessToken');
+      expect(serviceSpy).toHaveBeenCalledWith(
+        'assemblyName',
+        'folderId',
+        'sessionTokenName',
+        'accessToken',
+        'fileName'
+      );
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -502,6 +519,9 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
+      assembliesFacade.selectedAssembly$ = of({ path: 'parentFolder/fileName' } as Assembly);
 
       const error = { message: '404 error', status: 404 };
       const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(throwError(error));
