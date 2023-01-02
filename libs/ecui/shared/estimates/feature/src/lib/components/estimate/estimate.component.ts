@@ -1153,7 +1153,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private selectedEstimateLoading = false;
 
-  private unLinkAnnotationToVariable(change: { key: string; value: any }) {
+  public unLinkAnnotationToVariable(change: { key: string; value: any }) {
     const value = JSON.parse(change.value.value);
     const unlinkTakeoffId: string = value.unlinkItemId.split('_', 2)[0];
     const deletedAnnotationGroupId = value.deletedAnnotationGroupId;
@@ -3769,7 +3769,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (isLinkedAnnotationDeleted) {
       this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
     } else {
-      this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink }
+      this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink };
     }
 
     const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
