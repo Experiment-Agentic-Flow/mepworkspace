@@ -27,7 +27,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
         loader: scopeLoader,
       },
       multi: true,
-    },
+    }
   ],
 })
 export class HcuiContentProvidersFeatureModule {
