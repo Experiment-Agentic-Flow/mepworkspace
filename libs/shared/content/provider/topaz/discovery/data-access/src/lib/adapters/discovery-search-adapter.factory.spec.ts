@@ -1,0 +1,39 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { DiscoverySearchService } from '../services/discovery-search.service';
+import { DiscoverySearchAdapterFactory } from './discovery-search-adapter.factory';
+import { DiscoverySearchAdapter } from './discovery-search.adapter';
+
+describe('DiscoverySearchAdapter', () => {
+  beforeEach(() => {
+    const discoverySearchServiceStub = MockService(DiscoverySearchService);
+    const toastServiceStub = MockService(MepToastService);
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        DiscoverySearchAdapterFactory,
+        { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+      ],
+    });
+  });
+
+  it('should create', () => {
+    const subject = TestBed.inject(DiscoverySearchAdapterFactory);
+    expect(subject).toBeDefined();
+  });
+
+  it('should provide a new search adapter with the specified filters', () => {
+    const subject = TestBed.inject(DiscoverySearchAdapterFactory);
+    const searchService = TestBed.inject(DiscoverySearchService);
+    const toastService = TestBed.inject(MepToastService);
+
+    const filters = [ { property: 'filter-key', values: ['filter-value'] }];
+    const adapter = subject.createAdapter(filters);
+
+    expect(adapter).toEqual(new DiscoverySearchAdapter(searchService, toastService, filters));
+  });
+});

@@ -134,6 +134,7 @@
   },
   "drawingCompare": {
     "title": "Drawing Compare",
+    "savedOverlays": "Saved Overlays",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
     "manualAlignButton": "Manual Align",
