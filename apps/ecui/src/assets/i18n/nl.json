@@ -1182,9 +1182,6 @@
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
       "itemTotalsByWbs": "nl - Item Totals By WBS",
-      "numberOfEstimates": "nl - # of estimates in project:",
-      "returnToEstimate": "nl - Return To Project Estimates Page",
-      "changeEstimate": "nl - Change Estimate",
       "projectViews": "nl - Project Views",
       "companyViews": "nl - Enterprise Views"
     },
@@ -1974,6 +1971,18 @@
     "allEquipment": "nl - All Equipment",
     "title": "nl - Labor Rate Table"
   },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }   
+  },  
 
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",

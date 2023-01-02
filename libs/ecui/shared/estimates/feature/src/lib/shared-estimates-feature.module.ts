@@ -116,7 +116,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     SharedApplicationNavigationFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedLabEqDbDataAccessModule,
-    SharedLabEqDbFeatureModule
+    //SharedLabEqDbFeatureModule
   ],
   declarations: [
     EstimatesComponent,

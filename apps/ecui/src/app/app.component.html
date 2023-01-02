@@ -24,21 +24,24 @@
           <img src="../assets/images/estimation-construct.svg" />
         </div>
       </div>
-      <div *ngIf="estimateName" class="col-4 row-header h-100">
+      <div *ngIf="titleBarItem" class="col-4 row-header h-100">
         <div class="flexColumnContainer header-alignment col ml-4">
-          <toolbar-dropdown
-            [id]="'estimateNameId'"
+          <titlebar-dropdown
+            id="titleBarNameId"
             [isHeader]="true"
-            [estimate]='estimate'
-            [estimateDtos]='estimateDtos'
+            [selectedItem]="titleBarItem"
+            [listOfItems]="allTitleBarItems"
+            [labelNavigateBack]="dropPanelLabelNavigateBack"
+            [labelNumberOfItems]="dropPanelLabelNumberOfItems"
+            [labelSwitchItem]="dropPanelLabelSwitchItem"
             height="48px"
             width="100%"
             menuWidth="360px"
             menuHeight="410px"
-            [icon]="'arrow_drop_down'"
-            (estimateSelected)="sharedEstimateService.selectEstimate($event)"
-          >
-          </toolbar-dropdown>
+            icon="arrow_drop_down"
+            (backSelected)="returnToParent($event)"
+            (idSelected)="switchTitleBarItem($event)"
+          ></titlebar-dropdown>
         </div>
       </div>
       <div *ngIf="showRightNavMenu" class="col disableSelection">
@@ -98,8 +101,8 @@
               [title]="isMenuExpanded ? '' : item.text"
             >
             <div style="display:inline-flex;">
-              <img *ngIf="item.isMatIcon" src="{{'../assets/images/' + item.icon}}" class="menu-icon" style="display: grid;"/>
-              <i *ngIf="!item.isMatIcon" [ngClass]="'menu-icon ticons ticons-' + item.icon"></i>
+              <img *ngIf=" ! item.isSvgIcon" src="{{'../assets/images/' + item.icon}}" class="menu-icon" style="display: grid;"/>
+              <i *ngIf="item.isSvgIcon" [ngClass]="'menu-icon ticons ticons-' + item.icon"></i>
             </div>
               <div class="menu-link">{{ item.text }}</div>
             </div>

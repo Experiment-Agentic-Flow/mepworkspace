@@ -122,14 +122,14 @@ const utilityServiceStub = {
 };
 
 const sharedEstimateServiceStub = {
-  setMepEstimates([]) {},
+  //setMepEstimates([]) {},
   updateEstimateName(id: '1', name: 'Test Est') {},
   selectEstimate() {},
   setEstimate(undefined) {},
-  get mepEstimates$() {
-    return new Subject<[]>();
-  },
-  get mepEstimateName$() {
+  // get mepEstimates$() {
+  //   return new Subject<[]>();
+  // },
+  get estimateName$() {
     return of({ id: '1', name: 'Test Est' });
   },
   get sharedEstimate$() {

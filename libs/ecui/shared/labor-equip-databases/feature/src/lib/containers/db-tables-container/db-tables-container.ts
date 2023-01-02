@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { DropdownItem, MoreKeys, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { DropdownItem, MoreKeys, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
@@ -42,9 +42,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   codeLabel: string = "Code";
   nameLabel: string = "Name";
   lastModifiedLabel: string = "Last Modified";
+  database: LabEqDbDto;
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
+    private titleBarService: TitleBarService,
     private licenseFacade: LicenseFacade,
     private _snackbarService: SnackbarService,
     private translation: TranslocoService,
@@ -62,6 +64,15 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
     this.labEqDbsFacade.selectedDbId$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDbId => {
       this.currentDbId = currentDbId;
+      if (currentDbId) {
+        this.labEqDbsFacade.databases$.subscribe(dbs => {
+          this.database = dbs.firstOrDefault(db => db.id == currentDbId);
+          if (this.database) {
+            this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
+            this.titleBarService.setTitleBarItem(this.database);
+          }
+        });
+      }
     });
 
   }
@@ -111,6 +122,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+    if (this.titleBarService.titleBarMode === TitleBarMode.LabEqDatabase)
+      this.titleBarService.clear();
   }
 
   OnTradeCreateItem(item: LabEqItem) {

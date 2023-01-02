@@ -1,9 +1,9 @@
 import { Location } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import {
   FormatParse,
   ModalUrlService,
@@ -18,7 +18,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { BnNgIdleService } from 'bn-ng-idle';
+//import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
 import { watch } from 'rxjs-watcher';
 import { filter, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -27,8 +27,24 @@ import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
 import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
-import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { LabEqRateTable } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+
+class FeatureMenuItem {
+  text: string;
+  link: string;
+  icon: string;
+  isSvgIcon = true;
+  selected = false;
+  featureName: string;
+  id: string;
+}
+
+// we don't seem to use this yet
+class MenuItem {
+  text: string;
+  selected = false;
+}
 
 @Component({
   selector: 'twine-root',
@@ -40,9 +56,9 @@ export class AppComponent implements OnInit {
   showVerticalMenu = false;
   showRightNavMenu = true;
   menuData = null;
-  menuItems: any[] = null;
-  featureMenuItems: any[] = [];
-  graphicalTakeoffMenuItems: any[] = [];
+  menuItems: MenuItem[] = null;
+  featureMenuItems: FeatureMenuItem[] = [];
+  graphicalTakeoffMenuItems: FeatureMenuItem[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -52,6 +68,8 @@ export class AppComponent implements OnInit {
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
+  labEqDatabaseURL: string;
+  labEqRateTableURL: string;
   estimateOpenedURL: string;
   estimateURL: string;
   projectURL: string;
@@ -73,17 +91,19 @@ export class AppComponent implements OnInit {
   userEmail: string;
   closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
-  // Or just use {id, name} instead
-  estimate: Estimate;
-  get estimateName(): string {
-    return this.estimate?.name;
-  }
-  estimateDtos: MEPEstimateDto[];
+
+  titleBarItem: TitleBarItem;
+  allTitleBarItems: TitleBarItem[];
+  
   idleTimeout: number = 0;
   browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
   estimateId: string;
   disableApplication = false;
+
+  dropPanelLabelNavigateBack = "";
+  dropPanelLabelNumberOfItems = "";
+  dropPanelLabelSwitchItem = "";
 
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
@@ -127,16 +147,18 @@ export class AppComponent implements OnInit {
     private customerFacade: CustomerFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
-    private bnIdle: BnNgIdleService,
+    private titleBarService: TitleBarService,
     private aptrinsicService: AptrinsicService,
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade,
-    private stateService: StateService,
+    //private stateService: StateService,
     private multiWindowService: MultiWindowService,
     private estimatesFacade: EstimatesFacade,
     private userAppSettingManager: UserAppSettingManager
   ) {
+    this.labEqDatabaseURL = "/labor/table";
+    this.labEqRateTableURL = "/labor/ratetable";
     this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
@@ -173,7 +195,7 @@ export class AppComponent implements OnInit {
       } else {
         this.featureMenuItems.remove(drawingsMenu);
       }
-      this.showEstimateHeader(undefined);
+      this.setTitleBarItem(undefined);
     });
 
     router.events.subscribe((event) => {
@@ -247,87 +269,93 @@ export class AppComponent implements OnInit {
         document.title = this.translation.translate('appName');
       });
 
-    //TODO: Fix it once feature flag ready
-    this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
-        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-          if (/*valid &&*/ flagsLoaded && data != null) {
-            localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
-            let selectedNavMenu: string;
-            this.userAppSettingManager
-              .getSettings()
-              .pipe(take(1))
-              .subscribe((userDataModelValue) => {
-                selectedNavMenu = userDataModelValue.selectedNavMenu;
-              });
+    this.userAppSettingManager
+      .getSettings()
+      .pipe(take(1))
+      .subscribe((userDataModelValue) => {
+        let selectedNavMenu = userDataModelValue.selectedNavMenu;
 
-            if (data['Twine_Estimate'] && data['Twine_CostLib']) {
-              if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_Project') data.selected = true;
-                });
-              } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_CostLib') data.selected = true;
-                });
-              } else {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_Estimate') {
-                    data.selected = true;
+
+        //TODO: Fix it once feature flag ready
+        this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
+          this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
+            this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+              if (/*valid &&*/ flagsLoaded && data != null) {
+                localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
+
+                if (data.Twine_Estimate && data.Twine_CostLib) {
+                  if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
+                    this.featureMenuItems.find((menuItem) => {
+                      if (menuItem.featureName === 'Twine_Project') 
+                        menuItem.selected = true;
+                    });
+                  } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
+                    this.featureMenuItems.find((menuItem) => {
+                      if (menuItem.featureName === 'Twine_CostLib') 
+                        menuItem.selected = true;
+                    });
+                  } else {
+                    this.featureMenuItems.find((menuItem) => {
+                      if (menuItem.featureName === 'Twine_Estimate') {
+                        menuItem.selected = true;
+                      }
+                    });
                   }
-                });
+                } else if (
+                  !data.Twine_Estimate &&
+                  data.Twine_CostLib &&
+                  (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                    this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
+                    this.router.url === '/')
+                ) {
+                  this.router.navigate([ROUTE_PATHS.LIBRARIES]);
+                  this.featureMenuItems.find((menuItem) => {
+                    if (menuItem.featureName === 'Twine_CostLib') 
+                      menuItem.selected = true;
+                  });
+                } else if (
+                  !data.Twine_CostLib &&
+                  data.Twine_Estimate &&
+                  (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                    this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
+                    this.router.url === '/')
+                ) {
+                  this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+                  this.featureMenuItems.find((menuItem) => {
+                    if (menuItem.featureName === 'Twine_Estimate') 
+                      menuItem.selected = true;
+                  });
+                } else if (!data.Twine_Estimate && !data.Twine_CostLib) {
+                  this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
+                }
               }
-            } else if (
-              !data['Twine_Estimate'] &&
-              data['Twine_CostLib'] &&
-              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
-                this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
-                this.router.url === '/')
-            ) {
-              this.router.navigate([ROUTE_PATHS.LIBRARIES]);
-              this.featureMenuItems.find((data) => {
-                if (data.featureName === 'Twine_CostLib') data.selected = true;
-              });
-            } else if (
-              !data['Twine_CostLib'] &&
-              data['Twine_Estimate'] &&
-              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
-                this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
-                this.router.url === '/')
-            ) {
-              this.router.navigate([ROUTE_PATHS.ESTIMATES]);
-              this.featureMenuItems.find((data) => {
-                if (data.featureName === 'Twine_Estimate') data.selected = true;
-              });
-            } else if (!data['Twine_Estimate'] && !data['Twine_CostLib']) {
-              this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
-            }
-          }
-          if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true))
-            localStorage.setItem(
-              'selectedFeature',
-              this.featureMenuItems.firstOrDefault((mi) => mi.selected === true).link
-            );
+
+              if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true)) {
+                localStorage.setItem(
+                  'selectedFeature',
+                  this.featureMenuItems.firstOrDefault((mi) => mi.selected === true).link
+                );
+              }
+            });
+          });
         });
-      });
     });
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe)).subscribe((isMenuExpand) => {
       this.isMenuExpanded = isMenuExpand;
       this.navMenuWidth();
     });
-
+    
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
-      this.showEstimateHeader(estimate);
+      //this.showEstimateHeader(estimate);
+      this.setEstimateId(estimate?.id);
     });
-
+    
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
-      this.estimateId = id;
-      if (this.location.path().match(this.drawingsURL)) {
-        this.multiWindowService.name = id;
-      }
+      this.setEstimateId(id);
     });
 
+/*
     this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
@@ -340,6 +368,35 @@ export class AppComponent implements OnInit {
         }
       }
     });
+*/
+
+    this.titleBarService.allTitleBarItems$.subscribe((allTitleBarItems) => {
+      this.allTitleBarItems = allTitleBarItems;
+    });
+
+    this.titleBarService.titleBarItemName$.subscribe((nameAndId) => {
+      if (this.allTitleBarItems && nameAndId) {
+        const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
+        if (me) {
+          me.name = nameAndId.name;
+        }
+      }
+    });
+
+    this.titleBarService.titleBarItem$.subscribe((titleBarItem) => {
+      if (titleBarItem) {
+        if (this.titleBarService.titleBarMode === TitleBarMode.LabEqRateTable) {
+          const labEqRateTable = titleBarItem as LabEqRateTable;
+          const copy = {} as TitleBarItem;
+          copy.id = labEqRateTable.id;
+          copy.name = labEqRateTable.databaseName + "  >  " + labEqRateTable.name;
+          titleBarItem = copy;
+        }
+        
+        this.setTitleBarLabels();
+        this.setTitleBarItem(titleBarItem);
+      }
+    });    
 
     this.utilityService.signOut$.subscribe((data) => {
       if (data) {
@@ -372,6 +429,43 @@ export class AppComponent implements OnInit {
     });
   }
 
+  setEstimateId(id: string) {
+    this.estimateId = id;
+    if (this.location.path().match(this.drawingsURL)) {
+      this.multiWindowService.name = this.estimateId;
+    }
+  }
+
+  switchTitleBarItem(id: string) {
+    if (id) {
+      const titleBarMode = this.titleBarService.titleBarMode;
+      
+      if (titleBarMode === TitleBarMode.Estimate) {
+        const url = this.estimateURL + "/" + id;
+        this.setEstimateId(id);
+        this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));    
+      } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
+        const url = this.labEqRateTableURL + "/" + id;
+        this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));    
+      } else if (titleBarMode === TitleBarMode.LabEqDatabase) {
+        const url = this.labEqDatabaseURL + "/" + id;
+        this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));    
+      }
+    }
+  }
+
+  returnToParent() {
+    const titleBarMode = this.titleBarService.titleBarMode;
+    if (titleBarMode === TitleBarMode.Estimate) {
+      const estimate = this.titleBarItem as Estimate;
+      this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
+    } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
+      const labEqRateTable = this.titleBarItem as LabEqRateTable;
+      this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}/estimates`]);
+    }
+  }
+
+
   isSidebarShow(event: NavigationEnd): boolean {
     if (event.url === this.settingsURL || event.url === this.eulaURL) {
       return false;
@@ -379,15 +473,15 @@ export class AppComponent implements OnInit {
     return true;
   }
 
-  showEstimateHeader(estimate: Estimate) {
-    if (estimate && this.router.url.includes(estimate.id)) {
+  setTitleBarItem(titleBarItem: TitleBarItem) {
+    if (titleBarItem && this.router.url.includes(titleBarItem.id)) {
       // && !this.router.url.includes('addons')) {
-      this.estimate = estimate;
+      this.titleBarItem = titleBarItem;
       //} else if (this.router.url.includes('addons')) {
       //  this.estimateName = this.translation.translate('estimates.estimate.manageTotalsPage.estimateHeaderTitle');
     } else {
-      this.estimateDtos = undefined;
-      this.estimate = undefined;
+      this.allTitleBarItems = undefined;
+      this.titleBarItem = undefined;
     }
   }
 
@@ -423,6 +517,7 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('libraries.costLibraries.title'),
         link: '/libraries',
         icon: 'monetization_on',
+        isSvgIcon: true,
         selected: false,
         featureName: 'Twine_CostLib',
         id: 'left-nav-menu-item-cost-library',
@@ -431,6 +526,7 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('estimates.title'),
         link: '/estimates',
         icon: 'folder_project',
+        isSvgIcon: true,
         selected: false,
         featureName: this.twine_Estimate,
         id: 'left-nav-menu-item-estimate',
@@ -439,6 +535,7 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('projects.title'),
         link: '/projects',
         icon: 'projects',
+        isSvgIcon: true,
         selected: false,
         featureName: 'Twine_Project',
         id: 'left-nav-menu-item-project',
@@ -450,7 +547,7 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('drawings.title'),
         link: this.drawingsURL,
         icon: 'icon-drawings.svg',
-        isMatIcon: true,
+        isSvgIcon: false,
         selected: false,
         featureName: this.twine_2DTO,
         id: 'left-nav-menu-item-drawings',
@@ -459,6 +556,7 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('takeoff.title'),
         link: this.graphicalTakeoffURL,
         icon: 'icon-takeoff.svg',
+        isSvgIcon: true,
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',
@@ -467,6 +565,7 @@ export class AppComponent implements OnInit {
         text: this.translation.translate('settings'),
         link: this.settingsURL,
         icon: 'icon-settings.svg',
+        isSvgIcon: true,
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',
@@ -482,16 +581,16 @@ export class AppComponent implements OnInit {
   // }
 
   clickMenu(menuText: string, menuLink: string) {
-    let match = this.menuItems.firstOrDefault((mi) => mi.text == menuText);
+    const matchMenu = this.menuItems.firstOrDefault((mi) => mi.text == menuText);
 
-    if (match) {
+    if (matchMenu) {
       //de-select all
       this.deSelectAll();
       //select this one
-      match.selected = true;
+      matchMenu.selected = true;
     }
 
-    match = this.featureMenuItems.firstOrDefault((mi) => mi.text == menuText);
+    let match = this.featureMenuItems.firstOrDefault((mi) => mi.text == menuText);
 
     if (match) {
       localStorage.setItem('selectedFeature', match.link);
@@ -542,11 +641,11 @@ export class AppComponent implements OnInit {
   }
 
   navigateToDrawingsPage() {
-    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
+    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimateId", this.estimate.id);
-      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
+      localStorage.setItem("estimateId", this.titleBarItem.id);
+      localStorage.setItem(this.titleBarItem.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, '_blank');
     }
@@ -563,7 +662,27 @@ export class AppComponent implements OnInit {
     FormatParse.setLocale(lang);
   }
 
+  setTitleBarLabels() {
+    let prefix = "";
+    const titleBarMode = this.titleBarService.titleBarMode;
+    if (titleBarMode === TitleBarMode.LabEqRateTable)
+      prefix = "titleBar.labEqRateTable";
+    else if (titleBarMode === TitleBarMode.Estimate)
+      prefix = "titleBar.estimate"; 
+    else if (titleBarMode === TitleBarMode.LabEqDatabase)
+      prefix = "titleBar.labEqDatabase";
+
+    this.dropPanelLabelNavigateBack = prefix ? this.translation.translate(prefix + ".returnToParent") : "";
+    this.dropPanelLabelNumberOfItems = prefix ? this.translation.translate(prefix + ".numberOfItems") : "";
+    this.dropPanelLabelSwitchItem = prefix ? this.translation.translate(prefix + ".changeItem") : "";
+  }
+
   languageChanged(event: TranslocoEvents) {
+    this.setTitleBarLabels();
+    this.dumpTranslocoDifferences(event);
+  }
+
+  dumpTranslocoDifferences(event: TranslocoEvents) {  
     if (event) {
       let langNames = this.translation.getAvailableLangs();
       let otherNameLang = event.payload.langName;

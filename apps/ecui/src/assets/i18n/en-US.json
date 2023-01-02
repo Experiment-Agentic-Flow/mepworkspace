@@ -838,9 +838,9 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-      "takeoffCalculator": {
-        "calculating": "Calculating...",
-        "loading": "Loading...",
+    "takeoffCalculator": {
+    "calculating": "Calculating...",
+    "loading": "Loading...",
     "definitionErrorLabel": "Error",
     "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
@@ -1179,9 +1179,6 @@
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "itemTotalsByWbs": "Item Totals By WBS",
-      "numberOfEstimates": "# of estimates in project:",
-      "returnToEstimate": "Return To Project Estimates Page",
-      "changeEstimate": "Change Estimate",
       "projectViews": "Project Views",
       "companyViews": "Enterprise Views"
     },
@@ -1976,6 +1973,19 @@
     "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
   },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }   
+  },
+
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",
