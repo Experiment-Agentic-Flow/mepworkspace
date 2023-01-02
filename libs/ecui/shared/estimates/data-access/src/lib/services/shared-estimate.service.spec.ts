@@ -6,7 +6,7 @@ describe('SharedEstimateService', () => {
     const service: SharedEstimateService = TestBed.inject(SharedEstimateService);
     expect(service).toBeTruthy();
     service.setEstimate(undefined);
-    service.setMepEstimates([]);
+    //service.setEstimates([]);
     service.selectEstimate('1');
     service.updateEstimateName('1', 'name');
   });

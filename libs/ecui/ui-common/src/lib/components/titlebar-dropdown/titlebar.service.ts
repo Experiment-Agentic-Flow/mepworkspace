@@ -1,0 +1,63 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Subject } from 'rxjs';
+
+export enum TitleBarMode {
+  None = "",
+  Estimate = "estimate",
+  LabEqRateTable = "labEqRateTable",
+  LabEqDatabase = "labEqLabEqDatabase"
+}
+
+export interface NameAndId {
+  id: string;
+  name: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TitleBarService {
+  titleBarMode: TitleBarMode;
+ 
+  private titleBarItem: BehaviorSubject<NameAndId> = new BehaviorSubject(undefined);
+  private _titleBarItem$ = this.titleBarItem.asObservable();
+  get titleBarItem$() { return this._titleBarItem$ }
+  
+  // For some reason, BehaviorSubject doesn't fire sometimes, so use Subject instead
+  private _allTitleBarItems$ = new Subject<NameAndId[]>();
+  get allTitleBarItems$() { return this._allTitleBarItems$ }
+
+  private selectedId: BehaviorSubject<string> = new BehaviorSubject("");
+  private _selectedId$ = this.selectedId.asObservable();
+  get selectedId$() { return this._selectedId$ }
+
+  private titleBarItemName: BehaviorSubject<NameAndId> = new BehaviorSubject(undefined);
+  private _titleBarItemName$ = this.titleBarItemName.asObservable();
+  get titleBarItemName$() { return this._titleBarItemName$ }
+
+  setTitleBarItem(titleBarItem: NameAndId) {
+    this.titleBarItem.next(titleBarItem);
+  }
+  
+  setAllTitleBarItems(rateTables: NameAndId[]) {
+    this.allTitleBarItems$.next(rateTables);
+  }
+
+  selectTitleBarItem(id: string) {
+    this.selectedId.next(id);
+  }
+
+  updateTitleBarItemName(id: string, name: string) {
+    this.titleBarItemName.next({id, name});
+  }
+
+  setTitleBarMode(titleBarItem: NameAndId) {
+    this.titleBarItem.next(titleBarItem);
+  }
+
+  public clear() {
+    this.titleBarMode = TitleBarMode.None;
+  }
+}
+
+

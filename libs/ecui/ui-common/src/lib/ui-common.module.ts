@@ -8,7 +8,9 @@ import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-i
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
+//import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
+import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
+
 // Why included it here?
 //import { AttributeComponent } from '../../../twineui/estimates/feature/src/lib/components/add-estimate-item/attributes/attribute/attribute.component';
 import {
@@ -123,7 +125,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TrimbleInfoBoxComponent,
     UiCommonComponent,
     UiVersionBannerComponent,
-    ToolBarDropdownComponent,
+    //ToolBarDropdownComponent,
+    TitleBarDropdownComponent,
     //AttributeComponent,
     AttributeListPanelComponent,
     Attribute,
@@ -206,7 +209,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
     UiVersionBannerComponent,
-    ToolBarDropdownComponent,
+    //ToolBarDropdownComponent,
+    TitleBarDropdownComponent,
     //AttributeComponent,
     AttributeListPanelComponent,
     Attribute,
