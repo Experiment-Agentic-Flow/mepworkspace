@@ -17,7 +17,7 @@
 */
 
 import { Component, EventEmitter, OnInit, Output, ViewEncapsulation } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup} from '@angular/forms';
 import { UserViewModel } from '../../models/user-view-model';
 import { StateService } from '../../services/state.service';
 import { UserService } from '../../services/user.service';
@@ -26,14 +26,10 @@ import { UserInformationModel } from '../../models/user-information-model';
 import { ReportsService } from '../../services/reports.service';
 import { CustomerService } from '../../services/customer.service';
 import { ErrorService } from '../../services/error.service';
-import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
 import { ReportViewModel } from '../../models/report-view-model';
 import { CustomerViewModel } from '../../models/customer-view-model';
-import { CustomerModel } from '../../models/customer-model';
 import { Subscription } from 'rxjs/internal/Subscription';
 import { CustomerRole } from '../../models/customer-role';
-import { forkJoin } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { StorageService } from '../../services/storage.service';
 import { Router } from '@angular/router';
 import { ModalService } from '../../services/modal.service';
@@ -106,23 +102,23 @@ export class ProfileComponent implements OnInit {
 
   }
 
-/**
- *Show Choose company component.
- *
- * @memberof ProfileComponent
- */
-public showChooseCompany(): void {
+ /**
+  *Show Choose company component.
+  *
+  * @memberof ProfileComponent
+  */
+  public showChooseCompany(): void {
     this.isSelectingCustomer = true;
   }
 
-/**
- * Hide the "Choose Company view"
- *
- * @param customerChanged A new  customer was selected.
- * @param goBack True if the user selected the "My Profile" link explicitly.
- * @memberof ProfileComponent
- */
-public hideChooseCompany(customerChanged: boolean, goBack = false){
+  /**
+   * Hide the "Choose Company view"
+   *
+   * @param customerChanged A new  customer was selected.
+   * @param goBack True if the user selected the "My Profile" link explicitly.
+   * @memberof ProfileComponent
+   */
+  public hideChooseCompany(customerChanged: boolean, goBack = false){
     this.customerChanged = customerChanged;
     if(this.skipProfile && !goBack){
       this.close(); //close directly if the user started in the choose company modal
