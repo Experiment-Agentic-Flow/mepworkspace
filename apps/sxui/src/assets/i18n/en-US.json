@@ -24,7 +24,8 @@
   "leftNavigation": {
     "projects": "Projects",
     "myOrders": "My Orders",
-    "mySuppliers": "My Suppliers"
+    "mySuppliers": "My Suppliers",
+    "contractorManagement": "Manage Contractors"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
