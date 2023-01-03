@@ -21,6 +21,7 @@ export interface AssembliesState {
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isAssemblyMoved: boolean;
+  isCreatorInitialized: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -37,7 +38,9 @@ export const initialState: AssembliesState = {
   topazItems: [],
   isSpinnerVisible: false,
   isAssemblyMoved: false,
+  isCreatorInitialized: false,
 };
+
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
   const children = folders.filter((obj) => {
     return obj.parentId === folderId;
@@ -152,12 +155,26 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [],
     topazItems: [],
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+    isCreatorInitialized: true,
+  })),
+  on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
     topazItems: [],
     selectedAssembly: null,
+  })),
+  on(AssembliesActions.createAssemblySuccess, (state) => ({
+    ...state,
+    isCreatorInitialized: true,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
     let deletedFolders = new Array<string>();
@@ -263,6 +280,10 @@ const assembliesReducer = createReducer(
     ...state,
     isAssemblyMoved: false,
     isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.clearInMemoryDatabase, (state) => ({
+    ...state,
+    isCreatorInitialized: false,
   }))
 );
 
