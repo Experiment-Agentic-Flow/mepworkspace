@@ -278,7 +278,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   it('should delete annotation by group id and assign unlink details', () => {
     let mockAnnotationGroup = {
       id: 'ag-123',
-      estimateLineItemId: 'est-item-1',
       annotations: [{ id: 'an-123' }],
     } as AnnotationGroup;
 
