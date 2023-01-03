@@ -204,7 +204,7 @@ export class UserConfig {
       : UserConfig.stringEmpty;
 
     this.openMode = params.searchParams.get(openMode)
-      ? params.searchParams.get(openMode).toString().toLowerCase() as OpenMode
+      ? (params.searchParams.get(openMode).toString().toLowerCase() as OpenMode)
       : OpenMode.ForFlowpaths;
 
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
@@ -267,6 +267,7 @@ export class UserConfig {
     const wpfTrimbleId = 'trimbleID';
     const wpfAccessToken = 'accessToken';
     const wpfOpenModeUrlParam = 'openMode';
+    const wpfOpenModeDescriptionUrlParam = 'openModeDescription';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
     const wpfCommonProperties = 'commonProperties';
@@ -277,15 +278,19 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
-    const openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam]
-    ? window[this.inputObjectName][wpfOpenModeUrlParam]
-    :undefined;
+    let openModeClientKey = undefined;
 
-    if(openModeClientKey === undefined || openModeClientKey === '' ){
-      this.openMode = OpenMode.ForFlowpaths;
-    }else{
-    this.openMode = openModeClientKey.toString().toLowerCase() as OpenMode;
+    // this validation is used for backwards comaptibility UFP
+    if (window[this.inputObjectName][wpfOpenModeDescriptionUrlParam]) {
+      openModeClientKey = window[this.inputObjectName][wpfOpenModeDescriptionUrlParam];
+    } else {
+      openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam];
     }
+
+    this.openMode =
+      openModeClientKey === undefined || openModeClientKey === ''
+        ? OpenMode.ForFlowpaths
+        : (openModeClientKey.toString().toLowerCase() as OpenMode);
 
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
