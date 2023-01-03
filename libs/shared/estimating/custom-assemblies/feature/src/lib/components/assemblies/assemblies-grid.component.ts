@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -24,6 +23,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
+  
   displayFolderNameToolbarItem: MEPToolbarItem = {
     location: 'before',
   };
@@ -43,7 +43,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
-    private router: Router,
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
@@ -254,7 +253,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.router.navigate(['/assembly-builder', e.data.id]);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
   };
 
   onSelectionChanged(e) {

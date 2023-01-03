@@ -14,4 +14,5 @@ export abstract class StateService {
   abstract clearSelectedAnnotationGroup();
   abstract toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean);
   abstract clearSelectedAnnotationIds();
+  abstract deleteAnnotationGroupById(id: string);
 }

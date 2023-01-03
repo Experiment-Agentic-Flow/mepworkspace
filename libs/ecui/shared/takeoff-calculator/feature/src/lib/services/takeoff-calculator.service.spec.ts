@@ -79,4 +79,16 @@ describe('TakeoffCalculatorService', () => {
       expect(changes).toBe(expectedData);
     });
   });
+
+  it('should call back storageEventListener with unlink key and value', () => {
+    const data = { value: { id: '1' } };
+    const value = JSON.stringify(data);
+    const expectedData = { key: service.unlinkKey, value: JSON.stringify({ id: '1' }) };
+
+    service.storageEventListener({ key: service.unlinkKey, newValue: value });
+
+    service.changes$.subscribe((changes) => {
+      expect(changes).toBe(expectedData);
+    });
+  });
 });
