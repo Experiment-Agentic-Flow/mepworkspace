@@ -404,11 +404,11 @@ describe('LabEqDbTableComponent', () => {
             component.table.selectedRow.codeLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = '';
             component.table.selectedRow.codeLogic.errorCode = 'error';
-            expect(component.disbleCreateButton).toBe(true);
+            expect(component.disableCreateButton).toBe(true);
 
             component.table.selectedRow.nameLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = 'name';
-            expect(component.disbleCreateButton).toBe(false);
+            expect(component.disableCreateButton).toBe(false);
            
         });
     });
