@@ -75,6 +75,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
       saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
       clearSelectedAnnotationGroup: () => {},
+      deleteAnnotationGroupById:(id: string) => {}
     });
 
     const unitRepositoryStub = <any>{
@@ -261,5 +262,33 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     expect(initSpy).toHaveBeenCalled();
     expect(showSpy).toHaveBeenCalled();
+  });
+
+  it('should set selected annotation group', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;
+
+    component.onSelectedAnnotationGroup(mockAnnotationGroup);
+
+    expect(component.selectedAnnotationGroup).toEqual(mockAnnotationGroup);
+  });
+
+  it('should delete annotation by group id and assign unlink details', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      estimateLineItemId: 'est-item-1',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;
+
+    const stateService = TestBed.inject(StateService);
+    spyOn(stateService, 'deleteAnnotationGroupById');
+
+    component.selectedAnnotationGroup = mockAnnotationGroup;
+    component.onCanvasAnnotationsDeleted({ itemId: 'est-item-1' });
+
+    expect(component.unlinkDetails).toBeDefined();
+    expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(mockAnnotationGroup.id);
   });
 });

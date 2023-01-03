@@ -1883,12 +1883,22 @@
   },
   "labeq": {
     "databases": {
-      "emptyStateNoRowsTitle": "No Databases to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Database.",
+      "labor": {
+        "emptyStateNoRowsTitle": "No Labor Databases to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
+  
+        "title": "Labor Databases",
+        "titleForCreate": "Create new Labor Database",
+        "titleForEdit": "Edit Labor Database"
+      },
+      "equipment": {
+        "emptyStateNoRowsTitle": "No Equipment Databases to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Equipment Database.",
 
-      "title": "Databases",
-      "titleForCreate": "Create New Database",
-      "titleForEdit": "Edit Database"
+        "title": "Equipment Databases",
+        "titleForCreate": "Create new Equipment Database",
+        "titleForEdit": "Edit Equipment Database"
+      }
     },
     "rateTables": {
       "emptyStateNoRowsTitle": "No Rate Tables to display",

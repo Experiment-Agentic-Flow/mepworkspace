@@ -13,6 +13,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-f
 import { take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-common';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -22,6 +23,9 @@ import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-comm
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
+  unlinkDetails: {itemId: string, annotationGroupId: string};
+  selectedAnnotationGroup: AnnotationGroup;
+
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
@@ -122,6 +126,24 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       modal.init(data);
       modal.show();
+    }
+  }
+
+  onSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
+    if (selectedAnnotationGroup) {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    }
+  }
+
+  onCanvasAnnotationsDeleted({ itemId }) {
+    if (itemId) {
+      let randomGuid = Guid.create().toString();
+      let unlinkItemId = `${itemId}_${randomGuid}`;
+      
+      if (this.selectedAnnotationGroup.estimateLineItemId === itemId) {
+        this.unlinkDetails = { itemId: unlinkItemId,  annotationGroupId: this.selectedAnnotationGroup.id };
+        this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
+      }
     }
   }
 }

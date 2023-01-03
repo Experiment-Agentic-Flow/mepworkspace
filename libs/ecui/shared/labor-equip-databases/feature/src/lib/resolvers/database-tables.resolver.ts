@@ -22,7 +22,7 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
       this.labEqDbFacade.loadAllTrades(selectedDbId);
       this.labEqDbFacade.loadAllCrews(selectedDbId);
       this.labEqDbFacade.loadBlendedRateTable(selectedDbId);      
-      this.labEqDbFacade.loadAllRatetables(selectedDbId);
+      this.labEqDbFacade.loadAllRateTables(selectedDbId);
       } else {
         this.router.navigate(['labor/databases']);
       }
@@ -31,9 +31,9 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
    const success$ = zip(
     this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
     this.actions$.pipe(ofType(LabEqActions.CrewsLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.RatetablesLoaded))
-  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$, this.labEqDbFacade.blendedRateTableLoaded$, this.labEqDbFacade.ratetablesLoaded$])),
+    this.actions$.pipe(ofType(LabEqActions.BlendedRateTablesLoaded)),
+    this.actions$.pipe(ofType(LabEqActions.RateTablesLoaded))
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$, this.labEqDbFacade.blendedRateTablesLoaded$, this.labEqDbFacade.rateTablesLoaded$])),
     filter(([tradesLoaded, crewsLoaded, blendedRateTableLoded, ratetablesLoaded]) => tradesLoaded && crewsLoaded && blendedRateTableLoded && ratetablesLoaded),
 
     mapTo(true)
@@ -43,8 +43,8 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
     this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
     this.actions$.pipe(ofType(LabEqActions.CrewLoadError)),
     this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoadError)),
-    this.actions$.pipe(ofType(LabEqActions.RatetablesLoadError))
-  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesError$, this.labEqDbFacade.crewsError$, this.labEqDbFacade.blendedRateTableError$, this.labEqDbFacade.ratetableError$])),
+    this.actions$.pipe(ofType(LabEqActions.RateTablesLoadError))
+  ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesError$, this.labEqDbFacade.crewsError$, this.labEqDbFacade.blendedRateTableError$, this.labEqDbFacade.rateTableError$])),
     filter(([tradesError, crewsError, blendedRateTableError, ratetablesError]) => tradesError || crewsError || blendedRateTableError || ratetablesError),
     mapTo(true)
   );
