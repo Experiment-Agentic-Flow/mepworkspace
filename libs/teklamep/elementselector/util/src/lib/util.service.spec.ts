@@ -281,16 +281,23 @@ describe('UtilsService', () => {
     })
   );
 
-  it('transformToSelectableItem', () => {
-    const value = 'value';
+  [
+    { valueDescription: 'Elbow, 45°', valueToAdd:'Elbow, 45°', isDimension: false, expectedDisplayValue: 'Elbow, 45°', expectedValueToAdd: 'Elbow, 45°' },
+    { valueDescription: '125', valueToAdd: 125, isDimension: true, expectedDisplayValue: '125 mm', expectedValueToAdd: '125' },
+  ].forEach((testCase) =>
+    it('convertUnspecifiedPropsToSelectableItem', () => {
+      const result = (utilService as any).convertUnspecifiedPropsToSelectableItem(
+        testCase.valueDescription,
+        testCase.valueToAdd,
+        testCase.isDimension
+      );
 
-    const result = (utilService as any).transformToSelectableItem(value, value);
-
-    expect(result.displayValue).toEqual(value + ' mm');
-    expect(result.value).toEqual(value);
-    expect(result.disabled).toEqual(false);
-    expect(result.softSelected).toEqual(false);
-  });
+      expect(result.displayValue).toEqual(testCase.expectedDisplayValue);
+      expect(result.value).toEqual(testCase.expectedValueToAdd);
+      expect(result.disabled).toEqual(false);
+      expect(result.softSelected).toEqual(false);
+    })
+  );
 
   it('addSelectableItemsForUnspecifiedPLS', () => {
     const selectableItems: SelectableProperties = { type: [], width: [] };
