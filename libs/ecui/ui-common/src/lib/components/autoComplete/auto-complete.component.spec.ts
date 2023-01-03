@@ -311,7 +311,7 @@ describe(AutoCompleteComponent.name, () => {
 
     provider.setItems([unit1, unit])
     component.searchProvider = provider;
-    item ={ toString:()=>'meter', getValue:()=> unit};
+    item ={ toString:()=>'meter', getValue:()=> unit, getValueText:()=> unit.code};
     component.onRowEnter(item);
     component.onRowLeave(item);    
     component.onWheel(e);
@@ -427,7 +427,7 @@ describe(AutoCompleteComponent.name, () => {
     unit.name = 'meter';
     unit.code = 'meter';
 
-    item ={ toString:()=>'sqft', getValue:()=> unit};
+    item = { toString:()=>'sqft', getValue:()=> unit, getValueText:()=> unit.code};
     component.selectSuggestion(item, {}as MouseEvent);
 
     component.selectSuggestion(item, {stopPropagation: ()=>{} }as MouseEvent);

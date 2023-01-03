@@ -210,8 +210,8 @@ describe('AppComponent', () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
+    // spyOn(localStorage, 'getItem')
+    //   .and.callFake(mockLocalStorage.getItem);
     // spyOn(localStorage, 'setItem')
     //   .and.callFake(mockLocalStorage.setItem);
 
@@ -479,7 +479,7 @@ describe('AppComponent', () => {
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
     window.dispatchEvent(se);
     localStorage.setItem = jasmine.createSpy('setItem');
-    localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
+    spyOn(localStorage,'getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
     spyOn(window, 'addEventListener').and.returnValue(
       se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
@@ -557,7 +557,6 @@ describe('AppComponent', () => {
     localStorage.setItem(component.estimateId + "-parentTabId", undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
-    // expect(component.disableApplication).toBeTruthy();
 
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
@@ -629,4 +628,13 @@ describe('AppComponent', () => {
 
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
+
+  it('should disable the application, if the parent tab is closed',()=>{
+    locationSpy.and.returnValue('/graphical-takeoff');
+    spyOn(localStorage,'getItem').and.returnValue('undefined');
+
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+    expect(component.disableApplication).toBeTruthy();
+  })
 });

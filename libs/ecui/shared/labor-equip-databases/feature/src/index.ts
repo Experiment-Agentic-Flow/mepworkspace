@@ -15,5 +15,10 @@ export * from './lib/models/labeqitemrow';
 export * from './lib/models/tables';
 export * from './lib/resolvers/database-tables.resolver';
 export * from './lib/resolvers/ratetable-member.resolver.service';
+export * from './lib/components/base-rate-column-row/base-rate-column-row.component';
+export * from './lib/components/user-rate-column-row/user-rate-column-row.component';
+export * from './lib/containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+
+
 export * from './lib/resolvers/database.resolver';
 export * from './lib/utils/table.helper';

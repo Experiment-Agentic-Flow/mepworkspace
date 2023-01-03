@@ -128,6 +128,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     );
 
     let mockAnnotationGroup = {
+      id: 'ag-123',
       annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }],
     } as AnnotationGroup;
 
@@ -142,6 +143,17 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       component.ngOnInit();
 
       expect(selectAnnotationAndValueSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit selected annotation group when selected annotation group isdefined', () => {
+      stateService.selectedAnnotationGroup$ = of(mockAnnotationGroup);
+      createComponent();
+      component.keepAnnotationSelected = false;
+
+      const onSelectedAnnotationGroupEmitSpy = spyOn(component.onSelectedAnnotationGroup, 'emit');
+      component.ngOnInit();
+
+      expect(onSelectedAnnotationGroupEmitSpy).toHaveBeenCalledWith(mockAnnotationGroup);
     });
   });
 

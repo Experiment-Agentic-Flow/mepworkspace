@@ -1467,7 +1467,7 @@ describe('EstimateComponent', () => {
 
       component.ngOnInit();
       fixture.detectChanges();
-      expect(component.variablesLink).toBeDefined();
+      expect(component.variablesLinks).toBeDefined();
     });
 
     it('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
@@ -1504,6 +1504,40 @@ describe('EstimateComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
       expect(onAddOrSubtractSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call unLinkAnnotationToVariable function if change unlink action is performed', () => {
+      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+      createComponent();
+      const unLinkAnnotationToVariableSpy = spyOn(component, 'unLinkAnnotationToVariable');
+      const value = JSON.stringify({ unlinkItemId: 'Item 1', deletedAnnotationGroupId: 'a-123' });
+      const change = { key: component.unlinkKey, value: { value: value } };
+      takeoffCalculatorService.changes$ = of(change);
+
+      component.ngOnInit();
+      expect(unLinkAnnotationToVariableSpy).toHaveBeenCalledWith(change);
+    });
+
+    it('changes should be detected whenever unlink is performed', () => {
+      const canvasLink = new CanvasLink();
+      canvasLink.annotationId = 'a-123';
+      canvasLink.drawingId = 'd-123';
+      canvasLink.variableId = 'v-123';
+      canvasLink.variableName = 'X';
+
+      const estimate = new Estimate('1');
+      const estimateItem = new EstimateItem(estimate, 'est-1');
+      estimateItem.takeoffId = 'Item 1';
+      estimateItem.canvasLinks = { [canvasLink.variableName]: canvasLink };
+      createComponent();
+      
+      component.estimate = estimate;
+      component.estimate.estimateItems.add(estimateItem)
+      const value = JSON.stringify({ unlinkItemId: 'Item 1', deletedAnnotationGroupId: 'a-123' });
+      const change = { key: component.unlinkKey, value: { value: value } };
+
+      component.unLinkAnnotationToVariable(change);
+      expect(component.variablesLinks).toBeDefined();
     });
   });
 
@@ -1593,7 +1627,7 @@ describe('EstimateComponent', () => {
 
     component.onLinkingAnnotationToVariable(value);
 
-    expect(component.variablesLink).toEqual(canvasLink);
+    expect(component.variablesLinks).toEqual({ [canvasLink.variableName]: canvasLink });
     expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
     expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
     expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();
@@ -1634,7 +1668,7 @@ describe('EstimateComponent', () => {
 
     component.onLinkingAnnotationToVariable(value);
 
-    expect(component.variablesLink).toEqual(canvasLink);
+    expect(component.variablesLinks).toEqual({ [canvasLink.variableName]: canvasLink });
     expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
     expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
     expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();

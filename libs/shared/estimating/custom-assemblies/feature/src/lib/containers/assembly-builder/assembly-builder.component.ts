@@ -1,31 +1,28 @@
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
-  AfterContentInit,
-  AfterViewChecked,
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
-import { Router } from '@angular/router';
-import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+  AssembliesFacade,
+  ASSEMBLIES_HIDDEN_ROOT_FOLDER,
+  AssetManagerService,
+  ROUTE_PATHS,
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { Web3DViewer } from '@technology/web3d';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Web3DViewer } from '@technology/web3d';
 
-export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
-export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = 'Electrical';
+export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = DiscriminatorIndustry.Electrical;
 
 @Component({
   selector: 'mep-assembly-builder',
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -38,6 +35,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
   access3DViewer: boolean;
+  private hasUnsavedChanges = false;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -56,6 +54,19 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
 
     this.breadCrumbs = this.setupBreadCrumb();
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    let result = false;
+    if (this.hasUnsavedChanges) {
+      if (window.confirm('Are you sure?')) {
+        result = true;
+      }
+    } else {
+      result = true;
+    }
+
+    return result;
   }
 
   ngAfterViewInit(): void {
@@ -77,7 +88,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.viewer = this.assetManager.getViewer();
 
     this.assetManager.assemblyItemsUpdated();
-    //this.assetManager.assemblySavedStatus();
+
+    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
+      this.hasUnsavedChanges = !assemblySaved;
+    });
 
     this.assetManager.updatedItems$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
@@ -125,6 +139,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   onChangeAssemblyName(e) {
     this.assemblyName = e;
     this.isAssemblyValid = this.isValidAssembly();
+    this.hasUnsavedChanges = true;
   }
 
   private isValidAssembly(): boolean {
@@ -162,11 +177,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onCloseAssembly() {
-    this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
+    this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.assetManager.clearInMemoryDatabase();
+    this.assembliesFacade.clearInMemoryDatabase();
   }
 }

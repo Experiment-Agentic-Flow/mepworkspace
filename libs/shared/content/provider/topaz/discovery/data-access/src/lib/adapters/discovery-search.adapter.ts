@@ -17,7 +17,6 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
-@Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
@@ -25,20 +24,14 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   resultsFilteringSupported = true;
   resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
 
-  constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
+  constructor(
+    private discoverySearchService: DiscoverySearchService,
+    private toastService: MepToastService,
+    private contentFilters: Array<DiscoveryPropertyFilter>
+  ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    let filters: Array<DiscoveryPropertyFilter> = [];
-
-    if (pagedSearchParams.resultFilters?.length > 0) {
-      filters.push(
-        ...pagedSearchParams.resultFilters.map((filter) => ({
-          property: filter.filterKey,
-          values: filter.filterItems,
-        }))
-      );
-    }
-
+    const filters = this.cleanupResultFilters(pagedSearchParams.resultFilters);
     const searchOptions = this.getSearchOptions(pagedSearchParams.searchTerm, filters);
 
     return this.discoverySearchService
@@ -99,19 +92,25 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     );
   }
 
+  private cleanupResultFilters(resultFilters) {
+    if (!resultFilters || resultFilters.length === 0) {
+      return [];
+    }
+
+    return resultFilters.map((filter) => ({
+      property: filter.filterKey,
+      values: filter.filterItems.map((filterItem) => {
+        let escapedDescription = JSON.stringify(filterItem);
+        escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
+
+        return escapedDescription;
+      }),
+    }));
+  }
+
   private getSearchOptions(searchText: string, resultFilters: Array<DiscoveryPropertyFilter> = []) {
     return {
-      filters: [
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        },
-        ...resultFilters,
-      ],
+      filters: [...this.contentFilters, ...resultFilters],
       search: {
         mode: 'end',
         text: searchText,

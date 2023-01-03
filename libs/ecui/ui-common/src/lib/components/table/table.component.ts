@@ -44,6 +44,7 @@ export class TableComponent implements OnInit {
   @Input() disabled: boolean;
 
   @Input() id: string;
+  @Input() disabled = false;
   @Input() tableTitle: string;
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;
@@ -493,11 +494,15 @@ export class TableComponent implements OnInit {
   initializeTextInputRows() {
     if (this._rowCollection && this.columnInfos && this.textInputFieldNames) {
       this._rowCollection.forEach((row, rowIndex) => {
-        this.textInputFieldNames.forEach((textInputFieldName, columnIndex) => {
-        let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
-        const value = this.getFieldValue(row, textInputFieldName);            
-        if (logic && typeof value == "string")
-          logic.setInitialValue(value);
+        this.textInputFieldNames.forEach(textInputFieldName => {
+          let columnInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName === textInputFieldName);
+          if (columnInfo) {
+            let columnIndex = this.columnInfos.indexOf(columnInfo);
+            let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
+            const value = this.getFieldValue(row, textInputFieldName);            
+            if (logic && typeof value == "string")
+              logic.setInitialValue(value);
+          }
         });
       });
     }
@@ -621,6 +626,9 @@ export class TableComponent implements OnInit {
   }
 
   isDisabledRow(rowIndex: number) {
+      if (this.disabled)
+        return true;
+
       for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);
         if ( ! logic)
