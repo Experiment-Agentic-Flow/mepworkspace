@@ -17,6 +17,7 @@ describe('GraphicalTakeoffStateService', () => {
       clearSelectedAnnotationGroup() {},
       toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {},
       clearSelectedAnnotationIds() {},
+      deleteAnnotationGroupById(id: string) {}, 
     };
 
     const estimateItemFacade = {
@@ -123,6 +124,16 @@ describe('GraphicalTakeoffStateService', () => {
       subject.clearSelectedAnnotationIds();
 
       expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it('should call the deleteAnnotationGroupById on the AnnotationsFacade when deleteAnnotationGroupById is called', () => {
+      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+      const facadeSpy = spyOn(annotationsFacadeStub, 'deleteAnnotationGroupById');
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
+
+      subject.deleteAnnotationGroupById('1');
+
+      expect(facadeSpy).toHaveBeenCalledWith('1');
     });
   });
 });
