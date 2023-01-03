@@ -1,9 +1,13 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  linePatternMap
+} from '@hcworkspace/shared/canvas-framework/model';
 import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,6 +22,7 @@ const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 })
 export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly unsubscribe$ = new Subject();
+  private selectedAnnotationGroup: AnnotationGroup;
 
   updateAnnotationStyleForm: FormGroup;
   selectedAnnotationIds: string[];
@@ -98,6 +103,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.annotationsFacade.selectedAnnotationIds$,
   ]).pipe(
     map(([selectedAnnotationGroup, selectedAnnotationIds]) => {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
       this.selectedAnnotationIds = selectedAnnotationIds;
       return selectedAnnotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
     })
@@ -305,7 +311,21 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
       if (selectedAnnotations && selectedAnnotations.length > 0) {
         this.groupId = selectedAnnotations[0].groupId;
-        const selectedAnnotation = selectedAnnotations[0];
+        let selectedAnnotation = selectedAnnotations[0];
+
+        // we have multi selection on canvas
+        if (selectedAnnotations.length > 1) {
+          if (
+            selectedAnnotation.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine &&
+            selectedAnnotation.type === CANVAS_OBJECT_TYPE.circle
+          ) {
+            const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
+
+            if (lineId) {
+              selectedAnnotation = this.selectedAnnotationGroup.annotations.find((a) => a.id === lineId);
+            }
+          }
+        }
 
         let linePatternIndex = this.linePatterns.findIndex(
           (linePattern) => selectedAnnotation.linePattern.name === linePattern.label

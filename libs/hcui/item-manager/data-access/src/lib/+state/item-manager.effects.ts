@@ -82,8 +82,8 @@ export class ItemManagerEffects {
         map( _ => ItemManagerActions.deleteFolderSuccess(selectedId)),
         catchError(_ => {
           const errMessageKey = isList
-              ? 'itemManager.deleteItemListDialog.deleteItemListErrorMessage'
-              : 'itemManager.deleteFolderDialog.deleteFolderErrorMessage';
+              ? 'itemManagerFeature.itemManager.deleteItemListDialog.deleteItemListErrorMessage'
+              : 'itemManagerFeature.itemManager.deleteFolderDialog.deleteFolderErrorMessage';
           this.toastService.error(this.translocoService.translate(errMessageKey));
           return of(ItemManagerActions.deleteFolderError(this.translocoService.translateObject(errMessageKey)));
         }))

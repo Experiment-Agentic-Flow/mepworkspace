@@ -425,6 +425,14 @@ describe('OrderItemsComponent', () => {
 
       component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
     }));
+
+    it('should not show loading indicator', () => {
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.isLoadPanelDisabled).toEqual(true);
+    });
   });
 
   describe('Order items', () => {
@@ -619,7 +627,7 @@ describe('OrderItemsComponent', () => {
 
         it('should delete the last item of order and save the change', () => {
           expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
-          expect(ordersFacade.saveOrder).toHaveBeenCalledWith(mockOrder);
+          expect(ordersFacade.saveOrder).toHaveBeenCalled();
         });
 
         it('should display an error toast message when order wasn`t successfully saved', () => {

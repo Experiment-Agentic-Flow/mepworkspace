@@ -13,7 +13,7 @@ import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { ItemDto } from '../dto/costlibraries/item';
-import { LabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 export class LibraryData {
   id: string;
@@ -21,7 +21,11 @@ export class LibraryData {
   notes: string;
   items: ItemVM[];
   keyQuantityTypes: KeyQuantityType[];
-  crews: LabEqCrewDto[];
+  labEqDbs: LabEqDbDto[];
+  labEqCrews: LabEqCrewDto[];
+  labEqFleets: LabEqCrewDto[];
+  labEqLaborRateTables: LabEqRateTableDto[];
+  labEqEquipmentRateTables: LabEqRateTableDto[];
 
   // These are the available wbsTypes for this cost library, and do not include 
   // any isJobCostCategory wbsTypes (so we can stop filtering them everywhere).  Note that these
@@ -65,7 +69,10 @@ export class LibraryData {
     systemWbses: WbsVM[],
     systemCostTypes: CostTypeVM[],
     keyQuantityTypes: KeyQuantityType[],
-    crews: LabEqCrewDto[],
+    labEqDbs: LabEqDbDto[],
+    labEqCrews: LabEqCrewDto[],
+    labEqLaborRateTables: LabEqRateTableDto[],
+    labEqEquipmentRateTables: LabEqRateTableDto[],
     formulas: Formula[],
     units: UnitWithCode[]
   ): LibraryData {
@@ -130,7 +137,11 @@ export class LibraryData {
     vm.systemWbses = systemWbses ?? [];
     vm.systemCostTypes = systemCostTypes ?? [];
     vm.keyQuantityTypes = keyQuantityTypes ?? [];
-    vm.crews = crews ?? [];
+    vm.labEqCrews = labEqCrews ?? [];
+    vm.labEqDbs = labEqDbs ?? [];
+    vm.labEqCrews = labEqCrews ?? [];
+    vm.labEqLaborRateTables = labEqLaborRateTables ?? [];
+    vm.labEqEquipmentRateTables = labEqEquipmentRateTables ?? [];
 
     // TODO: remove this temp code when we have displayNameConversionUnit established
     vm.systemCostTypes.forEach(ct => {

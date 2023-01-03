@@ -9,12 +9,13 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import {
   AssembliesComponent,
+  AssembliesGuard,
   AssemblyBuilderComponent,
   AssemblyItemsResolverService,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
 const routes: Routes = [
   { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
@@ -36,7 +37,7 @@ const routes: Routes = [
   },
   {
     path: 'assemblies',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -46,11 +47,13 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
     },
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -60,11 +63,13 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
     },
   },
   {
     path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -74,6 +79,7 @@ const routes: Routes = [
         isApplicationIconInteractive: true,
       } as TopBarElements,
       isSidebarShown: false,
+      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
     },
     resolve: { AssemblyItemsResolverService },
   },

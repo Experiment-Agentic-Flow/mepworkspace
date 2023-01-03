@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import {
-  PriceLaborUnitCellTemplateComponent,
   SizeCellTemplateComponent,
   SizeEditCellTemplateComponent,
 } from '@hcworkspace/takeoff/estimate/ui';
@@ -15,16 +14,12 @@ describe('CustomItemGridColumnDefinition', () => {
   const estimateItemServiceStub = MockService(EstimateLineItemService);
 
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      splitPriceAndLaborUnitEnabled$: EMPTY,
-    });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         CustomItemGridColumnDefinition,
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -110,24 +105,6 @@ describe('CustomItemGridColumnDefinition', () => {
           ],
         },
       },
-      {
-        propertyName: 'priceLaborUnit',
-        expected: {
-          dataField: 'priceLaborUnit',
-          alignment: 'right',
-          customCellTemplate: {
-            templateName: 'priceLaborUnitTemplate',
-            component: PriceLaborUnitCellTemplateComponent,
-          },
-          validationRules: [
-            {
-              type: 'range',
-              min: 1,
-              message: 'caption',
-            },
-          ],
-        },
-      },
 
       { propertyName: 'priceUnit', expected: { dataField: 'priceQuantity', alignment: 'right' } },
       { propertyName: 'laborUnit', expected: { dataField: 'laborQuantity', alignment: 'right' } },
@@ -181,12 +158,10 @@ describe('CustomItemGridColumnDefinition', () => {
     });
   });
 
-  describe('Price and labor feature flag is enabled', () => {
+  describe('columns', () => {
     let columnDefinition: CustomItemGridColumnDefinition;
 
     beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
       columnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
     });
 
@@ -196,36 +171,6 @@ describe('CustomItemGridColumnDefinition', () => {
 
     it('should display the labor unit column', () => {
       expect(columnDefinition.laborUnit.visible).toBeTruthy();
-    });
-
-    it('should not display the priceLaborUnit column', () => {
-      expect(columnDefinition.priceLaborUnit.visible).toBeFalsy();
-    });
-
-    it('should disable priceLaborUnit column validation', () => {
-      expect(columnDefinition.priceLaborUnit.validationRules).toEqual([]);
-    });
-  });
-
-  describe('Price and labor unit feature flag is disabled', () => {
-    let columnDefinition: CustomItemGridColumnDefinition;
-
-    beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
-      columnDefinition = TestBed.inject(CustomItemGridColumnDefinition);
-    });
-
-    it('should not display the price unit column', () => {
-      expect(columnDefinition.priceUnit.visible).toBeFalsy();
-    });
-
-    it('should not display the labor unit column', () => {
-      expect(columnDefinition.laborUnit.visible).toBeFalsy();
-    });
-
-    it('should display the priceLaborUnit column', () => {
-      expect(columnDefinition.priceLaborUnit.visible).toBeTruthy();
     });
   });
 });

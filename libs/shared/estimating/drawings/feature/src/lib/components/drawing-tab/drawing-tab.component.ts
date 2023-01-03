@@ -6,6 +6,8 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Router } from '@angular/router';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -19,12 +21,12 @@ export class DrawingTabComponent {
   @Input() selectedDrawing: any;
   @Input() isMultiPageRunPanelOpen: boolean;
   @Input() detachedMode: boolean = false;
-  @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  drawingSearchText;
+  drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
   enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
   constructor(
+    private drawingsFacade: DrawingsFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private toastService: ToastService,
@@ -42,14 +44,12 @@ export class DrawingTabComponent {
     }
   }
 
-  handleDrawingSearch(searchText) {
-    this.drawingSearchText = searchText;
-    this.drawingSearchChanged.emit(searchText);
+  handleDrawingSearch(searchText: string) {
+    this.drawingsFacade.setDrawingsListFilterText(searchText);
   }
 
   clearDrawingSearch() {
-    this.drawingSearchText = '';
-    this.drawingSearchChanged.emit('');
+    this.drawingsFacade.setDrawingsListFilterText('');
   }
 
   onCloseDrawingSelect() {
@@ -61,10 +61,6 @@ export class DrawingTabComponent {
         this.drawingsSelect.close();
       }
     }, 500);
-
-    if (this.drawingSearchText !== '') {
-      this.clearDrawingSearch();
-    }
 
     this.drawingsSelect.blur();
   }

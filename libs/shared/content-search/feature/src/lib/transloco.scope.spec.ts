@@ -35,9 +35,11 @@ describe('Content search transloco scope', () => {
               apply: 'Apply',
               cancel: 'Cancel',
               close: 'Close',
+              showMore: 'Show More',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filters Applied',
+              clear: 'Clear All',
             },
           },
         })
@@ -72,9 +74,11 @@ describe('Content search transloco scope', () => {
               apply: 'Apply',
               cancel: 'Cancel',
               close: 'Close',
+              showMore: 'Show More',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filters Applied',
+              clear: 'Clear All',
             },
           },
         })
@@ -109,9 +113,11 @@ describe('Content search transloco scope', () => {
               apply: 'Übernehmen',
               cancel: 'Abbrechen',
               close: 'Schliessen',
+              showMore: 'Zeig mehr',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Angewandte Filter',
+              clear: 'Alle löschen',
             },
           },
         })
@@ -146,9 +152,11 @@ describe('Content search transloco scope', () => {
               apply: 'Appliquer',
               cancel: 'Annuler',
               close: 'Fermer',
+              showMore: 'Montre plus',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filtres appliqués',
+              clear: 'Tout effacer',
             },
           },
         })

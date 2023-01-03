@@ -15,11 +15,13 @@ import {
 import { LicenseFacade } from './license.facade';
 import { licenseQuery } from './license.selectors';
 
+
 describe('LicenseFacade', () => {
   beforeEach(() => {
     const featureAPI = <any>{
       mepFeatureFlags$: of([
         'TruEst_UKLicense',
+        'TruEst_TopazDiscoveryUK',
         'TruEst_SwissLicense',
         'TruEst_MCAA_Labor',
         'TruEst_IndustrySetting',
@@ -424,6 +426,21 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
+  it('featureTopazDiscoveryUK$ should return whether the current user has the TruEst_TopazDiscoveryUK feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_TopazDiscoveryUK: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureTopazDiscoveryUK$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
   it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -454,20 +471,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureDevPriceLabourUnit$ should return whether the current user has the TruEst_DEV_PriceLabourUnit feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ TruEst_DEV_PriceLabourUnit: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDevPriceLabourUnit$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
 
   it('featureAddTakeoffSaga$ should return whether the current user has the TruEst_Dev_AddTakeoff_Saga feature flag', () => {
     const mockStore = TestBed.inject(Store);

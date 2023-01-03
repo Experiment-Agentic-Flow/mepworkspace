@@ -3,7 +3,7 @@
     "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
     "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
     "deleteSearchFailed": "Erreur lors de la suppression",
-    "deleteMatchSuccess": "Correspondance supprimée"
+    "oneOrMoreResultsDeleted": "Résultat(s) supprimé(s)"
   },
   "toast": {
     "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
@@ -54,6 +54,7 @@
     "uncountedResults": "résultats de recherche non comptés",
     "reviewOnDrawingButton": "Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats",
+    "deleteSelectedResults": "Supprimer les résultats sélectionnés",
     "editSearchButton": "Modifier la recherche",
     "styleLabel": "Style"
   },

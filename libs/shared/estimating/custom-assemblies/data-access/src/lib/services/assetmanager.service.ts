@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@angular/core';
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
 import { Subject, from, Observable, of } from 'rxjs';
+import { distinctUntilChanged } from 'rxjs/operators';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -11,6 +12,7 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   private updatedItemsSubject = new Subject<Item[]>();
   updatedItems$ = this.updatedItemsSubject.asObservable();
+  assemblyIsSaved$ = this.assetManager.assemblySaved$;
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
@@ -55,8 +57,21 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  saveAssembly(name: string, folderId: string, userName: string, accessToken: string): Observable<Assembly> {
-    return from(this.assetManager.saveAssembly(name, folderId, userName, accessToken));
+  saveAssembly(
+    name: string,
+    folderId: string,
+    userName: string,
+    accessToken: string,
+    fileName?: string
+  ): Observable<Assembly> {
+    const assemblyData: AssetData = {
+      assetName: name,
+      parentFolderId: folderId,
+      userName,
+      fileName,
+    };
+
+    return from(this.assetManager.saveAssembly(assemblyData, accessToken));
   }
 
   openAssembly(id: string, accessToken: string) {

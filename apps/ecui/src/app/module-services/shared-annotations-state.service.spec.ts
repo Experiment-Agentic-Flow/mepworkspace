@@ -8,7 +8,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
@@ -25,6 +25,7 @@ import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -57,6 +58,7 @@ describe('SharedAnnotationStateService', () => {
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
     conversionResults$: of(),
+    drawingsListFilterText$: of(),
     loadAll() {},
     loadAllScales() {},
     selectDrawing() {},
@@ -74,6 +76,7 @@ describe('SharedAnnotationStateService', () => {
     clearSelectedDrawingIds() {},
     swapDrawings() {},
     drawingNameExists() {},
+    setDrawingsListFilterText() {},
   };
 
   const scalesFacadeStub = {
@@ -137,6 +140,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ViewsFacade, useFactory: () => viewsFacade },
+        { provide: AnnotationsFacade, useFactory: () => MockService(AnnotationsFacade) },
       ],
     });
   });
@@ -305,6 +309,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.featureStyles$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('featureSaveOverlays$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SaveOverlays: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -558,7 +573,7 @@ describe('SharedAnnotationStateService', () => {
       const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: 'search-Id1',
           className: 'match1',
@@ -675,6 +690,19 @@ describe('SharedAnnotationStateService', () => {
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 
+  describe('setDrawingsListFilterText', () => {
+    it('should call setDrawingsListFilterText from DrawingsFacade', () => {
+      const searchText = 'searchText';
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      const spy = spyOn(drawingsFacadeStub, 'setDrawingsListFilterText');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setDrawingsListFilterText(searchText);
+
+      expect(spy).toHaveBeenCalledOnceWith(searchText);
+    });
+  });
+
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
     const estimate: MEPEstimateDto = <any>{
       id: 'id',
@@ -701,5 +729,39 @@ describe('SharedAnnotationStateService', () => {
     subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(MeasurementSystem.UsScale);
+  });
+
+  it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.updateCurrentAdderOrElevationValue(123);
+
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
+  });
+
+  it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.currentAdderOrElevationValue$ = of(456);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(456);
+  });
+
+  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
+    const searchText = 'searchText';
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.drawingsListFilterText$ = of(searchText);
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.drawingsListFilterText$.subscribe((text) => {
+      expect(text).toEqual(searchText);
+      done();
+    });
   });
 });

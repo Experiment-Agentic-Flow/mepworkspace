@@ -22,10 +22,12 @@
       "applyFilters": "Apply Filters",
       "apply": "Apply",
       "cancel": "Cancel",
-      "close": "Close"
+      "close": "Close",
+      "showMore": "Show More"
     },
     "appliedResultFilterPanel": {
-      "filtersApplied": "Filters Applied"
+      "filtersApplied": "Filters Applied",
+      "clear": "Clear All"
     }
   }
 }

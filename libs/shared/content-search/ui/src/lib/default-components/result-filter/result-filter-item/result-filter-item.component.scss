@@ -1,3 +1,5 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 .filter-title {
   padding-bottom: 5px;
 
@@ -13,13 +15,42 @@
   gap: 10px;
   padding-left: 3px;
 
-  .filter-item-checkbox {
-    flex: 1;
+  .filter-item-description {
+    font-size: 12px;
+    margin-top: 0.25rem;
+    margin-bottom: 0px;
+  }
+}
+
+.show-more {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: $col_trimble_blue;
+  font-weight: 700;
+
+  .ticons {
+    font-size: 17px;
   }
 
-  .filter-item-description {
-    flex: 2 100%;
-    font-size: 12px;
-    margin-top: 3px;
+  .show-more-text {
+    font-size: 10px;
   }
+
+  &:hover {
+    cursor: pointer;
+
+    .show-more-text {
+      text-decoration: underline;
+    }
+  }
+}
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 175px;
 }
