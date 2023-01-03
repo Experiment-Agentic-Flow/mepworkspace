@@ -452,7 +452,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 */
 
   get isCreateDisableButton(): boolean {
-    if(this.table.selectedRow && (this.table.selectedRow.codeLogic.hasValue || (this.table.id === TableId.databases && this.table.selectedRow.nameLogic.hasValue)) && this.disableCreateButton){
+    if(this.table.selectedRow && (this.table.selectedRow.codeLogic.hasValue || (this.table.tableType === TableType.databases && this.table.selectedRow.nameLogic.hasValue)) && this.disableCreateButton){
       this.disableCreateButton = false;
     }
     return this.disableCreateButton;

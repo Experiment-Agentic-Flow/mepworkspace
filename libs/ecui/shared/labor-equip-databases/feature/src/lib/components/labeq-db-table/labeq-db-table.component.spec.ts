@@ -102,7 +102,7 @@ describe('LabEqDbTableComponent', () => {
         component.table.items = items.map(item => new LabEqItemRow(TableType.databases, item));
 
         databaseTable.selectedId = "item2";
-        component.table.selectedRow = new LabEqItemRow(TableId.databases, new LabEqDbDto());
+        component.table.selectedRow = new LabEqItemRow(TableType.databases, new LabEqDbDto());
         component.table.selectedRow.codeLogic = new TextInputLogic();
         component.table.selectedRow.nameLogic = new TextInputLogic();
         fixture.detectChanges();
