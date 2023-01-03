@@ -85,7 +85,7 @@ export enum LabEqDbsActionTypes {
 
   // Blends
   LoadBlendedRateTable = '[LabEqDbs] Load BlendedRateTable',
-  BlendedRateTableLoaded = '[LabEqDbs] BlendedRateTable Loaded',
+  BlendedRateTablesLoaded = '[LabEqDbs] BlendedRateTables Loaded',
   BlendedRateTableLoadError = '[LabEqDbs] BlendedRateTable Load Error',
 
   CreateBlendedRateTable = '[LabEqDbs] BlendedRateTable Create',
@@ -100,40 +100,40 @@ export enum LabEqDbsActionTypes {
   BlendedRateTableDeleted = '[LabEqDbs] BlendedRateTable Deleted',
   BlendedRateTableDeleteError = '[LabEqDbs] BlendedRateTable Delete Error',  
 
-  // Ratetable
-  LoadRatetable = '[LabEqDbs] Load Ratetables',
-  RatetableLoaded = '[LabEqDbs] Ratetables Loaded',
-  RatetableLoadError = '[LabEqDbs] Ratetables Load Error',
-  SelectedRatetableIdChanged = '[LabEqDbs] Set Selected Ratetable Id',
+  // RateTable
+  LoadRateTable = '[LabEqDbs] Load RateTables',
+  RateTablesLoaded = '[LabEqDbs] RateTables Loaded',
+  RateTableLoadError = '[LabEqDbs] RateTables Load Error',
+  SelectedRateTableIdChanged = '[LabEqDbs] Set Selected RateTable Id',
 
-  CreateRatetable = '[LabEqDbs] Ratetable Create',
-  RatetableCreated = "[LabEqDbs] Ratetable Created",
-  RatetableCreateError = "[LabEqDbs] Ratetable Create Error",
+  CreateRateTable = '[LabEqDbs] RateTable Create',
+  RateTableCreated = "[LabEqDbs] RateTable Created",
+  RateTableCreateError = "[LabEqDbs] RateTable Create Error",
 
-  RatetableUpdate = "[LabEqDbs] Ratetable Update",
-  RatetableUpdated = "[LabEqDbs] Ratetable Updated",
-  RatetableUpdateError = "[LabEqDbs] Ratetable Update Error",
+  RateTableUpdate = "[LabEqDbs] RateTable Update",
+  RateTableUpdated = "[LabEqDbs] RateTable Updated",
+  RateTableUpdateError = "[LabEqDbs] RateTable Update Error",
 
-  RatetableDelete = '[LabEqDbs] Ratetable Delete',
-  RatetableDeleted = '[LabEqDbs] Ratetable Deleted',
-  RatetableDeleteError = '[LabEqDbs] Ratetable Delete Error',
+  RateTableDelete = '[LabEqDbs] RateTable Delete',
+  RateTableDeleted = '[LabEqDbs] RateTable Deleted',
+  RateTableDeleteError = '[LabEqDbs] RateTable Delete Error',
 
-  // RatetableMembers
-  LoadRatetableMembers = '[LabEqDbs] Load Ratetable Members',
-  RatetableMembersLoaded = '[LabEqDbs] Ratetable Members Loaded',
-  RatetableMembersLoadError = '[LabEqDbs] Ratetable Members Load Error',
+  // RateTableMembers
+  LoadRateTableMembers = '[LabEqDbs] Load RateTable Members',
+  RateTableMembersLoaded = '[LabEqDbs] RateTable Members Loaded',
+  RateTableMembersLoadError = '[LabEqDbs] RateTable Members Load Error',
 
-  CreateRatetableMembers = '[LabEqDbs] Ratetable Members Create',
-  RatetableMembersCreated = "[LabEqDbs] Ratetable Members Created",
-  RatetableMembersCreateError = "[LabEqDbs] Ratetable Members Create Error",
+  CreateRateTableMember = '[LabEqDbs] RateTable Member Create',
+  RateTableMemberCreated = "[LabEqDbs] RateTable Member Created",
+  RateTableMemberCreateError = "[LabEqDbs] RateTable Member Create Error",
 
-  RatetableMembersUpdate = "[LabEqDbs] Ratetable Members Update",
-  RatetableMembersUpdated = "[LabEqDbs] Ratetable Members Updated",
-  RatetableMembersUpdateError = "[LabEqDbs] Ratetable Members Update Error",
+  RateTableMemberUpdate = "[LabEqDbs] RateTable Member Update",
+  RateTableMemberUpdated = "[LabEqDbs] RateTable Member Updated",
+  RateTableMemberUpdateError = "[LabEqDbs] RateTable Member Update Error",
 
-  RatetableMembersDelete = '[LabEqDbs] Ratetable Members Delete',
-  RatetableMembersDeleted = '[LabEqDbs] Ratetable Members Deleted',
-  RatetableMembersDeleteError = '[LabEqDbs] Ratetable Members Delete Error',
+  RateTableMembersDelete = '[LabEqDbs] RateTable Members Delete',
+  RateTableMembersDeleted = '[LabEqDbs] RateTable Members Deleted',
+  RateTableMembersDeleteError = '[LabEqDbs] RateTable Members Delete Error',
 }
 
 //Load LabEqDb
@@ -188,7 +188,7 @@ export const CrewDeleteError  = createAction(LabEqDbsActionTypes.CrewDeleteError
 
 //BlendedRateTable
 export const LoadBlendedRateTable = createAction(LabEqDbsActionTypes.LoadBlendedRateTable , props<{ payload: string}>());
-export const BlendedRateTableLoaded = createAction(LabEqDbsActionTypes.BlendedRateTableLoaded , props<{ payload: LabEqBlendedRateTableDto[]}>());
+export const BlendedRateTablesLoaded = createAction(LabEqDbsActionTypes.BlendedRateTablesLoaded , props<{ payload: LabEqBlendedRateTableDto[]}>());
 export const BlendedRateTableLoadError = createAction(LabEqDbsActionTypes.BlendedRateTableLoadError , props<{ error: any}>());
 
 /** Create BlendedRateTable */
@@ -300,46 +300,46 @@ export const TradeDelete  = createAction(LabEqDbsActionTypes.TradeDelete , props
 export const TradeDeleted  = createAction(LabEqDbsActionTypes.TradeDeleted , props<{ id: string }>());
 export const TradeDeleteError  = createAction(LabEqDbsActionTypes.TradeDeleteError , props<{ error: any }>());
 
-/** Load Ratetable */
-export const LoadRatetables = createAction(LabEqDbsActionTypes.LoadRatetable, props<{ payload:string}>());
-export const RatetablesLoadError = createAction(LabEqDbsActionTypes.RatetableLoadError, props<{ error: any }>());
-export const RatetablesLoaded = createAction(LabEqDbsActionTypes.RatetableLoaded, props<{ payload: LabEqRateTableDto[] }>());
-export const SelectedRatetableIdChanged = createAction(LabEqDbsActionTypes.SelectedRatetableIdChanged, props<{ id: string }>());
+/** Load RateTable */
+export const LoadRateTables = createAction(LabEqDbsActionTypes.LoadRateTable, props<{ payload:string}>());
+export const RateTablesLoadError = createAction(LabEqDbsActionTypes.RateTableLoadError, props<{ error: any }>());
+export const RateTablesLoaded = createAction(LabEqDbsActionTypes.RateTablesLoaded, props<{ payload: LabEqRateTableDto[] }>());
+export const SelectedRateTableIdChanged = createAction(LabEqDbsActionTypes.SelectedRateTableIdChanged, props<{ id: string }>());
 
-/** Create Ratetable */
-export const CreateRatetable = createAction(LabEqDbsActionTypes.CreateRatetable, props<{ payload: LabEqRateTableDto }>());
-export const RatetableCreated = createAction(LabEqDbsActionTypes.RatetableCreated, props<{ payload: LabEqRateTableDto }>());
-export const RatetableCreateError  = createAction(LabEqDbsActionTypes.RatetableCreateError , props<{ payload: LabEqRateTableDto, error: any }>());
+/** Create RateTable */
+export const CreateRateTable = createAction(LabEqDbsActionTypes.CreateRateTable, props<{ payload: LabEqRateTableDto }>());
+export const RateTableCreated = createAction(LabEqDbsActionTypes.RateTableCreated, props<{ payload: LabEqRateTableDto }>());
+export const RateTableCreateError  = createAction(LabEqDbsActionTypes.RateTableCreateError , props<{ payload: LabEqRateTableDto, error: any }>());
 
-/** Update Ratetable */
-export const RatetableUpdate  = createAction(LabEqDbsActionTypes.RatetableUpdate , props<{ payload: LabEqRateTableDto }>());
-export const RatetableUpdated  = createAction(LabEqDbsActionTypes.RatetableUpdated , props<{ payload: LabEqRateTableDto }>());
-export const RatetableUpdateError  = createAction(LabEqDbsActionTypes.RatetableUpdateError , props<{ payload: LabEqRateTableDto, error: any }>());
+/** Update RateTable */
+export const RateTableUpdate  = createAction(LabEqDbsActionTypes.RateTableUpdate , props<{ payload: LabEqRateTableDto }>());
+export const RateTableUpdated  = createAction(LabEqDbsActionTypes.RateTableUpdated , props<{ payload: LabEqRateTableDto }>());
+export const RateTableUpdateError  = createAction(LabEqDbsActionTypes.RateTableUpdateError , props<{ payload: LabEqRateTableDto, error: any }>());
 
-/** Delete Ratetable */
-export const RatetableDelete  = createAction(LabEqDbsActionTypes.RatetableDelete , props<{ id: string }>());
-export const RatetableDeleted  = createAction(LabEqDbsActionTypes.RatetableDeleted , props<{ id: string }>());
-export const RatetableDeleteError  = createAction(LabEqDbsActionTypes.RatetableDeleteError , props<{ error: any }>());
+/** Delete RateTable */
+export const RateTableDelete  = createAction(LabEqDbsActionTypes.RateTableDelete , props<{ id: string }>());
+export const RateTableDeleted  = createAction(LabEqDbsActionTypes.RateTableDeleted , props<{ id: string }>());
+export const RateTableDeleteError  = createAction(LabEqDbsActionTypes.RateTableDeleteError , props<{ error: any }>());
 
-/** Load RatetableMembers */
-export const LoadRatetableMembers = createAction(LabEqDbsActionTypes.LoadRatetableMembers, props<{ payload:string}>());
-export const RatetableMembersLoadError = createAction(LabEqDbsActionTypes.RatetableMembersLoadError, props<{ error: any }>());
-export const RatetableMembersLoaded = createAction(LabEqDbsActionTypes.RatetableMembersLoaded, props<{ payload: LabEqRateTableMemberDto[] }>());
+/** Load RateTableMembers */
+export const LoadRateTableMembers = createAction(LabEqDbsActionTypes.LoadRateTableMembers, props<{ payload:string}>());
+export const RateTableMembersLoadError = createAction(LabEqDbsActionTypes.RateTableMembersLoadError, props<{ error: any }>());
+export const RateTableMembersLoaded = createAction(LabEqDbsActionTypes.RateTableMembersLoaded, props<{ payload: LabEqRateTableMemberDto[] }>());
 
-/** Create RatetableMembers */
-export const CreateRatetableMembers = createAction(LabEqDbsActionTypes.CreateRatetableMembers, props<{ payload: LabEqRateTableMemberDto }>());
-export const RatetableMembersCreated = createAction(LabEqDbsActionTypes.RatetableMembersCreated, props<{ payload: LabEqRateTableMemberDto }>());
-export const RatetableMembersCreateError  = createAction(LabEqDbsActionTypes.RatetableMembersCreateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
+/** Create RateTableMember */
+export const CreateRateTableMember = createAction(LabEqDbsActionTypes.CreateRateTableMember, props<{ payload: LabEqRateTableMemberDto }>());
+export const RateTableMemberCreated = createAction(LabEqDbsActionTypes.RateTableMemberCreated, props<{ payload: LabEqRateTableMemberDto }>());
+export const RateTableMemberCreateError  = createAction(LabEqDbsActionTypes.RateTableMemberCreateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
 
-/** Update RatetableMembers */
-export const RatetableMembersUpdate  = createAction(LabEqDbsActionTypes.RatetableMembersUpdate , props<{ payload: LabEqRateTableMemberDto }>());
-export const RatetableMembersUpdated  = createAction(LabEqDbsActionTypes.RatetableMembersUpdated , props<{ payload: LabEqRateTableMemberDto }>());
-export const RatetableMembersUpdateError  = createAction(LabEqDbsActionTypes.RatetableMembersUpdateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
+/** Update RateTableMember */
+export const RateTableMemberUpdate  = createAction(LabEqDbsActionTypes.RateTableMemberUpdate , props<{ payload: LabEqRateTableMemberDto }>());
+export const RateTableMemberUpdated  = createAction(LabEqDbsActionTypes.RateTableMemberUpdated , props<{ payload: LabEqRateTableMemberDto }>());
+export const RateTableMemberUpdateError  = createAction(LabEqDbsActionTypes.RateTableMemberUpdateError , props<{ payload: LabEqRateTableMemberDto, error: any }>());
 
-/** Delete RatetableMembers */
-export const RatetableMembersDelete  = createAction(LabEqDbsActionTypes.RatetableMembersDelete , props<{ ids: string[] }>());
-export const RatetableMembersDeleted  = createAction(LabEqDbsActionTypes.RatetableMembersDeleted , props<{ ids: string[] }>());
-export const RatetableMembersDeleteError  = createAction(LabEqDbsActionTypes.RatetableMembersDeleteError , props<{ error: any }>());
+/** Delete RateTableMembers */
+export const RateTableMembersDelete  = createAction(LabEqDbsActionTypes.RateTableMembersDelete , props<{ ids: string[] }>());
+export const RateTableMembersDeleted  = createAction(LabEqDbsActionTypes.RateTableMembersDeleted , props<{ ids: string[] }>());
+export const RateTableMembersDeleteError  = createAction(LabEqDbsActionTypes.RateTableMembersDeleteError , props<{ error: any }>());
 
 export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDuplicateError | ClearLabEqDbUpdateError | ClearCreatedLabEqDb |
   RestoreLabEqDb | LabEqDbRestored | LabEqDbRestoreError | LabEqDbHardDelete | LabEqDbHardDeleted | LabEqDbHardDeleteError | ClearRestoredLabEqDb | ClearDeletedLabEqDb | ClearLabEqDb | ClearDuplicatedLabEqDb | ClearUpdatedLabEqDb;
@@ -377,12 +377,12 @@ export const fromLabEqDbsActions = {
   ClearLabEqDb,
   ClearDuplicatedLabEqDb,
   ClearCreatedLabEqDb,
-  CreateRatetable,
-  RatetableCreated,
-  RatetableUpdate,
-  RatetableUpdated,
-  RatetableUpdateError,
-  RatetableDelete,
-  RatetableDeleted,
-  RatetableDeleteError,
+  CreateRateTable: CreateRateTable,
+  RateTableCreated: RateTableCreated,
+  RateTableUpdate: RateTableUpdate,
+  RateTableUpdated: RateTableUpdated,
+  RateTableUpdateError: RateTableUpdateError,
+  RateTableDelete: RateTableDelete,
+  RateTableDeleted: RateTableDeleted,
+  RateTableDeleteError: RateTableDeleteError,
 };
