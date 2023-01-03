@@ -1,0 +1,25 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/mep-auto-select/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-auto-select/**/*.ts"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-auto-select/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-auto-select/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-auto-select/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-mep-auto-select"]
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}
