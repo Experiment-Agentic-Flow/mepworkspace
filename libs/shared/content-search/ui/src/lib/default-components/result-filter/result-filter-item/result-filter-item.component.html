@@ -1,7 +1,21 @@
-<div class="filter-title">
-  <label class="filter-title-label"> {{ filterCategory.filterTitle }}</label>
-</div>
-<div class="filter-item" *ngFor="let filterItem of filterCategoryItems">
-  <input type="checkbox" class="filter-item-checkbox" (change)="onFilterItemSelectionChanged()" [(ngModel)]="filterItem.isSelected" />
-  <label class="filter-item-description"> {{ filterItem.description }}</label>
+<div class="result-filter-item" *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
+  <div class="filter-title">
+    <label class="filter-title-label"> {{ filterCategory.filterTitle }}</label>
+  </div>
+  <div class="filter-item" *ngFor="let filterItem of filterCategoryItems">
+    <input
+      type="checkbox"
+      class="filter-item-checkbox"
+      (change)="onFilterItemSelectionChanged()"
+      [(ngModel)]="filterItem.isSelected"
+    />
+    <label #filterDescription class="filter-item-description truncate"> {{ filterItem.description }}</label>
+    <dx-tooltip [target]="filterDescription" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      {{ filterItem.description }}
+    </dx-tooltip>
+  </div>
+  <div class="show-more" *ngIf="isShowMoreFiltersVisible" (click)="showMoreFilters()">
+    <i class="ticons ticons-chevron_down"> </i>
+    <div class="show-more-text">{{ t('showMore') }}</div>
+  </div>
 </div>

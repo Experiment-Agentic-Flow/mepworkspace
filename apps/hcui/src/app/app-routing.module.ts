@@ -62,7 +62,7 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -293,6 +293,7 @@ const appRoutes: Routes = [
   {
     path: 'assembly-builder',
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
@@ -306,6 +307,7 @@ const appRoutes: Routes = [
   {
     path: 'assembly-builder/:assemblyId',
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
