@@ -50,7 +50,6 @@ describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
   class mockContentSearchComponent {
     @Input() options: ContentSearchOptions = new ContentSearchOptions();
-    @Input() scopeRegistrationDelay: number;
     @Output() searchReady = new EventEmitter<any>();
   }
 
