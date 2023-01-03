@@ -17,9 +17,7 @@ import { StateService } from '../../application-services/state.service';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
-  let featureFlagDataSubject: BehaviorSubject<any>;
   beforeEach(() => {
-    featureFlagDataSubject = new BehaviorSubject({});
     translationLoaded = false;
     const translocoServiceStub = MockService(TranslocoService, <any>{
       selectTranslate(key) {
@@ -68,8 +66,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       },
     });
     const stateServiceStub = MockService(StateService, {
-      featureFlagData$: featureFlagDataSubject.asObservable(),
-      isFlagsLoaded$: of(true),
+      isDiscoveryDrillDownEnabled$: of(false)
     });
 
     TestBed.configureTestingModule({
@@ -127,33 +124,37 @@ describe('Discovery NA Electrical Content Provider', () => {
             property: 'TradeDisciplines',
             values: ['Electrical'],
           },
-        ])
+        ], false)
         .and.returnValue(expectedAdapter);
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
       expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
 
-    it('should configure the content search adapter with filter categories enabled when drilldown feature flag is enabled', () => {
-      featureFlagDataSubject.next({ TruEst_TopazDiscoveryDrilldowns: true });
-      translationLoaded = true;
-      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
-      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
-      spyOn(searchAdapterFactory, 'createAdapter')
-        .withArgs([
-          {
-            property: 'ContinentCode',
-            values: ['NA'],
-          },
-          {
-            property: 'TradeDisciplines',
-            values: ['Electrical'],
-          },
-        ])
-        .and.returnValue(expectedAdapter);
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+    it('should configure the content search adapter with filter categories disabled when drilldown feature flag is disabled', () => {
+      const flagSubject = new BehaviorSubject(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
 
-      expect(subject.contentSearchConfig.searchAdapter.filterCategoriesSupported).toBeTruthy();
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), false);
+    });
+
+    it('should configure the content search adapter with filter categories enabled when drilldown feature flag is enabled', () => {
+      const flagSubject = new BehaviorSubject(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), true);
     });
 
     describe('Results Component Configuration', () => {
