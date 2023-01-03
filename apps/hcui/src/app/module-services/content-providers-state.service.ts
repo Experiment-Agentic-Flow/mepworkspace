@@ -5,6 +5,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
+import { filter, map, switchMap, switchMapTo, take, withLatestFrom } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
@@ -15,6 +16,7 @@ export class ContentProvidersStateService extends StateService {
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
+  isDiscoveryDrillDownEnabled$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
@@ -25,5 +27,10 @@ export class ContentProvidersStateService extends StateService {
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
+
+    this.isDiscoveryDrillDownEnabled$ = licenseFacade.flagsLoaded$.pipe(
+      switchMapTo(licenseFacade.featureFlagData$),
+      map((data) => data.TruEst_TopazDiscoveryDrilldowns)
+    );
   }
 }

@@ -6,6 +6,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
+  DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -26,17 +27,6 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     private stateService: StateService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-    const discoverySearchAdapter = this.adapterFactory.createAdapter([
-      {
-        property: 'ContinentCode',
-        values: ['NA'],
-      },
-      {
-        property: 'TradeDisciplines',
-        values: ['Electrical'],
-      },
-    ]);
-
     const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
     const translationKeys = [
       'providerName',
@@ -50,14 +40,22 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       'priceUnit',
     ];
 
-    this.stateService.featureFlagData$
+    let discoverySearchAdapter: DiscoverySearchAdapter;
+    this.stateService.isDiscoveryDrillDownEnabled$
       .pipe(
-        withLatestFrom(this.stateService.isFlagsLoaded$),
-        filter(([data, isFlagsLoaded]) => isFlagsLoaded && data.TruEst_TopazDiscoveryDrilldowns),
         take(1)
       )
-      .subscribe(() => {
-        discoverySearchAdapter.filterCategoriesSupported = true;
+      .subscribe((isDiscoveryDrillDownsEnabled) => {
+        discoverySearchAdapter = this.adapterFactory.createAdapter([
+          {
+            property: 'ContinentCode',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: ['Electrical'],
+          },
+        ], isDiscoveryDrillDownsEnabled);
       });
 
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
