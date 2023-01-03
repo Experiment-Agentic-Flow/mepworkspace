@@ -16,6 +16,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     //Elements
     private By _byAddTakeoffButton = By.XPath("//button[.='addTakeoff']");
     private By _byDebugToolsButton = By.Id("canvasToolDebugTool");
+    private By _byLinkExistingTakeoffAnnotationButton = By.ClassName("theme-button-primary");
     private By _byTakeoffIdTextField = By.CssSelector("[class=\"ng-untouched ng-pristine ng-valid\"]");
     private By _byTakeoffModeCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byTakeoffModeDropdown = By.ClassName("ng-arrow-wrapper");
@@ -23,6 +24,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     // IWebElement elements
     private IWebElement AddTakeoffButton => WebDriver.FindElement(_byAddTakeoffButton);
     private IWebElement DebugToolsButton => WebDriver.FindElement(_byDebugToolsButton);
+    private IWebElement LinkExistingTakeoffAnnotationButton => WebDriver.FindElements(_byLinkExistingTakeoffAnnotationButton).ElementAt(1);
     private IWebElement TakeoffIdTextField => WebDriver.FindElements(_byTakeoffIdTextField).ElementAt(0);
     private IWebElement TakeoffModeDropdown => WebDriver.FindElements(_byTakeoffModeDropdown).ElementAt(4);
 
@@ -32,6 +34,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     //Methods
     public void ClickAddTakeoffButton() => ActionsHelper.Click(AddTakeoffButton);
     public void ClickDebugToolsButton() => ActionsHelper.Click(DebugToolsButton);
+    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(LinkExistingTakeoffAnnotationButton);
     public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickSpecificRecord(TakeoffModeCombobox, takeoffMode);
     public void ClickTakeoffModeDropdown() => ActionsHelper.Click(TakeoffModeDropdown);
     public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.ClearAndSendKeys(TakeoffIdTextField, takeoffId);

@@ -428,7 +428,7 @@ describe('Orchestration effects', () => {
       lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
         unitPrice: 10,
         labor: 20,
-        priceLaborUnit: 5,
+        priceQuantity: 5,
         quantity: 3,
         isAssembly: false,
       });
@@ -462,8 +462,8 @@ describe('Orchestration effects', () => {
       lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
         unitPrice: 10,
         labor: 20,
-        priceLaborUnit: 5,
         quantity: 3,
+        priceQuantity: 5,
         isAssembly: false,
       });
       drawingsFacade.allDrawings$ = of([
@@ -817,16 +817,25 @@ describe('Orchestration effects', () => {
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.selectEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
+
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+
+      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+      }));
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
+      
+      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+      }));
     });
   });
 
@@ -1115,21 +1124,6 @@ describe('Orchestration effects', () => {
       expect(effect.saveAnnotationGroupBySagaSuccess$).toBeObservable(
         cold('b', {
           b: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
-        })
-      );
-    });
-
-    it('should return initializeStateForSagaTakeoff on saveTakeoffBySagaCompleted', () => {
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.saveTakeoffBySagaCompleted$).toBeObservable(
-        cold('(ab)', {
-          a: EstimateTakeoffActions.initializeStateForSagaTakeoff(),
-          b: GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
         })
       );
     });

@@ -297,7 +297,7 @@
                       [isAnEmptyRow]="!selectedRowIsQuantifiable"
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
-                      [variableLinkStatus]="variablesLink"
+                      [variableLinkStatus]="variablesLinks"
                       (onAdd)="onAdd($event)"
                       (onSubtract)="onSubtract($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
@@ -388,7 +388,16 @@
       [style]="editEstimateDialogStyle" #itemExplorerDialog>
       <twineworkspace-item-explorer #itemExplorer [id]="'item-explorer-dialog'" (close)="hideItemExplorer($event)"
       ></twineworkspace-item-explorer>
-      <!-- [estimateItem]="estimateItemForItemExplorer"></twineworkspace-item-explorer> -->
+    </twineworkspace-bs-component-modal>
+
+    <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
+      [style]="chooseCrewDialogStyle" #chooseCrewDialog>
+      <twineworkspace-choose-crew 
+        #chooseCrewComponent 
+        [id]="'choose-crew-dialog'" 
+        (onClickOK)="assignChosenCrew($event)" 
+        (onClickCancel)="hideChooseCrew()"
+      ></twineworkspace-choose-crew>
     </twineworkspace-bs-component-modal>
   </div>
 

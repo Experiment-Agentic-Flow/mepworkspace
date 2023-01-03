@@ -39,7 +39,7 @@ import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { TypeId } from '../../data/TypeId';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { LabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
   selector: 'twineworkspace-item-explorer',
@@ -66,7 +66,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.imageUploaded = true;
 
       this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll();      
-      this.crews = estimateItem.estimate.labEqCrews.getAll() as LabEqCrewDto[];      
+      this.labEqCrews = estimateItem.estimate.labEqCrews.getAll() as LabEqCrewDto[];      
+      this.labEqFleets = estimateItem.estimate.labEqFleets.getAll() as LabEqCrewDto[];      
+      this.labEqDbs = estimateItem.estimate.labEqDatabases.getAll() as LabEqDbDto[];      
+      this.labEqLaborRateTables = estimateItem.estimate.labEqLaborRateTables.getAll() as LabEqRateTableDto[];      
+      this.labEqEquipmentRateTables = estimateItem.estimate.labEqEquipmentRateTables.getAll() as LabEqRateTableDto[];      
       
       this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();      
       if (this.keyQuantityTypes.length === 0) 
@@ -105,7 +109,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
         wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}) as unknown as WbsTypeVM[],
         keyQuantityTypes: this.keyQuantityTypes,
         costCenters: [],
-        crews: this.crews,
+        labEqCrews: this.labEqCrews,
+        labEqFleets: this.labEqFleets,
+        labEqLaborRateTables: this.labEqLaborRateTables,
+        labEqEquipmentRateTables: this.labEqEquipmentRateTables,
+        labEqDbs: this.labEqDbs,
         systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
       };
       this.itemRow = new ItemRow(estimateItem, this.collections, []);
@@ -142,7 +150,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   units: UnitWithCode[] = [];
   formulas: Formula[] = [];
   wbsHierarchies: WbsHierarchy[] = [];
-  crews: LabEqCrewDto[] = [];
+  labEqDbs: LabEqDbDto[] = [];
+  labEqCrews: LabEqCrewDto[] = [];
+  labEqFleets: LabEqCrewDto[] = [];
+  labEqLaborRateTables: LabEqRateTableDto[] = [];
+  labEqEquipmentRateTables: LabEqRateTableDto[] = [];
   keyQuantityTypes: KeyQuantityType[];
   private unsubscribe = new Subject<void>();
   errorCode: string;
@@ -182,7 +194,11 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       costCenters: [],
       systemCostTypes: [],
       keyQuantityTypes: [], 
-      crews: [],
+      labEqDbs: [],
+      labEqCrews: [],
+      labEqFleets: [],
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],  
       formulas: []
     };
     this.itemColumnInfos = [...this.allItemColumnInfos];    

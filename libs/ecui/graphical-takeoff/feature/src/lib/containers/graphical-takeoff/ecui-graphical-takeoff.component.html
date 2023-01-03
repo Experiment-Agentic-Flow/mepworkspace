@@ -2,21 +2,25 @@
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container>
     <mep-drawings-canvas-base #canvasBase
-      [isAnnotationPropertiesVisible]="false"
+      [customAnnotationPropertiesPanel]="customPanelTemplate"
       [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
       (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
+      (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
     >
     </mep-drawings-canvas-base>
-    <mep-ecui-annotation-properties
-      style.display="block"
-      [unitByCodeRepository]="unitByCodeRepository"
-      [selectedEstimateItem]="selectedEstimateItem"
-      (isInvalidLink)="isInvalidLink($event)"
-      >
-    </mep-ecui-annotation-properties>
   </ng-container>
 </div>
+
+<ng-template #customPanelTemplate>
+  <ecui-takeoff-calculator  
+  [unitByCodeRepository]="unitByCodeRepository"
+  [selectedEstimateItem]="selectedEstimateItem"
+  [unlinkDetails]="unlinkDetails"
+  (isInvalidLink)="isInvalidLink($event)"
+  (onSelectedAnnotationGroup)="onSelectedAnnotationGroup($event)">
+  </ecui-takeoff-calculator>
+</ng-template>
 
 <bs-simple-modal #annotationCantLinkModal [id]="'annotationCantLinkModal'"></bs-simple-modal>

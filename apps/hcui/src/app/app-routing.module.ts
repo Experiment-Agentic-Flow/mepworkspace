@@ -59,9 +59,10 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -279,10 +280,11 @@ const appRoutes: Routes = [
   {
     path: 'assemblies',
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -290,11 +292,13 @@ const appRoutes: Routes = [
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
@@ -302,11 +306,13 @@ const appRoutes: Routes = [
   },
   {
     path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },

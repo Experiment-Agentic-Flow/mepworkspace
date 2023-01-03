@@ -166,13 +166,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderDetailsChanged(order: OrderViewModel) {
-    this.order = order;
+    this.ordersFacade.orderDetailsChanged(order);
     this.hasUnsavedChanges$.next(true);
-  }
-
-  onOrderStatusChanged(newStatus: OrderStatusEnum) {
-    this.order.status = newStatus;
-    this.checkOrderStatus(this.order);
   }
 
   onOrderLineChanged() {
@@ -193,10 +188,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.ordersFacade.orderSelected(orderId);
         }
       });
-  }
-
-  onOrderEmailToSupplierCheckChanged(event) {
-    this.isOrderEmailToSupplier$.next(event);
   }
 
   onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
@@ -461,7 +452,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
     };
 
-    this.ordersFacade.sendOrder(this.order, emailRequest);
+    this.ordersFacade.sendOrder(emailRequest);
 
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
@@ -477,7 +468,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private saveOrder() {
     this.isBusy = true;
-    this.ordersFacade.saveOrder(this.order);
+    this.ordersFacade.saveOrder();
 
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;

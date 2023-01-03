@@ -153,7 +153,6 @@ describe('AssembliesFacade', () => {
       size: '1/2',
       price: 250,
       labor: 12,
-      priceLaborUnit: 10,
       priceUnit: 1,
       laborUnit: 10,
       id: '11',
@@ -258,8 +257,7 @@ describe('AssembliesFacade', () => {
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const selectedAssembly: Assembly = {
-      assemblyDescription: 'descr',
+    const selectedAssembly: Assembly = {      
       assetName: 'name',
       createdBy: 'smb',
       createdDate: new Date().toString(),
@@ -306,7 +304,6 @@ describe('AssembliesFacade', () => {
         size: '12',
         price: 10,
         labor: 1,
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',

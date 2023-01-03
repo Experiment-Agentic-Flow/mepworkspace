@@ -15,7 +15,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { BnNgIdleService } from 'bn-ng-idle';
@@ -28,7 +28,7 @@ import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
 import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
-import { UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
+import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 
 @Component({
   selector: 'twine-root',
@@ -80,9 +80,11 @@ export class AppComponent implements OnInit {
   }
   estimateDtos: MEPEstimateDto[];
   idleTimeout: number = 0;
-  browserRefresh = "browserRefresh";
+  browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
-  
+  estimateId: string;
+  disableApplication = false;
+
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
   }
@@ -93,24 +95,26 @@ export class AppComponent implements OnInit {
     else this.menuWidth = this.menuWidths[1];
   }
 
-  @HostListener("window:beforeunload", ["$event"])
+  @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler(event: FocusEvent): void {
     this.saveAndClearTabMultiWindowService();
-    localStorage.setItem(this.closeTabs, "true");
+    localStorage.setItem(this.closeTabs, 'true');
   }
 
-  @HostListener("window:unload", ["$event"])
+  @HostListener('window:unload', ['$event'])
   unloadHandler(event: FocusEvent): void {
     this.saveAndClearTabMultiWindowService();
     localStorage.removeItem(this.closeTabs);
     localStorage.removeItem(this.browserRefresh);
   }
 
-  private saveAndClearTabMultiWindowService(){
-    this.multiWindowService.saveWindow();
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.clear();
+  private saveAndClearTabMultiWindowService() {
+    let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+    if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
+      localStorage.setItem(this.estimateId + "-parentTabId", undefined);
     }
+    this.multiWindowService.saveWindow();
+    this.multiWindowService.clear();
   }
 
   constructor(
@@ -171,11 +175,6 @@ export class AppComponent implements OnInit {
       }
       this.showEstimateHeader(undefined);
     });
-    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
-      if(event.key == "closeTabs" && event.newValue == "true" && !this.localStorage.getItem("browserRefresh")){
-        window.close();
-      }
-    });
 
     router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
@@ -187,9 +186,9 @@ export class AppComponent implements OnInit {
   ngOnInit() {
     //condition not used hence commented
     // if (this.idleTimeout > 0) {
-      // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
-      //  if (isTimedOut) this.signOut();
-      // });
+    // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
+    //  if (isTimedOut) this.signOut();
+    // });
     // }
     this.removeApstrinic();
 
@@ -255,22 +254,24 @@ export class AppComponent implements OnInit {
           if (/*valid &&*/ flagsLoaded && data != null) {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
             let selectedNavMenu: string;
-            this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
-              selectedNavMenu = userDataModelValue.selectedNavMenu;
-            });
-            
+            this.userAppSettingManager
+              .getSettings()
+              .pipe(take(1))
+              .subscribe((userDataModelValue) => {
+                selectedNavMenu = userDataModelValue.selectedNavMenu;
+              });
+
             if (data['Twine_Estimate'] && data['Twine_CostLib']) {
-               if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
+              if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
                 this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_Project') data.selected = true;
                 });
-              } else if(selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
+              } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
                 this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_CostLib') data.selected = true;
                 });
-              }
-              else {
-                  this.featureMenuItems.find((data) => {
+              } else {
+                this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_Estimate') {
                     data.selected = true;
                   }
@@ -321,11 +322,9 @@ export class AppComponent implements OnInit {
     });
 
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
+      this.estimateId = id;
       if (this.location.path().match(this.drawingsURL)) {
         this.multiWindowService.name = id;
-      }
-      else if(this.location.path().match(this.estimateURL)) {
-        localStorage.setItem(id+"-parentTabId", this.multiWindowService.id);
       }
     });
 
@@ -347,11 +346,29 @@ export class AppComponent implements OnInit {
         this.signOut();
       }
     });
-    
+
     this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
 
-    this.multiWindowService.onWindows().subscribe(knownWindows => {
+    this.knownWindowsList = this.multiWindowService
+      .getKnownWindows()
+      .filter((window) => window.id !== this.multiWindowService.id);
+
+    this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+      if (this.location.path().match(this.drawingsURL)) {
+        let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+        if (parentTabId === "undefined" && !this.disableApplication) {
+          this.disableApplication = true;
+          let message = this.translation.translate('app.alertMessage');
+          alert(message);
+        }
+      } else if (this.location.path().match(this.estimateURL)) {
+        let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
+        if (childWindow.length <= 0) {
+          let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+          if(drawingsMenu){ drawingsMenu.selected = false;}
+        }
+      }
     });
   }
 
@@ -491,10 +508,10 @@ export class AppComponent implements OnInit {
       }
     }
     const userDataModelValue = {} as UserDataModelValue;
-    const selectedNavMenu = menuLink?.split("/")
+    const selectedNavMenu = menuLink?.split('/');
     if (selectedNavMenu) {
-        userDataModelValue.selectedNavMenu = selectedNavMenu[1];
-        this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
+      userDataModelValue.selectedNavMenu = selectedNavMenu[1];
+      this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
     }
     this.navigateTo(menuLink);
   }
@@ -528,10 +545,10 @@ export class AppComponent implements OnInit {
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimateId",this.estimate.id);
-      localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
+      localStorage.setItem("estimateId", this.estimate.id);
+      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      window.open(url, "_blank");
+      window.open(url, '_blank');
     }
   }
 
@@ -544,12 +561,6 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
-  }
-
-  sendMessageToParentTabOnClose(){
-    let estimateId = localStorage.getItem("estimateId");
-    let parentTabId = localStorage.getItem(estimateId+"-parentTabId");
-    this.multiWindowService.sendMessage(parentTabId,'tabClosed',this.multiWindowService.id);
   }
 
   languageChanged(event: TranslocoEvents) {

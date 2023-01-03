@@ -9,6 +9,9 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 @Injectable()
 export class LabEqDbsFacade {
@@ -44,6 +47,35 @@ export class LabEqDbsFacade {
   getUpdatedCrew$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrew));
   updateCrewError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedCrewError));
   deletedCrew$ = this.store.pipe(select(LabEqDbsQuery.getDeletedCrew));
+  //BlendedRateTable
+  blendedRateTableLoaded$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTableLoaded));
+  blendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTable));
+  blendedRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTableError));
+  getCreatedBlendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedBlendedRateTable));
+  createdBlendedRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getBlendedRateTableCreatedId));
+  getUpdatedBlendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedBlendedRateTable));
+  updateBlendedRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedBlendedRateTableError));
+  deletedBlendedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedBlendedRateTable));
+  //Ratetables
+  ratetablesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getRatetablesLoaded));
+  allRatetables$ = this.store.pipe(select(LabEqDbsQuery.getAllRatetables));
+  ratetableError$ = this.store.pipe(select(LabEqDbsQuery.getRatetableError));
+  getCreatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRatetable));
+  createdRatetableId$ = this.store.pipe(select(LabEqDbsQuery.getRatetableCreatedId));
+  getUpdatedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetable));
+  updateRatetablerror$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetableError));
+  deletedRatetable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRatetable));
+
+  //RatetableMembers
+  ratetableMembersLoaded$ = this.store.pipe(select(LabEqDbsQuery.getRatetableMembersLoaded));
+  allRatetableMembers$ = this.store.pipe(select(LabEqDbsQuery.getAllRatetableMembers));
+  ratetableMembersError$ = this.store.pipe(select(LabEqDbsQuery.getRatetableMembersError));
+  selectedRatetableId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedRatetableId));
+  getCreatedRatetableMembers$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRatetableMember));
+  createdRatetableMembersId$ = this.store.pipe(select(LabEqDbsQuery.getRatetableMemberCreatedId));
+  getUpdatedRatetableMembers$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetableMember));
+  updateRatetableMembersrror$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRatetableMemberError));
+  deletedRatetableMembers$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRatetableMember));
 
   constructor(private store: Store<LabEqDbsPartialState>) { }
 
@@ -138,6 +170,62 @@ export class LabEqDbsFacade {
 
   deleteCrewById(id: string) {
     this.store.dispatch(LabEqActions.CrewDelete({ id }));
+  }
+
+  //BlendedRateTable
+  loadBlendedRateTable(databaseId: string) {
+    this.store.dispatch(LabEqActions.LoadBlendedRateTable({ payload: databaseId}));
+  }
+
+  createBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) {
+    this.store.dispatch(LabEqActions.CreateBlendedRateTable({ payload: blendedRateTable }));
+  }
+
+  updateBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) {
+    this.store.dispatch(LabEqActions.BlendedRateTableUpdate({ payload: blendedRateTable }));
+  }
+
+  deleteBlendedRateTableById(id: string) {
+    this.store.dispatch(LabEqActions.BlendedRateTableDelete({ id }));
+  }
+
+  //Ratetables
+  loadAllRatetables(databaseId: string) {
+    this.store.dispatch(LabEqActions.LoadRatetables({payload: databaseId}));
+  }
+
+  setSelectedRatetableId(id: string) {
+    this.store.dispatch(LabEqActions.SelectedRatetableIdChanged({ id }));
+  }
+
+  createRatetable(LabEqRatetable: LabEqRateTableDto) {
+    this.store.dispatch(LabEqActions.CreateRatetable({ payload: LabEqRatetable }));
+  }
+
+  updateRatetable(ratetable: LabEqRateTableDto) {
+    this.store.dispatch(LabEqActions.RatetableUpdate({ payload: ratetable }));
+  }
+
+  deleteRatetableById(id: string) {
+    this.store.dispatch(LabEqActions.RatetableDelete({ id }));
+  }
+
+  
+  //RatetableMembers
+  loadAllRatetableMembers(tableId: string) {
+    this.store.dispatch(LabEqActions.LoadRatetableMembers({payload: tableId}));
+  }
+
+  createRatetableMembers(LabEqRatetableMember: LabEqRateTableMemberDto) {
+    this.store.dispatch(LabEqActions.CreateRatetableMembers({ payload: LabEqRatetableMember }));
+  }
+
+  updateRatetableMembers(ratetableMember: LabEqRateTableMemberDto) {
+    this.store.dispatch(LabEqActions.RatetableMembersUpdate({ payload: ratetableMember }));
+  }
+
+  deleteRatetableMembersById(ids: string[]) {
+    this.store.dispatch(LabEqActions.RatetableMembersDelete({ids}));
   }
 
 }

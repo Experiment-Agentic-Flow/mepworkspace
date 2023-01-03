@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, switchMap, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -10,7 +10,6 @@ import {
   TopazSearchService,
 } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -21,20 +20,14 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
   constructor(
     private topazSearchService: TopazSearchService,
     topazContentSearchAdapter: TopazSearchAdapter,
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {
+    private translocoService: TranslocoService  ) {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
       ),
-      this.stateService.isFlagsLoaded$.pipe(
-        filter(Boolean),
-        switchMap((_) => this.stateService.featureFlagData$)
-      ),
     ])
       .pipe(take(1))
-      .subscribe(([_, featureFlags]) => {
+      .subscribe(([_]) => {
         this.contentSearchConfig = {
           providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
           providerKey: this.providerKey,
@@ -42,7 +35,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
+                columnDefinitions: this.getGridColumns(),
               },
             },
           },
@@ -65,7 +58,6 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
           itemType: topazFitting.product,
           priceQuantity: topazFitting.priceQuantity || 1,
           laborQuantity: topazFitting.laborQuantity || 1,
-          priceLaborUnit: parseFloat(topazFitting.pricePerUnit) || 1,
           priceLaborUnitMeasure: '',
           catalog: Catalog.TopazNaElectrical,
         };
@@ -74,7 +66,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
     );
   }
 
-  getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
+  getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'usCatalogueNumber',
@@ -119,9 +111,9 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
         allowSorting: true,
       },
       {
-        dataField: isPriceLabourUnitEnabled ? 'priceQuantity' : 'pricePerUnit',
+        dataField: 'priceQuantity',
         caption: this.translocoService.translate(
-          `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
+          `${scopeName}.topaz.priceUnit`
         ),
         cellTextAlign: 'left',
         allowSorting: true,

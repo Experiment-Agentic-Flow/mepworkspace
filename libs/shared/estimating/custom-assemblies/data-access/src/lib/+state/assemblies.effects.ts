@@ -203,10 +203,20 @@ export class AssembliesEffects {
   saveAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.saveAssembly),
-      withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
-      switchMap(([action, selectedFolder, sessionToken]) =>
+      withLatestFrom(
+        this.assembliesFacade.selectedFolder$,
+        this.mepAuthenticateFacade.sessionToken$,
+        this.assembliesFacade.selectedAssembly$
+      ),
+      switchMap(([action, selectedFolder, sessionToken, selectedAssembly]) =>
         this.assetManagerService
-          .saveAssembly(action.name, selectedFolder.id, sessionToken.name, sessionToken.accessToken)
+          .saveAssembly(
+            action.name,
+            selectedFolder.id,
+            sessionToken.name,
+            sessionToken.accessToken,
+            selectedAssembly?.path.split('/').pop() //TODO: should be replace with selectedAssembly?.id
+          )
           .pipe(
             map((assembly) => {
               this.toastService.success(
@@ -315,7 +325,6 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     size: item.size,
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
-    priceLaborUnit: Number(item.pricePerUnit) || 1,
     priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
     laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
     measureType: item.measureType as MeasureType,
