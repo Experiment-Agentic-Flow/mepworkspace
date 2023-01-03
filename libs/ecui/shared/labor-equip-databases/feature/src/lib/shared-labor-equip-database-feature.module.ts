@@ -38,7 +38,6 @@ import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
     LabEqRateTableComponent,
-    
     LabEqDbTableComponent,
     LabEqDatabasesContainer,
     LabEqDatabaseTablesContainer,

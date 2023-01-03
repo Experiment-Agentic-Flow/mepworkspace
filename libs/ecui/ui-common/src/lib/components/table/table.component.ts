@@ -41,8 +41,6 @@ export class TableComponent implements OnInit {
   private selectedRow: {id: string};
   public columnInfos: ColumnInfo[];
 
-  @Input() disabled: boolean;
-
   @Input() id: string;
   @Input() disabled = false;
   @Input() tableTitle: string;

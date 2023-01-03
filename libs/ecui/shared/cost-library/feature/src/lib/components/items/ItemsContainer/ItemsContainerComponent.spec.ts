@@ -217,7 +217,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqLaborRateTables: null, equipmentRateTables: null, formulas: null, units: null };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqFleets: null, labEqLaborRateTables: null, labEqEquipmentRateTables: null, formulas: null, units: null };
     let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
 
     comp.itemRows = new Array();
@@ -531,10 +531,11 @@ describe(ItemsContainerComponent.name, () => {
       keyQuantityTypes: null,
       labEqDbs: null,
       labEqCrews: null,
-      labEqLaborRateTables: null, 
-      equipmentRateTables: null,
+      labEqLaborRateTables: null,
       formulas: null,
-      units: null
+      units: null,
+      labEqFleets: [],
+      labEqEquipmentRateTables: []
     };
 
     comp.itemRows = new Array();
