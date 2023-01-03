@@ -14,6 +14,9 @@ describe('MenuHomeConfig', () => {
     myDistributors() {
       return <any>{ id: 'menuMyDistributors' };
     },
+    contractorManagement() {
+      return <any>{ id: 'menuContractorManagement' };
+    },
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -63,4 +66,16 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(1);
     expect(emissions[0].menuBottom[0].id).toEqual('menuMyDistributors');
   });
+
+  it('should get the home menu with Contractor Management', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    })
+
+    expect(emissions[0].menuBottom.length).toEqual(1);
+    expect(emissions[0].menuBottom[0].id).toEqual('menuContractorManagement');
+  })
 });
