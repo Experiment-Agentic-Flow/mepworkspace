@@ -499,7 +499,7 @@ describe('AssembliesGridComponent', () => {
         expect(expected).toEqual(false);
       });
 
-      it('should navigate to assembly builder page when clicked', () => {
+      it('should should call load assembly items when clicked', () => {
         assembliesFacade.selectedAssembly$ = of({ id: 'selectedAssemblyId' } as Assembly);
         initializeComponent();
 
