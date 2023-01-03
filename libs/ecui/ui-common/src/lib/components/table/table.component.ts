@@ -418,6 +418,7 @@ export class TableComponent implements OnInit {
 
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       this.onRowClick(event, row);
+      this.onDoubleClick(event, row);
     } else if (event.key === KeyboardEventKey.Delete) {
       const menuItem = MoreKeys.Delete;
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
