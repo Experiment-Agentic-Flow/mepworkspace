@@ -52,6 +52,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   annotationLength: number;
   annotationCount: { counted: number; totalCount: number };
   variableKey = 'variable';
+  unlinkKey = 'unlink';
   linkedVariable: TakeoffVariable;
   linkedVariableAnnotationValue: number;
 
@@ -134,13 +135,25 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     });
   }
 
-  @Input("variableLinkStatus") set setVariableLinkStatus(canvasLink: CanvasLink) {
-    if (canvasLink) {
+  @Input("unlinkDetails") set setUnlinkDetails(unlinkDetails: {itemId: string, annotationGroupId: string}) {
+    if (unlinkDetails?.itemId) {
+      let itemId = unlinkDetails.itemId;
+      this.takeoffCalculatorService.clear(this.unlinkKey);
+
+      let value = JSON.stringify({ unlinkItemId: itemId, deletedAnnotationGroupId: unlinkDetails.annotationGroupId });
+      this.takeoffCalculatorService.store(this.unlinkKey, { value });
+    }
+  }
+
+  @Input("variableLinkStatus") set setVariableLinkStatus(canvasLinks: { [variableName: string]: CanvasLink }) {
+    if (canvasLinks) {
       this.variablesList.forEach((variable) => {
-        if (variable.variable.name == canvasLink.variableName) {
-          variable.linked = canvasLink.annotationId != null;
-          this.linkedVariable = variable;
-        }
+        Object.values(canvasLinks).forEach((canvasLink) => {
+          if (variable.variable.name == canvasLink.variableName) {
+            variable.linked = canvasLink.annotationId != null;
+            this.linkedVariable = variable;
+          }
+        })
       });
 
       this.changeDetectionRef.detectChanges();
@@ -695,12 +708,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.linked = false;
         variable.annotationId = null;
         variable.drawingId = null;
-        
-        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation.takeoffId) {
+
+        this.doCheckUnlinkedVariables();
+
+        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
           this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;
         }
         this.quantityResult.setValueDirect(0);
-        this.doCheckUnlinkedVariables();
         this.onLinkingVariable.emit(true);
       }
 
@@ -741,7 +755,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     let linkedVariables = this.variablesList.filter((variable) => variable.linked);
 
     if (linkedVariables.length <= 0) {
-      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.id };
+      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.takeoffId };
       this.stateService.unlinkTakeoffs([unlinkTakeoffId]);
     }
   }
