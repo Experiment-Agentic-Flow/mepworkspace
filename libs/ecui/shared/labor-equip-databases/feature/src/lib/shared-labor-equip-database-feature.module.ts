@@ -17,7 +17,6 @@ import { LabEqDbTableComponent } from './components/labeq-db-table/labeq-db-tabl
 import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
 import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/db-tables-container';
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
-import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
 
 @NgModule({
   imports: [
