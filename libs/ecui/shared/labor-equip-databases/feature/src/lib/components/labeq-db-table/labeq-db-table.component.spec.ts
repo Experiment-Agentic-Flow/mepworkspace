@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
@@ -102,8 +102,9 @@ describe('LabEqDbTableComponent', () => {
         component.table.items = items.map(item => new LabEqItemRow(TableType.databases, item));
 
         databaseTable.selectedId = "item2";
-
-
+        component.table.selectedRow = new LabEqItemRow(TableId.databases, new LabEqDbDto());
+        component.table.selectedRow.codeLogic = new TextInputLogic();
+        component.table.selectedRow.nameLogic = new TextInputLogic();
         fixture.detectChanges();
     });
 
@@ -392,6 +393,26 @@ describe('LabEqDbTableComponent', () => {
         });
     });
 
+    describe('disableCreateButton', () => {
+        it('should check create button status', () => {
+            const item = component.table.items[1];
+            const eventArg = <any>{ row: item, textInputFieldName: 'name' };
+
+            component.onRowClick(eventArg);
+            expect(component.table.selectedRow).toBe(item);
+
+            component.table.selectedRow.codeLogic = new TextInputLogic();
+            component.table.selectedRow.codeLogic.value = '';
+            component.table.selectedRow.codeLogic.errorCode = 'error';
+            expect(component.disbleCreateButton).toBe(true);
+
+            component.table.selectedRow.nameLogic = new TextInputLogic();
+            component.table.selectedRow.codeLogic.value = 'name';
+            expect(component.disbleCreateButton).toBe(false);
+           
+        });
+    });
+
     //TODO: This need to revisit
     /*
     describe('databaseNameEditingComplete', () => {
@@ -449,14 +470,17 @@ describe('LabEqDbTableComponent', () => {
 
         result = component.validateFieldChange(row1, "code", row0.code);
         expect(result.errorCode).toBeTruthy();
+        expect(component.disableCreateButton).toBe(true);
 
         row0.isNewItem = true;
         result = component.validateFieldChange(row0, "code", " ");
         expect(result.errorCode).toBeFalsy();
+        expect(component.disableCreateButton).toBe(false);
 
         row0.isNewItem = false;
         result = component.validateFieldChange(row0, "code", " ");
         expect(result.errorCode).toBeTruthy();
+        expect(component.disableCreateButton).toBe(true);
 
     });
 
