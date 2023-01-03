@@ -45,12 +45,18 @@
   }
   .action-buttons-area {
     grid-area: action-buttons;
+    ::ng-deep .btn {
+      padding: 0;
+    }
 
     .new-button {
       margin-right: 8px;
     }
   }
   .app-buttons-area {
+    ::ng-deep .btn {
+      padding: 0;
+    }
     padding-top: 8px;
     grid-area: app-buttons;
   }
