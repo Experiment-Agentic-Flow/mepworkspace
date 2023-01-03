@@ -9,8 +9,7 @@ import { RateTableMemberResolverService } from './ratetable-member.resolver.serv
 import { hot } from 'jasmine-marbles';
 
 describe('RatetableMemberResolverService', () => {
-  //let service: RatetableMemberResolverService;
-  let subject: RatetableMemberResolverService;
+  let subject: RateTableMemberResolverService;
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
