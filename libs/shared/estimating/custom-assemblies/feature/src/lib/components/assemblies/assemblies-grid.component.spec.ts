@@ -538,14 +538,18 @@ describe('AssembliesGridComponent', () => {
   
       it('should provide translated tooltip of editItem when NO row is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate');
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
   
         assembliesFacade.selectedAssembly$ = of(null);
 
         initializeComponent();
   
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-  
+        let editTooltipText = '';
+        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
+          (tooltipText) => (editTooltipText = tooltipText)
+        );
+        
+        expect(editTooltipText).toEqual('en.assemblies.assembliesGrid.editButtonDisabledTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonDisabledTooltip');
       });
     });
