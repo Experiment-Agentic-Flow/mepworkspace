@@ -85,5 +85,6 @@ describe('MenuHomeConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
+    
   });
 });
