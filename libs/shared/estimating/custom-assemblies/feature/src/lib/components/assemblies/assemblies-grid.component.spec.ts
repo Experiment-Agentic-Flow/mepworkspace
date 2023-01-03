@@ -6,7 +6,7 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 
@@ -56,7 +56,7 @@ describe('AssembliesGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
-        { provide: AssembliesService, useFactory: () => assembliesServiceStub },        
+        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
         {
           provide: ConfirmationDialog,
           useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
@@ -482,37 +482,33 @@ describe('AssembliesGridComponent', () => {
       it('should be disabled if no rows are selected', () => {
         assembliesFacade.selectedAssembly$ = of(null);
         initializeComponent();
-  
+
         let expected: boolean;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-  
+
         expect(expected).toEqual(true);
       });
-  
+
       it('should be enabled if one row is selected while list has more than one item', () => {
         assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
         initializeComponent();
-  
+
         let expected: boolean;
         component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
-  
+
         expect(expected).toEqual(false);
       });
-  
+
       it('should navigate to assembly builder page when clicked', () => {
-        let selectedAssemblyId: string;
-        assembliesFacade.selectedAssembly$.subscribe((selectedAssembly)=> {selectedAssemblyId = selectedAssembly.id})
-        
+        assembliesFacade.selectedAssembly$ = of({ id: 'selectedAssemblyId' } as Assembly);
         initializeComponent();
-        
-        const routerStub = TestBed.inject(Router);
-        const routeSpy = spyOn(routerStub, 'navigate');
-  
+
         component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
-        expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder', selectedAssemblyId]);
+
+        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId');
       });
-  
-      it('should provide translated tooltip of editItem when row is selected', () => { 
+
+      it('should provide translated tooltip of editItem when row is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();
 
@@ -528,20 +524,20 @@ describe('AssembliesGridComponent', () => {
         expect(editTooltipText).toEqual('en.assemblies.assembliesGrid.editButtonTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonTooltip');
       });
-  
+
       it('should provide translated tooltip of editItem when NO row is selected', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();
-  
+
         assembliesFacade.selectedAssembly$ = of(null);
 
         initializeComponent();
-  
+
         let editTooltipText = '';
         component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
           (tooltipText) => (editTooltipText = tooltipText)
         );
-        
+
         expect(editTooltipText).toEqual('en.assemblies.assembliesGrid.editButtonDisabledTooltip');
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.editButtonDisabledTooltip');
       });
