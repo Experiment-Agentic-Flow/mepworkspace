@@ -479,7 +479,7 @@ describe('AppComponent', () => {
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
     window.dispatchEvent(se);
     localStorage.setItem = jasmine.createSpy('setItem');
-    localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
+    spyOn(localStorage,'getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
     spyOn(window, 'addEventListener').and.returnValue(
       se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
@@ -631,7 +631,7 @@ describe('AppComponent', () => {
 
   it('should disable the application, if the parent tab is closed',()=>{
     locationSpy.and.returnValue('/graphical-takeoff');
-    localStorage.setItem(component.estimateId + "-parentTabId", undefined);
+    spyOn(localStorage,'getItem').and.returnValue('undefined');
 
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
