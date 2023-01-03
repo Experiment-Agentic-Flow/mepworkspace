@@ -21,7 +21,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
-  filterCategoriesSupported = true;
+  filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
   resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { map } from 'rxjs/operators';
+import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -12,6 +12,7 @@ import {
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
@@ -22,18 +23,21 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     private discoverySearchService: DiscoverySearchService,
     private adapterFactory: DiscoverySearchAdapterFactory,
     private translocoService: TranslocoService,
+    private stateService: StateService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-    const discoverySearchAdapter = this.adapterFactory.createAdapter([{
-      property: 'ContinentCode',
-      values: ['NA'],
-    },
-    {
-      property: 'TradeDisciplines',
-      values: ['Electrical'],
-    }]);
-    
-    const scope = this.translocoScopes.find(scope => scope.scope === scopeName);
+    const discoverySearchAdapter = this.adapterFactory.createAdapter([
+      {
+        property: 'ContinentCode',
+        values: ['NA'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['Electrical'],
+      },
+    ]);
+
+    const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
     const translationKeys = [
       'providerName',
       'catalogNumber',
@@ -46,6 +50,16 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       'priceUnit',
     ];
 
+    this.stateService.featureFlagData$
+      .pipe(
+        withLatestFrom(this.stateService.isFlagsLoaded$),
+        filter(([data, isFlagsLoaded]) => isFlagsLoaded && data.TruEst_TopazDiscoveryDrilldowns),
+        take(1)
+      )
+      .subscribe(() => {
+        discoverySearchAdapter.filterCategoriesSupported = true;
+      });
+
     combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
       .pipe(
         map((translatedValues) => {
@@ -56,7 +70,6 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
-        
         discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
           providerName: translation.providerName,
