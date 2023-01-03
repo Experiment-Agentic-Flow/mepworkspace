@@ -1053,15 +1053,15 @@ export class CloseoutEffects {
         newPayload.estimateId = action.estimateId;
         switch (action.data) {
           case LaborSection.Direct: {
-            payload.directStarted = true;
+            newPayload.directStarted = true;
             break;
           }
           case LaborSection.Breakdown: {
-            payload.breakdownStarted = true;
+            newPayload.breakdownStarted = true;
             break;
           }
           case LaborSection.Indirect: {
-            payload.indirectStarted = true;
+            newPayload.indirectStarted = true;
             break;
           }
         }
