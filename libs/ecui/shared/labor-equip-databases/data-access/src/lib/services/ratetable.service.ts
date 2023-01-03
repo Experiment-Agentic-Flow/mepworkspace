@@ -8,27 +8,27 @@ import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 @Injectable({
   providedIn: 'root'
 })
-export class RatetableService {
+export class RateTableService {
   private requestOptions = { headers: {} };
   private baseUrl = this.config.laborEquipDatabasesURI + '/ratetable';
 
   constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) { }
 
-  getDbRatetables(databaseId: string): Observable<LabEqRateTableDto[]> {
+  getDbRateTables(databaseId: string): Observable<LabEqRateTableDto[]> {
     return this.httpClient.get<LabEqRateTableDto[]>(this.baseUrl + '/getByDbId/' + databaseId);
   }
-  createRatetable(ratetable: LabEqRateTableDto): Observable<LabEqRateTableDto> {
+  createRateTable(ratetable: LabEqRateTableDto): Observable<LabEqRateTableDto> {
     return this.httpClient.post<LabEqRateTableDto>(this.baseUrl, ratetable);
   }
-  updateRatetable<LabEqRateTableDto>(ratetable: LabEqRateTableDto): Observable<LabEqRateTableDto> {
+  updateRateTable<LabEqRateTableDto>(ratetable: LabEqRateTableDto): Observable<LabEqRateTableDto> {
     return this.httpClient
       .put<LabEqRateTableDto>(this.baseUrl, ratetable);
   }
-  deleteRatetable(ratetableId: string): Observable<boolean> {
+  deleteRateTable(ratetableId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + ratetableId, this.requestOptions);
   }
 
-  //Ratetable members
+  //RateTable members
   getRateTableMemberById(ratetableMemberId: string): Observable<LabEqRateTableMemberDto[]> {
     return this.httpClient.get<LabEqRateTableMemberDto[]>(this.baseUrl + '/getByDbId/' + ratetableMemberId);
   }
@@ -37,15 +37,15 @@ export class RatetableService {
     return this.httpClient.get<LabEqRateTableMemberDto[]>(this.baseUrl + '/rateTableMember/getByTableId/' + ratetableId);
   }
 
-  createRatetableMember(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
+  createRateTableMember(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
     return this.httpClient.post<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
   }
 
-  updateRatetableMember<LabEqRateTableMemberDto>(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
+  updateRateTableMember<LabEqRateTableMemberDto>(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
     return this.httpClient.put<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
   }
 
-  deleteRatetableMembers(ratetableIds: string[]): Observable<boolean> {
+  deleteRateTableMembers(ratetableIds: string[]): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl+ '/batchDelete/' + ratetableIds);
   }
 }
