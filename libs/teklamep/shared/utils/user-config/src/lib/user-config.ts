@@ -266,7 +266,7 @@ export class UserConfig {
   private static getParametersFromBoundObject(): void {
     const wpfTrimbleId = 'trimbleID';
     const wpfAccessToken = 'accessToken';
-    const wpfOpenModeUrlParam = 'openModeDescription';
+    const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
     const wpfCommonProperties = 'commonProperties';
@@ -286,6 +286,7 @@ export class UserConfig {
     }else{
     this.openMode = openModeClientKey.toString().toLowerCase() as OpenMode;
     }
+
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
