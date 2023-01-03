@@ -5,6 +5,7 @@
     "analytics-portal": "apps/analytics-portal",
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
+    "construction-content-portal": "apps/construction-content-portal",
     "ctui": "apps/ctui",
     "ctui-content-providers-feature": "libs/ctui/content-providers/feature",
     "ctui-e2e": "apps/ctui-e2e",

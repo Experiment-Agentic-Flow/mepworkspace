@@ -1,0 +1,137 @@
+{
+  "projectType": "application",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    },
+    "@schematics/angular:application": {
+      "strict": true
+    }
+  },
+  "sourceRoot": "apps/construction-content-portal/src",
+  "prefix": "app",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/construction-content-portal",
+        "index": "apps/construction-content-portal/src/index.html",
+        "main": "apps/construction-content-portal/src/main.ts",
+        "polyfills": "apps/construction-content-portal/src/polyfills.ts",
+        "tsConfig": "apps/construction-content-portal/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": ["apps/construction-content-portal/src/favicon.ico", "apps/construction-content-portal/src/assets"],
+        "styles": ["apps/construction-content-portal/src/styles.scss"],
+        "scripts": []
+      },
+      "configurations": {
+        "development": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/construction-content-portal/src/environments/environment.ts",
+              "with": "apps/construction-content-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
+        "dev": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/construction-content-portal/src/environments/environment.ts",
+              "with": "apps/construction-content-portal/src/environments/environment.dev.ts"
+            }
+          ]
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/construction-content-portal/src/environments/environment.ts",
+              "with": "apps/construction-content-portal/src/environments/environment.stg.ts"
+            }
+          ]
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "2kb",
+              "maximumError": "4kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/construction-content-portal/src/environments/environment.ts",
+              "with": "apps/construction-content-portal/src/environments/environment.prod.ts"
+            }
+          ],
+          "outputHashing": "all"
+        }
+      },
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "construction-content-portal:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "construction-content-portal:build:dev"
+        },
+        "stg": {
+          "browserTarget": "construction-content-portal:build:stg"
+        },
+        "production": {
+          "browserTarget": "construction-content-portal:build:production"
+        },
+        "development": {
+          "browserTarget": "construction-content-portal:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "construction-content-portal:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/construction-content-portal/src/test.ts",
+        "polyfills": "apps/construction-content-portal/src/polyfills.ts",
+        "tsConfig": "apps/construction-content-portal/tsconfig.spec.json",
+        "karmaConfig": "apps/construction-content-portal/karma.conf.js",
+        "inlineStyleLanguage": "scss",
+        "assets": ["apps/construction-content-portal/src/favicon.ico", "apps/construction-content-portal/src/assets"],
+        "styles": ["apps/construction-content-portal/src/styles.scss"],
+        "scripts": []
+      },
+      "outputs": ["testreports/construction-content-portal"]
+    }
+  }
+}
