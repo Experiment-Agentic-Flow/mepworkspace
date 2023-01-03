@@ -3,7 +3,7 @@ import {
   PagedSearchParams,
   PagedSearchResults,
   ResultFilterCategory,
-  SearchFilterCategory
+  SearchFilterCategory,
 } from '@hcworkspace/shared/content-search/data-access';
 
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -15,9 +15,8 @@ import {
   DiscoveryItemResponse,
   DiscoveryPropertyFilter,
   DiscoverySearchFilter,
-  ProductClassification
-}
-from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+  ProductClassification,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 export class DiscoverySearchAdapter implements ContentSearchAdapter {
@@ -36,14 +35,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let filters: Array<DiscoveryPropertyFilter> = [];
 
-    if (pagedSearchParams.resultFilters?.length > 0) {
-      filters.push(
-        ...pagedSearchParams.resultFilters.map((filter) => ({
-          property: filter.filterKey,
-          values: filter.filterItems,
-        }))
-      );
-    }
+    filters = this.cleanupResultFilters(pagedSearchParams.resultFilters);
 
     pagedSearchParams.filters?.forEach((category) => {
       if (category.filterValue) {
@@ -141,7 +133,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   ): Observable<any[]> {
     let classificationToLoad: string;
     const searchOptions = <DiscoverySearchFilter>{
-      filters: [...this.contentFilters]
+      filters: [...this.contentFilters],
     };
 
     if (categoryValue) {
@@ -167,10 +159,9 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
           classificationToLoad = ProductClassification.productType;
           break;
       }
-    }
-    else {
+    } else {
       // Top level category with no values i.e. no filters to generate. Load classifications for the current category
-      classificationToLoad = categoryKey;      
+      classificationToLoad = categoryKey;
     }
 
     return this.discoverySearchService.componentClassifications(classificationToLoad, searchOptions).pipe(
@@ -187,6 +178,22 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         return subCategories;
       })
     );
+  }
+
+  private cleanupResultFilters(resultFilters) {
+    if (!resultFilters || resultFilters.length === 0) {
+      return [];
+    }
+
+    return resultFilters.map((filter) => ({
+      property: filter.filterKey,
+      values: filter.filterItems.map((filterItem) => {
+        let escapedDescription = JSON.stringify(filterItem);
+        escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
+
+        return escapedDescription;
+      }),
+    }));
   }
 
   private getSearchOptions(searchText: string, filters: Array<DiscoveryPropertyFilter> = []) {
