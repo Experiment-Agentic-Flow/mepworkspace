@@ -23,7 +23,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  
+
   displayFolderNameToolbarItem: MEPToolbarItem = {
     location: 'before',
   };
@@ -293,6 +293,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   private editAssembly() {
-    this.router.navigate(['/assembly-builder', this.selectedAssemblyId]);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
   }
 }
