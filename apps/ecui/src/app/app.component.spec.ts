@@ -210,8 +210,8 @@ describe('AppComponent', () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
+    // spyOn(localStorage, 'getItem')
+    //   .and.callFake(mockLocalStorage.getItem);
     // spyOn(localStorage, 'setItem')
     //   .and.callFake(mockLocalStorage.setItem);
 
@@ -557,7 +557,6 @@ describe('AppComponent', () => {
     localStorage.setItem(component.estimateId + "-parentTabId", undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
-    // expect(component.disableApplication).toBeTruthy();
 
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
@@ -629,4 +628,13 @@ describe('AppComponent', () => {
 
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
+
+  it('should disable the application, if the parent tab is closed',()=>{
+    locationSpy.and.returnValue('/graphical-takeoff');
+    localStorage.setItem(component.estimateId + "-parentTabId", undefined);
+
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+    expect(component.disableApplication).toBeTruthy();
+  })
 });
