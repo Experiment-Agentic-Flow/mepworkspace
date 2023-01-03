@@ -243,14 +243,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
           if (this.wbsRow.estimate)
             this.wbsItemWasAdded(this.wbsRow.estimate, this.wbsRow.wbs);
 
-          setTimeout(() => {
-            if (this.wbsRow.lastFocusElement && this.wbsRowItem.nativeElement.contains(this.wbsRow.lastFocusElement)) {
-              this.wbsRow.lastFocusElement.focus();
-            }
-          }, 0);
-
           this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'));
-          this.focusName();
         }
 
         this.wbsItemsFacade.clearCreatedWbsItem();

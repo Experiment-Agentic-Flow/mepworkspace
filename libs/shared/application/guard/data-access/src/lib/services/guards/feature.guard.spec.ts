@@ -1,16 +1,16 @@
-import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { EMPTY, of } from 'rxjs';
-import { MockService } from 'ng-mocks';
 import { FeatureGuard } from './feature.guard';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { MockService } from 'ng-mocks';
+import { RouterTestingModule } from '@angular/router/testing';
 import { StateService } from '../../application-services/state.service';
+import { TestBed } from '@angular/core/testing';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('FeatureGuard', () => {
   let guard: FeatureGuard;
-  let router: Router;  
-  let state: StateService; 
+  let router: Router;
+  let state: StateService;
 
   beforeEach(() => {
     state = MockService(StateService);
@@ -75,7 +75,6 @@ describe('FeatureGuard', () => {
 
         guard.canActivate(next).subscribe((result) => {
           let expected = router.parseUrl(`${testCase.expected}`);
-          console.log(expected);
           expect(result as UrlTree).toEqual(expected);
           done();
         });
@@ -137,5 +136,4 @@ describe('FeatureGuard', () => {
       });
     });
   });
-
 });

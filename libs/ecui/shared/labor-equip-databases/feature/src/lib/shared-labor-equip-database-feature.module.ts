@@ -33,10 +33,12 @@ import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
     TranslocoLocaleModule.init()
   ],
   declarations: [
+    
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
     LabEqRateTableComponent,
+    
     LabEqDbTableComponent,
     LabEqDatabasesContainer,
     LabEqDatabaseTablesContainer,

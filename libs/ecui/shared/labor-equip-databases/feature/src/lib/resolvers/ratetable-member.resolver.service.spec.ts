@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 
-import { RatetableMemberResolverService } from './ratetable-member.resolver.service';
+import { RateTableMemberResolverService } from './ratetable-member.resolver.service';
 import { hot } from 'jasmine-marbles';
 
 describe('RatetableMemberResolverService', () => {
@@ -15,15 +15,15 @@ describe('RatetableMemberResolverService', () => {
 
   beforeEach(() => {
     const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
-      loadAllRatetableMembers() { },
-      get selectedRatetableId$() {
+      loadAllRateTableMembers() { },
+      get selectedRateTableId$() {
         return;
       },
-      get ratetableMembersLoaded$() {
+      get rateTableMembersLoaded$() {
         return;
       },
 
-      get ratetableMembersError$() {
+      get rateTableMemberError$() {
         return;
       },
       get selectedDbId$() {
@@ -34,26 +34,26 @@ describe('RatetableMemberResolverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        RatetableMemberResolverService,
+        RateTableMemberResolverService,
         { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
         { provide: Router, useFactory: () => routerStub },
         provideMockActions(() => actions$),
       ],
     });
 
-    subject = TestBed.inject(RatetableMemberResolverService);
+    subject = TestBed.inject(RateTableMemberResolverService);
   });
 
   it('should be created', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call loadAllRatetableMembers on resolve', fakeAsync(() => {
+  it('should call loadAllRateTableMembers on resolve', fakeAsync(() => {
     const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const loadAllSpy = spyOn(facadeStub, 'loadAllRatetableMembers');
+    const loadAllSpy = spyOn(facadeStub, 'loadAllRateTableMembers');
     const router = TestBed.inject(Router);
     spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
-    spyOnProperty(facadeStub, 'selectedRatetableId$').and.returnValue(of('123'));
+    spyOnProperty(facadeStub, 'selectedRateTableId$').and.returnValue(of('123'));
     spyOnProperty(facadeStub, 'selectedDbId$').and.returnValue(of('345'));
 
     const route: ActivatedRouteSnapshot = <any>{};
@@ -62,12 +62,12 @@ describe('RatetableMemberResolverService', () => {
     expect(loadAllSpy).toHaveBeenCalled();
   }));
 
-  it('should call loadAllRatetableMembers on resolve', fakeAsync(() => {
+  it('should call loadAllRateTableMembers on resolve', fakeAsync(() => {
     const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const loadAllSpy = spyOn(facadeStub, 'loadAllRatetableMembers');
+    const loadAllSpy = spyOn(facadeStub, 'loadAllRateTableMembers');
     const router = TestBed.inject(Router);
     spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
-    spyOnProperty(facadeStub, 'selectedRatetableId$').and.returnValue(of(undefined));
+    spyOnProperty(facadeStub, 'selectedRateTableId$').and.returnValue(of(undefined));
     spyOnProperty(facadeStub, 'selectedDbId$').and.returnValue(of('345'));
 
     const route: ActivatedRouteSnapshot = <any>{};
@@ -76,14 +76,14 @@ describe('RatetableMemberResolverService', () => {
     expect(loadAllSpy).not.toHaveBeenCalled()
   }));
 
-  it('should NOT perform any redirects when there is an error loading ratetableMembers ', () => {
-    const loadError = LabEqActions.RatetableMembersLoadError({ error: Error('error') });
+  it('should NOT perform any redirects when there is an error loading rateTableMembers ', () => {
+    const loadError = LabEqActions.RateTableMembersLoadError({ error: Error('error') });
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(LabEqDbsFacade);
-    spyOn(facadeStub, 'loadAllRatetableMembers');
-    spyOnProperty(facadeStub, 'ratetableMembersError$').and.returnValue(hot('a', { a: 'error' }));
-    spyOnProperty(facadeStub, 'selectedRatetableId$').and.returnValue(of(''));
+    spyOn(facadeStub, 'loadAllRateTableMembers');
+    spyOnProperty(facadeStub, 'rateTableMemberError$').and.returnValue(hot('a', { a: 'error' }));
+    spyOnProperty(facadeStub, 'selectedRateTableId$').and.returnValue(of(''));
     spyOnProperty(facadeStub, 'selectedDbId$').and.returnValue(of('345'));
 
     const route: ActivatedRouteSnapshot = <any>{};
