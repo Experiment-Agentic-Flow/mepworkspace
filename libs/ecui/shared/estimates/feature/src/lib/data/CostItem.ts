@@ -10,8 +10,6 @@ import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqBaseRateColumnRowComponent } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/components/base-rate-column-row/base-rate-column-row.component";
-//import { environment } from 'apps/ecui/src/environments/environment';
 
 // tslint:disable:member-ordering
 
