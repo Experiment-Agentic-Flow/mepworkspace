@@ -247,6 +247,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         subject.viewState.viewRecManager = estimateViewRecManager;
 
         expect(subject.executeClipboardPaste()).toBeTruthy();
+        expect(ei.parentItemId).toBeUndefined();
+        expect(subject.clipboard.rowEntries.length).toBe(1);
 
         row.entity = new EstimateItem('1', '1');
         subject.clipboard.rowEntries = [row];
@@ -525,7 +527,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
         spyOn(subject.viewState.viewTable, 'getRowByIndex').and.returnValue(undefined);
+        subject.parentItemId = '1';
         expect(subject.executeClipboardPasteInsert()).toBeTruthy();
+        expect(subject.clipboard.rowEntries.length).toBe(1);
 
 
     })

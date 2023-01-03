@@ -1,5 +1,4 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { LabEqItemRow } from "./labeqitemrow";
 import {
   FindState,
@@ -8,27 +7,30 @@ import {
   MoreKeys,
   SnackbarService
 } from "@hcworkspace/ecui/ui-common"
+import { FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 
-export enum TableId {
+export enum TableType {
   databases = "databases",
   trades = "trades",
+  pieces = "pieces",
   rateTables = "rateTables",
   crews = "crews",
+  fleets = "fleets",
   blends = "blends"
 }
 
 export class LabEqDbTableDefinition {
   static resizableDivHeightDefault = "260px";
-  id: TableId;
+  tableType: TableType;
   title: string;
   titleForCreate: string;
   titleForEdit: string;
   items: LabEqItemRow[];
   findState: FindState;
-  columns: string[];
   columnInfos: SimpleColumnInfo[];
   moreMenuItems: DropdownItem[] = [];
   emptyStateData: EmptyStateData;
+  textInputFieldNames: string[] = [FieldPath.nameof<LabEqItemRow>("name")];
 
   initialSortFieldName: string;
   hasCodeField: boolean;
@@ -38,55 +40,96 @@ export class LabEqDbTableDefinition {
   containerDivId: string;
   containerDiv: HTMLElement;
 
-  selectedId?: string;
+  selectedRow?: LabEqItemRow;
   isLoading = false;
+  isEquipment = false;
 
-  get selectedRow(): LabEqItemRow {
-    return this.items.firstOrDefault(item => item.id == this.selectedId);
+  get selectedId (): string {
+    return this.selectedRow ? this.selectedRow.id : undefined;
   }
 
-  set selectedRow(value: LabEqItemRow) {
-    this.selectedId = value ? value.id : undefined;
+  set selectedId(value: string) {
+    this.selectedRow = this.items.firstOrDefault(item => item.id === value);
   }
 
-
-  constructor(tableId: TableId, columnInfos: SimpleColumnInfo[], private translation: TranslocoService, snackbarService: SnackbarService) {
-    this.id = tableId;
-    this.isResizable = tableId !== TableId.databases;
-    this.containerDivId = tableId + "-table-div-container";
+  constructor(tableType: TableType, private translation: TranslocoService, snackbarService: SnackbarService) {
+    this.tableType = tableType;
+    this.isResizable = tableType !== TableType.databases;
+    this.containerDivId = tableType + "-table-div-container";
     this.containerDivHeight = this.isResizable ? LabEqDbTableDefinition.resizableDivHeightDefault : "900px";
     this.items = [];
     this.initializeTitles();
     this.findState = new FindState(translation, snackbarService);
-    this.columnInfos = columnInfos;
+    this.columnInfos = this.createTableColumnInfos();    
+    /*
     this.columns = columnInfos.map(ci => ci.fieldName);
     this.columns.pop(); // remove the lastModified column
+    */
     this.hasCodeField = this.columnInfos.any(ci => ci.fieldName == FieldPath.nameof<LabEqItemRow>("code"));
-    this.initialSortFieldName = columnInfos[0].fieldName;
+    this.initialSortFieldName = this.columnInfos[0].fieldName;
+    if (this.hasCodeField)
+      this.textInputFieldNames = [FieldPath.nameof<LabEqItemRow>("code"), FieldPath.nameof<LabEqItemRow>("name")];
     this.initializeFindState(this.findState);
     this.initializeEmptyState();
+
+    this.loadMemberMoreMenuItems();      
   }
 
   initializeEmptyState() {
+    let prefix = "labeq." + this.tableType;
+    if (this.tableType == TableType.databases)
+      prefix += (this.isEquipment ? ".equipment" : ".labor");
+      
     this.emptyStateData = new EmptyStateData();
     this.emptyStateData.icon = "empty-variable-member.svg";
-    this.emptyStateData.title = this.translation.translate("labeq." + this.id + ".emptyStateNoRowsTitle");
-    this.emptyStateData.innerHtml = this.translation.translate("labeq." + this.id + ".emptyStateNoRowsText");
+    this.emptyStateData.title = this.translation.translate(prefix + ".emptyStateNoRowsTitle");
+    this.emptyStateData.innerHtml = this.translation.translate(prefix + ".emptyStateNoRowsText");
   }
 
   initializeTitles() {
-    this.title = this.translation.translate("labeq." + this.id + ".title");
-    this.titleForCreate = this.translation.translate("labeq." + this.id + ".titleForCreate");
-    this.titleForEdit = this.translation.translate("labeq." + this.id + ".titleForEdit");
+    let prefix = "labeq." + this.tableType;
+    if (this.tableType == TableType.databases)
+      prefix += (this.isEquipment ? ".equipment" : ".labor");
+    this.title = this.translation.translate(prefix + ".title");
+    this.titleForCreate = this.translation.translate(prefix + ".titleForCreate");
+    this.titleForEdit = this.translation.translate(prefix + ".titleForEdit");
   }
 
   languageChanged() {
     this.columnInfos.forEach(ci => ci.fieldDisplayName = this.translation.translate(ci.fieldName));
     this.columnInfos = [...this.columnInfos];
+
+    this.loadMemberMoreMenuItems();
+    this.moreMenuItems = [...this.moreMenuItems];
+
     this.initializeEmptyState();
     this.initializeTitles();
     this.findState.languageChanged();
   }
+
+  loadMemberMoreMenuItems() {
+    this.moreMenuItems.clear();
+
+    let moreMenuItem = new DropdownItem(this.translation.translate("delete"));
+    moreMenuItem.key = MoreKeys.Delete;
+    moreMenuItem.icon = "delete";
+    moreMenuItem.isSvgIcon = false;
+    this.moreMenuItems.push(moreMenuItem);
+
+    moreMenuItem = new DropdownItem(this.translation.translate("duplicate"));
+    moreMenuItem.key = MoreKeys.Duplicate;
+    moreMenuItem.icon = "content_copy";
+    moreMenuItem.isSvgIcon = false;
+    this.moreMenuItems.push(moreMenuItem);
+
+    if (this.tableType != TableType.trades) {
+      moreMenuItem = new DropdownItem(this.translation.translate("edit"));
+      moreMenuItem.key = MoreKeys.Edit;
+      moreMenuItem.icon = "edit";
+      moreMenuItem.isSvgIcon = false;
+      this.moreMenuItems.push(moreMenuItem);
+    }
+  }       
 
   refreshMoreMenuItems() {
     const row = this.selectedRow;
@@ -119,7 +162,7 @@ export class LabEqDbTableDefinition {
 
     findState.getCellTextAt = (rowIndex: number, columnIndex: number) => {
       let text = "";
-      this.columns.forEach(fieldName => text += this.items[rowIndex][fieldName] + "\n");
+      this.columnInfos.forEach(ci => text += this.items[rowIndex][ci.fieldName] + "\n");
 
       return text;
     };
@@ -129,4 +172,11 @@ export class LabEqDbTableDefinition {
       this.refreshMoreMenuItems();
     };
   }
+
+  createTableColumnInfos(): SimpleColumnInfo[]  {
+    const codeLabel = this.translation.translate("code");
+    const nameLabel = this.translation.translate("name");
+    const lastModifiedLabel = this.translation.translate("lastModified");
+    return LabEqItemRow.createTableColumnInfos(this.tableType, codeLabel, nameLabel, lastModifiedLabel);  
+  }  
 }

@@ -1,4 +1,4 @@
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { Contributor, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 
 describe('Discovery Item Mapper', () => {
@@ -139,8 +139,45 @@ describe('Discovery Item Mapper', () => {
     });
   });
 
+  // This behavior is trying to standardize the response but some of the transformations may not be wanted
+  // by all consumers. Additionally the approach isn't very extensible e.g when more contributors are added.
+  // Raised ticket HON-19504 to review this and decide on what approach to take going forward.
   describe('Price and Labor Quantity', () => {
-    it('should set price and labor if  no price unit than set price unit same as labor unit', () => {
+    describe('luckins', () => {
+      it('should map the price and labor values when they exist', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [
+            {
+              provider: Contributor.Luckins,
+              data: {
+                labor: "0.150",
+                uomQuantity: 100,
+                listPrice: "20"
+              },
+            }
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ laborHours: 0.150, laborQuantity: 100, unitPrice: 20, priceQuantity: 100  }));
+      });
+
+      it('should NOT map missing price and labor values', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1  }));
+      });
+    });
+
+    it('should set price and labor if no price unit than set price unit same as labor unit', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -190,7 +227,7 @@ describe('Discovery Item Mapper', () => {
       );
     });
 
-    it('should set price and labor if  no labor unit than set labor unit same as price unit ', () => {
+    it('should set price and labor if no labor unit than set labor unit same as price unit ', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -240,7 +277,7 @@ describe('Discovery Item Mapper', () => {
       );
     });
 
-    it('should set price and labor as 1 if  no labor unit and no labor unit', () => {
+    it('should set price and labor as 1 if no labor unit and no labor unit', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',

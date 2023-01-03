@@ -46,6 +46,7 @@ import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/s
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
+  parentItemId: string;
 
   constructor(
     viewState: ViewState,
@@ -540,14 +541,15 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             }
             member.parentItems.remove(parent);
           }
-          member.parentItemId = undefined;
           if (copyAssemblyIds === true) {
             member.assemblyHeaderId = entity.assemblyHeaderId;
             member.assemblyMemberId = entity.assemblyMemberId;
+            member.parentItemId = this.parentItemId;
           }
           else {
             member.assemblyHeaderId = undefined;
             member.assemblyMemberId = undefined;
+            member.parentItemId = undefined;
           }
 
           member.afterIdsLoaded();
@@ -1131,6 +1133,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (clipRows[0].entity instanceof EstimateItem) {
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
         const assemblyHeaderId = row1?.dataItem?.assemblyHeaderId;
+        this.parentItemId = row1?.dataItem?.parentItemId;
         let estimateItems = this.prepareItemsToPaste(estimate, clipboardEstimateItems, this.insideAssembly(range.row1, assemblyHeaderId));
         estimateItems = estimateItems.sort((a, b) => a.order - b.order);
         const incrementOrder = diff / (estimateItems.length + 1);

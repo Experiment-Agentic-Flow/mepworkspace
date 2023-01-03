@@ -737,12 +737,31 @@ describe('TakeoffCalculatorComponent', () => {
 
     const mockCanvasLink = { variableName: 'X', annotationId: '1' } as CanvasLink;
 
-    component.setVariableLinkStatus = mockCanvasLink;
+    component.setVariableLinkStatus = { [mockCanvasLink.variableName]: mockCanvasLink };
 
     expect(component.variablesList[0].linked).toBeTruthy();
     expect(component.linkedVariable).toEqual(component.variablesList[0]);
     expect(component.takeoffCalculatorEstimateItem.takeoffId).not.toBe(component.takeoffCalculatorEstimateItem.id);
-  })
+  });
+
+  it('should set unlink details if defined', () => {
+    createComponent();
+    const unlinkDetails = { itemId: 'ei-id', annotationGroupId: 'ag-id'};
+    let expected = { value: '{"unlinkItemId":"ei-id","deletedAnnotationGroupId":"ag-id"}' };
+
+    component.setUnlinkDetails = unlinkDetails;
+
+    expect(takeoffCalculatorService.clear).toHaveBeenCalledWith(component.unlinkKey);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.unlinkKey, expected);
+  });
+
+  it('should not set unlink details if not defined', () => {
+    createComponent();
+    component.setUnlinkDetails = undefined;
+
+    expect(takeoffCalculatorService.clear).not.toHaveBeenCalled();
+    expect(takeoffCalculatorService.store).not.toHaveBeenCalled();
+  });
 
   it('should return false if estimate item has variable with formula unit', () => {
     component.takeoffCalculatorEstimateItem = new EstimateItem('ei1', 'e1');
