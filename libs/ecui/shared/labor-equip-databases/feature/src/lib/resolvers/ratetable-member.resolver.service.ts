@@ -11,7 +11,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
   providedIn: 'root',
 })
 
-export class RatetableMemberResolverService implements Resolve<boolean> {
+export class RateTableMemberResolverService implements Resolve<boolean> {
 
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
@@ -21,11 +21,11 @@ export class RatetableMemberResolverService implements Resolve<boolean> {
   ) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    // this.labEqDbFacade.loadAllRatetableMembers();
+    // this.labEqDbFacade.loadAllRateTableMembers();
 
-    this.labEqDbFacade.selectedRatetableId$.pipe(take(1)).subscribe((selectedRatetableId) => {
-      if (selectedRatetableId) {
-        this.labEqDbFacade.loadAllRatetableMembers(selectedRatetableId);
+    this.labEqDbFacade.selectedRateTableId$.pipe(take(1)).subscribe((selectedRateTableId) => {
+      if (selectedRateTableId) {
+        this.labEqDbFacade.loadAllRateTableMembers(selectedRateTableId);
       } else {
         this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
           if (selectedDbId) {
@@ -38,16 +38,16 @@ export class RatetableMemberResolverService implements Resolve<boolean> {
 
     const success$ =
       this.actions$.pipe(
-        ofType(LabEqActions.RatetableMembersLoaded),
-        switchMapTo(this.labEqDbFacade.ratetableMembersLoaded$),
+        ofType(LabEqActions.RateTableMembersLoaded),
+        switchMapTo(this.labEqDbFacade.rateTableMembersLoaded$),
         filter((loaded) => loaded === true),
         mapTo(true)
       );
 
     const error$ =
       this.actions$.pipe(
-        ofType(LabEqActions.RatetableMembersLoadError),
-        tap((action) => this.toastService.error('Unable to load Ratetable Members')),
+        ofType(LabEqActions.RateTableMembersLoadError),
+        tap((action) => this.toastService.error('Unable to load RateTable Members')),
         switchMap((action) => throwError(action))
       );
 

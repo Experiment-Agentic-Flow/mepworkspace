@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -9,7 +8,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -39,10 +38,6 @@ describe('AssembliesGridComponent', () => {
       getAssembliesGridDataSource: () => of([]),
     });
 
-    const routerStub: Router = {
-      navigate: () => {},
-    } as any;
-
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
@@ -61,9 +56,7 @@ describe('AssembliesGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
-        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
-        { provide: Router, useFactory: () => MockService(Router, routerStub) },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AssembliesService, useFactory: () => assembliesServiceStub },        
         {
           provide: ConfirmationDialog,
           useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
@@ -567,17 +560,12 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('should navigate to assembly builder page on onRowDblClick', () => {
+    it('should load assembly items', () => {
+      assembliesFacade.selectedAssembly$ = of({ id: 'selectedAssemblyId' } as Assembly);
       initializeComponent();
 
-      const routerStub = TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigate');
-
-      const expected = 'test';
-      const fakeEvent = { data: { id: expected } };
-
-      component.onRowDblClick(fakeEvent);
-      expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder', expected]);
+      component.onRowDblClick({ selectedRowsData: [{ id: 'selectedAssemblyId' }] } as any);
+      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId');
     });
   });
 
