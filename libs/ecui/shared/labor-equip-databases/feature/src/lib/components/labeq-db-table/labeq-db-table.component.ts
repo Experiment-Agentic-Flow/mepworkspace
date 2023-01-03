@@ -182,7 +182,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   onRowDoubleClick(event: { row: LabEqItemRow }) {
     this.table.selectedRow = event.row;
+    if(event.row.nameLogic.hasValue && event.row.lastModified) {
     this.editLabEqItemRow(event.row);
+    }
   }
 
   editLabEqItemRow(row: LabEqItemRow) {
