@@ -1,8 +1,9 @@
 import { 
-  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, FormulaSearchProvider, FormulaSearchType, PlaceSearchType, SearchProvider} from "./search-providers"
+  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, FormulaSearchProvider, FormulaSearchType, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType} from "./search-providers"
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
+import { LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 
 class TestEntity {
@@ -195,3 +196,45 @@ describe("FormulaSearchProvider", () => {
 //         expect(subject.suggest("D")).toBe(1);
 //     });
 // });
+
+
+describe("CodeAndNameSearchProvider", () => {
+  let subject: CodeAndNameSearchProvider<{code: string, name: string}>;
+
+  beforeEach(() => subject = new CodeAndNameSearchProvider());
+
+  it("Should init properly", () => {
+    expect(subject.canEdit).toBeTruthy();
+    expect(subject.hasItems).toBeFalsy();
+    expect(subject.suggestions.length).toBe(0);
+  });
+
+  it("can handle data", () => {
+    const trades: LabEqTradeDto[] = [];
+    let trade = new LabEqTradeDto();
+    trade.id = "1";
+    trade.name = "Carpenter";
+    trade.code = "CARP";
+    trades.push(trade);
+
+    trade = new LabEqTradeDto();
+    trade.id = "2";
+    trade.name = "Laborer";
+    trade.code = "CLAB";
+    trades.push(trade);
+
+    subject.setItems(trades);
+    subject.reloadSuggestions();
+
+    expect(subject.hasItems).toBeTruthy();
+    expect(subject.suggest("CARP")).toBe(1);
+    expect(subject.suggest("XYZ")).toBe(0);
+
+    //expect(subject.getEnteredValue("CARP")).toBe('CARP');
+    //expect(subject.getEnteredValue("XYZ")).toBeUndefined();
+
+    const ss = new SuggestionSelection();
+    ss.suggestion = new CodeAndNameSearchType(trades[0], "CARP");
+    expect(subject.getSelectedValue(ss)).toBe("CARP");
+  });
+});
