@@ -7,4 +7,4 @@ import { AutoSelectDirective } from './directives/auto-select/auto-select.direct
   declarations: [AutoSelectDirective],
   exports: [AutoSelectDirective],
 })
-export class SharedUserInterfaceMepAutoSelectModule {}
+export class SharedUserInterfaceAutoSelectModule {}

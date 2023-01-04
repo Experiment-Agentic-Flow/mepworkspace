@@ -1,7 +1,7 @@
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('shared/user-interface/mep-auto-select');
+  const baseConfig = getBaseKarmaConfig('shared/user-interface/auto-select');
   config.set({
     ...baseConfig,
     coverageReporter: {
