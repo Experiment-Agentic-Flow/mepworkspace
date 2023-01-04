@@ -533,8 +533,7 @@ export class CanvasManager {
   }
 
   setView(viewport) {
-    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
-
+    ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
   setViewport(viewport: { width: number; height: number }) {

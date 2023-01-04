@@ -1,10 +1,14 @@
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -1454,9 +1458,11 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('undoInRun', () => {
+    const event = new MouseEvent('test', { button: 0 });
+
     it('should remove last line and circle', () => {
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
 
       const addCanvasArgs = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const lastCircle = addCanvasArgs[2];
@@ -1480,15 +1486,16 @@ describe('ConnectedLineTool', () => {
     });
 
     it('should remove last line and circle and set the latest saved line as line in progress', () => {
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
 
       const addCanvasArgs = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const latestSavedLine = addCanvasArgs[3];
       const lastCircle = addCanvasArgs[4];
       const lineInProgress = addCanvasArgs[5];
 
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
       connectedLineTool.undoInRun();
 
       const removeArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
@@ -1500,16 +1507,18 @@ describe('ConnectedLineTool', () => {
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
+
+      expect(resetRunSpy).not.toHaveBeenCalled();
     });
 
-    it('should cancel if is draw less than 1 line', () => {
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+    it('should not cancel if all drawn lines are reverted', () => {
+      connectedLineTool.onMouseUp({ e: event });
 
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
       connectedLineTool.undoInRun();
 
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
-      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
+      expect(canvas.fire).not.toHaveBeenCalled();
+      expect(resetRunSpy).toHaveBeenCalled();
     });
   });
 
