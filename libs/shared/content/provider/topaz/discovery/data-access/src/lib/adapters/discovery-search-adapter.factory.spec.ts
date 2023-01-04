@@ -26,7 +26,16 @@ describe('DiscoverySearchAdapter', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should provide a new search adapter with the specified filters', () => {
+  it('should provide a new search adapter instance', () => {
+    const subject = TestBed.inject(DiscoverySearchAdapterFactory);
+
+    const adapterA = subject.createAdapter([]);
+    const adapterB = subject.createAdapter([]);
+
+    expect(adapterA).not.toBe(adapterB);
+  });
+
+  it('should provide a search adapter with the specified content filters', () => {
     const subject = TestBed.inject(DiscoverySearchAdapterFactory);
     const searchService = TestBed.inject(DiscoverySearchService);
     const toastService = TestBed.inject(MepToastService);
@@ -35,5 +44,19 @@ describe('DiscoverySearchAdapter', () => {
     const adapter = subject.createAdapter(filters);
 
     expect(adapter).toEqual(new DiscoverySearchAdapter(searchService, toastService, filters));
+  });
+
+  it('should provide a search adapter with the category search enabled by default', () => {
+    const subject = TestBed.inject(DiscoverySearchAdapterFactory);
+    const adapter = subject.createAdapter([]);
+
+    expect(adapter.filterCategoriesSupported).toBeTrue();
+  });
+
+  it('should provide a search adapter with the category search disabled when specified', () => {
+    const subject = TestBed.inject(DiscoverySearchAdapterFactory);
+    const adapter = subject.createAdapter([], false);
+
+    expect(adapter.filterCategoriesSupported).toBeFalse();
   });
 });
