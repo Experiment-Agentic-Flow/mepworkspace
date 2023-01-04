@@ -92,6 +92,7 @@
     "hcui-takeoff-orchestrator-data-access": "libs/hcui/takeoff/orchestrator/data-access",
     "hcui-takeoff-shared-data-access": "libs/hcui/takeoff/shared/data-access",
     "hcui-takeoff-shared-feature": "libs/hcui/takeoff/shared/feature",
+    "hcui-takeoff-shared-model": "libs/hcui/takeoff/shared/model",
     "hcui-takeoff-shared-ui": "libs/hcui/takeoff/shared/ui",
     "hcui-wbs-data-access": "libs/hcui/wbs/data-access",
     "hcui-wbs-feature": "libs/hcui/wbs/feature",
