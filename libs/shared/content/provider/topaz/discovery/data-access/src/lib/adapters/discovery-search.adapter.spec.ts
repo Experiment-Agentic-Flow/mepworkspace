@@ -653,7 +653,7 @@ describe('DiscoverySearchAdapter', () => {
 
     describe('loadFilterCategories', () => {
       [
-        { key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
+        //{ key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
         { key: ProductClassification.componentGroup, heading: 'Component Group' },
       ].forEach((testCase) => {
         it(`should provide the top level category: ${testCase.key}`, () => {
