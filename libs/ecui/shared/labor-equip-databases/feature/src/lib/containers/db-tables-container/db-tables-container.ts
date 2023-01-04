@@ -39,6 +39,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   currentDbId: string;
   isEquipment = false;
   databaseName: string;
+  selectedDb:LabEqDbDto;
 
   private translationLanguageChanged: TranslationLanguageChanged;  
 
@@ -80,8 +81,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.initTables();
     this.labEqDbsFacade.databases$.pipe(takeUntil(this.unsubscribe)).subscribe(db => {
-      let selectedDb = db.find(d => d.id === this.currentDbId);
-      this.databaseName = selectedDb.name;
+      this.selectedDb = db.find(d => d.id === this.currentDbId);
+      this.databaseName = this.selectedDb.name;
       this.setBreadcrumbs();
     });
   }
@@ -129,15 +130,18 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     dto.databaseId = this.currentDbId;
 
     this.labEqDbsFacade.createTrade(dto);
+    this.updateLastModifiedDate();
   }
 
   onTradeUpdateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
     this.labEqDbsFacade.updateTrade(dto);
+    this.updateLastModifiedDate();
   }
 
   onTradeDeleteItem(id: string) {
     this.labEqDbsFacade.deleteTrade(id);
+    this.updateLastModifiedDate();
   }
 
   onTradeDuplicateItem(item: LabEqItem) {
@@ -145,6 +149,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     // the trade has already been duplicated with a new id and a unique 
     // "copy of XYZ" code, so we can just add it
     this.labEqDbsFacade.createTrade(dto);
+    this.updateLastModifiedDate();
   }
 
   onCrewCreateItem(item: LabEqItem) {
@@ -152,14 +157,17 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     updatedItem.databaseId = this.currentDbId;
 
     this.labEqDbsFacade.createCrew(updatedItem);
+    this.updateLastModifiedDate();
   }
 
   onCrewUpdateItem(item: LabEqItem) {
     this.labEqDbsFacade.updateCrew(item as LabEqCrewDto);
+    this.updateLastModifiedDate();
   }
 
   onCrewDeleteItem(id: string) {
     this.labEqDbsFacade.deleteCrewById(id);
+    this.updateLastModifiedDate();
   }
 
   onCrewDuplicateItem(item: LabEqItem) {
@@ -167,6 +175,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     // the crew has already been duplicated with a new id and a unique 
     // "copy of XYZ" code, so we can just add it
     this.labEqDbsFacade.createCrew(dto);
+    this.updateLastModifiedDate();
   }
 
   onCrewEditItem(item: LabEqItem) {
@@ -180,14 +189,17 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     updatedItem.databaseId = this.currentDbId;
 
     this.labEqDbsFacade.createRateTable(updatedItem);
+    this.updateLastModifiedDate();
   }
 
   onRateTableUpdateItem(item: LabEqItem) {
     this.labEqDbsFacade.updateRateTable(item as LabEqRateTableDto);
+    this.updateLastModifiedDate();
   }
 
   onRateTableDeleteItem(id: string) {
     this.labEqDbsFacade.deleteRateTableById(id);
+    this.updateLastModifiedDate();
   }
 
   onRateTableDuplicateItem(item: LabEqItem) {
@@ -207,13 +219,23 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     blendedRateTable.databaseId = this.currentDbId;
 
     this.labEqDbsFacade.createBlendedRateTable(blendedRateTable);
+    this.updateLastModifiedDate();
   }
 
   onBlendedRateTableUpdate(item: LabEqItem) {
     this.labEqDbsFacade.updateBlendedRateTable(item as LabEqBlendedRateTableDto);
+    this.updateLastModifiedDate();
   }
 
   onBlendedRateTableDelete(id: string) {
     this.labEqDbsFacade.deleteBlendedRateTableById(id);
+    this.updateLastModifiedDate();
+  }
+
+  updateLastModifiedDate() {    
+    if(this.selectedDb) {
+      this.selectedDb.lastModified = new Date();
+      this.labEqDbsFacade.updateLabEqDb(this.selectedDb as LabEqDbDto);
+    }
   }
 }
