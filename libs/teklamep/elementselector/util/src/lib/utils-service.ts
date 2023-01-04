@@ -106,7 +106,8 @@ export class UtilsService {
    */
   getCorrectShapeBasedOnEditComponent(editComponent: any): FilterItem {
     let category = this.contentService
-      .getComponentContributors(editComponent, 'stabi')?.data?.templateAttributes?.category?.toUpperCase();
+      .getComponentContributors(editComponent, 'stabi')
+      ?.data?.templateAttributes?.category?.toUpperCase();
 
     if ([...ductRectRoundStabiCategories].find(([key, value]) => value === category)?.length > 0) {
       return {
@@ -143,8 +144,10 @@ export class UtilsService {
 
     if (propertiesMap) {
       valueToAdd = propertiesMap[selectableProperty.propertyName];
-      if(selectableProperty.sortingPropertyName != undefined && propertiesMap[selectableProperty.sortingPropertyName] != undefined)
-      {
+      if (
+        selectableProperty.sortingPropertyName != undefined &&
+        propertiesMap[selectableProperty.sortingPropertyName] != undefined
+      ) {
         sortingValueToAdd = Number(propertiesMap[selectableProperty.sortingPropertyName]);
       }
     } else {
@@ -172,7 +175,7 @@ export class UtilsService {
       let displayValue = valueToAdd.replace(/DN/im, 'DN ');
       displayValue = displayValue.replace(/''/im, ' in');
 
-      if (!isNaN(valueToAdd) && selectableProperty.propertyName.includes('diameter')) {
+      if (!isNaN(valueToAdd) && !selectableProperty.propertyName.includes('type')) {
         displayValue += ' mm';
         measureUnitToAdd = MeasureUnit.mm;
       }
@@ -254,31 +257,37 @@ export class UtilsService {
     return noOfSelectableProperties;
   }
 
-    /**
+  /**
    * Determines measure unit
    * @param value:string
    * @returns measure unit
    */
-    private determineMeasureUnit(value: string): MeasureUnit {
-      for (const key of Array.from(this.measureUnitRegExMap.keys())) {
-        if (value.match(this.measureUnitRegExMap.get(key))) {
-          return key;
-        }
+  private determineMeasureUnit(value: string): MeasureUnit {
+    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
+      if (value.match(this.measureUnitRegExMap.get(key))) {
+        return key;
       }
-      return MeasureUnit.none;
     }
+    return MeasureUnit.none;
+  }
 
   /**
-   * Create a SelectableItem object from a string value
+   * Create a SelectableItem object from unspecified properties values
+   * @param valueDescription
    * @param valueToAdd
+   * @param isDimensionValue
    * @returns
    */
-  private transformToSelectableItem(valueDescription: string, valueToAdd: number): SelectableItem {
+  private convertUnspecifiedPropsToSelectableItem(
+    valueDescription: string,
+    valueToAdd: any,
+    isDimensionValue: boolean
+  ): SelectableItem {
     return {
       sortingValue: valueToAdd,
-      displayValue: valueDescription,
-      value: valueToAdd.toString(),
-      measureUnit: this.determineMeasureUnit(valueDescription),
+      displayValue: isDimensionValue ? valueDescription + ' mm' : valueDescription,
+      value: valueToAdd?.toString(),
+      measureUnit: isDimensionValue ? MeasureUnit.mm : MeasureUnit.none,
       disabled: false,
       softSelected: false,
     };
@@ -301,7 +310,7 @@ export class UtilsService {
     }
     const listOfTypes = dimensions.categoryData.map((item) => item['type']);
     listOfTypes.forEach((type) => {
-      selectableItems[typeProperty.propertyName].addSelectableItem(this.transformToSelectableItem(type, type));
+      selectableItems[typeProperty.propertyName].addSelectableItem(this.convertUnspecifiedPropsToSelectableItem(type, type, false));
     });
 
     (Object.keys(dimensions.openingsValues) as Array<string>).forEach((opening) => {
@@ -319,7 +328,7 @@ export class UtilsService {
           let openingDescription = dimensions.openingsDescriptions[openingDescrKey][i];
           let openingValue = dimensions.openingsValues[opening][i];
           selectableItems[openingProperty.propertyName].addSelectableItem(
-            this.transformToSelectableItem(openingDescription, openingValue)
+            this.convertUnspecifiedPropsToSelectableItem(openingDescription, openingValue, true)
           );
         }
       }
