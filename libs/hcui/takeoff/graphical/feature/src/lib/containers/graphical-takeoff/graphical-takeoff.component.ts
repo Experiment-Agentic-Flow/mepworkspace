@@ -225,6 +225,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedItemIdFromAuditTrail$.next(id);
   }
 
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
+    if(isOpen){
+      this.closeBottomPanel();
+    }else{
+      this.openBottomPanel();
+    }
+  }
+
   //Takeoff toolbar related
   onTakeOffToolbarSearch() {
     this.setActiveBottomPanel(TakeoffBottomPanelType.Library);

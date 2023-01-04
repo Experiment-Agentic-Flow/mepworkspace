@@ -107,6 +107,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       }
     });
 
+    this.notifyDuplicateItemPanelOpened();
   }
 
   onCancelButtonClicked() {
@@ -138,6 +139,10 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       item.drawingId = selectedDrawing.id;
       item.drawingName = selectedDrawing.name;
     });
+  }
+
+  private notifyDuplicateItemPanelOpened() {
+    this.isOpenChange.emit(true);
   }
 
   private closePanel() {
