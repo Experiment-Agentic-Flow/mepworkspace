@@ -45,6 +45,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   public existingOtherLabEqDbNames: string[] = [];
   private focusHelper = new FocusHelper();
   public showHeaderCard = false;
+  disableCreateButton = false;
   private translationLanguageChanged: TranslationLanguageChanged;  
   public tableDivObserver : { disconnect: () => void, observe:(HTMLElement) => void};
   
@@ -106,6 +107,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   validateFieldChange(row: LabEqItemRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
+    this.disableCreateButton = false;
     const table = this.table;
     const value = newValue.trim();
     const error = { errorCode: "", errorArgs: {} };
@@ -116,11 +118,13 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       if (!value) {
         if (!row.isNewItem)
           error.errorCode = "fieldIsRequired";
+          this.disableCreateButton = true;
       } else {
         const dupValue = table.items.firstOrDefault(item => item != row && item[fieldName] === value);
 
         if (dupValue) {
           error.errorCode = isCodeField ? "codeAlreadyExists2" : "nameAlreadyExists2";
+          this.disableCreateButton = true;
         }
       }
     }
@@ -173,12 +177,14 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   onRowClick(event: { row: LabEqItemRow, textInputFieldName: string }) {
     this.table.selectedRow = event.row;
-    this.table.refreshMoreMenuItems();
+    this.table.refreshMoreMenuItems(); 
   }
 
   onRowDoubleClick(event: { row: LabEqItemRow }) {
     this.table.selectedRow = event.row;
+    if(event.row.nameLogic.hasValue && event.row.lastModified) {
     this.editLabEqItemRow(event.row);
+    }
   }
 
   editLabEqItemRow(row: LabEqItemRow) {
@@ -395,6 +401,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   onTextEditChanged(event: { row: LabEqItemRow, fieldName: string, newValue: string }) {
+    this.disableCreateButton = false;
     const row = event.row;
     const fieldName = event.fieldName;
     const table = this.table;
@@ -406,6 +413,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     // catch the case where user entered a name but did not enter a code
     if (table.hasCodeField && fieldName !== FieldPath.nameof<LabEqItemRow>("code") && newValue && !row.code.trim()) {
       row.codeLogic.errorCode = "fieldIsRequired";
+      this.disableCreateButton = true;
       return;
     }
 
@@ -444,4 +452,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     this.createItem.emit(row.labEqItem);
   }
 */
+
+  get isCreateDisableButton(): boolean {
+    if(this.table.selectedRow && (this.table.selectedRow.codeLogic.hasValue || (this.table.tableType === TableType.databases && this.table.selectedRow.nameLogic.hasValue)) && this.disableCreateButton){
+      this.disableCreateButton = false;
+    }
+    return this.disableCreateButton;
+  }
 }
