@@ -365,8 +365,16 @@ export class AppComponent implements OnInit {
       } else if (this.location.path().match(this.estimateURL)) {
         let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
         if (childWindow.length <= 0) {
-          let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
-          if(drawingsMenu){ drawingsMenu.selected = false;}
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+        if (childWindow.length <= 0) {
+          if(drawingsMenu){ 
+            drawingsMenu.selected = false;
+          }
+        }
+        else{
+          if(drawingsMenu){ 
+            drawingsMenu.selected = true;
+          }
         }
       }
     });
