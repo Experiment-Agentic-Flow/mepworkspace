@@ -8,8 +8,7 @@ import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-acces
 import { RateTableMemberResolverService } from './ratetable-member.resolver.service';
 import { hot } from 'jasmine-marbles';
 
-describe('RateTableMemberResolverService', () => {
-  let service: RateTableMemberResolverService;
+describe('RatetableMemberResolverService', () => {
   let subject: RateTableMemberResolverService;
   let actions$: Observable<any> = <any>{};
 

@@ -42,24 +42,33 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     public errorService: ErrorService,
     public internalNotificationService: InternalNotificationService) { }
 
-  public get isInternalRoleSelected(): boolean {
-    return this.stateService.effectiveRole === CustomerRole.internal;
+
+  public get isChildCustomerSelected(): boolean {
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
 
   ngAfterViewInit(): void {
+    // connect viewchildren to array elements
     this.addElementsToTiles();
+
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
       this.initReportsInternal();
     }
     else {
       if (!this.lockPremium){
-        this.initReportsExternal();
+        if(this.isChildCustomerSelected){
+          this.initReportsChild();
+        }
+        else{
+          this.initReportsExternal();
+        }
       }
     }
   }
 
   ngOnInit(): void {
     this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    // populate tiles array
     this.createTiles();
   }
 
@@ -68,6 +77,14 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     this.subscriptions.forEach(s => s.unsubscribe());
   }
 
+  /**
+   *Embed a power BI report into a tile.
+   *
+   * @param embedReport settings from ReportService
+   * @param nativeElement Html element that will hold the report
+   * @param id Power BI report Id
+   * @memberof HomeManufacturerComponent
+   */
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any, id: string): void {
     const config = this.reportService.getIEmbedConfigurationBase(embedReport);
     const report = this.reportService.embedPowerBiReport(nativeElement, config);
@@ -100,13 +117,23 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     ];
   }
 
-  public addElementsToTiles() {
+/**
+ *Connect ViewChild elements to members of the tile array - needs to happen after the elements are generated
+ *
+ * @memberof HomeManufacturerComponent
+ */
+public addElementsToTiles() {
     this.reportViews.forEach((reportElement, index) => {
       this.reportTiles[index].element = reportElement;
     });
   }
 
-  public initReportsExternal(): void {
+/**
+ *Get Report information from Report Service for external users.
+ *
+ * @memberof HomeManufacturerComponent
+ */
+public initReportsExternal(): void {
     const ids = environment.homeReportIds.manufacturer;
     const customerGuid = this.stateService.currentUser.customerCTidv1;
 
@@ -119,13 +146,15 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     });
   }
 
-  public initReportsInternal(): void {
+/**
+ *Get Report information from Report Service for internal users.
+ *
+ * @memberof HomeManufacturerComponent
+ */
+public initReportsInternal(): void {
     const ids = environment.homeReportIds.manufacturer;
     const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-    const customerId = this.isInternalRoleSelected ? '' :
-      this.isChildCustomerSelected() ?
-        this.stateService.effectiveChildCustomerId.toString() :
-        this.stateService.effectiveParentCustomerId.toString();
+    const customerId = this.stateService.effectiveChildCustomer.id.toString();
 
     this.reportTiles.forEach((tile) => {
       this.subscriptions.push(
@@ -136,11 +165,31 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     });
   }
 
-  public isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
-  }
+/**
+ *Get Report information from Report Service for external users with a child company selected.
+ *
+ * @memberof HomeManufacturerComponent
+ */
+public initReportsChild(): void {
+    const ids = environment.homeReportIds.manufacturer;
+    const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
 
-  public sendMarketingEmail(){
+    this.reportTiles.forEach((tile) => {
+      this.subscriptions.push(
+        this.reportService
+        .getChildEmbedReport(this.stateService.currentUser.customerCTidv1,
+          this.stateService.effectiveChildCustomer.id.toString(), ids[tile.name])
+        .subscribe((x: EmbedReportViewModel) => {
+          this.embedReport(x, tile.element.nativeElement, ids[tile.name]);
+        }));
+    });
+  }
+/**
+ *Non premium users send marketing request for "Dashboard" page.
+ *
+ * @memberof HomeManufacturerComponent
+ */
+public sendMarketingEmail(){
     this.subscriptions.push(this.internalNotificationService.sendRequestPremium(PortalPageName.Dashboard).subscribe(() => {
     },
     (error) => {
@@ -148,7 +197,16 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     }));
   }
 
-  public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, element: any, minutesToRefresh = -1){
+/**
+ *Handle Power BI timeouts.
+ *
+ * @param token Power BI token
+ * @param reportId
+ * @param element
+ * @param minutesToRefresh  How many minutes before the expiration to refresh. Default is one minute after expiration.
+ * @memberof HomeManufacturerComponent
+ */
+public setTokenExpirationListener(token: EmbedTokenViewModel, reportId: string, element: any, minutesToRefresh = -1){
     const currentTime = Date.now();
     const expiration = Date.parse(token.expiration);
     const safetyInterval = minutesToRefresh * 60 * 1000;
@@ -158,7 +216,10 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
         this.initReportsInternal();
       }
-      else {
+      else if(this.isChildCustomerSelected){
+        this.initReportsChild();
+      }
+      else{
         this.initReportsExternal();
       }
     }
@@ -168,10 +229,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
         setTimeout(() => {
           if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
             const role = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
-            const customerId = this.isInternalRoleSelected ? '' :
-            this.isChildCustomerSelected() ?
-              this.stateService.effectiveChildCustomerId.toString() :
-              this.stateService.effectiveParentCustomerId.toString();
+            const customerId = this.stateService.effectiveChildCustomer.id.toString();
             this.subscriptions.push(
               this.reportService.getInternalEmbedReport(customerId, reportId, role)
               .subscribe((x: EmbedReportViewModel) => {
