@@ -498,9 +498,11 @@ export class TableComponent implements OnInit {
           if (columnInfo) {
             let columnIndex = this.columnInfos.indexOf(columnInfo);
             let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
-            const value = this.getFieldValue(row, textInputFieldName);            
-            if (logic && typeof value == "string")
+            const value = this.getFieldValue(row, textInputFieldName);   
+            if (logic && typeof value == "string") {
+              logic.clearError();
               logic.setInitialValue(value);
+            }
           }
         });
       });
