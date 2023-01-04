@@ -77,6 +77,7 @@
       <mep-takeoff-audit-trail
         (removeRow)="onRemoveRow($event)"
         (selectedItemId)="onSelectItemId($event)"
+        (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
         [gridStoreKey]="auditTrailGridStoreKey"
         [hasGraphicalTakeoff]="true"
         [duplicatePanelTopPosition]="'40px'"
