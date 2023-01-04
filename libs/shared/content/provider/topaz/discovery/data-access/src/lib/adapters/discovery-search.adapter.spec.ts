@@ -3,10 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 
-import { PagedSearchParams, ResultFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import {
+  PagedSearchParams,
+  ResultFilterCategory,
+  SearchFilterCategory,
+} from '@hcworkspace/shared/content-search/data-access';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
-  DiscoveryItem, DiscoveryItemResponse, DiscoveryResultFilterResponse, DiscoverySearchFilter
+  DiscoveryItem,
+  DiscoveryItemResponse,
+  DiscoveryPropertyFilter,
+  DiscoveryResultFilterResponse,
+  DiscoverySearchFilter,
+  ProductClassification,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
@@ -15,7 +24,10 @@ import { DiscoverySearchAdapter } from './discovery-search.adapter';
 
 describe('DiscoverySearchAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
+  let contentFilters: DiscoveryPropertyFilter[];
+  
   beforeEach(() => {
+    contentFilters = [];
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       search(pageNumber: number, pageSize: number, searchOptions: DiscoverySearchFilter) {
         return EMPTY;
@@ -31,14 +43,17 @@ describe('DiscoverySearchAdapter', () => {
       filters: [],
       search: {
         mode: 'end',
-        text: 'steel',
+        text: undefined,
       },
     };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        { provide: DiscoverySearchAdapter, useFactory: () => new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, []) },
+        {
+          provide: DiscoverySearchAdapter,
+          useFactory: () => new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters),
+        },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
@@ -50,9 +65,9 @@ describe('DiscoverySearchAdapter', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should be configured to not support category search', () => {
-    const subject = TestBed.inject(DiscoverySearchAdapter) as DiscoverySearchAdapter;
-    expect(subject.filterCategoriesSupported).toBeFalsy();
+  it('should be configured to support category search', () => {
+    const subject = TestBed.inject(DiscoverySearchAdapter);
+    expect(subject.filterCategoriesSupported).toBeTrue();
   });
 
   it('should be configured to return perform server side paging', () => {
@@ -67,13 +82,13 @@ describe('DiscoverySearchAdapter', () => {
     });
 
     describe('runPagedSearchQuery', () => {
-      it('should search with some keyword return paged results with price unit and labor unit', () => {
-        const searchReponse = <SearchResponse<DiscoveryItemResponse>>{
+      it('should search with some keyword return paged results with price labor unit enabled', () => {
+        const searchResponse = <SearchResponse<DiscoveryItemResponse>>{
           totalItems: 100,
           items: [
             {
               componentId: 'component-id-1',
-              componentName: 'NULL',
+              componentName: 'component-name-1',
               references: {
                 catalogNumber: 'catalog-number-1',
               },
@@ -105,18 +120,19 @@ describe('DiscoverySearchAdapter', () => {
           ],
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
-        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchReponse.items[0]).and.returnValue({
+        searchOptions.search.text = 'steel';
+        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0]).and.returnValue({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
           itemDescription: 'description-1',
           itemType: 'class-1',
-          laborHours: 100,
-          laborQuantity: 10,
+          laborHours: 1000,
+          laborQuantity: 0,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
-          size: 'No Size',
-          priceQuantity: 100,
+          size: 'component-name-1',
+          priceQuantity: 0,
           unitPrice: 1000,
           modelSources: [],
         });
@@ -138,12 +154,12 @@ describe('DiscoverySearchAdapter', () => {
             id: 'component-id-1',
             itemDescription: 'description-1',
             itemType: 'class-1',
-            laborHours: 100,
-            laborQuantity: 10,
+            laborHours: 1000,
+            laborQuantity: 0,
             manufacturerName: 'manufacturer-name-1',
             measureType: 'measure-type-1',
-            size: 'No Size',
-            priceQuantity: 100,
+            size: 'component-name-1',
+            priceQuantity: 0,
             unitPrice: 1000,
             modelSources: [],
           },
@@ -231,6 +247,7 @@ describe('DiscoverySearchAdapter', () => {
             { property: 'componentName', values: ['1 x 2\\" x 3', '4 x 5 x 6', 'NULL'] },
           ],
         };
+        searchOptions.search.text = 'steel';
         spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchReponse));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
           .withArgs(searchReponse.items[0])
@@ -309,12 +326,49 @@ describe('DiscoverySearchAdapter', () => {
         ]);
       });
 
+      it('should perorm a search using the specified category filters that have a value', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: []} as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter)
+
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: '',
+            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }, { filterKey: 'componantGroup', filterValue: null }]
+          })
+          .subscribe();
+
+          expect(searchSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), 
+          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] }));
+      });
+
+      it('should a search using the specified category filters', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: []} as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter)
+
+        subject
+          .runPagedSearchQuery(<PagedSearchParams>{
+            pageNumber: 1,
+            pageSize: 100,
+            searchTerm: '',
+            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }]
+          })
+          .subscribe();
+
+          expect(searchSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), 
+          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] }));
+      });
+
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);
           const errorToastSpyOn = spyOn(toastService, 'error');
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
           const error = { status: 400, error: { errors: { '': ['error'] } } };
+          searchOptions.search.text = 'steel';
           spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(throwError(error));
 
           const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -339,6 +393,7 @@ describe('DiscoverySearchAdapter', () => {
           const errorToastSpyOn = spyOn(toastService, 'error');
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
           const error = { status: 500 };
+          searchOptions.search.text = 'steel';
           spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(throwError(error));
 
           const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -586,6 +641,162 @@ describe('DiscoverySearchAdapter', () => {
           expect(errorToastSpyOn.calls.count()).toEqual(0);
           expect(emits[0]).toEqual(error);
         });
+      });
+    });
+  });
+
+  describe('Category (Drilldown) Search', () => {
+    it('should be configured to support category search', () => {
+      const subject = TestBed.inject(DiscoverySearchAdapter);
+      expect(subject.filterCategoriesSupported).toBeTruthy();
+    });
+
+    describe('loadFilterCategories', () => {
+      [
+        //{ key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
+        { key: ProductClassification.componentGroup, heading: 'Component Group' },
+      ].forEach((testCase) => {
+        it(`should provide the top level category: ${testCase.key}`, () => {
+          const subject = TestBed.inject(DiscoverySearchAdapter);
+
+          // Act
+          let result: SearchFilterCategory[];
+          subject.loadFilterCategories().subscribe((categories) => (result = categories));
+
+          // Assert
+          const category = result.find((category) => category.filterKey === testCase.key);
+          expect(category.id).toEqual(jasmine.any(String));
+          expect(category.filterKey).toEqual(testCase.key);
+          expect(category.filterValue).toBeUndefined();
+          expect(category.filterHeading).toEqual(testCase.heading);
+          expect(category.hasChildren).toBeTruthy();
+          expect(category.expanded).toBeFalsy();
+        });
+      });
+    });
+
+    describe('loadSubCategories', () => {
+      it('should load classification values for a top level category that has no category filter value', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
+          of({ classifications: { items: [] } } as any)
+        );
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        // Act
+        subject.loadFilterSubCategories(ProductClassification.manufacturerName, null, []).subscribe();
+
+        // Assert
+        expect(classificationSpy).toHaveBeenCalledWith(ProductClassification.manufacturerName, jasmine.anything());
+      });
+
+      [
+        {
+          classification: ProductClassification.manufacturerName,
+          expectedClassfication: ProductClassification.componentGroup
+        },
+        {
+          classification: ProductClassification.componentGroup,
+          expectedClassfication: ProductClassification.productClass
+        },
+        {
+          classification: ProductClassification.productClass,
+          expectedClassfication: ProductClassification.productType
+        },
+      ].forEach((testCase) => {
+        it('should load classification values for the current category that has a category filter value', () => {
+          const searchService = TestBed.inject(DiscoverySearchService);
+          const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
+            of({ classifications: { items: [] } } as any)
+          );
+
+          const subject = TestBed.inject(DiscoverySearchAdapter);
+
+          // Act
+          subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
+
+          // Assert
+          expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything());
+        });
+      });
+
+      it('should filter the classification to be loaded using both the current filter value and all previously selected values', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
+          of({ classifications: { items: [] } } as any)
+        );
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        const previouslySelected = [
+          { filterKey: ProductClassification.manufacturerName, filterValue: ['ABB'] },
+          { filterKey: ProductClassification.componentGroup, filterValue: ['Hangers'] },
+        ] as any;
+        
+        // Act
+        subject.loadFilterSubCategories(ProductClassification.productClass, ['Clips'], previouslySelected).subscribe();
+
+        // Assert
+        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), {
+          filters: [
+            { property: ProductClassification.manufacturerName, values: ['ABB'] },
+            { property: ProductClassification.componentGroup, values: ['Hangers'] },
+            { property: ProductClassification.productClass, values: ['Clips'] }
+          ],
+        });
+      });
+      
+      it('should map the loaded classification values into search categories', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        spyOn(searchService, 'componentClassifications').and.returnValue(
+          of({ classifyBy: ProductClassification.manufacturerName, classifications: { items: ['3M', 'ABB'] } } as any)
+        );
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        // Act
+        let result: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(ProductClassification.manufacturerName, null, [])
+          .subscribe((categories) => (result = categories));
+
+        // Assert
+        expect(result).toEqual(
+          jasmine.arrayContaining([
+            {
+              id: jasmine.any(String),
+              filterHeading: '3M',
+              filterKey: ProductClassification.manufacturerName,
+              filterValue: ['3M'],
+              hasChildren: true
+            },
+            {
+              id: jasmine.any(String),
+              filterHeading: 'ABB',
+              filterKey: ProductClassification.manufacturerName,
+              filterValue: ['ABB'],
+              hasChildren: true
+            },
+          ])
+        );
+      });
+
+      it('should mark the mapped classifcation values as not having children when the classification is "productType" ', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        spyOn(searchService, 'componentClassifications').and.returnValue(
+          of({ classifyBy: ProductClassification.productType, classifications: { items: ['Cable Snap', 'Push-On'] } } as any)
+        );
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        // Act
+        let result: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(ProductClassification.productType, null, [])
+          .subscribe((categories) => (result = categories));
+
+        // Assert
+        expect(result.every(r => r.hasChildren)).toBeFalse();
       });
     });
   });
