@@ -427,7 +427,7 @@ describe('AutocountSearchPopupComponent', () => {
       const options: RepeatSearchOptions = {
         minimumConfidence: 65 / 100,
         rotations: [0, 50, 100],
-        useExistingSubRegion: true,        
+        useExistingSubRegion: true,
       };
       const repeatSearchSource: RepeatSearchSource = {
         searchId: '_searchId_',
@@ -435,6 +435,12 @@ describe('AutocountSearchPopupComponent', () => {
       }
 
       expect(autocountFacade.rerunSearch).toHaveBeenCalledWith(repeatSearchSource, '_url_', options);
+    });
+
+    it('should set shouldSelectNameInput to false', () => {
+      component.search();
+
+      expect(component.shouldSelectNameInput).toEqual(false);
     });
   });
 
@@ -476,6 +482,12 @@ describe('AutocountSearchPopupComponent', () => {
       component.cancel();
 
       expect(component.imgDataURL).toEqual('');
+    });
+
+    it('should set shouldSelectNameInput to false', () => {
+      component.cancel();
+
+      expect(component.shouldSelectNameInput).toEqual(false);
     });
   });
 
