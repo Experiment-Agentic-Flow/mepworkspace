@@ -65,7 +65,7 @@ describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
   let fixture: ComponentFixture<LabEqRateTableComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { } });
@@ -146,7 +146,7 @@ describe(LabEqRateTableComponent.name, () => {
       ],
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LabEqRateTableComponent);

@@ -12,7 +12,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   let component: LabEqBaseRateColumnRowComponent;
   let fixture: ComponentFixture<LabEqBaseRateColumnRowComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
@@ -22,7 +22,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LabEqBaseRateColumnRowComponent);
