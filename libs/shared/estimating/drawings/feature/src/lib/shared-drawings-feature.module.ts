@@ -32,6 +32,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepAutoSelectModule } from '@hcworkspace/shared/user-interface/mep-auto-select';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
@@ -70,6 +71,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepAutoSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
     DxContextMenuModule,
