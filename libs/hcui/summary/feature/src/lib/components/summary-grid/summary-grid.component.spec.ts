@@ -88,6 +88,7 @@ describe('SummaryGridComponent', () => {
       userId$: EMPTY,
       isProcurementEnabled$: EMPTY,
       isSupplierPricingEnabled$: EMPTY,
+      isSupplierPricingUKEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       isTrialCustomer$: EMPTY,
@@ -1597,15 +1598,18 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
+    let supplierPricingUKEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
     let isTrialCustomerSubject: BehaviorSubject<boolean>;
 
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
+      supplierPricingUKEnabledSubject = new BehaviorSubject(true);
       isTrialCustomerSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
+      stateService.isSupplierPricingUKEnabled$ = supplierPricingUKEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -1619,21 +1623,112 @@ describe('SummaryGridComponent', () => {
     });
 
     [
-      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: true, expected: false },
-      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: true },
-      { region: ContentViewType.UK, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.UK, isSupplierPricingEnabled: true, expected: true },
-      { region: ContentViewType.Swiss, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.Swiss, isSupplierPricingEnabled: true, expected: true },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: false,
+      },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: false,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: false,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: false,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
     ].forEach((testCase) =>
       it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
         testCase.isSupplierPricingEnabled ? 'enabled' : 'not enabled'
-      } for ${testCase.region}`, () => {
+      }, SupplierPricingUK feature flag is ${testCase.isSupplierPricingUKEnabled ? 'enabled' : 'not enabled'} for ${
+        testCase.region
+      }`, () => {
         let isGetPriceButtonHidden: boolean;
         getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
         supplierPricingEnabledSubject.next(testCase.isSupplierPricingEnabled);
+        supplierPricingUKEnabledSubject.next(testCase.isSupplierPricingUKEnabled);
         contentViewTypeSubject.next(testCase.region);
 
         expect(isGetPriceButtonHidden).toEqual(testCase.expected);
@@ -1782,19 +1877,19 @@ describe('SummaryGridComponent', () => {
             expected: { itemDescription: 'description' },
           },
           {
-            item: { quantity: 10, priceLaborUnitDisplayValue: '', },
+            item: { quantity: 10, priceLaborUnitDisplayValue: '' },
             expected: { quantity: 10 },
           },
           {
-            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '', },
+            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' },
             expected: { size: '1x1x1' },
           },
           {
-            item: { priceTotal: 200, priceLaborUnitDisplayValue: '', },
+            item: { priceTotal: 200, priceLaborUnitDisplayValue: '' },
             expected: { budget: 200 },
           },
           {
-            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '', },
+            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '' },
             expected: { uom: 1 },
           },
         ].forEach((testCase) => {
