@@ -270,9 +270,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeBottomPanel = panel;
   }
 
-  //It's the replacement of handleNoToolbarButtonsActive.
-  //If i didn't put setTimeout when i move to custom item we can draw line/dot graphical. To avoid that added setTimeout
-  //Previously its worked some way. Maybe in delay on takeoff toolbar now its refactored(HON-10429) little bit.
+  //Replacement of handleNoToolbarButtonsActive.
+  //If I didn't put setTimeout when I move to custom item we can draw line/dot graphical. To avoid that added setTimeout
+  //Previously it worked some way. Maybe in delay on takeoff toolbar now it's refactored(HON-10429) little bit.
   onActiveToolbarItemChange() {
     //Added to resolve HON-11987
     //On click custom item tab set selected item without open side panel
