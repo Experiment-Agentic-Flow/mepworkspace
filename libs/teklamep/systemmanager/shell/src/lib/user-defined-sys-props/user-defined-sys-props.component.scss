@@ -46,6 +46,10 @@
   .buttons-bar {
     margin-top: 8px;
 
+    ::ng-deep .btn {
+      padding: 0;
+    }
+    
     .save-button {
       margin-right: 8px;
     }
