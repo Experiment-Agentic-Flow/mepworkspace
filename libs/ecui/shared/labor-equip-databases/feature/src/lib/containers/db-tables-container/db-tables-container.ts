@@ -38,7 +38,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   currentDbId: string;
   isEquipment = false;
-  databaseName: string;
   selectedDb:LabEqDbDto;
 
   private translationLanguageChanged: TranslationLanguageChanged;  
@@ -60,8 +59,9 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       });
     }
 
-    this.labEqDbsFacade.selectedDbId$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDbId => {
-      this.currentDbId = currentDbId;
+    this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
+      this.currentDbId = currentDb.id;
+      this.selectedDb = currentDb;
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -80,11 +80,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
   ngOnInit(): void {
     this.initTables();
-    this.labEqDbsFacade.databases$.pipe(takeUntil(this.unsubscribe)).subscribe(db => {
-      this.selectedDb = db.find(d => d.id === this.currentDbId);
-      this.databaseName = this.selectedDb.name;
-      this.setBreadcrumbs();
-    });
+    this.setBreadcrumbs();
   }
 
   initTables() {
@@ -103,7 +99,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.databaseName))
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.selectedDb.name))
     );
   }
 
@@ -235,7 +231,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   updateLastModifiedDate() {    
     if(this.selectedDb) {
       this.selectedDb.lastModified = new Date();
-      this.labEqDbsFacade.updateLabEqDb(this.selectedDb as LabEqDbDto);
+      this.labEqDbsFacade.updateLabEqDb(this.selectedDb);
     }
   }
 }

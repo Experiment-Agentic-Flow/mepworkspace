@@ -36,7 +36,7 @@ describe('LabEqDatabaseTablesContainer', () => {
         },
 
         updateLabEqDb: () => { },
-        setSelectedDbId: () => { },
+        setSelectedDb: () => { },
         
         createTrade: () => { },
         updateTrade: () => { },

@@ -17,7 +17,8 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
   ) { }
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
 
-    this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
+    this.labEqDbFacade.selectedDb$.pipe(take(1)).subscribe((currentDb) => {
+      let selectedDbId = currentDb.id;
       if(selectedDbId){
       this.labEqDbFacade.loadAllTrades(selectedDbId);
       this.labEqDbFacade.loadAllCrews(selectedDbId);

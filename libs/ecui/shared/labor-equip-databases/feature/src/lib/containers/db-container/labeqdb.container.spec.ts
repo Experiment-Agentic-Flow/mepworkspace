@@ -30,7 +30,7 @@ describe('LabEqDatabasesContainer', () => {
         createLabEqDb: () => { },
         updateLabEqDb: () => { },
         deleteLabEqDb: () => { },
-        setSelectedDbId: () => { },
+        setSelectedDb: () => { },
     };
 
     const snackBarServiceStub = <any>{
@@ -119,14 +119,14 @@ describe('LabEqDatabasesContainer', () => {
 
     it('should call setSelectedDbId when onEditItem', () => {
         const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = spyOn(facadeStub, 'setSelectedDbId');
+        const facadeStubSpy = spyOn(facadeStub, 'setSelectedDb');
         const item = <LabEqItem>{
             id: 'test-1',
             name: 'test-item-name',
             code: 'item-code'
         }
         component.onEditItem(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+        expect(facadeStubSpy).toHaveBeenCalledWith(item as LabEqDbDto);
     });
 
 });
