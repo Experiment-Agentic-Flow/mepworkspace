@@ -14,7 +14,7 @@ export interface LabEqDbsState {
   laborDatabases: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
   loadedLaborDatabases: boolean; // has the LabEqDbs list been loaded
   databaseError?: any; // last known error (if any)
-  selectedDbId: string;
+  selectedDb: LabEqDbDto;
   selectedRateTableId: string;
   createdDb?: LabEqDbDto;
   createdDbId?: string | number;
@@ -84,7 +84,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   laborDatabases: [],
   loadedLaborDatabases: false,
   databaseError: undefined,
-  selectedDbId: undefined,
+  selectedDb: undefined,
   selectedRateTableId: undefined,
   createdDbId: undefined,
   createdDb: undefined,
@@ -185,9 +185,9 @@ const labEqDbReducer = createReducer(
     };
   }),
 
-  on(LabEqActions.SelectedDbIdChanged, (state: LabEqDbsState, action) => ({
+  on(LabEqActions.SelectedDbChanged, (state: LabEqDbsState, action) => ({
     ...state,
-    selectedDbId: action.id,
+    selectedDb: action.payload,
   })),
   //Trades
   on(LabEqActions.LoadTrades, (state: LabEqDbsState, action) => ({

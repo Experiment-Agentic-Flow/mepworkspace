@@ -15,7 +15,7 @@ const getDuplicatedLabEqDb = createSelector(getLabEqDbsState, (state: LabEqDbsSt
 const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded, (state: LabEqDbsState, isLoaded) => {
   return isLoaded ? state.laborDatabases : [];
 });
-const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
+const getSelectedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDb);
 const getSelectedRateTableId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedRateTableId);
 
 const getCreatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
@@ -120,7 +120,7 @@ export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
   getLaborDatabasesError,
   getAllLabEqDbs,
-  getSelectedDbId,
+  getSelectedDb,
   getSelectedRateTableId,
   getCreatedDb,
   getCreatedDbId,

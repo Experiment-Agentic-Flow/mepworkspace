@@ -18,7 +18,7 @@ export class LabEqDbsFacade {
   databasesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesLoaded));
   databases$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
   databaseError$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesError));
-  selectedDbId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDbId));
+  selectedDb$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDb));
 
   getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDb));
   createdId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDbId));
@@ -87,8 +87,8 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.CreateLabEqDb({ payload: LabEqDb }));
   }
 
-  setSelectedDbId(id: string) {
-    this.store.dispatch(LabEqActions.SelectedDbIdChanged({ id }));
+  setSelectedDb(LabEqDb: LabEqDbDto) {
+    this.store.dispatch(LabEqActions.SelectedDbChanged({ payload: LabEqDb }));
   }
 
   // Reducer needs dto to merge updated w/ existing ones
