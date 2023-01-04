@@ -438,6 +438,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should set shouldSelectNameInput to false', () => {
+      component.init('', {} as PatternSearchArea, 0);
       component.search();
 
       expect(component.shouldSelectNameInput).toEqual(false);
