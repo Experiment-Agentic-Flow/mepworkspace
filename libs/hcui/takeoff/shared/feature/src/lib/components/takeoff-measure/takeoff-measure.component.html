@@ -1,0 +1,66 @@
+<form autocomplete="off" [formGroup]="measureForm">
+  <div class="measure-form-container" *transloco="let t; read: 'sharedTakeoffFeature.takeoffMeasure'">
+    <div class="measure-type-div">
+      <label class="theme-input-label">{{ t('itemIs') }}</label>
+      <select class="custom-select mb-3" formControlName="measureType" data-test-select="measureType">
+        <option *ngFor="let measure of measureTypes" [ngValue]="measure.value">
+          {{ t(measure.value + 'Based') }}
+        </option>
+      </select>
+    </div>
+
+    <div class="count-length-div">
+      <div *ngIf="measureForm.controls.measureType.value === 'count'">
+        <label class="theme-input-label theme-input-required-asterisk" data-test-label="count">{{ t('count') }}</label>
+        <dx-number-box
+          #countInput
+          id="countInput"
+          class="count-input"
+          [placeholder]="t('countPlaceholder')"
+          [alwaysShowClearButton]="true"
+          (clearButtonClicked)="onCountCleared()"
+          valueChangeEvent="keyup"
+          formControlName="count"
+          data-test-input="count"
+          format="#,##0.##"
+          mepClearButton
+        >
+        </dx-number-box>
+        <div
+          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched"
+          class="t-input-error-message"
+          data-test-error="count"
+        >
+          {{ t('countRequired') }}
+        </div>
+      </div>
+
+      <div *ngIf="measureForm.controls.measureType.value === 'length'">
+        <label class="theme-input-label theme-input-required-asterisk" data-test-label="length">{{
+          t('length')
+        }}</label>
+        <dx-number-box
+          #lengthInput
+          id="lengthInput"
+          class="length-input"
+          [placeholder]="t('lengthPlaceholder')"
+          [alwaysShowClearButton]="true"
+          (clearButtonClicked)="onLengthCleared()"
+          valueChangeEvent="keyup"
+          formControlName="length"
+          data-test-input="length"
+          format="#,##0.##"
+          mepClearButton
+        >
+        </dx-number-box>
+        <div
+          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched"
+          class="t-input-error-message"
+          data-test-error="length"
+        >
+          {{ t('lengthRequired') }}
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
