@@ -22,6 +22,11 @@ describe('LabEqDatabaseTablesContainer', () => {
     let component: LabEqDatabaseTablesContainer;
     let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 
+    const selectedDb = new LabEqDbDto();
+    selectedDb.id = 'test-id',
+    selectedDb.name = 'DB',
+    selectedDb.isDeleted = false
+
     const LabEqDbFacadeStub = <any>{
         get databases$() {
             return of([]);
@@ -30,6 +35,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             return of('test-id');
         },
 
+        updateLabEqDb: () => { },
         setSelectedDbId: () => { },
         
         createTrade: () => { },
@@ -104,6 +110,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
+        component.selectedDb = selectedDb;
         component.onTradeCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
     });
