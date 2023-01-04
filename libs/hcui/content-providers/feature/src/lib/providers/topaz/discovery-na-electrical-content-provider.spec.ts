@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { filter } from 'rxjs/operators';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
@@ -57,12 +58,15 @@ describe('Discovery NA Electrical Content Provider', () => {
     });
 
     const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
-      createAdapter: () => MockService(DiscoverySearchAdapter)
+      createAdapter: () => MockService(DiscoverySearchAdapter),
     });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
       },
+    });
+    const stateServiceStub = MockService(StateService, {
+      isDiscoveryDrillDownEnabled$: of(false)
     });
 
     TestBed.configureTestingModule({
@@ -80,6 +84,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           },
           multi: true,
         },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -109,17 +114,47 @@ describe('Discovery NA Electrical Content Provider', () => {
       translationLoaded = true;
       const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
       const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
-      spyOn(searchAdapterFactory, 'createAdapter').withArgs([{
-        property: 'ContinentCode',
-        values: ['NA'],
-      },
-      {
-        property: 'TradeDisciplines',
-        values: ['Electrical'],
-      }]).and.returnValue(expectedAdapter);
+      spyOn(searchAdapterFactory, 'createAdapter')
+        .withArgs([
+          {
+            property: 'ContinentCode',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: ['Electrical'],
+          },
+        ], false)
+        .and.returnValue(expectedAdapter);
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
       expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
+    });
+
+    it('should configure the content search adapter with filter categories disabled when drilldown feature flag is disabled', () => {
+      const flagSubject = new BehaviorSubject(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), false);
+    });
+
+    it('should configure the content search adapter with filter categories enabled when drilldown feature flag is enabled', () => {
+      const flagSubject = new BehaviorSubject(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), true);
     });
 
     describe('Results Component Configuration', () => {
