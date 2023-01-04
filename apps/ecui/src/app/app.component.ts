@@ -364,17 +364,12 @@ export class AppComponent implements OnInit {
         }
       } else if (this.location.path().match(this.estimateURL)) {
         let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-        if (childWindow.length <= 0) {
         let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
-        if (childWindow.length <= 0) {
-          if(drawingsMenu){ 
+        if (childWindow.length <= 0 && drawingsMenu) {
             drawingsMenu.selected = false;
-          }
         }
-        else{
-          if(drawingsMenu){ 
-            drawingsMenu.selected = true;
-          }
+        else if(drawingsMenu) {
+          drawingsMenu.selected = true;
         }
       }
     });
@@ -507,8 +502,12 @@ export class AppComponent implements OnInit {
       this.deSelectAll();
       if (this.showRightNavMenu && match.featureName === this.twine_2DTO) {
         match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
         if (match) {
           match.selected = true;
+        }
+        if (drawingsMenu) {
+          drawingsMenu.selected = true;
         }
       } else {
         //select this one
