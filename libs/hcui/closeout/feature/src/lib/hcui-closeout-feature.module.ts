@@ -61,6 +61,7 @@ import { SwitchRateComponent } from './components/switch-rate/switch-rate.compon
 import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
+import { SharedUserInterfaceMepAutoSelectModule } from '@hcworkspace/shared/user-interface/mep-auto-select';
 
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
@@ -172,7 +173,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     TranslocoLocaleModule.init(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
-
+    SharedUserInterfaceMepAutoSelectModule
   ],
   declarations: [
     CloseoutComponent,
