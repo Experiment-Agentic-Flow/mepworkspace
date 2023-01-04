@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,6 +16,7 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables';
   styleUrls: ['./db-tables-container.scss']
 })
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
+  readonly breadcrumbItems: BreadcrumbItem[] = [];
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
 
@@ -37,6 +38,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   currentDbId: string;
   isEquipment = false;
+  databaseName: string;
 
   private translationLanguageChanged: TranslationLanguageChanged;  
 
@@ -77,6 +79,11 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
   ngOnInit(): void {
     this.initTables();
+    this.labEqDbsFacade.databases$.pipe(takeUntil(this.unsubscribe)).subscribe(db => {
+      let selectedDb = db.find(d => d.id === this.currentDbId);
+      this.databaseName = selectedDb.name;
+      this.setBreadcrumbs();
+    });
   }
 
   initTables() {
@@ -87,6 +94,16 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.rateTablesTable = new LabEqDbTableDefinition(TableType.rateTables, this.translation, this._snackbarService);
 
     this.blendTable = new LabEqDbTableDefinition(TableType.blends, this.translation, this._snackbarService);
+  }
+
+  setBreadcrumbs() {
+    this.breadcrumbItems.clear();
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
+    );
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.databaseName))
+    );
   }
 
   ngOnDestroy(): void {

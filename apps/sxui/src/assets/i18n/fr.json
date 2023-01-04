@@ -42,7 +42,7 @@
   "region": {    
     "mechanical": "CVS",
     "electrical": "Électricité",
-    "hvac": "HVAC"
+    "hvac": "CVC"
   },
   "countries": {
     "AF": "Afghanistan",
