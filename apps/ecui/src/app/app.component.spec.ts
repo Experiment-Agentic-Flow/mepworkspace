@@ -10,7 +10,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Router, Routes } from '@angular/router';
+import { NavigationEnd, Router, Routes } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
@@ -77,12 +77,13 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-project',
   },
   {
-    text: 'Twine_2DTO',
-    link: '/settings',
-    icon: 'icon-settings.svg',
+    text: 'en.drawings.title',
+    link: '/drawings',
+    icon: 'icon-drawings.svg',
+    isMatIcon: true,
     selected: false,
     featureName: 'Twine_2DTO',
-    id: 'left-nav-menu-item-settings',
+    id: 'left-nav-menu-item-drawings',
   },
 ];
 
@@ -154,6 +155,7 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let store: Store<TestSchema>;
   let locationSpy;
+  let windowsSpy;
 
   beforeEach(waitForAsync(() => {
     const mepAuthenticateFacadeStub = {
@@ -198,7 +200,7 @@ describe('AppComponent', () => {
         stalled: false,
       },
     ];
-    spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+    windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
 
     let store = {};
@@ -210,8 +212,8 @@ describe('AppComponent', () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
+    // spyOn(localStorage, 'getItem')
+    //   .and.callFake(mockLocalStorage.getItem);
     // spyOn(localStorage, 'setItem')
     //   .and.callFake(mockLocalStorage.setItem);
 
@@ -479,7 +481,7 @@ describe('AppComponent', () => {
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
     window.dispatchEvent(se);
     localStorage.setItem = jasmine.createSpy('setItem');
-    localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
+    spyOn(localStorage,'getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
     spyOn(window, 'addEventListener').and.returnValue(
       se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
@@ -557,7 +559,6 @@ describe('AppComponent', () => {
     localStorage.setItem(component.estimateId + "-parentTabId", undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
-    // expect(component.disableApplication).toBeTruthy();
 
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
@@ -629,4 +630,34 @@ describe('AppComponent', () => {
 
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
+
+  it('should disable the application, if the parent tab is closed',()=>{
+    locationSpy.and.returnValue('/graphical-takeoff');
+    spyOn(localStorage,'getItem').and.returnValue('undefined');
+
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+    expect(component.disableApplication).toBeTruthy();
+  });
+
+  it('should de-select drawings menu, if the drawings tab is closed',()=>{
+    locationSpy.and.returnValue('/estimates');
+    windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
+    spyOn(component.knownWindowsList,'filter').and.returnValue([]);
+    component.featureMenuItems =  [{
+      text: 'en.drawings.title',
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      isMatIcon: true,
+      selected: false,
+      featureName: component.twine_2DTO,
+      id: 'left-nav-menu-item-drawings',
+    }];
+    
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+
+    expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
+
+  })
 });

@@ -13,7 +13,7 @@
           <!-- [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue"          -->
 
         <twineworkspace-table [id]="'table-' + table.id"
-
+          [isDisableButton] = "isCreateDisableButton"
           [emptyStateData]="emptyStateData"
           [tableTitle]="table.title" 
           [columnInfos]="table.columnInfos"

@@ -281,18 +281,23 @@ describe('UtilsService', () => {
     })
   );
 
-  it('transformToSelectableItem', () => {
-    const value = 'value';
-    const spy = spyOn(utilService as any, 'determineMeasureUnit');
+  [
+    { valueDescription: 'Elbow, 45°', valueToAdd:'Elbow, 45°', isDimension: false, expectedDisplayValue: 'Elbow, 45°', expectedValueToAdd: 'Elbow, 45°' },
+    { valueDescription: '125', valueToAdd: 125, isDimension: true, expectedDisplayValue: '125 mm', expectedValueToAdd: '125' },
+  ].forEach((testCase) =>
+    it('convertUnspecifiedPropsToSelectableItem', () => {
+      const result = (utilService as any).convertUnspecifiedPropsToSelectableItem(
+        testCase.valueDescription,
+        testCase.valueToAdd,
+        testCase.isDimension
+      );
 
-    const result = (utilService as any).transformToSelectableItem(value, value);
-
-    expect(result.displayValue).toEqual(value);
-    expect(result.value).toEqual(value);
-    expect(spy).toHaveBeenCalledWith(value);
-    expect(result.disabled).toEqual(false);
-    expect(result.softSelected).toEqual(false);
-  });
+      expect(result.displayValue).toEqual(testCase.expectedDisplayValue);
+      expect(result.value).toEqual(testCase.expectedValueToAdd);
+      expect(result.disabled).toEqual(false);
+      expect(result.softSelected).toEqual(false);
+    })
+  );
 
   it('addSelectableItemsForUnspecifiedPLS', () => {
     const selectableItems: SelectableProperties = { type: [], width: [] };
@@ -300,15 +305,15 @@ describe('UtilsService', () => {
       categoryData: [{ type: 'someType' }],
       connectionTypes: {},
       openingsValues: { width: [15, 30] },
-      openingsDescriptions: { widthDescription: ['DN15', '30'] },
+      openingsDescriptions: { widthDescription: ['15', '30'] },
     };
     const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'widthDescription' }];
 
     (utilService as any).addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
 
     expect(selectableItems.type[0].value).toEqual('someType');
-    expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
-    expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
+    expect(selectableItems.widthDescription[0].displayValue).toEqual('15 mm');
+    expect(selectableItems.widthDescription[1].displayValue).toEqual('30 mm');
   });
 
   it('addSelectableItemsForUnspecifiedPLS no generatedArrays', () => {
@@ -317,15 +322,15 @@ describe('UtilsService', () => {
       categoryData: [{ type: 'someType' }],
       connectionTypes: {},
       openingsValues: { width: [15, 30] },
-      openingsDescriptions: { widthDescription: ['DN15', '30'] },
+      openingsDescriptions: { widthDescription: ['15', '30'] },
     };
     const properties: Property[] = [{ propertyName: 'type' }, { propertyName: 'widthDescription' }];
 
     (utilService as any).addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
 
     expect(selectableItems.type[0].value).toEqual('someType');
-    expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
-    expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
+    expect(selectableItems.widthDescription[0].displayValue).toEqual('15 mm');
+    expect(selectableItems.widthDescription[1].displayValue).toEqual('30 mm');
   });
 
   [

@@ -139,11 +139,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (itemId) {
       let randomGuid = Guid.create().toString();
       let unlinkItemId = `${itemId}_${randomGuid}`;
-      
-      if (this.selectedAnnotationGroup.estimateLineItemId === itemId) {
-        this.unlinkDetails = { itemId: unlinkItemId,  annotationGroupId: this.selectedAnnotationGroup.id };
-        this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
-      }
+      this.unlinkDetails = { itemId: unlinkItemId,  annotationGroupId: this.selectedAnnotationGroup.id };
+      this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
     }
   }
 }
