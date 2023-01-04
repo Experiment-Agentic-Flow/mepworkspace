@@ -150,7 +150,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
   'Number'
 );
 
-export function estCompBeforeEachAsync() {
+export async function estCompBeforeEachAsync() {
   const licenseFacadeStub = {
     get featureFlagData$() {
       return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true });
@@ -265,7 +265,7 @@ export function estCompBeforeEachAsync() {
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
 
-  TestBed.configureTestingModule({
+  await TestBed.configureTestingModule({
     imports: [
       SharedEstimatesFeatureModule,
       RouterTestingModule,
@@ -390,9 +390,9 @@ describe('EstimateComponent', () => {
 
   const takeoffCalculatorComponent = jasmine.createSpyObj('TakeoffCalculatorComponent', ['takeoffCalculator']);
 
-  beforeEach(waitForAsync(() => {
-    estCompBeforeEachAsync();
-  }));
+  beforeEach(async() => {
+    await estCompBeforeEachAsync();
+  });
 
   beforeEach(() => {
     EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);

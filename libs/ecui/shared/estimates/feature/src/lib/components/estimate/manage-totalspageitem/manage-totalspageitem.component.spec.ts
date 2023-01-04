@@ -45,8 +45,8 @@ describe('ManageTotalsPageItemComponent', () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, HttpClientModule, TranslocoLocaleModule.init(), UiCommonModule],
       declarations: [ManageTotalsPageItemComponent],
       providers: [
@@ -76,7 +76,7 @@ describe('ManageTotalsPageItemComponent', () => {
         { provide: ProjectService, useFactory: () => projectServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ManageTotalsPageItemComponent);

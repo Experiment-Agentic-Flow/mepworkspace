@@ -13,13 +13,13 @@ describe(SearchPersonComponent.name, () => {
   let comp: SearchPersonComponent;
   let fixture: ComponentFixture<SearchPersonComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [SearchPersonComponent, MockComponent(InputLabelComponent)],
       imports: [FormsModule, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchPersonComponent);

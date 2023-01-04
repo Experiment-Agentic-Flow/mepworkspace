@@ -34,7 +34,7 @@ describe('WbsItemsContainerComponent', () => {
     }
   };  
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
         return of(undefined);
@@ -49,7 +49,7 @@ describe('WbsItemsContainerComponent', () => {
       clearUpdatedWbsItem: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -81,7 +81,7 @@ describe('WbsItemsContainerComponent', () => {
         { provide: EstimatesConfig, useFactory: () => config }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemsContainerComponent);

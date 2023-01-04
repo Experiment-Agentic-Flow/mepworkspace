@@ -10,12 +10,12 @@ describe(FieldListDropdownComponent.name, () => {
   let component: FieldListDropdownComponent;
   let fixture: ComponentFixture<FieldListDropdownComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FieldListDropdownComponent);

@@ -61,8 +61,8 @@ describe(ItemRowContainerComponent.name, () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
@@ -79,7 +79,7 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemRowContainerComponent);
