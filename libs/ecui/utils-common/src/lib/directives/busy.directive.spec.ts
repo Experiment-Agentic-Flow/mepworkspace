@@ -16,11 +16,11 @@ describe('BusyDirective', () => {
   let component: TestBusyComponent;
   let fixture: ComponentFixture<TestBusyComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [TestBusyComponent, BusyDirective]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TestBusyComponent);

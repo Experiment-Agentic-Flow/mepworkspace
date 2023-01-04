@@ -14,7 +14,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
 
   beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
       declarations: [LabEqUserRateColumnRowComponent],
       providers: [

@@ -16,7 +16,7 @@ describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -24,7 +24,7 @@ describe('GroupSortRowComponent', () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
       declarations: [GroupSortRowComponent],
       providers: [
@@ -33,7 +33,7 @@ describe('GroupSortRowComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GroupSortRowComponent);

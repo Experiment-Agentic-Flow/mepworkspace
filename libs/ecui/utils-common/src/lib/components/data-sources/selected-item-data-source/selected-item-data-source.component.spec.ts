@@ -13,8 +13,8 @@ describe('SelectedItemDataSourceComponent', () => {
   let component: SelectedItemDataSourceComponent;
   let fixture: ComponentFixture<SelectedItemDataSourceComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         GetSuggestionsDataSourceComponent,
@@ -22,8 +22,8 @@ describe('SelectedItemDataSourceComponent', () => {
         KeysDownDirective
       ],
       imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SelectedItemDataSourceComponent);

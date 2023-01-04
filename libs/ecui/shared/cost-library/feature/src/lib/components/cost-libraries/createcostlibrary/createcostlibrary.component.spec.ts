@@ -37,7 +37,7 @@ describe(CreateCostlibraryComponent.name, () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -63,7 +63,7 @@ describe(CreateCostlibraryComponent.name, () => {
       clearCostLibraryError() { }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -93,7 +93,7 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateCostlibraryComponent);
