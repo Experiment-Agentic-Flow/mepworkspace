@@ -233,6 +233,10 @@ describe("CodeAndNameSearchProvider", () => {
     //expect(subject.getEnteredValue("CARP")).toBe('CARP');
     //expect(subject.getEnteredValue("XYZ")).toBeUndefined();
 
+    subject.findItem("CARP");
+    subject.matchItem("CARP");
+    subject.matchItemCode("CARP");
+
     const ss = new SuggestionSelection();
     ss.suggestion = new CodeAndNameSearchType(trades[0], "CARP");
     expect(subject.getSelectedValue(ss)).toBe("CARP");
