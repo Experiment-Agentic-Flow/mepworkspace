@@ -11,24 +11,16 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
 export class HvacTakeoffComponent implements OnInit {
-
   @Input() panelHeight = 'calc(100vh - 86px)';
 
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
-    private stateService: StateService, 
+    private stateService: StateService,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private sharedTakeoffFacade: SharedTakeoffFacade
   ) {}
 
-    onContentSearchReady(options: ContentSearchOptions) {
-      options?.api?.events.searchItemAdded$.subscribe((e) => {
-        const searchedItem = e.data as any;
-  
-        this.sharedTakeoffFacade.startTakeoff();  
-      });
-    }
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
@@ -37,5 +29,17 @@ export class HvacTakeoffComponent implements OnInit {
     });
   }
 
-  
+  onContentSearchReady(options: ContentSearchOptions) {
+    options?.api?.events.searchItemAdded$.subscribe((e) => {
+      const searchedItem = e.data as any;
+      this.sharedTakeoffFacade.takeoffStarted(
+        searchedItem.catalog,
+        searchedItem.itemDescription,
+        searchedItem.itemId,
+        searchedItem.itemType,
+        searchedItem.manufacturerName,
+        searchedItem.measureType.toLowerCase()
+      );
+    });
+  }
 }

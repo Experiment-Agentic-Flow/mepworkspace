@@ -418,6 +418,7 @@ export class TableComponent implements OnInit {
 
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       this.onRowClick(event, row);
+      this.onDoubleClick(event, row);
     } else if (event.key === KeyboardEventKey.Delete) {
       const menuItem = MoreKeys.Delete;
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
@@ -497,9 +498,11 @@ export class TableComponent implements OnInit {
           if (columnInfo) {
             let columnIndex = this.columnInfos.indexOf(columnInfo);
             let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
-            const value = this.getFieldValue(row, textInputFieldName);            
-            if (logic && typeof value == "string")
+            const value = this.getFieldValue(row, textInputFieldName);   
+            if (logic && typeof value == "string") {
+              logic.clearError();
               logic.setInitialValue(value);
+            }
           }
         });
       });
