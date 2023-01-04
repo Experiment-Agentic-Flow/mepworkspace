@@ -1,0 +1,97 @@
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
+
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+
+@Component({
+  selector: 'mep-takeoff-measure',
+  templateUrl: './takeoff-measure.component.html',
+  styleUrls: ['./takeoff-measure.component.scss'],
+})
+export class TakeoffMeasureComponent implements OnInit, OnDestroy {
+  @Input() takeoffForm: FormGroup;
+
+  private unsubscribe$ = new Subject();
+  readonly formControlName = 'takeoffMeasure';
+
+  readonly measureForm = this.formBuilder.group({
+    measureType: [ItemMeasureType.Count],
+    count: new FormControl<number>(null, [this.validateCount.bind(this)]),
+    length: new FormControl<number>(null, [this.validateLength.bind(this)]),
+  });
+
+  readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
+
+  constructor(private takeoffMeasureFacade: TakeoffMeasureFacade, private formBuilder: FormBuilder) {
+    this.measureTypes = Object.entries(ItemMeasureType).map(([key, value]) => ({ displayName: key, value }));
+  }
+
+  private validateCount(control: FormControl) {
+    const valueIsValid = control.value || control.value === 0;
+    if (this.measureForm && this.measureForm.controls.measureType.value === ItemMeasureType.Count && !valueIsValid) {
+      return { required: true };
+    }
+    return null;
+  }
+
+  private validateLength(control: FormControl) {
+    const valueIsValid = control.value || control.value === 0;
+    if (this.measureForm && this.measureForm.controls.measureType.value === ItemMeasureType.Length && !valueIsValid) {
+      return { required: true };
+    }
+    return null;
+  }
+
+  ngOnInit(): void {
+    this.updateFormOnTakeoffChange();
+    this.updateTakeoffOnFormEdits();
+
+    this.takeoffForm.addControl(this.formControlName, this.measureForm, { emitEvent: false });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.takeoffForm.removeControl(this.formControlName);
+  }
+
+  onCountCleared() {
+    this.takeoffMeasureFacade.takeoffCountCleared();
+  }
+
+  onLengthCleared() {
+    this.takeoffMeasureFacade.takeoffLengthCleared();
+  }
+
+  private updateFormOnTakeoffChange() {
+    this.takeoffMeasureFacade.activeTakeoff$
+      .pipe(
+        filter((takeoff) => !!takeoff),
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((takeoff) => {
+        this.measureForm.controls.measureType.setValue(takeoff.measureType, { emitEvent: false });
+        this.measureForm.controls.count.setValue(takeoff.count, { emitEvent: false });
+        this.measureForm.controls.length.setValue(takeoff.length, { emitEvent: false });
+      });
+  }
+
+  private updateTakeoffOnFormEdits() {
+    this.measureForm.controls.count.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
+      this.takeoffMeasureFacade.countUpdated(count);
+    });
+
+    this.measureForm.controls.length.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
+      this.takeoffMeasureFacade.lengthUpdated(length);
+    });
+
+    this.measureForm.controls.measureType.valueChanges
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((measureType: ItemMeasureType) => {
+        this.takeoffMeasureFacade.measureTypeSelected(measureType);
+      });
+  }
+}

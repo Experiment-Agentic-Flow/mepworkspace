@@ -1,22 +1,32 @@
 import { Injectable } from '@angular/core';
-import { Actions } from '@ngrx/effects';
+import { Observable } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import * as TakeoffActions from './shared-takeoff.actions';
-import { SharedTakeoffPartialState } from './shared-takeoff.reducer';
+import * as TakeoffQuery from './shared-takeoff.selectors';
 
-// ! Public interface to the shared takeoff feature (to be consumed by components / services only)
-// ! Exposes streams of data / events to consumers that are of interest
-// ! Exposes commands to consumers that will act against the shared state
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class SharedTakeoffFacade {
-  
-  constructor(private store: Store<SharedTakeoffPartialState>) { }
+  // Published Data Streams
+  readonly activeTakeoff$: Observable<ActiveTakeoff>;
 
-  startTakeoff() {
-    this.store.dispatch(TakeoffActions.startTakeoff());
+  // Shared Events
+  takeoffStarted(
+    catalog: Catalog,
+    description: string,
+    itemId: string,
+    itemType: string,
+    manufacturer: string,
+    measureType: ItemMeasureType
+  ) {
+    this.store.dispatch(
+      TakeoffActions.startTakeoff({ catalog, description, itemId, itemType, manufacturer, measureType })
+    );
   }
 
- 
+  constructor(private store: Store<any>) {
+    this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff).pipe(filter((takeoff) => !!takeoff));
+  }
 }

@@ -1,0 +1,195 @@
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxNumberBoxComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { TakeoffMeasureComponent } from './takeoff-measure.component';
+
+describe('TakeoffMeasureComponent', () => {
+  beforeEach(waitForAsync(() => {
+    const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
+      activeTakeoff$: of(),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      declarations: [TakeoffMeasureComponent, MockComponent(DxNumberBoxComponent), MockDirective(ClearButtonDirective)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
+      ],
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {});
+
+  it('should create', () => {
+    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    const component = fixture.componentInstance;
+    component.takeoffForm = new FormGroup({});
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
+
+  it('should configure takeoffForm correctly', () => {
+    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    const component = fixture.componentInstance;
+    component.takeoffForm = new FormGroup({});
+    const spyAddControl = spyOn(component.takeoffForm, 'addControl');
+    fixture.detectChanges();
+
+    expect(spyAddControl).toHaveBeenCalledWith('takeoffMeasure', component.measureForm, { emitEvent: false });
+  });
+
+  describe('updateFormOnTakeoffChange()', () => {
+    it('should update form controls with incoming takeoff values', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      takeoffSubject.next({ measureType: ItemMeasureType.Length, count: 1, length: 2 });
+
+      expect(component.measureForm.controls.measureType.value).toEqual(ItemMeasureType.Length);
+      expect(component.measureForm.controls.count.value).toEqual(1);
+      expect(component.measureForm.controls.length.value).toEqual(2);
+    });
+  });
+
+  it('should clear the count in state when onCountCleared() is fired', () => {
+    const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+    const spyTakeoffCountCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffCountCleared');
+
+    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    const component = fixture.componentInstance;
+    component.takeoffForm = new FormGroup({});
+    fixture.detectChanges();
+
+    component.onCountCleared();
+
+    expect(spyTakeoffCountCleared).toHaveBeenCalled();
+  });
+
+  it('should clear the length in state when onLengthCleared() is fired', () => {
+    const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+    const spyTakeoffLengthCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffLengthCleared');
+
+    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    const component = fixture.componentInstance;
+    component.takeoffForm = new FormGroup({});
+    fixture.detectChanges();
+
+    component.onLengthCleared();
+
+    expect(spyTakeoffLengthCleared).toHaveBeenCalled();
+  });
+
+  describe('Count Validation', () => {
+    it('should fail validation when value is null', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+      component.measureForm.controls.count.setValue(null);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).not.toBeNull();
+    });
+
+    it('should pass validation when value is zero', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+      component.measureForm.controls.count.setValue(0);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).toBeNull();
+    });
+
+    it('should pass validation when value is non-zero', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+      component.measureForm.controls.count.setValue(123);
+      setTouchedPropertyHelper(component.measureForm.controls.count);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='count']`));
+
+      expect(error).toBeNull();
+    });
+  });
+
+  describe('Length Validation', () => {
+    it('should fail validation when value is null', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+      component.measureForm.controls.length.setValue(null);
+      setTouchedPropertyHelper(component.measureForm.controls.length);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
+
+      expect(error).not.toBeNull();
+    });
+
+    it('should pass validation when value is zero', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+      component.measureForm.controls.length.setValue(0);
+      setTouchedPropertyHelper(component.measureForm.controls.length);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
+
+      expect(error).toBeNull();
+    });
+
+    it('should pass validation when value is non-zero', () => {
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+      component.measureForm.controls.length.setValue(123);
+      setTouchedPropertyHelper(component.measureForm.controls.length);
+      fixture.detectChanges();
+
+      const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
+
+      expect(error).toBeNull();
+    });
+  });
+
+  function setTouchedPropertyHelper(object: any) {
+    Object.defineProperty(object, 'touched', { value: true });
+  }
+});
