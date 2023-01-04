@@ -94,6 +94,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     authorizationToken: undefined,
   };
   supplierPricingEnabled$: Observable<boolean>;
+  supplierPricingUKEnabled$: Observable<boolean>;
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
@@ -158,10 +159,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe((estimate) => (this.estimate = estimate));
 
     this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
+    this.supplierPricingUKEnabled$ = stateService.isSupplierPricingUKEnabled$;
   }
 
   ngOnInit() {
-
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
       startWith([]),
       map((notifications) => notifications.length === 0)
@@ -723,10 +724,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([
-      this.stateService.selectedCustomer$,
-      this.stateService.selectedEstimate$,
-    ])
+    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
         take(1),
         map(([customer, estimate]) => {
@@ -827,11 +825,17 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private setupGetPriceButtonOptions() {
-    this.hideGetPriceButton$ = combineLatest([this.stateService.contentViewType$, this.supplierPricingEnabled$]).pipe(
-      map(([viewType, isSupplierPricingEnabled]) => {
+    this.hideGetPriceButton$ = combineLatest([
+      this.stateService.contentViewType$,
+      this.supplierPricingEnabled$,
+      this.supplierPricingUKEnabled$,
+    ]).pipe(
+      map(([viewType, isSupplierPricingEnabled, isSupplierPricingUKEnabled]) => {
         switch (viewType) {
           case ContentViewType.NAElectrical:
             return !isSupplierPricingEnabled;
+          case ContentViewType.UK:
+            return !isSupplierPricingUKEnabled;
           default:
             return true;
         }
