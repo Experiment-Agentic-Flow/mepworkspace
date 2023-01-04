@@ -21,7 +21,7 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
 
-    beforeEach(() => {
+    beforeEach(async() => {
         TestBed.configureTestingModule({
             imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         }).compileComponents();

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
@@ -35,7 +35,7 @@ describe('LabEqDbTableComponent', () => {
       updateUserSettings: (propertyPath: string, data: any) => {}
     };    
 
-    beforeEach(async () => {
+    beforeEach(async() => {
         TestBed.configureTestingModule({
             declarations: [
                 LabEqDbTableComponent,
