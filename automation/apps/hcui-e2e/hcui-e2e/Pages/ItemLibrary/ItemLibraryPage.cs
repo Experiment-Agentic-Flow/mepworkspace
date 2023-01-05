@@ -19,8 +19,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
-    private By _byAddButton = By.Id("_modalSubmit");
-    private By _byAddNewButton = By.Id("_itemMgrAddNewDropDown");
+    //private By _byAddButton = By.Id("_modalSubmit");
+    private By _byAddNewButton = By.Id("itemMgrAddNewDropDown");
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byDeleteButton = By.Id("deleteButton");
@@ -29,6 +29,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
+    private By _byEnabledYesDeleteButton = By.XPath("//span[normalize-space()='Delete']");
 
     // IReadOnlyCollection<IWebElement elements
     private IReadOnlyCollection<IWebElement> _allFolderNames => WebDriver.FindElements(_byAllFolderNames);
@@ -48,8 +49,10 @@ namespace hcui_e2e.Pages.ItemLibrary
     private IWebElement _menuMyContent => WebDriver.FindElement(By.Id("menuMycontent"));
     private IWebElement _menuProjects => WebDriver.FindElement(By.Id("menuProjects"));
     private IWebElement _noItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
-    private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("[aria-label='Delete']"));
+    //private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("[aria-label='Delete']"));
+    private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("div[aria-label='Delete'] span[class='dx-button-text']"));
 
+    private IWebElement _firstFolder => WebDriver.FindElement(By.CssSelector("[class=\"list-text no-selection sort-order-1\"]"));
 
     // methods
     public void YesDeleteButtonIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
@@ -78,11 +81,11 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_itemListNameDisplayed, _byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
 
-    public void WaitForAddButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_byAddButton);
+    //public void WaitForAddButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_byAddButton);
 
-    public void WaitForAddButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddButton);
+    //public void WaitForAddButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddButton);
 
-    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddNewButton);
+    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisibleAndClickable(_byAddNewButton);
 
     public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
 
@@ -94,8 +97,12 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
-    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
+    //public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
+    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementIsVisibleAndClickable(_byEnabledYesDeleteButton);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
+
+    public void WaitForFolderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFirstFolder);
+    public void WaitForItemListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemListNameDisplayed);
   }
 }
