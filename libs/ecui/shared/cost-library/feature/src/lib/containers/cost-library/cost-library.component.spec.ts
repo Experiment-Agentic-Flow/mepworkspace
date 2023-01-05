@@ -228,7 +228,7 @@ describe(CostLibraryComponent.name, () => {
   unit.name = 'Labor';
   units.push(unit);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
       getLibraryForSpreadsheet(id: string) {
         return of({ items: undefined });
@@ -349,7 +349,7 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
         ScrollingModule,
@@ -400,7 +400,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibraryComponent);

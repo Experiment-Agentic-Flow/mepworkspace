@@ -101,7 +101,7 @@ describe('AddEstimateItemComponent', () => {
     clearAssemblyError() { }
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -199,7 +199,7 @@ describe('AddEstimateItemComponent', () => {
       navigate() { }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         HttpClientModule,
@@ -239,7 +239,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
 

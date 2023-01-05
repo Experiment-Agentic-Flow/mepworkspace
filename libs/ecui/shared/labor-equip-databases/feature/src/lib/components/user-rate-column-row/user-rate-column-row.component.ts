@@ -1,9 +1,9 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
 import { UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
-import { UserRateColumn } from "../../../../../data-access/src";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
+import { UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
   selector: "twineworkspace-labeq-user-rate-column-row",

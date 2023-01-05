@@ -10,15 +10,15 @@ describe('EditSpacerComponent', () => {
   let component: EditSpacerComponent;
   let fixture: ComponentFixture<EditSpacerComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, UiCommonModule],
       declarations: [EditSpacerComponent],
       providers: [      
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditSpacerComponent);

@@ -10,13 +10,13 @@ describe(MoreComponent.name, () => {
   let component: MoreComponent;
   let fixture: ComponentFixture<MoreComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule],
       // Don't declare UiCommonModule's components here
       declarations: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MoreComponent);
