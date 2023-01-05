@@ -346,6 +346,12 @@ namespace MEP.automation.core.Helpers
       return elementName.Text;
     }
 
+    public bool ReturnIsElementSelectedByLocator(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      var elementName =  _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.Selected;
+    }
+
     public string ReturnTextByLocator(By locator, double maxWaitMs = Times.MINUTE)
     {
       var elementName = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
