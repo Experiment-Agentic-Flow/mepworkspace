@@ -75,8 +75,8 @@ describe('AddAssembliesHeaderComponent', () => {
     get queryParams() { return of({ isNotFound: false }) },
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [MockComponent(EditAssembliesHeaderComponent), MockComponent(TextInputComponent), MockComponent(CustomCheckBoxComponent)],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule ],
       providers: [
@@ -86,7 +86,7 @@ describe('AddAssembliesHeaderComponent', () => {
         { provide: Router, useFactory: () => routerStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditAssembliesHeaderComponent);

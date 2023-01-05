@@ -34,6 +34,9 @@ export class MockIdentityService {
   public handleUserServiceError(): void {
   }
 
+  public async addCustomerIdClaims(): Promise<void> {
+  }
+
   public createNewUser(res: AuthExchangeResponseModel): Observable<UserViewModel> {
     return of(MockFactory.getMockUserManufacturer());
   }
