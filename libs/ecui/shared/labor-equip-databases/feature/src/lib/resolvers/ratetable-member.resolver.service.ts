@@ -27,9 +27,9 @@ export class RateTableMemberResolverService implements Resolve<boolean> {
       if (selectedRateTableId) {
         this.labEqDbFacade.loadAllRateTableMembers(selectedRateTableId);
       } else {
-        this.labEqDbFacade.selectedDb$.pipe(take(1)).subscribe((selectedDb) => {
-          if (selectedDb.id) {
-            this.router.navigate(["labor/tables/" + selectedDb.id]);
+        this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
+          if (selectedDbId) {
+            this.router.navigate(["labor/tables/" + selectedDbId]);
           }
         }
         )

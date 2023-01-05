@@ -296,13 +296,13 @@ describe('LabEqDbsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredLabEqDb());
     });
 
-    it('setSelectedDb should dispatch appropriate action', () => {
+    it('setSelectedDbId should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       storeStub.dispatch = jasmine.createSpy('dispatch');
-      const LabEqDb = createLabEqDb('Product-AAA');
-      facade.setSelectedDb(LabEqDb);
+
+      facade.setSelectedDbId("db-id-1");
       expect(storeStub.dispatch).toHaveBeenCalledWith(
-        LabEqActions.SelectedDbChanged({ payload: LabEqDb })
+        LabEqActions.SelectedDbIdChanged({ id: "db-id-1" })
       );
     });
 

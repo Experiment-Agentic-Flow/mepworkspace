@@ -36,7 +36,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableType.blends;
 
-  currentDbId: string;
   isEquipment = false;
   selectedDb:LabEqDbDto;
 
@@ -60,7 +59,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     }
 
     this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
-      this.currentDbId = currentDb.id;
       this.selectedDb = currentDb;
     });
 
@@ -123,7 +121,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onTradeCreateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
-    dto.databaseId = this.currentDbId;
+    dto.databaseId = this.selectedDb.id;
 
     this.labEqDbsFacade.createTrade(dto);
     this.updateLastModifiedDate();
@@ -150,7 +148,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqCrewDto;
-    updatedItem.databaseId = this.currentDbId;
+    updatedItem.databaseId = this.selectedDb.id;
 
     this.labEqDbsFacade.createCrew(updatedItem);
     this.updateLastModifiedDate();
@@ -182,7 +180,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onRateTableCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqRateTableDto;
-    updatedItem.databaseId = this.currentDbId;
+    updatedItem.databaseId = this.selectedDb.id;
 
     this.labEqDbsFacade.createRateTable(updatedItem);
     this.updateLastModifiedDate();
@@ -212,7 +210,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onBlendedRateTableCreate(item: LabEqItem) {
     const blendedRateTable = item as LabEqBlendedRateTableDto;
-    blendedRateTable.databaseId = this.currentDbId;
+    blendedRateTable.databaseId = this.selectedDb.id;
 
     this.labEqDbsFacade.createBlendedRateTable(blendedRateTable);
     this.updateLastModifiedDate();

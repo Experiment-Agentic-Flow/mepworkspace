@@ -85,7 +85,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
 
   onEditItem(item: LabEqItem) {
     const id = item.id;
-    this.labEqDbsFacade.setSelectedDb(item as LabEqDbDto);
+    this.labEqDbsFacade.setSelectedDbId(id);
     this.router.navigate(["labor/tables/" + id]);
   }
 }
