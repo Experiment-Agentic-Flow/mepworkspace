@@ -22,8 +22,8 @@ describe(UserAppSettingManager.name, () => {
         updateUserSettings: () => { },
     };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [
                 HttpClientTestingModule,
                 RouterTestingModule,
@@ -35,7 +35,7 @@ describe(UserAppSettingManager.name, () => {
                 { provide: StateService, useFactory: () => stateServiceStub },
             ]
         }).compileComponents();
-    }));
+    });
 
     it('should be created', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);

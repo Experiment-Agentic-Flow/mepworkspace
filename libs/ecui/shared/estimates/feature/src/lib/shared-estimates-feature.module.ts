@@ -131,7 +131,6 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     EditSubtotalComponent,
     EditMarkupComponent,
     EditSpacerComponent,
-    //AutoCompareComponent,
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,

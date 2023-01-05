@@ -32,7 +32,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   public tableGetRowInfo: TableGetRowInfo;
   public initialSortFieldName = "";
   public findState: FindState;
-
+  public textInputFieldNames = [FieldPath.nameof<KeyQuantityTypeRow>("name")];
   keyQuantityTypesLoaded: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;

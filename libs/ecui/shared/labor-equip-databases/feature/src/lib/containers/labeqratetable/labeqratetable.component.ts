@@ -109,6 +109,8 @@ import {
   TradePieceListCheckBoxChange,
   TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+//import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
+//import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
 export enum PtbItemNames {
   Info = 'info',
@@ -329,7 +331,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
       if (this.labEqDbsFacade)
-        this.labEqDbsFacade.updateRatetableMembers(row.memberDto);
+        this.labEqDbsFacade.updateRateTableMember(row.memberDto);
     }
 
     this.viewState.viewRecManager = this.viewRecManager;
@@ -795,27 +797,29 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.acquireAllMockData(labEqRateTableId);
     return;
 
-    // this.rateTableIsLoading = true;
-    // this.labEqDbsFacade.loadAllRateTableMembers(labEqRateTableId);
+    this.rateTableIsLoading = true;
+    this.labEqDbsFacade.loadAllRateTableMembers(labEqRateTableId);
 
-    // forkJoin([this.labEqDbsFacade.allTrades$.pipe(take(1)),  this.labEqDbsFacade.allRateTables$.pipe(take(1)), this.labEqDbsFacade.allRateTableMembers$.pipe(take(1))]).subscribe(results => {
-    //   let allTrades = results[0];
-    //   let allRateTables = results[1];
-    //   let allRateTableMembers = results[2];
+    forkJoin([this.labEqDbsFacade.databases$.pipe(take(1)), this.labEqDbsFacade.allTrades$.pipe(take(1)), this.labEqDbsFacade.allRateTables$.pipe(take(1)), this.labEqDbsFacade.allRateTableMembers$.pipe(take(1))]).subscribe(results => {
+      let allDatabases = results[0];
+      let allTrades = results[1];
+      let allRateTables = results[2];
+      let allRateTableMembers = results[3];
       
-    //   this.loadRateTableData(labEqRateTableId, allRateTables, allRateTableMembers, allTrades)
-    // }, 
-    // error => {
-    //   console.log("LabEqRateTableComponent forkJoin failed: " + JSON.stringify(error));
-    //   this.loadRateTableData(labEqRateTableId, [], [], []);
+      this.loadRateTableData(labEqRateTableId, allDatabases, allRateTables, allRateTableMembers, allTrades)
+    }, 
+    error => {
+      console.log("LabEqRateTableComponent forkJoin failed: " + JSON.stringify(error));
+      this.loadRateTableData(labEqRateTableId, [], [], [], []);
 
-    //   this.rateTableIsLoading = false;
-    // });
+      this.rateTableIsLoading = false;
+    });
   }      
 
   acquireAllMockData(labEqRateTableId: string) {
 
     this.rateTableIsLoading = true;
+    this.labEqDbsFacade.loadAllRateTableMembers(labEqRateTableId);
 
     let allDatabases = MockLabEqDbDto.getMockDbs();
     let allTrades = MockLabEqTradeDto.getMockTrades();
@@ -826,7 +830,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.rateTableIsLoading = false;
   }      
-
 
   loadRateTableData(labEqRateTableId: string, allDatabaseDtos: LabEqDbDto[], allRateTableDtos: LabEqRateTableDto[], allRateTableMemberDtos: LabEqRateTableMemberDto[], allTradeDtos: LabEqTradeDto[]) {
     this.allLabEqTradeDtos = [];
@@ -909,8 +912,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let rateTableId: string;
     const parts = url.substring(1).split('/');
     let labEqType: LabEqType;
-    if (parts[0].startsWith('labor')) labEqType = LabEqType.Labor;
-    else if (parts[0].startsWith('equip')) labEqType = LabEqType.Equipment;
+    if (parts[0].startsWith('labor')) 
+      labEqType = LabEqType.Labor;
+    else if (parts[0].startsWith('equip')) 
+      labEqType = LabEqType.Equipment;
 
     rateTableId = parts[2];
     return { rateTableId: rateTableId, labEqType: labEqType };

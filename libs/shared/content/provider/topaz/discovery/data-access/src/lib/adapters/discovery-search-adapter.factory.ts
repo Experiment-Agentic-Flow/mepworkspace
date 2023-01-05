@@ -8,9 +8,10 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '../shared-c
 @Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
 export class DiscoverySearchAdapterFactory {
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
-
-  createAdapter(contentFilters: Array<DiscoveryPropertyFilter>) {
+  
+  createAdapter(contentFilters: Array<DiscoveryPropertyFilter>, categorySearchEnabled = true) {
     const adapter = new DiscoverySearchAdapter(this.discoverySearchService, this.toastService, contentFilters);
+    adapter.filterCategoriesSupported = categorySearchEnabled;
     return adapter;
   }
 }

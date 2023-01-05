@@ -8,9 +8,9 @@ describe('ChooseCrewComponent', () => {
   let component: ChooseCrewComponent;
   let fixture: ComponentFixture<ChooseCrewComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
         UiCommonModule,
@@ -22,7 +22,7 @@ describe('ChooseCrewComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChooseCrewComponent);

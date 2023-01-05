@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
-import { ProfileComponent } from '../../../../../src/app/home/components/profile/profile.component';
+import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
@@ -14,11 +14,16 @@ import { AuthenticatedHeaderComponent } from './authenticated-header.component';
 import { CustomerRole } from '../../../models/customer-role';
 import { ModalService } from '../../../services/modal.service';
 import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { MockFactory } from '../../../../testing/mock-factory';
+import { CustomerService } from '../../../services/customer.service';
+import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
+import { of } from 'rxjs';
 
 describe('AuthenticatedHeaderComponent', () => {
   let component: AuthenticatedHeaderComponent;
   let fixture: ComponentFixture<AuthenticatedHeaderComponent>;
 
+  const mockStateService = new MockStateService();
   beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AuthenticatedHeaderComponent],
@@ -27,8 +32,9 @@ describe('AuthenticatedHeaderComponent', () => {
         BsModalService,
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: UserService, useClass: MockUserService },
-        { provide: StateService, useClass: MockStateService },
-        { provide: ModalService, useClass: MockModalService}
+        { provide: StateService, useValue: mockStateService },
+        { provide: ModalService, useClass: MockModalService},
+        { provide: CustomerService, useClass: MockCustomerService }
       ]
     });
   });
@@ -36,6 +42,9 @@ describe('AuthenticatedHeaderComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AuthenticatedHeaderComponent);
     component = fixture.componentInstance;
+    mockStateService.setEffectiveRole(CustomerRole.manufacturer);
+    mockStateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
+    mockStateService.setEffectiveChildCustomer(MockFactory.getChildCompany());
     fixture.detectChanges();
   });
 
@@ -60,12 +69,30 @@ describe('AuthenticatedHeaderComponent', () => {
   });
 
   it('should show a modal window when openModalProfile is called', () => {
-    const mockStateService = TestBed.inject(StateService);
     mockStateService.setEffectiveRole(CustomerRole.internal);
-    component.openModalProfile();
+    component.openModalProfile(false);
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
     expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
     component.bsModalRef.content.closeEvent.emit();
+  });
+
+  it('should set the correct values in the profile if choose customer is selected', () => {
+    component.openModalProfile(true);
+    expect(component.bsModalRef.content.isSelectingCustomer).toEqual(true);
+    expect(component.bsModalRef.content.skipProfile).toEqual(true);
+  });
+
+  it('should set hasChildren to true if the user is internal', () => {
+    component.stateService.setCurrentUser(MockFactory.getMockUserInternal());
+    component.checkHasChildren();
+    expect(component.hasChildren).toBeTrue();
+  });
+
+  it('should set hasChildren to true if there are children for the users company', () => {
+    spyOn(component.customerService, 'getAllChildrenForCustomer').and.returnValue(
+      of([MockFactory.getMockCustomerManufacturer(), MockFactory.getMockCustomerContractor()]));
+    component.checkHasChildren();
+    expect(component.hasChildren).toBeTrue();
   });
 });

@@ -16,7 +16,7 @@ describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
   let fixture: ComponentFixture<ViewPopupComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -24,7 +24,7 @@ describe(ViewPopupComponent.name, () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ViewPopupComponent],
       providers: [
@@ -32,7 +32,7 @@ describe(ViewPopupComponent.name, () => {
         { provide: TwinePersistConfigService, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewPopupComponent);

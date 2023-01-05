@@ -411,7 +411,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   takeoffQuantityResultKey = "takeoffQuantityResult";
   variableKey = "variable";
-  variablesLink: CanvasLink;
+  unlinkKey = 'unlink';
+  variablesLinks: { [variableName: string]: CanvasLink };
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
@@ -1132,6 +1133,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           this.onAddOrSubtract(value.resultValue, value.subtract);
         }
+
+        if (change.key === this.unlinkKey) {
+          this.unLinkAnnotationToVariable(change);
+        }
       }
     });
 
@@ -1164,6 +1169,37 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private selectedEstimateLoading = false;
+
+  public unLinkAnnotationToVariable(change: { key: string; value: any }) {
+    const value = JSON.parse(change.value.value);
+    const unlinkTakeoffId: string = value.unlinkItemId.split('_', 2)[0];
+    const deletedAnnotationGroupId = value.deletedAnnotationGroupId;
+    let oldCanvasLink: CanvasLink;
+    let oldValue: string;
+
+    this.estimate.estimateItems.forEach((estimateItem) => {
+      if (estimateItem.takeoffId === unlinkTakeoffId) {
+        if (Object.keys(estimateItem.canvasLinks).length >= 1) {
+          Object.keys(estimateItem.canvasLinks).forEach((key) => {
+            oldCanvasLink = new CanvasLink();
+            oldCanvasLink = estimateItem.canvasLinks[key];
+
+            if (oldCanvasLink.annotationId === deletedAnnotationGroupId) {
+              oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
+
+              let newCanvasLink = new CanvasLink();
+              newCanvasLink.annotationId = null;
+              newCanvasLink.drawingId = null;
+              newCanvasLink.variableId = oldCanvasLink.variableId;
+              newCanvasLink.variableName = oldCanvasLink.variableName;
+
+              this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue, true);
+            }
+          });
+        }
+      }
+    });
+  }
 
   resetForEstimate() {
     if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
@@ -3311,7 +3347,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   assignChosenCrew() {
-    // TODO: save changes
     const crew = this.chooseCrewComponent.state.selectedCrew;
     const rate = this.chooseCrewComponent.state.compositeRate;
     const cellIndexes = this.viewState.getSelectedCellIndexes();
@@ -3343,9 +3378,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       cit.costItem.code = "";
     }
 
-    // TODO: update the labor database
-    // TODO: update the labor ratetable
-    // TODO: update the labor ratetablecolumn
+    cit.costItem.labEqDatabaseId = this.chooseCrewComponent.state.selectedDatabase?.id;
+    cit.costItem.labEqRateTableName = this.chooseCrewComponent.state.selectedRateTable?.name;
+    cit.costItem.labEqRateTableColumnName = this.chooseCrewComponent.state.selectedColumn?.name;
 
     // create history and save changes
     const calculateTotalsPage = this.estimateItemCommandExecuter.processChangedEstimateItem(
@@ -3380,7 +3415,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     {
       this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
     } else if (isLaborCrewField) {
-      this.chooseCrewComponent.state.init(cit.costItem.code); //TODO: add the three other labeq parameters to state.init()
+      const labeqdb = cit.costItem.labEqDatabaseId ? this.chooseCrewComponent.state.allDatabases.find(db => db.id === cit.costItem.labEqDatabaseId) : undefined;
+      const labeqDbName = labeqdb ? labeqdb.name : "";
+      this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
       this.chooseCrewComponent.showSelectedValues();
       this.chooseCrewDialog.show();
     }
@@ -3688,7 +3725,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onLinkingAnnotationToVariable(value: any) {
     let oldValue: string;
-    let newValue: string;
     let oldCanvasLink: CanvasLink;
     let newCanvasLink: CanvasLink;
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
@@ -3717,28 +3753,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       newCanvasLink.variableId = newChange.variable.id;
       newCanvasLink.variableName = newChange.variable.name;
 
-      newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
-
-      let trackableChangeUpdate = new TrackableChangeUpdate(
-        estimateItem.id,
-        estimateItem.id,
-        EstimateItem.typeId,
-        EstimateItem.nameof('canvasLinks'),
-        oldValue,
-        newValue
-      );
-      trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
-
-      if (trackableChangeUpdate.fromValues.canvasLinks == null) {
-        trackableChangeUpdate.fromValues = {};
-      }
-
-      this.variablesLink = newCanvasLink;
-
-      const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
-      estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
-      
-      this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
+      this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
 
       if (estimateItem.takeoffId !== changedValue.takeoffId) {
         let trackableChangeUpdate = new TrackableChangeUpdate(
@@ -3761,6 +3776,35 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       this.sendMessage('estimateItemSelected', estimateItem);
     }
+  }
+
+  private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string, isLinkedAnnotationDeleted: boolean = false) {
+    let newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
+
+    let trackableChangeUpdate = new TrackableChangeUpdate(
+      estimateItem.id,
+      estimateItem.id,
+      EstimateItem.typeId,
+      EstimateItem.nameof('canvasLinks'),
+      oldValue,
+      newValue
+    );
+    trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
+
+    if (trackableChangeUpdate.fromValues.canvasLinks == null) {
+      trackableChangeUpdate.fromValues = {};
+    }
+
+    if (isLinkedAnnotationDeleted) {
+      this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
+    } else {
+      this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink };
+    }
+
+    const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
+    estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
+
+    this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
   }
 
   sendMessage(event: string, data?: any){

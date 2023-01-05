@@ -12,12 +12,12 @@ import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             providers: [TranslocoHelper.provide()]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);

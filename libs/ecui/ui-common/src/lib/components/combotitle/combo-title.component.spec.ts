@@ -5,11 +5,11 @@ describe(ComboTitleComponent.name, () => {
     let component: ComboTitleComponent;
     let fixture: ComponentFixture<ComboTitleComponent>;
   
-    beforeEach(async(() => {
-      TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
         declarations: [ComboTitleComponent]
       }).compileComponents();
-    }));
+    });
   
     beforeEach(() => {
       fixture = TestBed.createComponent(ComboTitleComponent);
