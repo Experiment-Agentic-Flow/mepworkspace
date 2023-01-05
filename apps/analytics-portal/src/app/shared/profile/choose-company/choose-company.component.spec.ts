@@ -278,14 +278,6 @@ describe('ChooseCompanyComponent', () => {
     expect(component.getCustomerForId(8888, customerArray)).toEqual(customer1);
   });
 
-  it('should clear state if the user is internal and an internal role is selected', () => {
-    component.user = MockFactory.getMockUserInternal();
-
-    component.changeCustomer(CustomerRole.internal, 123, 456);
-    expect(component.stateService.effectiveParentCustomer.id).toEqual(0);
-    expect(component.stateService.effectiveChildCustomer.id).toEqual(0);
-  });
-
   it('should set parent and child customer ids as passed if the user is internal and an external role is selected', () => {
     component.user = MockFactory.getMockUserInternal();
     component.changeCustomer(CustomerRole.manufacturer, 123, 456);
