@@ -8,17 +8,17 @@ import { StateService } from '../application-services/state.service';
 import { Observable, of } from 'rxjs';
 
 describe('FavoritesService', () => {
-  const itemManagerFacade = {
-    addFavoriteListItem(favoriteId: string, favoriteListItem: any) {},
-  };
-
-  const stateServiceSub = {
-    getLuckinsItemDetails() {},
-    region$: of('US'),
-    isTopazDiscoveryEnabled$: of(false)
-  };
-
-  beforeEach(() =>
+  beforeEach(() => {
+    const itemManagerFacade = {
+      addFavoriteListItem(favoriteId: string, favoriteListItem: any) {},
+    };
+  
+    const stateServiceSub = {
+      getLuckinsItemDetails() {},
+      region$: of('US'),
+      isTopazDiscoveryEnabled$: of(false)
+    };
+    
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -27,8 +27,8 @@ describe('FavoritesService', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: StateService, useFactory: () => stateServiceSub },
       ],
-    })
-  );
+    });
+  });
 
   it('should be created', () => {
     const service: FavoritesService = TestBed.inject(FavoritesService);
