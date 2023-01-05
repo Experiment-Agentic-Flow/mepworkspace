@@ -47,6 +47,7 @@ describe('LabEqDatabaseTablesContainer', () => {
         createRateTable: () => { },
         updateRateTable: () => { },
         deleteRateTableById: () => { },
+        setSelectedRateTableId: () => {}
     };
 
     const snackBarServiceStub = <any>{
