@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Discriminator, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -10,7 +10,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   TakeoffAddItemComponentReadyEventArgs,
-  TakeoffCommittedEventArgs,
+  TakeoffCommittedEventArgs
 } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -110,12 +110,12 @@ describe('GraphicalTakeoffComponent', () => {
     it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.hvacIndustryEnabled$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{industry: DiscriminatorIndustry.HVAC})
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-     
+
       const results = [];
       component.showHvacTakeoff$.subscribe((result) => {
         results.push(result);
@@ -130,12 +130,12 @@ describe('GraphicalTakeoffComponent', () => {
     it('should return true if the assemblies takeoff flag is enabled and the selected estimate is not of type HVAC ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{industry: DiscriminatorIndustry.Electrical})
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-     
+
       const results = [];
       component.showAssembliesTakeoff$.subscribe((result) => {
         results.push(result);

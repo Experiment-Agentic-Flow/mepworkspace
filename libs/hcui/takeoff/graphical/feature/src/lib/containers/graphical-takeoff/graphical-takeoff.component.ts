@@ -284,7 +284,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onCanvasCallback(e: any) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.takeoffAddItemPanelApi.commit();
@@ -296,10 +296,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
     }
-  }
-
-  cancelRun() {
-    this.takeoffAddItemPanelApi.clearItemQuantity();
   }
 
   setupSaveAnnotations() {
