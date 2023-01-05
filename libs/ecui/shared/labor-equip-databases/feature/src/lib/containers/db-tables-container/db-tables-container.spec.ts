@@ -293,16 +293,4 @@ describe('LabEqDatabaseTablesContainer', () => {
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
 
-    // it('get selected database name ', () => {
-    //     let database = new LabEqDbDto();
-    //     database.id = 'test-id',
-    //     database.name = 'DB',
-    //     database.isDeleted = false
-
-    //     const facadeStub = TestBed.inject(LabEqDbsFacade);
-    //     const spy = spyOnProperty(facadeStub, 'selectedDb$').and.returnValue(of([database]) as any);
-    //     component.ngOnInit();
-    //     expect(spy).toHaveBeenCalled();
-    // });
-
 });
