@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/manage-contractors/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/manage-contractors/model/src/test.ts",
+        "tsConfig": "libs/sxui/manage-contractors/model/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/manage-contractors/model/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:sxui", "type:model"]
+}
