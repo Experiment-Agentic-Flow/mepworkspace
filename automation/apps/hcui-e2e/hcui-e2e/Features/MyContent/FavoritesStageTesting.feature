@@ -1,116 +1,111 @@
-@ignore
 Feature: FavoritesStageTesting
 	Expanded tests for Favorites
 
-@ignore
 Scenario: Create Favorites List - Cancel
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a favorites list
-	And the estimator cancels the creation of the favorites list
+	When the estimator cancels the creation of a favorites list
 	Then the favorites list is not created
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
-@ignore
+
 Scenario: Create Favorites List - Electrical
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a favorites list
-	And the estimator has selected Electrical
+	When the estimator creates an Electrical favorites list
 	Then an Electrical favorites list is created
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
-@ignore
+
 Scenario: Create Favorites List - Mechanical
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a favorites list
-	And the estimator has selected Mechanical
+	When the estimator creates a Mechanical favorites list
 	Then a Mechanical favorites list is created
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
-@ignore
+
 Scenario: Create Favorites List - name not unique
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator creates a favorites list
-	And the Name is not unique
-	Then the favorites list is not created
+	When the estimator creates a favorites list with a duplicate name
+	Then a red warning message is displayed just below the Name
+  And the create button is disabled
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
-@ignore
+
 Scenario: Delete Favorites List - Cancel
 	Given the estimator for <regionIndustry> has logged in
-	When the estimator deletes a favorites list
-	And the estimator cancels the deletion of the favorites list
+	When the estimator cancels delete of a favorites list
 	Then the favorites list is not deleted
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
- @ignore
+
 Scenario: Edit Favorites List - name not unique
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator edits a favorites list
-	And the Name is not unique
-	Then the favorites list is not edited
+	And enters a the Name is not unique
+  Then a red warning message is displayed just below the Name
+	And the save button is disabled
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
- @ignore
+@ignore
 Scenario: Add items to Favorites List - Assemblies
   Given the estimator for <regionIndustry> has logged in
   When the estimator adds Assembly items to a Favorites List
@@ -118,14 +113,14 @@ Scenario: Add items to Favorites List - Assemblies
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 @ignore
 Scenario: Add items to Favorites List - Item Library
@@ -135,11 +130,11 @@ Scenario: Add items to Favorites List - Item Library
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+# 	| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |

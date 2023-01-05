@@ -147,11 +147,11 @@ namespace MEP.automation.core.Helpers
       return elementName().Displayed;
     }
 
-    public bool IsElementEnabled(IWebElement elementName)
+    public bool IsElementEnabled(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       try
       {
-        _waitHelper.WaitUntilElementToBeClickable(elementName);
+        _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
         return true;
       }
       catch (System.Exception)
