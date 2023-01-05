@@ -23,7 +23,6 @@ export const environment: IEnvironment = {
   productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
   production: true,
   redirectUrl: 'https://constructioncontent.trimble.com/login',
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',

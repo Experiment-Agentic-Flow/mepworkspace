@@ -23,7 +23,6 @@ export const environment: IEnvironment = {
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   production: true,
   redirectUrl: 'https://stg-construction-content.trimbleplatform.ninja/login',
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
