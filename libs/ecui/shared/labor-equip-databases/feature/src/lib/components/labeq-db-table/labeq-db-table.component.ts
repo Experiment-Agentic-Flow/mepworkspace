@@ -120,7 +120,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
           error.errorCode = "fieldIsRequired";
           this.disableCreateButton = true;
       } else {
-        const dupValue = table.items.firstOrDefault(item => item != row && item[fieldName].toLowerCase() === value.toLowerCase());
+        const dupValue = table.items.firstOrDefault(item => item != row && FieldUtils.sameLocaleLowerCase(item[fieldName], value));
 
         if (dupValue) {
           error.errorCode = isCodeField ? "codeAlreadyExists2" : "nameAlreadyExists2";
