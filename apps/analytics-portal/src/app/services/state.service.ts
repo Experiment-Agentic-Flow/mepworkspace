@@ -73,6 +73,7 @@ export class StateService {
   private readonly subjectSelectedChildCustomer = new BehaviorSubject<CustomerModel>(null);
   private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
+  private readonly subjectHasChildren = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
@@ -123,6 +124,17 @@ export class StateService {
 
   public get hasValidToken(): boolean {
     return this.subjectHasValidToken.getValue();
+  }
+ /**
+  *Check if user has access to child companies
+  *to show/hide choose company options.
+  *
+  * @readonly
+  * @type {boolean}
+  * @memberof StateService
+  */
+  public get hasChildren(): boolean {
+    return this.subjectHasChildren.getValue();
   }
 
   public get idToken(): string {
@@ -343,6 +355,15 @@ private get childCustomerFromStorage(): CustomerModel{
 
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);
+  }
+  /**
+   * True if the user can access child companies.
+   *
+   * @param hasChildren
+   * @memberof StateService
+   */
+  public setHasChildren(hasChildren: boolean) {
+    this.subjectHasChildren.next(hasChildren);
   }
 
   public setHideHeaderFooterAndNav(hideHeaderFooterAndNav: boolean) {

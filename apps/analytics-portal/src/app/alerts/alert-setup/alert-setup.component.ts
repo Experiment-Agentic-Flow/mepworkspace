@@ -654,7 +654,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   selectAllCatalogs() {
-    const largeListThreshhold = 100000;
+    const largeListThreshhold = 100;
     if(this.catalogNumberSelect.length > largeListThreshhold){
       this.largeSelectAll = true;
       this.catalogNumberBuffer = [];
