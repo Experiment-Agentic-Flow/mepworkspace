@@ -92,6 +92,7 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.user = this.stateService.currentUser;
+    this.hasChildren = this.stateService.hasChildren;
 
     this.profileForm = new FormGroup({
       jobTitle: new FormControl(this.user.jobTitle),

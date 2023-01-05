@@ -363,17 +363,8 @@ public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childC
     // Internal users
     if (!this.isUserExternal) {
       this.stateService.setEffectiveRole(role);
-      //clear state if switch to internal role
-      if (roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()) {
-        this.stateService.setEffectiveParentCustomer(null);
-        this.stateService.setEffectiveChildCustomer(null);
-      }
       // save external customer choices
-      else {
-        this.stateService.setEffectiveParentCustomer(newParentCustomer);
-        this.stateService.setEffectiveChildCustomer(newChildCustomer);
-      }
-
+      this.stateService.setEffectiveParentCustomer(newParentCustomer);
       // Save role
       this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
     }
