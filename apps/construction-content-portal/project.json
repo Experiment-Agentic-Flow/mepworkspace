@@ -1,15 +1,12 @@
 {
+  "sourceRoot": "apps/construction-content-portal/src",
   "projectType": "application",
+  "prefix": "mep",
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
-    },
-    "@schematics/angular:application": {
-      "strict": true
     }
   },
-  "sourceRoot": "apps/construction-content-portal/src",
-  "prefix": "app",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -19,40 +16,74 @@
         "main": "apps/construction-content-portal/src/main.ts",
         "polyfills": "apps/construction-content-portal/src/polyfills.ts",
         "tsConfig": "apps/construction-content-portal/tsconfig.app.json",
-        "inlineStyleLanguage": "scss",
-        "assets": ["apps/construction-content-portal/src/favicon.ico", "apps/construction-content-portal/src/assets"],
-        "styles": ["apps/construction-content-portal/src/styles.scss"],
-        "scripts": []
+        "assets": [
+          "apps/construction-content-portal/src/favicon.ico",
+          "apps/construction-content-portal/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/construction-content-portal/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/construction-content-portal/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
       },
       "configurations": {
-        "development": {
-          "budgets": [
-            {
-              "type": "anyComponentStyle",
-              "maximumWarning": "6kb"
-            }
-          ],
-          "fileReplacements": [
-            {
-              "replace": "apps/construction-content-portal/src/environments/environment.ts",
-              "with": "apps/construction-content-portal/src/environments/environment.dev.ts"
-            }
-          ]
-        },
         "dev": {
-          "budgets": [
-            {
-              "type": "anyComponentStyle",
-              "maximumWarning": "6kb"
-            }
-          ],
-          "outputHashing": "all",
           "fileReplacements": [
             {
               "replace": "apps/construction-content-portal/src/environments/environment.ts",
               "with": "apps/construction-content-portal/src/environments/environment.dev.ts"
             }
-          ]
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         },
         "stg": {
           "budgets": [
@@ -66,19 +97,41 @@
               "replace": "apps/construction-content-portal/src/environments/environment.ts",
               "with": "apps/construction-content-portal/src/environments/environment.stg.ts"
             }
-          ]
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/construction-content-portal/src/environments/environment.ts",
+              "with": "apps/construction-content-portal/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         },
         "prod": {
           "budgets": [
             {
-              "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
-            },
-            {
               "type": "anyComponentStyle",
-              "maximumWarning": "2kb",
-              "maximumError": "4kb"
+              "maximumWarning": "6kb"
             }
           ],
           "fileReplacements": [
@@ -87,9 +140,16 @@
               "with": "apps/construction-content-portal/src/environments/environment.prod.ts"
             }
           ],
-          "outputHashing": "all"
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         }
       },
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -104,14 +164,13 @@
         "stg": {
           "browserTarget": "construction-content-portal:build:stg"
         },
-        "production": {
-          "browserTarget": "construction-content-portal:build:production"
+        "prod-eu": {
+          "browserTarget": "construction-content-portal:build:prod-eu"
         },
-        "development": {
-          "browserTarget": "construction-content-portal:build:development"
+        "prod": {
+          "browserTarget": "construction-content-portal:build:prod"
         }
-      },
-      "defaultConfiguration": "development"
+      }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -126,12 +185,18 @@
         "polyfills": "apps/construction-content-portal/src/polyfills.ts",
         "tsConfig": "apps/construction-content-portal/tsconfig.spec.json",
         "karmaConfig": "apps/construction-content-portal/karma.conf.js",
-        "inlineStyleLanguage": "scss",
-        "assets": ["apps/construction-content-portal/src/favicon.ico", "apps/construction-content-portal/src/assets"],
-        "styles": ["apps/construction-content-portal/src/styles.scss"],
-        "scripts": []
+        "styles": [],
+        "scripts": [],
+        "assets": ["apps/construction-content-portal/src/favicon.ico", "apps/construction-content-portal/src/assets"]
       },
       "outputs": ["testreports/construction-content-portal"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/construction-content-portal/**/*.ts", "apps/construction-content-portal/**/*.html"]
+      }
     }
-  }
+  },
+  "tags": []
 }

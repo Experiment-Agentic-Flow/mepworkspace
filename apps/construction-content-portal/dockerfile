@@ -2,12 +2,12 @@ FROM nginx
 
 WORKDIR /etc/nginx
 
-## Remove default nginx website
-RUN rm -rf /usr/share/nginx/html/*
+COPY dest /var/www
+COPY nginx/default.conf /etc/nginx/conf.d/
+COPY nginx/substituteEnvironment.sh  /var/www/substituteEnvironment.sh
 
-COPY . /var/www
+RUN chmod +x /var/www/substituteEnvironment.sh
 
-RUN chown -R nginx:nginx /var/www
-
-## Copy our default nginx config
-COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+# Execute the subsitution script and pass the path of the file to replace
+ENTRYPOINT ["/var/www/substituteEnvironment.sh"]
+CMD ["nginx", "-g", "daemon off;"]
