@@ -20,6 +20,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -112,6 +113,10 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
 
+  const graphicalTakeoffFacadeStub = <any>{
+    initializeStateForSagaTakeoff() {}
+  };
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -155,6 +160,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: ProjectsFacade,
           useFactory: () => projectsFacadeStub,
+        },
+        {
+          provide: GraphicalTakeoffFacade,
+          useFactory: () => graphicalTakeoffFacadeStub,
         },
       ],
     })
