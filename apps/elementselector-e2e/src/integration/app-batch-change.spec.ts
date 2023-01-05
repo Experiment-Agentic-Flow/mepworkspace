@@ -61,14 +61,38 @@ test.describe('Element Selector batch change tests', () => {
   });
 
   [
-    { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.tee },
-    { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.saddle },
-    { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.bend },
-    { discipline: 'Sheet Metal', shape: 'Rectangular - Round', batchChanges: BatchChangeConstants.SaddleRectRound },
-    { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.teeRect },
-    { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.genericTeeRect },
-    { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.bendRect },
-    { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.genericBendRect },
+    { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.tee, isDisabledButton: false },
+    { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.saddle, isDisabledButton: true },
+    { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.bend, isDisabledButton: true },
+    { discipline: 'Sheet Metal',
+      shape: 'Rectangular - Round',
+      batchChanges: BatchChangeConstants.SaddleRectRound,
+      isDisabledButton: true,
+    },
+    {
+      discipline: 'Sheet Metal',
+      shape: 'Rectangular',
+      batchChanges: BatchChangeConstants.teeRect,
+      isDisabledButton: false,
+    },
+    {
+      discipline: 'Sheet Metal',
+      shape: 'Rectangular',
+      batchChanges: BatchChangeConstants.genericTeeRect,
+      isDisabledButton: true,
+    },
+    {
+      discipline: 'Sheet Metal',
+      shape: 'Rectangular',
+      batchChanges: BatchChangeConstants.bendRect,
+      isDisabledButton: false,
+    },
+    {
+      discipline: 'Sheet Metal',
+      shape: 'Rectangular',
+      batchChanges: BatchChangeConstants.genericBendRect,
+      isDisabledButton: true,
+    },
   ].forEach((args) =>
     test(`Test batch changer column selection and fittings input for a ${args.batchChanges.batchChangeProperties.productType} ${args.batchChanges.batchChangeProperties.productLine}`, async () => {
       const computedUrl = pageObject.computeUrl(
@@ -87,6 +111,7 @@ test.describe('Element Selector batch change tests', () => {
       const selectedProperties = await pageObject.getAllSelectedProperties();
       const selectedProductLine = await pageObject.getSelectedProductLine();
       const fittingsInput = await pageObject.getFilterInput(pageObject.fittingId);
+      const editButton = await pageObject.getPlaceButton();
 
       expect(await fittingsInput.inputValue()).toEqual(args.batchChanges.expectedFittingsInput);
       expect(await selectedProductLine.textContent()).toEqual(args.batchChanges.batchChangeProperties.productLine);
@@ -95,8 +120,48 @@ test.describe('Element Selector batch change tests', () => {
         const selectedProperty = await pageObject.getSelectedProperty(i);
         expect(await selectedProperty.textContent()).toEqual(args.batchChanges.expectedSelectedProperties[i]);
       }
+
+      if (args.isDisabledButton == true) {
+        await expect(editButton).toBeDisabled();
+      } else {
+        await expect(editButton).not.toBeDisabled();
+      }
     })
   );
+
+    test(`Test edit button active status`, async () => {
+      const computedUrl = pageObject.computeUrl(
+        accessToken,
+        null,
+        BatchChangeConstants.genericTeeRect.openMode,
+        null,
+        'true',
+        'Sheet Metal',
+        'Rectangular',
+        BatchChangeConstants.genericTeeRect.batchChangeProperties
+      );
+
+      await pageObject.navigateToUrl(computedUrl);
+
+      const editButton = await pageObject.getPlaceButton();
+
+      await expect(editButton).toBeDisabled();
+
+      const deselectProperty = await pageObject.getFirstEnabledPropertyOfColumn(0);
+      await deselectProperty.click();
+
+      await expect(editButton).toBeDisabled();
+
+      const selectFirstColumn = await pageObject.getEnabledPropertiesListElements(0);
+      const selectSecondElement = selectFirstColumn.nth(1);
+      await selectSecondElement.click();
+
+      await expect(editButton).not.toBeDisabled();
+
+      deselectProperty.click();
+
+      await expect(editButton).toBeDisabled();
+    });
 
   test.afterEach(async () => {
     await pageObject.close();

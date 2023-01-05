@@ -388,13 +388,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.filterSelectedColumns();
         this.makeSoftSelection();
       } else {
-        this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
-        if (this.selectedItems.length === Object.keys(this.selectableProperties).length) {
+        if (
+          this.selectedItems.length === Object.keys(this.selectableProperties).length &&
+          this.selectedPropertiesNotEqualCommonProperties()
+        ) {
           this.selectedItemStore.dispatch(
             fromESActions.foundTrimbleId({
               trimbleId: this.findTrimbleIdForUnspecifiedPls(),
             })
           );
+        } else {
+          this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
         }
       }
       this.searchValuesMap[propertyName] = util.emptyString;
@@ -766,5 +770,20 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
+  }
+
+  private selectedPropertiesNotEqualCommonProperties(): boolean {
+    if (!this.commonProperties) {
+      return false;
+    }
+
+    for (const value of this.selectedItems) {
+      const key = value.property;
+      if (key in this.commonProperties && value.selectedValue.displayValue !== this.commonProperties[key]) {
+        return true;
+      }
+    }
+
+    return false;
   }
 }
