@@ -15,13 +15,13 @@ describe(BsComboBoxComponent.name, () => {
   let component: BsComboBoxComponent;
   let fixture: ComponentFixture<BsComboBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsComboBoxComponent);

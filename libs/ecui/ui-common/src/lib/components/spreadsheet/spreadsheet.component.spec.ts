@@ -94,7 +94,7 @@ describe(SpreadsheetComponent.name, () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
@@ -102,7 +102,7 @@ describe(SpreadsheetComponent.name, () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         UiCommonModule,
@@ -137,7 +137,7 @@ describe(SpreadsheetComponent.name, () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SpreadsheetComponent);

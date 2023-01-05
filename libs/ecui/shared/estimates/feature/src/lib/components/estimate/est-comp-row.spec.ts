@@ -13,9 +13,9 @@ describe('Row management', () => {
     let component: EstimateComponent;
     let fixture: ComponentFixture<EstimateComponent>;
 
-    beforeEach(waitForAsync(() => {
-        estCompBeforeEachAsync();
-    }));
+    beforeEach(async() => {
+        await estCompBeforeEachAsync();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(EstimateComponent);

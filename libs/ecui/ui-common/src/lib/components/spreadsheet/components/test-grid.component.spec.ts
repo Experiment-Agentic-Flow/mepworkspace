@@ -7,11 +7,11 @@ describe('TestGridComponent', () => {
   let fixture: ComponentFixture<TestGridComponent>;
   let wrapper: BaseGridWrapper;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate, TestGridComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     wrapper = new BaseGridWrapper();

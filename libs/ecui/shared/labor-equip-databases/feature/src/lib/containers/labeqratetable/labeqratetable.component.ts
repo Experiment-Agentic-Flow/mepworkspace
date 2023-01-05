@@ -104,6 +104,8 @@ import {
   TradePieceListCheckBoxChange,
   TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+//import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
+//import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
 export enum PtbItemNames {
   Info = 'info',

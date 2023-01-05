@@ -11,12 +11,12 @@ describe('WbsItem', () => {
   let estimate: Estimate;
   let wbsItem: WbsItem;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       //imports: [TranslocoTestingModule],
       //providers: [TranslocoHelper.getServiceStub()]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     estimate = new Estimate('@test', 'test estimate');

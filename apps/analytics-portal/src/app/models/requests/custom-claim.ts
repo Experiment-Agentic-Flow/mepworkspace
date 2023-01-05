@@ -1,5 +1,5 @@
 /*
-* Copyright © 2021, Trimble Inc.
+* Copyright © 2022, Trimble Inc.
 * All rights reserved.
 *
 * The entire contents of this file is protected by U.S. and
@@ -16,10 +16,9 @@
 * Trimble Inc.
 */
 
-import { CompanyRole } from './company-role';
+import { ClaimType } from '../claim-type';
 
-export class CompanyViewModel {
-  public id: number;
-  public name: string;
-  public role: CompanyRole;
+export class CustomClaim{
+  public type: ClaimType;
+  public value: string;
 }

@@ -19,14 +19,13 @@
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 import { CommodityViewModel } from './commodity-view-model';
-import { CompanyViewModel } from './company-view-model';
 
 export class CreateAlertViewModel {
   public trigger: AlertTrigger;
   public count: number;
   public monitor: AlertMonitor;
   public ads: string[];
-  public companies: CompanyViewModel[];
+  public companies: any[];
   public commodities: CommodityViewModel[];
   public name: string;
   public dataStartDate: string;

@@ -10,12 +10,12 @@ describe(CheckBoxComboBoxComponent.name, () => {
   let component: CheckBoxComboBoxComponent;
   let fixture: ComponentFixture<CheckBoxComboBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, HttpClientModule],
       declarations: [CheckBoxComboBoxComponent, CustomCheckBoxComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CheckBoxComboBoxComponent);

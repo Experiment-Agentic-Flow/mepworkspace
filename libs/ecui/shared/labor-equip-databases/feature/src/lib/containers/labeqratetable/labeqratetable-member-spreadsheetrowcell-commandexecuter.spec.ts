@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -21,8 +21,8 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         }).compileComponents();
     });
