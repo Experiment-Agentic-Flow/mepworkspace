@@ -82,7 +82,7 @@ describe('ViewsPanelComponent', () => {
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
       linkedViewId: 'linked 2',
-      annotationGroupId: null,
+      annotationGroupId: null
     },
     {
       id: 'linked 2',
