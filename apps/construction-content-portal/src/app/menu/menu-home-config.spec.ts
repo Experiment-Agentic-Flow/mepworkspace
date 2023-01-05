@@ -30,7 +30,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop.length).toEqual(1);
     expect(emissions[0].menuTop[0].id).toEqual('menuContent');
   });
 });

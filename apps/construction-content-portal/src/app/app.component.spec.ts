@@ -77,7 +77,7 @@ describe('AppComponent', () => {
   it(`should have as title 'Construction Content Portal'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('ConstructionContent Portal');
+    expect(app.title).toEqual('Construction Content Portal');
   });
 
   it('should call logout', () => {
