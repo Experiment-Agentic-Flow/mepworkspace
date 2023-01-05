@@ -349,6 +349,7 @@ export const fromLabEqDbsActions = {
   CreateLabEqDb,
   LabEqDbCreated,
   SelectedDbChanged,
+  SelectedDbIdChanged,
   LabEqDbUpdate: LabEqDbUpdate,
   LabEqDbUpdated: LabEqDbUpdated,
   LabEqDbUpdateError: LabEqDbUpdateError,
