@@ -177,7 +177,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
           return text;
       }
       else {
-          return suggestion.getValueText();
+          return suggestion.getValueText ? suggestion.getValueText() : suggestion.toString();
       }
     }
 

@@ -3,11 +3,11 @@ import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { SharedCostLibraryFeatureModule } from './shared-cost-library-feature.module';
 
 describe('SharedCostLibraryFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [SharedCostLibraryFeatureModule]
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(new SharedCostLibraryFeatureModule(new ModalUrlService())).toBeDefined();
