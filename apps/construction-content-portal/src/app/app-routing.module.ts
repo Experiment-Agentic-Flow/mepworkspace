@@ -12,6 +12,7 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
 import { ConstructionContentHomeComponent } from './home/home.component';
+import { take } from 'rxjs/operators';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -62,11 +63,11 @@ const routes: Routes = [
   {
     path: 'content',
     component: ConstructionContentHomeComponent,
-    // canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuContent'],
-    },
+    }
   },
   {
     path: 'region',
