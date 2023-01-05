@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: '',
-  productId: '',
+  productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention
