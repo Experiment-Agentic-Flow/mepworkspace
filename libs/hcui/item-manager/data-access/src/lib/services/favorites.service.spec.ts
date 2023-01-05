@@ -5,7 +5,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesService } from './favorites.service';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
 import { StateService } from '../application-services/state.service';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 describe('FavoritesService', () => {
   const itemManagerFacade = {
@@ -14,6 +14,8 @@ describe('FavoritesService', () => {
 
   const stateServiceSub = {
     getLuckinsItemDetails() {},
+    region$: of('US'),
+    isTopazDiscoveryEnabled$: of(false)
   };
 
   beforeEach(() =>
@@ -40,7 +42,7 @@ describe('FavoritesService', () => {
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'building-data',
+        providerKey: Catalog.BuildingData,
         data: {
           fittingEntryID: 'fit_45684',
           longDescription: 'Test long description',
@@ -84,7 +86,7 @@ describe('FavoritesService', () => {
       );
 
       const searchItem = {
-        providerKey: 'luckins-uk',
+        providerKey: Catalog.Luckins,
         data: {
           tsiItemCode: 'fit_45684',
           description: 'Test long description',
@@ -120,7 +122,7 @@ describe('FavoritesService', () => {
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'luckins-igh',
+        providerKey: Catalog.LuckinsIGH,
         data: {
           tsiItemCode: 'fit_45684',
           description: 'Test long description',
@@ -150,12 +152,15 @@ describe('FavoritesService', () => {
     });
 
     it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-us and call the facade', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.region$ = of('US');
+
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'topaz-electrical-us',
+        providerKey: Catalog.TopazNaElectrical,
         data: {
           fittingEntryID: 'fit_45684',
           longDescription: 'Test long description',
@@ -191,7 +196,7 @@ describe('FavoritesService', () => {
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'assemblies',
+        providerKey: Catalog.Assemblies,
         data: {
           assemblyId: 'Assem_45684',
           name: 'Assembly name',
@@ -224,7 +229,7 @@ describe('FavoritesService', () => {
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'assembly-library',
+        providerKey: Catalog.AssemblyLibrary,
         data: {
           assemblyId: 'Assem_45684',
           name: 'Assembly name',
@@ -252,12 +257,15 @@ describe('FavoritesService', () => {
     });
 
     it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-ca and call the facade', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.region$ = of('CA');
+
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'topaz-electrical-ca',
+        providerKey: Catalog.TopazNaElectrical,
         data: {
           fittingEntryID: 'fit_45684',
           longDescription: 'Test long description',
@@ -293,7 +301,7 @@ describe('FavoritesService', () => {
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'item-library',
+        providerKey: Catalog.ItemLibrary,
         data: {
           id: 'fit_45684',
           description: 'Test long description',
@@ -324,12 +332,15 @@ describe('FavoritesService', () => {
     });
 
     it('should create a Favorite item mapping the fields from a discovery search item', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isTopazDiscoveryEnabled$ = of(true);
+
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: 'discovery-na-electrical',
+        providerKey: Catalog.TopazNaElectrical,
         data: {
           id: 'fit_45684',
           itemDescription: 'Test long description',
