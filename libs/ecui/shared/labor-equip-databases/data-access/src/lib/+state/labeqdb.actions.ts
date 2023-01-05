@@ -143,6 +143,8 @@ export const LabEqDbsLoadError = createAction(LabEqDbsActionTypes.LabEqDbsLoadEr
 
 export const LabEqDbsLoaded = createAction(LabEqDbsActionTypes.LabEqDbsLoaded, props<{ payload: LabEqDbDto[] }>());
 
+export const SelectedDbIdChanged = createAction(LabEqDbsActionTypes.SelectedDbIdChanged, props<{ id: string }>());
+
 export const SelectedDbChanged = createAction(LabEqDbsActionTypes.SelectedDbIdChanged, props<{ payload: LabEqDbDto }>());
 
 //Create LabEqDb
