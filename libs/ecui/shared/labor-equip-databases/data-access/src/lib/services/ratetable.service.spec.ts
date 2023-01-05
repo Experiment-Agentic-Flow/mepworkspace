@@ -3,17 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
-import { DatabaseService } from './databases.service';
 
-import { RatetableService } from './ratetable.service';
+import { RateTableService } from './ratetable.service';
 
-describe('RatetableService', () => {
-  let service: RatetableService;
+describe('RateTableService', () => {
+  let service: RateTableService;
 
-  const labeqRatetable = (
+  const labeqRateTable = (
     id: string,
     databaseId: string,
-    code: string = '',
     name: string = '',
     baseRateColumns: BaseRateColumn[] = [],
     userRateColumns: UserRateColumn[] = [],
@@ -22,7 +20,6 @@ describe('RatetableService', () => {
     ): LabEqRateTableDto => ({
       id,
       databaseId,
-      code,
       name,
       baseRateColumns,
       userRateColumns,
@@ -30,7 +27,7 @@ describe('RatetableService', () => {
       lastModified
   });
 
-  const labeqRatetableMember = (
+  const labeqRateTableMember = (
     id: string,
     databaseId: string,
     rateTableId: string = '34',
@@ -64,29 +61,29 @@ describe('RatetableService', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        RatetableService,
+        RateTableService,
         { provide: LaborEquipDatabasesConfig, useFactory: () => config }
       ]
     });
-    service = TestBed.inject(RatetableService);
+    service = TestBed.inject(RateTableService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should check getDbRatetables', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check getDbRateTables', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     const results = [];
-    const ratetable = [labeqRatetable('1', databaseId, 'test1', 'Test 1'), labeqRatetable('2', '2', 'test2', 'Test 2')];
-    service.getDbRatetables(databaseId).subscribe(result => {
+    const rateTable = [labeqRateTable('1', databaseId, 'Test 1'), labeqRateTable('2', '2', 'Test 2')];
+    service.getDbRateTables(databaseId).subscribe(result => {
       results.push(result);
     });
 
     const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/getByDbId/${databaseId}`);
-    testRequest.flush(ratetable);
+    testRequest.flush(rateTable);
 
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
@@ -99,18 +96,18 @@ describe('RatetableService', () => {
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/getByDbId/${databaseId}`);
   });
 
-  it('should check createRatetable', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check createRateTable', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:LabEqRateTableDto;
-    const ratetable = labeqRatetable('1', databaseId, 'test1', 'Test 1');
-    service.createRatetable(ratetable).subscribe(result => {
+    const rateTable = labeqRateTable('1', databaseId, 'Test 1');
+    service.createRateTable(rateTable).subscribe(result => {
       results = result;
     });
 
     const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable`);
-    testRequest.flush(ratetable);
+    testRequest.flush(rateTable);
 
     expect(results).toBeDefined();
     expect(results.id).toBe('1');
@@ -119,18 +116,18 @@ describe('RatetableService', () => {
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable`);
   });
 
-  it('should check updateRatetable', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check updateRateTable', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:LabEqRateTableDto;
-    const ratetable = labeqRatetable('1', databaseId, 'test1', 'Test 1');
-    service.updateRatetable(ratetable).subscribe(result => {
+    const rateTable = labeqRateTable('1', databaseId, 'Test 1');
+    service.updateRateTable(rateTable).subscribe(result => {
       results = result;
     });
 
     const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable`);
-    testRequest.flush(ratetable);
+    testRequest.flush(rateTable);
 
     expect(results).toBeDefined();
     expect(results.id).toBe('1');
@@ -139,13 +136,13 @@ describe('RatetableService', () => {
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable`);
   });
 
-  it('should check deleteRatetable', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check deleteRateTable', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:boolean;
-    const ratetable = labeqRatetable('1', databaseId, 'test1', 'Test 1');
-    service.deleteRatetable(ratetable.id).subscribe(result => {
+    const rateTable = labeqRateTable('1', databaseId, 'Test 1');
+    service.deleteRateTable(rateTable.id).subscribe(result => {
       results = result;
     });
 
@@ -157,39 +154,39 @@ describe('RatetableService', () => {
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/1`);
   });
 
-  //RatetableMembers
-  it('should check createRatetableMembers', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  //RateTableMembers
+  it('should check createRateTableMembers', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:LabEqRateTableMemberDto;
-    const ratetableMember = labeqRatetableMember('MemberId 1', databaseId, 'test1', 'Test 1');
-    service.createRatetableMember(ratetableMember).subscribe(result => {
+    const rateTableMember = labeqRateTableMember('MemberId 1', databaseId, 'rt1', 't1');
+    service.createRateTableMember(rateTableMember).subscribe(result => {
       results = result;
     });
 
     const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
-    testRequest.flush(ratetableMember);
+    testRequest.flush(rateTableMember);
 
     expect(results).toBeDefined();
     expect(results.id).toBe('MemberId 1');
-    expect(results.rateTableId).toBe('test1');
+    expect(results.rateTableId).toBe('rt1');
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
   });
 
-  it('should check updateRatetableMember', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check updateRateTableMember', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:LabEqRateTableMemberDto;
-    const ratetableMember = labeqRatetableMember('1', databaseId, 'test1', 'Test 1', true);
-    service.updateRatetableMember(ratetableMember).subscribe(result => {
+    const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1', true);
+    service.updateRateTableMember(rateTableMember).subscribe(result => {
       results = result;
     });
 
     const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
-    testRequest.flush(ratetableMember);
+    testRequest.flush(rateTableMember);
 
     expect(results).toBeDefined();
     expect(results.id).toBe('1');
@@ -198,13 +195,13 @@ describe('RatetableService', () => {
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/`);
   });
 
-  it('should check deleteRatetableMembers', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check deleteRateTableMembers', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:boolean;
-    const ratetableMember = labeqRatetableMember('1', databaseId, 'test1', 'Test 1');
-    service.deleteRatetableMembers([ratetableMember.id]).subscribe(result => {
+    const rateTableMember = labeqRateTableMember('1', databaseId, 'rt1', 't1');
+    service.deleteRateTableMembers([rateTableMember.id]).subscribe(result => {
       results = result;
     });
 
@@ -216,22 +213,22 @@ describe('RatetableService', () => {
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/batchDelete/1`);
   });
 
-  it('should check getRatetableMemberss', () => {
-    const service: RatetableService = TestBed.inject(RatetableService);
+  it('should check getRateTableMembers', () => {
+    const service: RateTableService = TestBed.inject(RateTableService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const ratetableId = "rateTableId 1";
+    const rateTableId = "rateTableId 1";
     const results = [];
-    const ratetableMember = [labeqRatetableMember('1', 'dbId1', ratetableId, 'Test 1'), labeqRatetableMember('2', 'dbId2', 'test2', 'Test 2')];
-    service.getRateTableMembersByTableId(ratetableMember[0].rateTableId).subscribe(result => {
+    const rateTableMember = [labeqRateTableMember('1', 'dbId1', rateTableId, 'Test 1'), labeqRateTableMember('2', 'dbId2', rateTableId, 't1')];
+    service.getRateTableMembersByTableId(rateTableMember[0].rateTableId).subscribe(result => {
       results.push(result);
     });
 
-    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/getByTableId/${ratetableId}`);
-    testRequest.flush(ratetableMember);
+    const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/getByTableId/${rateTableId}`);
+    testRequest.flush(rateTableMember);
 
     expect(results).toBeDefined();
     expect(results.length).toBe(1);
     expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/getByTableId/${ratetableId}`);
+    expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/getByTableId/${rateTableId}`);
   });
 });

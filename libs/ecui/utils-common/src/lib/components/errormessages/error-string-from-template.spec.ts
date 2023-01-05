@@ -9,15 +9,15 @@ xdescribe(ErrorStringFromTemplate.name, () => {
     let component: ErrorStringFromTemplate;
     let fixture: ComponentFixture<ErrorStringFromTemplate>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
           imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
           declarations: [
             ErrorStringFromTemplate
             ]
         })
         .compileComponents();
-      }));
+      });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ErrorStringFromTemplate);

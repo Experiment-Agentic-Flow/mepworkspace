@@ -27,7 +27,7 @@ describe('ProjectComponent', () => {
   let projectDetails: ProjectDetails;
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const activatedRouteStub = <any>{
         get params() {
           return of({ projectId: '1' });
@@ -61,7 +61,7 @@ describe('ProjectComponent', () => {
         },
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           HttpClientTestingModule,
@@ -84,8 +84,7 @@ describe('ProjectComponent', () => {
           { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         ],
       }).compileComponents();
-    })
-  );
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectComponent);

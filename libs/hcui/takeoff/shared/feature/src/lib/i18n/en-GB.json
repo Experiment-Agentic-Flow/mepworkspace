@@ -1,0 +1,17 @@
+{
+  "takeoffPanel": {
+    "cancel": "Cancel",
+    "commit": "Commit"
+  },
+  "takeoffMeasure": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item is",
+    "count": "Count",
+    "length": "Length",
+    "countPlaceholder": "Enter Quantity",
+    "lengthPlaceholder": "Enter Quantity",
+    "countRequired": "Quantity is required",
+    "lengthRequired": "Quantity is required"
+  }
+}

@@ -1,25 +1,25 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Web3DViewer } from '@technology/web3d';
-import { Item } from '@trimble-creator/creator-craft-table';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { EMPTY, of, Subject } from 'rxjs';
+import { Item } from '@trimble-creator/creator-craft-table';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { Router } from '@angular/router';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { StateService } from '../../application-services/state.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Web3DViewer } from '@technology/web3d';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -350,7 +350,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.ngOnDestroy();
 
-      expect(assetManagerService.clearInMemoryDatabase).toHaveBeenCalled();
+      expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
     });
   });
 

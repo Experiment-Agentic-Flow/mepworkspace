@@ -58,8 +58,8 @@ describe('AssembliesContainerComponent', () => {
     queryParams: { id: "isNotFound" }
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
         RouterTestingModule,
@@ -78,7 +78,7 @@ describe('AssembliesContainerComponent', () => {
       ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AssembliesContainerComponent);

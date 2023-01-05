@@ -11,13 +11,12 @@ import {
   TrackableChange,
   FieldUtils
 } from "@hcworkspace/ecui/utils-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRecGroupType, ViewRow } from "@hcworkspace/ecui/ui-common";
+import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqRateTableComponent } from "./labeqratetable.component";
 
 export enum LabEqTypeId {
   RateTableTypeId = "RateTableTypeId",

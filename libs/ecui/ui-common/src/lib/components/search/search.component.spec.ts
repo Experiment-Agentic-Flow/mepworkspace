@@ -8,12 +8,12 @@ describe(SearchComponent.name, () => {
   let fixture: ComponentFixture<SearchComponent>;
   let helper: TestHelper;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [FormsModule],
       declarations:[SearchComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchComponent);

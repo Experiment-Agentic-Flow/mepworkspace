@@ -412,7 +412,7 @@ export class AppComponent implements OnInit {
 
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
-      if (this.location.path().match(this.drawingsURL)) {
+      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
         let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
         if (parentTabId === "undefined" && !this.disableApplication) {
           this.disableApplication = true;
@@ -421,9 +421,12 @@ export class AppComponent implements OnInit {
         }
       } else if (this.location.path().match(this.estimateURL)) {
         let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-        if (childWindow.length <= 0) {
-          let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
-          if(drawingsMenu){ drawingsMenu.selected = false;}
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+        if (childWindow.length <= 0 && drawingsMenu) {
+            drawingsMenu.selected = false;
+        }
+        else if(drawingsMenu) {
+          drawingsMenu.selected = true;
         }
       }
     });
@@ -598,8 +601,12 @@ export class AppComponent implements OnInit {
       this.deSelectAll();
       if (this.showRightNavMenu && match.featureName === this.twine_2DTO) {
         match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
         if (match) {
           match.selected = true;
+        }
+        if (drawingsMenu) {
+          drawingsMenu.selected = true;
         }
       } else {
         //select this one
