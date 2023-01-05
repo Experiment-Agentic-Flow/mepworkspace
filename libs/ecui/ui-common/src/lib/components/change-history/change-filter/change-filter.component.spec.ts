@@ -12,8 +12,8 @@ describe(ChangeFilterComponent.name, () => {
     let component: ChangeFilterComponent;
     let fixture: ComponentFixture<ChangeFilterComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [
               FormsModule,
               RouterTestingModule,
@@ -24,7 +24,7 @@ describe(ChangeFilterComponent.name, () => {
               { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
             ]
           }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ChangeFilterComponent);

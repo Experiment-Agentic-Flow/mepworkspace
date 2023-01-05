@@ -14,8 +14,8 @@ describe(ToolBarDropdownComponent.name, () => {
   let component: ToolBarDropdownComponent;
   let fixture: ComponentFixture<ToolBarDropdownComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
@@ -27,7 +27,7 @@ describe(ToolBarDropdownComponent.name, () => {
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ToolBarDropdownComponent);

@@ -13,7 +13,7 @@ describe(GridOptionsPopupComponent.name, () => {
   let component: GridOptionsPopupComponent;
   let fixture: ComponentFixture<GridOptionsPopupComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     // const appSettingsFacadeStub = <any>{
     //   get userAppData$() {
     //     return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -21,14 +21,14 @@ describe(GridOptionsPopupComponent.name, () => {
     //   saveUserAppSettings: () => {}
     // };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[GridOptionsPopupComponent],
       providers: [
         { provide: TwinePersistConfigService, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GridOptionsPopupComponent);

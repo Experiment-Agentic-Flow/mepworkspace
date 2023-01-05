@@ -11,15 +11,15 @@ describe(ImportPopupComponent.name, () => {
   let component: ImportPopupComponent;
   let fixture: ComponentFixture<ImportPopupComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ImportPopupComponent],
       providers: [
         { provide: TwinePersistConfigService, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ImportPopupComponent);

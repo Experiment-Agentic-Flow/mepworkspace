@@ -14,14 +14,14 @@ describe(RibbonButtonComponent.name, () => {
     hide() {}
   };
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule],
       // Don't declare UiCommonModule's components here
       declarations: [],
       providers: [{ provide: Tooltip, useFactory: () => toolTipStub }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RibbonButtonComponent);

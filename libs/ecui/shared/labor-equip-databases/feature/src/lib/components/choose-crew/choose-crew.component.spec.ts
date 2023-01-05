@@ -10,7 +10,7 @@ describe('ChooseCrewComponent', () => {
 
   beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
         UiCommonModule,

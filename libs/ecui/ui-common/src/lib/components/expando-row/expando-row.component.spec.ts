@@ -8,12 +8,12 @@ describe(ExpandoRowComponent.name, () => {
   let component: ExpandoRowComponent;
   let fixture: ComponentFixture<ExpandoRowComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ExpandoRowComponent);
