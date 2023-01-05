@@ -52,39 +52,39 @@ namespace MEP.automation.graphicalTakeoff.Pages
       switch (annotationType)
       {
         case "Arrow":
-          ActionsHelper.Click(ArrowAnnotationButton);
+          ActionsHelper.Click(_byArrowAnnotationButton);
           break;
 
         case "AutoCount":
-          ActionsHelper.Click(AutoCountAnnotationButton);
+          ActionsHelper.Click(_byAutoCountAnnotationButton);
           break;
 
         case "Dimension":
-          ActionsHelper.Click(DimensionAnnotationButton);
+          ActionsHelper.Click(_byDimensionToolButton);
           break;
 
         case "Polygon":
-          ActionsHelper.Click(PolygonAnnotationButton);
+          ActionsHelper.Click(_byPolygonAnnotationButton);
           break;
 
         case "PolygonWorkspace":
-          ActionsHelper.Click(PolygonWorkspaceAnnotationButton);
+          ActionsHelper.Click(_byPolygonWorkspaceAnnotationButton);
           break;
 
         case "Rectangle":
-          ActionsHelper.Click(RectangleAnnotationButton);
+          ActionsHelper.Click(_byRectangleAnnotationButton);
           break;
 
         case "RectangularWorkspace":
-          ActionsHelper.Click(RectangularWorkspaceButton);
+          ActionsHelper.Click(_byRectangularWorkspaceButton);
           break;
 
         case "UnlinkedArea":
-          ActionsHelper.Click(AreaAnnotationButton);
+          ActionsHelper.Click(_byAreaAnnotationButton);
           break;
 
         case "UnlinkedLength":
-          ActionsHelper.Click(LengthAnnotationButton);
+          ActionsHelper.Click(_byLengthAnnotationButton);
           break;
 
         case "UnlinkedManualCount":
@@ -102,7 +102,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       switch (annotationTool)
       {
         case "Polar":
-          ActionsHelper.Click(PolarModeButton);
+          ActionsHelper.Click(_byPolarModeButton);
           break;
         default:
           Console.WriteLine("Annotation Tool is invalid !!!" + annotationTool);
@@ -110,8 +110,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
-    public void ClickVerticalLengthTextField() => ActionsHelper.Click(VerticalLengthTextField);
-    public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextFieldEditable, verticalLengthValue);
+    public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
+    public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
+    public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
   }
 }
