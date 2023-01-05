@@ -45,8 +45,8 @@ describe('DefaultTwineViews', () => {
         getById(id: string) { return of(new FormulaDto()); }
     };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
         imports: [
             RouterTestingModule,
             TranslocoTestingModule,
@@ -59,7 +59,7 @@ describe('DefaultTwineViews', () => {
             { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
         ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         estimate = new Estimate("@test", "test estimate");

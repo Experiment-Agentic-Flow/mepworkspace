@@ -19,12 +19,12 @@ describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;
   let fixture: ComponentFixture<AutoCompleteComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
       imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AutoCompleteComponent);

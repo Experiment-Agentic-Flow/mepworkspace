@@ -22,7 +22,7 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     let spreadsheetClipboard: SpreadsheetClipboard;
 
     beforeEach(async() => {
-        TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         }).compileComponents();
     });

@@ -7,13 +7,13 @@ describe(PanelToolbarComponent.name, () => {
   let component: PanelToolbarComponent;
   let fixture: ComponentFixture<PanelToolbarComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule],
       declarations: [PanelToolbarComponent],
       providers: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PanelToolbarComponent);

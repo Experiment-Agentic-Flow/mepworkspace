@@ -12,8 +12,8 @@ describe('ChooseBoxComponent', () => {
   let component: ChooseBoxComponent;
   let fixture: ComponentFixture<ChooseBoxComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -29,7 +29,7 @@ describe('ChooseBoxComponent', () => {
         { provide: Store }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChooseBoxComponent);

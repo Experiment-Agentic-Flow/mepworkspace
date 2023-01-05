@@ -105,7 +105,7 @@ describe(LabEqRateTableComponent.name, () => {
       get flagsLoaded$() { return of(true) }
     };
     
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         LabEqRateTableComponent, 
         TradePieceListSidePanelComponent, 

@@ -130,7 +130,7 @@ describe('UnitsRowContainerComponent', () => {
   unit.definition = '1*second/60';
   allUnitDtos.push(unit);
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const unitsFacadeStub = <any>{
       createUnit: (unit: UnitDto) => { },
       editUnit: () => { },
@@ -143,7 +143,7 @@ describe('UnitsRowContainerComponent', () => {
     //   delete: (id: string) => { return of(true)}
     // };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -160,7 +160,7 @@ describe('UnitsRowContainerComponent', () => {
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UnitRowContainerComponent);

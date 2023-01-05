@@ -12,8 +12,8 @@ describe('FilterPanelComponent', () => {
   let component: FilterPanelComponent;
   let fixture: ComponentFixture<FilterPanelComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, UiCommonModule],
       declarations: [FilterPanelComponent, FilterRowComponent],
       providers: [
@@ -21,7 +21,7 @@ describe('FilterPanelComponent', () => {
       ]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FilterPanelComponent);
