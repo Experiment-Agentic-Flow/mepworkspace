@@ -1738,7 +1738,7 @@ export class EstimateItem extends EstimateItemBase {
             }
 
         } catch (error) {
-            console.log("exception in recalcOnTotalChange:", error);
+            console.log("exception in recalcOnTotalChange, '" + fieldNameChanged + "' :", error);
         }
 
         this.grossUnitCost = this.totalUnitCost;
