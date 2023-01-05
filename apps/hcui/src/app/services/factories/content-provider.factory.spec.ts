@@ -1,14 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentProviderFactory } from './content-provider.factory';
-import { of } from 'rxjs';
 import {
   Catalog,
   ContentProvider,
   Discriminator,
-  DiscriminatorIndustry,
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
@@ -23,11 +19,14 @@ import {
   LuckinsContentProvider,
   LuckinsIghContentProvider,
   TopazCaElectricalContentProvider,
-  TopazUsElectricalContentProvider,
+  TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { of } from 'rxjs';
+import { ContentProviderFactory } from './content-provider.factory';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -1035,7 +1034,7 @@ describe('ContentProviderFactory ', () => {
         subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
 
         // Assert
-        expect(providers.find((p) => p.providerKey === 'assemblies')).toBeTruthy();
+        expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeTruthy();
       });
 
       it('should NOT be included when TruEst_TopazDiscovery feature is enabled & the selected Favorite industry is Electrical but featureImproveFavorites is true', () => {
