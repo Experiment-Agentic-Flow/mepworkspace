@@ -23,7 +23,7 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.content();
     expect(data.link).toEqual('/content');
-    expect(data.icon).toEqual('icon-project.svg');
+    expect(data.icon).toEqual('icon-home.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuContent');
   });
