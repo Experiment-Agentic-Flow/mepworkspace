@@ -22,6 +22,11 @@ describe('LabEqDatabaseTablesContainer', () => {
     let component: LabEqDatabaseTablesContainer;
     let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 
+    const selectedDb = new LabEqDbDto();
+    selectedDb.id = 'test-id',
+    selectedDb.name = 'DB',
+    selectedDb.isDeleted = false
+
     const LabEqDbFacadeStub = <any>{
         get databases$() {
             return of([]);
@@ -30,7 +35,12 @@ describe('LabEqDatabaseTablesContainer', () => {
             return of('test-id');
         },
 
-        setSelectedDbId: () => { },
+        get selectedDb$() {
+            return of(selectedDb);
+        },
+
+        updateLabEqDb: () => { },
+        setSelectedDbID: () => { },
         
         createTrade: () => { },
         updateTrade: () => { },
@@ -104,6 +114,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
+        component.selectedDb = selectedDb;
         component.onTradeCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
     });
@@ -280,18 +291,6 @@ describe('LabEqDatabaseTablesContainer', () => {
         }
         component.onRateTableDeleteItem(item.id);
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
-    });
-
-    it('get selected database name ', () => {
-        let database = new LabEqDbDto();
-        database.id = 'test-id',
-        database.name = 'DB',
-        database.isDeleted = false
-
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const spy = spyOnProperty(facadeStub, 'databases$').and.returnValue(of([database]) as any);
-        component.ngOnInit();
-        expect(spy).toHaveBeenCalled();
     });
 
 });
