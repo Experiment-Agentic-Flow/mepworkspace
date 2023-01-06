@@ -66,8 +66,4 @@ export class GraphicalTakeoffFacade {
   initializeStateForSagaTakeoff() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
   }
-
-  initializeStateForSagaTakeoff() {
-    this.store.dispatch(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
-  }
 }
