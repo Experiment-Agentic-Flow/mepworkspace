@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   AssembliesFacade,
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
@@ -180,7 +180,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
-  ngOnDestroy(): void {
+  //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser
+  //https://wesleygrimes.com/angular/2019/03/29/making-upgrades-to-angular-ngondestroy.html
+  @HostListener('window:beforeunload')
+  ngOnDestroy(): void {    
     this.unsubscribe$.next();
     this.assembliesFacade.clearInMemoryDatabase();
   }
