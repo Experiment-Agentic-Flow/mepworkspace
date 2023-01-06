@@ -58,6 +58,7 @@ export class MockStateService {
   private readonly subjectSelectedChildCustomer = new BehaviorSubject<CustomerModel>(null);
   private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
+  private readonly subjectHasChildren = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
@@ -112,6 +113,10 @@ export class MockStateService {
 
   public get hasValidToken(): boolean {
     return this.subjectHasValidToken.getValue();
+  }
+
+  public get hasChildren(): boolean {
+    return this.subjectHasChildren.getValue();
   }
 
   public get idToken(): string {
@@ -216,6 +221,10 @@ export class MockStateService {
 
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);
+  }
+
+  public setHasChildren(hasChildren: boolean) {
+    this.subjectHasChildren.next(hasChildren);
   }
 
   public setHideHeaderFooterAndNav(hideHeaderFooterAndNav: boolean) {

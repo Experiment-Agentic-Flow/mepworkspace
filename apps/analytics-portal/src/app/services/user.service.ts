@@ -79,6 +79,12 @@ export class UserService {
     return this.http.post<string>(url, {})
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
+  /**
+   *Custom claim for bearer token.
+   *
+   * @param claims
+   * @memberof UserService
+   */
   public addClaim(claims: CustomClaim[]): Observable<AuthorizationSession>{
     const url = `${this.baseUrl}/AddClaim`;
     return this.http.post<AuthorizationSession>(url, claims).
