@@ -1,5 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { Breakdown, BreakdownPayloadModel, CloseoutFacade, NewSystemBreakdownViewModel, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  Breakdown,
+  BreakdownPayloadModel,
+  CloseoutFacade,
+  NewSystemBreakdownViewModel,
+  UpdatablePropertyNamesBreakdown,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
@@ -38,7 +44,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private stateService: CloseoutStateService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
@@ -66,27 +72,28 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
       .subscribe(([data, allDrawings, physicalDrawings]) => {
         let drawing: Drawing;
         let physicalDrawing: PhysicalDrawing;
-        const newDrawingBreakdowns = [...data.drawingBreakdowns];
-        for (let index = 0; index < data.drawingBreakdowns.length; index++){
+        const breakdown = { ...data };
+        const newDrawingBreakdowns = [...breakdown.drawingBreakdowns];
+        for (let index = 0; index < breakdown.drawingBreakdowns.length; index++) {
           if (physicalDrawings.length > 0) {
             //get drawings from physical drawings when line item has 3D Model origin
             physicalDrawing = physicalDrawings.find(
-              (physicalDrawing) => physicalDrawing.id === data.drawingBreakdowns[index].drawingId
+              (physicalDrawing) => physicalDrawing.id === breakdown.drawingBreakdowns[index].drawingId
             );
           }
-          drawing = allDrawings.find((drawing) => drawing.id === data.drawingBreakdowns[index].drawingId);
+          drawing = allDrawings.find((drawing) => drawing.id === breakdown.drawingBreakdowns[index].drawingId);
 
           // set No Drawingname if the drawing was deleted
-          const newDrawingBreakdown = { ...data.drawingBreakdowns[index] };
+          const newDrawingBreakdown = { ...breakdown.drawingBreakdowns[index] };
           newDrawingBreakdown.name = physicalDrawing
             ? physicalDrawing.name
             : drawing
-              ? drawing.name
-              : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
+            ? drawing.name
+            : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
           newDrawingBreakdowns[index] = newDrawingBreakdown;
         }
-        data.drawingBreakdowns = newDrawingBreakdowns;
-        this.updatedBreakdownPayload = cloneDeep(data);
+        breakdown.drawingBreakdowns = newDrawingBreakdowns;
+        this.updatedBreakdownPayload = cloneDeep(breakdown);
       });
   }
 

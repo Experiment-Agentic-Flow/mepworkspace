@@ -1,4 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { LayerNode } from '../models/layerNode';
 import { LAYERS_FEATURE_KEY, LayersState, LayersPartialState } from './layers.reducer';
 
 // Lookup the 'Layers' feature state managed by NgRx
@@ -10,12 +11,18 @@ const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => 
 
 const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
 
-const getAllLayers = createSelector(getLayersState, (state: LayersState) =>
-  state.layers.sort((a, b) => ((a && a.nodeName) || 'Z').localeCompare((b && b.nodeName) || 'Z'))
-);
+const allSortedLayers = createSelector(getLayersState, (state: LayersState) => {
+  const layers = [...state.layers];
+  layers.sort((a, b) => ((a && a.nodeName) || 'Z').localeCompare((b && b.nodeName) || 'Z'));
+  return layers;
+});
 
-const getActiveLayers = createSelector(getLayersState, (state: LayersState) =>
-  state.layers.filter((layer) => !layer.deleted)
+const getAllLayers = createSelector(allSortedLayers, (sortedLayers: LayerNode[]) => {
+  return sortedLayers;
+});
+
+const getActiveLayers = createSelector(allSortedLayers, (sortedLayers: LayerNode[]) =>
+  sortedLayers.filter((layer) => !layer.deleted)
 );
 
 const isPopupVisible = createSelector(getLayersState, (state: LayersState) => state.createLayerPopupVisible);
