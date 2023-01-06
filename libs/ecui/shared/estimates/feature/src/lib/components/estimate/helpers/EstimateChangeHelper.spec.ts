@@ -25,15 +25,15 @@ describe(EstimateChangeHelper.name, () => {
     const uid = 'uid';
     const userName = 'uname';
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 TranslocoHelper.provide()
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         const translation = TestBed.inject(TranslocoService);

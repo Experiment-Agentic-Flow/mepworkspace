@@ -1,5 +1,4 @@
 {
-  "root": "libs/shared/legacy/utils-common",
   "sourceRoot": "libs/shared/legacy/utils-common/src",
   "projectType": "library",
   "prefix": "mep",

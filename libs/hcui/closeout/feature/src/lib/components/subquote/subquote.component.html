@@ -3,7 +3,7 @@
     <div *ngIf="!isEditing" class="subcontractor-name" (click)="beginEdit.emit(subContractor)">{{subContractor.name}}</div>
     <div *ngIf="isEditing" class="subcontractor-name">
       <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
-        pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subContractor.name" #nameEdit="ngModel">
+        pattern=".*\S+.*" mepAutoSelect [(ngModel)]="subContractor.name" #nameEdit="ngModel">
       <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">{{ t('subcontractorsTab.nameRequired') }}</div>
     </div>
 

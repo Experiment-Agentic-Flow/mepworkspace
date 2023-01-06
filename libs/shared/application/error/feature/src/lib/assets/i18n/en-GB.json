@@ -1,0 +1,9 @@
+﻿{
+  "errorPageTitle": "Oops! Something went wrong.",
+  "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+  "errorPageButtonText": "Log Out",
+  "accessDenied": {
+    "accessDeniedMessage": "To access Workbench you need \"electrical\" industry selected at the company level and a region of US or Canada.",
+    "accessDeniedTitle": "Unable to access Workbench"
+  }
+}

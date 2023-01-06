@@ -42,7 +42,7 @@ describe('ItemExplorerComponent', () => {
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
   const systemCostTypes = mockCostTypes; //: CostType[] = [];
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibraryItemServiceStub = <any>{
       uploadImage(formData: FormData) {},
       downloadImage(id: string) {},
@@ -91,7 +91,7 @@ describe('ItemExplorerComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
@@ -132,7 +132,7 @@ describe('ItemExplorerComponent', () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemExplorerComponent);
@@ -151,7 +151,11 @@ describe('ItemExplorerComponent', () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      crews: [],            
+      labEqDbs: [], 
+      labEqCrews: [], 
+      labEqFleets: [], 
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],  
       formulas: formulas,
       units: units
     };

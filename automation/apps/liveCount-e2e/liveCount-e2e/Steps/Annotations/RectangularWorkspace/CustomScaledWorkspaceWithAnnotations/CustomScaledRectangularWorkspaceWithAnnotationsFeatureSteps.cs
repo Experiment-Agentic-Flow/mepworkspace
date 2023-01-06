@@ -59,7 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
-
+    [When(@"the estimator draws a dimension annotation in the custom scaled polygon workspace")]
     [When(@"the draws a dimension annotation in the custom scaled rectangular workspace")]
     public void WhenTheDrawsADimensionAnnotationInTheCustomScaledRectangularWorkspace()
     {
@@ -68,6 +68,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     }
 
     [When(@"the draws a dimension annotation in the calibrated rectangular workspace")]
+    [When(@"the estimator draws a dimension annotation in the calibrated polygon workspace")]
     public void WhenTheDrawsADimensionAnnotationInTheCalibratedRectangularWorkspace()
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
@@ -75,6 +76,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     }
 
     [When(@"the draws an unlinked length annotation in the custom scaled rectangular workspace")]
+    [When(@"the draws an unlinked length annotation in the custom scaled polygon workspace")]
     public void WhenTheDrawsAnUnlinkedLengthAnnotationInTheCustomScaledRectangularWorkspace()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
@@ -83,6 +85,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     }
 
     [When(@"the draws an unlinked length annotation in the calibrated rectangular workspace")]
+    [When(@"the draws an unlinked length annotation in the calibrated polygon workspace")]
     public void WhenTheDrawsAnUnlinkedLengthAnnotationInTheCalibratedRectangularWorkspace()
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
@@ -91,6 +94,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     }
 
     [When(@"the draws a linked length annotation in the custom scaled rectangular workspace")]
+    [When(@"the draws a linked length annotation in the custom scaled polygon workspace")]
     public void WhenTheDrawsALinkedLengthAnnotationInTheCustomScaledRectangularWorkspace()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
@@ -104,6 +108,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     }
 
     [When(@"the draws a linked length annotation in the calibrated rectangular workspace")]
+    [When(@"the draws a linked length annotation in the calibrated polygon workspace")]
     public void WhenTheDrawsALinkedLengthAnnotationInTheCalibratedRectangularWorkspace()
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
@@ -119,6 +124,9 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     [Then(@"the estimator validates the dimension annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the unlinked length annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the linked length annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the dimension annotation contained within the custom scaled polygon workspace via the Annotation Properties Side Panel for '([^']*)'")]
+    [Then(@"the estimator validates the unlinked length annotation contained within the custom scaled polygon workspace via the Annotation Properties Side Panel for '([^']*)'")]
+    [Then(@"the estimator validates the linked length annotation contained within the custom scaled polygon workspace via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationContainedWithinTheCustomScaledRectangularWorkspaceViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
@@ -144,6 +152,9 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     [Then(@"the estimator validates the dimension annotation contained within the calibrated rectangular workspace via the Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the unlinked length annotation contained within the calibrated rectangular workspace via the Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the linked length annotation contained within the calibrated rectangular workspace via the Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the dimension annotation contained within the calibrated polygon workspace via the Annotation Properties Side Panel for '([^']*)'")]
+    [Then(@"the estimator validates the unlinked length annotation contained within the calibrated polygon workspace via the Annotation Properties Side Panel for '([^']*)'")]
+    [Then(@"the estimator validates the linked length annotation contained within the calibrated polygon workspace via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationContainedWithinTheCalibratedRectangularWorkspaceViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };

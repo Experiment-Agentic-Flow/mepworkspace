@@ -48,10 +48,10 @@ export const environment = {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
   },
   get trimbleConversionURI() {
-    return 'https://dev-portal.mepdevelopment.com/conversion';
+    return 'https://dev-services.trimbleplatform.ninja/conversion';
   },
   get trimbleNotificationsURI() {
-    return 'https://dev-portal.mepdevelopment.com/signalr';
+    return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
   get drawingCompareSettings() {
     return {
@@ -70,9 +70,9 @@ export const environment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
-  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
+  autocountURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line
@@ -127,6 +127,7 @@ export const environment = {
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
+    renderPDFOnCanvas: false,
   },
 };
 ///log rocket account: vasistan account

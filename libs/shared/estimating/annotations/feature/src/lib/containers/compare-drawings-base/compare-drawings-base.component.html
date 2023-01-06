@@ -3,10 +3,13 @@
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
   [drawingCompareMode]="drawingCompareMode"
   [isInManualAlignMode]="isInManualAlignMode"
+  [isNextBtnDisabled]="isNextBtnDisabled"
   [manualAlignStep]="manualAlignStep"
   (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
   (activateManualAlignMode)="onActivateManualAlignMode()"
   (copyAllAnnotations)="onCopyAllAnnotations()"
+  (manualAlignCancel)="onDeactivateManualAlignMode()"
+  (manualAlignNext)="onManualAlignNextClick()"
 >
 </mep-compare-drawings-toolbar>
 
@@ -22,17 +25,11 @@
 
 <mep-snackbar
   *ngIf="snackbarService.manualAlignStepOneConfig"
-  (snackbarOk)="onActivateStep2ManualAlignMode()"
-  (snackbarCancel)="onDeactivateManualAlignMode()"
-  [isOkBtnDisabled]="isNextBtnDisabled"
   [config]="snackbarService.manualAlignStepOneConfig"
 ></mep-snackbar>
 
 <mep-snackbar
   *ngIf="snackbarService.manualAlignStepTwoConfig"
-  (snackbarOk)="onManualAlignmentComplete()"
-  (snackbarCancel)="onDeactivateManualAlignMode()"
-  [isOkBtnDisabled]="isNextBtnDisabled"
   [config]="snackbarService.manualAlignStepTwoConfig"
 ></mep-snackbar>
 

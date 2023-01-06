@@ -7,13 +7,13 @@ describe(SecondaryButtonComponent.name, () => {
   let component: SecondaryButtonComponent;
   let fixture: ComponentFixture<SecondaryButtonComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [SecondaryButtonComponent]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SecondaryButtonComponent);

@@ -11,7 +11,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { LabEqCrewDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 //import { EstimateItem } from '@hcworkspace/ecui/twineui/estimates/feature';
 //import { Item as CostLibraryItem } from "@hcworkspace/ecui/twineui/cost-library/data-access";
 //import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -45,7 +45,11 @@ export interface ItemRowCollections {
   costCenters: CostCenter[];
   systemCostTypes: CostType[];
   keyQuantityTypes: KeyQuantityType[];
-  crews: LabEqCrewDto[];  
+  labEqDbs: LabEqDbDto[];  
+  labEqCrews: LabEqCrewDto[];  
+  labEqFleets: LabEqCrewDto[];  
+  labEqLaborRateTables: LabEqRateTableDto[];  
+  labEqEquipmentRateTables: LabEqRateTableDto[];  
   formulas: Formula[];
   units: UnitWithCode[];
 }

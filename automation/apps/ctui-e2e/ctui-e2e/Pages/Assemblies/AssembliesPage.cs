@@ -18,6 +18,6 @@ namespace ctui_e2e.Pages.Assemblies
     //IReadOnlyCollection
 
     //Methods
-    public void WaitUntilAddFolderButtonExists() => ActionsHelper.DoesElementExist(_byCreateButton);
+    public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
   }
 }

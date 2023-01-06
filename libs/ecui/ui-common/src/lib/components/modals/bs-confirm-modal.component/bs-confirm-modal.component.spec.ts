@@ -23,8 +23,8 @@ describe(BsConfirmModalComponent.name, () => {
   let fixture: ComponentFixture<BsConfirmModalComponent>;
   const confirmText = 'remove';
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         BsConfirmModalComponent,
         PrimaryButtonComponent,
@@ -36,7 +36,7 @@ describe(BsConfirmModalComponent.name, () => {
       ],
       imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsConfirmModalComponent);

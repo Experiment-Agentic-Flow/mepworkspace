@@ -4,7 +4,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  TopazItem,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -12,7 +17,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 
 import { StateService } from '../application-services/state.service';
 import { AssembliesConfig } from '../config/assemblies.config';
@@ -25,6 +30,8 @@ import { AssembliesFacade } from './assemblies.facade';
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
   let stateService: StateService;
+  let assembliesFacade: AssembliesFacade;
+  let assetManagerService: AssetManagerService;
 
   const assembliesConfig: AssembliesConfig = <any>{
     connectURI: 'https://assemblies.service',
@@ -32,22 +39,17 @@ describe('AssembliesEffects', () => {
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
-  const assembliesFacadeStub = <AssembliesFacade>{
-    selectedFolder$: of({ id: 'id' }),
-  };
-
-  const assetManagerServiceStub = {
-    createAssembly: () => {
-      return of(undefined);
-    },
-    saveAssembly: () => {
-      return of(undefined);
-    },
-  };
 
   beforeEach(() => {
     stateService = MockService(StateService);
     spyOnAllFunctions(stateService);
+
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.selectedFolder$ = EMPTY;
+    assembliesFacade.selectedAssembly$ = EMPTY;
+
+    assetManagerService = MockService(AssetManagerService);
 
     const router: Router = {
       navigate: () => {},
@@ -59,7 +61,7 @@ describe('AssembliesEffects', () => {
         AssembliesEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: AssetManagerService, useFactory: () => MockService(AssetManagerService, assetManagerServiceStub) },
+        { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
@@ -72,7 +74,7 @@ describe('AssembliesEffects', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
         },
-        { provide: AssembliesFacade, useFactory: () => MockService(AssembliesFacade, assembliesFacadeStub) },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
         {
           provide: StateService,
           useValue: stateService,
@@ -379,6 +381,23 @@ describe('AssembliesEffects', () => {
     });
   });
 
+  describe('loadAssemblyItemsSuccess$', () => {
+    it('should redirect to assembly-builder', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+
+      expect(effect.loadAssemblyItemsSuccess$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess() })
+      );
+
+      expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
+    });
+  });
+
   describe('getAssembly$', () => {
     it('should dispatch an action to getAssemblySuccess after load assembly items', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
@@ -426,7 +445,6 @@ describe('AssembliesEffects', () => {
         id: '122',
         price: 250,
         labor: 12,
-        priceLaborUnit: 10,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',
@@ -460,7 +478,6 @@ describe('AssembliesEffects', () => {
         id: '122',
         price: 250,
         labor: 12,
-        priceLaborUnit: 10,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',
@@ -485,6 +502,9 @@ describe('AssembliesEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
+      assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
+      assembliesFacade.selectedAssembly$ = of({ path: 'parentFolder/fileName' } as Assembly);
+
       actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
@@ -495,7 +515,13 @@ describe('AssembliesEffects', () => {
       expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess({ assembly }) }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith('assemblyName', 'id', 'sessionTokenName', 'accessToken');
+      expect(serviceSpy).toHaveBeenCalledWith(
+        'assemblyName',
+        'folderId',
+        'sessionTokenName',
+        'accessToken',
+        'fileName'
+      );
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -504,6 +530,9 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
+      assembliesFacade.selectedAssembly$ = of({ path: 'parentFolder/fileName' } as Assembly);
 
       const error = { message: '404 error', status: 404 };
       const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(throwError(error));
@@ -522,20 +551,42 @@ describe('AssembliesEffects', () => {
   });
 
   describe('createAssembly$', () => {
-    it('should call createAssembly in assetManagerService and redirect to assembly-builder', (done) => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const serviceStub = TestBed.inject(AssetManagerService);
-      const serviceSpy = spyOn(serviceStub, 'createAssembly').and.callThrough();
+    it('should dispatch createAssemblySuccess on success and call service to createAssembly', () => {
+      const serviceSpy = spyOn(assetManagerService, 'createAssembly').and.returnValue(of(true));
 
-      actions$ = of(AssembliesActions.createAssembly);
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly });
 
       const effect = TestBed.inject(AssembliesEffects);
-      effect.createAssembly$.subscribe(() => {
-        done();
-      });
+      expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssemblySuccess() }));
 
       expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch createAssemblyFailure on error', () => {
+      spyOn(assetManagerService, 'createAssembly').and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.createAssembly$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.createAssemblyFailure({ error: 'error' }) })
+      );
+    });
+  });
+
+  describe('createAssemblySuccess$', () => {
+    it('should redirect to assembly-builder', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssemblySuccess() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+
+      expect(effect.createAssemblySuccess$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.createAssemblySuccess() })
+      );
+
       expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
     });
   });
@@ -595,7 +646,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 2,
         laborUnit: 3,
         measureType: 'Count',
@@ -634,7 +684,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 2,
         laborUnit: 3,
         measureType: 'Count',
@@ -670,7 +719,6 @@ describe('AssembliesEffects', () => {
         size: undefined,
         price: 0,
         labor: 0,
-        priceLaborUnit: 1,
         priceUnit: 2,
         laborUnit: 3,
         measureType: 'Count',
@@ -709,7 +757,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 2,
         laborUnit: 2,
         measureType: 'Count',
@@ -748,7 +795,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 3,
         laborUnit: 3,
         measureType: 'Count',
@@ -787,7 +833,6 @@ describe('AssembliesEffects', () => {
         size: 'size',
         price: 20,
         labor: 30,
-        priceLaborUnit: 40,
         priceUnit: 1,
         laborUnit: 1,
         measureType: 'Count',
@@ -892,6 +937,86 @@ describe('AssembliesEffects', () => {
       expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.assemblyMovedFailure');
+    });
+  });
+
+  describe('moveFolder', () => {
+    it('should dispatch an action to moveFolderSuccess after move folder to other location', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const returnedFolder = {
+        id: '1',
+        parentId: 'parentId',
+      } as AssemblyFolder;
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          folderName: 'name',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(
+        hot('-a', {
+          a: AssembliesActions.moveFolderSuccess({ movedFolder: returnedFolder }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('id', 'name', 'folderId');
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedSuccess');
+    });
+
+    it('should dispatch an action to moveFolderFailure after move folder to other location has failed due to error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(cold('#', {}, 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolder({
+          folderId: 'id',
+          folderName: 'name',
+          destinationFolderId: 'folderId',
+        }),
+      });
+
+      expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+    });
+  });
+
+  describe('clearInMemoryDatabase$', () => {
+    it('should dispatch clearInMemoryDatabaseSuccess on success and call service to clearInMemoryDatabase', () => {
+      const serviceSpy = spyOn(assetManagerService, 'clearInMemoryDatabase').and.returnValue(of(true));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.clearInMemoryDatabase });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.clearInMemoryDatabase$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseSuccess() })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch clearInMemoryDatabaseFailure on error', () => {
+      spyOn(assetManagerService, 'clearInMemoryDatabase').and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.clearInMemoryDatabase() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.clearInMemoryDatabase$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseFailure({ error: 'error' }) })
+      );
     });
   });
 });

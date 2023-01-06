@@ -37,9 +37,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
   drawings$: Observable<any>;
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingAndScale$: Observable<Drawing>;
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
@@ -164,7 +162,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   defineObservables() {
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
       map(([allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
@@ -228,10 +226,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
-
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
-  }
 
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);

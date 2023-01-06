@@ -12,7 +12,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';
 import { PricedItem, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Bom } from '../models/bom.model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('ExportEstimateEffects', () => {
   let actions$: Observable<any>;
@@ -32,7 +32,6 @@ describe('ExportEstimateEffects', () => {
     const stateServiceStub: StateService = {
       closeoutState$: of(<any>{}),
       allDrawings$: of(<any>{}),
-      isSplitPriceLabourUnitEnabled$: of(<any>{}),
       getSummaryWithDrawings() {
         return of(<any>{});
       },

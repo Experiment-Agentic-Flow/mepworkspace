@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-sites/model",
   "sourceRoot": "libs/shared/platform/mep-sites/model/src",
   "prefix": "hcworkspace",
   "targets": {

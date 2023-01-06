@@ -11,7 +11,7 @@
       }"
       class="btn btn-light"
       title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
-      [disabled]="!tool.enabled || readOnly || disableTool(tool)"
+      [disabled]="!tool.enabled || readOnly"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool)"
     >

@@ -1,6 +1,5 @@
 export * from './lib/twine-persist.module';
 export * from './lib/config/models/TwinePersistConfig';
-export * from './lib/feature/models/FeatureToggleData';
 export * from './lib/costlibraries/models/dto/formula/formula-tools';
 export * from './lib/costlibraries/models/dto/formula/variable';
 export * from './lib/costlibraries/models/dto/formula/formula';
@@ -8,5 +7,3 @@ export * from './lib/costlibraries/models/dto/formula/variableChoice';
 export * from './lib/config/services/twine-persist-config.service';
 export * from './lib/CrudService';
 export * from './lib/mock.crud.service';
-export * from './lib/models/authstate.model';
-export * from './lib/models/sessionToken.model';

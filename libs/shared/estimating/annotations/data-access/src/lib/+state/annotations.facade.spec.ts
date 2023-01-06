@@ -6,6 +6,7 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -13,6 +14,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -348,6 +350,24 @@ describe('AnnotationsFacade', () => {
       const emits = [];
       subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
+    });
+  });
+
+  describe('currentAdderOrElevationValue$', () => {
+    it('should return the current adder or elevation value for that estimate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getcurrentAdderOrElevationValue) {
+          return of(789.12);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.currentAdderOrElevationValue$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(789.12);
     });
   });
 
@@ -1135,12 +1155,29 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const estimateId = "1234";
+      const measurementReportRequestObject: MeasurementReportRequest = {
+        estimateId: '1234',
+        drawings: { ["drawingId1"]: "Drawing1", ["drawingId2"]: "Drawing2" },
+        layers: { ["layerId1"]: "Layer1", ["layerId2"]: "Layer2" },
+        measurementSystem: MeasurementSystem.MetricScale
+      };
       const estimateName = "estimateName";
-      const drawingsIds = ['1','2'];
 
-      subject.getMeasurementReportData(estimateId, estimateName,drawingsIds);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(estimateId, estimateName,drawingsIds));
+      subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
+    });
+  });
+
+  describe('updateCurrentAdderOrElevationValue', () => {
+    it('should dispatch action to update current adder or evelvation value', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.updateCurrentAdderOrElevationValue(25.56);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateCurrentAdderOrElevationValue(25.56));
     });
   });
 });

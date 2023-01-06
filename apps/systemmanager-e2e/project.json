@@ -1,12 +1,11 @@
 {
-    "root": "apps/systemmanager-e2e",
-    "sourceRoot": "apps/systemmanager-e2e/src",
-    "projectType": "application",
-    "tags": [],
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": ["apps/systemmanager-e2e/**/*.ts", "apps/systemmanager-e2e/**/*.html"]
-      }
+  "sourceRoot": "apps/systemmanager-e2e/src",
+  "projectType": "application",
+  "tags": [],
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/systemmanager-e2e/**/*.ts", "apps/systemmanager-e2e/**/*.html"]
     }
   }
+}

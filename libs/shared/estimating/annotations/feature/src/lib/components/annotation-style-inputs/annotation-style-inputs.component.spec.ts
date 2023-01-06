@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -26,7 +27,6 @@ describe('AnnotationStyleInputsComponent', () => {
   let fixture: ComponentFixture<AnnotationStyleInputsComponent>;
   let annotationsFacade: AnnotationsFacade;
   let symbolPointsFacade: SymbolPointsFacade;
-  const formBuilder: FormBuilder = new FormBuilder();
 
   const mockSymbolPoints = [
     {
@@ -67,8 +67,6 @@ describe('AnnotationStyleInputsComponent', () => {
       ],
       declarations: [AnnotationStyleInputsComponent, FormGroupStubDirective, MockComponent(PointStyleViewerComponent)],
       providers: [
-        FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
@@ -88,47 +86,6 @@ describe('AnnotationStyleInputsComponent', () => {
   });
 
   describe('initialize', () => {
-    it('should create a input style formGroup with empty values', () => {
-      annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of([]);
-
-      createComponent();
-      component.ngOnInit();
-
-      expect(component.updateAnnotationStyleForm).toBeDefined();
-      expect(component.pointSize.value).toEqual(0);
-      expect(component.pointLabel.value).toEqual('');
-      expect(component.linePattern.value).toEqual(0);
-      expect(component.strokeWidth.value).toEqual(0);
-      expect(component.transparency.value).toEqual(0);
-    });
-
-    it('should populate the input style formGroup with the style of the selected annotation', () => {
-      annotationsFacade.selectedAnnotationGroup$ = of({
-        annotations: [
-          {
-            id: 'id_1',
-            pointText: 'Text',
-            radius: 5,
-            opacity: 0.7,
-            strokeWidth: 8,
-            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
-          },
-        ],
-      } as AnnotationGroup);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
-
-      createComponent();
-      component.ngOnInit();
-
-      expect(component.updateAnnotationStyleForm).toBeDefined();
-      expect(component.pointSize.value).toEqual([5]);
-      expect(component.pointLabel.value).toEqual(['Text']);
-      expect(component.linePattern.value).toEqual(1);
-      expect(component.strokeWidth.value).toEqual([8]);
-      expect(component.transparency.value).toEqual([30]);
-    });
-
     it('should have set the symbol points list', () => {
       createComponent();
 
@@ -151,6 +108,58 @@ describe('AnnotationStyleInputsComponent', () => {
           symbolPointId: sb.id,
         })),
       ]);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should create a input style formGroup with empty values', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of([]);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(0);
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('');
+      expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(0);
+      expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(0);
+      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(0);
+      expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('');
+      expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('');
+      expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('');
+    });
+
+    it('should populate the input style formGroup with the style of the selected annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            fontFamily: 'font Family',
+            fontSize: '12',
+            fontWeight: 'font Weight',
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(5);
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('Text');
+      expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(1);
+      expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(8);
+      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(30);
+      expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('font Family');
+      expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('12');
+      expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('font Weight');
     });
 
     it('should have set selectedPointStyle for selected annotation', () => {
@@ -210,10 +219,71 @@ describe('AnnotationStyleInputsComponent', () => {
         symbolPointId: 'symbolPoint_Id2',
       });
     });
+
+    it('should read properties from first segment of highLitherLine when are multiple segments', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'circle_1 Text',
+            radius: 1,
+            opacity: 0.1,
+            strokeWidth: 1,
+            fontFamily: 'circle_1 font Family',
+            fontSize: '1',
+            fontWeight: 'circle_1 font Weight',
+            connectionIds: [{ attach: 'start', lineId: 'id_2' }],
+            groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            type: CANVAS_OBJECT_TYPE.circle,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+          {
+            id: 'id_2',
+            pointText: 'line_1 Text',
+            radius: 2,
+            opacity: 0.2,
+            strokeWidth: 2,
+            fontFamily: 'line_1 font Family',
+            fontSize: '2',
+            fontWeight: 'line_1 font Weight',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            type: CANVAS_OBJECT_TYPE.line,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+          {
+            id: 'id_3',
+            pointText: 'circle_2 Text',
+            radius: 3,
+            opacity: 0.3,
+            strokeWidth: 3,
+            fontFamily: 'circle_2 font Family',
+            fontSize: '3',
+            fontWeight: 'circle_2 font Weight',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            type: CANVAS_OBJECT_TYPE.circle,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(2);
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('line_1 Text');
+      expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(1);
+      expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(2);
+      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(80);
+      expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('line_1 font Family');
+      expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('2');
+      expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('line_1 font Weight');
+    });
   });
 
   describe('ngAfterViewInit', () => {
-    it('should call annotationsFacade.updateAnnotationProperties when pointSize value changes', fakeAsync(() => {
+    it('should call annotationsFacade.updateAnnotationProperties when radius value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -235,7 +305,7 @@ describe('AnnotationStyleInputsComponent', () => {
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
-        pointSize: 10,
+        radius: 10,
       });
 
       selectedAnnotationIdsSubject.next(['other_id']);
@@ -245,10 +315,15 @@ describe('AnnotationStyleInputsComponent', () => {
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
         radius: 10,
+        pointText: 'Text',
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3] },
+        strokeWidth: 8,
+        baseStrokeDashArray: [10, 3],
+        opacity: 1,
       });
     }));
 
-    it('should call annotationsFacade.updateAnnotationProperties when pointLabel value changes', fakeAsync(() => {
+    it('should call annotationsFacade.updateAnnotationProperties when pointText value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
           {
@@ -269,7 +344,7 @@ describe('AnnotationStyleInputsComponent', () => {
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
-        pointLabel: 'Texty',
+        pointText: 'Texty',
       });
 
       selectedAnnotationIdsSubject.next(['other_id']);
@@ -278,7 +353,12 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
+        radius: 5,
         pointText: 'Texty',
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3] },
+        strokeWidth: 8,
+        baseStrokeDashArray: [10, 3],
+        opacity: 1,
       });
     }));
 
@@ -312,8 +392,12 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
+        radius: 5,
+        pointText: 'Text',
         linePattern: { name: 'Dashed', strokeDashArray: [10, 3] },
+        strokeWidth: 8,
         baseStrokeDashArray: [10, 3],
+        opacity: 1,
       });
     }));
 
@@ -347,7 +431,12 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
+        radius: 5,
+        pointText: 'Text',
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3] },
         strokeWidth: 15,
+        baseStrokeDashArray: [10, 3],
+        opacity: 1,
       });
     }));
 
@@ -381,7 +470,62 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
+        radius: 5,
+        pointText: 'Text',
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3] },
+        strokeWidth: 8,
+        baseStrokeDashArray: [10, 3],
         opacity: 0.2,
+      });
+    }));
+
+    it('should call annotationsFacade.updateAnnotationProperties when values are changed', fakeAsync(() => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'point Text',
+            radius: 5,
+            opacity: 1,
+            strokeWidth: 8,
+            fontFamily: 'font Family',
+            fontSize: '12',
+            fontWeight: 'font Weight',
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+            groupId: 'gid1',
+          },
+        ],
+      } as AnnotationGroup);
+
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+      component.ngAfterViewInit();
+
+      component.updateAnnotationStyleForm.patchValue({
+        pointText: 'point Text',
+        radius: 5,
+        transparency: 80,
+        strokeWidth: 8,
+        fontFamily: 'font Family',
+        fontSize: '12',
+        fontWeight: 'font Weight',
+      });
+
+      tick(1001);
+
+      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
+        groupId: 'gid1',
+        selectedAnnotationIds: ['id_1'],
+        radius: 5,
+        pointText: 'point Text',
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3] },
+        strokeWidth: 8,
+        baseStrokeDashArray: [10, 3],
+        opacity: 0.2,
+        fontFamily: 'font Family',
+        fontSize: '12',
+        fontWeight: 'font Weight',
       });
     }));
   });
@@ -538,6 +682,51 @@ describe('AnnotationStyleInputsComponent', () => {
           expect(allowed).toEqual(expected);
           done();
         });
+      });
+    });
+  });
+
+  describe('canApplyFontFamily$', () => {
+    [
+      { groupType: GROUP_TYPE.stickyNote, expected: true },
+      { groupType: 'other', expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyFontFamily$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.canApplyFontFamily$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('canApplyFontSize$', () => {
+    [
+      { groupType: GROUP_TYPE.stickyNote, expected: true },
+      { groupType: 'other', expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyFontSize$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.canApplyFontSize$).toBeObservable(hot('b', { b: testCase.expected }));
+      });
+    });
+  });
+
+  describe('canApplyFontWeight$', () => {
+    [
+      { groupType: GROUP_TYPE.stickyNote, expected: true },
+      { groupType: 'other', expected: false },
+    ].forEach((testCase) => {
+      it(`canApplyFontWeight$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+
+        createComponent();
+
+        expect(component.canApplyFontWeight$).toBeObservable(hot('b', { b: testCase.expected }));
       });
     });
   });

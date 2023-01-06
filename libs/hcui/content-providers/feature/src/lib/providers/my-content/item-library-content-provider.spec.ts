@@ -28,7 +28,6 @@ describe('Item Library Provider Config', () => {
       featureFlagData$: of({
         TruEst_UKLicense: false,
         TruEst_SwissLicense: false,
-        TruEst_DEV_PriceLabourUnit: true,
       }),
     };
 
@@ -124,65 +123,7 @@ describe('Item Library Provider Config', () => {
         it('should return all the columns', () => {
           const subject = TestBed.inject(ItemLibraryContentProvider);
           const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
-          expect(columnDefs.length).toEqual(11);
-        });
-
-        it('should display price Unit & labor Unit columns and hide price labor unit when Price Labor Unit feature enabled', () => {
-          mockStateService.featureFlagData$ = of({
-            TruEst_DEV_PriceLabourUnit: true,
-          });
-          const subject = TestBed.inject(ItemLibraryContentProvider);
-
-          expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-            jasmine.arrayContaining([
-              {
-                dataField: 'pricePer',
-                caption: 'contentProviders.itemLibrary.priceLaborUnit',
-                visible: false,
-              },
-              {
-                dataField: 'priceQuantity',
-                caption: 'contentProviders.itemLibrary.priceUnit',
-                cellTextAlign: 'left',
-                visible: true,
-              },
-              {
-                dataField: 'laborQuantity',
-                caption: 'contentProviders.itemLibrary.laborUnit',
-                cellTextAlign: 'left',
-                visible: true,
-              },
-            ])
-          );
-        });
-
-        it('should hide price Unit & labor Unit columns and show price labor unit when Price Labor Unit feature disabled', () => {
-          mockStateService.featureFlagData$ = of({
-            TruEst_DEV_PriceLabourUnit: false,
-          });
-          const subject = TestBed.inject(ItemLibraryContentProvider);
-
-          expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-            jasmine.arrayContaining([
-              {
-                dataField: 'pricePer',
-                caption: 'contentProviders.itemLibrary.priceLaborUnit',
-                visible: true,
-              },
-              {
-                dataField: 'priceQuantity',
-                caption: 'contentProviders.itemLibrary.priceUnit',
-                cellTextAlign: 'left',
-                visible: false,
-              },
-              {
-                dataField: 'laborQuantity',
-                caption: 'contentProviders.itemLibrary.laborUnit',
-                cellTextAlign: 'left',
-                visible: false,
-              },
-            ])
-          );
+          expect(columnDefs.length).toEqual(10);
         });
       });
     });
@@ -226,7 +167,6 @@ describe('Item Library Provider Config', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 50,
@@ -269,7 +209,6 @@ describe('Item Library Provider Config', () => {
           measureType: ItemMeasureType.Count,
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnit: 1,
           priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 0,

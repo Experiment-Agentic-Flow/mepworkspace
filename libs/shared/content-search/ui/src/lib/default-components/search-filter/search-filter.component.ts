@@ -1,6 +1,6 @@
 import { Component, Input, EventEmitter, Output } from '@angular/core';
-import { ISearchFilterPanelComponent } from '../../interfaces/filter-panel-component';
-import { FilterCategory } from '../../interfaces/filter-category';
+import { ISearchFilterPanelComponent } from '../../models/filter-panel-component';
+import { FilterCategory } from '../../models/filter-category';
 
 @Component({
   selector: 'mep-content-search-filter',

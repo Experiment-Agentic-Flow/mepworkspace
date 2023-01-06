@@ -472,6 +472,13 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
         this.findsubMenu(MoreKeys.Pin).visible = false;
         this.findsubMenu(MoreKeys.UnPin).visible = false;
       }
+
+      if (this._selectedItem && this._selectedItem.viewInfoKey === ViewInfoKeys.ItemTotalsByWbs) {
+        this.findsubMenu(ViewInfoOperations.Default).visible =  false;
+     }
+     else {
+        this.findsubMenu(ViewInfoOperations.Default).visible =  true;
+     }
     }
   }
 

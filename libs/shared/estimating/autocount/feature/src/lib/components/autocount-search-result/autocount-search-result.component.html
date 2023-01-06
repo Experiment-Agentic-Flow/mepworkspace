@@ -13,7 +13,7 @@
     <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
       <button class="theme-button-outline" (click)="onEditSearch()">
         {{ t('editSearchButton') }}
-      </button>    
+      </button>
     </div>
   </div>
   <div id="autoCountSearchResults">
@@ -22,7 +22,6 @@
       [subSearchId]="subSearchId"
       [matches]="filteredMatches"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
-      (updateMatchesList)="onUpdateMatchesList($event)"
     ></mep-autocount-result-matches>
   </div>
   <div id="autoCountSearchResultUncountedResults">
@@ -32,14 +31,25 @@
     </button>
   </div>
 
-  <div class="theme-checkbox-input form-group">
-    <input
-      id="autoCountSelectAllResultsInput"
-      type="checkbox"
-      [(ngModel)]="allResultsSelected"
-      (change)="selectAll($event.target.checked)"
-    />
-    <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+  <div id="autoCountSearchResultMatchesActions">
+    <div class="theme-checkbox-input form-group">
+      <input
+        id="autoCountSelectAllResultsInput"
+        type="checkbox"
+        [(ngModel)]="allResultsSelected"
+        (change)="selectAll($event.target.checked)"
+      />
+      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+    </div>
+
+    <div class="form-group" title="{{ t('deleteSelectedResults') }}">
+      <button
+        id="autoCountSearchResultDeleteSelectedResults"
+        class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
+        [disabled]="!isAnyMatchSelected"
+        (click)="deleteSelectedMatches()"
+      ></button>
+    </div>
   </div>
 
   <div id="autoCountOptions" class="row form-group">

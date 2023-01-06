@@ -44,6 +44,7 @@ namespace hcui_e2e.Features.Estimate
     public void GivenTheUserHasCreatedAProject()
     {
       _projectHelper.CreateProject(projectName);
+      _estimatesPage.IsEstimatesPageVisible();
       _projectsPage.ClickProjectsLink();
     }
 

@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('ecui/shared/work-breakdown-structures/data-access');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/ecui-shared-work-breakdown-structures-data-access',
-      outputFile: 'ecui-shared-work-breakdown-structures-data-access.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/ecui-shared-work-breakdown-structures-data-access/coverage'),
       check: {
         emitWarning: false,
         global: {

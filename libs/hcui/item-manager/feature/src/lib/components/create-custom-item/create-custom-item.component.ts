@@ -15,8 +15,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { CustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
 import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-mycontent-custom-item',
@@ -56,7 +54,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
     { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' },
   ];
-  isPriceAndLaborUnitFeatureEnabled = false;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CustomItemFormModel>{
@@ -81,21 +78,15 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe,
-    private stateService: StateService,
     private cdRef: ChangeDetectorRef
   ) {
-    //needs to be created before inputs are set
     this.setFormData();
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
-    this.stateService.priceAndLaborUnitFeatureEnabled$.pipe(takeWhile(() => this.alive)).subscribe((enabled) => {
-      this.isPriceAndLaborUnitFeatureEnabled = enabled;
-      this.cdRef.markForCheck();
-    });
   }
 
   setFormData() {
     this.createCustomItemViewModel =
-      this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
@@ -128,10 +119,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     const { sizeOne, sizeTwo, sizeThree } = this.customItemForm.value;
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];
     this.customItemForm.value.selectedSize = sizeOne;
-
-    if (this.isPriceAndLaborUnitFeatureEnabled) {
-      this.customItemForm.value.pricePer = this.customItemForm.value.priceQuantity;
-    }
+    this.customItemForm.value.pricePer = this.customItemForm.value.priceQuantity;
 
     //trim white space from the back and front of strings that make up list items
     for (const prop of ['material', 'itemType', 'manufacturer', 'catalogNumber']) {

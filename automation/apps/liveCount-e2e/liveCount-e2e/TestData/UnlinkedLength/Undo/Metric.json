@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Draw a 3 segment unlinked length annotation Undo 1 Point - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
