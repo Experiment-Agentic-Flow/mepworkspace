@@ -17,6 +17,8 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
@@ -92,6 +94,12 @@ describe('SummaryFeatureStateService', () => {
       getTreeIdColors() {},
     };
 
+    const projectsFacadeStub = <any>{
+      get selectedProject$() {
+        return EMPTY;
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         SummaryFeatureStateService,
@@ -107,6 +115,10 @@ describe('SummaryFeatureStateService', () => {
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        {
+          provide: ProjectsFacade,
+          useFactory: () => projectsFacadeStub,
+        },
       ],
     });
   });
@@ -535,5 +547,33 @@ describe('SummaryFeatureStateService', () => {
     subject.isTrialCustomer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
+
+      const emit = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should set selectedProject$ with projectsFacade.selectedProject$', () => {
+    const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
+    const selectedProject: ProjectResponse = <any>{
+      id: 'id',
+      name: 'project name',
+    };
+    spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(selectedProject));
+
+    const service: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
+    const result = [];
+    service.selectedProject$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(selectedProject);
   });
 });

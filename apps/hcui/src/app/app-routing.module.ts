@@ -77,6 +77,7 @@ import {
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { BreadcrumbSummaryRoutingResolverService } from 'libs/hcui/summary/feature/src/lib/services/breadcrumb-summary-routing-resolver.service';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -394,10 +395,17 @@ const appRoutes: Routes = [
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
+    },
+    resolve: {
+      breadcrumbData: BreadcrumbSummaryRoutingResolverService,
     },
   },
   {
