@@ -159,23 +159,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
     if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-      switch (addedItem.data.source) {
-        case Catalog.Assemblies:
-          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
-        case Catalog.BuildingData:
-          return contentProviders.find((provider) => provider.providerKey === 'building-data');
-        case Catalog.ItemLibrary:
-          return contentProviders.find((provider) => provider.providerKey === 'item-library');
-        case Catalog.Luckins:
-          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
-        case Catalog.LuckinsIGH:
-          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
-        case Catalog.TopazNaElectrical:
-          return contentProviders.find(
-            (provider) =>
-              provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
-          );
-      }
+      return contentProviders.find((provider) => provider.providerKey === addedItem.data.source);
     } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
     }

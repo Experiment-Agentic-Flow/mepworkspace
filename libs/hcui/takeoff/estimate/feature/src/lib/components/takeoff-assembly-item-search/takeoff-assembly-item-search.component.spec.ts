@@ -342,9 +342,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
           drawingId: 'estimate-1',
           drawingName: undefined,
         };
-        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(
-          expectedCreationConfig
-        );
+        expect(getContentItemDetailsSpy).toHaveBeenCalledWith(expectedCreationConfig);
         expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
         expect(options.api?.clearSelectedResults).toHaveBeenCalled();
       });
@@ -632,151 +630,118 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
 
   describe('getContentProvider', () => {
     const contentProviders = [
-      { providerKey: 'assemblies', name: 'assemblies' },
-      { providerKey: 'building-data', name: 'building-data' },
-      { providerKey: 'item-library', name: 'item-library' },
-      { providerKey: 'luckins-uk', name: 'luckins-uk' },
-      { providerKey: 'luckins-igh', name: 'luckins-igh' },
-      { providerKey: 'topaz-electrical-us', name: 'topaz-electrical-us' },
-      { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
+      { providerKey: Catalog.Assemblies },
+      { providerKey: Catalog.BuildingData },
+      { providerKey: Catalog.ItemLibrary },
+      { providerKey: Catalog.Luckins },
+      { providerKey: Catalog.LuckinsIGH },
+      { providerKey: Catalog.TopazNaElectrical },
     ];
 
-    using
-      .cases(
-        ['assemblies', Catalog.Assemblies],
-        ['building-data', Catalog.BuildingData],
-        ['item-library', Catalog.ItemLibrary],
-        ['luckins-uk', Catalog.Luckins],
-        ['luckins-igh', Catalog.LuckinsIGH],
-        ['topaz-electrical-us', Catalog.TopazNaElectrical]
-      )
-      .it(
-        'Should return the correct provider associated with the source Catalog if the provider key is Favorites ',
-        (providerName: string, source: Catalog) => {
-          const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+    [
+      Catalog.Assemblies,
+      Catalog.BuildingData,
+      Catalog.ItemLibrary,
+      Catalog.Luckins,
+      Catalog.LuckinsIGH,
+      Catalog.TopazNaElectrical,
+    ].forEach((sourceCatalog: Catalog) => {
+      it('should return the correct provider associated with the source Catalog if the provider key is Favorites ', () => {
+        const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
 
-          const contentProvider: any = fixture.componentInstance.getContentProvider(
-            {
-              providerKey: 'favorites',
-              data: {
-                source: source,
-              },
+        const contentProvider: any = fixture.componentInstance.getContentProvider(
+          {
+            providerKey: 'favorites',
+            data: {
+              source: sourceCatalog,
             },
-            <any>contentProviders
-          );
-
-          expect(contentProvider.name).toEqual(providerName);
-        }
-      );
-
-    using
-      .cases(
-        ['assemblies', Catalog.Assemblies],
-        ['building-data', Catalog.BuildingData],
-        ['item-library', Catalog.ItemLibrary],
-        ['luckins-uk', Catalog.Luckins],
-        ['luckins-igh', Catalog.LuckinsIGH],
-        ['topaz-electrical-us', Catalog.TopazNaElectrical]
-      )
-      .it(
-        'Should return the correct provider associated with the the provider key if the providerkey is not favorites ',
-        (providerKey: string) => {
-          const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
-
-          const contentProvider: any = fixture.componentInstance.getContentProvider(
-            { providerKey: providerKey },
-            <any>contentProviders
-          );
-
-          expect(contentProvider.name).toEqual(providerKey);
-        }
-      );
-
-    it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
-      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
-
-      const contentProviders = [
-        { providerKey: 'assemblies', name: 'assemblies' },
-        { providerKey: 'building-data', name: 'building-data' },
-        { providerKey: 'item-library', name: 'item-library' },
-        { providerKey: 'luckins-uk', name: 'luckins-uk' },
-        { providerKey: 'luckins-igh', name: 'luckins-igh' },
-        { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
-      ];
-
-      const contentProvider: any = fixture.componentInstance.getContentProvider(
-        {
-          providerKey: 'favorites',
-          data: {
-            source: Catalog.TopazNaElectrical,
           },
-        },
-        <any>contentProviders
-      );
+          <any>contentProviders
+        );
 
-      expect(contentProvider.name).toEqual('topaz-electrical-ca');
+        expect(contentProvider.providerKey).toEqual(sourceCatalog);
+      });
+    });
+
+    [
+      Catalog.Assemblies,
+      Catalog.BuildingData,
+      Catalog.ItemLibrary,
+      Catalog.Luckins,
+      Catalog.LuckinsIGH,
+      Catalog.TopazNaElectrical,
+    ].forEach((providerKey) => {
+      it('should return the correct provider associated with the the provider key if the providerkey is NOT favorites ', () => {
+        const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+
+        const contentProvider: any = fixture.componentInstance.getContentProvider(
+          { providerKey: providerKey },
+          <any>contentProviders
+        );
+
+        expect(contentProvider.providerKey).toEqual(providerKey);
+      });
     });
   });
 
   describe('onContentSearchReady', () => {
-   
-      it('should call addAssemblyComponentItem and emit addAssemblyItem with the added assembly', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        const toastService: ToastService = TestBed.inject(ToastService);
-        const translocoService = TestBed.inject(TranslocoService);
-        const contentProviders = [
-          {
-            providerKey: 'estimatelineprovider',
-            getContentDetails() {
-              return EMPTY;
-            },
-            contentSearchConfig: <any>{},
+    it('should call addAssemblyComponentItem and emit addAssemblyItem with the added assembly', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const toastService: ToastService = TestBed.inject(ToastService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const contentProviders = [
+        {
+          providerKey: 'estimatelineprovider',
+          getContentDetails() {
+            return EMPTY;
           },
-        ];
-        stateService.selectedEstimateId$ = of('estimate-1');
-        stateService.contentProviders$ = of(contentProviders);
-        const addItemSubject = new Subject();
-        const options = new ContentSearchOptions();
-        options.api = <any>{
-          events: {
-            searchItemAdded$: addItemSubject.asObservable(),
-          },
-          clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
-        };
-        const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-        const response = <any>{ id: '1' };
-        const addSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
-        const successSpy = spyOn(toastService, 'success');
+          contentSearchConfig: <any>{},
+        },
+      ];
+      stateService.selectedEstimateId$ = of('estimate-1');
+      stateService.contentProviders$ = of(contentProviders);
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+        clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
+      };
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const response = <any>{ id: '1' };
+      const addSpy = spyOn(estimateLineItemService, 'getContentItemDetails').and.returnValue(of(response));
+      const successSpy = spyOn(toastService, 'success');
 
-        const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
-        const component = fixture.componentInstance;
-        component.contentSearchOptions = options;
-        component.addAssemblyItem.emit = jasmine.createSpy('emit');
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
+      const component = fixture.componentInstance;
+      component.contentSearchOptions = options;
+      component.addAssemblyItem.emit = jasmine.createSpy('emit');
+      fixture.detectChanges();
 
-        const contentSearchComponent = fixture.debugElement
-          .query(By.directive(ContentSearchComponent))
-          .injector.get(ContentSearchComponent);
-        contentSearchComponent.searchReady.emit(options);
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
 
-        spyOn(translocoService, 'translate')
-          .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
-          .and.returnValue('Successfully added item to the assembly');
-        addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.addItem.assemblyAddItemSuccess')
+        .and.returnValue('Successfully added item to the assembly');
+      addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        const expectedCreationConfig: EstimateLineItemCreationConfig = {
-          itemId: '1',
-          estimateId: 'estimate-1',
-          contentProvider: contentProviders[0],
-          drawingId: 'estimate-1',
-          drawingName: undefined,
-        };
-        expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-        expect(options.api?.clearSelectedResults).toHaveBeenCalled();
-        expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(response);
-      });
+      const expectedCreationConfig: EstimateLineItemCreationConfig = {
+        itemId: '1',
+        estimateId: 'estimate-1',
+        contentProvider: contentProviders[0],
+        drawingId: 'estimate-1',
+        drawingName: undefined,
+      };
+      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
+      expect(options.api?.clearSelectedResults).toHaveBeenCalled();
+      expect(component.addAssemblyItem.emit).toHaveBeenCalledWith(response);
+    });
 
     it('should NOT emit addAssemblyItem with the added assembly when error occurs', () => {
       const stateService: StateService = TestBed.inject(StateService);
