@@ -6,12 +6,12 @@ describe('ChipLiteSelectComponent', () => {
   let component: ChipLiteSelectComponent;
   let fixture: ComponentFixture<ChipLiteSelectComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ChipLiteSelectComponent],
       imports: [FormsModule]
     }).compileComponents();;
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipLiteSelectComponent);

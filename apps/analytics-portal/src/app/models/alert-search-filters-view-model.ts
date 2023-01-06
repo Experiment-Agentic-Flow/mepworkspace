@@ -17,10 +17,9 @@
 */
 
 import { CommodityViewModel } from 'apps/analytics-portal/src/app/models/commodity-view-model';
-import { CompanyViewModel } from './company-view-model';
 
 
 export class AlertSearchFiltersViewModel {
-  public companies: CompanyViewModel[];
+  public companies: any[];
   public commodities: CommodityViewModel[];
 }

@@ -109,7 +109,7 @@ describe('UnitComponent', () => {
   unit.isDefault = true;
   allUnitDtos.push(unit);
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
       const unitRepositoryStub = <any>{
           reset: () => {
               return false;
@@ -160,7 +160,7 @@ describe('UnitComponent', () => {
       clearCreatedUnit: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -180,7 +180,7 @@ describe('UnitComponent', () => {
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UnitComponent);

@@ -83,8 +83,8 @@ describe('EditFormulaDefinitionComponent', () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [EditFormulaDefinitionComponent, AutoCompleteComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
@@ -96,7 +96,7 @@ describe('EditFormulaDefinitionComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditFormulaDefinitionComponent);

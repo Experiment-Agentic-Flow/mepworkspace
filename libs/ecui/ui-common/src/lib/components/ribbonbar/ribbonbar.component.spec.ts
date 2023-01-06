@@ -18,13 +18,13 @@ describe(RibbonBarComponent.name, () => {
   let component: RibbonBarComponent;
   let fixture: ComponentFixture<RibbonBarComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule],
       // Don't declare UiCommonModule's components here
       declarations: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RibbonBarComponent);

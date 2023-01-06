@@ -8,13 +8,13 @@ describe('VariableUtilities', () => {
   let variable1: Variable;
   let variable2: Variable;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [],
       imports: [TranslocoTestingModule],
       providers: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     subject = new VariableUtilities(TestBed.inject(TranslocoService));

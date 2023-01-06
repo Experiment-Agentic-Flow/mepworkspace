@@ -44,7 +44,7 @@ describe('LabEqDatabasesContainer', () => {
     };
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
             declarations: [
                 LabEqDatabasesContainer,
                 MockComponent(LabEqDbTableComponent)
