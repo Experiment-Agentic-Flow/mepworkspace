@@ -39,7 +39,7 @@ import {
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, Subject, throwError } from 'rxjs';
-import { catchError, takeUntil } from 'rxjs/operators';
+import { catchError, take, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 //TODO: Import should start with @hcworkspace/ecui/
@@ -81,6 +81,7 @@ import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
   UserAppDataViewModel,
   UserDataModelValue,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
@@ -92,7 +93,6 @@ import {
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
 import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
-import { StateService } from '../../application-services/state.service';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
@@ -258,7 +258,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //private formulaService: FormulaService,
     private chipPanelService: ChipPanelService,
     private translation: TranslocoService,
-    private stateService: StateService,
+    private userAppSettingManager: UserAppSettingManager,
     private assemblyService: CostLibraryAssemblyService,
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
@@ -297,27 +297,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.loadLibrary();
     });
 
-    this.stateService.userSettings$.subscribe((userAppDataDto) => {
-      if (userAppDataDto) {
-        this.userAppData.loadFromDto(userAppDataDto);
-      }
-      if (this.costLibraryId) {
-        if (
-          this.userAppData &&
-          this.userAppData.value &&
-          this.userAppData.value.itemsOrAssembliesSelections !== undefined
-        ) {
-          const itemsOrAssemblies = this.userAppData.value.itemsOrAssembliesSelections.find(
-            (i) => i.selectedCostLibraryId === this.costLibraryId
-          );
-          this.itemsOrAssembliesSelections = this.userAppData.value.itemsOrAssembliesSelections;
-          if (itemsOrAssemblies) {
-            this.itemSelected = itemsOrAssemblies.itemsSelected;
-          }
-        } else {
-          this.itemSelected = true;
-        }
-      }
+    this.userAppSettingManager
+    .getSettings()
+    .pipe(take(1))
+    .subscribe((userDataModelValue) => {
+      this.itemsOrAssembliesSelections = userDataModelValue?.itemsOrAssembliesSelections;
+      const itemsOrAssemblies = userDataModelValue?.itemsOrAssembliesSelections?.find(
+        (i) => i.selectedCostLibraryId === this.costLibraryId );
+      if (itemsOrAssemblies) {
+        this.itemSelected = itemsOrAssemblies.itemsSelected;
+      } 
     });
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
@@ -1460,19 +1449,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.itemsOrAssembliesSelections && this.itemsOrAssembliesSelections.length > 0) {
       selection = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
     }
-    if (!this.userAppData.value) {
-      this.userAppData.value = {} as any;
-    }
-
+    
     if (selection) {
       this.itemsOrAssembliesSelections.remove(selection);
     }
+
     this.itemsOrAssembliesSelection.itemsSelected = this.itemSelected;
     this.itemsOrAssembliesSelection.selectedCostLibraryId = this.costLibraryId;
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
-    this.userAppData.value.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
-    this.stateService.saveUserSettings(this.userAppData.toDto());
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
+    this.userAppSettingManager.setSettingByKeys(userDataModelValue.itemsOrAssembliesSelections, FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
   }
 
   onKeyUpRadioButtonSelection(event: KeyboardEvent, type: string) {
