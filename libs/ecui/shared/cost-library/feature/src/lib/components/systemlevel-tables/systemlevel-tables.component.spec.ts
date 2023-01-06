@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/te
 
 import { SystemlevelTablesComponent, LibraryType, LibraryElement } from './systemlevel-tables.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 
 import { of, Observable, throwError } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
@@ -169,8 +168,8 @@ describe('SystemlevelTablesComponent', () => {
     },
 
   ]
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
         MockComponent(BsDropdownComponent),
@@ -183,7 +182,6 @@ describe('SystemlevelTablesComponent', () => {
       ],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -201,7 +199,7 @@ describe('SystemlevelTablesComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemlevelTablesComponent);

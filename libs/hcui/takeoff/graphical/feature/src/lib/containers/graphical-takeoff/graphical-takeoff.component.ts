@@ -1,0 +1,564 @@
+import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, map } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
+} from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import cloneDeep from 'lodash/cloneDeep';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+
+@Component({
+  selector: 'mep-graphical-takeoff',
+  templateUrl: './graphical-takeoff.component.html',
+  styleUrls: ['./graphical-takeoff.component.scss'],
+})
+export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
+  @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
+  @ViewChild(SplitComponent) splitComponent: SplitComponent;
+  @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
+
+  activeBottomPanel: TakeoffBottomPanelType;
+  activeDrawing: any = {}; //Needed here
+  alive = true;
+  activeToolbarItem = undefined;
+  currentAnnotation: AnnotationGroup;
+  isBottomPanelOpen = false;
+  isSplitDisabled = false;
+  defaultCanvasSplit = 70;
+  defaultBottomPanelSplit = 30;
+  defaultCollapsedBottomPanelSplitPixel = 46;
+  drawingViewToolbarPosition = 'top';
+  isDrawingCompareMode = false;
+  isScaleSet = false;
+  selectedEstimateId = null;
+  summaryRouterLink = '/summary';
+  estimateLineItemId: string;
+  TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
+
+  annotationQuantity$ = this.stateService.currentLineItemQuantity$;
+  isTakeoffPanelOpen$ = new BehaviorSubject(false);
+  isQuantityReadOnly = false;
+  selectedEstimateLineItem: EstimateLineItem;
+  drawingCompareConfig: DrawingCompareConfig;
+  private takeoffAddItemPanelApi;
+  isSpinnerVisible: boolean;
+  showHvacTakeoff$: Observable<boolean>;
+  showAssembliesTakeoff$: Observable<boolean>;
+  isAutomaticFittings: boolean;
+  selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
+  annotationGroups: AnnotationGroup[];
+  isDevAddTakeoffSagaEnabled: boolean = false;
+  isAutoFittingsToggled: boolean;
+  estimateLineItem: EstimateLineItem;
+  userId: string;
+  featureDevBreadcrumbs: boolean;
+
+  constructor(
+    private stateService: StateService,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
+    private navigationFacade: NavigationFacade,
+    private toastService: ToastService,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+  ) {
+    this.stateService.selectedDrawing$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+  }
+
+  ngOnInit() {
+    combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
+      .pipe(
+        filter(
+          ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
+            (updateScaleSuccess || isAnnotationGroupUpdated) &&
+            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+        ),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
+
+    this.stateService.isAnnotationGroupDeleted$
+      .pipe(
+        filter(
+          (isAnnotationGroupDeleted) =>
+            isAnnotationGroupDeleted && this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+        ),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
+
+    this.stateService.currentAnnotation$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
+    this.stateService.selectedEstimateId$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.showHvacTakeoff$ = combineLatest([
+      this.stateService.hvacIndustryEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([hvacIndustryEnabled, selectedEstimate]) => {
+        return hvacIndustryEnabled && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC;
+      })
+    );
+
+    this.showAssembliesTakeoff$ = combineLatest([
+      this.stateService.isAssembliesTakeoffEnabled$,
+      this.stateService.selectedEstimate$,
+    ]).pipe(
+      map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
+        return isAssembliesTakeoffEnabled && selectedEstimate?.industry !== DiscriminatorIndustry.HVAC;
+      })
+    );
+
+    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
+      this.isAutomaticFittings = featureAutomaticFittings;
+    });
+
+    this.stateService.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+    });
+
+    this.setupSaveAnnotations();
+
+    this.stateService.isAutoFittingsToggled$.pipe(takeWhile(() => this.alive)).subscribe((isAutoFittingsToggled) => {
+      this.isAutoFittingsToggled = isAutoFittingsToggled;
+    });
+
+    this.stateService.selectedLineItem$
+      .pipe(
+        filter((item) => !!item),
+        takeWhile(() => this.alive)
+      )
+      .subscribe((lineItem) => {
+        this.estimateLineItem = cloneDeep(lineItem);
+      });
+
+    combineLatest([
+      this.stateService.isDevAddTakeoffSagaEnabled$,
+      this.stateService.selectedEstimateId$,
+      this.stateService.userId$,
+    ])
+      .pipe(
+        take(1),
+        filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)
+      )
+      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
+        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
+        this.userId = userId;
+        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
+      });
+
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(take(1))
+      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+  }
+
+  updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
+    if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: countedCount,
+        countedLength: countedLength,
+      };
+
+      this.graphicalTakeoffFacade.deleteLineItemsByAnnotations(idsToDelete, annotationDetails);
+    } else {
+      this.graphicalTakeoffFacade.updateLineItemAnnotationGroup(annotationGroup, countedCount, countedLength);
+    }
+  }
+
+  deleteTakeoff(estimateLineItemId, estimateLineItemDescription) {
+    if (this.isAutomaticFittings) {
+      const annotationGroup = this.annotationGroups?.find((annotationGroup) => {
+        return annotationGroup.estimateLineItemId === estimateLineItemId;
+      });
+
+      //call deleteLineItemsByAnnotationGroup method only if the selected item is a main item (not a sub item)
+      if (annotationGroup != null) {
+        const annotationsList = annotationGroup?.annotations;
+
+        //get all the takeoff ids from an annotation, including fittings and line item ids
+        let takeoffIdsToDelete = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
+
+        this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, estimateLineItemId);
+      } else if (estimateLineItemId) {
+        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+      }
+    } else {
+      if (estimateLineItemId) {
+        this.graphicalTakeoffFacade.deleteTakeoff(estimateLineItemId, estimateLineItemDescription);
+      }
+    }
+  }
+
+  onRemoveRowFromAuditTrail(estimateLineItem) {
+    this.deleteTakeoff(estimateLineItem.id, estimateLineItem.itemDescription);
+  }
+
+  onSelectItemIdFromAuditTrail(id: string) {
+    this.selectedItemIdFromAuditTrail$.next(id);
+  }
+
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
+    if(isOpen){
+      this.closeBottomPanel();
+    }else{
+      this.openBottomPanel();
+    }
+  }
+
+  //Takeoff toolbar related
+  onTakeOffToolbarSearch() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Library);
+  }
+
+  onTakeOffToolbarFavoritesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Favorites);
+  }
+
+  onTakeOffToolbarAddCustomItem() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.CustomItem);
+  }
+
+  onTakeOffToolbarAuditTrail() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+  }
+
+  onTakeoffToolbarHvacTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.HVAC);
+  }
+
+  onTakeoffToolbarAssembliesTakeoff() {
+    this.setActiveBottomPanel(TakeoffBottomPanelType.Assemblies);
+  }
+
+  setActiveBottomPanel(panel: TakeoffBottomPanelType) {
+    if (!this.isBottomPanelOpen) {
+      this.isBottomPanelOpen = true;
+      this.expandBottomPanel();
+      this.activeBottomPanel = panel;
+      return;
+    }
+
+    if (this.activeBottomPanel === panel) {
+      this.isBottomPanelOpen = false;
+      this.activeBottomPanel = undefined;
+      this.activeToolbarItem = undefined;
+      this.collapseBottomPanel();
+      return;
+    }
+
+    this.isBottomPanelOpen = true;
+    this.activeBottomPanel = panel;
+  }
+
+  //It's the replacement of handleNoToolbarButtonsActive.
+  //If i didn't put setTimeout when i move to custom item we can draw line/dot graphical. To avoid that added setTimeout
+  //Previously its worked some way. Maybe in delay on takeoff toolbar now its refactored(HON-10429) little bit.
+  onActiveToolbarItemChange() {
+    //Added to resolve HON-11987
+    //On click custom item tab set selected item without open side panel
+    //Even though moved from custom item to library selected item in state
+    //To remove added below function to clear
+    this.stateService.clearSelectedLineItem();
+    setTimeout(() => {
+      this.stateService.cancelCurrentTakeoff();
+    });
+  }
+
+  onCanvasCallback(e: any) {
+    switch (e.name) {
+      case CANVAS_CALLBACK_NAME.endRunCallBack:
+        this.takeoffAddItemPanelApi.commit();
+        break;
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack:
+        if (e.data.isExternal === false) {
+          // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
+          this.takeoffAddItemPanelApi.closeTakeoffPanel();
+        }
+        break;
+    }
+  }
+
+  cancelRun() {
+    this.takeoffAddItemPanelApi.clearItemQuantity();
+  }
+
+  setupSaveAnnotations() {
+    // Success emission from state
+    this.graphicalTakeoffFacade.saveAnnotationsSuccess$
+      .pipe(
+        takeWhile((x) => this.alive),
+        filter((success) => !!success) // Only listen to when emits true
+      )
+      .subscribe((_) => {
+        this.stateService.cancelCurrentTakeoff();
+        this.openBottomPanel();
+      });
+  }
+
+  get isNoDrawing() {
+    return !this.activeDrawing?.isDigitalDrawing;
+  }
+
+  //Happens when a drawing is changed from within the drawings-canvas-base component.
+  /* TODO: This function needs revisiting from the code and usage point of view */
+  onHandleOnCanvasDrawingChanged({ drawingId, isScaleSet, isDigitalDrawing, drawingName }) {
+    if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
+      return;
+    }
+
+    this.isScaleSet = isScaleSet;
+    this.closeBottomPanel();
+
+    if (isScaleSet || !isDigitalDrawing) {
+      if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
+        this.onTakeOffToolbarAuditTrail();
+        this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+        this.activeToolbarItem = ToolbarOptions.AuditTrail;
+      }
+      this.isBottomPanelOpen = true;
+      this.expandBottomPanel();
+    }
+  }
+
+  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete: takeoffIdsToDelete }) {
+    if (this.isAutomaticFittings) {
+      this.graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup(takeoffIdsToDelete, itemId);
+    } else {
+      this.deleteTakeoff(itemId, itemDescription || null);
+    }
+  }
+
+  onScaleChanged = (scaleData) =>
+    this.updateEstimateItemsForScaleChange(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
+
+  updateEstimateItemsForScaleChange(drawingId, scaleMultiplier) {
+    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
+      this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
+    }
+  }
+
+  onTakeoffPanelOpenChange(isOpen) {
+    if (!isOpen) {
+      this.estimateLineItemId = undefined;
+    }
+
+    this.isTakeoffPanelOpen$.next(isOpen);
+  }
+
+  onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    if (eventArgs.shouldSaveAnnotation) {
+      this.graphicalTakeoffFacade.saveAnnotations();
+    }
+    this.setQuantityFieldAsReadOnly(false);
+  }
+
+  onTakeoffCancelled() {
+    this.stateService.cancelCurrentTakeoff();
+    this.openBottomPanel();
+    this.setQuantityFieldAsReadOnly(false);
+  }
+
+  onCancelCurrentTakeoff() {
+    this.stateService.clearSelectedLineItem();
+    this.onTakeoffCancelled();
+  }
+
+  onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffAddItemPanelApi = e.api;
+
+    //Remove expression changed error running from local.
+    //Need to revisit how we can avoid without setTimeout
+    //Cause is child event changing parent variable
+    setTimeout(() => {
+      this.estimateLineItemId = e.estimateLineItem.id;
+      this.selectedEstimateLineItem = e.estimateLineItem;
+      this.closeBottomPanel();
+    }, 0);
+
+    this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
+
+    if (e.estimateLineItem.isAssembly) {
+      this.stateService.currentAnnotationQuantities$
+        .pipe(
+          takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
+          filter((quantity) => quantity != null)
+        )
+        .subscribe((quantity) => {
+          if (quantity.countedLength > 0 || quantity.countedCount > 0) {
+            this.setQuantityFieldAsReadOnly(true);
+          }
+          if (quantity.countedLength === 0) {
+            quantity.countedLength = undefined;
+          }
+          if (quantity.countedCount === 0) {
+            quantity.countedCount = undefined;
+          }
+          this.stateService.updateSelectedAssemblyQuantities(quantity.countedLength, quantity.countedCount);
+        });
+    } else {
+      this.annotationQuantity$
+        .pipe(
+          takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
+          skipWhile((quantity) => !quantity)
+        )
+        .subscribe((quantity) => {
+          if (this.takeoffAddItemPanelApi.setQuantity) {
+            this.takeoffAddItemPanelApi.setQuantity(quantity);
+          } else {
+            this.stateService.updateSelectedLineItemQuantity(quantity);
+          }
+          if (quantity) {
+            this.setQuantityFieldAsReadOnly(true);
+          }
+        });
+    }
+  }
+
+  onTakeoffMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
+    this.stateService.resetCurrentTakeoff();
+    setTimeout(() => {
+      this.createAnnotationGroup(e.estimateLineItem.id, e.measureType);
+    });
+  }
+
+  onTakeoffQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
+    this.stateService.resetCurrentTakeoff();
+    setTimeout(() => {
+      this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
+    });
+    this.setQuantityFieldAsReadOnly(false);
+  }
+
+  setQuantityFieldAsReadOnly(state: boolean): void {
+    this.isQuantityReadOnly = state;
+  }
+
+  private openBottomPanel() {
+    this.isBottomPanelOpen = true;
+    this.expandBottomPanel();
+
+    switch (this.activeBottomPanel) {
+      case TakeoffBottomPanelType.Library:
+        this.activeToolbarItem = ToolbarOptions.Search;
+        break;
+      case TakeoffBottomPanelType.Favorites:
+        this.activeToolbarItem = ToolbarOptions.Favorites;
+        break;
+      case TakeoffBottomPanelType.CustomItem:
+        this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
+    }
+  }
+
+  closeBottomPanel() {
+    this.isBottomPanelOpen = false;
+    this.collapseBottomPanel();
+    this.activeToolbarItem = undefined;
+  }
+
+  private collapseBottomPanel() {
+    if (this.splitArea) {
+      this.splitComponent.unit = 'pixel';
+      this.splitArea.last.size = this.defaultCollapsedBottomPanelSplitPixel;
+      this.isSplitDisabled = true;
+    }
+  }
+
+  private expandBottomPanel() {
+    if (this.splitArea) {
+      this.splitComponent.unit = 'percent';
+      this.splitArea.first.size = this.defaultCanvasSplit;
+      this.splitArea.last.size = this.defaultBottomPanelSplit;
+      this.isSplitDisabled = false;
+    }
+  }
+
+  private createAnnotationGroup(estimateLineItemId: string, measureType: ItemMeasureType) {
+    if (this.activeDrawing.isDigitalDrawing) {
+      this.stateService.createAnnotationGroup({
+        drawingId: this.activeDrawing.id,
+        estimateId: this.selectedEstimateId,
+        measureType,
+        estimateLineItemId,
+      });
+    }
+  }
+
+  get annotationGroupId() {
+    if (this.currentAnnotation?.annotations?.length > 0) {
+      return this.currentAnnotation.id;
+    }
+
+    return undefined;
+  }
+
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+    this.onToggleSpinner(true);
+    this.isDrawingCompareMode = true;
+    this.drawingCompareConfig = config;
+    this.navigationFacade.setIsSidebarShown(false);
+  }
+
+  onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
+    this.isDrawingCompareMode = false;
+    this.drawingCompareConfig = undefined;
+    this.navigationFacade.setIsSidebarShown(true);
+
+    //If message is null then the user pressed cancel, so no error required
+    if (event?.message) {
+      this.isBottomPanelOpen = false;
+      this.collapseBottomPanel();
+      event.success
+        ? this.toastService.success(event.message, null, 5000)
+        : this.toastService.error(event.message, null, 5000);
+    }
+    this.onToggleSpinner(false);
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
+  }
+
+  ngOnDestroy(): void {
+    if (this.isDevAddTakeoffSagaEnabled) {
+      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    }
+
+    this.alive = false;
+    /*
+        -- When you on mid of canvas changes and refresh page
+        -- Current canvas change persist in the state because rehydrate
+        -- To resolve that cancel annotation on destroy
+    */
+    this.stateService.clearSelectedLineItem();
+    this.stateService.cancelCurrentTakeoff();
+  }
+}

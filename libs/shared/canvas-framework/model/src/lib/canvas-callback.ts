@@ -23,7 +23,7 @@ export enum CANVAS_CALLBACK_NAME {
   deletePreventedCallBack = 'deletePreventedCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   displayVerticalInputCallback = 'displayVerticalInputCallback',
-  drawingChangedCallBack = 'drawingChangedCallBack',
+  changeDrawingCallBack = 'changeDrawingCallBack',
   drawingLoadedCallback = 'drawingLoadedCallback',
   drawingsLoadedForCompareCallBack = 'drawingsLoadedForCompareCallBack',
   endRunCallBack = 'endRunCallBack',

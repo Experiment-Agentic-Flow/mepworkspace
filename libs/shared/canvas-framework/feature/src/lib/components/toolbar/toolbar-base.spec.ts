@@ -1,0 +1,170 @@
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { ToolsService } from '../../services/tools.service';
+import { ToolbarBase } from './toolbar-base';
+
+describe('ToolbarBase', () => {
+  let activeCanvasService: ActiveCanvasService;
+  let toolbarBase: ToolbarBase;
+  let toolsService: ToolsService;
+  let modeTools: CanvasCommand[];
+  let takeoffTools: CanvasCommand[];
+  let nonTakeoffTools: CanvasCommand[];
+
+  beforeEach(() => {
+    class TestToolbarBase extends ToolbarBase {}
+
+    takeoffTools = [];
+    nonTakeoffTools = [
+      {
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        commandArgs: 'args',
+        name: 'drawLine',
+        tool: {
+          name: 'drawLine',
+        },
+        cssIcon: 'far fa-meh',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+    ];
+
+    modeTools = [
+      {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'polarMode',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+      {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePointText,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'pointText',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+      {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleCrosshair,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'Crosshair Tools',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+      {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleAnnotations,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'toggle annotations',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+    ];
+
+    activeCanvasService = MockService(ActiveCanvasService, {
+      annotationMode: new BehaviorSubject(MODES.select),
+      activeTool$: new BehaviorSubject(''),
+      polarMode$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
+      toggleAnnotations$: EMPTY,
+      pointText$: EMPTY,
+    });
+
+    toolsService = MockService(ToolsService, {
+      getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
+      getNonTakeoffTools: jasmine.createSpy('getNonTakeoffTools').and.returnValue(nonTakeoffTools),
+      getModeTools: jasmine.createSpy('getModeTools').and.returnValue(modeTools),
+      getShortcutTools: jasmine.createSpy('getShortcutTools').and.returnValue([]),
+    });
+
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
+  });
+
+  it('should create an instance', () => {
+    expect(toolbarBase).toBeTruthy();
+  });
+
+  it('should set tool state value depending on active annotation tool (drawLine)', () => {
+    const annotationTool = takeoffTools.concat(nonTakeoffTools).find((tool) => tool.command === COMMAND.drawAnnotation);
+
+    expect(annotationTool.state).toBeFalsy();
+
+    activeCanvasService.activeTool$.next('drawLine');
+    expect(annotationTool.state).toBeTruthy();
+
+    activeCanvasService.activeTool$.next('otherTool');
+    expect(annotationTool.state).toBeFalsy();
+  });
+
+  it('should change the state for polarTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
+    const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
+
+    const polarSubject = new BehaviorSubject<boolean>(false);
+    activeCanvasService.polarMode$ = polarSubject.asObservable();
+
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
+    expect(polarTool.state).toEqual(false);
+
+    polarSubject.next(true);
+    expect(polarTool.state).toEqual(true);
+  });
+
+  it('should change the state for crosshairTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
+    const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
+
+    const crosshairSubject = new BehaviorSubject<boolean>(false);
+    activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
+
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
+    expect(crosshairTool.state).toEqual(false);
+
+    crosshairSubject.next(true);
+    expect(crosshairTool.state).toEqual(true);
+  });
+
+  it('should change the state for toggleAnnotationsTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
+    const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
+
+    const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
+    activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
+
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
+    expect(toggleAnnotationsTool.state).toEqual(false);
+
+    toggleAnnotationsSubject.next(true);
+    expect(toggleAnnotationsTool.state).toEqual(true);
+  });
+
+  it('should change the state for pointTextTool', () => {
+    class TestToolbarBase extends ToolbarBase {}
+    const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
+
+    const pointTextSubject = new BehaviorSubject<boolean>(false);
+    activeCanvasService.pointText$ = pointTextSubject.asObservable();
+
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
+    expect(pointTextTool.state).toEqual(false);
+
+    pointTextSubject.next(true);
+    expect(pointTextTool.state).toEqual(true);
+  });
+});

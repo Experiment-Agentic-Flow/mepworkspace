@@ -9,14 +9,29 @@ using Xunit.Abstractions;
 using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
+using TechTalk.SpecFlow.Infrastructure;
+using OpenQA.Selenium;
+using System.IO;
 
 namespace liveCount_e2e.Hooks
 {
   [Binding]
   public class RegionHooks
   {
-    public RegionHooks()
+    private FeatureContext _featureContext;
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
+    private ITestOutputHelper _outputHelper;
+    private ScenarioContext _scenarioContext;
+    private WaitHelper _waitHelper;
+    private static WebDriverManager _webDriverManager;
+
+    public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
     {
+      _featureContext = featureContext;
+      _outputHelper = outputHelper;
+      _scenarioContext = scenarioContext;
+      _specFlowOutputHelper = specFlowOutputHelper;
+      _webDriverManager = webDriverManager;
     }
     public enum RegionIndustry
     {
@@ -71,6 +86,22 @@ namespace liveCount_e2e.Hooks
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterScenario]
+    public void OnError()
+    {
+      if (_scenarioContext.TestError != null)
+      {
+        string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
+        ss.SaveAsFile(fileName);
+        _specFlowOutputHelper.AddAttachment(fileName);
+        _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
+        _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
+      }
     }
 
     [AfterFeature]

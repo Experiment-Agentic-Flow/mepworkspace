@@ -1,12 +1,13 @@
 import {
   AccubidData,
+  Contributor,
   DiscoveryItem,
   DiscoveryItemResponse,
+  LuckinsData,
   TraserData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
-//https://jira.trimble.tools/browse/HON-17571 - Should remove the isSplitPriceLaborEnabled and code changes
-const mapToDiscoveryItem = (response: DiscoveryItemResponse, isSplitPriceLaborEnabled = false): DiscoveryItem => {
+const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
   discoveryItem.catalogNumber = response.references.catalogNumber;
   discoveryItem.id = response.componentId;
@@ -16,11 +17,10 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse, isSplitPriceLaborEn
   discoveryItem.measureType = response.attributes.measureType;
   discoveryItem.size = componentSize(response);
 
-  const priceLaborDetail = determinePriceLaborDetail(response, isSplitPriceLaborEnabled);
+  const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;
   discoveryItem.laborQuantity = priceLaborDetail.laborQuantity;
   discoveryItem.priceQuantity = priceLaborDetail.priceQuantity;
-  discoveryItem.priceLaborUnit = priceLaborDetail.priceLaborUnit;
   discoveryItem.unitPrice = priceLaborDetail.unitPrice;
 
   discoveryItem.modelSources = determineModelSources(response);
@@ -33,70 +33,71 @@ const componentSize = (response: DiscoveryItemResponse): string => {
 };
 
 const determinePriceLaborDetail = (
-  response: DiscoveryItemResponse,
-  isSplitPriceLaborEnabled: boolean
+  response: DiscoveryItemResponse
 ): {
   unitPrice: number;
   laborHours: number;
   priceQuantity: number;
   laborQuantity: number;
-  priceLaborUnit: number;
 } => {
-  let unitPrice = 0;
-  let laborHours = 0;
-  let priceQuantity = 0;
-  let laborQuantity = 0;
-  let priceLaborUnit = 0;
+  let unitPrice: number;
+  let laborHours: number;
+  let priceQuantity: number;
+  let laborQuantity: number;
 
-  const traserData = response.contributors.find((contributor) => contributor.provider === 'traser')?.data as TraserData;
+  if (response.contributors) {
+    const traserData = response.contributors?.find((contributor) => contributor.provider === Contributor.Traser)
+      ?.data as TraserData;
 
-  if (traserData) {
-    unitPrice = traserData.column3Price as number;
-    priceQuantity = traserData.uomQuantity as number;
-  }
-
-  const accubidData = response.contributors.find((contributor) => contributor.provider === 'accubid')
-    ?.data as AccubidData;
-
-  if (accubidData) {
-    laborHours = accubidData.accubidLabor as number;
-    laborQuantity = accubidData.uomQuantity as number;
-  }
-
-  if (!isSplitPriceLaborEnabled) {
-    if (priceQuantity > 0 && laborQuantity > 0) {
-      if (priceQuantity > laborQuantity) {
-        laborHours = laborHours * (priceQuantity / laborQuantity);
-        priceLaborUnit = priceQuantity;
-      } else {
-        unitPrice = unitPrice * (laborQuantity / priceQuantity);
-        priceLaborUnit = laborQuantity;
-      }
-    } else if (priceQuantity > 0) {
-      priceLaborUnit = priceQuantity;
-    } else {
-      priceLaborUnit = laborQuantity;
+    const luckinsData = response.contributors?.find((contributor) => contributor.provider === Contributor.Luckins)?.data as LuckinsData
+    if (luckinsData) {
+      laborHours = +luckinsData.labor;
+      laborQuantity = luckinsData.uomQuantity
+      priceQuantity = luckinsData.uomQuantity;
+      unitPrice = +luckinsData.listPrice;
     }
-  }
 
+    if (traserData) {
+      unitPrice = traserData.column3Price as number;
+      priceQuantity = traserData.uomQuantity as number;
+    }
+
+    const accubidData = response?.contributors?.find((contributor) => contributor.provider === Contributor.Accubid)
+      ?.data as AccubidData;
+
+    if (accubidData) {
+      laborHours = accubidData.accubidLabor as number;
+      laborQuantity = accubidData.uomQuantity as number;
+    }
+
+    if (!priceQuantity && laborQuantity) {
+      priceQuantity = laborQuantity;
+    } else if (!priceQuantity && !laborQuantity) {
+      priceQuantity = 1;
+      laborQuantity = 1;
+    }
+    if (priceQuantity && !laborQuantity) {
+      laborQuantity = priceQuantity;
+    }
+
+  }
   return {
     unitPrice,
     laborHours,
     priceQuantity,
     laborQuantity,
-    priceLaborUnit,
   };
 };
 
 const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   const sources = [];
-  if(response.references.internalSources?.find(src => src === "BuildingData") != undefined) {
-    sources.push("buildingData");
+  if (response.references.internalSources?.find((src) => src === 'BuildingData') != undefined) {
+    sources.push('buildingData');
   }
-  if(response.contributors?.find(cont => cont.provider === "materia") != undefined) {
-    sources.push("materia");
+  if (response.contributors?.find((cont) => cont.provider === 'materia') != undefined) {
+    sources.push('materia');
   }
   return sources;
-}
+};
 
 export const discoveryItemMapper = { mapToDiscoveryItem, determinePriceLaborDetail, componentSize };

@@ -5,7 +5,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
@@ -42,14 +41,13 @@ import {
   WbsTypeDto,
   WbsDto,
   WorkBreakdownStructuresConfig,
-  WbsHierarchy
+  WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { StateService } from "../../application-services/state.service";
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -68,7 +66,7 @@ import {
   FilterItem,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
@@ -76,10 +74,11 @@ import {
   ItemFormGrandRowComponent,
   UserAppDataViewModel,
   UserDataModelValue,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
@@ -229,7 +228,7 @@ describe(CostLibraryComponent.name, () => {
   unit.name = 'Labor';
   units.push(unit);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
       getLibraryForSpreadsheet(id: string) {
         return of({ items: undefined });
@@ -258,7 +257,7 @@ describe(CostLibraryComponent.name, () => {
 
       mergeCostLibrary(sourceId: string, destinationId: string) {
         return of([]);
-      }
+      },
     };
 
     const costCenterServiceStub = <any>{
@@ -300,13 +299,6 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    const stateServiceStub = <any>{
-      get userSettings$() {
-        return of({ value: {} });
-      },
-      saveUserSettings: (value: any) => {},
-    };
-
     const assembliesFacadeStub = <any>{
       get allAssemblies$() {
         return of(null);
@@ -324,16 +316,19 @@ describe(CostLibraryComponent.name, () => {
 
     const costLibrariesFacade = <any>{
       get allCostlibraries$() {
-        return of([{ id: 1, name: 'CL1', isOnline: true }, { id: 2, name: 'CL2', isOnline: true }]);
+        return of([
+          { id: 1, name: 'CL1', isOnline: true },
+          { id: 2, name: 'CL2', isOnline: true },
+        ]);
       },
       get loadError$() {
-        return of("error");
+        return of('error');
       },
-      updateCostLibrary: () => { },
-      deleteCostLibrary: () => { },
-      loadAll() { },
-      costLibrariesWithCostCenters: () => { },
-      clearCostLibraryError: () => { }
+      updateCostLibrary: () => {},
+      deleteCostLibrary: () => {},
+      loadAll() {},
+      costLibrariesWithCostCenters: () => {},
+      clearCostLibraryError: () => {},
     };
 
     const navigationFacadeStub = {
@@ -347,10 +342,21 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of();
+      },
+
+      setSettingByKeys(value, key) {},
+
+      getSettings() {
+        return of({});
+      },
+    };
+
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
-        MatIconModule,
         ScrollingModule,
         HttpClientTestingModule,
         FormsModule,
@@ -392,25 +398,14 @@ describe(CostLibraryComponent.name, () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacade },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ],
-    })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon],
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent],
-        },
-      })
-      .compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibraryComponent);
@@ -493,24 +488,23 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('else part of userAppData$', () => {
-    const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(undefined) as any);
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const spy = spyOn(service, 'getSettings');
+    const userDataModelValue = undefined;
+    spy.and.returnValue(of(userDataModelValue));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should check userAppData$ call', () => {
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: {} },
-      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-    } as UserDataModelValue;
-    const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true }];
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
 
     component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+    expect(serviceSpyOn).toHaveBeenCalled();
   });
 
   it('should have required UI items', () => {
@@ -519,11 +513,12 @@ describe(CostLibraryComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
     helper.mustHaveIds([
-      "add-item", 
+      'add-item',
       /* "filter", */
-      /* "gridonButton",*/ 
-      "import", 
-      "panelWbsTypes"]);
+      /* "gridonButton",*/
+      'import',
+      'panelWbsTypes',
+    ]);
 
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
@@ -937,6 +932,7 @@ describe(CostLibraryComponent.name, () => {
     expect(result1).toEqual('');
   });
   it('Should select Radio button', () => {
+    component.itemsOrAssembliesSelections = [];
     component.library.items.push(new ItemVM());
     component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
     component.onRadioButtonSelected('itemSelected');
@@ -1482,12 +1478,6 @@ describe(CostLibraryComponent.name, () => {
     expect(component.removeWbsHierarchyIds.length).toEqual(0);
   });
 
-  it('should save UserApp Data', () => {
-    component.userAppData.value = undefined;
-    component.saveUserAppData();
-    expect(component.userAppData.value).toBeDefined();
-  });
-
   it('should get textInput Position Top and left', () => {
     component.panelCostCentersEditor = new TextInputComponent(null);
     component.panelCostCentersEditor.input = { nativeElement: document.createElement('input') } as ElementRef;
@@ -1557,6 +1547,5 @@ describe(CostLibraryComponent.name, () => {
     const spy = spyOn(component, 'reloadItems');
     component.itemsImportOk();
     expect(spy).toHaveBeenCalled();
-  });  
-  
+  });
 });

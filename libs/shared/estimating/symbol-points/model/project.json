@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/estimating/symbol-points/model",
   "sourceRoot": "libs/shared/estimating/symbol-points/model/src",
   "prefix": "hcworkspace",
   "targets": {

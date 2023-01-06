@@ -1,8 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '../../common/keyboard';
 
 import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
@@ -21,9 +20,9 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
   let component: BsHierarchicalComboBoxComponent;
   let fixture: ComponentFixture<BsHierarchicalComboBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TranslocoTestingModule, FormsModule],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, TranslocoTestingModule, FormsModule],
       declarations: [
         BsHierarchicalComboBoxComponent,
         InputLabelComponent,
@@ -32,18 +31,8 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         ErrorMessagesComponent
       ]
     })
-      .overrideModule(MatIconModule, {
-        remove: {
-          declarations: [MatIcon],
-          exports: [MatIcon]
-        },
-        add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-        }
-      })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsHierarchicalComboBoxComponent);

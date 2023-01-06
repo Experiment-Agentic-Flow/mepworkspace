@@ -14,9 +14,9 @@ import { PricingStatusService } from '../../services/pricing-status.service';
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';
   statusMessage = '';
-  
+
   isVisible$: Observable<boolean>;
-  @Output() hidden = new EventEmitter<{ isSuccess: boolean, isFinal: boolean}>();
+  @Output() hidden = new EventEmitter<{ isSuccess: boolean; isPartialSuccess: boolean; isFinal: boolean }>();
 
   private readonly pricingStatuses;
   private isVisibleSubject = new BehaviorSubject(false);
@@ -53,7 +53,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
             this.distributorPricingFacade.pricingRequestCompleted();
           }
           if (pricingStatus.isHide) {
-            this.hideStatus(pricingStatus.isSuccess, pricingStatus.isFinal);
+            this.hideStatus(pricingStatus.isSuccess, pricingStatus.isPartialSuccess, pricingStatus.isFinal);
           }
         } else {
           this.isVisibleSubject.next(false);
@@ -61,9 +61,9 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
       });
   }
 
-  private hideStatus(isSuccess: boolean, isFinal: boolean) {
+  private hideStatus(isSuccess: boolean, isPartialSuccess: boolean, isFinal: boolean) {
     this.isVisibleSubject.next(false);
-    this.hidden.emit({ isSuccess, isFinal });
+    this.hidden.emit({ isSuccess, isPartialSuccess, isFinal });
   }
 
   private setupStatuses() {
@@ -88,6 +88,14 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
         translation: { headerKey: 'updatingPricingHeader', messageKey: 'updatingPricingMessage' },
         isFinal: true,
         isSuccess: true,
+        isHide: true,
+      },
+      {
+        status: PricingStatuses.ItemPriceUpdatesPartiallyApplied,
+        translation: { headerKey: '', messageKey: '' },
+        isFinal: true,
+        isSuccess: false,
+        isPartialSuccess: true,
         isHide: true,
       },
       {

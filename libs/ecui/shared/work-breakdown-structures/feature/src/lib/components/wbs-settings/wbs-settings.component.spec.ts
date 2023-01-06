@@ -33,13 +33,12 @@ import {
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -78,13 +77,12 @@ describe('WbsSettingsComponent', () => {
       clearUpdatedWbsItem() {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         UiCommonModule,
         RouterTestingModule,
         FormsModule,
         HttpClientTestingModule,
-        MatIconTestingModule,
         TranslocoModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
@@ -107,7 +105,7 @@ describe('WbsSettingsComponent', () => {
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsComponent);
@@ -305,7 +303,7 @@ describe('WbsSettingsComponent', () => {
     component.nameLogic.setInitialValue('qwerty');
     component.wbsType.isOnline = false;
     const level = new HierarchyLevel();
-    const levelno = level.label;
+    //const levelno = level.label;
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];

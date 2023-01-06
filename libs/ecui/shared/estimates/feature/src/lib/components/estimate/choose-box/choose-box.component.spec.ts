@@ -1,7 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -13,11 +12,10 @@ describe('ChooseBoxComponent', () => {
   let component: ChooseBoxComponent;
   let fixture: ComponentFixture<ChooseBoxComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -31,7 +29,7 @@ describe('ChooseBoxComponent', () => {
         { provide: Store }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChooseBoxComponent);

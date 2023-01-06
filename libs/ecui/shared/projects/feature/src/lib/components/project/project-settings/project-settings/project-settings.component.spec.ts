@@ -10,7 +10,6 @@ import { ProjectMemberComponent } from '../project-member/project-member.compone
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import {
   ProjectClientDto,
   ProjectArchitectDto,
@@ -40,7 +39,7 @@ xdescribe('ProjectSettingsComponent', () => {
   let component: ProjectSettingsComponent;
   let fixture: ComponentFixture<ProjectSettingsComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const projectsFacadeStub = <any>{
       get allProjects$() { return of([]); },
       get allProjectTypes$() { return of([]); },
@@ -71,14 +70,13 @@ xdescribe('ProjectSettingsComponent', () => {
     };
 
     console.log("Compiling project-settings")
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         WjInputModule,
         HttpClientTestingModule,
-        FormsModule,
-        MatIconModule
+        FormsModule
       ],
       declarations: [
         FormatDatePipe,
@@ -103,7 +101,7 @@ xdescribe('ProjectSettingsComponent', () => {
     // For strange reason, it may hang, disconnect and then reconnect
     .compileComponents()
     .then(() => console.log("Compiled project-settings"));
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectSettingsComponent);

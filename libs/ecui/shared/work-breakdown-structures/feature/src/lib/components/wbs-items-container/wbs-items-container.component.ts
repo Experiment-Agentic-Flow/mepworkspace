@@ -26,8 +26,9 @@ export class WbsItemsContainerComponent {
   @Input() parentWbses: EditingWbsRow[];
   @Input() allWbses: EditingWbsRow[];
   @Input() showSettingsPanel = false;
-  @Input() keyQuantityTypes: object[] = [];
+  @Input() keyQuantityTypes: { name: string}[] = [];
   @Input() showKeyQuantityTypes: boolean = false;
+  @Input() units: { code: string, name: string}[] = [];
   @Input() showUnits: boolean = false;
   @Input() estimateDataAccess: EstimateDataAccess;
 

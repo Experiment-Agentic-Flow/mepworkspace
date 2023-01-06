@@ -9,14 +9,14 @@
             <div class="col panel-title"> {{title}} </div>
             <div class="col-auto p-0">
                 <!-- Doesn't work
-                <icon-button id="pin" icon="common:pushpin" pressedColor="#009AD9" [pressed]="!pinUp" (click)="togglePin()"
+                <icon-button id="pin" icon="push_pin-24px.svg" pressedColor="#009AD9" [pressed]="!pinUp" (click)="togglePin()"
                     title="{{tl('pinUp')}}" pressedTitle="{{tl('pinDown')}}" [isSvgIcon]="true" [isCircular]="true"
                     style="position: relative">
                 </icon-button>-->
                 <!-- Always pinned down 
                 <div id="pin" class="pin-button" [style.color]="pinUp? '#7B7A86' : '#009AD9'" [title]="tl(pinUp? 'pinUp' : 'pinDown')"
                     (click)="togglePin()" click-on-enter-or-space tabindex="0">
-                    <mat-icon id="pin" svgIcon="common:pushpin" inline="true" style="width: 24px; height: 24px"></mat-icon>
+                    <img id="pin" src="assets/images/push_pin-24px.svg" style="width: 24px; height: 24px"/>
                 </div>-->
             </div>
             <div class="col-auto p-0">

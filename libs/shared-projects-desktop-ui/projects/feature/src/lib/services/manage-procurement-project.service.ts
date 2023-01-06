@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProcurementProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
 
@@ -8,7 +9,9 @@ import { ProcurementProject } from '@hcworkspace/shared-projects-desktop-ui/proj
 export class ManageProcurementProjectService {
   projectForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private datePipe: DatePipe) {}
 
   createProjectForm(): FormGroup {
     this.projectForm = this.formBuilder.group({
@@ -32,13 +35,29 @@ export class ManageProcurementProjectService {
     return this.projectForm;
   }
 
+  getFormattedDate(date: any) {
+    // If the date contains the time information, it will be truncated by the Trimble Connect backend service
+    // This leads to situations where users on timezone > 0 might enter 10/01/2022, but end up with 09/30/2022
+    // The date can be provided by the date box control in several types (including Date or string). The assumption is that if it is a string
+    // then it will have the correct format (e.g. 2022-10-01, with no time information), but if it is a Date, we have to ignore ourselves the time information and
+    // return the actual date set by the user.
+    // See MEPCSF-215 for additional information
+    //
+    // The objective is to convert the date to the yyyy-mm-dd format, which is compatible with Trimble Connect
+    if (date === undefined || date === null ) {
+      return null;
+    }
+
+    return typeof date === 'object' ? this.datePipe.transform(date, 'yyyy-MM-dd') : date;
+  }
+
   getProjectFromForm(licenseId: string, projectForm: FormGroup) {
     return {
       id: projectForm.value.id,
       name: projectForm.value.projectName,
       description: projectForm.value.projectDescription,
-      startDate: projectForm.value.startDate,
-      endDate: projectForm.value.endDate,
+      startDate: this.getFormattedDate(projectForm.value.startDate), // The expectation is that this object is Date or undefined
+      endDate: this.getFormattedDate(projectForm.value.endDate), // The expectation is that this object is Date or undefined
       licenseId,
       address: { text: projectForm.value.projectAddress ?? null, geometry: null },
       procurement: {
@@ -56,8 +75,8 @@ export class ManageProcurementProjectService {
       id: projectData?.id,
       projectName: projectData?.name ?? '',
       projectDescription: projectData?.description ?? '',
-      startDate: projectData?.startDate ?? null,
-      endDate: projectData?.endDate ?? null,
+      startDate: this.getFormattedDate(projectData?.startDate), // The expectation is that this object is string or undefined
+      endDate: this.getFormattedDate(projectData?.endDate), // The expectation is that this object is string or undefined
       projectUsers: userEmails,
       projectAddress: projectData?.address?.text ?? null,
       estimator: projectData?.procurement?.estimator ?? null,

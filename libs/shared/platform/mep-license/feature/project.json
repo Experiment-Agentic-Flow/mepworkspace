@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-license/feature",
   "sourceRoot": "libs/shared/platform/mep-license/feature/src",
   "prefix": "mep",
   "targets": {

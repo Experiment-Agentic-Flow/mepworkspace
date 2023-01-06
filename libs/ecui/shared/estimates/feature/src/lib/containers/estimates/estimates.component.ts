@@ -85,6 +85,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   loadingProjects = false;
   private ngUnSubscribe = new Subject();
   allEstimateWbsTypes: WbsTypeDto[];
+  isEstimateRestore = false;
 
   // these two will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
   // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
@@ -122,6 +123,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   copyOfTemplate: "";
   copyCountOfTemplate: "";
+  estimateIndex: number;
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -168,7 +170,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }*/
     });
 
-    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
+    this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
       if (estimates) {
         const ests: MEPEstimateDto[] = [];
         estimates.forEach(e => {
@@ -192,9 +194,11 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         );
 
         if (estimate) {
+          this.estimateIndex = this.estimates.indexOf(estimate);
           this.estimates.remove(estimate);
           // this.estimates is being watched by angular, give it a fresh array
           this.estimates = [...this.estimates];
+          this.allEstimates = [...this.estimates];
           this.columnHeadersLogic.rows = this.estimates;          
         }
       }
@@ -427,12 +431,22 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         dto.projectName = project.name;
       }
     }
-    // Then original array
-    let index = this.estimates.findIndex((e) => e.id === dto.id);
-    this.estimates[index] = dto;
-    // And just in case, backups
-    index = this.allEstimates.findIndex((e) => e.id === dto.id);
-    this.allEstimates[index] = dto;
+
+    if (this.isEstimateRestore) {
+      this.isEstimateRestore = false;
+      this.estimates.findAndRemove((est) => est.id === dto.id);
+      this.estimates = [...this.estimates, dto];
+      this.estimates.pop();
+      this.estimates.splice(this.estimateIndex, 0, dto);
+      this.allEstimates = this.estimates;
+    } else {
+      // Then original array
+      let index = this.estimates.findIndex((e) => e.id === dto.id);
+      this.estimates[index] = dto;
+      // And just in case, backups
+      index = this.allEstimates.findIndex((e) => e.id === dto.id);
+      this.allEstimates[index] = dto;
+    }
   }
 
   //   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
@@ -622,10 +636,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }),
     ];
 
-    data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
+    const keywordToType = this.translation.translate("estimates.deleteEstimate.keywordToType");
+    data.inputLabel = this.translation.translate("estimates.deleteEstimate.label", { keywordToType: keywordToType });
     data.okText = this.translation.translate('delete');
-    data.confirmText = FieldUtils.toLocaleLowerCase(data.okText);
-
+    data.confirmText = keywordToType;
     data.cancelText = this.translation.translate('cancel');
 
     data.validatorBlur = (logic): boolean => {
@@ -656,6 +670,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   onSnackbarUndo(data: any) {
+    this.isEstimateRestore = true;
     const estimate = data.item;
     estimate.isDeleted = false;
     this.estimatesFacade.updateEstimate(estimate);

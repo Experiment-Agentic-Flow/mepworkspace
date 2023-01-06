@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-license/data-access",
   "sourceRoot": "libs/shared/platform/mep-license/data-access/src",
   "prefix": "mep",
   "targets": {

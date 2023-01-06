@@ -52,7 +52,7 @@ export class ForecastComponent implements OnInit {
 
     public refreshReport(event) {
         // Refresh report in <app-forecast-report>
-        if (this.forecastReq == null || this.forecastReq.commodity != event.commodity
+        if (this.forecastReq == null || this.forecastReq.forecastValue != event.forecastValue
             || this.forecastReq.startDate != event.startDate || this.forecastReq.endDate != event.endDate
             || this.forecastReq.predictionRange != event.predictionRange)
         {

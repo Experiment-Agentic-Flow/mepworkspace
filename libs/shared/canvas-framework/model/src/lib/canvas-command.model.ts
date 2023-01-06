@@ -7,6 +7,7 @@ export interface CanvasCommand {
   type: TOOL_TYPE;
   category: TOOL_CATEGORY;
   command?: COMMAND;
+  commandsCombo?: COMMAND[];
   commandArgs?: any;
   tool?: CanvasTool;
   takeoff?: boolean;
@@ -19,6 +20,7 @@ export interface CanvasCommand {
   active?: boolean;
   allowAnnotations?: boolean;
   hotkey?: KEY_BINDING_ACTION;
+  hotkeysCombo?: KEY_BINDING_ACTION[];
   order?: number;
   offName?: string;
   offCssIcon?: string;
@@ -85,7 +87,6 @@ export enum COMMAND {
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
   updateObjectDetailScale = 'updateObjectDetailScale',
-  updateObjectColor = 'updateObjectColor',
   setActualSize = 'setActualSize',
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
@@ -125,5 +126,8 @@ export enum COMMAND {
   openLayerSelector = 'openLayerSelector',
   updateAnnotationProperties = 'updateAnnotationProperties',
   renameCurrentDrawing = 'renameCurrentDrawing',
-  measurementSummary= 'measurementSummary'
+  measurementSummary = 'measurementSummary',
+  downloadActiveDrawing = 'downloadActiveDrawing',
+  drawingCompare = 'drawingCompare',
+  renderPDFOnCanvas = 'renderPDFOnCanvas',
 }

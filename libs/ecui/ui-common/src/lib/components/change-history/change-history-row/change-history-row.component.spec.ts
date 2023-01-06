@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -12,11 +11,10 @@ describe(ChangeHistoryRowComponent.name, () => {
     let component: ChangeHistoryRowComponent; 
     let fixture: ComponentFixture<ChangeHistoryRowComponent>; 
  
-    beforeEach(waitForAsync(() => { 
-        TestBed.configureTestingModule({ 
+    beforeEach(async() => { 
+      await TestBed.configureTestingModule({ 
             imports: [ 
               FormsModule, 
-              MatIconModule, 
               RouterTestingModule, 
               TranslocoTestingModule, 
               UtilsCommonModule 
@@ -26,7 +24,7 @@ describe(ChangeHistoryRowComponent.name, () => {
               { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } } 
             ] 
           }).compileComponents(); 
-    })); 
+    }); 
  
     beforeEach(() => { 
         fixture = TestBed.createComponent(ChangeHistoryRowComponent); 

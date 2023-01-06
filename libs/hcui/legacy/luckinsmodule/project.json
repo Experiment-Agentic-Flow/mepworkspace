@@ -1,5 +1,4 @@
 {
-  "root": "libs/hcui/legacy/luckinsmodule",
   "sourceRoot": "libs/hcui/legacy/luckinsmodule/src",
   "projectType": "library",
   "prefix": "hcworkspace",

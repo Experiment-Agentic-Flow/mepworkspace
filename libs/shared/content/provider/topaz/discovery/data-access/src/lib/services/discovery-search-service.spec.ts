@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
-import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
 describe('DiscoverySearchService', () => {
   let mockDiscoveryItemResponse: DiscoveryItemResponse;
@@ -618,4 +618,39 @@ describe('DiscoverySearchService', () => {
       expect(returnedValue).toEqual('');
     });
   });
+
+  describe('componentClassifications', () => {
+    it('should send request to retreieve the component classifications using the specified filters', () => {
+      const searchOptions = <DiscoverySearchFilter>{
+        filters: [
+          {
+            property: 'ContinentCode',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: ['electrical'],
+          },
+        ]
+      };
+      const config = TestBed.inject(DiscoveryDataAccessConfig);
+      config.topazDiscoveryURI = 'https://discoveryURI';
+      const subject = TestBed.inject(DiscoverySearchService);
+      const emits = [];
+
+      
+      subject.componentClassifications('classification', searchOptions).subscribe((items) => emits.push(items));
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const expectedURL = `${config.topazDiscoveryURI}/productClassifications?classifyBy=classification`;
+      const testRequest = httpTestingController.expectOne(expectedURL);
+      const expectedResult = <ClassificationsResponse>{};
+      testRequest.flush(expectedResult);
+
+      expect(emits[0]).toEqual(expectedResult);
+      expect(testRequest.request.url).toEqual(expectedURL);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual(searchOptions);
+    });
+  })
 });

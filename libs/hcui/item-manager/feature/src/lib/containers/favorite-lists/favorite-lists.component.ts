@@ -21,7 +21,7 @@ import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-favorite-lists',
@@ -62,7 +62,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private favouritesGridConfig: FavouritesGridConfig,
-    private confirmationDialogService: MepConfirmationDialogService,
+    private dialogService: MepDialogService,
     private stateService: StateService,
     private router: Router
   ) {
@@ -163,11 +163,15 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.contentLanguages = [
       {
         language: ContentLanguage.FRCH,
-        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageFrenchSwitzerland'),
+        localisedLanguage: this.translocoService.translate(
+          'itemManagerFeature.favorites.languages.languageFrenchSwitzerland'
+        ),
       },
       {
         language: ContentLanguage.DECH,
-        localisedLanguage: this.translocoService.translate('itemManagerFeature.favorites.languages.languageGermanSwitzerland'),
+        localisedLanguage: this.translocoService.translate(
+          'itemManagerFeature.favorites.languages.languageGermanSwitzerland'
+        ),
       },
     ];
 
@@ -254,11 +258,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       title: this.translocoService.translate('itemManagerFeature.favorites.createList'),
       name: {
         label: this.translocoService.translate('name'),
-        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        placeholder: this.translocoService.translate('itemManagerFeature.itemManager.namePlaceholder'),
         value: '',
       },
       industry: {
-        label: this.translocoService.translate('itemManager.industry'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.industry'),
         value: {
           industry: this.companyIndustry,
           localisedIndustry: this.translocoService.translate('region.' + this.companyIndustry.toLowerCase()),
@@ -281,7 +285,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalHeight = 232;
 
     // Map the currently selected favorite industry (localized) back to the original industry
-    const industryLookup = this.allIndustriesList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
+    const industryLookup = this.allIndustriesList.find(
+      (i) => i.localisedIndustry === this.selectedFavoriteList.industry
+    );
 
     this.modalParameters = {
       action: 'edit',
@@ -289,11 +295,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       title: this.translocoService.translate('itemManagerFeature.favorites.editList'),
       name: {
         label: this.translocoService.translate('name'),
-        placeholder: this.translocoService.translate('itemManager.namePlaceholder'),
+        placeholder: this.translocoService.translate('itemManagerFeature.itemManager.namePlaceholder'),
         value: this.selectedFavoriteList.name,
       },
       industry: {
-        label: this.translocoService.translate('itemManager.industry'),
+        label: this.translocoService.translate('itemManagerFeature.itemManager.industry'),
         value: {
           localisedIndustry: this.selectedFavoriteList.industry, // localized when the grid datasource was set
           industry: industryLookup.industry,
@@ -328,14 +334,14 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     }
 
     return {
-      label: this.translocoService.translate('itemManager.contentLanguage'),
+      label: this.translocoService.translate('itemManagerFeature.itemManager.contentLanguage'),
       value: !!preselected ? { ...preselected } : undefined,
     };
   }
 
   deleteItem() {
     if (this.selectedFavoriteList) {
-      const deleteDialog = this.confirmationDialogService.deleteConfirmation();
+      const deleteDialog = this.dialogService.deleteConfirmation();
 
       deleteDialog.afterClosed$.subscribe((dialogResult) => {
         if (dialogResult) {

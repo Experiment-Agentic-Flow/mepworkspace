@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
@@ -10,13 +10,13 @@ describe('CalibrateDrawingPaneComponent', () => {
   let fixture: ComponentFixture<CalibrateDrawingPaneComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [MockModule(DxPopupModule)],
       declarations: [CalibrateDrawingPaneComponent],
       providers: [FormBuilder],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CalibrateDrawingPaneComponent);

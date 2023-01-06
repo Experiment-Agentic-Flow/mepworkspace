@@ -67,6 +67,9 @@
           "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
           "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
         }
+      },
+      "grouping": {
+        "noSupplier": "Kein Lieferant"
       }
     }
   },

@@ -198,6 +198,72 @@ test.describe('Element Selector advanced tests', () => {
     await expect(closeButton).toHaveClass(ClassNames.focusedClass);
   });
 
+  test(`Test place button active status when common properties is empty`, async ({ page }) => {
+    const computedUrl = pageObject.computeUrl(
+      accessToken,
+      null,
+      fittingsOpenMode,
+      null,
+      null,
+      'Sheet Metal',
+      'Rectangular',
+      null
+    );
+    page.goto(computedUrl);
+
+    const placeButton = await pageObject.getPlaceButton();
+
+    await expect(placeButton).toBeDisabled();
+
+    const firstProductLine = await pageObject.getProductLineByName(pageObject.createExactMatch('Trimble Generic'));
+    await firstProductLine.click();
+
+    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+    await firstProductLineSubcategory.click();
+
+    const noOfProps = await pageObject.getNoOfProperties();
+    for (let i = 0; i < noOfProps; i++) {
+      const properties = await pageObject.getAllPropertiesListElements(i);
+      const firstProperty = properties.nth(0);
+      await firstProperty.click();
+    }
+
+    await expect(placeButton).not.toBeDisabled();
+  });
+
+  [
+    { shape: 'Rectangular', fitting: 'Saddle', noOfProps: 5 },
+    { shape: 'Rectangular', fitting: 'Tee', noOfProps: 7 },
+    { shape: 'Rectangular - Round', fitting: 'Reducer', noOfProps: 4 },
+  ].forEach((args) =>
+    test(`Test ${args.fitting} from ${args.shape} from Sheet Metal discipline `, async ({ page }) => {
+      const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, null, null, 'Sheet Metal');
+      page.goto(computedUrl);
+
+      const shapeFilter = await pageObject.getFilter(pageObject.shapeId);
+      await shapeFilter.click();
+      await pageObject.selectFilterItemByName(pageObject.createExactMatch(args.shape));
+
+      const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
+      await fittingsFilter.click();
+      await pageObject.selectFilterItemByName(pageObject.createExactMatch(args.fitting));
+
+      const firstProductLine = await pageObject.getProductLineByName(pageObject.createExactMatch('Air Spiralo'));
+      await firstProductLine.click();
+
+      const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
+      await firstProductLineSubcategory.click();
+
+      const noOfProps = await pageObject.getNoOfProperties();
+      expect(noOfProps).toBe(args.noOfProps);
+
+      for (let i = 0; i < noOfProps; i++) {
+        const properties = await pageObject.getAllPropertiesListElements(i);
+        expect(await properties.count()).toBeGreaterThan(0);
+      }
+    })
+  );
+
   test.afterEach(async () => {
     await pageObject.close();
   });

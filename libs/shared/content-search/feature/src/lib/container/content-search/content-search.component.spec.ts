@@ -18,6 +18,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
+import { AppliedResultFilterPanelComponent } from '../../components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
 import { ResultFilterPanelComponent } from '../../components/content-panels/result-filter-panel/result-filter-panel.component';
@@ -55,6 +56,7 @@ describe('ContentSearchComponent', () => {
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
+      selectedFilterCategories$: EMPTY,
     });
 
     const scopedStoreStub = MockService(ScopedStore);
@@ -74,6 +76,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
         MockComponent(BeginYourSearchComponent),
+        MockComponent(AppliedResultFilterPanelComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
@@ -241,6 +244,46 @@ describe('ContentSearchComponent', () => {
 
       const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultFilterPanelComponent));
       expect(resultsFilterPanelComponent).toBeNull();
+    });
+  });
+
+  describe('Applied Result Filter Panel', () => {
+    it('should display the applied result filter panel when result filter categories are selected', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.selectedFilterCategories$ = of([
+        {
+          filterKey: 'manufacturerName',
+          filterTitle: 'Manufacturer',
+          filterItems: ['manufacturer1', 'manufacturer2'],
+        },
+      ]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
+        By.directive(AppliedResultFilterPanelComponent)
+      );
+      expect(appliedResultsFilterPanelComponent).not.toBeNull();
+    });
+
+    it('should not display the return result filter panel when filter categories are not selected', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.selectedFilterCategories$ = of();
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
+        By.directive(AppliedResultFilterPanelComponent)
+      );
+      expect(appliedResultsFilterPanelComponent).toBeNull();
     });
   });
 

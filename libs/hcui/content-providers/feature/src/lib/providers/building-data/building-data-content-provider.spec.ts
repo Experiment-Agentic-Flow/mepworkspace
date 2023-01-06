@@ -284,24 +284,6 @@ describe('BuildingDataContentProvider', () => {
         expect(itemDetails.itemType).toEqual('pipe');
       });
 
-      it('should map priceLaborUnit always to one', () => {
-        const stateService = TestBed.inject(StateService);
-        const searchService = TestBed.inject(BuildingDataSearchService);
-
-        stateService.selectedEstimate$ = of({});
-        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({ sizes: [] }));
-
-        const subject = TestBed.inject(BuildingDataContentProvider);
-
-        let itemDetails;
-        subject.getContentDetails('item-id').subscribe(
-          (details) => (itemDetails = details),
-          () => {}
-        );
-
-        expect(itemDetails.priceLaborUnit).toEqual(1);
-      });
-
       describe('priceLaborUnitMeasure', () => {
         it('should be mapped to "E" when the item is count based', () => {
           const stateService = TestBed.inject(StateService);

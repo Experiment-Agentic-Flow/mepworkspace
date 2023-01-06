@@ -19,7 +19,7 @@ describe('SearchPanelComponent', () => {
       searchText: '',
       searchProviders: null,
       searchProviderChanged: new EventEmitter<string>(),
-      resultsFilterClicked: new EventEmitter<void>(),
+      resultFilterClicked: new EventEmitter<void>(),
     } as ISearchPanelComponent;
   };
   beforeEach(waitForAsync(() => {
@@ -44,6 +44,7 @@ describe('SearchPanelComponent', () => {
 
     const resultsFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
+      selectedFilterCategories$: EMPTY,
       openResultFilterPanel() {},
     });
 
@@ -200,6 +201,30 @@ describe('SearchPanelComponent', () => {
 
       expect(mockComponent.isResultFilteringActive).toBeTruthy();
     });
+
+    it('should set result filters applied when selected filter categories', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { resultsFilteringSupported: false },
+      });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.selectedFilterCategories$ = of([
+        {
+          filterKey: 'productClass',
+          filterTitle: 'Item Type',
+          filterItems: ['cable'],
+        },
+      ]);
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.isResultFilterApplied).toBeTruthy();
+    });
   });
 
   describe('Search Bar Component Outputs', () => {
@@ -266,7 +291,7 @@ describe('SearchPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
-      mockComponent.resultsFilterClicked.emit();
+      mockComponent.resultFilterClicked.emit();
 
       expect(resultsFilterFacade.openResultFilterPanel).toHaveBeenCalled();
     });

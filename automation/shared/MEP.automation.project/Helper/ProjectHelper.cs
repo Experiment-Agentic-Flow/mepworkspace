@@ -30,7 +30,7 @@ namespace MEP.automation.project.Helper
 
     public void CreateProject(string projectName, string urlName = "estimates", ProjectFields projectFields = null)
     {      
-      _projectsPage.WaitUntilSpinnerIsNotVisible();
+      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
 
       _createProjectPopUpPage.EnterProjectName(projectName);
@@ -97,7 +97,7 @@ namespace MEP.automation.project.Helper
     public void DeleteAllProjects()
     {  
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-      _projectsPage.WaitUntilSpinnerIsNotVisible();
+      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
       _projectsPage.WaitUntilProjectNameVisible();
 
@@ -137,7 +137,7 @@ namespace MEP.automation.project.Helper
 
     private void WaitAndEditName(string newProjectName)
     {
-      _editProjectPopUpPage.ClickName();
+      //_editProjectPopUpPage.ClickName();
       _editProjectPopUpPage.WaitUntilNameExists();
       _editProjectPopUpPage.EditProjectName(newProjectName);
     }

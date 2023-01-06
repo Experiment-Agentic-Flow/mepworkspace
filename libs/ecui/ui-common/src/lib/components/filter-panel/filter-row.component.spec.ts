@@ -1,5 +1,4 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -17,7 +16,7 @@ describe('FilterRowComponent', () => {
   let component: FilterRowComponent;
   let fixture: ComponentFixture<FilterRowComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -25,8 +24,8 @@ describe('FilterRowComponent', () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, StoreModule.forRoot({}), MatIconModule, UiCommonModule],
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, StoreModule.forRoot({}), UiCommonModule],
       declarations: [FilterRowComponent],
       providers: [
         { provide: Store },
@@ -34,7 +33,7 @@ describe('FilterRowComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FilterRowComponent);

@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/drawing-views/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/drawing-views/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-drawings-views-feature"]
+      "outputs": ["testreports/shared-estimating-drawing-views-feature"]
     }
   },
   "generators": {

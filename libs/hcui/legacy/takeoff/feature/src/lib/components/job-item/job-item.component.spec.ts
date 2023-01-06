@@ -1,7 +1,10 @@
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
-import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxiItemTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
@@ -27,20 +30,18 @@ describe('JobItemComponent', () => {
     hideSystems$: of(),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
-        declarations: [JobItemComponent],
-        providers: [
-          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-          { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
-          { provide: StateService, useFactory: () => takeoffStateServiceStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
+      declarations: [JobItemComponent],
+      providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
+        { provide: StateService, useFactory: () => takeoffStateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(JobItemComponent);

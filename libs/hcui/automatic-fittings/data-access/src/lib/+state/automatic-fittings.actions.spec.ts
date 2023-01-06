@@ -1,36 +1,48 @@
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
 describe('AutomaticFittings Actions', () => {
   it('should return generateLineItemFittings action', () => {
-    expect(AutomaticFittingsActions.generateLineItemFittings({ estimateLineItem: <EstimateLineItem>{}, automaticFittings: <EstimateLineItem[]>{} }).type).toBe(
-      '[AutomaticFittings] Generate Line Item Fittings'
-    );
+    expect(
+      AutomaticFittingsActions.generateLineItemFittings({
+        estimateLineItem: <EstimateLineItem>{},
+        automaticFittings: <EstimateLineItem[]>{},
+      }).type
+    ).toBe('[AutomaticFittings] Generate Line Item Fittings');
   });
 
   it('should return generateLineItemFittingsSuccess action', () => {
-    expect(AutomaticFittingsActions.generateLineItemFittingsSuccess({ estimateLineItem: <EstimateLineItem>{}, automaticFittings: <EstimateLineItem[]>{} }).type).toBe(
-      '[AutomaticFittings] Generate Line Item Fittings Success'
-    );
+    expect(
+      AutomaticFittingsActions.generateLineItemFittingsSuccess({
+        estimateLineItem: <EstimateLineItem>{},
+        automaticFittings: <EstimateLineItem[]>{},
+      }).type
+    ).toBe('[AutomaticFittings] Generate Line Item Fittings Success');
   });
 
   it('should return generateLineItemFittingsFailure action', () => {
-    expect(AutomaticFittingsActions.generateLineItemFittingsFailure({ error: "error" }).type).toBe(
+    expect(AutomaticFittingsActions.generateLineItemFittingsFailure({ error: 'error' }).type).toBe(
       '[AutomaticFittings] Generate Line Item Fittings Failure'
     );
   });
 
   it('should return getCurrentAnnotationSolution action', () => {
-    expect(AutomaticFittingsActions.getCurrentAnnotationSolution({ annotationDetails: <any[]>{}, estimateLineItem: <EstimateLineItem>{} }).type).toBe(
-      '[AutomaticFittings] Get Current Annotation Solution'
-    );
+    expect(
+      AutomaticFittingsActions.getCurrentAnnotationSolution({
+        annotationDetails: <any[]>{},
+        estimateLineItem: <EstimateLineItem>{},
+      }).type
+    ).toBe('[AutomaticFittings] Get Current Annotation Solution');
   });
 
   it('should return getAnnotationDetails action', () => {
-    expect(AutomaticFittingsActions.getAnnotationDetails({ connectorPoints: <Annotation[]>{}, estimateLineItem: <EstimateLineItem>{} }).type).toBe(
-      '[AutomaticFittings] Get Annotation Details'
-    );
+    expect(
+      AutomaticFittingsActions.getAnnotationDetails({
+        connectorPoints: <Annotation[]>{},
+        estimateLineItem: <EstimateLineItem>{},
+      }).type
+    ).toBe('[AutomaticFittings] Get Annotation Details');
   });
 
   it('should return getConnectorPoints action', () => {
@@ -40,9 +52,12 @@ describe('AutomaticFittings Actions', () => {
   });
 
   it('should return getNodeSolverSolution action', () => {
-    expect(AutomaticFittingsActions.getNodeSolverSolution({ annotationDetails: <any[]>{}, estimateLineItem: <EstimateLineItem>{} }).type).toBe(
-      '[AutomaticFittings] Get Node Solver Solution'
-    );
+    expect(
+      AutomaticFittingsActions.getNodeSolverSolution({
+        annotationDetails: <any[]>{},
+        estimateLineItem: <EstimateLineItem>{},
+      }).type
+    ).toBe('[AutomaticFittings] Get Node Solver Solution');
   });
 
   it('should return setNodeSolverResults action', () => {
@@ -52,8 +67,6 @@ describe('AutomaticFittings Actions', () => {
   });
 
   it('should return clearNodes action', () => {
-    expect(AutomaticFittingsActions.clearNodes().type).toBe(
-      '[AutomaticFittings] Clear Nodes'
-    );
+    expect(AutomaticFittingsActions.clearNodes().type).toBe('[AutomaticFittings] Clear Nodes');
   });
 });

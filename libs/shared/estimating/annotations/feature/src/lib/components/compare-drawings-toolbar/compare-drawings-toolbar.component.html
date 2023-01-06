@@ -1,30 +1,52 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
-  <div class="left-division">
+
+  <div id="leftDiv" class="left-division" [ngClass]="isInManualAlignMode ? 'man-align-mode' : 'normal-mode'">
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step1'">
+      <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
+      <div class="drawing-name">{{ originalDrawingName }}</div>
+    </div>
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step2'">
+      <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
+      <div class="drawing-name">{{ revisedDrawingName }}</div>
+    </div>
+  </div>
+
+  <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
     <button
       class="t-button secondary-color cancel-button"
-      (click)="cancelDrawingCompare()"
-      [disabled]="isInManualAlignMode"
+      (click)="onCancel()"
     >
       {{ t('cancelButton') }}
     </button>
+
     <button
+      *ngIf="isInManualAlignMode"
+      [disabled]="isNextBtnDisabled"
+      class="t-button primary-button"
+      (click)="onManualAlignNext()"
+    >
+      {{ t('next') }}
+    </button>
+
+    <button
+      *ngIf="!isInManualAlignMode"
       class="t-button secondary-color manual-align-button"
       (click)="beginManualAlignment()"
-      [disabled]="isInManualAlignMode"
     >
       <span *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</span>
       <span *ngIf="drawingCompareMode === DrawingCompareMode.manual">{{ t('manualAlignAgainButton') }}</span>
     </button>
   </div>
+
   <div class="right-division">
     <button
+      *ngIf="!isInManualAlignMode"
       id="copyAllAnnotationsButton"
       class="t-button primary-button"
       (click)="onCopyAllAnnotations()"
-      [disabled]="isInManualAlignMode"
     >
       {{ t('copyAllAnnotationsButton') }}
     </button>
-    <p *ngIf="drawingNamesText" class="drawings-text">{{ drawingNamesText }}</p>
+    <p *ngIf="drawingNamesText && !isInManualAlignMode" class="drawing-name">{{ drawingNamesText }}</p>
   </div>
 </div>

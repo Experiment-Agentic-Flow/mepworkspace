@@ -18,6 +18,7 @@ export class EstimatesFacade {
   deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
   getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));
+  selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
 
   constructor(private store: Store<EstimatesPartialState>) { }
 

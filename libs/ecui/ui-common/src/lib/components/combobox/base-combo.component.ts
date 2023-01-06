@@ -12,8 +12,8 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
   @Input() id: string;
   @Input() icon: string;
   @Input() iconIsMaterial: boolean;
-  @Input() rightIcon: string;
-  @Input() rightIconIsMaterial: boolean;
+  @Input() rightIcon: string = "arrow_drop_down";
+  @Input() rightIconIsMaterial: boolean = true;
   @Input() placeHolder: string;
   @Input() disabled: boolean;
   @Input() fontSize: '14px';

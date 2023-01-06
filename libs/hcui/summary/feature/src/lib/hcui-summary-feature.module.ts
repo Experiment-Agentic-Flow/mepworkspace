@@ -52,7 +52,8 @@ import { SummaryDrawingGroupingTemplateComponent } from './components/summary-gr
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -100,7 +101,7 @@ export const summaryRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
-    SharedUserInterfaceMepDialogUiModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [
     SummaryComponent,
@@ -120,6 +121,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
+    SummarySupplierGroupingTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -131,6 +133,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
+    SummarySupplierGroupingTemplateComponent
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

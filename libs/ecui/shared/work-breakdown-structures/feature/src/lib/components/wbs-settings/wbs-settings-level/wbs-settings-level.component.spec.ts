@@ -18,7 +18,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../../containers/wbs/wbs.component';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { UiCommonModule, TextInputComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
@@ -28,7 +27,7 @@ describe('WbsSettingsLevelComponent', () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return;
@@ -47,8 +46,8 @@ describe('WbsSettingsLevelComponent', () => {
       loadAll() {}
     };
 
-    TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule,MatIconTestingModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
+    await TestBed.configureTestingModule({
+      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsLevelComponent,
         WbsSettingsComponent,
@@ -66,7 +65,7 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsLevelComponent);
@@ -153,7 +152,7 @@ describe('WbsSettingsLevelComponent', () => {
 
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.levelNo=1213221424654351737157812354467425831;
+    component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
     component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
     let object: ChangeDetectorRef;
     component.textInput=new TextInputComponent(object);

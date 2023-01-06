@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { FormsModule } from "@angular/forms";
-import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from "@angular/router/testing";
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
@@ -16,11 +15,10 @@ describe(TradePieceListSidePanelComponent.name, () => {
   const tradeDtos = MockLabEqTradeDto.getMockTrades();
   const tradeCheckboxes = tradeDtos.map(t => {return {id: t.id, code: t.code, name: t.name, isChecked: false}});
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        MatIconModule,
         RouterTestingModule,
         HttpClientTestingModule,
         UiCommonModule,
@@ -31,7 +29,7 @@ describe(TradePieceListSidePanelComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TradePieceListSidePanelComponent);

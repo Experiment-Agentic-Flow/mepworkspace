@@ -1,0 +1,94 @@
+@import '../bootstrap-overrides/buttons.scss';
+
+.dx-button {
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-bold;
+  color: $col_trimble_gray;
+  border-radius: 2px;
+  height: 40px;
+}
+
+.dx-button-normal {
+  background-color: $col_gray_1;
+  color: $col_trimble_gray;
+}
+
+.dx-button-normal.dx-state-hover {
+  background-color: $col_gray_2;
+}
+
+.dx-button-normal:hover:enabled {
+  background-color: $col_gray_2;
+}
+
+.dx-button-normal:disabled {
+  opacity: 0.5;
+}
+
+.dx-button-default {
+  background-color: $col_blue_light;
+  color: $col_white;
+}
+
+.dx-button-default.dx-state-hover {
+  background-color: $col_blue;
+}
+
+.dx-button-default:hover:enabled {
+  background-color: $col_blue;
+}
+
+.dx-button-default:disabled {
+  opacity: 0.5;
+}
+
+.dx-button-normal,
+.dx-button-mode-contained.dx-button-default {
+  &.btn {
+    font-size: 14px;
+    font-weight: 600;
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 2px;
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    &.--small {
+      font-size: 12px;
+      height: 32px;
+    }
+  }
+
+  //Primary button
+  &.btn-primary {
+    background-color: $col_blue;
+    color: $col_white;
+
+    &.dx-state-hover {
+      background-color: $col_blue_dark;
+    }
+
+    &.dx-state-focused {
+      background-color: $col_blue_dark;
+    }
+
+  }
+
+  //Secondary button
+  &.btn-secondary {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+
+    &.dx-state-hover {
+      background-color: $col_gray_2;
+    }
+
+    &.dx-state-focused {
+      background-color: $col_gray_2;
+    }
+  }
+}

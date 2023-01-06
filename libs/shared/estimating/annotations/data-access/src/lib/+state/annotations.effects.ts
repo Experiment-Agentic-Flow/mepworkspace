@@ -1,11 +1,4 @@
 import { Injectable } from '@angular/core';
-import {
-  AnnotationGroup,
-  AnnotationPropertiesToUpdate,
-  MultiPageRunProperties,
-  TakeOffIdsByDrawingIdAndMultiPageId,
-  UnlinkTakeoffId,
-} from '@hcworkspace/shared/estimating/annotations/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
@@ -13,19 +6,27 @@ import {
   COMMAND,
   linePatternMap,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import {
+  AnnotationGroup,
+  AnnotationPropertiesToUpdate,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
+import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import { format } from 'date-fns';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -40,6 +41,7 @@ export class AnnotationsEffects {
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
+    private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade
   ) {
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
@@ -450,6 +452,7 @@ export class AnnotationsEffects {
       })
     )
   );
+
   annotationNoteTextChanged$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.annotationNoteTextChanged),
@@ -477,24 +480,6 @@ export class AnnotationsEffects {
           selectedAnnotationIds,
         };
         const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectPointText, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  annotationColorChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.annotationColorChanged),
-      withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$),
-      concatMap(([action, selectedAnnotation, selectedAnnotationIds]) => {
-        const commandArgs = {
-          groupId: selectedAnnotation.id,
-          color: action.color,
-          annotationProperty: action.annotationProperty,
-          selectedAnnotationIds,
-        };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectColor, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
       })
@@ -647,41 +632,6 @@ export class AnnotationsEffects {
         const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
         command.executeImmediately = true;
         return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
-    )
-  );
-
-  setSelectedAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.setSelectedAnnotation),
-      withLatestFrom(
-        this.annotationsFacade.selectedAnnotationGroup$,
-        this.annotationsFacade.isMultiPageRunAnnotationSelected$
-      ),
-      filter(([action, selectedAnnotationGroup, isMultiPageRun]) => isMultiPageRun && selectedAnnotationGroup !== null),
-      concatMap(([action, selectedAnnotationGroup, isMultiPageRun]) => {
-        return of(
-          AnnotationActions.loadMultiPageRunProperties(
-            selectedAnnotationGroup.estimateId,
-            selectedAnnotationGroup.multiPageId
-          )
-        );
-      })
-    )
-  );
-
-  loadMultiPageRunAnnotationProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.loadMultiPageRunProperties),
-      concatMap((action) => {
-        return this.annotationsService.getMultiPageRunProperties(action.estimateId, action.multiPageId).pipe(
-          map((multiPageRunProperties: MultiPageRunProperties) => {
-            return AnnotationActions.loadMultiPageRunPropertiesSuccess(multiPageRunProperties);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.loadMultiPageRunPropertiesError());
-          })
-        );
       })
     )
   );
@@ -878,4 +828,43 @@ export class AnnotationsEffects {
       })
     )
   );
+
+  getMeasurementReportData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.getMeasurementReportData),
+      concatMap((action) => {
+        return this.measurementReportService.getMeasurementReportData(action.measurementReportRequestObject).pipe(
+          map((data: Blob) => {
+            var filename = this.buildExcelFileName(action.estimateName);
+            this.downloadExcelBlob(data, filename);
+            this.toastService.success(
+              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
+              'success'
+            );
+            return AnnotationActions.getMeasurementReportDataSuccess(filename);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+            );
+            return of(AnnotationActions.getMeasurementReportDataError());
+          })
+        );
+      })
+    )
+  );
+
+  private buildExcelFileName(estimateName: string) {
+    var currentDate = format(new Date(), 'yyyyMMdd');
+    var fileName = estimateName + '_' + currentDate + '.xlsx';
+    return fileName;
+  }
+
+  private downloadExcelBlob(response, fileName) {
+    // Doing it this way allows you to name the file
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(response);
+    link.download = fileName;
+    link.click();
+  }
 }

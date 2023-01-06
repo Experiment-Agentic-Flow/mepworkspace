@@ -5,7 +5,6 @@
     [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
@@ -17,11 +16,10 @@
     #canvasToolbar
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
-    [selectedScale]="selectedScale$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || (takeoffEditingDisabled$ | async)"
+    [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -29,10 +27,13 @@
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
     [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+    [mepSpinner]="isMeasurementReportInProgress$ | async"
+    mepSpinnerSize="large"
   >
   </mep-canvas-toolbar>
 
   <mep-adder-elevation-pane
+    #adderElevationPane
     [paneOpen]="showAdderElevationPane"
     [adderElevationMode]="adderElevationMode"
     [adderOrElevationValue]="adderOrElevationValue"
@@ -194,6 +195,7 @@
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="canRotate"
+    [toolbarPosition]="drawingViewToolbarPosition"
     [disabled]="navigationToolsDisabled$ | async"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
@@ -288,6 +290,7 @@
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
+  [customPanel]="customAnnotationPropertiesPanel"
 >
 </mep-annotation-properties>
 
@@ -299,6 +302,12 @@
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
+
+<mep-drawing-compare-side-panel
+  [isOpen]="isDrawingComparePanelOpen"
+  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+>
+</mep-drawing-compare-side-panel>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

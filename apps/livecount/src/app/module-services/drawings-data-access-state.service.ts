@@ -11,11 +11,12 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class DrawingsDataAccessStateService extends StateService {
-  selectedEstimateId$: Observable<string>;
-  currentUserId$: Observable<string>;
-  authToken$: Observable<string>;
-  isometricScale$: Observable<boolean>;
-  isNoDrawingRequired$: Observable<boolean>;
+  selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+  currentUserId$ = this.mepAuthenticateFacade.userId$;
+  authToken$ = this.mepAuthenticateFacade.token$;
+  isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+  isNoDrawingRequired$ = of(false);
+  validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -24,16 +25,6 @@ export class DrawingsDataAccessStateService extends StateService {
     private annotationsService: AnnotationsService
   ) {
     super();
-
-    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-
-    this.currentUserId$ = this.mepAuthenticateFacade.userId$;
-
-    this.authToken$ = this.mepAuthenticateFacade.token$;
-
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-
-    this.isNoDrawingRequired$ = of(false);
   }
 
   loadAnnotationsForDrawing(drawingId: string): Observable<Object> {

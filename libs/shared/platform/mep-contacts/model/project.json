@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-contacts/model",
   "sourceRoot": "libs/shared/platform/mep-contacts/model/src",
   "prefix": "hcworkspace",
   "targets": {

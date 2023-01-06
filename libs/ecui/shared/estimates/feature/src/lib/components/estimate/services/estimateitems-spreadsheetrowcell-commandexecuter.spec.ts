@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
@@ -247,6 +247,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         subject.viewState.viewRecManager = estimateViewRecManager;
 
         expect(subject.executeClipboardPaste()).toBeTruthy();
+        expect(ei.parentItemId).toBeUndefined();
+        expect(subject.clipboard.rowEntries.length).toBe(1);
 
         row.entity = new EstimateItem('1', '1');
         subject.clipboard.rowEntries = [row];
@@ -432,8 +434,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         copied.fieldName = "code";
         expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
 
-        copied.fieldName = "costItemsByCode.labor.conversionUnit";
-        expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeFalsy();
+        copied.fieldName = EstimateItem.composeCostItemFieldName({code: "labor", costCategory: CostCategory.Labor}, "conversionUnit");
+        expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
 
         copied.fieldName = "code";
         let costItem = new CostItem('1', '1');
@@ -525,7 +527,9 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: true, ranges: [{ row1: 1, column1: 1 }] } as any);
         spyOn(subject.viewState.viewTable, 'getRowByIndex').and.returnValue(undefined);
+        subject.parentItemId = '1';
         expect(subject.executeClipboardPasteInsert()).toBeTruthy();
+        expect(subject.clipboard.rowEntries.length).toBe(1);
 
 
     })

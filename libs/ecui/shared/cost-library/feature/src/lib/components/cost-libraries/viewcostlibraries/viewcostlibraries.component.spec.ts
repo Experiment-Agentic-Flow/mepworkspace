@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
@@ -62,8 +61,8 @@ describe(ViewCostLibrariesComponent.name, () => {
   let fixture: ComponentFixture<ViewCostLibrariesComponent>;
   let library: CostLibraryDto;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         ViewCostLibrariesComponent,
         FormatDatePipe,
@@ -88,7 +87,7 @@ describe(ViewCostLibrariesComponent.name, () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewCostLibrariesComponent);

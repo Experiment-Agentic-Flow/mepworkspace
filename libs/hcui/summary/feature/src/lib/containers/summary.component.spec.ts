@@ -8,7 +8,7 @@ import { StateService } from '../application-services/state.service';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('SummaryComponent', () => {
   const stateServiceStub = {
@@ -29,25 +29,23 @@ describe('SummaryComponent', () => {
     langChanges$: of(),
   };
 
-  const confirmationDialogStub: MepConfirmationDialogService = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {},
-    quitCreateConfirmation() {},
+    quitCreatingConfirmation() {},
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [SummaryComponent, MockComponent(SummaryNewComponent), MockComponent(PricedItemsComponent)],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
-        ],
-        imports: [RouterTestingModule],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [SummaryComponent, MockComponent(SummaryNewComponent), MockComponent(PricedItemsComponent)],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
+      ],
+      imports: [RouterTestingModule],
+    }).compileComponents();
+  }));
 
   it('should show the new summary component estimate version 2', () => {
     const stateService = TestBed.inject(StateService);
@@ -119,13 +117,13 @@ describe('SummaryComponent', () => {
 
     it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
-      const confirmationDialogStub = TestBed.inject(MepConfirmationDialogService);
+      const dialogService = TestBed.inject(MepDialogService);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
 
-      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+      const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
         afterClosed$: of(true),
       });
 
@@ -141,13 +139,13 @@ describe('SummaryComponent', () => {
 
     it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
       const fixture = TestBed.createComponent(SummaryComponent);
-      const confirmationDialogStub = TestBed.inject(MepConfirmationDialogService);
+      const dialogService = TestBed.inject(MepDialogService);
       const component = fixture.componentInstance;
       const cannotDeactivate = true;
       component.onCanDeactivateChanged(cannotDeactivate);
       fixture.detectChanges();
-
-      const confirmSpy = spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({
+      
+      const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
         afterClosed$: of(false),
       });
 

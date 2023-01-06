@@ -2,7 +2,6 @@
 // It doesn't mean this component is long.
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { UiCommonModule, WbsItemNotifier  } from '@hcworkspace/ecui/ui-common';
@@ -19,11 +18,10 @@ import { WbsItemFlags } from "../../../data/WbsItemFlags"
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
 
 // Export the setup of async beforeEach for secondary spec files to use
-export function alterCompBeforeEachAsync() {
-  TestBed.configureTestingModule({
+export async function alterCompBeforeEachAsync() {
+  await TestBed.configureTestingModule({
     imports: [
       FormsModule,
-      MatIconModule,
       RouterTestingModule,
       TranslocoTestingModule,
       UiCommonModule,
@@ -41,9 +39,9 @@ describe(AlternateComponent.name + ' part 1', () => {
   let fixture: ComponentFixture<AlternateComponent>;
   let estimate: Estimate;
 
-  beforeEach(waitForAsync(() => {
-    alterCompBeforeEachAsync();
-  }));
+  beforeEach(async() => {
+    await alterCompBeforeEachAsync();
+  });
 
   // May export this if secondaries need its logic
   beforeEach(() => {

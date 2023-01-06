@@ -45,6 +45,7 @@ namespace hcui_e2e.Pages.Takeoff
     private IReadOnlyCollection<IWebElement> _allItemsReturned => WebDriver.FindElements(_byCatalogueNumber);
     private IReadOnlyCollection<IWebElement> _allUSItemsReturned => WebDriver.FindElements(_byUSCatalogNumber);
     private IReadOnlyCollection<IWebElement> _contentSourceToSelect => WebDriver.FindElements(_byNgOptionLabel);
+    // Methods
     public void AddSearchItemIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_addToListButton);
     public void ClickAddToListButton() => ActionsHelper.Click(_addToListButton);
     public void ClickAssembliesSearch() => ActionsHelper.Click(_assembliesSearch);
@@ -64,8 +65,8 @@ namespace hcui_e2e.Pages.Takeoff
     public void WaitForCanCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCanCatalogNumber);
     public void WaitForCatalogNumberToBeClickable() => WaitHelper.WaitUntilElementToBeClickable(_allItemsReturned.ElementAt(0));
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
-    public void WaitForContentSourcesToBeVisible() => ActionsHelper.IsElementVisible(_byContentSources);
-    public void WaitForSpinnerIconToBeInvisible() => ActionsHelper.IsElementInvisible(_bySpinner);
+    public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
+    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
     public void WaitForToastMessageToNotBeVisible() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
     public void WaitForUSCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byUSCatalogNumber);

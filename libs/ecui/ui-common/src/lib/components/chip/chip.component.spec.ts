@@ -3,11 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { MatIcon, MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem, CostCenterErrorCodes, ActionChipConfig, ChipItem, BaseChipConfig, ChipTypes } from './chip.component';
 
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-// import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // import { LocalizationManager } from "common/localization/LocalizationManager"
@@ -20,28 +18,18 @@ describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ChipComponent],
       imports: [
         FormsModule,
         HttpClientModule,
-        MatIconModule,
         UiCommonModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipComponent);
@@ -85,12 +73,12 @@ describe(`Input ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ChipComponent],
-      imports: [FormsModule, HttpClientModule, MatIconModule, UiCommonModule]
-    });
-  }));
+      imports: [FormsModule, HttpClientModule, UiCommonModule]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipComponent);
@@ -379,22 +367,12 @@ describe(`Input ${ChipComponent.name}`, () => {
 //                 imports: [
 //                     FormsModule,
 //                     HttpClientModule,
-//                     MatIconModule,
 //                     CommonComponentsModule
 //                 ]
 //             });
 //         }));
 
 //         beforeEach(() => {
-
-//             // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
-//             // loader to get the SVG, but that doesn't run in karma so the icons are empty.
-//             // This results in some logged errors getting an icon by name.  Not sure how
-//             // to fix, but it doesn't break the test so ignoring it for now.
-//             WizardSvgIconCollection.register(
-//                 TestBed.get(MatIconRegistry) as MatIconRegistry,
-//                 TestBed.get(DomSanitizer) as DomSanitizer);
-
 //             fixture = TestBed.createComponent(ChipComponent);
 //             comp = fixture.componentInstance;
 //             let config = new Type1ChipConfig(false);
@@ -444,17 +422,12 @@ describe(`Input ${ChipComponent.name}`, () => {
 //                 imports: [
 //                     FormsModule,
 //                     HttpClientModule,
-//                     MatIconModule,
 //                     CommonComponentsModule
 //                 ]
 //             });
 //         }));
 
 //         beforeEach(() => {
-//             WizardSvgIconCollection.register(
-//                 TestBed.get(MatIconRegistry) as MatIconRegistry,
-//                 TestBed.get(DomSanitizer) as DomSanitizer);
-
 //             fixture = TestBed.createComponent(ChipComponent);
 //             comp = fixture.componentInstance;
 

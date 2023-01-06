@@ -62,6 +62,20 @@ export class FieldUtils {
       return before && after;
     }
 
+    static toCapitalized(text: string) {
+      const cap = (text.substring(0, 1)).toUpperCase() + text.substring(1);
+
+      return cap;
+    }
+
+    static toLocaleCapitalized(text: string) {
+      const locale = FieldUtils._comparisonLocale;
+      if (locale === "en" || locale.startsWith("en-"))
+          return FieldUtils.toCapitalized(text);
+
+      return (text.substring(0, 1)).toLocaleUpperCase(locale) + text.substring(1);
+    }
+
 
     static toLocaleNumberString(value: number): string {
         if ( ! value)

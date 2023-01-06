@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Draw a 3 segment unlinked length annotation Add To Run 1 segment- Imperial
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",

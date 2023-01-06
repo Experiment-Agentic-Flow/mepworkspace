@@ -902,6 +902,34 @@ describe('CanvasComponent', () => {
     });
   });
 
+  it('should process a toggle polar and uncount commands combo', () => {
+    const command: CanvasCommand = {
+      category: TOOL_CATEGORY.modes,
+      type: TOOL_TYPE.toggle,
+      commandsCombo: [COMMAND.togglePolarOverride, COMMAND.toggleUncounted],
+    };
+
+    component.processCommand(command);
+
+    expect(component.canvasManager.togglePolarModeOverride).toHaveBeenCalled();
+    expect(component.canvasManager.toggleDisconnect).not.toHaveBeenCalled();
+    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  });
+
+  it('should process a toggle disconnect and uncount commands combo', () => {
+    const command: CanvasCommand = {
+      category: TOOL_CATEGORY.modes,
+      type: TOOL_TYPE.toggle,
+      commandsCombo: [COMMAND.toggleDisconnect, COMMAND.toggleUncounted],
+    };
+
+    component.processCommand(command);
+
+    expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
+    expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
+    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  });
+
   it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.state,
@@ -1039,7 +1067,7 @@ describe('CanvasComponent', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
       const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
       const commandTool = { tool: { name: 'groupType' } };
       (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
       const mockModeCommand: CanvasCommand = {
@@ -1067,7 +1095,7 @@ describe('CanvasComponent', () => {
     it('should not change tool on add to run if there is no selected annotation', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(undefined);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.custom,
         command: COMMAND.addToRun,
@@ -1082,7 +1110,7 @@ describe('CanvasComponent', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
       const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
       (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.custom,

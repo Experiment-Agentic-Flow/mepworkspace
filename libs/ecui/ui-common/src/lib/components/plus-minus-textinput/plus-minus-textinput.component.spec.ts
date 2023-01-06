@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -17,16 +16,16 @@ describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
   let fixture: ComponentFixture<PlusMinusTextInputComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, TranslocoTestingModule,
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule,
         TranslocoLocaleModule.init(),],
       declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PlusMinusTextInputComponent);
@@ -176,5 +175,15 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.onButtonKeyPress(event2);
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should focus on input', () => {
+    component.onFocus()
+    expect(component.textInput.focused).toBeTruthy();
+  });
+
+  it('should focus out on input', () => {
+    component.onFocusOut()
+    expect(component.textInput.focused).toBeFalsy();
   });
 });

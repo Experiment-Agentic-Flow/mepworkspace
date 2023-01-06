@@ -1,30 +1,19 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { PanelToolbarComponent, PanelToolbarItem } from './panel-toolbar.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(PanelToolbarComponent.name, () => {
   let component: PanelToolbarComponent;
   let fixture: ComponentFixture<PanelToolbarComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [MatIconModule, UiCommonModule],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [UiCommonModule],
       declarations: [PanelToolbarComponent],
       providers: []
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PanelToolbarComponent);
