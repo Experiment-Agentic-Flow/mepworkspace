@@ -13,7 +13,7 @@ import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-d
 class WrapperComponent {
   dataSource = [
     {
-      statusDate: '2012-04-30T02:15:12.356Z',
+      statusDate: new Date('2012-04-30T02:15:12.356Z'),
     },
   ];
 }
