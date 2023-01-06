@@ -131,9 +131,9 @@ test.describe('Element Selector edit tests', () => {
 
     await expect(editButton).toBeDisabled();
 
-    const selectFirstColumn = await pageObject.getEnabledPropertiesListElements(0);
-    const selectThirdElementOfTheColumn = selectFirstColumn.nth(1);
-    await selectThirdElementOfTheColumn.click();
+    const enabledPropertiesFromFirstColumn = await pageObject.getEnabledPropertiesListElements(0);
+    const selectSecondElement = enabledPropertiesFromFirstColumn.nth(1);
+    await selectSecondElement.click();
 
     await expect(editButton).not.toBeDisabled();
 
