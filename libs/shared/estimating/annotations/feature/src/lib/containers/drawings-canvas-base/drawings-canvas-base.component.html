@@ -122,12 +122,13 @@
   <dx-popup
     id="{{ autoCountSearchResultPopupId }}"
     [visible]="isAutoCountSearchResultVisible$ | async"
-    [width]="'1088px'"
-    [height]="'600px'"
+    [width]="'calc(100% - 56px)'"
+    [height]="'calc(100% - 112px)'"
     [showTitle]="false"
     [closeOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
   >
+    <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
@@ -149,7 +150,10 @@
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search *ngIf="isAutoCountRepeatSearchVisible" (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search
+      *ngIf="isAutoCountRepeatSearchVisible"
+      (close)="onCloseAutoCountRepeatSearch()"
+    ></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
