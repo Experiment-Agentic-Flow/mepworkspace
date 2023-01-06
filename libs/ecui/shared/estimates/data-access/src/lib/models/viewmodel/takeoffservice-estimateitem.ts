@@ -28,6 +28,7 @@ export class TakeoffServiceEstimateItem {
         const estimateId = dto.estimateId;
         const estimateItemId = dto.id;
         const estimateItem = new EstimateItem(estimateId, estimateItemId);
+        estimateItem.isNormalItem = !(dto.assemblyHeaderId && !dto.assemblyMemberId);
 
         TakeoffServiceEstimateItem.parsePayload(estimateItem, dto);
 
