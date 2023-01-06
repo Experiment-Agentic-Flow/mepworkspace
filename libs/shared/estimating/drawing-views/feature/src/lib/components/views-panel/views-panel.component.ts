@@ -113,6 +113,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       userId: null,
       userName: null,
     };
+
     this.viewsFacade.createPinnedView(viewToAdd);
   }
 
