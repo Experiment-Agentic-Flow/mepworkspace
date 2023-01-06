@@ -10,7 +10,7 @@
 @import 'trimbleThemes/hcui/libraries/ng-bootstrap-overrides/tooltips.scss';
 @import 'trimbleThemes/hcui/core/font.scss';
 @import '../../../trimbleStyles/buttons.scss';
-@import '../../../trimbleStyles/inputs.scss';
+@import 'trimbleThemes/hcui/core/inputs.scss';
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
