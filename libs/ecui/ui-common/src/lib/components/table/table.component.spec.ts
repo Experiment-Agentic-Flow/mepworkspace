@@ -28,8 +28,8 @@ describe('TableComponent', () => {
     translate() { return ""},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
@@ -38,7 +38,7 @@ describe('TableComponent', () => {
         { provide: Event, useFactory: () => eventStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TableComponent);

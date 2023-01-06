@@ -12,6 +12,7 @@ import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
+import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
@@ -133,6 +134,15 @@ export class AssembliesEffects {
     )
   );
 
+  loadAssemblyItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.loadAssemblyItemsSuccess),
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
+      ),
+    { dispatch: false }
+  );
+
   moveAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.moveAssembly),
@@ -189,13 +199,27 @@ export class AssembliesEffects {
     )
   );
 
-  createAssembly$ = createEffect(
+  createAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createAssembly),
+      switchMap(() =>
+        this.assetManagerService.createAssembly().pipe(
+          map(() => {
+            return AssembliesActions.createAssemblySuccess();
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.createAssemblyFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  createAssemblySuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AssembliesActions.createAssembly),
-        switchMap(() => {
-          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
-        })
+        ofType(AssembliesActions.createAssemblySuccess),
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
       ),
     { dispatch: false }
   );
@@ -313,6 +337,22 @@ export class AssembliesEffects {
           })
         );
       })
+    )
+  );
+
+  clearInMemoryDatabase$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.clearInMemoryDatabase),
+      switchMap(() =>
+        this.assetManagerService.clearInMemoryDatabase().pipe(
+          map(() => {
+            return AssembliesActions.clearInMemoryDatabaseSuccess();
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.clearInMemoryDatabaseFailure({ error }));
+          })
+        )
+      )
     )
   );
 }

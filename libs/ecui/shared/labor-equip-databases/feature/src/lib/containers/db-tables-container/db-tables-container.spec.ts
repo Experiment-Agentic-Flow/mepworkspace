@@ -22,6 +22,11 @@ describe('LabEqDatabaseTablesContainer', () => {
     let component: LabEqDatabaseTablesContainer;
     let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 
+    const selectedDb = new LabEqDbDto();
+    selectedDb.id = 'test-id',
+    selectedDb.name = 'DB',
+    selectedDb.isDeleted = false
+
     const LabEqDbFacadeStub = <any>{
         get databases$() {
             return of([]);
@@ -29,6 +34,14 @@ describe('LabEqDatabaseTablesContainer', () => {
         get selectedDbId$() {
             return of('test-id');
         },
+
+        get selectedDb$() {
+            return of(selectedDb);
+        },
+
+        updateLabEqDb: () => { },
+        setSelectedDbID: () => { },
+        
         createTrade: () => { },
         updateTrade: () => { },
         deleteTrade: () => { },
@@ -44,6 +57,7 @@ describe('LabEqDatabaseTablesContainer', () => {
         createRateTable: () => { },
         updateRateTable: () => { },
         deleteRateTableById: () => { },
+        setSelectedRateTableId: () => {}
     };
 
     const snackBarServiceStub = <any>{
@@ -57,7 +71,7 @@ describe('LabEqDatabaseTablesContainer', () => {
     };
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
             declarations: [
                 LabEqDatabaseTablesContainer,
                 MockComponent(LabEqDbTableComponent)
@@ -100,6 +114,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
+        component.selectedDb = selectedDb;
         component.onTradeCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
     });

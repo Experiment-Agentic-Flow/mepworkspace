@@ -8,12 +8,12 @@ describe(StatusBarComponent.name, () => {
     let component: StatusBarComponent;
     let fixture: ComponentFixture<StatusBarComponent>;
   
-    beforeEach(waitForAsync(() => {
-      TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
         imports: [],
         declarations: []
       }).compileComponents();
-    }));
+    });
   
     beforeEach(() => {
       fixture = TestBed.createComponent(StatusBarComponent);

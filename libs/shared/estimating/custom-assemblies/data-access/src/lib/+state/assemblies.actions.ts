@@ -94,6 +94,8 @@ export const resetError = createAction('[Assemblies] Reset error');
 export const selectAssembly = createAction('[Assemblies] Select Assembly', props<{ assembly: Assembly }>());
 
 export const createAssembly = createAction('[Assemblies] Create Assembly');
+export const createAssemblySuccess = createAction('[Assemblies] Create Assembly Success');
+export const createAssemblyFailure = createAction('[Assemblies] Create Assembly Failure', props<{ error: any }>());
 
 export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ name: string }>());
 export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly }>());
@@ -143,3 +145,10 @@ export const moveFolderSuccess = createAction(
   props<{ movedFolder: AssemblyFolder }>()
 );
 export const moveFolderFailure = createAction('[Assemblies] Move Folder Failure');
+
+export const clearInMemoryDatabase = createAction('[Assemblies] Clear In Memory Database');
+export const clearInMemoryDatabaseSuccess = createAction('[Assemblies] Clear In Memory Database Success');
+export const clearInMemoryDatabaseFailure = createAction(
+  '[Assemblies] Clear In Memory Database Failure',
+  props<{ error: any }>()
+);

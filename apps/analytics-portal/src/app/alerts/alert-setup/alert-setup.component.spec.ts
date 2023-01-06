@@ -14,9 +14,6 @@ import { ErrorService } from 'apps/analytics-portal/src/app/services/error.servi
 import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
-import { CatalogViewModel } from '../../models/catalog-view-model';
-import { CustomerRole } from '../../models/customer-role';
-import { CompanyRole } from '../../models/company-role';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { BsDatepickerInputDirective, BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { MockDirective } from 'ng-mocks';
@@ -576,12 +573,12 @@ describe('AlertSetupComponent', () => {
       {
         id: 1,
         name: 'name1',
-        role: CompanyRole.Manufacturer
+        role: 'Manufacturer'
       },
       {
         id: 2,
         name: 'name2',
-        role: CompanyRole.Manufacturer
+        role: 'Manufacturer'
       }
     ];
     component.selectAllCompanies();
@@ -726,10 +723,6 @@ describe('AlertSetupComponent', () => {
     component.onScroll({end: 99});
 
     expect(component.catalogNumberBuffer.length).toEqual(100);
-  });
-
-  it('should return Manufacturer from GetRoleName for the manufacturer role', () =>{
-    expect(component.getRoleName(CompanyRole.Manufacturer)).toEqual('Manufacturer');
   });
 
   it('should return all from catalogsSelected if all catalogs are selected', () => {
