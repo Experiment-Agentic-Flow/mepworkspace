@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/core/font.scss';
 @import '../../../../../../../../../trimbleStyles/colors.scss';
-@import '../../../../../../../../../trimbleStyles/inputs.scss';
+@import 'trimbleThemes/hcui/core/inputs.scss';
 
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
