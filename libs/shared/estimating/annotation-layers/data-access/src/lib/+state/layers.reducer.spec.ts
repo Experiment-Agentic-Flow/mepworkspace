@@ -336,6 +336,7 @@ describe('Layers Reducer', () => {
             deleted: false,
           },
         ],
+        activeLayerId: 'test-layer',
         selectedLayerId: 'layer-1',
         isLayerDeleteInProgress: true,
       };
@@ -357,6 +358,7 @@ describe('Layers Reducer', () => {
             deleted: true,
           },
         ],
+        activeLayerId: 'test-layer',
         selectedLayerId: null,
         isLayerDeleteInProgress: false,
       };

@@ -11,17 +11,13 @@ const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => 
 
 const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
 
-const allSortedLayers = createSelector(getLayersState, (state: LayersState) => {
+const getAllSortedLayers = createSelector(getLayersState, (state: LayersState) => {
   const layers = [...state.layers];
   layers.sort((a, b) => ((a && a.nodeName) || 'Z').localeCompare((b && b.nodeName) || 'Z'));
   return layers;
 });
 
-const getAllLayers = createSelector(allSortedLayers, (sortedLayers: LayerNode[]) => {
-  return sortedLayers;
-});
-
-const getActiveLayers = createSelector(allSortedLayers, (sortedLayers: LayerNode[]) =>
+const getActiveLayers = createSelector(getAllSortedLayers, (sortedLayers: LayerNode[]) =>
   sortedLayers.filter((layer) => !layer.deleted)
 );
 
@@ -54,7 +50,7 @@ export const layersQuery = {
   getCurrentForestId,
   getCurrentTreeId,
   getCurrentTree,
-  getAllLayers,
+  getAllSortedLayers,
   getActiveLayers,
   isPopupVisible,
   isManageLayersVisible,
