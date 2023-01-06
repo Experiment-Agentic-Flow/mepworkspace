@@ -5,7 +5,7 @@
   (keydown)="onKeyupRowClicked($event)">
   <div class="col h-100" [ngStyle]="{'background-color': backgroundColor }">
     <div class="row h-100 align-items-center" (click)="onExpandOrCollapseClick()"
-      [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNumber) + 'px', 'background-color': getRowBackroundColor() }">
+      [ngStyle]="{ 'padding-left': getRowPadding(wbs) + 'px', 'background-color': getRowBackroundColor() }">
       <div class="col-auto pl-2 pr-3">
         <div class="row align-items-end">
           <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" tabindex="0" class="col-auto text-center"

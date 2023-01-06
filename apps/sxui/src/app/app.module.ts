@@ -39,8 +39,11 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
 import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
@@ -195,8 +198,8 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedNavigationFeatureModule,
-    SharedNavigationDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationNavigationFeatureModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig),

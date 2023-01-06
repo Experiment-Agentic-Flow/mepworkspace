@@ -24,7 +24,7 @@ export class PanelToolbarHelper {
           nameKey = FieldPath.downCaseIdentifierFirstCharacter(pti.name);
           key = prefix + nameKey + '.itemCaption';
           caption = translation.translate(key);
-          if (caption != key)
+          if (caption === key)
             console.log("PanelToolbarHelper itemCaption - translation error");
         }
 

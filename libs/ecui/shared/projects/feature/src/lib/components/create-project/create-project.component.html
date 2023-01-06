@@ -16,7 +16,7 @@
         </div>
         <!-- Title -->
         <div class="step-indicator center-item">
-          <mat-icon svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
+          <img src="assets/images/est-wizard-steps-1-complete.svg"/>
         </div>
         <!-- Project Name Field -->
         <div style="margin-top: 1em; margin-bottom: 2em">
@@ -199,7 +199,7 @@
 
           <div>
             <div class="step-indicator center-item">
-              <mat-icon svgIcon="wizard:eststep20f2complete" inline="true"></mat-icon>
+              <img src="assets/images/est-wizard-steps-2-complete.svg" inline="true"/>
             </div>
           </div>
 
@@ -441,7 +441,7 @@
           id="previous"
           text="{{tl('previousButton')}}" 
           title="{{tl('previousButton')}}"
-          [svgIcon]="'wizard:leftarrow'"
+          [svgIcon]="'wizard-button-left-arrow.svg'"
           [rightIcon]="false"
           (onButton)="previous()"
         ></primary-button>
@@ -454,7 +454,7 @@
           id="next"
           text="{{tl('nextButton')}}" 
           title="{{tl('nextButton')}}"
-          [svgIcon]="'wizard:rightarrow'"
+          [svgIcon]="'wizard-button-right-arrow.svg'"
           (onButton)="next()"
           [disabled]="disabled"
         ></primary-button>
@@ -465,7 +465,7 @@
           id="next"
           text="{{tl('createButton')}}" 
           title="{{tl('createButton')}}"
-          [svgIcon]="'wizard:rightarrow'"
+          [svgIcon]="'wizard-button-right-arrow.svg'"
           (onButton)="next()"
           [disabled]="disabled"
         ></primary-button>

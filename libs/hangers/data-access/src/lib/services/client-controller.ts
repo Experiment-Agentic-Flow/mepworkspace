@@ -5,7 +5,7 @@
 //import { DotNetRequestMessageService } from '@calculationworkspace/web-browser-bridge';
 import { TransferStatus } from '../models/transfer-status.model';
 import { Injectable } from '@angular/core';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Injectable({ providedIn: 'root' })
 export class ClientController {

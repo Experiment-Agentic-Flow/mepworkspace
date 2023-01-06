@@ -35,7 +35,7 @@ export class AccessGuard implements CanActivate {
 
           //Note: we need to think about doing this here
           if (isLicenseCheckedOut && isSessionAcquired) {
-            return this.buildTree(ROUTE_PATHS.LIBRARIES);
+            return this.buildTree(ROUTE_PATHS.ESTIMATES);
           }
           
           if (!isTermsAccepted) {

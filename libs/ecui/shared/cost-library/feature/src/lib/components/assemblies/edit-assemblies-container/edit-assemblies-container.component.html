@@ -22,10 +22,7 @@
             [moreMenuItems]="moreMenuItems"
             (onMoreMenuItem)="moreMenuItemSelectedOnMember($event)"
             (onRowOrderChange)="onMembersRowOrderChange()"
-            leftIcon="common:emptystatevariableandmember"
-            emptyTableTitle="{{ tl('costLibrary.createAssembly.emptyCard.noMembers1') }}"
-            emptyTableMessage="{{ tl('costLibrary.createAssembly.emptyCard.noMembers2') }}"
-            [iconSize]="'120px'"
+            [emptyStateData]="emptyStateDataMembers"
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
             [getRowInfo]="tableGetRowInfo"
@@ -52,10 +49,7 @@
             [moreMenuItems]="moreMenuItems"
             (onMoreMenuItem)="moreMenuItemSelectedOnVariable($event)"
             (onRowOrderChange)="onVariablesRowOrderChange()"
-            leftIcon="common:emptystatevariableandmember"
-            emptyTableTitle="{{ tl('costLibrary.createAssembly.emptyCard.noVariable1') }}"
-            emptyTableMessage="{{ tl('costLibrary.createAssembly.emptyCard.noVariable2') }}"
-            [iconSize]="'120px'"
+            [emptyStateData]="emptyStateDataVariables"
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
             [notSortable]="true"               
@@ -218,11 +212,10 @@
       >
         <div class="row h-100" style="margin: 75px; align-items: center; align-self: center">
           <div class="col-auto" id="no-assemblies-icon">
-            <mat-icon
-              svgIcon="common:emptystatedetailspanel"
+            <img
+              src="assets/images/empty-details-panel.svg"
               style="margin-right: 5px; width: 120px; height: 100px"
-              inline="true"
-            ></mat-icon>
+            />
           </div>
           <div id="no-assemblies-text" class="col m-2">
             <div class="row">

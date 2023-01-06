@@ -455,4 +455,14 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
+  describe('enableRenderPDFOnCanvas$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RenderPdfOnCanvas: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableRenderPDFOnCanvas$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

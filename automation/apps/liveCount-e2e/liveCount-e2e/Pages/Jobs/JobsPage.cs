@@ -28,7 +28,7 @@ namespace liveCount_e2e.Pages.Jobs
       public IReadOnlyCollection<IWebElement> AllJobsDisplayed => WebDriver.FindElements(_byAllJobsDisplayed);
 
     //Methods
-      public void ClickCreateJobButton() => ActionsHelper.Click(CreateJobButton);
+      public void ClickCreateJobButton() => ActionsHelper.Click(_byCreateJobButton);
       public void ClickDeleteJobButton() => ActionsHelper.Click(DeleteJobButton);
       public void ClickFirstJobDisplayed() => ActionsHelper.Click(AllJobsDisplayed.ElementAt(0));
       public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(AllJobsDisplayed, _byAllJobsCreatedDate);

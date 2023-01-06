@@ -12,7 +12,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: 'e7e64ec7-9d98-4532-939f-2c55bb494135',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',

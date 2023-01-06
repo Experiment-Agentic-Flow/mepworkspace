@@ -1,5 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Subject } from 'rxjs';
@@ -11,7 +10,10 @@ import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-common';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -21,17 +23,22 @@ import { takeUntil } from 'rxjs/operators';
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
-  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
-  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+  unlinkDetails: {itemId: string, annotationGroupId: string};
+  selectedAnnotationGroup: AnnotationGroup;
 
-  selectedEstimateItem: EstimateItem;
+  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
+  @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
+  @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+  
+  @Input() selectedEstimateItem: EstimateItem;
+
   constructor(
     private stateService: StateService,
-    private annotationsFacade: AnnotationsFacade,
     public readonly unitRepository: UnitRepository,
     private multiWindowService: MultiWindowService,
     private canvasManager: CanvasManager,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private translation: TranslocoService,
   ) {}
 
   ngOnInit(): void {
@@ -47,9 +54,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(loaded => {
+    this.activeCanvasService.areAnyAnnotationsLoaded$.pipe(take(2)).subscribe(loaded => {
       if(loaded && this.selectedEstimateItem) {
-        this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.id], true);
+        this.canvasManager.selectAllObjectsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
       }
     });
 
@@ -57,7 +64,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       if(value.event === "estimateItemSelected"){
         this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
         this.selectedEstimateItem.fromDto(value.data);
-        this.canvasManager.selectAllObjectsByTakeoffIds([value.data.id], true);
+
+        this.stateService.selectEstimateItem(this.selectedEstimateItem);
+        this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
       }
     });
   }
@@ -70,7 +79,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
       case CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack: {
         if (e.data.length > 0) {
-          this.annotationsFacade.saveAnnotationGroupsByAction(e.data);
+          this.stateService.saveAnnotationGroupsByAction(e.data);
         }
         break;
       }
@@ -82,7 +91,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+    this.stateService.saveNonTakeoffAnnotations(annotationGroup);
   }
 
   onToggleSpinner(value: boolean) {
@@ -94,6 +103,44 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe.next();
+  }
+
+  isInvalidLink(isInvalid: boolean) {
+    if (isInvalid) {
+      this.showOkModal(this.annotationCantLinkModal)
+    }
+  }
+
+  showOkModal(modal: BsSimpleModalComponent) {
+    if (modal) {
+      const data = new BaseModalData();
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
+
+      data.title = this.translation.translate("canvasSidePanel.cantLinkAnnotationTitle");
+      data.paragraphs = [this.translation.translate("canvasSidePanel.cantLinkAnnotationDescription")];
+
+      data.okText = this.translation.translate('ok');
+
+      modal.init(data);
+      modal.show();
+    }
+  }
+
+  onSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
+    if (selectedAnnotationGroup) {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    }
+  }
+
+  onCanvasAnnotationsDeleted({ itemId }) {
+    if (itemId) {
+      let randomGuid = Guid.create().toString();
+      let unlinkItemId = `${itemId}_${randomGuid}`;
+      this.unlinkDetails = { itemId: unlinkItemId,  annotationGroupId: this.selectedAnnotationGroup.id };
+      this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
+    }
   }
 }

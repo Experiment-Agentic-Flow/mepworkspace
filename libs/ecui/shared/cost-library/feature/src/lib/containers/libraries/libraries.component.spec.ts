@@ -56,8 +56,8 @@ describe(LibrariesComponent.name, () => {
     updateWbsType() { }
   };
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         LibrariesComponent,
         CostLibrariesComponent,
@@ -91,7 +91,7 @@ describe(LibrariesComponent.name, () => {
         { provide: CostLibraryConfig, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LibrariesComponent);

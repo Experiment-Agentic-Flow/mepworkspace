@@ -10,14 +10,12 @@ import {
   Component,
   ContentChildren,
   forwardRef,
-  Input,
   QueryList,
   TemplateRef,
 } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-import { EMPTY, Subject } from 'rxjs';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -46,10 +44,6 @@ describe('CreateCustomItemComponent', () => {
     },
   };
 
-  const stateServiceStub = MockService(StateService, {
-    priceAndLaborUnitFeatureEnabled$: EMPTY,
-  });
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, MockModule(NgSelectModule), FormsModule, ReactiveFormsModule],
@@ -62,7 +56,6 @@ describe('CreateCustomItemComponent', () => {
       providers: [
         DecimalPipe,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   });
@@ -818,12 +811,8 @@ describe('CreateCustomItemComponent', () => {
   describe('Price and Labor Unit', () => {
     let fixture: ComponentFixture<CreateCustomItemComponent>;
     let component: CreateCustomItemComponent;
-    let priceAndLaborUnitFeatureEnabledSubject: Subject<boolean>;
 
     beforeEach(() => {
-      priceAndLaborUnitFeatureEnabledSubject = new Subject();
-      const stateService = TestBed.inject(StateService);
-      stateService.priceAndLaborUnitFeatureEnabled$ = priceAndLaborUnitFeatureEnabledSubject.asObservable();
       fixture = TestBed.createComponent(CreateCustomItemComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -832,44 +821,7 @@ describe('CreateCustomItemComponent', () => {
       );
     });
 
-    describe('Feature flag', () => {
-      it('should not show price and labor unit as separate if price and labor unit split feature flag is not enabled', () => {
-        priceAndLaborUnitFeatureEnabledSubject.next(false);
-        fixture.detectChanges();
-
-        const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'));
-        const laborUnitField = fixture.debugElement.query(By.css('#txtLaborQuantity'));
-        expect(priceUnitField).toBeNull();
-        expect(laborUnitField).toBeNull();
-      });
-
-      it('should show price and labor unit as separate if price and labor unit split feature flag is enabled', () => {
-        priceAndLaborUnitFeatureEnabledSubject.next(true);
-        fixture.detectChanges();
-
-        const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'));
-        const laborUnitField = fixture.debugElement.query(By.css('#txtLaborQuantity'));
-        expect(priceUnitField).not.toBeNull();
-        expect(laborUnitField).not.toBeNull();
-      });
-
-      it('should assign price unit value to price per value if price and labor unit split feature flag is enabled', () => {
-        priceAndLaborUnitFeatureEnabledSubject.next(true);
-        fixture.detectChanges();
-
-        component.customItemForm.controls['priceQuantity'].setValue(3);
-        component.onFormSubmit();
-
-        expect(component.customItemForm.value.pricePer).toEqual(3);
-      });
-    });
-
     describe('Format Price and Labor Unit', () => {
-      beforeEach(() => {
-        priceAndLaborUnitFeatureEnabledSubject.next(true);
-        fixture.detectChanges();
-      });
-
       it('should change price unit value is 1 if entered price unit value is not valid', () => {
         const priceUnitField = fixture.debugElement.query(By.css('#txtPriceQuantity'))
           .nativeElement as HTMLInputElement;

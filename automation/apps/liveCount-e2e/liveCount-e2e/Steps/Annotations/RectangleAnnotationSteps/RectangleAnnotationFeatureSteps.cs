@@ -245,6 +245,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator validates the toaster")]
     public void ThenTheEstimatorValidatesTheToaster()
     {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/estimating/autocount/data-access",
   "sourceRoot": "libs/shared/estimating/autocount/data-access/src",
   "prefix": "hcworkspace",
   "targets": {

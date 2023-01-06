@@ -55,7 +55,6 @@ describe('SummaryGridNaElectricalConfig', () => {
       'discountMultiplier',
       'netPrice',
       'labor',
-      'priceLaborUnitDisplayValue',
       'priceQuantity',
       'laborQuantity',
       'priceTotal',

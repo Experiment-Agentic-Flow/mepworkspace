@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingViewCanvasToolbarComponent } from './drawing-view-canvas-toolbar.component';
-import { StateService } from '../../application-services/state.service';
 import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { DrawingViewCanvasToolbarComponent } from './drawing-view-canvas-toolbar.component';
 
 describe('DrawingViewCanvasToolbarComponent', () => {
   let component: DrawingViewCanvasToolbarComponent;
@@ -20,7 +20,10 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'commandId' } as CanvasCommand]);
+    (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
+    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
+    (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'modeToolId' } as CanvasCommand]);
+    (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcutToolId' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -43,9 +46,24 @@ describe('DrawingViewCanvasToolbarComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should have not takeoff tools', () => {
-      expect(component.nonTakeoffTools).toContain({ id: 'commandId' } as CanvasCommand);
+    it('should have detached takeoff tools', () => {
+      expect(component.takeoffTools).toContain({ id: 'takeoffToolId' } as CanvasCommand);
+      expect(toolsService.getTakeoffTools).toHaveBeenCalledWith(true);
+    });
+
+    it('should have detached non-takeoff tools', () => {
+      expect(component.nonTakeoffTools).toContain({ id: 'nonTakeoffToolId' } as CanvasCommand);
       expect(toolsService.getNonTakeoffTools).toHaveBeenCalledWith(true);
+    });
+
+    it('should have detached mode tools', () => {
+      expect(component.modeTools).toContain({ id: 'modeToolId' } as CanvasCommand);
+      expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
+    });
+
+    it('should have detached shortcut tools', () => {
+      expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
+      expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
     });
 
     [true, false].forEach((enableDetachedWindowSelect) => {
@@ -64,7 +82,7 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe from observable collections', () => {
-      const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
+      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 

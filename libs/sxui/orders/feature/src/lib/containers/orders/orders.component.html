@@ -13,8 +13,6 @@
       <mep-sxui-order-details
         (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
         (detailsChanged)="onOrderDetailsChanged($event)"
-        (statusChanged)="onOrderStatusChanged($event)"
-        (emailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"
         [syncOrderEnabled]="isOrdered"
       ></mep-sxui-order-details>
@@ -24,6 +22,7 @@
       <mep-sxui-order-items
         [order]="order"
         [syncToERPButtonEnabled]="isOrdered"
+        [isOrderSaved] = "isOrderSaved"
         (synOrderButtonClicked)="onSynOrderButtonClicked()"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"

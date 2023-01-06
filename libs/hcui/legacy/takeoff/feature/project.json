@@ -1,5 +1,4 @@
 {
-  "root": "libs/hcui/legacy/takeoff/feature",
   "sourceRoot": "libs/hcui/legacy/takeoff/feature/src",
   "projectType": "library",
   "prefix": "mep",

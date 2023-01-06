@@ -1,9 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
-import { MatIcon, MatIconModule } from "@angular/material/icon";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper, createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper, createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 
 import { InnerFilterComponent } from "./inner-filter.component"
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -23,25 +22,16 @@ describe(InnerFilterComponent.name, () => {
     let component: InnerFilterComponent;
     let fixture: ComponentFixture<InnerFilterComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-          imports: [MatIconModule, RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
           declarations: [
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
               InnerFilterComponent, FilterConditionComponent
             ]
-        }).overrideModule(MatIconModule, {
-          remove: {
-             declarations: [MatIcon],
-             exports: [MatIcon]
-          },
-          add: {
-              declarations: [MockMatIconComponent],
-              exports: [MockMatIconComponent]
-         }
-         })
+        })
         .compileComponents();
-      }));
+      });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(InnerFilterComponent);
@@ -200,16 +190,16 @@ describe(InnerFilterComponent.name + ' - condition', () => {
   let component: InnerFilterComponent;
   let fixture: ComponentFixture<InnerFilterComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [MatIconModule, RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
           CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
           InnerFilterComponent, FilterConditionComponent
         ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(InnerFilterComponent);

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/estimating/estimates/feature",
   "sourceRoot": "libs/shared/estimating/estimates/feature/src",
   "prefix": "mep",
   "targets": {

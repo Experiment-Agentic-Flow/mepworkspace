@@ -9,8 +9,8 @@
 
 .section-title {
   color: #007bff;
-  font-size: 16px;
-  font-weight: 300;
+  font-size: 20px;
+  font-weight: 400;
   cursor: default;
 }
 
@@ -190,4 +190,9 @@ tbody tr {
   margin-right: 16px;
   position: relative;
   top: 8px;
+}
+
+.ellipses {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

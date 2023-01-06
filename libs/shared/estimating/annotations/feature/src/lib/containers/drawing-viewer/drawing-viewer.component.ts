@@ -5,7 +5,7 @@ import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framew
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -37,9 +37,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
   drawings$: Observable<any>;
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingAndScale$: Observable<Drawing>;
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
@@ -54,6 +52,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   ];
   readonly unsubscribe = new Subject();
   displayCanvasToolbar = false;
+  isScaleNotSetOrIso = true;
   activeStyle: any;
 
   constructor(
@@ -104,6 +103,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
       .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
+
+        const scaleType = this.activeDrawing?.scale?.scaleType;
+        this.isScaleNotSetOrIso = scaleType != null ? scaleType == ScaleType.NoScale : true;
 
         if (this.drawingChanged) {
           this.resetAnnotations(drawing.id, this.drawingChanged);
@@ -160,7 +162,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   defineObservables() {
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
       map(([allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
@@ -224,10 +226,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
-
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
-  }
 
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);

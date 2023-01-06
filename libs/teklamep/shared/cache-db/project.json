@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/shared/cache-db",
   "sourceRoot": "libs/teklamep/shared/cache-db/src",
   "prefix": "hcworkspace",
   "targets": {

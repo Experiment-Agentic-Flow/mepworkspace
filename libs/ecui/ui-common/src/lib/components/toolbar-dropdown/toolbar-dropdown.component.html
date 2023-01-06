@@ -12,17 +12,17 @@
             >
               {{ estimate?.name | uppercase }}
             </div>
-            <div class="col-auto" *ngIf="estimateDtos?.length">
-              <mat-icon
+            <div class="col-auto" *ngIf="estimateDtos?.length" style="padding-top: 5px">
+              <svg-icon
                 tabindex="0"
-                [svgIcon]="'wizard:chevrondown'"
+                src="assets/images/wizard-chevron-down.svg"
+                [svgStyle]="{ fill: '#005f9e' }"
                 style="margin-top: 10px; cursor: pointer;"
                 class="flexColumnStatic dropdown-toggle"
-                [ngClass]="iconClass"
                 (click)="toggleHeaderDropdown()"
                 (focusout)="onFocusOut($event)"
                 click-on-enter-or-space
-              ></mat-icon>
+              ></svg-icon>
             </div>
           </div>
         </div>

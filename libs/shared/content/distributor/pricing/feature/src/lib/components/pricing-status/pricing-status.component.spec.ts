@@ -12,33 +12,31 @@ describe('PricingStatusComponent', () => {
   let component: PricingStatusComponent;
   let fixture: ComponentFixture<PricingStatusComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const pricingStatusServiceStub = MockService(PricingStatusService, {
-        pricingStatuses$: of(undefined),
-      });
+  beforeEach(waitForAsync(() => {
+    const pricingStatusServiceStub = MockService(PricingStatusService, {
+      pricingStatuses$: of(undefined),
+    });
 
-      const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-        pricingRequestCompleted: () => {},
-      });
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      pricingRequestCompleted: () => {},
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
-        declarations: [PricingStatusComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          {
-            provide: PricingStatusService,
-            useFactory: () => pricingStatusServiceStub,
-          },
-          {
-            provide: DistributorPricingFacade,
-            useFactory: () => distributorPricingFacadeStub,
-          },
-        ],
-      });
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [PricingStatusComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: PricingStatusService,
+          useFactory: () => pricingStatusServiceStub,
+        },
+        {
+          provide: DistributorPricingFacade,
+          useFactory: () => distributorPricingFacadeStub,
+        },
+      ],
+    });
+  }));
 
   it('should create', () => {
     fixture = TestBed.createComponent(PricingStatusComponent);
@@ -102,7 +100,11 @@ describe('PricingStatusComponent', () => {
       });
 
       it('should emit hidden event with success and not final', () => {
-        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({ isSuccess: true, isFinal: false });
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({
+          isSuccess: true,
+          isPartialSuccess: undefined,
+          isFinal: false,
+        });
       });
     });
 
@@ -163,7 +165,44 @@ describe('PricingStatusComponent', () => {
       });
 
       it('should emit a hidden event with success and final', () => {
-        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({ isSuccess: true, isFinal: true });
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({
+          isSuccess: true,
+          isPartialSuccess: undefined,
+          isFinal: true,
+        });
+      });
+
+      it('should send pricing request is completed', () => {
+        expect(distributorPricingFacade.pricingRequestCompleted).toHaveBeenCalled();
+      });
+    });
+
+    describe('ItemPriceUpdatesPartiallyApplied', () => {
+      let distributorPricingFacade: DistributorPricingFacade;
+      beforeEach(() => {
+        distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+        const pricingStatusesSubject = new BehaviorSubject(PricingStatuses.DistributorPricesRequested);
+        const pricingStatusService = TestBed.inject(PricingStatusService);
+        pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
+        spyOn(distributorPricingFacade, 'pricingRequestCompleted');
+        fixture = TestBed.createComponent(PricingStatusComponent);
+        fixture.detectChanges();
+        spyOn(fixture.componentInstance.hidden, 'emit');
+        pricingStatusesSubject.next(PricingStatuses.ItemPriceUpdatesPartiallyApplied);
+        fixture.detectChanges();
+      });
+
+      it('should not show overlay panel', () => {
+        const statusContainer = fixture.debugElement.query(By.css('.status-container'));
+        expect(statusContainer).toBeNull();
+      });
+
+      it('should emit a hidden event with partial success and final', () => {
+        expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({
+          isSuccess: false,
+          isPartialSuccess: true,
+          isFinal: true,
+        });
       });
 
       it('should send pricing request is completed', () => {
@@ -196,7 +235,11 @@ describe('PricingStatusComponent', () => {
           });
 
           it('should emit hidden event with failure and final', () => {
-            expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({ isSuccess: false, isFinal: true });
+            expect(fixture.componentInstance.hidden.emit).toHaveBeenCalledWith({
+              isSuccess: false,
+              isPartialSuccess: undefined,
+              isFinal: true,
+            });
           });
 
           it('should update the pricing request as being completed', () => {

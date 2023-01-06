@@ -4,9 +4,7 @@
             <tr>
                 <!-- centerVertical is required to center img -->
                 <td style="justify-content: center" class="centerVertical">
-                    <!--<mat-icon [svgIcon]="icon" style="margin-right: 5px; height: 100px" [style.width]="iconWidth"></mat-icon>
-                    Another way to show SVG w/o the annoying warning of common:emptystateitem not found during UT
-                    Can turn into SvgImgComponent; some SVGs have English titles -->
+                    <!-- Can turn into SvgImgComponent; some SVGs have English titles -->
                     <img src="{{'../assets/images/' + icon}}" [style.width]="iconWidth" />
                 </td>
                 <td *ngIf="isHorizontal">

@@ -12,13 +12,13 @@
             <div style="border: 1px solid rgba(0,0,0,.2); height: 32px; margin: 1px">
                 <!-- For some reason, clicking arrow doesn't add show to ul, hence its dropdown is still hidden 
                     Possibly caused by inside a Bootstrap dropdown???
-                <bs-combo-box [itemsSource]="conditions" keyPath="id" textPath="name" icon="wizard:chevrondown"
+                <bs-combo-box [itemsSource]="conditions" keyPath="id" textPath="name" icon="wizard-chevron-down.svg"
                     height="100%" width="256px" menuWidth="100%" placeholder="Select an item"></bs-combo-box>-->
                 <combo-box 
                     id="{{id}}-conds"
                     includeMagicLabel="false"
                     alwaysShowLabel="false"
-                    icon="wizard:chevrondown"
+                    icon="wizard-chevron-down.svg"
                     [isSvgIcon]="true"
                     textAlign="left"
                     [source]="conditions"

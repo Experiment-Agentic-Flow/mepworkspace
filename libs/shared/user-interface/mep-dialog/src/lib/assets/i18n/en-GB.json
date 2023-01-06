@@ -1,0 +1,12 @@
+{
+  "ok": "OK",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesDelete": "Yes, Delete",
+  "cancelButton": "Cancel",
+  "quitEdit": "Quit Editing?",
+  "warningQuit": "Changes you made will not be saved",
+  "yesQuit": "Yes, Quit",
+  "keepEditing": "Keep Editing",
+  "quitCreate": "Quit Creating?",
+  "keepCreating": "Keep Creating"
+}

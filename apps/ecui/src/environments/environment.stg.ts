@@ -61,6 +61,7 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
+  measurementReportURI: 'https://stg-services.trimbleplatform.ninja/measurementreports',
   get estimateDataURI() {
     return 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate';
   },
@@ -124,6 +125,7 @@ export const environment = {
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
+    renderPDFOnCanvas: false,
   },
 };
 

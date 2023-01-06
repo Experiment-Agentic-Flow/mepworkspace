@@ -1,27 +1,34 @@
 import { Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { FormatParse, ModalUrlService, TranslationUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import {
+  FormatParse,
+  ModalUrlService,
+  TranslationUtils,
+  TranslationLanguageChanged,
+  FieldPath,
+} from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
 import { watch } from 'rxjs-watcher';
-import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { MultiWindowService } from 'ngx-multi-window';
+import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 
 @Component({
   selector: 'twine-root',
@@ -55,7 +62,7 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
-  twine_2DTO = "Twine_2DTO";
+  twine_2DTO = 'Twine_2DTO';
   twine_Estimate = 'Twine_Estimate';
 
   alive = true;
@@ -64,7 +71,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
-  closeTabs: string = "closeTabs";
+  closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
   // Or just use {id, name} instead
   estimate: Estimate;
@@ -73,6 +80,10 @@ export class AppComponent implements OnInit {
   }
   estimateDtos: MEPEstimateDto[];
   idleTimeout: number = 0;
+  browserRefresh = 'browserRefresh';
+  knownWindowsList: KnownAppWindow[];
+  estimateId: string;
+  disableApplication = false;
 
   clickMenuExpandCollapse() {
     this.navigationFacade.setIsSidebarExpanded(!this.isMenuExpanded);
@@ -82,6 +93,28 @@ export class AppComponent implements OnInit {
   navMenuWidth() {
     if (this.isMenuExpanded) this.menuWidth = this.menuWidths[0];
     else this.menuWidth = this.menuWidths[1];
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnloadHandler(event: FocusEvent): void {
+    this.saveAndClearTabMultiWindowService();
+    localStorage.setItem(this.closeTabs, 'true');
+  }
+
+  @HostListener('window:unload', ['$event'])
+  unloadHandler(event: FocusEvent): void {
+    this.saveAndClearTabMultiWindowService();
+    localStorage.removeItem(this.closeTabs);
+    localStorage.removeItem(this.browserRefresh);
+  }
+
+  private saveAndClearTabMultiWindowService() {
+    let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+    if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
+      localStorage.setItem(this.estimateId + "-parentTabId", undefined);
+    }
+    this.multiWindowService.saveWindow();
+    this.multiWindowService.clear();
   }
 
   constructor(
@@ -101,7 +134,8 @@ export class AppComponent implements OnInit {
     private navigationFacade: NavigationFacade,
     private stateService: StateService,
     private multiWindowService: MultiWindowService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private userAppSettingManager: UserAppSettingManager
   ) {
     this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
@@ -112,7 +146,9 @@ export class AppComponent implements OnInit {
     this.eulaURL = '/eula';
     let drawingsMenu;
 
-    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) => this.languageChanged(event));
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) =>
+      this.languageChanged(event)
+    );
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -121,12 +157,12 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      if((event.url === this.graphicalTakeoffURL) || (event.url === this.settingsURL) || (event.url === this.drawingsURL)) {
-        this.showRightNavMenu = false;        
+      if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL || event.url === this.drawingsURL) {
+        this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
       }
-      drawingsMenu = this.graphicalTakeoffMenuItems.find(f=>f.featureName === this.twine_2DTO);
+      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.twine_2DTO);
       if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
         if (!this.featureMenuItems.includes(drawingsMenu)) {
           let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
@@ -139,26 +175,21 @@ export class AppComponent implements OnInit {
       }
       this.showEstimateHeader(undefined);
     });
-    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
-      if(event.key == "closeTabs" && event.newValue == "true"){
-        window.close();
+
+    router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        localStorage.setItem(this.browserRefresh, JSON.stringify(!router.navigated));
       }
     });
-    window.addEventListener('beforeunload', ()=>{
-      /** Setting to close all opened tabs when closing the window */
-       localStorage.setItem(this.closeTabs,"true");
-      });
-    window.addEventListener('unload', ()=>{
-      localStorage.removeItem(this.closeTabs);
-      });
   }
 
   ngOnInit() {
-    if (this.idleTimeout > 0) {
-      // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
-      //  if (isTimedOut) this.signOut();
-      // });
-    }
+    //condition not used hence commented
+    // if (this.idleTimeout > 0) {
+    // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
+    //  if (isTimedOut) this.signOut();
+    // });
+    // }
     this.removeApstrinic();
 
     this.mepAuthenticateFacade.sessionAcquired$
@@ -173,7 +204,6 @@ export class AppComponent implements OnInit {
         watch('LR setup')
       )
       .subscribe(([x, lr]) => {
-
         this.userName = x.name;
         this.userEmail = x.email;
         localStorage.setItem('userName', this.userName);
@@ -223,18 +253,28 @@ export class AppComponent implements OnInit {
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (/*valid &&*/ flagsLoaded && data != null) {
             localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
+            let selectedNavMenu: string;
+            this.userAppSettingManager
+              .getSettings()
+              .pipe(take(1))
+              .subscribe((userDataModelValue) => {
+                selectedNavMenu = userDataModelValue.selectedNavMenu;
+              });
+
             if (data['Twine_Estimate'] && data['Twine_CostLib']) {
-              if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
-                this.featureMenuItems.find((data) => {
-                  if (data.featureName === 'Twine_Estimate') data.selected = true;
-                });
-              } else if (this.location.path().match(this.projectURL)) {
+              if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
                 this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_Project') data.selected = true;
                 });
-              } else {
+              } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
                 this.featureMenuItems.find((data) => {
                   if (data.featureName === 'Twine_CostLib') data.selected = true;
+                });
+              } else {
+                this.featureMenuItems.find((data) => {
+                  if (data.featureName === 'Twine_Estimate') {
+                    data.selected = true;
+                  }
                 });
               }
             } else if (
@@ -280,9 +320,10 @@ export class AppComponent implements OnInit {
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       this.showEstimateHeader(estimate);
     });
-    
+
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
-      if(this.location.path().match(this.drawingsURL)){
+      this.estimateId = id;
+      if (this.location.path().match(this.drawingsURL)) {
         this.multiWindowService.name = id;
       }
     });
@@ -303,6 +344,33 @@ export class AppComponent implements OnInit {
     this.utilityService.signOut$.subscribe((data) => {
       if (data) {
         this.signOut();
+      }
+    });
+
+    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+
+    this.knownWindowsList = this.multiWindowService
+      .getKnownWindows()
+      .filter((window) => window.id !== this.multiWindowService.id);
+
+    this.multiWindowService.onWindows().subscribe((knownWindows) => {
+      this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
+        let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+        if (parentTabId === "undefined" && !this.disableApplication) {
+          this.disableApplication = true;
+          let message = this.translation.translate('app.alertMessage');
+          alert(message);
+        }
+      } else if (this.location.path().match(this.estimateURL)) {
+        let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+        if (childWindow.length <= 0 && drawingsMenu) {
+            drawingsMenu.selected = false;
+        }
+        else if(drawingsMenu) {
+          drawingsMenu.selected = true;
+        }
       }
     });
   }
@@ -384,7 +452,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('drawings.title'),
         link: this.drawingsURL,
-        icon: 'drawings',
+        icon: 'icon-drawings.svg',
         isMatIcon: true,
         selected: false,
         featureName: this.twine_2DTO,
@@ -393,7 +461,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('takeoff.title'),
         link: this.graphicalTakeoffURL,
-        icon: 'takeoff',
+        icon: 'icon-takeoff.svg',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',
@@ -401,7 +469,7 @@ export class AppComponent implements OnInit {
       {
         text: this.translation.translate('settings'),
         link: this.settingsURL,
-        icon: 'settings',
+        icon: 'icon-settings.svg',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',
@@ -432,18 +500,26 @@ export class AppComponent implements OnInit {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
       this.deSelectAll();
-      if(this.showRightNavMenu && match.featureName === this.twine_2DTO) {
+      if (this.showRightNavMenu && match.featureName === this.twine_2DTO) {
         match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
-        if(match) {
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+        if (match) {
           match.selected = true;
+        }
+        if (drawingsMenu) {
+          drawingsMenu.selected = true;
         }
       } else {
         //select this one
         match.selected = true;
       }
     }
-
-    
+    const userDataModelValue = {} as UserDataModelValue;
+    const selectedNavMenu = menuLink?.split('/');
+    if (selectedNavMenu) {
+      userDataModelValue.selectedNavMenu = selectedNavMenu[1];
+      this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
+    }
     this.navigateTo(menuLink);
   }
 
@@ -460,16 +536,26 @@ export class AppComponent implements OnInit {
 
   onKeyMenu(event: KeyboardEvent, menuText: string, menuLink: string) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.clickMenu(menuText,menuLink);      
+      this.clickMenu(menuText, menuLink);
     }
   }
 
   navigateTo(menuLink: string) {
-    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && (menuLink === this.drawingsURL)) {
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      window.open(url, '_blank');
+    if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
+      this.navigateToDrawingsPage();
     } else {
       this.router.navigate([menuLink]);
+    }
+  }
+
+  navigateToDrawingsPage() {
+    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
+
+    if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
+      localStorage.setItem("estimateId", this.estimate.id);
+      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      window.open(url, '_blank');
     }
   }
 
@@ -483,30 +569,33 @@ export class AppComponent implements OnInit {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
   }
-  
+
   languageChanged(event: TranslocoEvents) {
     if (event) {
-        let langNames = this.translation.getAvailableLangs();
-        let otherNameLang = event.payload.langName;
-        let baseLangName: string = "";
-        if (typeof langNames[0] == "string") {
-          baseLangName = langNames[0];
-        } else {
-          baseLangName = langNames[0].id;
-        }
+      let langNames = this.translation.getAvailableLangs();
+      let otherNameLang = event.payload.langName;
+      let baseLangName: string = '';
+      if (typeof langNames[0] == 'string') {
+        baseLangName = langNames[0];
+      } else {
+        baseLangName = langNames[0].id;
+      }
 
-        if (otherNameLang != baseLangName) {
-          try {
-            let translations = this.translation["translations"] as Map<string, object>;        
-            let baseLang = translations.get(baseLangName);
-            let otherLang = translations.get(otherNameLang);
-            if (otherLang) {
-                TranslationUtils.compareLanguages({key: baseLangName, value: baseLang}, {key: otherNameLang, value: otherLang});
-            }
-          } catch {
-            // carry on, this is just code for QA
+      if (otherNameLang != baseLangName) {
+        try {
+          let translations = this.translation['translations'] as Map<string, object>;
+          let baseLang = translations.get(baseLangName);
+          let otherLang = translations.get(otherNameLang);
+          if (otherLang) {
+            TranslationUtils.compareLanguages(
+              { key: baseLangName, value: baseLang },
+              { key: otherNameLang, value: otherLang }
+            );
           }
+        } catch {
+          // carry on, this is just code for QA
         }
+      }
     }
   }
 }

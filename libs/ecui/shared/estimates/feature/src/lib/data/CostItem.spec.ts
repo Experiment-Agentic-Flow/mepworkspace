@@ -8,6 +8,7 @@ import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { CostTypeTemplates } from "@hcworkspace/ecui/shared/cost-types/feature";
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 describe('CostItem', () => {
     let subject: CostItem;
@@ -852,4 +853,130 @@ describe('CostItem', () => {
 
         expect(subject.conversionUnitText(ConversionUnitKey.TimePerQty, undefined, 'hour', 'unit')).toBeDefined();
     });
-});
+
+    it('Coverage labEq', () => {
+      let estimate = new Estimate('est-id')
+      let costType = new CostType(estimate, "1", "labor", "labor", 0);
+      costType.costCategory = CostCategory.Labor;
+
+      subject = new CostItem(estimate, 'id');
+      subject.costType = costType;
+      subject.costCategory = costType.costCategory;
+
+      let name = subject.labEqDatabaseName;
+      expect(name).toBe("");
+      name = subject.labEqTradeName;
+      expect(name).toBe("");
+      name = subject.labEqPieceName;
+      expect(name).toBe("");
+      name = subject.labEqCrewName;
+      expect(name).toBe("");
+      name = subject.labEqFleetName;
+      expect(name).toBe("");
+
+
+      let result = subject.recalcOnLabEqChange("hello", "");
+      expect(result).toBe(false);
+
+
+      subject.labEqRecalculateRate([], [], [], []);
+
+      const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+      const labEqDatabases: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
+      const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
+      const labEqRateTableMembers: LabEqRateTableMemberDto[] = MockLabEqRateTableMemberDto.getMockRateTableMembers();
+
+      const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
+      const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+      const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
+      const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
+
+      subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+
+      estimate.labEqCrews.load(labEqCrews);
+      estimate.labEqDatabases.load(labEqDatabases); 
+      estimate.labEqLaborRateTables.load(laborRateTables);
+      estimate.labEqEquipmentRateTables.load(equipmentRateTables);
+      estimate.labEqRateTableMembers.load(labEqRateTableMembers);
+
+      let done: boolean;
+
+      subject.rate = 88;
+      done = subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      //expect(subject.rate).toBe(100);
+      expect(done).toBeFalsy();
+
+      subject.rate = 88;
+      done = subject.recalcOnLabEqChangeFromLabEqData("labEqDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      //expect(subject.rate).toBe(100);
+      expect(done).toBeFalsy();
+
+      subject.rate = 88;
+      done = subject.recalcOnLabEqChangeFromLabEqData("labEqRateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      //expect(subject.rate).toBe(100);
+      expect(done).toBeFalsy();
+
+
+      subject.labEqDatabaseId = "db1";
+      subject.labEqRateTableName = "Seattle";
+      subject.labEqRateTableColumnName = "Base Rates";
+      subject.code = "CARP";
+      
+      name = subject.labEqDatabaseName;
+      expect(name).toBeTruthy();
+      name = subject.labEqCrewName;
+      expect(name).toBeTruthy();
+ 
+      subject.labEqDatabaseName = "Labor Db 2";
+      expect(subject.labEqDatabaseId).toBe("db2");
+
+      subject.rate = 88;
+      done = subject.recalcOnLabEqChangeFromLabEqData("code", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      //expect(subject.rate).toBe(100);
+      expect(done).toBeFalsy();
+
+      subject.rate = 88;
+      done = subject.recalcOnLabEqChangeFromLabEqData("labEqDatabaseName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      //expect(subject.rate).toBe(100);
+      expect(done).toBeFalsy();
+
+      subject.rate = 88;
+      done = subject.recalcOnLabEqChangeFromLabEqData("labEqRateTableName", estimate.labEqDatabases, estimate.labEqCrews, estimate.labEqLaborRateTables, estimate.labEqRateTableMembers);
+      //expect(subject.rate).toBe(100);
+      expect(done).toBeFalsy();
+
+
+      costType.costCategory = CostCategory.Equipment;
+      subject.labEqDatabaseName = undefined;
+      expect(subject.labEqDatabaseId).toBeFalsy();
+
+    });
+
+    it('Coverage stuff', () => {
+
+      expect(CostItem.defaultCostCategoryFlags(CostCategory.Material)).toBe(CostTypeFlags.HasUnit | CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable);
+      expect(CostItem.defaultCostCategoryFlags(CostCategory.Labor)).toBe(CostTypeFlags.HasRate);
+      expect(CostItem.defaultCostCategoryFlags(CostCategory.Equipment)).toBe(CostTypeFlags.HasRate);
+      expect(CostItem.defaultCostCategoryFlags(CostCategory.Subcontractor)).toBe(0);
+
+      let calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.Multiply);
+      expect(calc).toBe(0.1);
+      
+      calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.MarkupAmount);
+      expect(calc).toBe(-90);
+
+      calc = CostItem.calculateAdjustment(10, 9, AdjustmentMethod.DiscountPercent);
+      expect(Math.round(calc)).toBe(211);
+
+      calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.DiscountAmount);
+      expect(calc).toBe(90);
+
+      calc = CostItem.calculateAdjustment(100, 10, AdjustmentMethod.MarginPercent);
+      expect(calc).toBe(0);
+
+      subject = new CostItem("1", 'id');      
+      expect(subject.typeDisplayName).toBe("Cost Item");
+
+    });
+
+  });

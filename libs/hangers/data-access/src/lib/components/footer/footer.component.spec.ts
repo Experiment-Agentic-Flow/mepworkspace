@@ -15,7 +15,7 @@ import {
   getWarningVisible,
 } from '../../+state/hangers.selectors';
 import { FooterComponent } from './footer.component';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 

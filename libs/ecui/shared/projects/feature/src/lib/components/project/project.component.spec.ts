@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -28,7 +27,7 @@ describe('ProjectComponent', () => {
   let projectDetails: ProjectDetails;
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const activatedRouteStub = <any>{
         get params() {
           return of({ projectId: '1' });
@@ -62,12 +61,11 @@ describe('ProjectComponent', () => {
         },
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
-          MatIconModule,
           UiCommonModule,
           TranslocoTestingModule,
           TranslocoLocaleModule.init(),
@@ -86,8 +84,7 @@ describe('ProjectComponent', () => {
           { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
         ],
       }).compileComponents();
-    })
-  );
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectComponent);

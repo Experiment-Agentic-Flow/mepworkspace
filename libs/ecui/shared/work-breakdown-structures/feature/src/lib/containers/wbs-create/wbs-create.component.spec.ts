@@ -2,7 +2,6 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WbsCreateComponent, WbsClientInfo } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
@@ -20,7 +19,7 @@ describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     /*
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -55,10 +54,9 @@ describe('WbsCreateComponent', () => {
       },      
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -86,7 +84,7 @@ describe('WbsCreateComponent', () => {
         //{ provide: Router, useValue: { url: [{ path: 'WbsCreate' }] } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsCreateComponent);

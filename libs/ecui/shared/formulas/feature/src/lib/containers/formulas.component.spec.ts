@@ -1,8 +1,7 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormulasComponent } from './formulas.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { Formula, Variable } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -13,18 +12,15 @@ import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/form
 import { formulaRepositoryStub, formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
 import { FormulaRowComponent } from '../components/formula-row/formula-row.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { MockMatIconComponent } from '../components/edit-formula/edit-formula.component.spec';
 
 describe('FormulasComponent', () => {
   let component: FormulasComponent;
   let fixture: ComponentFixture<FormulasComponent>;
 
-  beforeEach(async(() => {
-
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -39,17 +35,8 @@ describe('FormulasComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FormulasComponent);

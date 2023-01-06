@@ -3,11 +3,11 @@ import { SharedEstimatesFeatureModule, TwineTranslocoMissingHandler } from './sh
 import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 
 describe('SharedEstimatesFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [SharedEstimatesFeatureModule]
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(new SharedEstimatesFeatureModule(new ModalUrlService())).toBeDefined();

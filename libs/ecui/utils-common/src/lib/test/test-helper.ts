@@ -83,19 +83,6 @@ export function createKeyboardEvent(key: string, ctrlKey: boolean = false, shift
   } as KeyboardEvent;
 }
 
-// Work around for "Error retrieving icon..."
-// https://stackoverflow.com/questions/55472255/how-do-i-add-svg-files-via-maticonregistry-in-unit-tests
-@Component({
-  // tslint:disable-next-line: component-selector
-  selector: 'mat-icon',
-  template: '<span></span>'
-})
-export class MockMatIconComponent {
-  @Input() svgIcon: any;
-  @Input() fontSet: any;
-  @Input() fontIcon: any;
-}
-
 export class CurdServiceStub {
   get() { return of([]) }
   getById (id: string) { return of(undefined) }

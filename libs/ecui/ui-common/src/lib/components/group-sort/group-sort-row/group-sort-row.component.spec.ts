@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { GroupSortRowComponent } from './group-sort-row.component';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -17,7 +16,7 @@ describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -25,8 +24,8 @@ describe('GroupSortRowComponent', () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule, MatIconModule],
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
       declarations: [GroupSortRowComponent],
       providers: [
         { provide: Store },
@@ -34,7 +33,7 @@ describe('GroupSortRowComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GroupSortRowComponent);

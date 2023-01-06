@@ -4,7 +4,6 @@ import {
   Annotation,
   DrawingCompareConfig,
   DrawingCompareMode,
-  ImageName,
   ManualAlignStep,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
@@ -12,7 +11,6 @@ import { CanvasCommand, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, skip, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -24,7 +22,7 @@ import { DrawingCompareSnackbarService } from '../../services/drawing-compare-sn
   styleUrls: ['./compare-drawings-base.component.scss'],
 })
 export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
-  @Output() deactivateDrawingCompare = new EventEmitter<{success?: boolean,message: string}>();
+  @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
   @Input() drawingCompareConfig: DrawingCompareConfig;
@@ -107,15 +105,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   deactivateDrawingCompareMode(success?: boolean): void {
     let message = null;
-    
-    if (success){
+
+    if (success) {
       message = this.translocoService.translate('sharedAnnotations.drawingCompare.completeMsg');
-    }
-    else if (success === false){
+    } else if (success === false) {
       message = this.translocoService.translate('sharedAnnotations.drawingCompare.failedMsg');
     }
-    
-    this.deactivateDrawingCompare.emit({success, message});
+
+    this.deactivateDrawingCompare.emit({ success, message });
     this.snackbarService.hideAllSnackbars();
   }
 
@@ -143,9 +140,16 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
     }
 
-    combineLatest([this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,this.annotationsFacade.isCloneAndUnlinkAnnotationsError$, this.stateService.isDrawingsLoaded$])
+    combineLatest([
+      this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,
+      this.annotationsFacade.isCloneAndUnlinkAnnotationsError$,
+      this.stateService.isDrawingsLoaded$,
+    ])
       .pipe(
-        filter(([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) => (cloneUnlinkDone || cloneAndUnlinkAnnotationsFailed) && drawingsLoaded),
+        filter(
+          ([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) =>
+            (cloneUnlinkDone || cloneAndUnlinkAnnotationsFailed) && drawingsLoaded
+        ),
         take(1)
       )
       .subscribe(([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) => {
@@ -189,6 +193,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     points.push({ key: 'h', value: revisedDrawingCoordsPoint2.y });
 
     this.annotationsFacade.manuallyAlignDrawings(points);
+  }
+
+  onManualAlignNextClick() {
+    if (this.manualAlignStep === ManualAlignStep.step2) {
+      this.onManualAlignmentComplete();
+    } else {
+      this.onActivateStep2ManualAlignMode();
+    }
   }
 
   onActivateStep2ManualAlignMode() {

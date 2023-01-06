@@ -1,4 +1,4 @@
-
+@import "../../../../modus-colors";
 .nav-link {
   .left-nav-icon {
     position: relative;
@@ -21,6 +21,7 @@
 }
 
 .nav-link.active {
+  background: $col_trimble_blue !important;
   i.custom-icon {
     background-image: url("/assets/images/ca_icon_white.svg");
   }

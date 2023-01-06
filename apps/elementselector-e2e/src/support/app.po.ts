@@ -182,6 +182,13 @@ export class AppPage {
     return (await this.getProductLines()).nth(index).locator('.dx-item').first();
   }
 
+  async getProductLineByName(name: any) {
+  return  (await this.getProductLines())
+      .locator('.dx-item', {
+        has: this.page.locator('.dx-item-content').locator('span', {hasText:name}),
+      });
+  }
+
   async getSelectedProductLine() {
     return await this.waitForLocator('.selected-tree-item');
   }

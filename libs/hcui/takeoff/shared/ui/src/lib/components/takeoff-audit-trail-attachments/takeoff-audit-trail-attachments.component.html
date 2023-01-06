@@ -1,0 +1,25 @@
+<mep-slider-panel
+  id="auditTrailAttachmentsSlider"
+  [canTrapFocus]="true"
+  [panelWidth]="382"
+  [panelHeight]="panelHeight"
+  [panelTopPosition]="panelTopPosition"
+  direction="right"
+  [isOpen]="isSliderOpened"
+  [showCloseBtn]="true"
+  [isFooterHidden]="true"
+  [isHeaderHidden]="false"
+  [showMepBusy]="showBusy"
+  mepBusySize="medium"
+  (close)="onCancelForm()"
+  (open)="onSliderOpen()"
+  *transloco="let t; read: 'estimateTakeoff.auditTrailAttachments'"
+>
+  <ng-template #headerTitleTemplate>
+    <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+  </ng-template>
+
+  <ng-template #panelContent> </ng-template>
+
+  <ng-template #panelFooter> </ng-template>
+</mep-slider-panel>

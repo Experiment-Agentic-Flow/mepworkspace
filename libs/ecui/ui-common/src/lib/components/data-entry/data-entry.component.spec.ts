@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common";
 
 import { DataEntryComponent } from './data-entry.component';
@@ -24,17 +23,15 @@ import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/component
 import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
   let fixture: ComponentFixture<DataEntryComponent>;
   function dataChanged(id: string, fieldName: string, dataType: DataType, value: any): void {}
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -52,17 +49,8 @@ describe(DataEntryComponent.name, () => {
         ErrorMessagesComponent
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DataEntryComponent);

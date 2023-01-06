@@ -81,3 +81,12 @@
     border: none;
   }
 }
+
+:host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayFolderName{
+  font-size: small;
+  font-style: italic;
+  .dx-item-content.dx-toolbar-item-content{
+    margin-left: 10px;
+    width: 100%;
+  }
+}

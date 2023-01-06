@@ -33,15 +33,31 @@ describe('ResultFilterFacade', () => {
     });
   });
 
-  describe('openResultFilterPanel', () => {
-    it('should dispatch an action to open result filter panel open', () => {
+  describe('applyResultFilters', () => {
+    it('should dispatch an action to apply result filters', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
-      subject.openResultFilterPanel();
+      subject.resultFiltersApplied([
+        {
+          filterKey: 'manufacturerName',
+          filterTitle: 'Manufacturer',
+          filterItems: ['manufacturer1', 'manufacturer2'],
+        },
+      ]);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.openResultFilterPanel());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ResultFilterActions.resultFiltersApplied({
+          filterCategories: [
+            {
+              filterKey: 'manufacturerName',
+              filterTitle: 'Manufacturer',
+              filterItems: ['manufacturer1', 'manufacturer2'],
+            },
+          ],
+        })
+      );
     });
   });
 
@@ -61,11 +77,50 @@ describe('ResultFilterFacade', () => {
     it('should dispatch an action to load result filters', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jasmine.createSpy('dispatch');
+
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.loadResultFilters();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.loadResultFilters());
+    });
+  });
+
+  describe('openResultFilterPanel', () => {
+    it('should dispatch an action to open result filter panel open', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ResultFilterFacade);
+
+      subject.openResultFilterPanel();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.openResultFilterPanel());
+    });
+  });
+
+  describe('clearFiltersApplied', () => {
+    it('should dispatch an action to clear all the filters applied', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ResultFilterFacade);
+
+      subject.clearFiltersApplied();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.clearFiltersApplied());
+    });
+  });
+
+  describe('clearFiltersApplied', () => {
+    it('should dispatch an action to clear the selected filter', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ResultFilterFacade);
+
+      subject.clearSelectedFilter('selectedFilterText');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ResultFilterActions.clearSelectedFilter({ selectedFilter: 'selectedFilterText' })
+      );
     });
   });
 });

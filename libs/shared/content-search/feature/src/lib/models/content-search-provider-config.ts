@@ -6,6 +6,8 @@ import {
   ISearchResultsPanelComponent,
   SearchComponentConfig,
   IResultFilterPanelComponent,
+  IAppliedResultFilterPanelComponent,
+  AppliedResultFilterComponentConfig,
 } from '@hcworkspace/shared/content-search/ui';
 import { ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
@@ -28,7 +30,7 @@ export interface ContentSearchProviderConfig {
   searchAdapter: ContentSearchAdapter;
   /**
    * Provider level configuration for content search components.
-   * 
+   *
    * Consumer level configuration should be specified via content search options.
    */
   components: {
@@ -41,10 +43,6 @@ export interface ContentSearchProviderConfig {
       componentOverride?: Type<ISearchFilterPanelComponent>;
     };
 
-    resultFilterComponent?: {
-      componentOverride?: Type<IResultFilterPanelComponent>;
-    }
-
     breadcrumbComponent?: {
       componentOverride?: Type<IBreadcrumbPanelComponent>;
     };
@@ -52,6 +50,15 @@ export interface ContentSearchProviderConfig {
     resultsComponent: {
       componentOverride?: Type<ISearchResultsPanelComponent>;
       componentConfig: ResultsComponentConfig;
+    };
+
+    resultFilterComponent?: {
+      componentOverride?: Type<IResultFilterPanelComponent>;
+    };
+
+    appliedResultFilterComponent?: {
+      componentOverride?: Type<IAppliedResultFilterPanelComponent>;
+      componentConfig: AppliedResultFilterComponentConfig;
     };
   };
 }

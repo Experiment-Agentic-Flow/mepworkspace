@@ -28,24 +28,32 @@ export class KeyboardEventsHandler {
   bindDocumentEvents() {
     this.unsubscribe = new Subject();
 
-    fromEvent(document,'mousedown').pipe(takeUntil(this.unsubscribe))
+    fromEvent(document, 'mousedown')
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
         const targetIsCanvas = this.isCanvasElement(e.target as any);
         this.toggleListeningToKeyboardEvents(targetIsCanvas);
       });
 
-    fromEvent(document,'keydown').pipe(takeUntil(this.unsubscribe))
+    fromEvent(document, 'keydown')
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
-        if (this.listeningToKeyboardEvents && document.activeElement.tagName === "BODY") {
+        if (this.listeningToKeyboardEvents && document.activeElement.tagName === 'BODY') {
           return this.processor.onKeyDown(e);
         }
       });
 
-    fromEvent(document,'keyup').pipe(takeUntil(this.unsubscribe)).subscribe((e) => {
-        if (this.listeningToKeyboardEvents && document.activeElement.tagName === "BODY") {
-          return this.processor.onKeyUp(e);
-        }
-    });
+    fromEvent(document, 'keyup')
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((e) => {
+        return this.processor.onKeyUp(e, this.listeningToKeyboardEvents);
+      });
+
+    fromEvent(window, 'blur')
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((e) => {
+        return this.processor.turnOffKeyboardOverrides(e);
+      });
   }
 
   unbindDocumentEvents() {

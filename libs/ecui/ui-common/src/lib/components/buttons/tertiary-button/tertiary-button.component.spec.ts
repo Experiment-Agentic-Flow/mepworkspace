@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from "@angular/material/icon";
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { TertiaryButtonComponent } from "./tertiary-button.component"
 
@@ -8,13 +7,13 @@ describe(TertiaryButtonComponent.name, () => {
   let component: TertiaryButtonComponent;
   let fixture: ComponentFixture<TertiaryButtonComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       declarations: [TertiaryButtonComponent]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TertiaryButtonComponent);

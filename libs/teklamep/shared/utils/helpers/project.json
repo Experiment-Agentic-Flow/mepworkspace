@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/shared/utils/helpers",
   "sourceRoot": "libs/teklamep/shared/utils/helpers/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/teklamep/shared/utils/helpers/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/utils/helpers/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-utils-helpers"
-      ]
+      "outputs": ["testreports/teklamep-shared-utils-helpers"]
     }
   },
   "generators": {

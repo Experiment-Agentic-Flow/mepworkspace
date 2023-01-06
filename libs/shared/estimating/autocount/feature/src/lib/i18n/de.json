@@ -3,7 +3,7 @@
     "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
     "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
     "deleteSearchFailed": "Fehler beim Löschen",
-    "deleteMatchSuccess": "Übereinstimmung gelöscht"
+    "oneOrMoreResultsDeleted": "Ergebnis(se) gelöscht"
   },
   "toast": {
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
@@ -54,6 +54,7 @@
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",
+    "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",
     "editSearchButton": "Suche bearbeiten",
     "styleLabel": "Stil"
   },

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/legacy/ui",
   "sourceRoot": "libs/shared/legacy/ui/src",
   "prefix": "mep",
   "targets": {

@@ -11,7 +11,7 @@ import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SimpleChanges, SimpleChange } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -216,7 +216,7 @@ describe('DrawingScaleComponent', () => {
   });
 
   describe('setCalibratedScale()', () => {
-    it('should save new calculated scale, emit event, and have an english scale name', () => {
+    it('should save new calculated scale, emit event, and have an English scale name', () => {
       const newActiveDrawing = { id: 'activeDrawing', scaleId: '' };
       component.calculatedScale = calculatedScale;
       component.activeDrawing = newActiveDrawing;

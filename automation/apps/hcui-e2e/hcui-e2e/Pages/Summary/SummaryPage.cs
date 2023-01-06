@@ -37,7 +37,7 @@ namespace hcui_e2e.Pages.Summary
     }
     private IWebElement _getRequiredField(int rowNumber, SummaryGridColumns column)
     {
-      WaitHelper.WaitUntilElementIsVisibleAndClickable(_getByForRequiredColumn(column));
+      WaitHelper.WaitUntilElementIsClickable(_getByForRequiredColumn(column));
       return this._getRequiredRow(rowNumber).FindElement(_getByForRequiredColumn(column));
     }
 
