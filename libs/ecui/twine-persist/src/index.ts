@@ -1,6 +1,5 @@
 export * from './lib/twine-persist.module';
 export * from './lib/config/models/TwinePersistConfig';
-export * from './lib/feature/models/FeatureToggleData';
 export * from './lib/costlibraries/models/dto/formula/formula-tools';
 export * from './lib/costlibraries/models/dto/formula/variable';
 export * from './lib/costlibraries/models/dto/formula/formula';

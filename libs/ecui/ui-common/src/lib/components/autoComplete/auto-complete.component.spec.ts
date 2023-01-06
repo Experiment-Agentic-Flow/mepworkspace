@@ -170,6 +170,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.hasError).toBeFalsy();
+    expect(component.clickOnEnter).toBe(true);
 
     component.textInput.errorCode = "error";
     component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
@@ -196,6 +197,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.hasError).toBeTruthy();
+    expect(component.clickOnEnter).toBe(true);
 
     component.textInput.value = undefined;
     expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
@@ -319,6 +321,9 @@ describe(AutoCompleteComponent.name, () => {
     let spy = spyOn(component, 'selectSuggestion')
     component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
     fixture.detectChanges();
+    
+    expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
+    expect(component.clickOnEnter).toBe(false);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
     
