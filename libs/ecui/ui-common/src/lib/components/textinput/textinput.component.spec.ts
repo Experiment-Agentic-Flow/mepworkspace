@@ -17,12 +17,12 @@ describe(TextInputComponent.name, () => {
   let comp: TextInputComponent;
   let fixture: ComponentFixture<TextInputComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
       imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();;
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TextInputComponent);

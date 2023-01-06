@@ -30,9 +30,9 @@ describe('FormulaRowComponent', () => {
   let fixture: ComponentFixture<FormulaRowComponent>;
   const formulaMetaDataEmpty = new FormulaMetaData();
     
-  beforeEach(async(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -51,7 +51,7 @@ describe('FormulaRowComponent', () => {
         { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FormulaRowComponent);

@@ -5,7 +5,7 @@
   "CH": "Suisse",
   "mechanical": "CVS",
   "electrical": "Électricité",
-  "hvac": "HVAC",
+  "hvac": "CVC",
   "regionSelectBoxTitle": "Sélectionner la région",
   "regionSelectBoxText": "Choisir votre pays",
   "industrySelectBoxTitle": "Sélectionner un secteur",

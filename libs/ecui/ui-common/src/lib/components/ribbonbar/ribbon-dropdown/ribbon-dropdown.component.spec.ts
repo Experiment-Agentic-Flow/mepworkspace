@@ -9,12 +9,12 @@ describe(RibbonDropDownComponent.name, () => {
   let component: RibbonDropDownComponent;
   let fixture: ComponentFixture<RibbonDropDownComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule],
       declarations: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RibbonDropDownComponent);

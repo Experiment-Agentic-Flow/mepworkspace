@@ -3,8 +3,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { LabEqBaseRateColumnRowComponent } from "./base-rate-column-row.component";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { StoreModule, Store } from "@ngrx/store";
-import { UiCommonModule } from "libs/ecui/ui-common/src/lib/ui-common.module";
-import { KeyboardEventKey } from "libs/ecui/ui-common/src/lib/components/common/keyboard";
+import { UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { EventEmitter } from "@angular/core";
@@ -13,9 +12,9 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   let component: LabEqBaseRateColumnRowComponent;
   let fixture: ComponentFixture<LabEqBaseRateColumnRowComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), TranslocoTestingModule],
       declarations: [LabEqBaseRateColumnRowComponent],
       providers: [
@@ -23,7 +22,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LabEqBaseRateColumnRowComponent);

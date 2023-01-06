@@ -16,7 +16,7 @@ describe('FilterRowComponent', () => {
   let component: FilterRowComponent;
   let fixture: ComponentFixture<FilterRowComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -24,7 +24,7 @@ describe('FilterRowComponent', () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), UiCommonModule],
       declarations: [FilterRowComponent],
       providers: [
@@ -33,7 +33,7 @@ describe('FilterRowComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FilterRowComponent);

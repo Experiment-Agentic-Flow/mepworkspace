@@ -20,7 +20,7 @@
         buttonText="+ {{ tl('addButton') }}"
         [columnInfos]="keyQuantityTypeColumnInfos"
         [rowCollection]="allKeyQuantityTypes"
-        [textInputFieldNames]="['name']"
+        [textInputFieldNames]="textInputFieldNames"
         [moreMenuItems]= "moreMenuItems"        
         (onMoreMenuItem)="invokeCommandOnRow($event)"
         [moreMenuAsToolbarButtons]="true"

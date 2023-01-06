@@ -8,12 +8,12 @@ describe(RibbonItemComponent.name, () => {
   let component: RibbonItemComponent;
   let fixture: ComponentFixture<RibbonItemComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule],
       declarations: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(RibbonItemComponent);

@@ -18,6 +18,8 @@ export class TradePieceListCheckBox {
 }
 
 export class TradePieceListCheckBoxChange {
+  static allCheckBoxId = ""; // static for access outside this component
+
   id: string;
   isChecked: boolean; 
 
@@ -34,8 +36,8 @@ export class TradePieceListCheckBoxChange {
     styleUrls: ["./tradepiecelist-sidepanel.component.css"]
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
-    static allCheckBoxId = ""; // static for access outside this component
-    allCheckBoxId = TradePieceListSidePanelComponent.allCheckBoxId; // non-static property for access insode this component's HTML
+    
+    allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
 
     @Input() tradePieceList: TradePieceListCheckBox[] =  [];
     @Input() labEqType: LabEqType;
@@ -77,7 +79,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       if (this.isDisabled(id))
         return;
 
-      if (id == TradePieceListSidePanelComponent.allCheckBoxId) {
+      if (id == this.allCheckBoxId) {
         if ( ! this.allChecked)
           this.tradePieceList.forEach(t => t.isChecked = true);
 

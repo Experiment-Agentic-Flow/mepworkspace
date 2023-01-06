@@ -30,7 +30,7 @@ describe('CostTypeRowComponent', () => {
   let newCostType: EditingCostTypeRow;
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
@@ -63,7 +63,7 @@ describe('CostTypeRowComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [CostTypeRowComponent, CostTypeTableComponent, FormatDatePipe, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent],
       imports: [
         RouterTestingModule,
@@ -81,7 +81,7 @@ describe('CostTypeRowComponent', () => {
         { provide: CosttypeService, useFactory: () => costTypeServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostTypeRowComponent);
