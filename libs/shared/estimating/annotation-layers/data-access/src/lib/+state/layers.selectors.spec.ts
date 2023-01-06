@@ -101,7 +101,7 @@ describe('Layers Selectors', () => {
     });
 
     it('getAllLayers() should return list of layers(including deleted) in state', () => {
-      const result = layersQuery.getAllLayers(storeState);
+      const result = layersQuery.getAllSortedLayers(storeState);
       const expected = <LayerNode[]>[
         <LayerNode>{
           forestId: 'f-id',
