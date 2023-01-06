@@ -44,4 +44,8 @@ export class GraphicalTakeoffFacade {
   deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
     this.store.dispatch(GraphicalTakeoffActions.deleteLineItemsByAnnotations({itemIds: itemIds, annotationDetails: annotationDetails }));
   }
+
+  initializeStateForSagaTakeoff() {
+    this.store.dispatch(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
+  }
 }
