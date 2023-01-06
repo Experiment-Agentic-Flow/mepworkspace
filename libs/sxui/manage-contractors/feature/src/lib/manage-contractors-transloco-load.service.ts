@@ -12,7 +12,6 @@ export class ManageContractorsTranslocoLoadService {
 
   isTranslationLoaded$ = this.translocoService.selectTranslation().pipe(
     switchMap((translation) => {
-      console.log('translation:: ',translation);
       if (Object.keys(translation).some((key) => key.substring(0, key.indexOf('.')) === featureScopeName)) {
         return of(true);
       } else {

@@ -7,9 +7,10 @@ import { Component } from '@angular/core';
       *dxTemplate="let cell of 'statusDateTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
+      
     >
-      <span title="{{ cell.data.statusDate | date: 'dd/MM/yyyy' }}">{{
-        cell.data.statusDate | date: 'dd/MM/yyyy'
+      <span title="{{ cell.data.statusDate | translocoDate }}">{{
+        cell.data.statusDate | translocoDate
       }}</span>
     </div>
   `,
