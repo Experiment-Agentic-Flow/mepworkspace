@@ -154,8 +154,8 @@ describe('PropertiesTableComponent', () => {
       property: 'width1Description',
       selectedValue: {
         disabled: false,
-        displayValue: '100',
-        measureUnit: 0,
+        displayValue: '100 mm',
+        measureUnit: MeasureUnit.mm,
         softSelected: false,
         sortingValue: undefined,
         value: '100',
@@ -165,8 +165,8 @@ describe('PropertiesTableComponent', () => {
       property: 'height1Description',
       selectedValue: {
         disabled: false,
-        displayValue: '90',
-        measureUnit: 0,
+        displayValue: '90 mm',
+        measureUnit: MeasureUnit.mm,
         softSelected: false,
         sortingValue: undefined,
         value: '90',
