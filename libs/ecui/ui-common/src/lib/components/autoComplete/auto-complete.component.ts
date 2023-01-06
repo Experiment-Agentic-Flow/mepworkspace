@@ -183,7 +183,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     private enterSuggestion() {
         const option = this.suggestions.find(i=> this.suggestionToTextInputValue(i) === this.textInput.value)
-        if (this.clickOnEnter && this.tabPressed && !this.textInput.hasError && this.searchProvider.suggestions.length > 0 && !option) {
+        if (this.tabPressed && !this.textInput.hasError && this.searchProvider.suggestions.length > 0 && !option) {
             if (this.searchProvider.suggestions[0].text) {
                 this.textInput.value = this.searchProvider.suggestions[0].text;
             } else if (this.searchProvider.suggestions[0].namedValue && this.searchProvider.suggestions[0].namedValue.name) {
@@ -423,6 +423,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.tabPressed = false;
             this.enterSuggestion();
             this.textInput.tabDown = false;
+            this.clickOnEnter = true;
             return;
         } else
             this.tabPressed = true;
@@ -431,6 +432,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.tabPressed = true;
             this.enterSuggestion();
             this.textInput.tabDown = false;
+            this.clickOnEnter = true;
             return;
         }
 
@@ -570,6 +572,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     textInputClick() {
         this.tabPressed = false
         this.showDropdown();
+        this.clickOnEnter = true;
     }
 
     onKeyUpItem(event: KeyboardEvent) {
@@ -624,6 +627,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
         if (event.key === KeyboardEventKey.Space || event.key === KeyboardEventKey.Enter) {
             this.selectSuggestion(item);
+            const input = document.getElementById(`${this.id}Input`);
+            if (input) {
+                input.focus();
+               this.clickOnEnter = false;
+            }
             this.hideDropdown();
         }
 
@@ -658,7 +666,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     private showDropdown () {
         this.droplistselectedindex = 0;
         const dropdown = document.getElementById(this.id + "DropDown");
-        if (dropdown && !dropdown.classList.contains('show'))
+        if (dropdown && !dropdown.classList.contains('show') && this.clickOnEnter)
             dropdown.classList.add('show');
     }
 

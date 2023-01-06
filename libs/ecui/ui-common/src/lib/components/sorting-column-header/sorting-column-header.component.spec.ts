@@ -16,8 +16,8 @@ describe('SortingColumnHeaderComponent', () => {
   let fixture: ComponentFixture<SortingColumnHeaderComponent<object>>;
   const rows: object[] = [{ name: 'dog', qty: 3 }, { name: 'cat', qty: 2 }, { name: 'rabbit', qty: 0 }];
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         HttpClientTestingModule,
@@ -39,8 +39,8 @@ describe('SortingColumnHeaderComponent', () => {
         //   }
         // }
       ]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     const type = typeof new SortingColumnHeaderComponent<object>();

@@ -12,7 +12,7 @@ import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 describe('ViewInfoLoader', () => {
     let subject: ViewInfoLoader;
 
-    beforeEach(waitForAsync(() => {
+    beforeEach(async() => {
         const stateServiceFacade = <any>{
             get userSettings$() { return of({}); },
             saveUserSettings: () => { }
@@ -24,14 +24,14 @@ describe('ViewInfoLoader', () => {
             update(id: string, patch: any) { return of(); }
         };
 
-        TestBed.configureTestingModule({
+        await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: StateService, useFactory: () => stateServiceFacade },
                 { provide: ProjectViewService, useFactory: () => projectViewServiceStub }
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(StateService));
