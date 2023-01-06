@@ -471,18 +471,6 @@ export class OrchestrationEffects {
     )
   );
 
-  saveTakeoffBySagaCompleted$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.saveTakeoffBySagaCompleted),
-      mergeMap(() => [
-        //when the takeoff by SAGA is completed, state properties should be re-initialized
-        //these properties are used for showing/hiding the slider and the grid during takeoff
-        EstimateTakeoffActions.initializeStateForSagaTakeoff(),
-        GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
-      ])
-    )
-  );
-
   takeoffWithSagaError$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.takeoffError),

@@ -87,7 +87,7 @@ describe('ItemManagerFacade', () => {
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
       subject.deleteLineItemsByAnnotationGroup(["id1", "id2"], "id1");
-      
+
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({itemIds: ["id1", "id2"], fittingId: "id1" }));
     });
   });
@@ -108,5 +108,15 @@ describe('ItemManagerFacade', () => {
 
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: ["id1", "id2"], annotationDetails: annotationDetails }));
     });
+  });
+
+  it('should dispatch an action that initialize state for saga takeoff', () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+    subject.initializeStateForSagaTakeoff();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
   });
 });
