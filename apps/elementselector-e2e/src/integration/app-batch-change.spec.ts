@@ -121,11 +121,7 @@ test.describe('Element Selector batch change tests', () => {
         expect(await selectedProperty.textContent()).toEqual(args.batchChanges.expectedSelectedProperties[i]);
       }
 
-      if (args.isDisabledButton == true) {
-        await expect(editButton).toBeDisabled();
-      } else {
-        await expect(editButton).not.toBeDisabled();
-      }
+      args.isDisabledButton ? await expect(editButton).toBeDisabled() : await expect(editButton).not.toBeDisabled();
     })
   );
 
@@ -152,8 +148,8 @@ test.describe('Element Selector batch change tests', () => {
 
       await expect(editButton).toBeDisabled();
 
-      const selectFirstColumn = await pageObject.getEnabledPropertiesListElements(0);
-      const selectSecondElement = selectFirstColumn.nth(1);
+      const enabledPropertiesFromFirstColumn = await pageObject.getEnabledPropertiesListElements(0);
+      const selectSecondElement = enabledPropertiesFromFirstColumn.nth(1);
       await selectSecondElement.click();
 
       await expect(editButton).not.toBeDisabled();

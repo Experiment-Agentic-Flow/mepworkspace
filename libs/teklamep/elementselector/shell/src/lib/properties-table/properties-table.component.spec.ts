@@ -731,7 +731,7 @@ describe('PropertiesTableComponent', () => {
     );
 
   using
-    .cases([false, 0, 2], [true, 1, 2])
+    .cases([false, 0, 2], [true, 1, 3])
     .it(
       'test Select Deselect generic elements',
       (returnValueForFunction, expectedCallsForfindTrimbleIdForUnspecifiedPls, expectedCallsForDispatch) => {
@@ -750,7 +750,7 @@ describe('PropertiesTableComponent', () => {
         spyOn(component as any, 'makeSoftSelection');
         spyOn((component as any).selectedItemStore, 'dispatch');
         spyOn(component as any, 'findTrimbleIdForUnspecifiedPls');
-        spyOn(component as any, 'selectedPropertiesNotEqualCommonProperties').and.returnValue(returnValueForFunction);
+        spyOn(component as any, 'selectedPropertiesNotContainCommonProperties').and.returnValue(returnValueForFunction);
 
         (component as any).selectDeselectElement(selectedItem, property.propertyName, propertyIndex);
 
@@ -1008,13 +1008,19 @@ describe('PropertiesTableComponent', () => {
     );
 
   using
-    .cases([undefined, false], [null, false], [testCommonPropertiesNotEqual, true], [testCommonPropertiesEqual, false])
-    .it('test selectedPropertiesNotEqualCommonProperties', (commonProperties, expectedResult) => {
-      component.selectedItems = testSelectedItems;
+    .cases(
+      [null, testSelectedItems, true],
+      [testCommonPropertiesNotEqual, null, false],
+      [testCommonPropertiesEqual, null, false],
+      [testCommonPropertiesNotEqual, testSelectedItems, true],
+      [testCommonPropertiesEqual, testSelectedItems, false]
+    )
+    .it('test selectedPropertiesNotContainCommonProperties', (commonProperties, selectedItems, expectedResult) => {
+      component.selectedItems = selectedItems;
       component.selectableProperties = { type: [], height1Description: [], width1Description: [] };
       (component as any).commonProperties = commonProperties;
 
-      const result = (component as any).selectedPropertiesNotEqualCommonProperties();
+      const result = (component as any).selectedPropertiesNotContainCommonProperties();
 
       expect(result).toEqual(expectedResult);
     });
