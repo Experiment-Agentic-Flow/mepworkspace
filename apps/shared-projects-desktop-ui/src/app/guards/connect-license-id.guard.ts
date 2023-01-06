@@ -13,7 +13,7 @@ export class ConnectLicenseIdGuard implements CanActivate {
   public window = window;
 
     constructor(
-    private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
+    private readonly projectsFacade: SharedProjectsDesktopUiProjectsFacade,
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/user-interface/mep-toast/util",
   "sourceRoot": "libs/shared/user-interface/mep-toast/util/src",
   "prefix": "mep",
   "targets": {

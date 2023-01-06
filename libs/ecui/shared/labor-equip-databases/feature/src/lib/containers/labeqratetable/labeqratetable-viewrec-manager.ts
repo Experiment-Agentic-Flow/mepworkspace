@@ -9,17 +9,14 @@ import {
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
   TrackableChange,
-  TrackableChangeAddRecord,
-  FieldUtils,
-  FormatParse
+  FieldUtils
 } from "@hcworkspace/ecui/utils-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRecGroupType, ViewRow } from "@hcworkspace/ecui/ui-common";
+import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
-import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqRateTableComponent, LabEqUserRateColumnType } from "./labeqratetable.component";
+import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 export enum LabEqTypeId {
   RateTableTypeId = "RateTableTypeId",
@@ -28,7 +25,7 @@ export enum LabEqTypeId {
 
 export class LabEqRateTable {
   public typeId = LabEqTypeId.RateTableMemberRowTypeId;
-  public members: LabEqRateTableMemberRow[];
+  public memberRows: LabEqRateTableMemberRow[];
   public labEqRateTableDto: LabEqRateTableDto;
   //public get type() { return this.labEqRateTableDto.type;};
 
@@ -43,23 +40,23 @@ export class LabEqRateTable {
   public get name() { return this.labEqRateTableDto.name;};
   public set name(value : string) { this.labEqRateTableDto.name = value;};
 
-  public get baseRateColumns() { return this.labEqRateTableDto.baseRateColumns;};
+  public get baseRateColumns(): BaseRateColumn[] { return this.labEqRateTableDto.baseRateColumns;}
+  public set baseRateColumns(value: BaseRateColumn[]) { this.labEqRateTableDto.baseRateColumns = value;}
 
-  public get userRateColumns() { return this.labEqRateTableDto.userRateColumns;};
-
-
+  public get userRateColumns(): UserRateColumn[] { return this.labEqRateTableDto.userRateColumns;};
+  public set userRateColumns(value: UserRateColumn[]) { this.labEqRateTableDto.userRateColumns = value;}
 
   constructor(labEqRateTableDto: LabEqRateTableDto) {
     this.labEqRateTableDto = labEqRateTableDto;
-    this.members = [];
+    this.memberRows = [];
   }
 
   getAllChildren(recTypeId?: string) {
-    return this.members;
+    return this.memberRows;
   }
 
   get memberCount(): number {
-    return this.members.filter(member => ! (member.hidden || member.isDeleted)).length;
+    return this.memberRows.filter(member => ! (member.hidden || member.isDeleted)).length;
   }
 
   public getFieldValue(fieldName: string): any {
@@ -73,6 +70,7 @@ export class LabEqRateTableMemberRow {
   public typeId = LabEqTypeId.RateTableMemberRowTypeId;
   public memberDto: LabEqRateTableMemberDto;
   public tradeDto: LabEqTradeDto;
+  public isNewItem = false;
 
 
   get id(): string { return this.memberDto.id;}
@@ -100,7 +98,11 @@ export class LabEqRateTableMemberRow {
   get baseRates(): MemberBaseRate[] { return this.memberDto.baseRates; }
   get userRates(): MemberUserRate[] { return this.memberDto.userRates; }
 
-  constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto) {
+  constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto, isNewItem = false) {
+    this.isNewItem = isNewItem;
+    if (this.isNewItem && ! memberDto.id)
+      memberDto.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
+
     if (memberDto.hidden == undefined)
         memberDto.hidden = false;
     if (memberDto.isDeleted == undefined)
@@ -244,6 +246,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   public totalingFieldNames: string[] = [];
   public totalsBarAdditionalFieldNames: string[] = [];
   
+  public updateRateTableMember : (row: LabEqRateTableMemberRow) => void;
+
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
   // Subject is derived from Observable, so why convert it to latter?
   public trackableChangeHappened$ = this.trackableChangeHappenedSubject.asObservable();
@@ -344,7 +348,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
         let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
         let indexValue = parseInt(indexTextValue);
         let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
-        if (userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+        if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
             formatString = "P";
         }
       }
@@ -393,16 +397,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
     trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
 
-    if (saveChanges) {    
-      // if (this.estimateDataAccess) {
-      //   this.estimateDataAccess.updateItem(
-      //     entity.typeId,
-      //     entity,
-      //     fieldName,
-      //     trackableChangeUpdate,
-      //     changeMethod
-      //   );
-      // }
+    if (saveChanges && this.updateRateTableMember) {    
+      this.updateRateTableMember(entity);
     }
     
     if (trackableChangeUpdate) {
@@ -431,15 +427,9 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
     changedFieldNames.push(fieldName);
 
-    // if (this.estimateDataAccess) {
-    //   this.estimateDataAccess.updateItem(
-    //     entity.typeId,
-    //     entity,
-    //     fieldName,
-    //     trackableChangeUpdate,
-    //     changeMethod
-    //   );
-    // }
+    if (this.updateRateTableMember) {
+      this.updateRateTableMember(entity);
+    }
 
     if (trackableChangeUpdate) {
       this.trackableChangeHappened(trackableChangeUpdate);
@@ -466,7 +456,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     if (typeId != LabEqTypeId.RateTableMemberRowTypeId)
       return undefined;
 
-    return new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto());
+    return new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), true);
   }
 
   rowWasDeleted(viewRec: LabEqRateTableMemberRow, changeMethod: ChangeMethod): boolean {

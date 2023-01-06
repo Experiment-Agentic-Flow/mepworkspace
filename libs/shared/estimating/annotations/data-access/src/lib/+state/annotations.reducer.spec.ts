@@ -10,9 +10,11 @@ import {
   UnlinkTakeoffId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -204,6 +206,15 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+    });
+  });
+
+  describe('updateCurrentAdderOrElevationValue', () => {
+    it('should set the current adder or elevation value being used in the current estimate', () => {
+      const action = annotationsActions.updateCurrentAdderOrElevationValue(57.89);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.currentAdderOrElevationValue).toEqual(57.89);
     });
   });
 
@@ -2240,5 +2251,30 @@ describe('Annotations Reducer', () => {
     const action = annotationsActions.toggleEstimatingFilters(false);
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isEstimatingFilteringEnabled).toBe(false);
+  });
+
+  it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
+    const measurementReportRequestObject: MeasurementReportRequest = {
+      estimateId: '1234',
+      drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
+      layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
+      measurementSystem: MeasurementSystem.MetricScale
+    };
+
+    const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(true);
+  });
+
+  it('getMeasurementReportDataError should set isMeasurementReportInProgress to false', () => {
+    const action = annotationsActions.getMeasurementReportDataError();
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(false);
+  });
+
+  it('getMeasurementReportDataSuccess should set isMeasurementReportInProgress to false', () => {
+    const action = annotationsActions.getMeasurementReportDataSuccess('fileName');
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(false);
   });
 });

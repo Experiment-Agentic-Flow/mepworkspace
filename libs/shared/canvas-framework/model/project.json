@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/canvas-framework/model",
   "sourceRoot": "libs/shared/canvas-framework/model/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/canvas-framework/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/canvas-framework/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-canvas-framework-model"
-      ]
+      "outputs": ["testreports/shared-canvas-framework-model"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

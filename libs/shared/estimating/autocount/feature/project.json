@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/estimating/autocount/feature",
   "sourceRoot": "libs/shared/estimating/autocount/feature/src",
   "prefix": "mep",
   "targets": {

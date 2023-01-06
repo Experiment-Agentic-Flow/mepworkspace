@@ -18,7 +18,7 @@ describe(EstimateInfoComponent.name, () => {
   let component: EstimateInfoComponent;
   let fixture: ComponentFixture<EstimateInfoComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() {
         return of(null);
@@ -46,7 +46,7 @@ describe(EstimateInfoComponent.name, () => {
       createEstimate() {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
@@ -62,7 +62,7 @@ describe(EstimateInfoComponent.name, () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateInfoComponent);

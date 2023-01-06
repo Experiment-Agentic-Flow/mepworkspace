@@ -195,6 +195,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.manuallyAlignDrawings(points);
   }
 
+  onManualAlignNextClick() {
+    if (this.manualAlignStep === ManualAlignStep.step2) {
+      this.onManualAlignmentComplete();
+    } else {
+      this.onActivateStep2ManualAlignMode();
+    }
+  }
+
   onActivateStep2ManualAlignMode() {
     this.manualAlignStep = ManualAlignStep.step2;
     this.snackbarService.toggleManualAlignStepOne(false);

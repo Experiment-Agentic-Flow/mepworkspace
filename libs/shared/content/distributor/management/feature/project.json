@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/content/distributor/management/feature",
   "sourceRoot": "libs/shared/content/distributor/management/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/content/distributor/management/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/distributor/management/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-distributor-management-feature"
-      ]
+      "outputs": ["testreports/shared-content-distributor-management-feature"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:feature"
-  ]
+  "tags": ["scope:shared", "type:feature"]
 }

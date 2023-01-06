@@ -42,6 +42,7 @@ export class TableComponent implements OnInit {
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;
+  @Input() disabled = false;
   @Input() tableTitle: string;
   @Input() buttonType: ButtonTypes;
   @Input() buttonText: string;
@@ -50,11 +51,6 @@ export class TableComponent implements OnInit {
   @Input() dropdownButtonHeight = '40px';
   @Input() moreMenuItems: DropdownItem[] = [];
   @Input() moreMenuAsToolbarButtons = false;
-  @Input() leftIcon: string; // svg file name
-  @Input() emptyTableTitle: string;
-  @Input() emptyTableMessage: string;
-  @Input() rightIconIsMaterial: boolean;
-  @Input() iconSize: string;
   @Input() showRowNumberColumn = false;
   @Input() showDragVertIcon = false;
   @Input() notSortable = false; // if true, this will prevent focusing or sorting of the header
@@ -397,43 +393,32 @@ export class TableComponent implements OnInit {
     }
   }
 
-  consoleOut(tag: string, row?: {id: string}) {
-    console.log(tag + ": " + (row ? row.id : "norow"));
-  }
-
-  onRowKeyUp(event: KeyboardEvent, row?: {id: string}) {
-    console.log("onRowKeyUp Key " + (event.ctrlKey ? "ctrl+" : "") + event.key);
+  onRowKeyUp(event: KeyboardEvent, row?: { id: string }) {
 
     if (event.ctrlKey && event.key === "f") {
       event.stopPropagation();
       event.preventDefault();
     }
 
-    this.consoleOut("onRowKeyUp 1: ", row);
-
     if (this.focusOnTextInput)
       return;
-
-      this.consoleOut("onRowKeyUp 2: ", row);
-    }
+  }
 
 
-  onRowKeyDown(event: KeyboardEvent, row?:  {id: string}) {
-    console.log("onRowKeyDown Key " + (event.ctrlKey ? "ctrl+" : "") + event.key);
-    
+  onRowKeyDown(event: KeyboardEvent, row?: { id: string }) {
+
     if (event.ctrlKey && event.key === "f") {
       this.findState.setFocusToTextInput(this.id + "-");
       event.stopPropagation();
       event.preventDefault();
     }
-    
+
     if (this.focusOnTextInput)
       return;
-    
-    this.consoleOut("onRowKeyDown 2: ", row);
 
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       this.onRowClick(event, row);
+      this.onDoubleClick(event, row);
     } else if (event.key === KeyboardEventKey.Delete) {
       const menuItem = MoreKeys.Delete;
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
@@ -501,18 +486,24 @@ export class TableComponent implements OnInit {
         this.columnHeadersLogic.addSort(columnInfo.fieldName, columnInfo.dataType);
         this.columnHeadersLogic.sortRows();
       }
+    }
   }
-}
 
 
   initializeTextInputRows() {
     if (this._rowCollection && this.columnInfos && this.textInputFieldNames) {
       this._rowCollection.forEach((row, rowIndex) => {
-        this.textInputFieldNames.forEach((textInputFieldName, columnIndex) => {
-        let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
-        const value = this.getFieldValue(row, textInputFieldName);            
-        if (logic && typeof value == "string")
-          logic.setInitialValue(value);
+        this.textInputFieldNames.forEach(textInputFieldName => {
+          let columnInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName === textInputFieldName);
+          if (columnInfo) {
+            let columnIndex = this.columnInfos.indexOf(columnInfo);
+            let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
+            const value = this.getFieldValue(row, textInputFieldName);   
+            if (logic && typeof value == "string") {
+              logic.clearError();
+              logic.setInitialValue(value);
+            }
+          }
         });
       });
     }
@@ -636,6 +627,9 @@ export class TableComponent implements OnInit {
   }
 
   isDisabledRow(rowIndex: number) {
+      if (this.disabled)
+        return true;
+
       for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);
         if ( ! logic)

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/shared/search-bar",
   "sourceRoot": "libs/teklamep/shared/search-bar/src",
   "prefix": "mep",
   "targets": {

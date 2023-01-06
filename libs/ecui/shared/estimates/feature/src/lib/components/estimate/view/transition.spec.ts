@@ -39,8 +39,8 @@ describe('transition', () => {
         saveUserSettings: () => {}
       };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+        await TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule],
             providers: [
                 TranslocoHelper.provide(),
@@ -49,7 +49,7 @@ describe('transition', () => {
                 { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         estimate = new Estimate("", "");

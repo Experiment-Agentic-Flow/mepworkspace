@@ -48,7 +48,6 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { StateService } from '../../application-services/state.service';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -75,10 +74,11 @@ import {
   ItemFormGrandRowComponent,
   UserAppDataViewModel,
   UserDataModelValue,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
@@ -228,7 +228,7 @@ describe(CostLibraryComponent.name, () => {
   unit.name = 'Labor';
   units.push(unit);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
       getLibraryForSpreadsheet(id: string) {
         return of({ items: undefined });
@@ -299,13 +299,6 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    const stateServiceStub = <any>{
-      get userSettings$() {
-        return of({ value: {} });
-      },
-      saveUserSettings: (value: any) => {},
-    };
-
     const assembliesFacadeStub = <any>{
       get allAssemblies$() {
         return of(null);
@@ -349,7 +342,19 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of();
+      },
+
+      setSettingByKeys(value, key) {},
+
+      getSettings() {
+        return of({});
+      },
+    };
+
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
         ScrollingModule,
@@ -393,14 +398,14 @@ describe(CostLibraryComponent.name, () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacade },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibraryComponent);
@@ -483,24 +488,23 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('else part of userAppData$', () => {
-    const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(undefined) as any);
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const spy = spyOn(service, 'getSettings');
+    const userDataModelValue = undefined;
+    spy.and.returnValue(of(userDataModelValue));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should check userAppData$ call', () => {
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: {} },
-      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-    } as UserDataModelValue;
-    const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true }];
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
 
     component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+    expect(serviceSpyOn).toHaveBeenCalled();
   });
 
   it('should have required UI items', () => {
@@ -928,6 +932,7 @@ describe(CostLibraryComponent.name, () => {
     expect(result1).toEqual('');
   });
   it('Should select Radio button', () => {
+    component.itemsOrAssembliesSelections = [];
     component.library.items.push(new ItemVM());
     component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
     component.onRadioButtonSelected('itemSelected');
@@ -1471,12 +1476,6 @@ describe(CostLibraryComponent.name, () => {
 
     component.wbsLoaded(true);
     expect(component.removeWbsHierarchyIds.length).toEqual(0);
-  });
-
-  it('should save UserApp Data', () => {
-    component.userAppData.value = undefined;
-    component.saveUserAppData();
-    expect(component.userAppData.value).toBeDefined();
   });
 
   it('should get textInput Position Top and left', () => {

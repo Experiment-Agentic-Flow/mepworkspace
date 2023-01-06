@@ -331,7 +331,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   wbsItemClicked(browserListWbsItem) {
     this.selectedBrowserListItems = [];
-    if (this.singleSelectFromItemsOnly) {
+    if (this.singleSelectFromItemsOnly || this.hideTakeoffSection) {
       this.takeoffList = [];
     }
     this.previouslySelectedBrowserListItem = undefined;
@@ -1318,7 +1318,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.okClicked.emit([this.takeoffList, this.attributeWbsTypeIds]);
       this.takeoffList = [];
       this.previouslySelectedTakeoffItems = undefined;
-      if (this.singleSelectFromItemsOnly) {
+      if (this.singleSelectFromItemsOnly || this.hideTakeoffSection) {
         this.selectedBrowserListItems = [];
         this.previouslySelectedBrowserListItem = undefined;
       }

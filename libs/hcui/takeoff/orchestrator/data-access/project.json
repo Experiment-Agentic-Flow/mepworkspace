@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/orchestrator/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/orchestrator/data-access/**/*.ts",
+          "libs/hcui/takeoff/orchestrator/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/orchestrator/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/orchestrator/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/orchestrator/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-takeoff-orchestrator-data-access"]
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

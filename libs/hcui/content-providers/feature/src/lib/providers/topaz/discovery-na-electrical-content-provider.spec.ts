@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
@@ -13,13 +13,12 @@ import { MockService } from 'ng-mocks';
 import { filter } from 'rxjs/operators';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('Discovery NA Electrical Content Provider', () => {
-  let isSplitPriceLaborEnabledSubject: BehaviorSubject<boolean>;
   let translationLoaded: boolean;
   beforeEach(() => {
     translationLoaded = false;
-    isSplitPriceLaborEnabledSubject = new BehaviorSubject(false);
     const translocoServiceStub = MockService(TranslocoService, <any>{
       selectTranslate(key) {
         let translation: string;
@@ -52,24 +51,22 @@ describe('Discovery NA Electrical Content Provider', () => {
           case `topaz.priceUnit`:
             translation = 'priceUnit';
             break;
-          case `topaz.priceLaborUnit`:
-            translation = 'priceLaborUnit';
-            break;
         }
 
         return new BehaviorSubject(translation).asObservable().pipe(filter(() => translationLoaded));
       },
     });
 
-    const stateServiceStub = MockService(StateService, {
-      isSplitPriceLaborEnabled$: isSplitPriceLaborEnabledSubject.asObservable(),
+    const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
+      createAdapter: () => MockService(DiscoverySearchAdapter),
     });
-
-    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
       },
+    });
+    const stateServiceStub = MockService(StateService, {
+      isDiscoveryDrillDownEnabled$: of(false)
     });
 
     TestBed.configureTestingModule({
@@ -78,9 +75,8 @@ describe('Discovery NA Electrical Content Provider', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryNAElectricalContentProvider,
-        { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
+        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -88,6 +84,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           },
           multi: true,
         },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -115,29 +112,49 @@ describe('Discovery NA Electrical Content Provider', () => {
 
     it('should configure the content search adapter', () => {
       translationLoaded = true;
-      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      spyOn(searchAdapterFactory, 'createAdapter')
+        .withArgs([
+          {
+            property: 'ContinentCode',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: ['Electrical'],
+          },
+        ], false)
+        .and.returnValue(expectedAdapter);
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
+      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
 
-    it('should configure the content search adapter with price labor unit enabled', () => {
-      isSplitPriceLaborEnabledSubject.next(true);
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+    it('should configure the content search adapter with filter categories disabled when drilldown feature flag is disabled', () => {
+      const flagSubject = new BehaviorSubject(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
 
-      expect(
-        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
-      ).toBeTruthy();
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), false);
     });
 
-    it('should configure the content search adapter without price labor unit enabled', () => {
-      translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+    it('should configure the content search adapter with filter categories enabled when drilldown feature flag is enabled', () => {
+      const flagSubject = new BehaviorSubject(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
 
-      expect(
-        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
-      ).toBeFalsy();
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), true);
     });
 
     describe('Results Component Configuration', () => {
@@ -211,22 +228,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         );
       });
 
-      it('should display price labor unit column when split price labor unit feature flag is not enabled', () => {
-        translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'priceLaborUnit',
-              caption: 'priceLaborUnit',
-            },
-          ])
-        );
-      });
-
-      it('should display price unit column when split price labor unit feature flag is enabled', () => {
-        isSplitPriceLaborEnabledSubject.next(true);
+      it('should display price unit column', () => {
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
@@ -285,14 +287,14 @@ describe('Discovery NA Electrical Content Provider', () => {
         expect(resultFilterFields[0].fieldDescription).toEqual('manufacturer');
       });
 
-      it('should configure "Size" to filter the search results', () => {
-        expect(resultFilterFields[1].fieldKey).toEqual('componentName');
-        expect(resultFilterFields[1].fieldDescription).toEqual('size');
+      it('should configure "Item Type" to filter the search results', () => {
+        expect(resultFilterFields[1].fieldKey).toEqual('productClass');
+        expect(resultFilterFields[1].fieldDescription).toEqual('itemType');
       });
 
-      it('should configure "Item Type" to filter the search results', () => {
-        expect(resultFilterFields[2].fieldKey).toEqual('productClass');
-        expect(resultFilterFields[2].fieldDescription).toEqual('itemType');
+      it('should configure "Size" to filter the search results', () => {
+        expect(resultFilterFields[2].fieldKey).toEqual('componentName');
+        expect(resultFilterFields[2].fieldDescription).toEqual('size');
       });
     });
   });
@@ -308,7 +310,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{}, false)
+          .withArgs(<DiscoveryItemResponse>{})
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -318,7 +320,6 @@ describe('Discovery NA Electrical Content Provider', () => {
             laborQuantity: 100,
             manufacturerName: 'manufacturer-name-1',
             measureType: measureType.measureType,
-            priceLaborUnit: 100,
             priceQuantity: 100,
             size: 'size-1',
             unitPrice: 1000,
@@ -339,7 +340,6 @@ describe('Discovery NA Electrical Content Provider', () => {
           measureType: measureType.measureTypeEnum,
           priceQuantity: 100,
           laborQuantity: 100,
-          priceLaborUnit: 100,
           priceLaborUnitMeasure: '',
           size: 'size-1',
           unitPrice: 1000,

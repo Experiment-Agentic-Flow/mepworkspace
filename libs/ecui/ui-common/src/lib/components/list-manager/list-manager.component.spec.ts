@@ -10,15 +10,15 @@ describe(ListManagerComponent.name, () => {
   let component: ListManagerComponent;
   let fixture: ComponentFixture<ListManagerComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule, FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations:[ListManagerComponent],
       providers: [
         { provide: TwinePersistConfigService, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ListManagerComponent);

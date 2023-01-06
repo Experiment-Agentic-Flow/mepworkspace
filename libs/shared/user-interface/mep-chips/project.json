@@ -3,6 +3,15 @@
   "sourceRoot": "libs/shared/user-interface/mep-chips/src",
   "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-chips/**/*.ts",
+          "libs/shared/user-interface/mep-chips/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {

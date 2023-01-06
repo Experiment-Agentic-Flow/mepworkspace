@@ -69,7 +69,7 @@
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\CustomItems.json">
+    <None Update="TestData\CustomItems\CustomItemsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\ItemLibrary.json">

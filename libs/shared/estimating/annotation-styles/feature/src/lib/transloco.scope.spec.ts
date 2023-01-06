@@ -68,6 +68,11 @@ describe('Shared drawing feature transloco scope', () => {
       'duplicateName',
       'pointPreviewText',
       'deleteStyleDescription',
+      'fontStyle',
+      'fontSize',
+      'fontWeight',
+      'fontWeightRegular',
+      'fontWeightBold',
     ];
     const styleSelectorKeys = ['manageStyles'];
 

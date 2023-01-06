@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/estimate-export/data-access",
   "sourceRoot": "libs/hcui/estimate-export/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -19,18 +18,12 @@
         "main": "libs/hcui/estimate-export/data-access/src/test.ts",
         "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js",
-        "styles": [
-          "apps/hcui/src/styles.scss"
-        ],
+        "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/hcui/src/styles"
-          ]
+          "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": [
-        "testreports/hcui-estimate-export-data-access"
-      ]
+      "outputs": ["testreports/hcui-estimate-export-data-access"]
     }
   },
   "generators": {
@@ -38,8 +31,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:data-access"
-  ]
+  "tags": ["scope:hcui", "type:data-access"]
 }

@@ -123,6 +123,8 @@ export enum DrawingsActionTypes {
   DownloadDrawingWithAnnotations = '[Drawings] Download Drawing With Annotations',
   DownloadDrawingWithAnnotationsSuccess = '[Drawings] Download Drawing With Annotations Success',
   DownloadActiveDrawingError = '[Drawings] Download Drawing With Annotations Error',
+
+  SetDrawingsListFilterText = '[Drawings] Set Drawing List Filter Text',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -563,6 +565,11 @@ export class SortDrawings implements Action {
   constructor(public sortName: keyof Drawing, public sortOrder: 'asc' | 'desc') {}
 }
 
+export class SetDrawingsListFilterText implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingsListFilterText;
+  constructor(public text: string) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -651,7 +658,8 @@ export type DrawingsAction =
   | DownloadDrawingsError
   | DownloadDrawingWithAnnotations
   | DownloadDrawingWithAnnotationsSuccess
-  | DownloadDrawingWithAnnotationsError;
+  | DownloadDrawingWithAnnotationsError
+  | SetDrawingsListFilterText;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -732,4 +740,6 @@ export const fromDrawingsActions = {
   DownloadDrawingsSuccess,
   DownloadDrawingsError,
   SortDrawings,
+
+  SetDrawingsListFilterText,
 };

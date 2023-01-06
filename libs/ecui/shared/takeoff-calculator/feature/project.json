@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/takeoff-calculator/feature",
   "sourceRoot": "libs/ecui/shared/takeoff-calculator/feature/src",
   "prefix": "twineworkspace",
   "targets": {

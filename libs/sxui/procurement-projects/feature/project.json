@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/sxui/procurement-projects/feature",
   "sourceRoot": "libs/sxui/procurement-projects/feature/src",
   "prefix": "mep",
   "targets": {
@@ -19,14 +18,9 @@
         "main": "libs/sxui/procurement-projects/feature/src/test.ts",
         "tsConfig": "libs/sxui/procurement-projects/feature/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/procurement-projects/feature/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/sxui-procurement-projects-feature"
-      ]
+      "outputs": ["testreports/sxui-procurement-projects-feature"]
     }
   },
   "generators": {
@@ -34,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:sxui",
-    "type:feature"
-  ]
+  "tags": ["scope:sxui", "type:feature"]
 }

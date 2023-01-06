@@ -54,6 +54,10 @@ import {
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
+  getMeasurementReportData,
+  getMeasurementReportDataSuccess,
+  getMeasurementReportDataError,
+  updateCurrentAdderOrElevationValue,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -78,6 +82,8 @@ export interface AnnotationsState {
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
+  isMeasurementReportInProgress: boolean;
+  currentAdderOrElevationValue?: number;
 }
 
 export const initialState: AnnotationsState = {
@@ -101,6 +107,8 @@ export const initialState: AnnotationsState = {
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
+  isMeasurementReportInProgress: false,
+  currentAdderOrElevationValue: null
 };
 
 export interface AnnotationsPartialState {
@@ -631,6 +639,28 @@ export function annotationsReducer(
       state = {
         ...state,
         isEstimatingFilteringEnabled: action.isEstimatingFilteringEnabled,
+      };
+      break;
+    }
+    case getMeasurementReportData.type: {
+      state = {
+        ...state,
+        isMeasurementReportInProgress: true,
+      };
+      break;
+    }
+    case getMeasurementReportDataError.type:
+    case getMeasurementReportDataSuccess.type: {
+      state = {
+        ...state,
+        isMeasurementReportInProgress: false,
+      };
+      break;
+    }
+    case updateCurrentAdderOrElevationValue.type: {
+      state = {
+        ...state,
+        currentAdderOrElevationValue: action.currentAdderOrElevationValue,
       };
       break;
     }
