@@ -2,11 +2,11 @@ import { async, TestBed } from '@angular/core/testing';
 import { TwineuiFormulaEngineDataAccessModule } from './twineui-formula-engine-data-access.module';
 
 describe('TwineuiFormulaEngineDataAccessModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TwineuiFormulaEngineDataAccessModule]
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(TwineuiFormulaEngineDataAccessModule).toBeDefined();

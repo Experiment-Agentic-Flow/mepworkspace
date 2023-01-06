@@ -41,9 +41,12 @@ import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToolbarHelper } from '../helpers/ToolbarHelper';
 import { RowCellCommandExecuter } from './rowcell-command-executer';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
+  parentItemId: string;
 
   constructor(
     viewState: ViewState,
@@ -170,16 +173,29 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return undefined;
   }
 
-  // wbs filldow is tricky, so we need a special routine to ensure the lowest wbsite of the hierachy is filled down.
+  //  filldow is tricky, so we need a special routine to ensure the lowest wbsitem of the hierachy is filled down and
+  // labEq data is kept valid
   transformForFilldown(viewRec: ViewRec, value: any, fieldName: string): { value: any; fieldName: string } {
     if (viewRec instanceof EstimateItem || viewRec instanceof EstimateItemParentHeader) {
       const item = viewRec as EstimateItem;
-      const wbsItem = item.getLowestWbsAssignmentFromFieldName(fieldName);
-      if (wbsItem) {
-        // If it is a WBS column, filldown the bottom level wbs because that is the only one that is actually assigned to the item.
-        value = wbsItem;
-        fieldName = item.getLowestWbsItemsByCodeFieldName(fieldName);
-        return { value: value, fieldName: fieldName };
+      const wifn = item.getWbsItemAndFieldName(fieldName);
+      const cifn = item.getCostItemAndFieldName(fieldName);
+      if (wifn) {
+        const wbsItem = wifn.wbsItem;
+        if (wbsItem) {
+          // If it is a WBS column, filldown the bottom level wbs because that is the only one that is actually assigned to the item.
+          value = wbsItem;
+          fieldName = item.getLowestWbsItemsByCodeFieldName(fieldName);
+          return { value: value, fieldName: fieldName };
+        }
+      } else if (cifn) {
+        const costItem = cifn.costItem;
+        if (CostItem.isLabEqFieldName(cifn.fieldName)) {
+          if ( ! this.allowableLabEqValue(item.estimate, costItem, cifn.fieldName, value))
+            value = "";
+
+          return { value: value, fieldName: fieldName };
+        }
       }
     }
 
@@ -525,14 +541,15 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             }
             member.parentItems.remove(parent);
           }
-          member.parentItemId = undefined;
           if (copyAssemblyIds === true) {
             member.assemblyHeaderId = entity.assemblyHeaderId;
             member.assemblyMemberId = entity.assemblyMemberId;
+            member.parentItemId = this.parentItemId;
           }
           else {
             member.assemblyHeaderId = undefined;
             member.assemblyMemberId = undefined;
+            member.parentItemId = undefined;
           }
 
           member.afterIdsLoaded();
@@ -804,23 +821,31 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
           //   }
         } else if (destFieldName === EstimateItem.nameof('formulaName')) {
           if (typeof value === 'string') {
-            const item = estimate.formulaRepository.getAll().firstOrDefault((item) => item.name === value);
-            allowPaste = item !== undefined && item != undefined;
+            const item = estimate.formulaRepository.firstOrDefault((item) => item.name === value);
+            allowPaste = item != undefined;
           }
         } else if (destDataType !== copiedCell.dataType) {
           allowPaste = false;
         } else {
-          const clipboardCellIsConversionUnit = EstimateItem.isCostItemFieldName(copiedCell.fieldName, CostItem.nameof('conversionUnit'));
           const cifnDest = entity.getCostItemAndFieldName(destFieldName);
-          const destinationIsConversionUnit = cifnDest && cifnDest.fieldName === CostItem.nameof('conversionUnit');
-          if (clipboardCellIsConversionUnit && !destinationIsConversionUnit) {
-            allowPaste = false;
-          } else if (!clipboardCellIsConversionUnit && destinationIsConversionUnit) {
-            allowPaste = false;
-          } else if (clipboardCellIsConversionUnit && destinationIsConversionUnit) {
-            // only allow pasting if there is a non-zero productivty
-            if (!cifnDest.costItem || !cifnDest.costItem.conversion) {
-              allowPaste = false;
+          if ( ! cifnDest) {
+            allowPaste = true;
+          } else {
+            if (CostItem.isLabEqFieldName(cifnDest.fieldName)) {
+              allowPaste = this.allowableLabEqValue(estimate, cifnDest.costItem, cifnDest.fieldName, value.toString());
+            } else {
+              const clipboardCellIsConversionUnit = EstimateItem.isCostItemFieldName(copiedCell.fieldName, CostItem.nameof('conversionUnit'));
+              const destinationIsConversionUnit = cifnDest && cifnDest.fieldName === CostItem.nameof('conversionUnit');
+              if (clipboardCellIsConversionUnit && !destinationIsConversionUnit) {
+                allowPaste = false;
+              } else if (!clipboardCellIsConversionUnit && destinationIsConversionUnit) {
+                allowPaste = false;
+              } else if (clipboardCellIsConversionUnit && destinationIsConversionUnit) {
+                // only allow pasting if there is a non-zero productivty
+                if (!cifnDest.costItem || !cifnDest.costItem.conversion) {
+                  allowPaste = false;
+                }
+              }
             }
           }
         }
@@ -828,6 +853,33 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     }
     return allowPaste;
   }
+
+  allowableLabEqValue(estimate: Estimate, costItem: CostItem, fieldName: string, value: string): boolean {
+    let match = false;
+
+    if (fieldName === CostItem.nameof("labEqDatabaseId")) {
+      match = estimate.labEqDatabases?.getByKey(value) != undefined;
+    } else if (costItem && (costItem.costCategory === CostCategory.Labor || costItem.costCategory === CostCategory.Equipment)) {
+      const isEquipment = costItem.costCategory === CostCategory.Equipment;
+      if (fieldName === CostItem.nameof("code")) {
+        const rep = isEquipment ? estimate.labEqFleets : estimate.labEqCrews;
+        match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
+      } else if (fieldName === CostItem.nameof("labEqRateTableName")) {
+        const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqEquipmentRateTables;
+        match = rep?.getByKeys([costItem.labEqDatabaseId, value]) != undefined;
+      } else if (fieldName === CostItem.nameof("labEqRateTableColumnName")) {
+        const rep = isEquipment ? estimate.labEqEquipmentRateTables : estimate.labEqEquipmentRateTables;
+        const matchObj = rep?.getByKeys([costItem.labEqDatabaseId, value]);
+        if (matchObj) {
+          const rateTable = matchObj as LabEqRateTable;
+          match = rateTable.baseRateColumns.firstOrDefault(br => br.name === value) != undefined;
+        }
+      }
+    }
+
+    return match;
+  }
+
 
   // tslint:disable-next-line: member-ordering
   public fieldNameIsUnit(entity: EstimatingEntity, fieldName: string): boolean {
@@ -1081,6 +1133,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (clipRows[0].entity instanceof EstimateItem) {
         const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
         const assemblyHeaderId = row1?.dataItem?.assemblyHeaderId;
+        this.parentItemId = row1?.dataItem?.parentItemId;
         let estimateItems = this.prepareItemsToPaste(estimate, clipboardEstimateItems, this.insideAssembly(range.row1, assemblyHeaderId));
         estimateItems = estimateItems.sort((a, b) => a.order - b.order);
         const incrementOrder = diff / (estimateItems.length + 1);

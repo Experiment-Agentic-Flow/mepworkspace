@@ -27,7 +27,7 @@ describe('WbsSettingsLevelComponent', () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return;
@@ -46,7 +46,7 @@ describe('WbsSettingsLevelComponent', () => {
       loadAll() {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsLevelComponent,
@@ -65,7 +65,7 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsLevelComponent);
