@@ -5,23 +5,18 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('construction-content-portal');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../testreports/construction-content-portal',
-      outputFile: 'construction-content-portal.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../testreports/construction-content-portal/coverage'),
       check: {
         emitWarning: false,
         global: {
-          statements: 75,
-          branches: 60,
-          lines: 75
+          statements: 96,
+          branches: 87,
+          functions: 94,
+          lines: 97
         }
       }
     }
