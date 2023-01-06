@@ -41,8 +41,8 @@ describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [WbsRowComponent],
       imports: [FormsModule, HttpClientModule, UiCommonModule],
       providers: [
@@ -51,8 +51,8 @@ describe(WbsRowComponent.name, () => {
         { provide: CostLibraryItemService, useFactory: () => itemServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsRowComponent);

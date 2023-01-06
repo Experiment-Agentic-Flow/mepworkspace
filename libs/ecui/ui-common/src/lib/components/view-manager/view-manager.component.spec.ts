@@ -49,8 +49,8 @@ describe(ViewManagerComponent.name, () => {
   //   }
   // };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
@@ -69,7 +69,7 @@ describe(ViewManagerComponent.name, () => {
       ]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewManagerComponent);

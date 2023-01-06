@@ -168,8 +168,8 @@ describe('SystemlevelTablesComponent', () => {
     },
 
   ]
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
         MockComponent(BsDropdownComponent),
@@ -199,7 +199,7 @@ describe('SystemlevelTablesComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemlevelTablesComponent);

@@ -1,5 +1,6 @@
 // This is a secondary spec file for demo; see primary one for comments
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async } from "rxjs";
 import { AlternateComponent } from './alternate.component';
 import { alterCompBeforeEachAsync } from './alternate.component.spec';
 
@@ -7,9 +8,9 @@ describe(AlternateComponent.name + ' part 2', () => {
     let component: AlternateComponent;
     let fixture: ComponentFixture<AlternateComponent>;
 
-    beforeEach(waitForAsync(() => {
-        alterCompBeforeEachAsync();
-    }));
+    beforeEach(async() => {
+        await alterCompBeforeEachAsync();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(AlternateComponent);

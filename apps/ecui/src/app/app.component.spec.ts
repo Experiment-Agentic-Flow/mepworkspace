@@ -157,7 +157,7 @@ describe('AppComponent', () => {
   let locationSpy;
   let windowsSpy;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
@@ -220,7 +220,7 @@ describe('AppComponent', () => {
     routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
     { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
         UiCommonModule,
@@ -281,7 +281,7 @@ describe('AppComponent', () => {
     }).compileComponents();
     store = TestBed.inject(Store);
     router = TestBed.inject(Router);
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);
