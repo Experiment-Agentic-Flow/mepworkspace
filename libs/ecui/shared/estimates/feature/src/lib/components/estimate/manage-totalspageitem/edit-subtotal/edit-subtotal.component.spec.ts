@@ -12,15 +12,15 @@ describe('EditSubtotalComponent', () => {
   let component: EditSubtotalComponent;
   let fixture: ComponentFixture<EditSubtotalComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, UiCommonModule],
       declarations: [EditSubtotalComponent],
       providers: [      
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditSubtotalComponent);

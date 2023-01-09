@@ -186,8 +186,16 @@ describe('AlertsReportComponent', () => {
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserManufacturer());
     state.setEffectiveRole(CustomerRole.manufacturer);
-    state.setEffectiveParentCustomerId('999');
-    state.setEffectiveChildCustomerId('999');
+    state.setEffectiveParentCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
+    state.setEffectiveChildCustomer({
+      name: 'test',
+      id: 999,
+      role: CustomerRole.manufacturer
+    });
     component.initReportsExternal();
     expect(spy).toHaveBeenCalled();
   });

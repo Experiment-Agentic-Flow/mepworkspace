@@ -357,6 +357,7 @@ describe('LoginOrchestrationEffects', () => {
       [
         { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
         { featureFlag: true, feature: 'FEA-MEP-CORE' },
+        { featureFlag: false, feature: 'FEA-MEP-CORE' },
       ].forEach((testCase) => {
         it(`should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading when TruEst_AccessCraftTable is on ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);

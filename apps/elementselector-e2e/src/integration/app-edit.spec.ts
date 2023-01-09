@@ -18,7 +18,7 @@ test.describe('Element Selector edit tests', () => {
   const availablePipeId = '54ebaeea-ac84-4301-9918-880625ac816e';
   const availableDuctFittingId = 'f9970cb7-c4cd-44ed-b6d2-dd4b328322fb'; // tee fitting
   const availableDuctId = '81112131-a3ce-4d2f-bbdd-336802ce818b';
- const availableSaddleRectRoundId= '217bc563-89af-4334-8d31-7cd6d78173e6';
+  const availableSaddleRectRoundId = '217bc563-89af-4334-8d31-7cd6d78173e6';
 
   const wrongId = 'wrongId';
   const localhost = 'http://localhost:4200/';
@@ -116,6 +116,30 @@ test.describe('Element Selector edit tests', () => {
     await pageObject.selectFirstPropertyOfColumn(noOfProperties - 1);
 
     await expect(placeButton).not.toHaveClass(ClassNames.disabledClass);
+  });
+
+  test(`Test edit button active status`, async ({ page }) => {
+    const computedUrl = pageObject.computeUrl(accessToken, null, '', availablePipeId, 'true', null, 'Round');
+    await page.goto(computedUrl);
+
+    const editButton = await pageObject.getPlaceButton();
+    
+    await expect(editButton).toBeDisabled();
+
+    const firstSelectedProperty = await pageObject.getFirstEnabledPropertyOfColumn(0);
+    await firstSelectedProperty.click();
+
+    await expect(editButton).toBeDisabled();
+
+    const enabledPropertiesFromFirstColumn = await pageObject.getEnabledPropertiesListElements(0);
+    const secondElement = enabledPropertiesFromFirstColumn.nth(1);
+    await secondElement.click();
+
+    await expect(editButton).not.toBeDisabled();
+
+    firstSelectedProperty.click();
+
+    await expect(editButton).toBeDisabled();
   });
 
   test('Test if a warning is shown for an unavailable id', async ({ page }) => {

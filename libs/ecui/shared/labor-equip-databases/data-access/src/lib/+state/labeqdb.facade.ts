@@ -18,6 +18,7 @@ export class LabEqDbsFacade {
   databasesLoaded$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesLoaded));
   databases$ = this.store.pipe(select(LabEqDbsQuery.getAllLabEqDbs));
   databaseError$ = this.store.pipe(select(LabEqDbsQuery.getLaborDatabasesError));
+  selectedDb$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDb));
   selectedDbId$ = this.store.pipe(select(LabEqDbsQuery.getSelectedDbId));
 
   getCreated$ = this.store.pipe(select(LabEqDbsQuery.getCreatedDb));

@@ -12,11 +12,11 @@ describe('Crudtem4Estimate', () => {
     const estimate = new Estimate('id');
     const entity = new EstimateItem(estimate, 'ei');
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             providers: [EstimateItemServiceStub.provide()]
         }).compileComponents();
-    }));
+    });
 
     it('addNewItem', () => {
         const svc = TestBed.inject(EstimateItemService);

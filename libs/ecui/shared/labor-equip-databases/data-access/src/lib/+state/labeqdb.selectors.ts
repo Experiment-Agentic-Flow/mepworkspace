@@ -1,4 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { LABEQDBS_FEATURE_KEY, LabEqDbsState } from './labeqdb.reducer';
 
 // Lookup the 'labeqdb' feature state managed by NgRx
@@ -16,6 +17,12 @@ const getAllLabEqDbs = createSelector(getLabEqDbsState, getLaborDatabasesLoaded,
   return isLoaded ? state.laborDatabases : [];
 });
 const getSelectedDbId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedDbId);
+
+const getSelectedDb = createSelector(getAllLabEqDbs, getSelectedDbId, (allLabEqDbs: LabEqDbDto[], dbId: string) => {
+  let selectedDb = allLabEqDbs.find(d => d.id === dbId);
+  return selectedDb;
+});
+
 const getSelectedRateTableId = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.selectedRateTableId);
 
 const getCreatedDb = createSelector(getLabEqDbsState, (state: LabEqDbsState) => state.createdDb);
@@ -120,6 +127,7 @@ export const LabEqDbsQuery = {
   getLaborDatabasesLoaded,
   getLaborDatabasesError,
   getAllLabEqDbs,
+  getSelectedDb,
   getSelectedDbId,
   getSelectedRateTableId,
   getCreatedDb,

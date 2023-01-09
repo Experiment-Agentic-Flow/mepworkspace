@@ -22,7 +22,7 @@ describe('RepriceEstimateItem', () => {
   item.costs['Labor@East'].conversion = 8;
   results.push(item);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibraryItemServiceStub = <any>{
       getItemsByIds() {
         return of(results);
@@ -41,7 +41,7 @@ describe('RepriceEstimateItem', () => {
       costLibrariesWithCostCenters: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
 
       providers: [
@@ -50,7 +50,8 @@ describe('RepriceEstimateItem', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
+
   beforeEach(() => {
     translation = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translation, 'translate');
