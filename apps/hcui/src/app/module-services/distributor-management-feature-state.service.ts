@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class DistributorManagementFeatureStateService extends StateService {
@@ -15,17 +16,18 @@ export class DistributorManagementFeatureStateService extends StateService {
   requestSupplierToAddress: string;
   requestSupplierToName: string;
 
-  sendEmailSuccess$: Observable<void>;
-  sendEmailFailure$: Observable<string>;
+  region$: Observable<string>;
 
-  constructor(customerFacade: CustomerFacade) {
+  constructor(private customerFacade: CustomerFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {
     super();
 
-    this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
+    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
     this.requestSupplierFromAddress = environment.requestSupplierFromAddress;
     this.requestSupplierFromName = environment.requestSupplierFromName;
     this.requestSupplierToAddress = environment.requestSupplierToAddress;
     this.requestSupplierToName = environment.requestSupplierToName;
+
+    this.region$ = this.applicationSettingsFacade.region$;
   }
 }
