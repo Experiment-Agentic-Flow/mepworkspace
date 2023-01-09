@@ -12,8 +12,6 @@
   >
   <!--temporary-->
     <label id="property{{ i }}" class="property-label" 
-    [ngClass]="prop.translationKey.toLowerCase().includes('incomingoutgoing') ? 'margin-top-wrapped': 'margin-top'"
-
       >{{ t(prop.translationKey)
       }}<span *ngIf="prop.translationKey.includes(diameter)" id="diameterSign{{ i }}" class="center-icon">
         {{ diameterSign }}</span
