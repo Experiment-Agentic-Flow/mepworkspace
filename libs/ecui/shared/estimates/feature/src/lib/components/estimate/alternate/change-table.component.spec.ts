@@ -13,8 +13,8 @@ describe(ChangeTableComponent.name, () => {
     let fixture: ComponentFixture<ChangeTableComponent>;
     let estimate: Estimate;
 
-    beforeEach(waitForAsync(() => {
-      TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
         imports: [
           FormsModule,
           RouterTestingModule,
@@ -22,7 +22,7 @@ describe(ChangeTableComponent.name, () => {
         ],
         declarations: [ChangeTableComponent, ChangeTableComponent]
       }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChangeTableComponent);

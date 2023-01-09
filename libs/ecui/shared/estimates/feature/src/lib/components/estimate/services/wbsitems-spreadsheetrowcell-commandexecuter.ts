@@ -28,24 +28,6 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         this.translation = translation;
     }
 
-    public executeRepriceEstimateItem(arg?: any): boolean {
-        return false;
-    }
-
-    public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
-      return false;
-    }
-
-    public executeRepriceCostLibraryItem(arg?: any): boolean {
-      return false;
-    }
-
-    public queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean {
-      return false;
-    }
-
-    
-
     public executeFilldown(arg?: any): boolean {
         if (! this.queryFilldown(undefined)) {
             return false;

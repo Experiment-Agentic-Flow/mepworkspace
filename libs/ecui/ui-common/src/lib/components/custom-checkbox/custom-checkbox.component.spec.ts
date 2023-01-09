@@ -9,15 +9,15 @@ describe(CustomCheckBoxComponent.name, () => {
     let fixture: ComponentFixture<CustomCheckBoxComponent>;
 
     // Async beforeEach (for external template)
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             declarations: [
                 CustomCheckBoxComponent,
             ],
             imports: [
             ]
-        });
-    }));
+        }).compileComponents();
+    });
 
     // Synchronous beforeEach
     beforeEach(() => {

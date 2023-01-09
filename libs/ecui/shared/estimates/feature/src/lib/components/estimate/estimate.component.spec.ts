@@ -14,7 +14,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
 // Long path
 import {
-  TwinePersistConfigService,
   Variable,
   VariableValue,
   Formula,
@@ -25,6 +24,8 @@ import {
   CostLibrariesFacade,
   CostLibraryConfig,
   DuplicateImage,
+  AssembliesFacade,
+  CostCategory,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -57,7 +58,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { ItemExplorerComponent } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -85,12 +86,14 @@ import {
   ModalAdapter,
   ViewInfo,
   SpreadsheetComponent,
+  ViewColumnInfo,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
   AddEstimateItemComponent,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -125,6 +128,9 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
+import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { EffectsModule } from '@ngrx/effects';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -143,7 +149,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
   'Number'
 );
 
-export function estCompBeforeEachAsync() {
+export async function estCompBeforeEachAsync() {
   const licenseFacadeStub = {
     get featureFlagData$() {
       return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true });
@@ -206,6 +212,30 @@ export function estCompBeforeEachAsync() {
     },
   };
 
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys(key) {
+      return of();
+    },
+
+    setSettingByKeys(value, key) {
+    },
+
+    getSettings() {
+      return of({})
+    }
+  }
+
+  const assembliesFacadeStub = <any>{
+    get allAssemblies$() {
+      return of([]);
+    },
+    get error$() {
+      return of("error");
+    },
+    loadAllAssemblies: (value: any) => { },
+    clearAssemblyError() { }
+  };
+
   const multiWindowService = MockService(MultiWindowService);
   const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
   const windows = [
@@ -234,8 +264,9 @@ export function estCompBeforeEachAsync() {
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
   takeoffCalculatorService.changes$ = EMPTY;
 
-  TestBed.configureTestingModule({
+  await TestBed.configureTestingModule({
     imports: [
+      SharedEstimatesFeatureModule,
       RouterTestingModule,
       FormsModule,
       HttpClientModule,
@@ -244,7 +275,10 @@ export function estCompBeforeEachAsync() {
       StoreModule.forRoot({}),
       TranslocoTestingModule,
       FormulasModule,
-    ],
+      SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
+      SharedLabEqDbFeatureModule,
+      EffectsModule.forRoot([]),
+      ],
     declarations: [
       FormatDatePipe,
       EstimateComponent,
@@ -267,7 +301,6 @@ export function estCompBeforeEachAsync() {
     providers: [
       { provide: Store },
       { provide: CostLibraryConfig, useValue: {} },
-      { provide: TwinePersistConfigService, useValue: {} },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
       { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
@@ -282,6 +315,8 @@ export function estCompBeforeEachAsync() {
       { provide: MultiWindowService, useValue: multiWindowService },
       { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+      { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+      { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -353,9 +388,9 @@ describe('EstimateComponent', () => {
 
   const takeoffCalculatorComponent = jasmine.createSpyObj('TakeoffCalculatorComponent', ['takeoffCalculator']);
 
-  beforeEach(waitForAsync(() => {
-    estCompBeforeEachAsync();
-  }));
+  beforeEach(async() => {
+    await estCompBeforeEachAsync();
+  });
 
   beforeEach(() => {
     EstimateFieldsLoader.translation = TestBed.inject(TranslocoService);
@@ -1636,6 +1671,54 @@ describe('EstimateComponent', () => {
     expect(component.sendMessage).toHaveBeenCalledWith('estimateItemSelected', estimateItem);
     expect(fieldWasChangedTrackableChangeSpy).toHaveBeenCalled();
     expect(estimateItem.takeoffId).toBe('new-takeoff-id');
+  });
+
+  it('should assign chosen labor crew to item', () => {
+    setupGrid(component);
+    setupRows(20, component);
+
+    //get an estimate item
+    const viewRow = component.viewState.getRowAtIndex(0);
+    const item = viewRow.dataItem as undefined as EstimateItem;
+
+    //set up estimate costtypes
+    component.estimate.costTypes.clear();
+    const costType = new CostType("estId", "ctId", "Labor", "Labor");
+    costType.costCategory = CostCategory.Labor;
+    component.estimate.costTypes.add(costType);
+
+    //add a Labor costitem to the estimate item
+    const labor = new CostItem("estId", "itemId");
+    labor.costType = costType;
+    item.costItemsByCode[costType.code] = labor;
+    //item.costs = {"Labor": labor};
+
+    //add a Labor Crew column and set spread selection
+    const fieldName = EstimateItem.composeCostItemFieldName(costType, "code"); //"costItemsByCode.Labor.code"
+    const col = new ViewColumnInfo(fieldName, "Labor Crew", DataType.String);
+    component.spreadsheet.viewState.columns.push(col);
+    const laborColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldDisplayName === "Labor Crew");
+    //expect(laborColIndex).toBe(6);
+    component.viewState.setSelectionToCell(0, laborColIndex);
+
+    //test init choose crew dialog
+    component.gridCellDblClicked({"event": new MouseEvent("dblclick"), "rowIndex": 0, "columnIndex": laborColIndex});
+    expect(item.costItemsByCode["Labor"].code).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeFalsy();
+    expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeFalsy();
+
+    //set up the selections in the ChooseCrew dialog
+    component.chooseCrewComponent.state.setSelectedDatabase(component.chooseCrewComponent.state.allDatabases[0]);
+    component.chooseCrewComponent.state.setSelectedCrew(component.chooseCrewComponent.state.crews[0]);
+    component.chooseCrewComponent.state.setSelectedRateTable(component.chooseCrewComponent.state.rateTables[0]);
+    component.chooseCrewComponent.state.setSelectedColumn(component.chooseCrewComponent.state.selectedRateTable.baseRateColumns[0]);
+
+    component.assignChosenCrew();
+    expect(item.costItemsByCode["Labor"].code).toBeTruthy();
+    expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
+    expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
+    expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
   });
 
   afterEach(() => {

@@ -8,7 +8,6 @@ import { EventEmitter } from '@angular/core';
 import { of } from 'rxjs';
 import { StateService } from "../../application-services/state.service";
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewSettingsDto, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -16,7 +15,7 @@ describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
   let fixture: ComponentFixture<ViewPopupComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -24,15 +23,14 @@ describe(ViewPopupComponent.name, () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ViewPopupComponent],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TwinePersistConfigService, useValue: {} }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewPopupComponent);
