@@ -1,4 +1,4 @@
-@import "../../../../../../../trimbleStyles/colors.scss";
+@import "trimbleThemes/hcui/core/colors.scss";
 
 .edit-member-title {
     font-size: 19px;
@@ -14,7 +14,7 @@
 
   .text-area {
     font-size: 14px;
-    font-family: monospace, monospace;    
+    font-family: monospace, monospace;
     padding-left: 6px;
     padding-right: 6px;
     padding-top: 6px;
