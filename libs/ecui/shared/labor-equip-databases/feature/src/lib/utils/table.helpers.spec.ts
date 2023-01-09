@@ -9,7 +9,7 @@ describe('LabEquipHelper', () => {
 
     it('should create rateTables table', () => {
         const tbl = TablesHelper.createTableColumnInfos(TableId.rateTables, "code", "name", "lastmodified")
-        expect(tbl.length).toEqual(2);
+        expect(tbl.length).toEqual(3);
     });
 
     it('should create blends table', () => {

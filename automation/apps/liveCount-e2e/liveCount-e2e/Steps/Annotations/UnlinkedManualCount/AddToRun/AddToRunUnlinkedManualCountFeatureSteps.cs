@@ -15,6 +15,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.AddToRun
   class AddToRunUnlinkedManualCountFeatureSteps
   {
     //Coordinate Data
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
@@ -67,10 +68,27 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.AddToRun
       Assert.Equal(manualCount6PointGroup.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
-    [When(@"the estimator cancels the add to run by annotation toolbar count button")]
-    public void WhenTheEstimatorCancelsTheAddToRunByAnnotationToolbarCountButton()
+
+    [When(@"the estimator draws additional count and remains in draw operation")]
+    public void WhenTheEstimatorDrawsAdditionalCountAndRemainsInDrawOperation()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy150CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+
+    [When(@"the estimator cancels the add to run by annotation toolbar count button and selets the annotation")]
+    public void WhenTheEstimatorCancelsTheAddToRunByAnnotationToolbarCountButtonAndSeletsTheAnnotation()
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedManualCount");
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
 

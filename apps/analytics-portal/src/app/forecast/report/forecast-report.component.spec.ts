@@ -50,7 +50,7 @@ describe('ForecastReportComponent', () => {
         spyOn(component, 'initReport');
 
         let testReq = new ForecastRequestModel();
-        testReq.commodity = 'test';
+        testReq.forecastValue = 'test';
         testReq.predictionRange = 'Thirty';
 
         component.updateForecastRequest = testReq;

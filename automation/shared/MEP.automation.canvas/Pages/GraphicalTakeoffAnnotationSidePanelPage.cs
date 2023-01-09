@@ -59,7 +59,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(IncludeInCheckBox);
     public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(AreaQuantity, _byAreaQuantity);
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(AdderValueField, _byAdderValueField, "value");
-    public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(AnnotationType, _byAnnotationType);
+    public string ReturnTextAnnotationType() => ActionsHelper.ReturnTextByLocator(_byAnnotationType);
     public string ReturnTextAnnotationState() => ActionsHelper.ReturnText(AnnotationStateBadge, _byAnnotationStateBadge);
     public string ReturnTextFillColorValue() => ActionsHelper.ReturnAttributeValue(FillColorValue, _byFillColor, "value");
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
@@ -77,5 +77,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextUserName() => ActionsHelper.ReturnText(UserName, _byUserName);
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(WorkspaceNameField, _byWorkspaceNameField, "value");
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(WorkspaceScaleField, _byWorkspaceScaleField);
+    public void SendKeysVerticalTakeoffValueField(string verticalValue) => ActionsHelper.ClearAndSendKeys(AdderValueField, verticalValue);
   }
 }

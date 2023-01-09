@@ -116,7 +116,7 @@ import { UnitServiceStub } from 'libs/ecui/shared/units/data-access/src/lib/serv
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TakeoffCalculatorComponent,
   TakeoffCalculatorService,
@@ -298,7 +298,7 @@ export function estCompBeforeEachAsync() {
       UnitServiceStub.provide(),
       WbsTypeServiceStub.provide(),
       WbsServiceStub.provide(),
-    ]
+    ],
   }).compileComponents();
 }
 
@@ -1548,7 +1548,10 @@ describe('EstimateComponent', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
     spyOn(component, 'sendMessage');
-    const fieldWasChangedTrackableChangeSpy = spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
+    const fieldWasChangedTrackableChangeSpy = spyOn(
+      component.transition.estimateViewRecManager,
+      'fieldWasChangedTrackableChange'
+    );
     getActiveViewRecSpy.and.returnValue(estimateItem);
 
     component.onLinkingAnnotationToVariable(value);
@@ -1586,7 +1589,10 @@ describe('EstimateComponent', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
     spyOn(component, 'sendMessage');
-    const fieldWasChangedTrackableChangeSpy = spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
+    const fieldWasChangedTrackableChangeSpy = spyOn(
+      component.transition.estimateViewRecManager,
+      'fieldWasChangedTrackableChange'
+    );
     getActiveViewRecSpy.and.returnValue(estimateItem);
 
     component.onLinkingAnnotationToVariable(value);

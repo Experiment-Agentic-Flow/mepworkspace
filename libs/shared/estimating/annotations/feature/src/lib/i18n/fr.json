@@ -135,6 +135,7 @@
   },
   "drawingCompare": {
     "title": "Comparaison de dessins",
+    "savedOverlays": "Superpositions enregistrées",
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
     "manualAlignButton": "Alignement manuel",

@@ -56,12 +56,12 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
 
-  saveOrder(order: OrderViewModel) {
-    this.store.dispatch(OrdersActions.saveOrder({ order }));
+  saveOrder() {
+    this.store.dispatch(OrdersActions.saveOrder());
   }
 
-  sendOrder(order: OrderViewModel, emailRequest: OrderEmailRequestModel) {
-    this.store.dispatch(OrdersActions.sendOrder({order, emailRequest}));
+  sendOrder(emailRequest: OrderEmailRequestModel) {
+    this.store.dispatch(OrdersActions.sendOrder({emailRequest}));
   }
 
   refreshStatus() {
@@ -94,5 +94,9 @@ export class OrdersFacade {
 
   confirmOrderSuccess() {
     this.store.dispatch(OrdersActions.confirmOrderSuccess());
+  }
+
+  orderDetailsChanged(order: OrderViewModel) {
+    this.store.dispatch(OrdersActions.orderDetailsChanged({ order }));
   }
 }

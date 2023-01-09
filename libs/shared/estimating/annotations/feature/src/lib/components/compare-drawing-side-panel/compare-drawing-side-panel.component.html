@@ -1,0 +1,26 @@
+<div class="drawingCompareSidePanelContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <mep-slider-panel
+    id="drawingCompareSlider"
+    [canTrapFocus]="false"
+    [panelWidth]="382"
+    [panelHeight]="'calc(100% - 86px)'"
+    [panelTopPosition]="'39px'"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    (close)="onPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="drawingComparePanelHeaderTitle">{{ t('title') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
+    </ng-template>
+
+    <ng-template #panelFooter>
+    </ng-template>
+  </mep-slider-panel>
+</div>

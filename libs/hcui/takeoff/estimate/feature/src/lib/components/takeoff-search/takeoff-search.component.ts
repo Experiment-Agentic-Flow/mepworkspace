@@ -5,7 +5,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -56,21 +56,22 @@ export class TakeoffSearchComponent implements OnInit {
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translateObject('takeoff.addTakeoffButton');
-    this.stateService.contentProviders$
-      .pipe(
-        take(1),
-        //Change for the below line when assembly-library is complete so that assemblies does not appear at all in the library tab
-        //map((providers: ContentProvider[]) => providers.filter((provider) => provider.providerKey !== "assemblies"  && provider.providerKey !== "assembly-library"))
-        map((providers: ContentProvider[]) =>
-          providers.filter((provider) => provider.providerKey !== 'assembly-library')
-        )
-      )
+    this.stateService.libraryContentProviders$
+      .pipe(take(1))
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
       });
 
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-  }
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(
+        take(1),
+        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
+      )
+      .subscribe(() => {
+        this.panelHeight = 'calc(100vh - 119px)';
+      });
+    }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffPanelComponentReady.emit(e);

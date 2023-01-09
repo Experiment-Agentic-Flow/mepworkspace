@@ -11,7 +11,6 @@ import { AssembliesContentProviderFactory } from '../services/factories/assembli
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesStateService extends StateService {
-  isSplitPriceLaborEnabled$: Observable<boolean>;
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
@@ -27,7 +26,6 @@ export class AssembliesStateService extends StateService {
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.isSplitPriceLaborEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_PriceLabourUnit));
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
   }
 }

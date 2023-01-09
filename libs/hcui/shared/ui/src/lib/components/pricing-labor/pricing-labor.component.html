@@ -42,28 +42,11 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnit"
-          editCellTemplate="priceLaborUnitEditTemplate"
-          cellTemplate="priceLaborUnitCellTemplate"
-          [caption]="t('priceLaborUnit')"
-          [visible]="showPriceLaborUnitColumn && !isSplitPriceAndLaborUnitEnabled"
-          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
-        >
-          <dxi-validation-rule
-            type="range"
-            min="0.0000000000001"
-            message="{{ t('priceLaborValidationRangeMessage') }}"
-          ></dxi-validation-rule>
-        </dxi-column>
-
-        <dxi-column
-          width="33%"
-          [allowEditing]="editable"
           dataField="priceUnit"
           editCellTemplate="priceUnitEditTemplate"
           cellTemplate="priceLaborUnitCellTemplate"
           [caption]="t('priceUnit')"
-          [visible]="showPriceLaborUnitColumn && isSplitPriceAndLaborUnitEnabled"
+          [visible]="showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -113,18 +96,6 @@
           [attr.data-test-field]="cell.column.dataField"
         >
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 0, maximumFractionDigits: 3 } }}
-        </div>
-
-        <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
-          <dx-number-box
-            #tbPriceLaborUnit
-            id="tbPriceLaborUnit"
-            [(value)]="data.data.priceLaborUnit"
-            (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
-            format="#,##0.###"
-            dataType="number"
-          >
-          </dx-number-box>
         </div>
 
         <div *dxTemplate="let data of 'priceUnitEditTemplate'">
@@ -192,28 +163,11 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnit"
-          editCellTemplate="priceLaborUnitEditTemplate"
-          cellTemplate="priceLaborUnitCellTemplate"
-          [caption]="t('priceLaborUnit')"
-          [visible]="showPriceLaborUnitColumn && !isSplitPriceAndLaborUnitEnabled"
-          [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
-        >
-          <dxi-validation-rule
-            type="range"
-            min="0.0000000000001"
-            message="{{ t('priceLaborValidationRangeMessage') }}"
-          ></dxi-validation-rule>
-        </dxi-column>
-
-        <dxi-column
-          width="33%"
-          [allowEditing]="editable"
           dataField="laborUnit"
           editCellTemplate="laborUnitEditTemplate"
           cellTemplate="priceLaborUnitCellTemplate"
           [caption]="t('laborUnit')"
-          [visible]="showPriceLaborUnitColumn && isSplitPriceAndLaborUnitEnabled"
+          [visible]="showPriceLaborUnitColumn"
           [cssClass]="editable ? 'editable-cell' : 'read-only-cell'"
         >
           <dxi-validation-rule
@@ -239,18 +193,6 @@
             id="tbLabor"
             [(value)]="laborDataSource.data.labor"
             (onValueChanged)="onLaborChanged(laborDataSource, this.tbLabor.value)"
-            format="#,##0.###"
-            dataType="number"
-          >
-          </dx-number-box>
-        </div>
-
-        <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
-          <dx-number-box
-            #tbPriceLaborUnit
-            id="tbPriceLaborUnit"
-            [(value)]="data.data.priceLaborUnit"
-            (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffPricingGrid')"
             format="#,##0.###"
             dataType="number"
           >

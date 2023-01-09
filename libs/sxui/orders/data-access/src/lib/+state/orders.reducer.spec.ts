@@ -409,17 +409,6 @@ describe('Orders Reducer', () => {
     });
   });
 
-  describe('Send Order', () => {
-    it('should set the order in state', () => {
-      const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent' } as OrderEmailRequestModel;
-      const action = OrdersActions.sendOrder({ order: mockOrder1, emailRequest: mockEmailRequest });
-
-      const result = reducer(initialState, action);
-
-      expect(result.order).toEqual(mockOrder1);
-    });
-  });
-
   describe('Refresh Status', () => {
     const orderLines = [
       {
@@ -587,6 +576,37 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order.status).toEqual(OrderStatusEnum.Resubmitted);
+    });
+  });
+
+  describe('Order Details Changed', () => {
+    it('should change the order details', () => {
+      const mockOrder2 = {
+        accountNo: 'account-no-2',
+        billingAddress: 'billing-address-2',
+        bomName: 'bom-name-2',
+        contactEmails: ['contact-email-2'],
+        id: 'id-2',
+        internalNotes: 'internal-notes-2',
+        isDigital: false,
+        isEmailToSupplier: false,
+        projectName: 'project-name-2',
+        purchaseOrderNo: 'purchase-order-no-2',
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping-address-2',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-2',
+      } as OrderViewModel;
+      const action = OrdersActions.orderDetailsChanged({order: mockOrder2});
+
+      const result = reducer(
+        {
+          order: mockOrder1
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order).toEqual(mockOrder2);
     });
   });
 });

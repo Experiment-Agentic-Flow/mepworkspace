@@ -17,7 +17,7 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import {
   drawingRoutes,
@@ -26,7 +26,14 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { LabEqRateTableComponent, DatabaseResolver, LabEqDatabasesContainer, DatabaseTablesResolver, LabEqDatabaseTablesContainer } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import {
+  LabEqRateTableComponent,
+  DatabaseResolver,
+  LabEqDatabasesContainer,
+  DatabaseTablesResolver,
+  LabEqDatabaseTablesContainer,
+  RatetableMemberResolverService
+} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
@@ -77,7 +84,7 @@ const appRoutes: Routes = [
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
   { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
-  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[RatetableMemberResolverService] },
   {
     path: 'libraries/cost/keyquantitytypetable',
     component: KeyQuantityTypeTableComponent,

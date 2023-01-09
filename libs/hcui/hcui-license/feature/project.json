@@ -16,7 +16,7 @@
         "tsConfig": "libs/hcui/hcui-license/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/hcui-license/feature/karma.conf.js"
       },
-      "outputs": ["testreports/hcui/hcui-license/feature"]
+      "outputs": ["testreports/hcui-hcui-license-feature"]
     }
   },
   "generators": {

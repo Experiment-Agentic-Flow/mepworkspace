@@ -64,6 +64,7 @@ test.describe('Element Selector batch change tests', () => {
     { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.tee },
     { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.saddle },
     { discipline: null, shape: 'Round', batchChanges: BatchChangeConstants.bend },
+    { discipline: 'Sheet Metal', shape: 'Rectangular - Round', batchChanges: BatchChangeConstants.SaddleRectRound },
     { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.teeRect },
     { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.genericTeeRect },
     { discipline: 'Sheet Metal', shape: 'Rectangular', batchChanges: BatchChangeConstants.bendRect },

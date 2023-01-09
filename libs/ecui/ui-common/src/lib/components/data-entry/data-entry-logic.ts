@@ -1,7 +1,7 @@
 import { DataEntryMode, DataType, FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 // import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"
+import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"
 // tslint:disable-next-line: nx-enforce-module-boundaries
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { Formula } from "@hcworkspace/ecui/twine-persist";
@@ -12,6 +12,7 @@ import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
@@ -253,16 +254,48 @@ export class DataEntryLogic {
     }
 
     setUpCrews(crews: {id: string, code: string, name: string}[]) {
-      const provider = new UnitSearchProvider();
+      const provider = new CodeAndNameSearchProvider();
       this.autoCompleteProvider = provider;
 
       if (crews) {
           provider.setItems(crews);
           provider.reloadSuggestions();
       }
-  }
+    }
 
-    setUpKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
+    setUpLabEqDatabases(databases: {id: string, name: string}[]) {
+      const provider = new NameSearchProvider();
+      this.autoCompleteProvider = provider;
+
+      if (databases) {
+          provider.setItems(databases);
+          provider.reloadSuggestions();
+      }
+    }
+
+    setUpLabEqRateTables(rateTables: {id: string, name: string}[]) {
+      const provider = new NameSearchProvider();
+      this.autoCompleteProvider = provider;
+
+      if (rateTables) {
+          provider.setItems(rateTables);
+          provider.reloadSuggestions();
+      }
+    }
+
+    setUpLabEqRateTableColumns(rateTableColumns: {name: string}[]) {
+      const provider = new NameSearchProvider();
+      this.autoCompleteProvider = provider;
+
+      if (rateTableColumns) {
+          provider.setItems(rateTableColumns);
+          provider.reloadSuggestions();
+      }
+    }
+
+
+
+  setUpKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
       const provider = new NameSearchProvider();
       this.autoCompleteProvider = provider;
 

@@ -161,4 +161,17 @@ export class BatchChangeConstants {
     expectedSelectedProperties: ['15° sharp', '200', '100'],
     expectedFittingsInput: 'Bend',
   };
+
+  static readonly SaddleRectRound = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular - Take-off for fitting L=60',
+      productClass: 'saddle',
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+      type: 'Rectangular - Take-off for fitting L=60'
+    },
+    expectedSelectedProperties: ['Rectangular - Take-off for fitting L=60'],
+    expectedFittingsInput: 'Saddle',
+  };
 }

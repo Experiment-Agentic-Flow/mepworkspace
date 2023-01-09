@@ -13,7 +13,11 @@
     id="rates-table"
     [items]="rates$"
     [table]="rateTable"
-    [tableType]="rateTableType">
+    [tableType]="rateTableType"
+    (createItem)="OnRatetableCreate($event)"
+    (updateItem)="OnRatetableUpdate($event)"
+    (deleteItem)="OnRatetableDelete($event)"
+    (selectedId)="OnSelectedRatetableIdChanged($event)">
   </twineworkspace-labor-equipment-dbs-table>
   
   <twineworkspace-labor-equipment-dbs-table 
@@ -27,9 +31,12 @@
   </twineworkspace-labor-equipment-dbs-table>
 
   <twineworkspace-labor-equipment-dbs-table 
-    id="rates-table"
+    id="blendedRates-table"
     [items]="blends$"
     [table]="blendTable"
-    [tableType]="blendTableType">
+    [tableType]="blendTableType"
+    (createItem)="OnBlendedRateTableCreate($event)"
+    (updateItem)="OnBlendedRateTableUpdate($event)"
+    (deleteItem)="OnBlendedRateTableDelete($event)">
   </twineworkspace-labor-equipment-dbs-table>
 </div>
