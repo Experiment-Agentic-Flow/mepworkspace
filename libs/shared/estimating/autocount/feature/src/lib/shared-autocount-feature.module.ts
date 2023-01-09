@@ -22,6 +22,7 @@ import { AutocountResultMatchesComponent } from './components/autocount-result-m
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 
 @NgModule({
   imports: [
@@ -40,7 +41,8 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
     TranslocoModule,
     SharedLegacyUiModule,
     SharedStylesFeatureModule,
-    HcuiSharedLegacyUiModule
+    HcuiSharedLegacyUiModule,
+    SharedUserInterfaceAutoSelectModule
   ],
   declarations: [
     AutoCountSidePanelComponent,
