@@ -42,6 +42,14 @@ export abstract class ToolbarBase {
       });
     });
 
+    this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.drawingCompare) {
+          tool.state = value;
+        }
+      });
+    });
+
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.modeTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleCrosshair) {

@@ -4,7 +4,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
@@ -592,7 +592,7 @@ export class ToolsProvider {
   get drawingCompare(): CanvasCommand {
     return {
       id: 'canvasDrawingCompare',
-      type: TOOL_TYPE.drawing,
+      type: TOOL_TYPE.toggle,
       command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
@@ -600,6 +600,16 @@ export class ToolsProvider {
       svgIcon: this.assetPath('drawing_compare.svg'),
       enabled: true,
       active: false,
+      state: false,
+    };
+  }
+  get drawingCompareReset(): CanvasCommand {
+    return {
+      id: 'canvasDrawingCompareReset',
+      type: TOOL_TYPE.custom,
+      command: COMMAND.drawingCompareReset,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
     };
   }
 
@@ -890,15 +900,15 @@ export class ToolsProvider {
 
   get renderPDFOnCanvas(): CanvasCommand {
     return {
-        id: 'renderPDFOnCanvas',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.renderPDFOnCanvas,
-        category: TOOL_CATEGORY.debug,
-        executeImmediately: true,
-        name: 'Render PDF On Canvas',
-        cssIcon:'ticons ticons-transfer_files',
-        enabled: true,
-        active: false,
+      id: 'renderPDFOnCanvas',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.renderPDFOnCanvas,
+      category: TOOL_CATEGORY.debug,
+      executeImmediately: true,
+      name: 'Render PDF On Canvas',
+      cssIcon: 'ticons ticons-transfer_files',
+      enabled: true,
+      active: false,
     };
   }
 
@@ -918,7 +928,7 @@ export class ToolsProvider {
       hotkeysCombo: tools.map((tool) => tool.hotkey),
     };
   }
-  
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;

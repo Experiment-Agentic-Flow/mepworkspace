@@ -241,7 +241,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         } else {
           const from = JSON.stringify(changedProp.previousValue);
           log.push(`${propName} changed from ${from} to ${to}`);
-          // console.log(log);
         }
         if (propName === 'canvasCommand') {
           if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
@@ -284,7 +283,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
     this.changeLog.push(log.join(', '));
-    // do something with the command log
   }
 
   // switch tool commands to activate the correct canvas behavior
@@ -309,6 +307,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case TOOL_TYPE.custom:
           if (command.command === COMMAND.addToRun) {
             this.addToRun();
+          }
+          if (command.command === COMMAND.drawingCompareReset) {
+            this.canvasManager.setDrawingCompareMode(false);
           }
           break;
         default:
@@ -360,6 +361,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.toggleLegend:
         this.toggleLegend();
+        break;
+      case COMMAND.drawingCompare:
+        this.canvasManager.setDrawingCompareMode(!canvasCommand.state);
         break;
       case COMMAND.toggleAddersAndElevations: // Handled by DrawingsCanvasBaseComponent onToolSelected()
         break;
