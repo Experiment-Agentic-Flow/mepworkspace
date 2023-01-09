@@ -9,7 +9,8 @@
         "main": "libs/sxui/manage-contractors/feature/src/test.ts",
         "tsConfig": "libs/sxui/manage-contractors/feature/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/manage-contractors/feature/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/sxui-manage-contractors-feature"]
     }
   },
   "tags": ["scope:sxui", "type:feature"]
