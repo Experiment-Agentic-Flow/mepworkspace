@@ -1,6 +1,7 @@
 import { Observable } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 export abstract class StateService {
   // Initial (left-most) pricing breadcrumbs
@@ -16,4 +17,6 @@ export abstract class StateService {
   abstract priceResultsRoute: string;
 
   abstract sessionToken$: Observable<SessionToken>;
+  abstract selectedProject$: Observable<ProjectResponse>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 }
