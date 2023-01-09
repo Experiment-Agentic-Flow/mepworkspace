@@ -14,12 +14,10 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
 // Long path
 import {
-  TwinePersistConfigService,
   Variable,
-  VariableValue,
   Formula,
   FormulaResult,
-} from '@hcworkspace/ecui/twine-persist';
+} from '@hcworkspace/ecui/shared/formulas/feature';
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
@@ -132,6 +130,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
+import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;

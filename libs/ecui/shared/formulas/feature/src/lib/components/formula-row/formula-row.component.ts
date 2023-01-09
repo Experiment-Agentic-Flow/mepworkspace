@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 //import { FormulaService } from '../../services/formula.service';
 import { Router } from '@angular/router';
 import { DropdownItem, MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { Formula } from '../../dto/formula';
 
 @Component({
   selector: 'twineworkspace-formula-row',

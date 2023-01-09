@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/feature';
 import { Guid } from 'guid-typescript';
 import { AssemblyMember } from './assemblyMember';
 import * as cloneDeep from 'lodash/cloneDeep';

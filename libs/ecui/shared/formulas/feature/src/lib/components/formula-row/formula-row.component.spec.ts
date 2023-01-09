@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
+import { FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/feature';
 
 export const formulaServiceStub = <any>{
   getFormulas() { return of([]); },

@@ -1,5 +1,5 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue } from "@hcworkspace/ecui/twine-persist";
+import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue } from "@hcworkspace/ecui/shared/formulas/feature";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { FormulaEngineManager } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager";

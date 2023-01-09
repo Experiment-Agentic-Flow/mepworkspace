@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { Formula, TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';

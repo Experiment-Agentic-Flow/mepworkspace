@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
 import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { DataType, RepositoryById } from '@hcworkspace/ecui/utils-common';

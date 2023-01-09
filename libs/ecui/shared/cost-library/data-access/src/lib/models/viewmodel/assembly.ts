@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/feature';
 import { Wbs as WbsVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../assemblyMember';
 import { AssemblyDto } from '../assembly';

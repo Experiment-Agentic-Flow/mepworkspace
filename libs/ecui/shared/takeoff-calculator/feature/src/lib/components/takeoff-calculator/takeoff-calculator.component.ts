@@ -11,7 +11,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/feature';
 import { TakeoffVariable } from './takeoffVariable';
 import { TextInputLogicMode, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import {

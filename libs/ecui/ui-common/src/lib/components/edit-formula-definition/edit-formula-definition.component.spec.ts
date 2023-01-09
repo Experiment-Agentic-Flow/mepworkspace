@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
+import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { AssembliesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 // tslint:disable-next-line: nx-enforce-module-boundaries
