@@ -115,7 +115,7 @@
     (onShown)="onShown()"
   >
     <mep-autocount-search-popup
-      [autoSelect]="isAutoCountSearchPopupShown"
+      [shouldSelectNameInput]="isAutoCountSearchPopupShown"
       (editSearchArea)="activateAutoCountTool($event)"
       (close)="onCloseAutoCountSearchPattern($event)"
     >
