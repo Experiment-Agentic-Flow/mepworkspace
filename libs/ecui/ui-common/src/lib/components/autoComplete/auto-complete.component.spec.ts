@@ -193,6 +193,7 @@ describe(AutoCompleteComponent.name, () => {
     const enterSuggestionSpy= spyOn<any>(component,'enterSuggestion');
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
     expect(enterSuggestionSpy).toHaveBeenCalled();
+    expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
     component.textInput.errorCode = "error";
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
     fixture.detectChanges();
