@@ -1,0 +1,22 @@
+<div id="modalContainer" *transloco="let t; read: 'projects'">
+  <ng-select
+    #projectSelector
+    id="estimateProjects"
+    class="project-select"
+    [items]="projects"
+    placeholder="{{ t('projectPlaceholder') }}"
+    bindLabel="name"
+    [(ngModel)]="selectedProject"
+    [multiple]="false"
+    [clearable]="false"
+    [searchable]="true"
+    (change)="onSelectionChanged($event)"
+  >
+    <ng-template ng-footer-tmp>
+      <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onCreateNewProjectOptionClicked()">
+        <i class="ticons ticons-add small-icon"></i>
+        <span>{{ t('createNewProject') }}</span>
+      </button>
+    </ng-template>
+  </ng-select>
+</div>
