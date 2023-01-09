@@ -49,17 +49,14 @@ label {
 .bom-description-input{
   height: 66px;
   box-sizing: border-box;
-  display: flex;
   flex-direction: row;
   align-items: flex-start;
-  padding: 10px 3px 10px 3px;
   gap: 8px;
   border: 1px solid #e0e1e9;
   border-radius: 2px;
   left: 0px;
   right: 0;
   position: inherit;
-  width: 100%;
 }
 
 #dropzone{
@@ -113,6 +110,12 @@ div{
 }
 
 
- .test-button{
+ .cancel-button-container{
   padding-right: 10px;
+ }
+
+ :host ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
+  border-radius: 0px;
+  border: 1px solid #e0e1e9;
+  height: 32px;
  }
