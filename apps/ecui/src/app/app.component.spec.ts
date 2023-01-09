@@ -31,7 +31,6 @@ import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -248,7 +247,6 @@ describe('AppComponent', () => {
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TwinePersistConfigService, useValue: { logRocketProjectId: '4ozw0m/twine-localhost' } },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },

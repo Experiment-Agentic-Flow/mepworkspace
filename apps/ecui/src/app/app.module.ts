@@ -10,7 +10,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AppRoutingModule } from './app-routing.module';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { persistConfig } from './module-configs/persistConfig';
 import { TwinePersistModule } from '@hcworkspace/ecui/twine-persist';
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
@@ -324,7 +323,7 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
-    TwinePersistModule.forRoot(persistConfig),
+    TwinePersistModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
