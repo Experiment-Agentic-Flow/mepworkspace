@@ -389,16 +389,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.makeSoftSelection();
       } else {
         this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
-        this.makeSoftSelection();
-        if (
-          this.selectedItems.length === Object.keys(this.selectableProperties).length &&
-          this.selectedPropertiesNotContainCommonProperties()
-        ) {
-          this.selectedItemStore.dispatch(
-            fromESActions.foundTrimbleId({
-              trimbleId: this.findTrimbleIdForUnspecifiedPls(),
-            })
-          );
+
+        if (this.selectedPropertiesNotContainCommonProperties()) {
+          if (this.selectedItems.length === Object.keys(this.selectableProperties).length) {
+            this.selectedItemStore.dispatch(
+              fromESActions.foundTrimbleId({
+                trimbleId: this.findTrimbleIdForUnspecifiedPls(),
+              })
+            );
+          } else {
+            this.makeSoftSelection;
+          }
         }
       }
       this.searchValuesMap[propertyName] = util.emptyString;
