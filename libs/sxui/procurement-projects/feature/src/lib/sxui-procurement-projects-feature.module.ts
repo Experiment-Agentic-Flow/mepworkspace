@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
@@ -36,6 +36,7 @@ import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BomOrderCalculationService } from './services/bom-order-calculation.service';
 import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-supplier-grouping-template.component';
+import { CreateBomComponent } from './components/create-bom/create-bom.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -83,6 +84,8 @@ export const projectRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     DxTooltipModule,
+    DxSelectBoxModule,
+    DxFileUploaderModule,
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
     FormsModule,
@@ -103,7 +106,8 @@ export const projectRoutes: Route[] = [
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrderNotificationCellTemplateComponent,
-    BomSupplierGroupingTemplateComponent
+    BomSupplierGroupingTemplateComponent,
+    CreateBomComponent
   ],
   providers: [
     {

@@ -1,0 +1,92 @@
+<div id="create-order-container" [formGroup]="createBomForm" *transloco="let t">
+<b>Create New BOM</b>
+<hr>
+<div fxLayout="column" class="theme-column">
+  <div fxLayout="row" fxLayoutAlign="space-between center">
+
+    <div fxFlex="50">
+      <label
+      class="theme-input-label"
+      [class.theme-input-required-asterisk]="true"
+      >
+       {{t('BOM Name')}}
+      </label>
+      <input name="bomName" placeholder="Entering...">
+    </div>
+
+    <div fxFlex="50">
+      <label
+      class="theme-input-label"
+      [class.theme-input-required-asterisk]="true"
+      >
+       {{t('Assign to Project')}}
+      </label>
+      <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
+      </dx-select-box>
+    </div>
+
+  </div>
+
+  <div fxLayout="row" fxLayoutAlign="space-between center">
+    <div fxFlex="auto">
+      <label
+      class="theme-input-label"
+      [class.theme-input-required-asterisk]="true"
+      >
+       {{ t('BOM Format')}}
+      </label>
+      <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
+      </dx-select-box>
+    </div>
+
+    <div fxFlex="50">
+      <label
+      class="theme-input-label"
+      [class.theme-input-required-asterisk]="true"
+      >
+       {{ t('Cost Code')}}
+      </label>
+      <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
+      </dx-select-box>
+    </div>
+  </div>
+
+  <div fxLayout="row wrap" >
+    <div fxFlex="100">
+      <label
+      class="theme-input-label"
+      [class.theme-input-required-asterisk]="true"
+      >
+       {{ t('BOM Description')}}
+      </label>
+      <textarea name="" id="bom-description" class="bom-description-input" placeholder="Entering..."></textarea>
+    </div>
+  </div>
+
+  <div fxLayout="row" fxFlex="100">
+    <div id="dropzone">
+        <h2>Drag files here or browse to upload.</h2>
+        <br>
+        <h6>Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)</h6>
+    </div>
+    <dx-file-uploader
+    #fileUploader
+    dialogTrigger="#dropzone"
+    [multiple]="true"
+    [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
+    [visible]="false"
+    >
+    </dx-file-uploader>
+  </div>
+
+  <div fxLayout="row" fxLayoutAlign="end center" id="dialog-buttons">
+    <div class="test-button">
+      <button id="cancel-button" class="theme-button-outline">Cancel</button>
+    </div>
+    <button class="theme-button-primary"
+    >
+     {{ t("Create BOM")}}
+    </button>
+  </div>
+</div>
+</div>

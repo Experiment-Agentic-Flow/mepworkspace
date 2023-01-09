@@ -27,7 +27,8 @@
       "createdBy": "Created By",
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
-      "dateFormat": "MM/dd/yyyy"
+      "dateFormat": "MM/dd/yyyy",
+      "createNewBom": "Create New BOM"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",
