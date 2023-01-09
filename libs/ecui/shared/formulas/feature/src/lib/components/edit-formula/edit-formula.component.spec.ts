@@ -45,7 +45,7 @@ describe('EditFormulaComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     // const formulaServiceStub = <any>{
     const formulaRepositoryStub = <any>{
       getById(id) {
@@ -72,7 +72,7 @@ describe('EditFormulaComponent', () => {
       validateFormulas() { return of([]); }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -94,7 +94,7 @@ describe('EditFormulaComponent', () => {
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditFormulaComponent);

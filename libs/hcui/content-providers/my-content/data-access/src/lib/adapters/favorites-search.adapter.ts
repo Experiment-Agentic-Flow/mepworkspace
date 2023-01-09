@@ -25,14 +25,14 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
   ) { }
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
-    // Favorites searching is not implemented. However this is the method called when a category (favorite list) 
+    // Favorites searching is not implemented. However this is the method called when a category (favorite list)
     // is selected, which is what loads favorite items and populates the grid
     let filterKey = null;
-    
+
     if (searchParams?.filters?.length > 0){
       filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
     }
-   
+
     if (filterKey) {
       return this.favoritesSearchService.loadFavoriteItems(filterKey).pipe(
           mergeMap(r => r),
@@ -49,14 +49,14 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     .pipe(
       withLatestFrom(this.stateService.selectedEstimate$.pipe(filter((estimate) => !!estimate))),
       map(([favoriteLists, estimate]) => {
-        const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry 
+        const filtered = favoriteLists.filter(favoriteList => favoriteList.industry === estimate.industry
           && (!favoriteList.region || favoriteList.region === estimate.region)
-          && (!(estimate.region == 'CH') || estimate.contentLanguage == favoriteList.language)); 
+          && (!(estimate.region == 'CH') || estimate.contentLanguage == favoriteList.language));
         filtered.sort((a,b) => this.compareValues(a.isSeedData,b.isSeedData) || this.compareValues(a.sortOrder,b.sortOrder));
         const mapped = filtered.map(favoriteList => this.mapFavoriteListToFilterCategory(favoriteList));
         return mapped;
       })
-    ); 
+    );
   }
 
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {

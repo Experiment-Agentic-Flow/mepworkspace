@@ -15,8 +15,8 @@ describe(TradePieceListSidePanelComponent.name, () => {
   const tradeDtos = MockLabEqTradeDto.getMockTrades();
   const tradeCheckboxes = tradeDtos.map(t => {return {id: t.id, code: t.code, name: t.name, isChecked: false}});
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
@@ -29,7 +29,7 @@ describe(TradePieceListSidePanelComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TradePieceListSidePanelComponent);

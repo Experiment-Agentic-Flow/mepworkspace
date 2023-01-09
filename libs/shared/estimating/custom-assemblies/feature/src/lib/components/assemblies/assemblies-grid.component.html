@@ -18,7 +18,7 @@
   </ng-container>
 
   <ng-template #selectedFolder>
-    <ng-container *ngIf="selectedFolderValue; else noSelectedFolder">
+    <ng-container *ngIf="selectedFolderId; else noSelectedFolder">
       <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
     </ng-container>
   </ng-template>

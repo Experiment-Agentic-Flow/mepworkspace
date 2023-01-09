@@ -431,8 +431,8 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
 
-      component.selectedFolder.next(selectedFolderDataMock);
       component.treeList = <any>{
         instance: <any>{
           isRowExpanded() {
@@ -447,7 +447,6 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should set addToState to false if a folder is selected and closed', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: false,
@@ -460,8 +459,8 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
 
-      component.selectedFolder.next(selectedFolderDataMock);
       component.treeList = <any>{
         instance: <any>{
           isRowExpanded() {
@@ -483,8 +482,6 @@ describe('FolderTreeComponent', () => {
         folderName: 'New',
       };
 
-      component.selectedFolder.next(undefined);
-
       component.onFolderAdded(newFolderDataMock);
 
       expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '');
@@ -498,7 +495,6 @@ describe('FolderTreeComponent', () => {
         folderName: 'New',
       };
       component.rootValue = '1';
-      component.selectedFolder.next(null);
 
       component.onFolderAdded(newFolderDataMock);
 
@@ -519,8 +515,8 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(selectedFolderDataMock);
 
-      component.selectedFolder.next(selectedFolderDataMock);
       component.treeList = <any>{
         instance: <any>{
           isRowExpanded() {
@@ -580,7 +576,7 @@ describe('FolderTreeComponent', () => {
           hasItems: true,
         };
         initializeComponent();
-        component.selectedFolder.next(mockFolder);
+        (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
         let result;
         component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
@@ -590,10 +586,10 @@ describe('FolderTreeComponent', () => {
 
       it('should set disabledItem$ to false when folder not selected', () => {
         initializeComponent();
-        component.selectedFolder.next(null);
 
         let result;
         component.toolbarItems[value].disableItem$.subscribe((value) => (result = value));
+        (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
         expect(result).toBeTruthy();
       });
@@ -610,9 +606,9 @@ describe('FolderTreeComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
-      component.selectedFolder.next(mockFolder);
 
       component.toolbarItems[0].tooltipText$.subscribe();
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonTooltip');
     });
@@ -621,9 +617,9 @@ describe('FolderTreeComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
-      component.selectedFolder.next(null);
 
       component.toolbarItems[0].tooltipText$.subscribe();
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip');
     });
@@ -639,9 +635,9 @@ describe('FolderTreeComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
-      component.selectedFolder.next(mockFolder);
 
       component.toolbarItems[2].tooltipText$.subscribe();
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockFolder);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip');
     });
@@ -650,9 +646,9 @@ describe('FolderTreeComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
-      component.selectedFolder.next(null);
 
       component.toolbarItems[2].tooltipText$.subscribe();
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip');
     });
@@ -757,23 +753,24 @@ describe('FolderTreeComponent', () => {
       expect(items).toEqual(expectedFolderTreeSource);
     });
 
-    it('should set selectedFolderId if there is a folder selected', () => {
+    it('should set selectedFolder if there is a folder selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const mockSelectedFolder = { id: '1', folderName: 'Folder1', parentId: 'pId' } as AssemblyFolder;
       initializeComponent();
 
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(mockSelectedFolder);
 
-      expect(component.selectedFolderId).toEqual(mockSelectedFolder.id);
+      expect(component.selectedFolder).toEqual(mockSelectedFolder);
     });
 
-    it('should not set selectedFolderId if there is no folder selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
+    it('should not set selectedFolder if there is no folder selected', () => {
       initializeComponent();
+      const initialSelectedFolder = { id: 'testFolder', path: '' } as AssemblyFolder;
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(initialSelectedFolder);
 
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next(null);
 
-      expect(component.selectedFolderId).toBeFalsy();
+      expect(component.selectedFolder.id).toEqual(initialSelectedFolder.id);
     });
 
     it('should set selectedAssemblyId if there is an assembly selected', () => {
@@ -907,9 +904,9 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onDragEnd', () => {
-    it('should set the selectedFolderId with the dragged folder id if the dragged folder was not selected', () => {
+    it('should set the selectedFolder with the dragged folder if the dragged folder was not selected', () => {
       initializeComponent();
-      component.selectedFolderId = '1';
+
       const folder = {
         id: '2',
       } as AssemblyFolder;
@@ -927,9 +924,9 @@ describe('FolderTreeComponent', () => {
       expect(refreshSpy).toHaveBeenCalled();
     });
 
-    it('should not set the selectedFolderId with the dragged folder id if the dragged folder was already selected', () => {
+    it('should not set the selectedFolder with the dragged folder if the dragged folder was already selected', () => {
+      assembliesFacade.selectedFolder$ = of({ id: '1', path: '' } as AssemblyFolder);
       initializeComponent();
-      component.selectedFolderId = '1';
       const folder = {
         id: '1',
       } as AssemblyFolder;
@@ -984,7 +981,7 @@ describe('FolderTreeComponent', () => {
     it("should not allow to drag an assembly into the assembly's current folder", () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
-      component.selectedFolderId = 'destFolderId';
+      component.selectedFolder = { id: 'destFolderId' } as AssemblyFolder;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'destFolderId' } }, { data: { id: 'otherFolder' } }];
@@ -1010,7 +1007,7 @@ describe('FolderTreeComponent', () => {
     it('should not allow to drag an assembly somewhere else than into a folder', () => {
       initializeComponent();
       component.selectedAssemblyId = 'id';
-      component.selectedFolderId = 'destFolderId';
+      component.selectedFolder = { id: 'destFolderId' } as AssemblyFolder;
       const componentStub = {
         getVisibleRows() {
           return [];
@@ -1036,7 +1033,7 @@ describe('FolderTreeComponent', () => {
     it("should move a dragged assembly into the destination folder when this folder is not the assembly's current folder ", () => {
       initializeComponent();
       component.selectedAssemblyId = '12323';
-      component.selectedFolderId = 'selectedFolder';
+      component.selectedFolder = { id: 'selectedFolder' } as AssemblyFolder;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'destinationFolder' } }, { data: { id: 'selectedFolder' } }];
@@ -1054,7 +1051,7 @@ describe('FolderTreeComponent', () => {
 
     it('should move a dragged folder into another folder', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       component.treeList = {
         instance: {
           expandRow: jasmine.createSpy('expandRow').and.returnValue('id'),
@@ -1087,7 +1084,7 @@ describe('FolderTreeComponent', () => {
 
     it('should not allow to drag a folder into itself', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'folderId' } }];
@@ -1110,7 +1107,7 @@ describe('FolderTreeComponent', () => {
 
     it('should not allow to drag a folder into its current parent folder', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'parentFolderId' } }];
@@ -1134,7 +1131,7 @@ describe('FolderTreeComponent', () => {
 
     it('should allow to drag a folder on top of all folders in the tree, to index 0', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1167,7 +1164,7 @@ describe('FolderTreeComponent', () => {
 
     it('should allow to drag a folder to the bottom line, move it on root level', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1200,7 +1197,7 @@ describe('FolderTreeComponent', () => {
 
     it('should allow to drag a folder in between 2 folders, move it on root level', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1233,7 +1230,7 @@ describe('FolderTreeComponent', () => {
 
     it('should allow to drag a folder in between 2 subfolders, move it into the parent of the subfolders', () => {
       initializeComponent();
-      component.selectedFolderId = 'folderId';
+      component.selectedFolder = { id: 'folderId' } as AssemblyFolder;
       component.rootValue = 'rootId';
       component.treeList = {
         instance: {
@@ -1266,6 +1263,7 @@ describe('FolderTreeComponent', () => {
 
     it('should only drop an assembly or a folder', () => {
       initializeComponent();
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: 'fId' } as AssemblyFolder);
       const componentStub = {
         getVisibleRows() {
           return [{ data: { id: 'id', parentId: 'pId' } }];
@@ -1303,7 +1301,7 @@ describe('FolderTreeComponent', () => {
       };
       initializeComponent();
       component.isEditFolder = false;
-      component.selectedFolder.next(selectedFolderDataMock);
+      component.selectedFolder = selectedFolderDataMock;
 
       component.editFolder();
 
@@ -1320,7 +1318,7 @@ describe('FolderTreeComponent', () => {
       };
       initializeComponent();
       component.isManageFolderPopUpVisible = false;
-      component.selectedFolder.next(selectedFolderDataMock);
+      component.selectedFolder = selectedFolderDataMock;
 
       component.editFolder();
 
@@ -1349,11 +1347,11 @@ describe('FolderTreeComponent', () => {
       const folderDataMock = {
         folderName: 'name',
       } as AssemblyFolder;
-      component.selectedFolder.next(folderDataMock);
+      component.selectedFolder = folderDataMock;
 
       component.onFolderEdited('new');
 
-      expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder.value, 'new');
+      expect(assembliesFacade.editFolder).toHaveBeenCalledWith(component.selectedFolder, 'new');
     });
   });
 });
