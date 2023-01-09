@@ -17,7 +17,7 @@ import {
   FormatParse,
   TranslationLanguageChanged
 } from '@hcworkspace/ecui/utils-common';
-import { Formula, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import {
   ItemRow,
@@ -38,6 +38,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.

@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormulaLanguage, VariableUtilities } from './variable-utilities';
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/feature';
 
 describe('VariableUtilities', () => {
   let subject: VariableUtilities;

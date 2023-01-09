@@ -4,7 +4,7 @@ import { DataEntryMode, DataType, FieldPath, FieldUtils, FormatParse } from "@hc
 import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"
 // tslint:disable-next-line: nx-enforce-module-boundaries
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Formula } from "@hcworkspace/ecui/twine-persist";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/feature";
 import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '../textinput/logic/text-input-logic';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";

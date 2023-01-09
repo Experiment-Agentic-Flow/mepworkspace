@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
 import { FormulaService } from './formula.service';
 import { FormulaRepository } from './formula-repository';
-import { Formula, JsonPatch, Variable } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from "rxjs"
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 

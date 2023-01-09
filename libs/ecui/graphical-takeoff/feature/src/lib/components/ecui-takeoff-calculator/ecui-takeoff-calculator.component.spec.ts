@@ -15,7 +15,7 @@ import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitsFacade, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/feature';
 import { StateService as SharedTakeoffCalulatorFeatureStateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature'
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 

@@ -1,13 +1,12 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { Formula } from "../../../../../../../twine-persist/src/lib/costlibraries/models/dto/formula/formula";
 import { CodeAndNameSearchProvider, FormulaSearchProvider, NameSearchProvider, NameSearchType, SearchProvider, SuggestionSelection, UnitSearchProvider } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
 import { AutoCompleteCustomEditor, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, FieldPath, FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "../../data/EstimateItem";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { CostItem } from "../../data/CostItem";
-import { CostType } from "../../data/CostType";
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/feature";
 import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/Estimate";
 
 

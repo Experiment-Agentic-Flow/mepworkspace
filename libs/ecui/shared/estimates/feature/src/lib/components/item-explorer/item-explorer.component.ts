@@ -4,7 +4,7 @@ import { CostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 //import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemFieldNames, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
 import {
   WbsType as WbsTypeVM,
   WbsType,

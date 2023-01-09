@@ -22,7 +22,7 @@ import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/component
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
