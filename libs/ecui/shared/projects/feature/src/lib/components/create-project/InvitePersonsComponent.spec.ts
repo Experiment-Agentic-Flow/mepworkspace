@@ -11,12 +11,12 @@ describe(InvitePersonsComponent.name, () => {
     let comp: InvitePersonsComponent;
     let fixture: ComponentFixture<InvitePersonsComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             declarations: [ InvitePersonsComponent, MockComponent(UserAvatarComponent), MockComponent(BsComboBoxComponent) ],
             imports: [ FormsModule ]
-        });
-    }));
+        }).compileComponents();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(InvitePersonsComponent);

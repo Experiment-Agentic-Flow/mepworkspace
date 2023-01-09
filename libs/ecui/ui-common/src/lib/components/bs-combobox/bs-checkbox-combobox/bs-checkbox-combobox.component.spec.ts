@@ -12,13 +12,13 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
   let component: BsCheckBoxComboBoxComponent;
   let fixture: ComponentFixture<BsCheckBoxComboBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [BsCheckBoxComboBoxComponent, CustomCheckBoxComponent]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsCheckBoxComboBoxComponent);

@@ -10,11 +10,9 @@ import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
 import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
-import { CompanyViewModel } from '../../models/company-view-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 import { CommodityViewModel } from '../../models/commodity-view-model';
-import { CompanyRole } from '../../models/company-role';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
 import { Subscription } from 'rxjs';
@@ -44,7 +42,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
-  public companySelect: CompanyViewModel[] = [];
+  public companySelect = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
   public hideCatalogs: CatalogViewModel[] = [];
@@ -57,6 +55,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public largeSelectAll = false;
   public filtersLoaded = false;
   public subscriptions: Subscription[] = [];
+  public noAds: boolean = false;
 
 
   constructor(
@@ -193,10 +192,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return selectedCatalogs;
   }
 
-  public getRoleName(role: CompanyRole) {
-    return CompanyRole[role];
-  }
-
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
       this.alertForm.disable();
@@ -216,6 +211,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
         this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response? response.data : [];
+          this.noAds = response? false : true;
         },
         (err) => this.errorService.navigateToErrorPage()));
       }

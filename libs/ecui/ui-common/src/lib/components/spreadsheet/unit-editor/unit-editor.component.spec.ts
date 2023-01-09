@@ -10,7 +10,7 @@ describe(UnitEditorComponent.name, () => {
     let component: UnitEditorComponent;
     let fixture: ComponentFixture<UnitEditorComponent>;
 
-    beforeEach(async(() => {
+    beforeEach(async() => {
         const stateServiceStub = <any>{
             get userSettings$() {
               return of({value: {settings: {"Views": new ViewSettingsDto()}}});
@@ -18,7 +18,7 @@ describe(UnitEditorComponent.name, () => {
             saveUserSettings: () => { }
         };
 
-        TestBed.configureTestingModule({
+        await TestBed.configureTestingModule({
             imports: [UiCommonModule, StoreModule.forRoot({})],
             declarations: [UnitEditorComponent],
             providers: [
@@ -26,7 +26,7 @@ describe(UnitEditorComponent.name, () => {
                 { provide: StateService, useFactory: () => stateServiceStub }
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(UnitEditorComponent);

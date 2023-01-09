@@ -46,14 +46,14 @@ describe(CostLibrarySettingsComponent.name, () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const costCenterServiceStub = <any>{
       update(id, patch) {
         return of([]);
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         HttpClientTestingModule,
@@ -70,7 +70,7 @@ describe(CostLibrarySettingsComponent.name, () => {
         { provide: CostCenterService, useFactory: () => costCenterServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibrarySettingsComponent);
