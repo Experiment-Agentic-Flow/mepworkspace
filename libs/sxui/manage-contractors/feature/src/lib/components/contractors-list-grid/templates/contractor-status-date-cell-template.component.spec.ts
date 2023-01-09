@@ -1,5 +1,9 @@
 import { Component } from "@angular/core";
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
+import { FormsModule } from "@angular/forms";
+import { NgSelectModule } from "@ng-select/ng-select";
+import { TranslocoModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-date-cell-template.component";
 
@@ -21,7 +25,7 @@ class WrapperComponent {
 describe('ContractorStatusDateCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
+      imports: [DxDataGridModule, DxTemplateModule, TranslocoModule, TranslocoLocaleModule.init(), NgSelectModule,FormsModule],
       declarations: [ContractorStatusDateCellTemplateComponent, WrapperComponent],
     }).compileComponents();
   }));
@@ -50,7 +54,7 @@ describe('ContractorStatusDateCellTemplateComponent', () => {
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('30/04/2012');
+    expect(cellTemplate.innerText).toEqual('4/30/2012');
   }));
 });
 

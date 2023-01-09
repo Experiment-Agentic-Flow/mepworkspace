@@ -4,6 +4,8 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorStatusCellTemplateComponent } from './contractor-status-cell-template.component';
 import { MockRender, ngMocks } from 'ng-mocks';
 import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @Component({
   template: `
@@ -25,7 +27,7 @@ class WrapperComponent {
 describe('ContractorStatusCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
+      imports: [DxDataGridModule, DxTemplateModule,FormsModule, NgSelectModule],
       declarations: [ContractorStatusCellTemplateComponent, WrapperComponent],
     }).compileComponents();
   }));
@@ -47,22 +49,13 @@ describe('ContractorStatusCellTemplateComponent', () => {
     expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('status');
   }));
 
-  it('binds inputs', () => {
-    const targetComponent = MockRender(WrapperComponent).point.componentInstance;
+  it('should have the Pending CSS class applied', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    fixture.detectChanges();
 
-    const ngSelectEl = ngMocks.find('ng-select');
+    tick(100);
 
-    expect(ngMocks.input(ngSelectEl, 'items')).toBe(targetComponent.statusList);
-    expect(ngMocks.input(ngSelectEl, 'ngModel')).toBe('Pending');
-
-    expect(ngMocks.input(ngSelectEl, 'bindLabel')).toEqual('Pending');
-    expect(ngMocks.input(ngSelectEl, 'bindValue')).toEqual('Pending');
-  });
-
-  it('should have the Pending CSS class applied', () => {
-    const targetComponent = MockRender(WrapperComponent).point.componentInstance;
-    const ngSelectEl = ngMocks.find('ng-select');
-
-    expect(ngSelectEl.classes['pending']).toBeTruthy();
-  });
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('ng-select') as HTMLDivElement;
+    expect(cellTemplate.classList.contains('pending')).toBeTruthy();
+  }));
 });

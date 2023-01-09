@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContractorsListGridColumnDefinition } from './contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './contractors-list-grid-config';
 
-describe('OrderListGridConfig', () => {
+describe('ContractorsListGridConfig', () => {
   beforeEach(() => {
     const contractorsListGridColumnDefinitionStub = MockService(ContractorsListGridColumnDefinition, {
       supplier: {
@@ -30,25 +30,21 @@ describe('OrderListGridConfig', () => {
     });
   });
 
-  it('should provide right columns to the order list grid and right setup for pagination and searchPanel', () => {
+  it('should provide right columns to the manage contractors list grid', () => {
     const dataFields = [
-      'branch',
-      'address',
-      'contractorName',
-      'user',
-      'companyAddress',
-      'status',
-      'statusDate',
-      'priceColumn',
-      'actions'
+      ['branch', 'address'],
+      ['contractorName', 'user', 'companyAddress'],
+      ['status', 'statusDate', 'priceColumn'],
+      ['actions'],
     ];
 
     const config = TestBed.inject(ContractorsListGridConfig);
     const options = config.getGridOptions();
-
     expect(options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
-      expect(options.columns[index].dataField).toEqual(dataField);
+      options.columns[index].columns.forEach((col: any, i) => {
+        expect(dataField[i]).toEqual(col.dataField);
+      });
     });
   });
 });
