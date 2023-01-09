@@ -49,12 +49,11 @@ import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
-import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { BreadcrumbSummaryPricingRoutingResolverService, SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
-import { BreadcrumbSummaryRoutingResolverService } from './services/breadcrumb-summary-routing-resolver.service';
 
 export const summaryRoutes: Route[] = [
   {
@@ -62,16 +61,8 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     canDeactivate: [CanDeactivateGuard],
     component: SummaryComponent,
-    data: {
-      breadcrumb: {
-        label: (breadcrumb, activatedRouteSnapshot) => {
-          return activatedRouteSnapshot.data.breadcrumbData;
-        },
-      },
-    },
     resolve: {
       SummaryResolverService,
-      breadcrumbData: BreadcrumbSummaryRoutingResolverService,
     },
   },
   {
@@ -81,7 +72,15 @@ export const summaryRoutes: Route[] = [
         (m) => m.SharedContentDistributorPricingFeatureModule
       ),
       data: {
-        breadcrumb: { skip: true },
+        breadcrumb: {
+          // skip:true,
+          label: (breadcrumb, activatedRouteSnapshot) => {
+            return activatedRouteSnapshot.data.breadcrumbData;
+          },
+        },
+      },
+      resolve: {
+        breadcrumbData: BreadcrumbSummaryPricingRoutingResolverService,
       },
   },
 ];
