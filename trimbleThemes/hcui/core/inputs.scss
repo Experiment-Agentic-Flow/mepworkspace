@@ -1,5 +1,6 @@
 // !! THESE SHOULD BE REMOVED
 
+//This can be replaced with .theme-input that have more margin-top: $spacing-02;
 .t-input {
   border: 1px solid $col_gray_1;
   outline: none;
@@ -50,8 +51,6 @@ form.submitted .t-input.ng-invalid {
 .t-input-icon {
   position: absolute;
   left: 5px;
-  //top: 50%;
-  //transform: translateY(-50%);
   font-size: 24px;
   color: $col_gray_8;
   text-align: center;
