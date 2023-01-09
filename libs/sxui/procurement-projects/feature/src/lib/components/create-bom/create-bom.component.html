@@ -1,5 +1,5 @@
 <div id="create-order-container" [formGroup]="createBomForm" *transloco="let t">
-<b>Create New BOM</b>
+<b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
 <hr>
 <div fxLayout="column" class="theme-column">
   <div fxLayout="row" fxLayoutAlign="space-between center">
@@ -9,7 +9,7 @@
       class="theme-input-label"
       [class.theme-input-required-asterisk]="true"
       >
-       {{t('BOM Name')}}
+       {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
       </label>
       <input name="bomName" placeholder="Entering...">
     </div>
@@ -19,7 +19,7 @@
       class="theme-input-label"
       [class.theme-input-required-asterisk]="true"
       >
-       {{t('Assign to Project')}}
+       {{t('procurementProjects.projectDetails.bomListGrid.createBomDialog.assignToPoject')}}
       </label>
       <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
       </dx-select-box>
@@ -33,7 +33,7 @@
       class="theme-input-label"
       [class.theme-input-required-asterisk]="true"
       >
-       {{ t('BOM Format')}}
+       {{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.bomFormat')}}
       </label>
       <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
       </dx-select-box>
@@ -44,7 +44,7 @@
       class="theme-input-label"
       [class.theme-input-required-asterisk]="true"
       >
-       {{ t('Cost Code')}}
+       {{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.costCode')}}
       </label>
       <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
       </dx-select-box>
@@ -57,7 +57,7 @@
       class="theme-input-label"
       [class.theme-input-required-asterisk]="true"
       >
-       {{ t('BOM Description')}}
+       {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
       </label>
       <textarea name="" id="bom-description" class="bom-description-input" placeholder="Entering..."></textarea>
     </div>
@@ -65,13 +65,15 @@
 
   <div fxLayout="row" fxFlex="100">
     <div id="dropzone">
-        <h2>Drag files here or browse to upload.</h2>
+        <h2>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.dragFileText')}}</h2>
         <br>
-        <h6>Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)</h6>
+        <h6>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.supportedFilesText')}}</h6>
     </div>
     <dx-file-uploader
     #fileUploader
     dialogTrigger="#dropzone"
+    dropZone="#dropzone"
+    uploadMode="instantly"
     [multiple]="true"
     [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
     [visible]="false"
@@ -85,7 +87,7 @@
     </div>
     <button class="theme-button-primary"
     >
-     {{ t("Create BOM")}}
+     {{ t("procurementProjects.projectDetails.bomListGrid.createBomDialog.createBom")}}
     </button>
   </div>
 </div>
