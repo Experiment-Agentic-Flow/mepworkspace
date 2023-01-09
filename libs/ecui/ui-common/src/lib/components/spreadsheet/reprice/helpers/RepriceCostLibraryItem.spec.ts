@@ -44,7 +44,7 @@ describe('RepriceCostLibraryItem', () => {
   item.libraryId = 'LibraryId';
   results.push(item);
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const costLibraryItemServiceStub = <any>{
         updateItemsByIds() {
           return of(result);
@@ -71,7 +71,7 @@ describe('RepriceCostLibraryItem', () => {
         costLibrariesWithCostCenters: () => {}
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -80,8 +80,8 @@ describe('RepriceCostLibraryItem', () => {
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         ],
       }).compileComponents();
-    })
-  );
+    });
+    
   beforeEach(() => {
     translation = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translation, 'translate');

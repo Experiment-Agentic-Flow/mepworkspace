@@ -12,6 +12,7 @@ import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
+import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
@@ -133,6 +134,15 @@ export class AssembliesEffects {
     )
   );
 
+  loadAssemblyItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.loadAssemblyItemsSuccess),
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
+      ),
+    { dispatch: false }
+  );
+
   moveAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.moveAssembly),
@@ -189,13 +199,27 @@ export class AssembliesEffects {
     )
   );
 
-  createAssembly$ = createEffect(
+  createAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createAssembly),
+      switchMap(() =>
+        this.assetManagerService.createAssembly().pipe(
+          map(() => {
+            return AssembliesActions.createAssemblySuccess();
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.createAssemblyFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  createAssemblySuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AssembliesActions.createAssembly),
-        switchMap(() => {
-          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
-        })
+        ofType(AssembliesActions.createAssemblySuccess),
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
       ),
     { dispatch: false }
   );
@@ -203,10 +227,20 @@ export class AssembliesEffects {
   saveAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.saveAssembly),
-      withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
-      switchMap(([action, selectedFolder, sessionToken]) =>
+      withLatestFrom(
+        this.assembliesFacade.selectedFolder$,
+        this.mepAuthenticateFacade.sessionToken$,
+        this.assembliesFacade.selectedAssembly$
+      ),
+      switchMap(([action, selectedFolder, sessionToken, selectedAssembly]) =>
         this.assetManagerService
-          .saveAssembly(action.name, selectedFolder.id, sessionToken.name, sessionToken.accessToken)
+          .saveAssembly(
+            action.name,
+            selectedFolder.id,
+            sessionToken.name,
+            sessionToken.accessToken,
+            selectedAssembly?.path.split('/').pop() //TODO: should be replace with selectedAssembly?.id
+          )
           .pipe(
             map((assembly) => {
               this.toastService.success(
@@ -303,6 +337,22 @@ export class AssembliesEffects {
           })
         );
       })
+    )
+  );
+
+  clearInMemoryDatabase$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.clearInMemoryDatabase),
+      switchMap(() =>
+        this.assetManagerService.clearInMemoryDatabase().pipe(
+          map(() => {
+            return AssembliesActions.clearInMemoryDatabaseSuccess();
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.clearInMemoryDatabaseFailure({ error }));
+          })
+        )
+      )
     )
   );
 }

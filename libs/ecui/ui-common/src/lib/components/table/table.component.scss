@@ -191,3 +191,8 @@ tbody tr {
   position: relative;
   top: 8px;
 }
+
+.ellipses {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

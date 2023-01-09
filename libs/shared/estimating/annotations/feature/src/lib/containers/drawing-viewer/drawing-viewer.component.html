@@ -3,7 +3,6 @@
     #drawingTab
     *ngFor="let tab of tabs"
     [drawingsAndScales]="drawingAndScale$ | async"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [selectedDrawing]="activeDrawing"
     [detachedMode]="true"
