@@ -63,16 +63,6 @@ describe('ContractorsListGridComponent', () => {
     fixture.detectChanges();
   }));
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [ContractorsListGridComponent],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ContractorsListGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  }));
-
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -100,7 +90,7 @@ describe('ContractorsListGridComponent', () => {
 
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
+      expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
     });
   });
 });
