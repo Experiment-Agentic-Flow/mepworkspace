@@ -145,6 +145,8 @@ export const LabEqDbsLoaded = createAction(LabEqDbsActionTypes.LabEqDbsLoaded, p
 
 export const SelectedDbIdChanged = createAction(LabEqDbsActionTypes.SelectedDbIdChanged, props<{ id: string }>());
 
+export const SelectedDbChanged = createAction(LabEqDbsActionTypes.SelectedDbIdChanged, props<{ payload: LabEqDbDto }>());
+
 //Create LabEqDb
 export const CreateLabEqDb = createAction(LabEqDbsActionTypes.CreateLabEqDb, props<{ payload: LabEqDbDto }>());
 
@@ -346,6 +348,7 @@ export type LabEqDbsAction = DuplicateLabEqDb | LabEqDbDuplicated | LabEqDbDupli
 export const fromLabEqDbsActions = {
   CreateLabEqDb,
   LabEqDbCreated,
+  SelectedDbChanged,
   SelectedDbIdChanged,
   LabEqDbUpdate: LabEqDbUpdate,
   LabEqDbUpdated: LabEqDbUpdated,

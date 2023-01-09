@@ -107,8 +107,8 @@ describe(EditAssembliesContainerComponent.name, () => {
     get queryParams() { return of({ isNotFound: false }) },
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
         HttpClientModule,
@@ -131,7 +131,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         { provide: Router, useFactory: () => routerStub },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditAssembliesContainerComponent);

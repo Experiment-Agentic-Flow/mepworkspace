@@ -38,7 +38,7 @@ describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibraryServiceStub = <any>{
       delete: () => {},
       update(id, patch) {
@@ -57,7 +57,7 @@ describe(ItemsContainerComponent.name, () => {
       get queryParams() { return of({ costlibraries: undefined }) },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         ItemsContainerComponent,
         ItemRowContainerComponent,
@@ -80,7 +80,7 @@ describe(ItemsContainerComponent.name, () => {
       ]
     })
     .compileComponents();;
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemsContainerComponent);

@@ -28,7 +28,9 @@
     "folderMovedFailure": "Le dossier n'a pas été déplacé. Deux dossiers racine et deux dossiers enfants sous le même dossier parent ne sont pas autorisés à porter le même nom.",
     "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\"",
     "duplicateButtonTooltip": "Dupliquer l'assemblage",
-    "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer"
+    "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer",
+    "editButtonDisabledTooltip": "Sélectionner un assemblage à modifier",
+    "editButtonTooltip": "Modifier un assemblage"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",

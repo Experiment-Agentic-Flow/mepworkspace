@@ -46,7 +46,7 @@ describe('WbsItemsRowComponent', () => {
       return of([]);
     }
   };
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
         return of(undefined);
@@ -78,7 +78,7 @@ describe('WbsItemsRowComponent', () => {
     const estimateTotalsServiceStub = <any>{
 
     }
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -109,7 +109,7 @@ describe('WbsItemsRowComponent', () => {
         { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub}
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemRowComponent);

@@ -3,7 +3,6 @@ import { ChangeMethod, ChangeType, FieldPath, TrackableChangeUpdate, UndoableCha
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqRateTableViewRecManager, LabEqTypeId } from "./labeqratetable-viewrec-manager";
-import { View } from "@hcworkspace/shared/estimating/drawing-views/model";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 
 describe(LabEqRateTableViewRecManager.name, () => {

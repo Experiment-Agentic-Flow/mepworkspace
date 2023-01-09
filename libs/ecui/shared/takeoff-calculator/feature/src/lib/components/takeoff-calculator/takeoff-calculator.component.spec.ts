@@ -29,7 +29,7 @@ describe('TakeoffCalculatorComponent', () => {
   let takeoffCalculatorService: TakeoffCalculatorService;
   let unitsFacade: UnitsFacade;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const formulaRepositoryStub = <any>{
       getById() {
         return of([]);
@@ -58,7 +58,7 @@ describe('TakeoffCalculatorComponent', () => {
     spyOnAllFunctions(unitsFacade);
     unitsFacade.allUnitOfMeasureAndMetadata$ = EMPTY;
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -78,7 +78,7 @@ describe('TakeoffCalculatorComponent', () => {
         AssemblyFormulaRepositoryStub.provide(),
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     createComponent();

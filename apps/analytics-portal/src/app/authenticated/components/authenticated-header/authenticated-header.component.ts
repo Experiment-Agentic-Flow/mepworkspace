@@ -18,9 +18,13 @@
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { BsModalRef } from 'ngx-bootstrap/modal';
-import { ProfileComponent } from '../../../../../src/app/home/components/profile/profile.component';
+import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
 import { ModalService, ModalSize } from '../../../../../src/app/services/modal.service';
+import { StateService } from '../../../services/state.service';
+import { CustomerService } from '../../../services/customer.service';
+import { take } from 'rxjs/operators';
+import { CustomerRole } from '../../../models/customer-role';
 
 @Component({
   selector: 'app-authenticated-header',
@@ -31,21 +35,30 @@ export class AuthenticatedHeaderComponent implements OnInit {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
   @Input() isSidebarOpen: boolean;
   public bsModalRef: BsModalRef;
+  public hasChildren = false;
 
-  constructor(public identityService: IdentityService, public modalService: ModalService) { }
+  constructor(public identityService: IdentityService,
+    public modalService: ModalService,
+    public stateService: StateService,
+    public customerService: CustomerService) { }
 
   ngOnInit(): void {
+    //to see if customer name should be clickable
+    this.checkHasChildren();
   }
 
   public logout(): void {
-    sessionStorage.removeItem('customer_name');
-    sessionStorage.removeItem('customer_id');
-    sessionStorage.removeItem('role_choice');
     this.identityService.logout();
   }
 
-  public openModalProfile(): void {
+  public openModalProfile(chooseCustomer: boolean): void {
     this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
+
+    //go straight to choose company
+    if(chooseCustomer){
+      this.bsModalRef.content.isSelectingCustomer = true;
+      this.bsModalRef.content.skipProfile = true;
+    }
 
     this.bsModalRef.content.closeEvent.subscribe(() => {
       this.modalService.hide(this.bsModalRef);
@@ -55,5 +68,43 @@ export class AuthenticatedHeaderComponent implements OnInit {
   public toggleSidebar(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
     this.sidebarOpenEvent.emit(this.isSidebarOpen);
+  }
+
+  public parentCustomerName(): string {
+    return this.stateService.effectiveParentCustomer.name;
+  }
+
+/**
+ *Initial check on if the user's company has any child options.
+ *
+ * @memberof AuthenticatedHeaderComponent
+ */
+public checkHasChildren(){
+    if(this.stateService.currentUser.customerRole.toLowerCase()
+      === CustomerRole.internal.toLowerCase()){
+      this.hasChildren = true;
+      this.stateService.setHasChildren(true);
+    }
+    else{
+      this.customerService.getAllChildrenForCustomer(
+        this.stateService.currentUser.customerId
+      ).pipe(take(1)).subscribe((result => {
+        if(result.length > 1) {
+          this.hasChildren = true;
+          this.stateService.setHasChildren(true);
+        }
+        else {
+          this.stateService.setHasChildren(false);
+        }
+      }));
+   }
+  }
+
+  public childCustomerName(): string {
+    return this.stateService.effectiveChildCustomer.name;
+  }
+
+  public childIsSelected(): boolean {
+    return this.stateService.effectiveParentCustomer.id !== this.stateService.effectiveChildCustomer.id;
   }
 }

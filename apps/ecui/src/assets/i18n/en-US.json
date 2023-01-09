@@ -1883,6 +1883,7 @@
   },
   "labeq": {
     "databases": {
+      "title": "Databases",
       "labor": {
         "emptyStateNoRowsTitle": "No Labor Databases to display",
         "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
