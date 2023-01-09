@@ -692,7 +692,7 @@ describe('PropertiesTableComponent', () => {
     expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
     expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
     expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
-    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(0);
+    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(1);
     expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(0);
     expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(2);
   });
@@ -720,7 +720,7 @@ describe('PropertiesTableComponent', () => {
     expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
     expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
     expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
-    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(0);
+    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(1);
     expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(1);
     expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(3);
   });
