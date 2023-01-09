@@ -86,8 +86,5 @@
     "invalidFolderName": "You entered an invalid name",
     "uniqueFolderNameRequired": "Unique folder name is required"
   },
-  "folderTree": {
-    "searchPlaceholder": "Search entire assembly library"
-  },
   "noDataText": "There are no items to display."
 }

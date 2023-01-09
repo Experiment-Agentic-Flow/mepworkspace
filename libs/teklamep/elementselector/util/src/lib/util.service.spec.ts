@@ -42,22 +42,6 @@ describe('UtilsService', () => {
       name: RectangularRoundShape,
     },
   ];
-  const mockedVentilationShapes = [
-    {
-      id: RoundShape,
-      name: RoundShape,
-    },
-    {
-      id: RectangularShape,
-      name: RectangularShape,
-    },
-  ];
-  const mockedPipingShapes = [
-    {
-      id: RoundShape,
-      name: RoundShape,
-    },
-  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -343,4 +327,91 @@ describe('UtilsService', () => {
     expect(selectableItems.widthDescription[0].displayValue).toEqual('30');
     expect(selectableItems.widthDescription[1].displayValue).toEqual('DN15');
   });
+
+  [
+    {
+      editComponent: {
+        id: 'someId2',
+        attributes:{
+          shape :"Round"
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                category: 'SADDLERECTROUND',
+              },
+            },
+          },
+        ]
+      },
+      expectedShape :{
+        id:RectangularRoundShape, 
+        name: RectangularRoundShape
+      },
+    },
+    {
+      editComponent: {
+        id: 'someId3',
+        attributes:{
+          shape :"Round"
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                category: 'SADDLEROUNDRECT',
+              },
+            },
+          },
+        ]
+      },
+      expectedShape :{
+        id:RoundRectangularShape, 
+        name: RoundRectangularShape
+      },
+    },
+    {
+      editComponent: {
+        id: 'someId3',
+        attributes:{
+          shape :"Round"
+        },
+        contributors: [
+          {
+            provider: 'stabi',
+            data: {
+              templateAttributes: {
+                category: 'SADDLE',
+
+              },
+            },
+          },
+        ]
+      },
+      expectedShape :{
+        id:RoundShape, 
+        name: RoundShape
+      },
+    },    {
+      editComponent: {
+        id: 'someId3',
+        attributes:{
+          shape :"Round"
+        }},
+     expectedShape :{
+        id:RoundShape, 
+        name: RoundShape
+      },
+    },
+  ].forEach((testCase) =>
+
+  it('get correct shape based on edit component', () => {
+
+   let actualShape = utilService.getCorrectShapeBasedOnEditComponent(testCase.editComponent)
+
+    expect(actualShape).toEqual(testCase.expectedShape);
+  }));
 });

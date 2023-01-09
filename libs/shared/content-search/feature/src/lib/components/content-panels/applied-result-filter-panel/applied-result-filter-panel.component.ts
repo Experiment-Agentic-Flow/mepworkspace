@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { ResultFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import {
+  ResultFilterCategory,
+  ResultFilterFacade,
+  SearchProviderFacade,
+} from '@hcworkspace/shared/content-search/data-access';
 import { AppliedResultFilter, IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -46,28 +50,50 @@ export class AppliedResultFilterPanelComponent
     this.resultFilterFacade.selectedFilterCategories$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedFilterCategories) => {
-        const appliedResultFilters: Array<AppliedResultFilter> = [];
-
-        let index = 0;
-        selectedFilterCategories.forEach((selectedFilterCategory) => {
-          const filters = selectedFilterCategory.filterItems.map(
-            (filterItem) =>
-              ({
-                id: `${++index}`,
-                filterKey: selectedFilterCategory.filterKey,
-                filterText: filterItem,
-              } as AppliedResultFilter)
-          );
-          appliedResultFilters.push(...filters);
-        });
-
-        component.appliedResultFilters = appliedResultFilters.sort((filter1, filter2) =>
-          filter1.filterText.localeCompare(filter2.filterText)
-        );
+        this.appliedFilters(selectedFilterCategories, component);
       });
   };
 
-  bindComponentOutputs = (component: IAppliedResultFilterPanelComponent) => {};
+  bindComponentOutputs(component: IAppliedResultFilterPanelComponent) {
+    component.filterSelected
+      .pipe(takeUntil(this.unsubscribe), withLatestFrom(this.resultFilterFacade.selectedFilterCategories$))
+      .subscribe(([id, selectedFilterCategories]) => {
+        const selectedFilter = component.appliedResultFilters.find(
+          (appliedResultFilters) => appliedResultFilters.id == id
+        );
+        this.resultFilterFacade.clearSelectedFilter(selectedFilter.filterText);
+
+        this.appliedFilters(selectedFilterCategories, component);
+      });
+
+    component.clearAllFilters.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.resultFilterFacade.clearFiltersApplied();
+    });
+  }
+
+  private appliedFilters(
+    selectedFilterCategories: ResultFilterCategory[],
+    component: IAppliedResultFilterPanelComponent
+  ) {
+    const appliedResultFilters: Array<AppliedResultFilter> = [];
+
+    let index = 0;
+    selectedFilterCategories.forEach((selectedFilterCategory) => {
+      const filters = selectedFilterCategory.filterItems.map(
+        (filterItem) =>
+          ({
+            id: `${++index}`,
+            filterKey: selectedFilterCategory.filterKey,
+            filterText: filterItem,
+          } as AppliedResultFilter)
+      );
+      appliedResultFilters.push(...filters);
+    });
+
+    component.appliedResultFilters = appliedResultFilters.sort((filter1, filter2) =>
+      filter1.filterText.localeCompare(filter2.filterText)
+    );
+  }
 
   componentBeforeInit() {}
 

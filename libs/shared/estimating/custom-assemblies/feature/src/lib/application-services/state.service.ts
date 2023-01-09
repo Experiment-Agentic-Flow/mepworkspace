@@ -6,6 +6,5 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract selectedCustomerId$: Observable<string>;
   abstract applicationSettings$: Observable<ApplicationSettings>;
-  abstract isSplitPriceLaborEnabled$: Observable<boolean>;
   abstract access3DViewer$: Observable<boolean>;
 }

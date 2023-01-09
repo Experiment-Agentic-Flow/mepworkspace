@@ -54,6 +54,54 @@ describe('Result Filter Reducer', () => {
     });
   });
 
+  describe('clearFiltersApplied', () => {
+    it('should clear all the filters applied', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        selectedFilterCategories: [
+          { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['Burndy', 'ERICO'] },
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['Miscellaneous Hangers', 'Tape'] },
+        ],
+      };
+      const action = ResultFilterActions.clearFiltersApplied();
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toBeTruthy();
+    });
+  });
+
+  describe('clearSelectedFilter', () => {
+    it('should clear the selected filter when there are multiple filters applied', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        selectedFilterCategories: [
+          { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['Burndy', 'ERICO'] },
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['Miscellaneous Hangers', 'Tape'] },
+        ],
+      };
+      const action = ResultFilterActions.clearSelectedFilter({ selectedFilter: 'Burndy' });
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toEqual([
+        { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['ERICO'] },
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['Miscellaneous Hangers', 'Tape'] },
+      ]);
+    });
+
+    it('should clear the selected filter when there is a single filter applied', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        selectedFilterCategories: [
+          { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['Burndy'] },
+        ],
+      };
+      const action = ResultFilterActions.clearSelectedFilter({ selectedFilter: 'Burndy' });
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toBeTruthy();
+    });
+  });
+
   describe('closeResultFilterPanel', () => {
     it('should close the result filter panel', () => {
       const initialState: ResultFilterState = {
@@ -210,7 +258,7 @@ describe('Result Filter Reducer', () => {
           };
           const action = SearchActions.searchTermUpdated({ searchTerm: '' });
           const newState = resultFilterReducer(initialState, action);
-  
+
           expect(newState).toEqual(initialResultFilterState);
         });
       });

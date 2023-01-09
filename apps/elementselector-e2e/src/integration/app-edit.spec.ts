@@ -18,6 +18,7 @@ test.describe('Element Selector edit tests', () => {
   const availablePipeId = '54ebaeea-ac84-4301-9918-880625ac816e';
   const availableDuctFittingId = 'f9970cb7-c4cd-44ed-b6d2-dd4b328322fb'; // tee fitting
   const availableDuctId = '81112131-a3ce-4d2f-bbdd-336802ce818b';
+ const availableSaddleRectRoundId= '217bc563-89af-4334-8d31-7cd6d78173e6';
 
   const wrongId = 'wrongId';
   const localhost = 'http://localhost:4200/';
@@ -42,6 +43,7 @@ test.describe('Element Selector edit tests', () => {
     { openMode: fittingsOpenMode, elementId: availableFittingId, discipline:"Piping",shape:"Round" },
     { openMode: '', elementId: availablePipeId, discipline:"Piping",shape:"Round"  },
     { openMode: fittingsOpenMode, elementId: availableDuctFittingId, discipline:"Sheet Metal",shape:"Rectangular" },
+    { openMode: fittingsOpenMode, elementId: availableSaddleRectRoundId, discipline:"Sheet Metal",shape:"Rectangular - Round" },
     { openMode: '', elementId: availableDuctId, discipline:"Sheet Metal",shape:"Rectangular"  },
   ].forEach((testCase) =>
     test(`Test if all the columns are selected and all the property inputs are populated ${testCase.elementId}`, async ({

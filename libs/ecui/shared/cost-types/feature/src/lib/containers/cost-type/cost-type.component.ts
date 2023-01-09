@@ -15,7 +15,7 @@ import {
   BreadcrumbItem,
 } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
@@ -337,12 +337,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       costTypes.forEach((ct) => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
           ct.displayNameCode = "Crew";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabase)
-          ct.displayNameLabEqDatabase = "Database";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTable)
-          ct.displayNameLabEqRateTable = "Rate Table";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumn)
-          ct.displayNameLabEqRateTableColumn = "Rate Table Column";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName)
+          ct.displayNameLabEqDatabaseName = "Database Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName)
+          ct.displayNameLabEqRateTableName = "Rate Table Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName)
+          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
         if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
           ct.displayNameCode = "Equipment Code";
       });
@@ -449,11 +449,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   cdkDragStarted(event: any) {
-    const preview = new ElementRef<HTMLElement>(document.querySelector(".cdk-drag.cdk-drag-preview"));
+    const preview = new ElementRef<HTMLElement>(document.querySelector('.cdk-drag.cdk-drag-preview'));
     if (this.isLeftMenuExpand) {
-      preview?.nativeElement?.classList?.add("side-panel-open");
+      preview?.nativeElement?.classList?.add('side-panel-open');
     } else {
-      preview?.nativeElement?.classList?.add("side-panel-collapse");
+      preview?.nativeElement?.classList?.add('side-panel-collapse');
     }
   }
 

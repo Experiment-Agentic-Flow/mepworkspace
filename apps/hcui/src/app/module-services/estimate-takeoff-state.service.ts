@@ -33,6 +33,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
+  libraryContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   selectedEstimateId$: Observable<string>;
@@ -57,13 +58,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -83,8 +84,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviders$ = this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$;
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
-
-    this.splitPriceAndLaborUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
+    this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
@@ -149,6 +149,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

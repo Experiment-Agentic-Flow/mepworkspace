@@ -25,3 +25,7 @@
 :host ::ng-deep #takeoffAuditTrailAttachments .panel-content {
   height: auto !important;
 }
+
+.hasBreadcrumbs {
+  height: calc(100vh - 119px);
+}

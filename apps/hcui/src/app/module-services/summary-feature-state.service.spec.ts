@@ -503,17 +503,6 @@ describe('SummaryFeatureStateService', () => {
     expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 
-  it('should set "isSplitPriceLabourUnitEnabled$" to value of "featureDevPriceLabourUnit$" in the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevPriceLabourUnit$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isSplitPriceLabourUnitEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
   it('should set "isTrialCustomer$" to false when the selected customer sku is not trial', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.sku$ = of('SUB-TRUEST-12M');

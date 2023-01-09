@@ -5,7 +5,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { take, withLatestFrom } from 'rxjs/operators';
+import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -54,6 +54,14 @@ export class FavoritesTakeoffComponent implements OnInit {
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(
+        take(1),
+        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
+      )
+      .subscribe(() => {
+        this.panelHeight = 'calc(100vh - 119px)';
+      });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {

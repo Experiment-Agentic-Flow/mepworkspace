@@ -20,7 +20,8 @@ export class TablesHelper {
             labEqItemColumnInfos.push(this.createColumnInfo(codeFieldName, codeLabel, 30, DataType.String, LabEqCrewDto.constraints.code.maxLength + 1));
             labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 60, DataType.String, LabEqCrewDto.constraints.name.maxLength + 1));
         } else if (tableId == TableId.rateTables) {
-            labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqRateTableDto.constraints.name.maxLength + 1));
+            labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, codeLabel, 30, DataType.String, LabEqRateTableDto.constraints.name.maxLength + 1));
+            labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 60, DataType.String, LabEqRateTableDto.constraints.name.maxLength + 1));
         } else if (tableId == TableId.blends) {
             labEqItemColumnInfos.push(this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqBlendedRateTableDto.constraints.name.maxLength + 1));
         } else if (tableId == TableId.databases) {

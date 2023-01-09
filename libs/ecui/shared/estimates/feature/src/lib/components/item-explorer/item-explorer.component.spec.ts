@@ -153,7 +153,9 @@ describe('ItemExplorerComponent', () => {
       keyQuantityTypes: keyQuantityTypes,
       labEqDbs: [], 
       labEqCrews: [], 
-      labEqRateTables: [],  
+      labEqFleets: [], 
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],  
       formulas: formulas,
       units: units
     };

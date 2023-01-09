@@ -107,7 +107,7 @@ libs/shared/platform/mep-sites/	                                    @@Estimation
 libs/shared/platform/terms-of-service/	                            @@Quantum
 libs/shared/user-interface/                     	                @@EstimationGroup
 libs/shared/utilities/                                              @@EstimationGroup
-libs/shared/application/shell                                       @@Beethoven
+libs/shared/application/navigation                                  @@Beethoven
 libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
 libs/shared/estimating/annotation-layers/	                        @@Panthers @@Phoenix @@Galaxy
 libs/shared-projects-desktop-ui/                                    @@Atom

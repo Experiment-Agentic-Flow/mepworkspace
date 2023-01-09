@@ -52,6 +52,8 @@ export interface AutoCompleteCustomEditor {
 
   onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => void;
   onAutoCompleteEntered: (item: {id: string}, fieldName: string) => void;
+
+  reloadSuggestions(dataItem: object, fieldName: string);  
 }
 
 
@@ -1725,10 +1727,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       }, 1);
     }
     else if (twCol && this.isAutoCompleteEditor(twCol)) {
-      const searchProvider = this.autoCompleteSearchProvider;
+      if (this.customAutoCompleteEditor)
+        this.customAutoCompleteEditor.reloadSuggestions(viewRec, twCol.fieldName);
+
       this.setCustomEditor(row, col);
-      if (searchProvider)
-        searchProvider.reloadSuggestions();
 
       setTimeout(() => {
         let input = document.getElementById("autocomplete") as HTMLInputElement;

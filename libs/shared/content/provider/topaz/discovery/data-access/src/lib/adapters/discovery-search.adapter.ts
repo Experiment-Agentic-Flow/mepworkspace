@@ -23,7 +23,6 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
-  isSplitPriceLaborEnabled = false;
   resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
 
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
@@ -49,7 +48,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
           const discoverySearchResults: PagedSearchResults = {
             totalCount: response.totalItems,
             data: response.items.map((item) => ({
-              ...discoveryItemMapper.mapToDiscoveryItem(item, this.isSplitPriceLaborEnabled),
+              ...discoveryItemMapper.mapToDiscoveryItem(item),
             })),
           };
 

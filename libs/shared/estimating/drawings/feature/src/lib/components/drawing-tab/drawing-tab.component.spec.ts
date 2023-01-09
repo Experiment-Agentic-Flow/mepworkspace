@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingListComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingTabComponent } from './drawing-tab.component';
@@ -16,6 +17,7 @@ import { DrawingTabComponent } from './drawing-tab.component';
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
   let fixture: ComponentFixture<DrawingTabComponent>;
+  let drawingsFacade: DrawingsFacade;
   const routerStub: Router = <any>{
     serializeUrl() {
       return of();
@@ -23,6 +25,9 @@ describe('DrawingTabComponent', () => {
     createUrlTree() {},
   };
   beforeEach(waitForAsync(() => {
+    drawingsFacade = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacade);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
@@ -42,6 +47,7 @@ describe('DrawingTabComponent', () => {
             clearSession() {},
           },
         },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
     }).compileComponents();
   }));
@@ -87,15 +93,6 @@ describe('DrawingTabComponent', () => {
   });
 
   describe('onCloseDrawingSelect()', () => {
-    it('should detect if the drawing list is being filtered and clear the search text', () => {
-      const clearSpy = spyOn(component, 'clearDrawingSearch');
-      component.drawingSearchText = 'hamburger';
-
-      component.onCloseDrawingSelect();
-
-      expect(clearSpy).toHaveBeenCalled();
-    });
-
     it('should call showIsometricWarningToast when isMultiPageRunPanelOpen is true and Selected scale type is NoScale', fakeAsync(() => {
       component.isMultiPageRunPanelOpen = true;
       component.selectedDrawing = {
@@ -160,26 +157,22 @@ describe('DrawingTabComponent', () => {
     expect(detachedWindow['stateOptions']).toEqual({ isDetached: true, activeDrawingId: 'test' });
   });
 
-  it('handleDrawingSearch() should set and emit the search text', () => {
-    component.drawingSearchText = '';
-    const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
-    const expected = 'search123';
+  describe('handleDrawingSearch', () => {
+    it('should call setDrawingsListFilterText from DrawingFacade with the inserted text', () => {
+      const text = 'testText';
 
-    component.handleDrawingSearch(expected);
+      component.handleDrawingSearch(text);
 
-    expect(component.drawingSearchText).toEqual(expected);
-    expect(searchSpy).toHaveBeenCalledWith(expected);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith('testText');
+    });
   });
 
-  it('clearDrawingSearch() should set and emit empty string as the search text', () => {
-    component.drawingSearchText = 'search123';
-    const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
-    const expected = '';
+  describe('clearDrawingSearch', () => {
+    it('should call setDrawingsListFilterText from DrawingFacade with empty string for text', () => {
+      component.clearDrawingSearch();
 
-    component.clearDrawingSearch();
-
-    expect(component.drawingSearchText).toEqual(expected);
-    expect(searchSpy).toHaveBeenCalledWith(expected);
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith('');
+    });
   });
 
   it('should load new tab button if detached window feature flag is turned on', () => {

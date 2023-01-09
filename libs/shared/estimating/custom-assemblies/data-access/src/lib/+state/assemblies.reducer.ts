@@ -38,6 +38,23 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isAssemblyMoved: false,
 };
+function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
+  const children = folders.filter((obj) => {
+    return obj.parentId === folderId;
+  });
+  return children;
+}
+
+function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: AssemblyFolder[]) {
+  const childrenFolders = getChildren(movedFolder.id, folders);
+  childrenFolders.forEach((childFolder) => {
+    let updatedChildFolder = { ...childFolder };
+    let index = folders.findIndex((item) => item.id === childFolder.id);
+    updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
+    folders.splice(index, 1, updatedChildFolder);
+    return updateFolderPathChildren(updatedChildFolder, folders);
+  });
+}
 
 const assembliesReducer = createReducer(
   initialState,
@@ -109,9 +126,11 @@ const assembliesReducer = createReducer(
         ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
         : folder
     );
+    updateFolderPathChildren(action.movedFolder, updatedFolders);
     return {
       ...state,
       folders: updatedFolders,
+      selectedFolder: action.movedFolder,
       isSpinnerVisible: false,
     };
   }),

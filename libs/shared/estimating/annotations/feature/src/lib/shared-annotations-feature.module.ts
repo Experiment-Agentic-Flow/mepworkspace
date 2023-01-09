@@ -55,6 +55,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 
 @NgModule({
   imports: [
@@ -114,6 +115,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     AnnotationStyleInputsComponent,
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
+    DrawingCompareSidePanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -127,6 +129,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     AnnotationStyleComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
+    DrawingCompareSidePanelComponent,
   ],
   providers: [
     {

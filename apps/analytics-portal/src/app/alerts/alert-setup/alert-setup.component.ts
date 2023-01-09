@@ -350,12 +350,17 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
   notificationDateValidation(count: boolean, futureDays: number, minDate: number){
     if(this.adjustedDate){
+      // setting date in datepicker to existing end date
       this.alertForm.get('notificationEndDate').patchValue(new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')));
     }
+    //to prevent that exisitng date from overriding ones that are set
     this.adjustedDate = false;
+    //set form validators (datepicker) with minimum date
     this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(futureDays)]);
     this.alertForm.get('notificationEndDate').updateValueAndValidity();
     this.minDate = new Date(moment().add(minDate, 'days').format('YYYY-MM-DD z'));
+
+    //data start date and end date
     if(count){
       this.alertForm.controls['start'].enable();
       if(this.alert.dataStartDate === undefined || this.alert.trigger !== AlertTrigger.COUNT){
@@ -372,13 +377,21 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       this.dateRangeRequired = false;
     }
 
+    //if the end date was set before but it is too far back
     if(this.alert.notificationEndDate !== undefined &&
        (new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))) < this.minDate){
         this.adjustedDate = true;
     }
-
+    // if this is a new alert or the end date needed to be moved forward
     if(this.alert.notificationEndDate === undefined || this.adjustedDate){
-      this.alertForm.get('notificationEndDate').patchValue(this.minDate);
+      // most alert types are 6 month out
+      let defaultDate = new Date(moment().add(6, 'months').format('YYYY-MM-DD z'));
+      //daily is only one month out
+      if(futureDays === 1 && !count){
+        defaultDate = new Date(moment().add(1, 'months').format('YYYY-MM-DD z'));
+      }
+
+      this.alertForm.get('notificationEndDate').patchValue(defaultDate);
     }
   }
 

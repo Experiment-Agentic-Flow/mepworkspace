@@ -428,7 +428,7 @@ describe('Orchestration effects', () => {
       lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
         unitPrice: 10,
         labor: 20,
-        priceLaborUnit: 5,
+        priceQuantity: 5,
         quantity: 3,
         isAssembly: false,
       });
@@ -462,8 +462,8 @@ describe('Orchestration effects', () => {
       lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
         unitPrice: 10,
         labor: 20,
-        priceLaborUnit: 5,
         quantity: 3,
+        priceQuantity: 5,
         isAssembly: false,
       });
       drawingsFacade.allDrawings$ = of([

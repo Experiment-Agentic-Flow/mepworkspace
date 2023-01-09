@@ -15,6 +15,7 @@ export abstract class StateService {
   abstract favoritesContentProviders$: Observable<ContentProvider[]>;
   abstract assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
   abstract assembliesContentProviders$: Observable<ContentProvider[]>;
+  abstract libraryContentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
@@ -39,13 +40,13 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  abstract splitPriceAndLaborUnitEnabled$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

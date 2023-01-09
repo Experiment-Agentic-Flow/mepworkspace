@@ -1,4 +1,3 @@
-import { SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
 import { cancelTakeoff, endTakeoff, startTakeoff, takeoffPanelClosed } from './shared-takeoff.actions';
 import { initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 

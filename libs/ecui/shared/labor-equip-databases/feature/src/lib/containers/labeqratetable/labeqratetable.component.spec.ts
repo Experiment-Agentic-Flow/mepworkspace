@@ -38,10 +38,12 @@ import {
   SpreadsheetRowCellCommandNames,
   SpreadsheetComponent,
   CommandInfo,
-  UiCommonModule
+  UiCommonModule,
+  TextInputLogic,
+  ViewInfo
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   TradePieceListCheckBoxChange,
@@ -154,6 +156,18 @@ describe(LabEqRateTableComponent.name, () => {
       get restoredLabEqTradeId$() {
         return of(undefined);
       },
+      get allTrades$() {
+        return of(undefined);
+      },
+      get allRatetables$() {
+        return of(undefined);
+      },
+      get selectedRatetableId$() {
+        return of(undefined)
+      },
+      get allRatetableMembers$() {
+        return of(undefined)
+      },
       updateLabEqTrade: () => {},
       loadAllLabEqTrades: (databaseId: string) => {},
       clearDeletedLabEqTrade: () => {},
@@ -163,7 +177,8 @@ describe(LabEqRateTableComponent.name, () => {
       duplicateLabEqTrade: () => {},
       restoreLabEqTrade: () => {},
       clearDuplicatedLabEqTrade: () => {},
-      clearCreatedLabEqTrade: () => {}
+      clearCreatedLabEqTrade: () => {},
+      createRatetableMembers: () => {}
     };    
 
     const snackBarServiceStub = <any>{
@@ -250,6 +265,7 @@ describe(LabEqRateTableComponent.name, () => {
     // component.matchwholeword = false;
 
     component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0]);
+    component.viewInfo = new ViewInfo('', '', '', undefined, []);
     fixture.detectChanges();
   });
 
@@ -471,10 +487,21 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should addBaseRateColumn", () => {
     component.addBaseRateColumn();
+    component.baseRateColumnRows[0].nameLogic = new TextInputLogic();
     component.baseRateColumnRows[0].nameLogic.value = "hello";
     component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
 
   });    
+
+  it("should updateBaseRateColumnRow", () => {
+    let br = new BaseRateColumn();
+    component.baseRateColumnRows.push(new BaseRateColumnRow(br));
+    component.baseRateColumnRows[0].nameLogic = new TextInputLogic();
+    component.baseRateColumnRows[0].nameLogic.value = "hello";
+    component.updateBaseRateColumnRow({row: component.baseRateColumnRows[0], fieldName: 'name'});
+    component.changeBaseRateColumnName(component.baseRateColumnRows[0]);
+    expect(component.baseRateColumnRows[0].name).toBe("hello");
+  });
 
   it("should addUserRateColumn", () => {
     component.addUserRateColumn();

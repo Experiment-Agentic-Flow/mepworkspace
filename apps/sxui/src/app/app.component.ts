@@ -5,7 +5,7 @@ import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-ac
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 @Component({
   selector: 'mep-root',
