@@ -389,7 +389,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.makeSoftSelection();
       } else {
         this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
-        if (this.selectedItems.length === Object.keys(this.selectableProperties).length) {
+        if (
+          this.selectedItems.length === Object.keys(this.selectableProperties).length &&
+          this.selectedPropertiesNotContainCommonProperties()
+        ) {
           this.selectedItemStore.dispatch(
             fromESActions.foundTrimbleId({
               trimbleId: this.findTrimbleIdForUnspecifiedPls(),
@@ -766,5 +769,27 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
+  }
+
+  /**
+   * Verify if selected properties contain common properties
+   */
+  private selectedPropertiesNotContainCommonProperties(): boolean {
+    if (!this.selectedItems) {
+      return false;
+    }
+
+    if (!this.commonProperties) {
+      return true;
+    }
+
+    for (const value of this.selectedItems) {
+      const key = value.property;
+      if (key in this.commonProperties && value.selectedValue.value !== this.commonProperties[key]) {
+        return true;
+      }
+    }
+
+    return false;
   }
 }

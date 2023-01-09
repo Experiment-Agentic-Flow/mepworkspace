@@ -5,12 +5,12 @@ describe('TrimbleInputComponent', () => {
   let component: TrimbleInputFieldComponent;
   let fixture: ComponentFixture<TrimbleInputFieldComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ TrimbleInputFieldComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TrimbleInputFieldComponent);

@@ -291,4 +291,21 @@ describe('DrawingViewToolbarComponent', () => {
       expect(component.viewsActive).toBe(false);
     });
   });
+  
+  describe('Toolbar position', () => {
+    [
+      { position: 'center', expectedCssClass: 'vertical-center' },
+      { position: 'top', expectedCssClass: 'vertical-top' },
+    ].forEach((testCase) => {
+      it(`should apply the ${testCase.expectedCssClass} class when toolbar position is set to ${testCase.position}`, () => {
+        createComponent();
+
+        fixture.componentInstance.toolbarPosition = testCase.position;
+        fixture.detectChanges();
+
+        const toolbar = fixture.debugElement.query(By.css('.side-bar'));
+        expect(toolbar.classes[testCase.expectedCssClass]).toBeTruthy();
+      });
+    });
+  });
 });

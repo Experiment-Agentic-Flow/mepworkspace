@@ -1,5 +1,5 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 // Use this instead of HttpClientModule, or you may get Uncaught [object Object]
 // See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -36,19 +36,19 @@ describe(ItemFormCostRowComponent.name, () => {
   const costCenterName = 'Central';
   const mockService = new MockCostLibraryItemService();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const createComponentStub = <any>{};
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent],
       imports: [RouterTestingModule, FormsModule, UiCommonModule, HttpClientTestingModule],
       providers: [
         { provide: Store },
         { provide: ItemFormCostRowComponent, useFactory: () => createComponentStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } }
-      ]
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
+      ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemFormCostRowComponent);

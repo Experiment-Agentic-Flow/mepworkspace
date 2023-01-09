@@ -63,7 +63,7 @@ describe('ForecastSelectionComponent', () => {
         expect(component).toBeTruthy();
 
         expect(component.validDateRange).toBeTruthy();
-        const range: Date[]= [new Date(moment().subtract(119, 'days').format('YYYY-MM-DD')), new Date()];
+        const range: Date[]= [new Date(moment().subtract(118, 'days').format('YYYY-MM-DD')), new Date()];
         component.validateDateRange(range);
         expect(component.validDateRange).toBeFalsy();
     });

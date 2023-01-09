@@ -8,12 +8,15 @@ import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
 
   const licenseFacade = {
     featureFlagData$: of(),
+    license$: of(),
   };
 
   const appSettingsFacadeStub = {
@@ -88,11 +91,25 @@ describe('ItemManagerStateService', () => {
   });
 
   describe('accessCraftTableEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_AccessCraftTable: value } });
+    [
+      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', expected: true },
+      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', expected: false },
+      { featureFlag: true, feature: 'FEA-MEP-CORE', expected: false },
+      { featureFlag: false, feature: 'FEA-MEP-CORE', expected: false },
+    ].forEach((testCase) =>
+      it(`should be ${testCase.expected} based on feature flag ${testCase.featureFlag} and feature ${testCase.feature}`, (done) => {
+        const trimbleLicense = {
+          features: [testCase.feature],
+        } as TrimbleLicense;
+
+        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+        licenseFacade.license$ = of(trimbleLicense);
+
         const subject = TestBed.inject(ItemManagerStateService);
-        expect(subject.accessCraftTableEnabled$).toBeObservable(hot('a', { a: value }));
+        subject.accessCraftTableEnabled$.subscribe((result) => {
+          expect(result).toBe(testCase.expected);
+          done();
+        });
       })
     );
   });

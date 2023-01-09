@@ -349,7 +349,7 @@ export class EstimateViewRecManager implements ViewRecManager {
       .filter((m) => m.active)
       .sort((a, b) => a.order - b.order);
 
-    this.totalsPageEngine.items = this.estimate.estimateItems.getAll();
+    this.totalsPageEngine.items = this.estimate.estimateItems.filter(item => item.isNormalItem);
 
     // To increase performance of calculation, we only work on costTypes that actually have some non-zero data in them.
     // No point in adding up a whole bunch of zeros

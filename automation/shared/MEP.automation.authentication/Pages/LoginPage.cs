@@ -14,8 +14,18 @@ namespace MEP.automation.authentication.Pages
     {
     }
 
-    public void EnterUserName(string userName) => ActionsHelper.ClickAndSendKeys(_byUserNameTextBox, 1, userName);
-    public void EnterPassword(string password) => ActionsHelper.ClickAndSendKeys(_byPasswordTextBox, 1, password);
+    public void EnterUserName(string userName)
+    {
+      var element = ActionsHelper.Click(_byUserNameTextBox, 1);
+      ActionsHelper.SendKeys(element, userName);
+    }
+
+    public void EnterPassword(string password)
+    {
+      var element = ActionsHelper.Click(_byPasswordTextBox, 1);
+      ActionsHelper.SendKeys(element, password);
+    }
+
     public void ClickSignInButton() => ActionsHelper.Click(_bySubmitButton, 1);
   }
 }

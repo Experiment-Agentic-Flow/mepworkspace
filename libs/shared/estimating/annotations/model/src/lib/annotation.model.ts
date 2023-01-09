@@ -1,3 +1,4 @@
+import { ObjectConnectionIds } from '@hcworkspace/shared/canvas-framework/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 export interface Annotation {
@@ -11,7 +12,7 @@ export interface Annotation {
   baseStrokeDashArray: string;
   baseVertexStroke?: string;
   clipTo: string;
-  connectionIds: any;
+  connectionIds: ObjectConnectionIds[];
   counted?: boolean;
   detailScale: string;
   detailScaleMultiplier?: number;

@@ -1,31 +1,33 @@
 {
-    "actionPanel": {
-        "addSearchItem": "Artikel hinzufügen",
-        "createNewItem": "Neuen Artikel anlegen"
+  "actionPanel": {
+    "addSearchItem": "Artikel hinzufügen",
+    "createNewItem": "Neuen Artikel anlegen"
+  },
+  "defaultComponents": {
+    "searchBar": {
+      "searchTextPlaceHolder": "Suchbegriff hier eingeben",
+      "search": "Suchen",
+      "clear": "Löschen",
+      "searchTermRequired": "Suchbegriff erforderlich",
+      "filterIconTooltip": "Ergebnisse filtern"
     },
-    "defaultComponents": {
-        "searchBar": {
-            "searchTextPlaceHolder": "Suchbegriff hier eingeben",
-            "search": "Suchen",
-            "clear": "Löschen",
-            "searchTermRequired": "Suchbegriff erforderlich",
-            "filterIconTooltip": "Ergebnisse filtern"
-        },
-        "searchResults": {
-            "noResultsText": "Keine Ergebnisse gefunden",
-            "beginYourSearch": {
-                "title": "Starten Sie Ihre Suche",
-                "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
-            }
-        },
-        "resultFilterPanel": {
-            "applyFilters": "Filter anwenden",
-            "apply": "Übernehmen",
-            "cancel": "Abbrechen",
-            "close": "Schliessen"
-        },
-        "appliedResultFilterPanel": {
-          "filtersApplied": "Angewandte Filter"
-        }
+    "searchResults": {
+      "noResultsText": "Keine Ergebnisse gefunden",
+      "beginYourSearch": {
+        "title": "Starten Sie Ihre Suche",
+        "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
+      }
+    },
+    "resultFilterPanel": {
+      "applyFilters": "Filter anwenden",
+      "apply": "Übernehmen",
+      "cancel": "Abbrechen",
+      "close": "Schliessen",
+      "showMore": "Zeig mehr"
+    },
+    "appliedResultFilterPanel": {
+      "filtersApplied": "Angewandte Filter",
+      "clear": "Alle löschen"
     }
+  }
 }

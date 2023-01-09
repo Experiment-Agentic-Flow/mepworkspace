@@ -554,7 +554,7 @@ describe('OrdersComponent', () => {
 
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
 
         const dialogService = TestBed.inject(MepDialogService);
@@ -562,7 +562,6 @@ describe('OrdersComponent', () => {
 
         initComponent();
 
-        component.onOrderStatusChanged(OrderStatusEnum.Submitted);
         component.onOrderDetailsValidationChanged({ isFormValid: true });
 
         // Act
@@ -584,14 +583,13 @@ describe('OrdersComponent', () => {
 
       it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
 
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
-        component.onOrderStatusChanged(OrderStatusEnum.Draft);
 
         // Act
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
@@ -793,7 +791,7 @@ describe('OrdersComponent', () => {
 
         orderLinesSubject.next(validOrderLines);
         component.isOrderDetailsInvalid$.next(false);
-        component.onOrderEmailToSupplierCheckChanged(true);
+        component.isOrderEmailToSupplier$.next(true);
 
         component.onOrderLineEditingChanged(false);
 
@@ -1669,40 +1667,36 @@ describe('OrdersComponent', () => {
   describe('checkOrderStatus', () => {
     it('should set orderStatusIsOrdered to true when order status is "Ordered"', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Ordered } as any);
 
       initComponent();
-      component.onOrderStatusChanged(OrderStatusEnum.Ordered);
 
       expect(component.isOrdered).toBeTruthy();
     });
 
     it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
 
       initComponent();
-      component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 
       expect(component.isOrdered).toBeFalsy();
     });
 
     it('should set isChangePendingOrder to true when order status is "ChangesPending"', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.ChangesPending } as any);
 
       initComponent();
-      component.onOrderStatusChanged(OrderStatusEnum.ChangesPending);
 
       expect(component.isChangePendingOrder).toBeTruthy();
     });
 
     it('should set isChangePendingOrder to false when order status is not "ChangesPending"', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
 
       initComponent();
-      component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 
       expect(component.isChangePendingOrder).toBeFalsy();
     });

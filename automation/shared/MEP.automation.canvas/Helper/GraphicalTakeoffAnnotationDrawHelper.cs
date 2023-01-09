@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
@@ -13,6 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
+    private ActionsHelper _actionsHelper;
 
     public GraphicalTakeoffAnnotationDrawHelper(WebDriverManager webDriverManager)
     {
@@ -21,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
       _canvasContextMenuHelper = new CanvasContextMenuHelper(_webDriverManager);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(_webDriverManager);
+      _actionsHelper = new ActionsHelper(_webDriverManager);
     }
 
     public void DrawAnyBasicAnnotation(string annotationType, string drawType, int[] xyCoords)
@@ -83,5 +86,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
+
+    public void DrawBasicDisconnectedUnlinkedLength(int[] xyCoords1, int[] xyCoords2)
+    {
+      DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords1);
+      _actionsHelper.PressDisconnectedShortcutKey();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+    }
+
   }
 }

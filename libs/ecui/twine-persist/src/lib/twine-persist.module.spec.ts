@@ -3,11 +3,11 @@ import { TwinePersistModule } from './twine-persist.module';
 import { TwinePersistConfigService } from './config/services/twine-persist-config.service';
 
 describe('TwinePersistModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TwinePersistModule]
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(TwinePersistModule).toBeDefined();

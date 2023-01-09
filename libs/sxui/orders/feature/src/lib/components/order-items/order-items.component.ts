@@ -386,7 +386,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private deleteLastOrderItem(orderLineId: string) {
     if(this.isOrderSaved === true) {
       this.ordersFacade.deleteOrderLine(orderLineId);
-      this.ordersFacade.saveOrder(this.order);
+      this.ordersFacade.saveOrder();
 
       this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
         this.deleteOrder(this.order.id);
