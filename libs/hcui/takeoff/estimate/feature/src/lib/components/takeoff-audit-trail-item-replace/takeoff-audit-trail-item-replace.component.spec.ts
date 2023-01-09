@@ -66,9 +66,9 @@ describe('TakeoffReplaceItemComponent', () => {
         },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
-        <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
-        <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
+        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
+        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
@@ -331,7 +331,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
   });
 
   it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {
@@ -349,7 +349,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'item-library')).toBeTruthy();
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.ItemLibrary)).toBeTruthy();
   });
 
   describe('onContentSearchReady', () => {
