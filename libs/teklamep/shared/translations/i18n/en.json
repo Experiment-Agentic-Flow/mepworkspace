@@ -44,6 +44,8 @@
   "outgoingHeight": "Outgoing height",
   "incomingWidth": "Incoming width",
   "outgoingWidth": "Outgoing width",
+  "incomingOutgoingHeight" : "Incoming/Outgoing height",
+  "incomingOutgoingWidth": "Incoming/Outgoing width",
   "branchDiameter": "Branch",
   "branchHeight": "Branch height",
   "branchWidth": "Branch width",
