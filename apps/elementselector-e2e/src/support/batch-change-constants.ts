@@ -116,7 +116,7 @@ export class BatchChangeConstants {
       height3: '200',
       height3Description: '200',
     },
-    expectedSelectedProperties: ['T piece 45°', '200', '100', '200', '100'],
+    expectedSelectedProperties: ['T piece 45°', '200 mm', '100 mm', '200 mm', '100 mm'],
     expectedFittingsInput: 'Tee',
   };
 

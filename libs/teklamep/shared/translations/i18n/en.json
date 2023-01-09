@@ -37,6 +37,7 @@
   "type": "Type",
   "incomingDiameterES": "Incoming",
   "outgoingDiameterES": "Outgoing",
+  "incomingOutgoingDiameter":"In/Out",
   "height": "Height",
   "width": "Width",
   "length": "Length",

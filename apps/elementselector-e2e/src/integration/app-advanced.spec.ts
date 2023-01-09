@@ -176,6 +176,11 @@ test.describe('Element Selector advanced tests', () => {
   });
 
   test('Test if the soft selection is working', async () => {
+
+    const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
+    await fittingsFilter.click();
+    await pageObject.selectFilterItemByName(pageObject.createExactMatch("Connection piece"));
+
     const noOfProperties = await pageObject.getNoOfProperties();
     await pageObject.selectProperties(noOfProperties - 1);
 

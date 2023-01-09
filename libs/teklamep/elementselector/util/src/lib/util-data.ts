@@ -70,6 +70,7 @@ export const pipeFittingsProductClasses = [
  */
 export const incomingDiameterTranslateKey = 'incomingDiameterES';
 export const outgoingDiameterTranslateKey = 'outgoingDiameterES';
+export const incomingOutgoingDiameterTranslateKey = 'incomingOutgoingDiameter';
 export const incomingHeightTranslateKey = 'incomingHeight';
 export const incomingWidthTranslateKey = 'incomingWidth';
 export const outgoingHeightTranslateKey = 'outgoingHeight';
@@ -101,6 +102,12 @@ const type = {
 const incomingDiameter = {
   propertyName: diameter1Description,
   translationKey: incomingDiameterTranslateKey,
+  sortingPropertyName: diameter1,
+};
+
+const incomingOutgoingDiameter = {
+  propertyName: diameter1Description,
+  translationKey: incomingOutgoingDiameterTranslateKey,
   sortingPropertyName: diameter1,
 };
 
@@ -140,8 +147,6 @@ const branchWidth3 = {
   sortingPropertyName: width3,
 };
 
-// properties used for categories which hase width1 == width2 
-// and height1 == height2 
 const incomingOutgoingWidth = {
   propertyName: width1Description,
   translationKey: incomingOutgoingWidthTranslateKey,
@@ -233,7 +238,7 @@ export const ductRoundCategories: Map<string, Property[]> = new Map([['duct Roun
 export const ductRectangularCategories: Map<string, Property[]> = new Map([[ductFittingName, [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
-  [elbowFittingName, [type, incomingDiameter, outgoingDiameter]],
+  [elbowFittingName, [type, incomingOutgoingDiameter]],
   [unionFittingName, [type, incomingDiameter, outgoingDiameter]],
   [couplingFittingName, [type, incomingDiameter, outgoingDiameter]],
   [crossFittingName, [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
@@ -244,7 +249,7 @@ export const pipeFittingsCategories: Map<string, Property[]> = new Map([
 ]);
 
 export const ductRoundFittingsCategories: Map<string, Property[]> = new Map([
-  [elbowFittingName, [type, incomingDiameter, outgoingDiameter]],
+  [elbowFittingName, [type, incomingOutgoingDiameter]],
   [reducerFittingName, [type, incomingDiameter, outgoingDiameter]],
   [teeFittingName, [type, incomingDiameter, outgoingDiameter, branchDiameter3]],
   [saddleFittingName, [type, diameter, branchDiameter2]],
