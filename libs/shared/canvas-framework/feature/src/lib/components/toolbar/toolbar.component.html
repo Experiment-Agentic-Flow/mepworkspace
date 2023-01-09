@@ -1,7 +1,7 @@
 <div [ngClass]="orientationClass" role="group">
   <span *ngFor="let tool of tools">
     <button
-    *ngIf="!tool.invisible"
+      *ngIf="!tool.invisible"
       id="{{ tool.id }}"
       type="button"
       [ngClass]="{
@@ -10,7 +10,7 @@
         active: tool.state && tool.type == 'toggle'
       }"
       class="btn btn-light"
-      title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
+      title="{{ tool.state && tool.onName ? tool.onName : tool.name }}"
       [disabled]="!tool.enabled || readOnly"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool)"
