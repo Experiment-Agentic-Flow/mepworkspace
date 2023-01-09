@@ -11,7 +11,7 @@
       >
        {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
       </label>
-      <input name="bomName" placeholder="Entering...">
+      <input name="bomName" placeholder="Entering..." class="theme-input">
     </div>
 
     <div fxFlex="50">
@@ -59,7 +59,7 @@
       >
        {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
       </label>
-      <textarea name="" id="bom-description" class="bom-description-input" placeholder="Entering..."></textarea>
+      <textarea name="" id="bom-description" class="bom-description-input theme-input" placeholder="Entering..."></textarea>
     </div>
   </div>
 
@@ -85,10 +85,12 @@
     <div class="test-button">
       <button id="cancel-button" class="theme-button-outline">Cancel</button>
     </div>
-    <button class="theme-button-primary"
-    >
-     {{ t("procurementProjects.projectDetails.bomListGrid.createBomDialog.createBom")}}
-    </button>
+    <div>
+      <button class="theme-button-primary"
+      >
+       {{ t("procurementProjects.projectDetails.bomListGrid.createBomDialog.createBom")}}
+      </button>
+    </div>
   </div>
 </div>
 </div>
