@@ -581,8 +581,8 @@ export class CanvasManager {
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
     originalImage.top = 0;
     originalImage.left = 0;
-    originalImage.originX = 'left';
-    originalImage.originY = 'top';
+    originalImage.originX = 'center';
+    originalImage.originY = 'center';
     ActiveCanvas.fitImageToViewport(originalImage);
   }
 
@@ -593,8 +593,8 @@ export class CanvasManager {
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
     revisedImage.top = 0;
     revisedImage.left = 0;
-    revisedImage.originX = 'left';
-    revisedImage.originY = 'top';
+    revisedImage.originX = 'center';
+    revisedImage.originY = 'center';
 
     ActiveCanvas.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
