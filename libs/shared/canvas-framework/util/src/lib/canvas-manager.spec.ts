@@ -4138,8 +4138,8 @@ describe('CanvasManager', () => {
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.original);
       expect(mockImage.top).toEqual(0);
       expect(mockImage.left).toEqual(0);
-      expect(mockImage.originX).toEqual('left');
-      expect(mockImage.originY).toEqual('top');
+      expect(mockImage.originX).toEqual('center');
+      expect(mockImage.originY).toEqual('center');
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(mockImage);
     });
   });
@@ -4164,8 +4164,8 @@ describe('CanvasManager', () => {
       expect(addImageSpy).toHaveBeenCalledWith(mockImage);
       expect(mockImage.top).toEqual(0);
       expect(mockImage.left).toEqual(0);
-      expect(mockImage.originX).toEqual('left');
-      expect(mockImage.originY).toEqual('top');
+      expect(mockImage.originX).toEqual('center');
+      expect(mockImage.originY).toEqual('center');
     });
   });
 
