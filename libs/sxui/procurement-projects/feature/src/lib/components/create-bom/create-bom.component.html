@@ -1,96 +1,128 @@
 <div id="create-order-container" [formGroup]="createBomForm" *transloco="let t">
-<b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
-<hr>
-<div fxLayout="column" class="theme-column">
-  <div fxLayout="row" fxLayoutAlign="space-between center">
+  <b>{{t('procurementProjects.projectDetails.bomListGrid.createNewBom')}}</b>
+  <hr>
+  <div fxLayout="column" class="theme-column">
+    <div fxLayout="row" fxLayoutAlign="space-between center">
 
-    <div fxFlex="50">
-      <label
-      class="theme-input-label"
-      [class.theme-input-required-asterisk]="true"
-      >
-       {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
-      </label>
-      <input name="bomName" placeholder="Entering..." class="theme-input">
+      <div fxFlex="50">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!createBomForm.get('bomName').value"
+        >
+        {{t('procurementProjects.projectDetails.bomListGrid.bomName')}}
+        </label>
+        <input
+          name="bomName"
+          placeholder="Entering..."
+          class="theme-input"
+          formControlName="bomName"
+        >
+      </div>
+
+      <div fxFlex="50">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!createBomForm.get('assignToProject').value"
+        >
+        {{t('procurementProjects.projectDetails.bomListGrid.createBomDialog.assignToPoject')}}
+        </label>
+        <dx-select-box
+          placeholder="Type to filter..."
+          [items]="mockDropdownList"
+          formControlName="assignToProject"
+        >
+        </dx-select-box>
+      </div>
+
     </div>
 
-    <div fxFlex="50">
-      <label
-      class="theme-input-label"
-      [class.theme-input-required-asterisk]="true"
-      >
-       {{t('procurementProjects.projectDetails.bomListGrid.createBomDialog.assignToPoject')}}
-      </label>
-      <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
-      </dx-select-box>
+    <div fxLayout="row" fxLayoutAlign="space-between center">
+      <div fxFlex="auto">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!createBomForm.get('bomFormat').value"
+        >
+        {{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.bomFormat')}}
+        </label>
+        <dx-select-box
+          placeholder="Type to filter..."
+          [items]="mockDropdownList"
+          formControlName="bomFormat"
+        >
+        </dx-select-box>
+      </div>
+
+      <div fxFlex="50">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value"
+        >
+        {{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.costCode')}}
+        </label>
+        <dx-select-box
+          placeholder="Type to filter..."
+          [items]="mockDropdownList"
+          formControlName="costCode"
+        >
+        </dx-select-box>
+      </div>
     </div>
 
+    <div fxLayout="row wrap" >
+      <div fxFlex="100">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="true"
+        >
+        {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
+        </label>
+        <textarea
+          name=""
+          id="bom-description"
+          class="bom-description-input theme-input"
+          placeholder="Entering..."
+          maxlength="500"
+        ></textarea>
+      </div>
+    </div>
+
+    <div fxLayout="row" fxFlex="100">
+      <div id="dropzone" fxFlex="auto">
+        <div *ngIf="textVisible">
+          <h2>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.dragFileText')}}</h2>
+          <br>
+          <h6>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.supportedFilesText')}}</h6>
+        </div>
+      </div>
+
+      <dx-file-uploader
+        #fileUploader
+        dialogTrigger="#dropzone"
+        dropZone="#dropzone"
+        uploadMode="instantly"
+        [multiple]="true"
+        [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
+        [visible]="false">
+      </dx-file-uploader>
+    </div>
+
+    <div fxLayout="row" fxLayoutAlign="end center" id="dialog-buttons">
+      <div class="cancel-button-container">
+        <button
+          id="cancel-button"
+          class="theme-button-outline"
+        >
+        {{t('procurementProjects.projectDetails.bomListGrid.createBomDialog.cancel')}}
+        </button>
+      </div>
+      <div>
+        <button
+          class="theme-button-primary"
+          [disabled]="true"
+        >
+        {{ t("procurementProjects.projectDetails.bomListGrid.createBomDialog.createBom")}}
+        </button>
+      </div>
+    </div>
   </div>
-
-  <div fxLayout="row" fxLayoutAlign="space-between center">
-    <div fxFlex="auto">
-      <label
-      class="theme-input-label"
-      [class.theme-input-required-asterisk]="true"
-      >
-       {{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.bomFormat')}}
-      </label>
-      <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
-      </dx-select-box>
-    </div>
-
-    <div fxFlex="50">
-      <label
-      class="theme-input-label"
-      [class.theme-input-required-asterisk]="true"
-      >
-       {{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.costCode')}}
-      </label>
-      <dx-select-box placeholder="Type to filter..." [items]="projectDropdownList">
-      </dx-select-box>
-    </div>
-  </div>
-
-  <div fxLayout="row wrap" >
-    <div fxFlex="100">
-      <label
-      class="theme-input-label"
-      [class.theme-input-required-asterisk]="true"
-      >
-       {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
-      </label>
-      <textarea name="" id="bom-description" class="bom-description-input theme-input" placeholder="Entering..."></textarea>
-    </div>
-  </div>
-
-  <div fxLayout="row" fxFlex="100">
-    <div id="dropzone">
-        <h2>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.dragFileText')}}</h2>
-        <br>
-        <h6>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.supportedFilesText')}}</h6>
-    </div>
-    <dx-file-uploader
-    #fileUploader
-    dialogTrigger="#dropzone"
-    dropZone="#dropzone"
-    uploadMode="instantly"
-    [multiple]="true"
-    [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
-    [visible]="false"
-    >
-    </dx-file-uploader>
-  </div>
-
-  <div fxLayout="row" fxLayoutAlign="end center" id="dialog-buttons">
-    <div class="test-button">
-      <button id="cancel-button" class="theme-button-outline">Cancel</button>
-    </div>
-    <div>
-      <button class="theme-button-primary"
-      >
-       {{ t("procurementProjects.projectDetails.bomListGrid.createBomDialog.createBom")}}
-      </button>
-    </div>
-  </div>
-</div>
 </div>
