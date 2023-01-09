@@ -98,6 +98,7 @@
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
               <div class="ads-page" *ngIf="adSelection">
+                <p *ngIf="noAds">No active ads found for this company.</p>
                 <div class="ad-container" *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex; margin: 0px; width: 100%;">
@@ -112,34 +113,6 @@
               </div>
                 <div class="searches-page" *ngIf="searchSelection">
                   <div class="form-group">
-                      <!-- <label for="company">Company(ies)</label>
-                      <div>
-                        <ng-select
-                            formControlName="companies"
-                            [items]="companySelect"
-                            [closeOnSelect]="false"
-                            [multiple]="true"
-                            bindLabel="name">
-                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-                              <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.name}}</span>
-                                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
-                              </div>
-                              <div class="ng-value" *ngIf="items.length > 10">
-                                  <span class="ng-value-label">{{items.length - 10}} more...</span>
-                              </div>
-                          </ng-template>
-                            <ng-template ng-header-tmp>
-                              <div>
-                                <button class="btn btn-link" type="button" (click)="selectAllCompanies()"> Select All </button>
-                              </div>
-                            </ng-template>
-                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
-                              <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.name}} ({{getRoleName(item.role)}})
-                            </ng-template>
-                        </ng-select>
-                      </div> -->
                       <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
@@ -149,6 +122,7 @@
                             [virtualScroll]="true"
                             [closeOnSelect]="false"
                             [multiple]="true"
+                            notFoundText="No active items found for this company."
                             groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"

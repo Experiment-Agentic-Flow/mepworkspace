@@ -9,12 +9,12 @@ describe(WaitingTextComponent.name, () => {
   let component: WaitingTextComponent;
   let fixture: ComponentFixture<WaitingTextComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, HttpClientModule],
       declarations: [WaitingTextComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WaitingTextComponent);

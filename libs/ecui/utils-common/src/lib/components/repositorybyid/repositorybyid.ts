@@ -168,6 +168,10 @@ export class RepositoryByKey<T> {
     return undefined;
   }
 
+  public find(test: (element: T) => boolean): T | undefined {
+    return this.firstOrDefault(test);
+  }
+
   // Enumerate all the items, applying the enumerator function.
   public forEach(enumerator: (element: T) => void): void {
     for (const prop in this._elements) {

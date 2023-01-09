@@ -1,10 +1,8 @@
-import { Inject, Injectable } from '@angular/core';
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
-import { Subject, from, Observable, of } from 'rxjs';
-import { distinctUntilChanged } from 'rxjs/operators';
-
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
+import { Inject, Injectable } from '@angular/core';
+import { Subject, from, Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -12,23 +10,19 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   private updatedItemsSubject = new Subject<Item[]>();
   updatedItems$ = this.updatedItemsSubject.asObservable();
+  assemblyIsSaved$ = this.assetManager.assemblySaved$;
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  createAssembly() {
-    return from(this.assetManager.createAssembly());
+  createAssembly(): Observable<boolean> {
+    this.assetManager.createAssembly();
+    return of(true);
   }
 
   // the subscribe should be done after createAssembly or openAssembly
   assemblyItemsUpdated() {
     this.assetManager.assemblyItemsUpdated((items) => {
       this.updatedItemsSubject.next(items);
-    });
-  }
-
-  assemblySavedStatus() {
-    this.assetManager.assemblySaved$.pipe(distinctUntilChanged()).subscribe((state: boolean) => {
-      console.log(`%cCurrent state of assembly: ${!state ? 'unsaved' : 'saved'}`, 'color:#EB0EDC;font-weight:bold');
     });
   }
 
@@ -101,7 +95,8 @@ export class AssetManagerService {
   }
 
   //clears the database and stops the notifications
-  clearInMemoryDatabase() {
+  clearInMemoryDatabase(): Observable<boolean> {
     this.assetManager.clearInMemoryDatabase();
+    return of(true);
   }
 }

@@ -20,8 +20,8 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
   let component: BsHierarchicalComboBoxComponent;
   let fixture: ComponentFixture<BsHierarchicalComboBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, FormsModule],
       declarations: [
         BsHierarchicalComboBoxComponent,
@@ -32,7 +32,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       ]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsHierarchicalComboBoxComponent);

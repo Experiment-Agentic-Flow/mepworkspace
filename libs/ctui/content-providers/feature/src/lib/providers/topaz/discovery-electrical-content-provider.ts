@@ -6,6 +6,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import {
   DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -21,10 +22,19 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private discoverySearchAdapter: DiscoverySearchAdapter,
+    private searchAdapterFactory: DiscoverySearchAdapterFactory,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
+
+    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([{
+      property: 'ContinentCode',
+      values: ['NA'],
+    },
+    {
+      property: 'TradeDisciplines',
+      values: ['Electrical'],
+    }]);
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = [
@@ -43,7 +53,6 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
         map((translatedValues) => {
           const translation: any = {};
           translationKeys.forEach((key, index) => (translation[key] = translatedValues[index]));
-
           return translation;
         })
       )
@@ -51,7 +60,7 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
         this.contentSearchConfig = {
           providerName: translation.providerName,
           providerKey: this.providerKey,
-          searchAdapter: this.discoverySearchAdapter,
+          searchAdapter: discoverySearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {

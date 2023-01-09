@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -12,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { filter } from 'rxjs/operators';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
@@ -55,11 +57,16 @@ describe('Discovery NA Electrical Content Provider', () => {
       },
     });
 
-    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
+    const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
+      createAdapter: () => MockService(DiscoverySearchAdapter),
+    });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
       },
+    });
+    const stateServiceStub = MockService(StateService, {
+      isDiscoveryDrillDownEnabled$: of(false)
     });
 
     TestBed.configureTestingModule({
@@ -68,7 +75,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryNAElectricalContentProvider,
-        { provide: DiscoverySearchAdapter, useFactory: () => discoverySearchAdapterStub },
+        { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
@@ -77,6 +84,7 @@ describe('Discovery NA Electrical Content Provider', () => {
           },
           multi: true,
         },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -104,10 +112,49 @@ describe('Discovery NA Electrical Content Provider', () => {
 
     it('should configure the content search adapter', () => {
       translationLoaded = true;
-      const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      spyOn(searchAdapterFactory, 'createAdapter')
+        .withArgs([
+          {
+            property: 'ContinentCode',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: ['Electrical'],
+          },
+        ], false)
+        .and.returnValue(expectedAdapter);
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
+      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
+    });
+
+    it('should configure the content search adapter with filter categories disabled when drilldown feature flag is disabled', () => {
+      const flagSubject = new BehaviorSubject(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), false);
+    });
+
+    it('should configure the content search adapter with filter categories enabled when drilldown feature flag is enabled', () => {
+      const flagSubject = new BehaviorSubject(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDiscoveryDrillDownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter')
+      
+      TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), true);
     });
 
     describe('Results Component Configuration', () => {
@@ -243,6 +290,11 @@ describe('Discovery NA Electrical Content Provider', () => {
       it('should configure "Item Type" to filter the search results', () => {
         expect(resultFilterFields[1].fieldKey).toEqual('productClass');
         expect(resultFilterFields[1].fieldDescription).toEqual('itemType');
+      });
+
+      it('should configure "Size" to filter the search results', () => {
+        expect(resultFilterFields[2].fieldKey).toEqual('componentName');
+        expect(resultFilterFields[2].fieldDescription).toEqual('size');
       });
     });
   });

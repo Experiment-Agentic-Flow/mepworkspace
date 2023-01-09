@@ -28,8 +28,8 @@ describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
   let fixture: ComponentFixture<DataEntryComponent>;
   function dataChanged(id: string, fieldName: string, dataType: DataType, value: any): void {}
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -50,7 +50,7 @@ describe(DataEntryComponent.name, () => {
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DataEntryComponent);

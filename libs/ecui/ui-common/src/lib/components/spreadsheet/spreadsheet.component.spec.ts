@@ -94,7 +94,7 @@ describe(SpreadsheetComponent.name, () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
@@ -102,7 +102,7 @@ describe(SpreadsheetComponent.name, () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         UiCommonModule,
@@ -137,7 +137,7 @@ describe(SpreadsheetComponent.name, () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SpreadsheetComponent);
@@ -814,7 +814,7 @@ describe(SpreadsheetComponent.name, () => {
     let disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((a,b,c,d) => component.viewState.applyUserChange(a as ViewRec,b,c,d), undefined);
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
     const save = component.getSelectedColumnInfo;
     component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
@@ -850,7 +850,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   it('should work w/ formulas', () => {
-    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((a,b,c,d) => component.viewState.applyUserChange(a as ViewRec,b,c,d), undefined);
 
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
 

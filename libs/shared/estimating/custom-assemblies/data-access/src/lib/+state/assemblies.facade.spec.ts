@@ -28,6 +28,7 @@ describe('AssembliesFacade', () => {
     topazItems: [],
     isSpinnerVisible: false,
     isAssemblyMoved: false,
+    isCreatorInitialized: false,
   };
 
   const router: Router = {
@@ -257,7 +258,7 @@ describe('AssembliesFacade', () => {
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
-    const selectedAssembly: Assembly = {      
+    const selectedAssembly: Assembly = {
       assetName: 'name',
       createdBy: 'smb',
       createdDate: new Date().toString(),
@@ -432,6 +433,15 @@ describe('AssembliesFacade', () => {
           destinationFolderId: 'destinationFolderId',
         })
       );
+    });
+  });
+
+  describe('clearInMemoryDatabase', () => {
+    it(`should dispatch an action to clear in memory database`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.clearInMemoryDatabase();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
     });
   });
 });
