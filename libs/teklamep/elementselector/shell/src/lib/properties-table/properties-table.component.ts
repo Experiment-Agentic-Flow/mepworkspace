@@ -388,8 +388,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.filterSelectedColumns();
         this.makeSoftSelection();
       } else {
+        this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
         this.makeSoftSelection();
-
         if (this.selectedItems.length === Object.keys(this.selectableProperties).length) {
           this.selectedItemStore.dispatch(
             fromESActions.foundTrimbleId({
