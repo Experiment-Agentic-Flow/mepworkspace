@@ -16,7 +16,7 @@ export class DistributorManagementFeatureStateService extends StateService {
   requestSupplierToAddress: string;
   requestSupplierToName: string;
 
-  region$: Observable<string>;
+  countryCode$: Observable<string>;
 
   constructor(private customerFacade: CustomerFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {
     super();
@@ -28,6 +28,6 @@ export class DistributorManagementFeatureStateService extends StateService {
     this.requestSupplierToAddress = environment.requestSupplierToAddress;
     this.requestSupplierToName = environment.requestSupplierToName;
 
-    this.region$ = this.applicationSettingsFacade.region$;
+    this.countryCode$ = this.applicationSettingsFacade.region$.pipe(map((region) => (region === 'UK' ? 'GB' : region)));
   }
 }

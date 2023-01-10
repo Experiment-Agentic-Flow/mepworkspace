@@ -87,8 +87,8 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       distanceFormControl: new FormControl(null, [Validators.required]),
       industryFormControl: new FormControl(null, [Validators.required]),
     });
-    this.stateService.region$.pipe(take(1)).subscribe((region) => {
-      this.countryCode = region === 'UK' ? 'GB' : region;
+    this.stateService.countryCode$.pipe(take(1)).subscribe((countryCode) => {
+      this.countryCode = countryCode;
     });
   }
 
