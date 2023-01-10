@@ -135,9 +135,11 @@ test.describe('Element Selector advanced tests', () => {
     await pageObject.selectAndDeselect(firstProductLineSubcategory);
 
     const firstPropertyList = await pageObject.getPropertiesList(0);
+    const placeButton =  await pageObject.getPlaceButton();
 
     await expect(firstPropertyList).toHaveClass(ClassNames.emptyListClass);
     expect((await pageObject.getProductLineInputValue()).toLowerCase()).toEqual('');
+    await expect(placeButton).toBeDisabled();
   });
 
   test('Test if selecting and deselecting a product line keeps the properties columns populated', async () => {
@@ -215,11 +217,7 @@ test.describe('Element Selector advanced tests', () => {
 
     await expect(placeButton).toBeDisabled();
 
-    const firstProductLine = await pageObject.getProductLineByName(pageObject.createExactMatch('Trimble Generic'));
-    await firstProductLine.click();
-
-    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
-    await firstProductLineSubcategory.click();
+    pageObject.selectFirstProductLineFromManufacturer('Trimble Generic');
 
     const noOfProps = await pageObject.getNoOfProperties();
     for (let i = 0; i < noOfProps; i++) {
@@ -248,11 +246,7 @@ test.describe('Element Selector advanced tests', () => {
       await fittingsFilter.click();
       await pageObject.selectFilterItemByName(pageObject.createExactMatch(args.fitting));
 
-      const firstProductLine = await pageObject.getProductLineByName(pageObject.createExactMatch('Air Spiralo'));
-      await firstProductLine.click();
-
-      const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
-      await firstProductLineSubcategory.click();
+      await pageObject.selectFirstProductLineFromManufacturer("Air Spiralo")
 
       const noOfProps = await pageObject.getNoOfProperties();
       expect(noOfProps).toBe(args.noOfProps);
