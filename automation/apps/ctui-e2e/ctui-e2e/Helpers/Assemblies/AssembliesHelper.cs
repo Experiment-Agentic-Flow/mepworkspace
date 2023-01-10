@@ -7,13 +7,11 @@ namespace ctui_e2e.Helpers.Assemblies
   {
     private WebDriverManager _webDriverManager;
     private AssembliesPage _assembliesPage;
-    private AssembliesHelper _assembliesHelper;
 
-    public AssembliesHelper(WebDriverManager webDriverManager, AssembliesPage assembliesPage, AssembliesHelper assembliesHelper)
+    public AssembliesHelper(WebDriverManager webDriverManager, AssembliesPage assembliesPage)
     {
       _webDriverManager = webDriverManager;
       _assembliesPage = new AssembliesPage (webDriverManager);
-      _assembliesHelper = assembliesHelper;
     }
 
     public string GetUrl()
