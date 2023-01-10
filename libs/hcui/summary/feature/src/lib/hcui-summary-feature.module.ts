@@ -49,11 +49,12 @@ import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
-import { BreadcrumbSummaryPricingRoutingResolverService, SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
+import { BreadcrumbSummaryPricingRoutingResolverService } from './services/breadcrumb-summary-pricing-routing-resolver.service';
 
 export const summaryRoutes: Route[] = [
   {
