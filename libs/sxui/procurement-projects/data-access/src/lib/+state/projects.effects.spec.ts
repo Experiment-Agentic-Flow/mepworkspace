@@ -1,3 +1,4 @@
+import { HttpEventType } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -5,6 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { BomService } from '../services/bom.service';
+import { DistributorIntegrationService } from '../services/distributor-integration.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -33,6 +35,7 @@ describe('ProjectsEffects', () => {
         SxuiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
+        { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacadeStub },
         provideMockActions(() => actions$),
@@ -92,6 +95,61 @@ describe('ProjectsEffects', () => {
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadErpRegistrations', () => {
+    it('should return 200(OK) response and dispatch loadErpRegistrationsSuccess action', () => {
+      const service = TestBed.inject(DistributorIntegrationService);
+      const response = {
+        status: 200,
+        statusText: 'OK',
+        ok: true,
+        type: HttpEventType.Response
+      };
+
+      service.getErpRegistrations = jasmine.createSpy('getErpRegistrations').and.returnValue(of(response));
+      let result;
+      effects.loadErpRegistrations$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+
+      expect(service.getErpRegistrations).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadErpRegistrationsSuccess());
+    });
+
+    it('should return 204(NoContent) response and dispatch loadErpRegistrationsFailure action', () => {
+      const service = TestBed.inject(DistributorIntegrationService);
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response
+      };
+
+      service.getErpRegistrations = jasmine.createSpy('getErpRegistrations').and.returnValue(of(response));
+      let result;
+      effects.loadErpRegistrations$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+
+      expect(service.getErpRegistrations).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'No ErpRegistrations were found' }));
+    });
+
+    it('should dispatch loadErpRegistrationsFailure action when error is thrown from getErpRegistrations() on the service', () => {
+      const errorMessage = 'No ErpRegistrations were found';
+      const service = TestBed.inject(DistributorIntegrationService);
+      service.getErpRegistrations = jasmine.createSpy('getErpRegistrations').and.returnValue(throwError(errorMessage));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.loadErpRegistrations$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+
+      expect(service.getErpRegistrations).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: errorMessage }));
     });
   });
 });
