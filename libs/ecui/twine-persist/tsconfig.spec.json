@@ -5,5 +5,5 @@
     "types": ["jasmine", "node"]
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts", "../shared/formulas/feature/src/lib/dto/formula-tools.spec.ts"]
+  "include": ["**/*.spec.ts", "**/*.d.ts"]
 }
