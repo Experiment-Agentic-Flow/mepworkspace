@@ -16,6 +16,7 @@
           placeholder="Entering..."
           class="theme-input"
           formControlName="bomName"
+          [(ngModel)]="bomName"
         >
       </div>
 
@@ -30,6 +31,7 @@
           placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="assignToProject"
+          [(ngModel)]="assignToProject"
         >
         </dx-select-box>
       </div>
@@ -48,6 +50,7 @@
           placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="bomFormat"
+          [(ngModel)]="bomFormat"
         >
         </dx-select-box>
       </div>
@@ -63,6 +66,7 @@
           placeholder="Type to filter..."
           [items]="mockDropdownList"
           formControlName="costCode"
+          [(ngModel)]="costCode"
         >
         </dx-select-box>
       </div>
@@ -83,6 +87,7 @@
           placeholder="Entering..."
           maxlength="500"
           formControlName="bomDescription"
+          [(ngModel)]="bomDescription"
         ></textarea>
       </div>
     </div>
@@ -126,7 +131,7 @@
       <div>
         <button
           class="theme-button-primary"
-          [disabled]="true"
+          [disabled]="createBomForm.invalid"
         >
         {{ t("procurementProjects.projectDetails.bomListGrid.createBomDialog.createBom")}}
         </button>
