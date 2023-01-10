@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Variable } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
 import { Guid } from 'guid-typescript';
 import { AssemblyMember } from './assemblyMember';
 import * as cloneDeep from 'lodash/cloneDeep';

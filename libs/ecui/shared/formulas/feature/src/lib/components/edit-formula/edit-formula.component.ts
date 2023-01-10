@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, AfterViewChecked, AfterViewInit, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Variable, Formula, FormulaDto, FormulaMetaData, FormulaTools } from '@hcworkspace/ecui/shared/formulas/feature';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -23,6 +22,9 @@ import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaDto, FormulaMetaData } from '../../dto/formula';
+import { Variable } from '../../dto/variable';
+import { FormulaTools } from '../../dto/formula-tools';
 
 @Component({
   selector: 'twineworkspace-edit-formula',

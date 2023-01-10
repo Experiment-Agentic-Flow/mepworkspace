@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaMetaData } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
+import { Variable } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from 'libs/ecui/shared/units/data-access/src/lib/services/unit-repository';
 import { SuggestionSelection, UnitSearchProvider } from '../autoComplete/search-providers';
