@@ -9,11 +9,11 @@ export class TradePieceListCheckBox {
   name: string;
   isChecked: boolean; 
 
-  constructor(trade: {id: string, code: string, name: string}) {
+  constructor(trade: {id: string, code: string, name: string}, isChecked = true) {
     this.id = trade.id;
     this.code = trade.code;
     this.name = trade.name;
-    this.isChecked = true;
+    this.isChecked = isChecked;
   }
 }
 
@@ -36,11 +36,12 @@ export class TradePieceListCheckBoxChange {
     styleUrls: ["./tradepiecelist-sidepanel.component.css"]
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
-    
     allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
 
     @Input() tradePieceList: TradePieceListCheckBox[] =  [];
     @Input() labEqType: LabEqType;
+    @Input() includeAllCheck: boolean = true;
+    @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
     @Input() allChecked: boolean = false;
     @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
     private translationLanguageChanged: TranslationLanguageChanged;
