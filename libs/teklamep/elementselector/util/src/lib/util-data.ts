@@ -70,10 +70,13 @@ export const pipeFittingsProductClasses = [
  */
 export const incomingDiameterTranslateKey = 'incomingDiameterES';
 export const outgoingDiameterTranslateKey = 'outgoingDiameterES';
+export const incomingOutgoingDiameterTranslateKey = 'incomingOutgoingDiameter';
 export const incomingHeightTranslateKey = 'incomingHeight';
 export const incomingWidthTranslateKey = 'incomingWidth';
 export const outgoingHeightTranslateKey = 'outgoingHeight';
 export const outgoingWidthTranslateKey = 'outgoingWidth';
+export const incomingOutgoingHeightTranslateKey = 'incomingOutgoingHeight';
+export const incomingOutgoingWidthTranslateKey = 'incomingOutgoingWidth';
 export const diameterTranslateKey = 'diameter';
 export const heightTranslateKey = 'height';
 export const widthTranslateKey = 'width';
@@ -99,6 +102,12 @@ const type = {
 const incomingDiameter = {
   propertyName: diameter1Description,
   translationKey: incomingDiameterTranslateKey,
+  sortingPropertyName: diameter1,
+};
+
+const incomingOutgoingDiameter = {
+  propertyName: diameter1Description,
+  translationKey: incomingOutgoingDiameterTranslateKey,
   sortingPropertyName: diameter1,
 };
 
@@ -136,6 +145,18 @@ const branchWidth3 = {
   propertyName: width3Description,
   translationKey: branchWidthTranslateKey,
   sortingPropertyName: width3,
+};
+
+const incomingOutgoingWidth = {
+  propertyName: width1Description,
+  translationKey: incomingOutgoingWidthTranslateKey,
+  sortingPropertyName: width1,
+};
+
+const incomingOutgoingHeight = {
+  propertyName: height1Description,
+  translationKey: incomingOutgoingHeightTranslateKey,
+  sortingPropertyName: height1,
 };
 
 const diameter = {
@@ -217,7 +238,7 @@ export const ductRoundCategories: Map<string, Property[]> = new Map([['duct Roun
 export const ductRectangularCategories: Map<string, Property[]> = new Map([[ductFittingName, [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
-  [elbowFittingName, [type, incomingDiameter, outgoingDiameter]],
+  [elbowFittingName, [type, incomingOutgoingDiameter]],
   [unionFittingName, [type, incomingDiameter, outgoingDiameter]],
   [couplingFittingName, [type, incomingDiameter, outgoingDiameter]],
   [crossFittingName, [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
@@ -228,7 +249,7 @@ export const pipeFittingsCategories: Map<string, Property[]> = new Map([
 ]);
 
 export const ductRoundFittingsCategories: Map<string, Property[]> = new Map([
-  [elbowFittingName, [type, incomingDiameter, outgoingDiameter]],
+  [elbowFittingName, [type, incomingOutgoingDiameter]],
   [reducerFittingName, [type, incomingDiameter, outgoingDiameter]],
   [teeFittingName, [type, incomingDiameter, outgoingDiameter, branchDiameter3]],
   [saddleFittingName, [type, diameter, branchDiameter2]],
@@ -239,9 +260,9 @@ export const ductRoundFittingsCategories: Map<string, Property[]> = new Map([
 export const ductRectFittingsCategories: Map<string, Property[]> = new Map([
   [elbowFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
   [reducerFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  [teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchHeight3, branchWidth3]],
-  [saddleFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
-  [couplingFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth]],
+  [teeFittingName, [type, incomingOutgoingHeight, incomingOutgoingWidth, branchHeight3, branchWidth3]],
+  [saddleFittingName, [type, incomingOutgoingHeight, incomingOutgoingWidth]],
+  [couplingFittingName, [type, incomingOutgoingHeight, incomingOutgoingWidth]],
   [capFittingName, [type, height, width]],
 ]);
 
@@ -253,7 +274,7 @@ export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = n
   [elbowFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
   [saddleFittingName, [type, branchDiameter2]],
   [reducerFittingName, [type, incomingHeight, incomingWidth, outgoingDiameter]],
-  [teeFittingName, [type, incomingHeight, incomingWidth, outgoingHeight, outgoingWidth, branchDiameter3]],
+  [teeFittingName, [type, incomingOutgoingHeight, incomingOutgoingWidth, branchDiameter3]],
 ]);
 
 // we use hardcoded map between fitting and stabiCategory to filter by shape (stabi category contains in name the shape)
