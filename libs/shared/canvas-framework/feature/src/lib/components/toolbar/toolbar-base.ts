@@ -9,6 +9,7 @@ export abstract class ToolbarBase {
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
   shortcutTools: CanvasCommand[];
+  drawingTools: CanvasCommand[];
 
   readonly unsubscribe$ = new Subject();
 
@@ -21,6 +22,7 @@ export abstract class ToolbarBase {
     this.nonTakeoffTools = toolsService.getNonTakeoffTools(isDetached);
     this.modeTools = toolsService.getModeTools(isDetached);
     this.shortcutTools = toolsService.getShortcutTools(isDetached);
+    this.drawingTools = toolsService.getDrawingTools();
 
     this.startSubscribes();
   }
@@ -43,7 +45,7 @@ export abstract class ToolbarBase {
     });
 
     this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
+      this.drawingTools.forEach((tool) => {
         if (tool.command === COMMAND.drawingCompare) {
           tool.state = value;
         }

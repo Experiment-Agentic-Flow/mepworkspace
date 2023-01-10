@@ -592,24 +592,14 @@ export class ToolsProvider {
   get drawingCompare(): CanvasCommand {
     return {
       id: 'canvasDrawingCompare',
-      type: TOOL_TYPE.toggle,
+      type: TOOL_TYPE.simple,
       command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.drawingCompare'),
       svgIcon: this.assetPath('drawing_compare.svg'),
       enabled: true,
-      active: false,
       state: false,
-    };
-  }
-  get drawingCompareReset(): CanvasCommand {
-    return {
-      id: 'canvasDrawingCompareReset',
-      type: TOOL_TYPE.custom,
-      command: COMMAND.drawingCompareReset,
-      category: TOOL_CATEGORY.drawing,
-      executeImmediately: true,
     };
   }
 

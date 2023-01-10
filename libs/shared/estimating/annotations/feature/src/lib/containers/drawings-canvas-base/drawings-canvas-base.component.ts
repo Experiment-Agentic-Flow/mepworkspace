@@ -38,11 +38,11 @@ import {
   AutoCountSearchResultComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
+  MatchSelection,
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -55,17 +55,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  skip,
-  take,
-  takeUntil,
-  takeWhile,
-  tap,
-  withLatestFrom,
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -562,7 +552,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
-
       if (
         this.activeTool == 'connectedLine' &&
         this.adderElevationMode === 'Elevation' &&
@@ -891,7 +880,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.processCommand(command);
 
-    if (command.id === 'canvasDrawingCompare') {
+    if (command.id === 'canvasDrawingCompare' && !command.state) {
       this.showDrawingCompare();
     }
   }
@@ -1184,6 +1173,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
         this.tryContinueMultiPageRun(this.activeDrawing);
         break;
+      case CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack:
+        this.onDrawingComparePanelCancelled(true);
+        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -1381,10 +1373,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  onDrawingComparePanelCancelled(): void {
+  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
-
-    this.processCommand(this.toolsProvider.drawingCompareReset);
+    if (!toolbarClicked) {
+      const command = { ...this.toolsProvider.drawingCompare };
+      command.commandArgs = false;
+      this.processCommand(command);
+    }
   }
 
   private toggleAutoCountPanel() {

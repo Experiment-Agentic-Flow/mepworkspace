@@ -593,11 +593,6 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.polar);
     }
 
-    //!MW! Note: Moving Drawing Compare icon to getModeTools() changes its current position
-    if (this.enableDrawingCompare) {
-      tools.push(this.toolsProvider.drawingCompare);
-    }
-
     return tools;
   }
 
@@ -636,27 +631,28 @@ export class ToolsService implements OnDestroy {
   getDrawingTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-    //!MW! Note: Moving Drawing Compare icon to getModeTools() changes its current position
-    // if (this.enableDrawingCompare) {
-    //   tools.push(this.toolsProvider.drawingCompare);
-    // }
-
+    if (this.enableDrawingCompare) {
+      tools.push(this.toolsProvider.drawingCompare);
+    }
     tools.push(this.toolsProvider.renameCurrentDrawing);
     if (this.isMeasurementSummary) {
       tools.push(this.toolsProvider.measurementSummary);
     }
     tools.push(this.toolsProvider.downloadActiveDrawing);
+
     return tools;
   }
 
   getDebugTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
     if (this.enableRenderPDFOnCanvas) {
       tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
+
     return tools;
   }
 
