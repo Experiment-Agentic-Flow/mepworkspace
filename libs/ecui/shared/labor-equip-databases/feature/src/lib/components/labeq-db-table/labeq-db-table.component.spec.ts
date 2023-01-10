@@ -399,11 +399,6 @@ describe('LabEqDbTableComponent', () => {
             expect(component.table.selectedId).toBeUndefined();
         });
 
-        it('should set selectedRow as undefined on onFocusOut', () => {
-            component.table.selectedRow = new LabEqItemRow(TableType.crews, new LabEqDbDto());
-            component.onFocusOut();
-            expect(component.table.selectedRow).toBe(undefined);
-        });
     });
 
     describe('disableCreateButton', () => {

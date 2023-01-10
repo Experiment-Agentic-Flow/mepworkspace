@@ -404,12 +404,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     this.table.refreshMoreMenuItems();
   }
 
-  onFocusOut() {
-    if(this.table.selectedRow){
-      this.table.selectedRow = undefined;
-    }
-  }
-
   onTextEditChanged(event: { row: LabEqItemRow, fieldName: string, newValue: string }) {
     this.disableCreateButton = false;
     const row = event.row;
