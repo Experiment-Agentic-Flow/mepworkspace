@@ -38,11 +38,11 @@ import {
   AutoCountSearchResultComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
+  MatchSelection,
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -55,17 +55,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  skip,
-  take,
-  takeUntil,
-  takeWhile,
-  tap,
-  withLatestFrom,
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -135,6 +125,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isFilterAndViewsPanelOpen = false;
   showViews = false;
   showFilters = false;
+  showDrawings = false;
   isAutoCountPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
@@ -157,7 +148,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   quantityEventData;
   canRotate = true;
   showRenameCurrentDrawingForm = false;
-  
+
   filterAndViewsPanelTitleText: string;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
@@ -175,24 +166,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
-      !selectedDrawing?.isDigitalDrawing ||
-      ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+        !selectedDrawing?.isDigitalDrawing ||
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
       return disabled;
     })
-    );
-    
-    isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
-    isMultiPageRunDrawingChanged = false;
+  );
 
-    private selectedSearchId: string;
-    private activeDrawingSearches: SearchResult[];
-    private selectedSubJob: SubJob;
-    public calculatedScale: any;
+  isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
+  isMultiPageRunDrawingChanged = false;
 
-    @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
-    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+  private selectedSearchId: string;
+  private activeDrawingSearches: SearchResult[];
+  private selectedSubJob: SubJob;
+  public calculatedScale: any;
+
+  @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
+  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  
+
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -214,7 +205,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-  
+
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -342,10 +333,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   defineObservables() {
     // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([
-      this.stateService.allDrawings$,
-      this.stateService.drawingsListFilterText$,
-    ]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
       map(([allDrawings, filterText]) => {
         let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
@@ -904,6 +892,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
     this.showViews = false;
     this.showFilters = true;
+    this.showDrawings = false;
   }
 
   onViewsSelected(event) {
@@ -911,6 +900,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
     this.showViews = true;
     this.showFilters = false;
+    this.showDrawings = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    //TODO - translations
+    this.filterAndViewsPanelTitleText = 'Drawings';
+
+    this.showDrawings = true;
+    this.showFilters = false;
+    this.showViews = false;
   }
 
   onFilterAndViewsPanelClose() {
@@ -1640,8 +1640,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([_, allDrawings]) => {
         if (this.isSaveOverlaysFeatureEnabled) {
           this.isDrawingComparePanelOpen = true;
-        }
-        else {
+        } else {
           this.isDrawingCompareListDialogVisible = true;
         }
 
