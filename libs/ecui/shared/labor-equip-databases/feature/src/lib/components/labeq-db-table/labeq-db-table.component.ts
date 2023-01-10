@@ -33,6 +33,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   @Output() deleteItem = new EventEmitter<string>();
   @Output() editItem = new EventEmitter<LabEqItem>();
   @Output() duplicateItem = new EventEmitter<LabEqItem>();
+  @Output() selectedTable = new EventEmitter<LabEqDbTableDefinition>();
 
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
@@ -176,11 +177,13 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   onRowClick(event: { row: LabEqItemRow, textInputFieldName: string }) {
+    this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
     this.table.refreshMoreMenuItems(); 
   }
 
   onRowDoubleClick(event: { row: LabEqItemRow }) {
+    this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
     if(event.row.nameLogic.hasValue && event.row.lastModified) {
     this.editLabEqItemRow(event.row);
@@ -221,6 +224,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   createLabEqItemRow(duplicateFromRow?: LabEqItemRow): LabEqItemRow {
+    this.selectedTable.emit(this.table);
     const tableType = this.table.tableType;
     // if (tableType !== tableType.databases && this.isNewLabEqDb && this.showHeaderCard) {
     //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");
@@ -398,12 +402,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     }
 
     this.table.refreshMoreMenuItems();
-  }
-
-  onFocusOut() {
-    if(this.table.selectedRow){
-      this.table.selectedRow = undefined;
-    }
   }
 
   onTextEditChanged(event: { row: LabEqItemRow, fieldName: string, newValue: string }) {
