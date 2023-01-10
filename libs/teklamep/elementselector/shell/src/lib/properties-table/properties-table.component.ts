@@ -398,7 +398,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
               })
             );
           } else {
-            this.makeSoftSelection;
+            this.makeSoftSelection();
           }
         }
       }
