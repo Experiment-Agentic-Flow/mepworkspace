@@ -54,6 +54,7 @@ import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/t
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
+import { BreadcrumbSummaryPricingRoutingResolverService } from './services/breadcrumb-summary-pricing-routing-resolver.service';
 
 export const summaryRoutes: Route[] = [
   {
@@ -61,7 +62,9 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     canDeactivate: [CanDeactivateGuard],
     component: SummaryComponent,
-    resolve: [SummaryResolverService],
+    resolve: {
+      SummaryResolverService,
+    },
   },
   {
     path: 'pricing',
@@ -69,6 +72,17 @@ export const summaryRoutes: Route[] = [
       import('@hcworkspace/shared/content/distributor/pricing/feature').then(
         (m) => m.SharedContentDistributorPricingFeatureModule
       ),
+      data: {
+        breadcrumb: {
+          // skip:true,
+          label: (breadcrumb, activatedRouteSnapshot) => {
+            return activatedRouteSnapshot.data.breadcrumbData;
+          },
+        },
+      },
+      resolve: {
+        breadcrumbData: BreadcrumbSummaryPricingRoutingResolverService,
+      },
   },
 ];
 @NgModule({

@@ -9,6 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 export abstract class StateService {
   abstract alterActionContactStatus$: Observable<boolean>;
@@ -44,6 +45,8 @@ export abstract class StateService {
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract isTrialCustomer$: Observable<boolean>;
+  abstract selectedProject$: Observable<ProjectResponse>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
