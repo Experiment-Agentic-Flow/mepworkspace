@@ -39,7 +39,7 @@ export class LabEqBaseRateColumnRowComponent {
   rowLabel(baseRateColumnRow: BaseRateColumnRow): string {
     let index = this.allBaseRateColumnRows.indexOf(baseRateColumnRow);
     if (index < 0)
-      index = 0;
+      index = 0;  
     else 
       index++;
 

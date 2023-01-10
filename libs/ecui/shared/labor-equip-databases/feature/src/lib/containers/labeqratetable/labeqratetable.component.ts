@@ -113,17 +113,17 @@ import {
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
 export enum PtbItemNames {
-  Info = 'info',
-  TradePieceList = 'tradePieceList',
-  BaseRates = 'baseRates',
-  UserRates = 'userRates',
+  Info = "info",
+  TradePieceList = "tradePieceList",
+  BaseRates = "baseRates",
+  UserRates = "userRates",
 }
 
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: 'twineworkspace-labeq-rate-table',
-  templateUrl: './labeqratetable.component.html',
-  styleUrls: ['./labeqratetable.component.scss'],
+  selector: "twineworkspace-labeq-rate-table",
+  templateUrl: "./labeqratetable.component.html",
+  styleUrls: ["./labeqratetable.component.scss"],
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
@@ -447,7 +447,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let fieldName = '';
     let typeId = '';
 
-    if (!newSelection) newSelection = this.viewState.getSelection();
+    if (!newSelection) 
+      newSelection = this.viewState.getSelection();
 
     fieldName = FieldPath.nameof<LabEqTradeDto>('name');
 
@@ -587,11 +588,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   defaultBaseRateColumnDisplayName(index: number) {
-    return this.defaultColumnDisplayName('baseRate', index);
+    return this.defaultColumnDisplayName('baseRate', typeof index === 'number' ? index : 0);
   }
 
-  defaultUserRateColumnDisplayName(index: number) {
-    if (typeof index == 'number') return this.defaultColumnDisplayName('userRate', index);
+  defaultUserRateColumnDisplayName(index: number): string {
+    return this.defaultColumnDisplayName('userRate', typeof index === 'number' ? index : 0);
   }
 
   defaultColumnDisplayName(translocoKey: string, index: number) {
@@ -831,6 +832,19 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.rateTableIsLoading = false;
   }      
 
+  setupInitialRateColumns(rateTableDto: LabEqRateTableDto, labEqType: LabEqType) {
+    let prefix = "labeqratetable."; 
+    let key = prefix + ((labEqType === LabEqType.Equipment) ? "defaultEquipmentBaseRateColumnName" : "defaultLaborBaseRateColumnName");  
+    let br = new BaseRateColumn();
+    br.name = this.translation.translate(key);
+    rateTableDto.baseRateColumns = [ br ];
+
+    key = prefix + "defaultUserRateColumnName";  
+    let ur = new UserRateColumn();
+    ur.name = this.translation.translate(key);
+    rateTableDto.userRateColumns = [ ur ];
+  }
+
   loadRateTableData(labEqRateTableId: string, allDatabaseDtos: LabEqDbDto[], allRateTableDtos: LabEqRateTableDto[], allRateTableMemberDtos: LabEqRateTableMemberDto[], allTradeDtos: LabEqTradeDto[]) {
     this.allLabEqTradeDtos = [];
     this.allRateTableMemberDtos = [];
@@ -842,7 +856,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       const labEqDatabase = allDatabaseDtos.firstOrDefault(dto => dto.id === rateTableDto.databaseId)
       this.allLabEqRateTableDtos = allRateTableDtos.filter(dto => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
-      this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === labEqRateTableId);      
+      this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === labEqRateTableId);
+      
+      if (rateTableDto.baseRateColumns == undefined && rateTableDto.userRateColumns == undefined) {
+        this.setupInitialRateColumns(rateTableDto, labEqDatabase.type);
+      }
       this.labEqRateTable = new LabEqRateTable(rateTableDto, labEqDatabase ? labEqDatabase.name : "", labEqDatabase ? labEqDatabase.type : LabEqType.Labor);
     } else {
       // TODO removethis and throw up an error instead
@@ -931,6 +949,59 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.viewState.setFocusOnGrid();
     this.activeGridRow = this.viewState.getActiveRow();
   }
+
+  isDisabledBaseRateRow(rowIndex: number) {
+    //if (this.disabled)
+    //  return true;
+
+    let logic = this.baseRateColumnRows[rowIndex].nameLogic;
+    if ( ! logic)
+        return false;
+
+    let thisRowHasAnError = !!logic.errorCode;
+    if (thisRowHasAnError)
+        return false;
+
+    const anyRowErrors = this.baseRateColumnRows.any(elem => {
+        let rowIndex = this.baseRateColumnRows.indexOf(elem);
+        logic = this.baseRateColumnRows[rowIndex].nameLogic;
+        let thisRowHasAnError = logic ? !!logic.errorCode : false;
+        if (thisRowHasAnError)
+            return true;
+        return false;
+      });
+
+    const disableThisRow = anyRowErrors;
+    
+    return disableThisRow;
+  }
+
+  isDisabledUserRateRow(rowIndex: number) {
+    //if (this.disabled)
+    //  return true;
+
+    let logic = this.userRateColumnRows[rowIndex].nameLogic;
+    if ( ! logic)
+        return false;
+
+    let thisRowHasAnError = !!logic.errorCode;
+    if (thisRowHasAnError)
+        return false;
+
+    const anyRowErrors = this.userRateColumnRows.any(elem => {
+        let rowIndex = this.userRateColumnRows.indexOf(elem);
+        logic = this.userRateColumnRows[rowIndex].nameLogic;
+        let thisRowHasAnError = logic ? !!logic.errorCode : false;
+        if (thisRowHasAnError)
+            return true;
+        return false;
+      });
+
+    const disableThisRow = anyRowErrors;
+    
+    return disableThisRow;
+}
+
 
   onOpenSidePanel() {
     if (this.sidePanel) {
@@ -1644,7 +1715,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const fieldName = event.fieldName;
     const userRateColumnRow = event.row;
 
-    if (fieldName === FieldPath.nameof<UserRateColumnRow>('name')) this.changeUserRateColumnName(userRateColumnRow);
+    if (fieldName === FieldPath.nameof<UserRateColumnRow>('name'))
+      this.changeUserRateColumnName(userRateColumnRow);
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {

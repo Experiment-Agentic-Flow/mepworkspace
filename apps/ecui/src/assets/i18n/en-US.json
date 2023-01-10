@@ -1944,6 +1944,9 @@
     "toggleCards": "Show Tables"
   },
   "labeqratetable": {
+    "defaultUserRateColumnName": "Custom Rate",
+    "defaultLaborBaseRateColumnName": "Regular Time",
+    "defaultEquipmentBaseRateColumnName": "Daily Rate",
     "panelToolbar": {
       "info": {
         "itemCaption": "Rate Table Info",
