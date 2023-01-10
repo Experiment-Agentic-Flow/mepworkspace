@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract companyName$: Observable<string>;
 
-  abstract region$: Observable<string>;
+  abstract countryCode$: Observable<string>;
 
   abstract requestSupplierFromAddress: string;
   abstract requestSupplierFromName: string;

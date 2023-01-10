@@ -51,7 +51,7 @@ describe('AddDistributorComponent', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      region$: EMPTY,
+      countryCode$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -357,7 +357,7 @@ describe('AddDistributorComponent', () => {
   describe('loadDistributors', () => {
     it('should call the searchDistributors with zip code, distance, industry and pagination', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.region$ = of('US');
+      stateService.countryCode$ = of('US');
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -435,7 +435,7 @@ describe('AddDistributorComponent', () => {
 
     it('should call the searchDistributors with proper page number and page size', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.region$ = of('UK');
+      stateService.countryCode$ = of('GB');
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
