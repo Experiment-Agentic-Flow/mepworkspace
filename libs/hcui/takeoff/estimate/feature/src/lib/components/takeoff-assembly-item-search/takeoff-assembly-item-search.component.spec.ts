@@ -46,9 +46,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
-        <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
-        <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
+        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
+        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: EMPTY,
       selectedDrawing$: of(<Drawing>{}),
@@ -202,7 +202,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         'assembly-item-search-library'
       );
       expect(contentSearch.injector.get(ContentSearchComponent).options.providers[1].providerKey).toEqual(
-        'item-library'
+        Catalog.ItemLibrary
       );
     });
 
@@ -235,7 +235,8 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const contentSearch = fixture.debugElement
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
-      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain('assemblies');
+      expect(contentSearch.options.providers.map((provider) => provider.providerKey)).not.toContain(Catalog.Assemblies);
+      expect(contentSearch.options.providers.length).toEqual(2);
     });
 
     it('should show custom item list when custom items tab clicked', () => {
