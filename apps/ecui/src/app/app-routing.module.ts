@@ -84,7 +84,7 @@ const appRoutes: Routes = [
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
   { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
-  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[RateTableMemberResolverService] },
+  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards]}, //, resolve:[RateTableMemberResolverService] },
   {
     path: 'libraries/cost/keyquantitytypetable',
     component: KeyQuantityTypeTableComponent,
