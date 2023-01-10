@@ -12,15 +12,15 @@ import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resol
 export class BreadcrumbRoutingResolverService implements Resolve<any> {
   breadcrumbsData: BreadcrumbData[] = [];
   resolve(route: ActivatedRouteSnapshot): any {
-    combineLatest([this.projectResolver.resolve(route), this.estimateBreadCrumb.resolve(route)])
+    combineLatest([this.projectResolver.resolve(route), this.estimateNameBreadCrumb.resolve(route)])
       .pipe(take(1))
-      .subscribe(([selectedProjectBreadcrumb, selectedEstimateBreadcrumb]) => {
+      .subscribe(([projectsBreadcrumb, estimateBreadcrumb]) => {
         this.breadcrumbsData = [];
-        this.breadcrumbsData.push(...selectedProjectNameBreadcrumbs, ...selectedEstimateBreadcrumbs, route.data.routeTranslationKey);
+        this.breadcrumbsData.push(...projectsBreadcrumb, ...estimateBreadcrumb, route.data.routeTranslationKey);
       });
 
     return this.breadcrumbsData;
   }
   constructor(
-    private projectResolver: ProjectBreadcrumbResolver, private estimateBreadCrumb: EstimateNameBreadcrumbResolver) {}
+    private projectResolver: ProjectBreadcrumbResolver, private estimateNameBreadCrumb: EstimateNameBreadcrumbResolver) {}
 }
