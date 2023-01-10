@@ -1,6 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ctui_e2e.Pages.Assemblies
 {
@@ -19,11 +21,11 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byCreateFolderButton = By.Id("btnCreateFolder");
     private By _byCancelNewFolderButton = By.Id("btnCancelNewFolder");
     private By _byInputField = By.Id("folderName");
+    private By _byFolderName = By.CssSelector(".dx-treelist-cell-expandable[tabindex='0'] > .dx-treelist-text-content");
 
     //IWebElements
-    private IWebElement _FolderName => WebDriver.FindElement(_byInputField);
     //IReadOnlyCollection
-
+    private IReadOnlyCollection<IWebElement> _allFolderNames => WebDriver.FindElements(_byFolderName);
     //Methods
     public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
@@ -33,10 +35,11 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickCancelDeleteFolder() => ActionsHelper.Click(_byCancelDeleteFolderButton);
     public void ClickCreateFolder() => ActionsHelper.Click(_byCreateFolderButton);
     public void ClickCancelCreateFolder() => ActionsHelper.Click(_byCancelNewFolderButton);
-    public void InsertNameFolder(string FolderName)
+    public void InsertNameFolder(string folderName)
     {
       ActionsHelper.Click(_byInputField);
-      ActionsHelper.SendKeys(_FolderName, FolderName);
+      ActionsHelper.SendKeys(_byInputField, folderName);
     }
+    public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_allFolderNames.ElementAt(index), _byFolderName);
   }
 }

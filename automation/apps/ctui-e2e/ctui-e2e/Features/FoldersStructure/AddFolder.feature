@@ -1,6 +1,5 @@
 Feature: AddFolder
 
-@Ignore
 Scenario: Add folder in the structure
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded

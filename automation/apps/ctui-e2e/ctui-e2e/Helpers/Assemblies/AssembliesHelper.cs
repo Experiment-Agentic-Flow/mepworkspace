@@ -1,5 +1,6 @@
 using ctui_e2e.Pages.Assemblies;
 using MEP.automation.core;
+using Xunit;
 
 namespace ctui_e2e.Helpers.Assemblies
 {
@@ -32,6 +33,10 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCancelCreateFolder();
+    }
+    public void FolderIsPresent (string folderName, int indexOfTheFolder)
+    {
+      Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(indexOfTheFolder));
     }
   }
 }
