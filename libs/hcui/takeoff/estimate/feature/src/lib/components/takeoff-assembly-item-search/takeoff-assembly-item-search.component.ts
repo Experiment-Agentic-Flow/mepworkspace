@@ -101,7 +101,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$.pipe(
-                map((providers) => providers.filter((provider) => provider.providerKey !== 'assemblies'))
+                map((providers) => providers.filter((provider) => provider.providerKey !== Catalog.Assemblies))
               );
               break;
           }
