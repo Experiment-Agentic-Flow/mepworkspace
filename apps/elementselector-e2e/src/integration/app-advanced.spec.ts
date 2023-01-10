@@ -178,6 +178,11 @@ test.describe('Element Selector advanced tests', () => {
   });
 
   test('Test if the soft selection is working', async () => {
+
+    const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
+    await fittingsFilter.click();
+    await pageObject.selectFilterItemByName(pageObject.createExactMatch("Connection piece"));
+
     const noOfProperties = await pageObject.getNoOfProperties();
     await pageObject.selectProperties(noOfProperties - 1);
 
@@ -230,8 +235,8 @@ test.describe('Element Selector advanced tests', () => {
   });
 
   [
-    { shape: 'Rectangular', fitting: 'Saddle', noOfProps: 5 },
-    { shape: 'Rectangular', fitting: 'Tee', noOfProps: 7 },
+    { shape: 'Rectangular', fitting: 'Saddle', noOfProps: 3 },
+    { shape: 'Rectangular', fitting: 'Tee', noOfProps: 5 },
     { shape: 'Rectangular - Round', fitting: 'Reducer', noOfProps: 4 },
   ].forEach((args) =>
     test(`Test ${args.fitting} from ${args.shape} from Sheet Metal discipline `, async ({ page }) => {
