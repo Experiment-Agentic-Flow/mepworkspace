@@ -1,4 +1,4 @@
-<div class="summary-container">
+<div class="summary-container" [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}">
   <mep-summary-grid
     (emptyValueChanged)="onEmptyValueChanged($event)"
     (quoteContactFormChanged)="onQuoteContactFormChanged($event)"

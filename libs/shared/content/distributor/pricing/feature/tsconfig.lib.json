@@ -15,5 +15,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../../../../../hcui/summary/feature/src/lib/services/breadcrumb-summary-pricing-routing-resolver.service.ts"]
 }
