@@ -467,6 +467,7 @@ export class ToolsService implements OnDestroy {
   getNavigationTools() {
     const tools: CanvasCommand[] = [];
 
+    tools.push(this.toolsProvider.openDrawingsPanel);
     tools.push(this.toolsProvider.select);
     tools.push(this.toolsProvider.pan);
     tools.push(this.toolsProvider.zoomIn);
@@ -646,8 +647,8 @@ export class ToolsService implements OnDestroy {
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
-    if(this.enableRenderPDFOnCanvas) {
-      tools.push(this.toolsProvider.renderPDFOnCanvas)
+    if (this.enableRenderPDFOnCanvas) {
+      tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
     return tools;
   }

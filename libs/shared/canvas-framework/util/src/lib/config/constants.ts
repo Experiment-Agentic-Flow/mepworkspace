@@ -8,6 +8,7 @@ export enum MODES {
 
 export enum TOOLS {
   autoCount = 'Auto Count',
+  openDrawingsPanel= 'Open Drawings Panel',
 }
 
 export enum CURSORS {
