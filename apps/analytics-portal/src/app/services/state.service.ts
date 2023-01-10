@@ -73,6 +73,7 @@ export class StateService {
   private readonly subjectSelectedChildCustomer = new BehaviorSubject<CustomerModel>(null);
   private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
+  private readonly subjectHasChildren = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
@@ -124,6 +125,17 @@ export class StateService {
   public get hasValidToken(): boolean {
     return this.subjectHasValidToken.getValue();
   }
+ /**
+  *Check if user has access to child companies
+  *to show/hide choose company options.
+  *
+  * @readonly
+  * @type {boolean}
+  * @memberof StateService
+  */
+  public get hasChildren(): boolean {
+    return this.subjectHasChildren.getValue();
+  }
 
   public get idToken(): string {
     return this.subjectIdToken.getValue();
@@ -169,7 +181,13 @@ export class StateService {
       return this.currentUser.customerRole;
     }
   }
-
+  /**
+   * The selected parent customer from choose company.
+   *
+   * @readonly
+   * @type {CustomerModel}
+   * @memberof StateService
+   */
   public get effectiveParentCustomer(): CustomerModel {
     this.clearBadStorage();
     if(this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
@@ -192,7 +210,13 @@ export class StateService {
       return this.currentUserCustomer;
     }
   }
-
+ /**
+  *The selected child customer from choose company.
+  *
+  * @readonly
+  * @type {CustomerModel}
+  * @memberof StateService
+  */
   public get effectiveChildCustomer(): CustomerModel {
     this.clearBadStorage();
     if (this.subjectSelectedChildCustomer.getValue() === null) {
@@ -208,7 +232,14 @@ export class StateService {
     // child id is set
     return this.subjectSelectedChildCustomer.getValue();
   }
-
+  /**
+   * Convert the user's customer information into a customer Model.
+   *
+   * @readonly
+   * @private
+   * @type {CustomerModel}
+   * @memberof StateService
+   */
   private get currentUserCustomer(): CustomerModel{
     return {
       id: this.currentUser.customerId,
@@ -217,7 +248,14 @@ export class StateService {
         this.customerService.getCustomerRoleFromString(this.currentUser.customerRole) as CustomerRole
     } as CustomerModel;
   }
-
+  /**
+   * Retrieve stored parent customer selection.
+   *
+   * @readonly
+   * @private
+   * @type {CustomerModel}
+   * @memberof StateService
+   */
   private get parentCustomerFromStorage(): CustomerModel{
     return {
       id: +this.storageService.getParentCustomerId(),
@@ -225,8 +263,15 @@ export class StateService {
       role: this.storageService.getReportRoleChoice()
     } as CustomerModel;
   }
-
-  private get childCustomerFromStorage(): CustomerModel{
+/**
+ * Retrieve stored child customer selection.
+ *
+ * @readonly
+ * @private
+ * @type {CustomerModel}
+ * @memberof StateService
+ */
+private get childCustomerFromStorage(): CustomerModel{
     return {
       id: +this.storageService.getChildCustomerId(),
       name: this.storageService.getChildCustomerName(),
@@ -311,6 +356,15 @@ export class StateService {
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);
   }
+  /**
+   * True if the user can access child companies.
+   *
+   * @param hasChildren
+   * @memberof StateService
+   */
+  public setHasChildren(hasChildren: boolean) {
+    this.subjectHasChildren.next(hasChildren);
+  }
 
   public setHideHeaderFooterAndNav(hideHeaderFooterAndNav: boolean) {
     this.subjectHideHeaderFooterAndNav.next(hideHeaderFooterAndNav);
@@ -323,8 +377,14 @@ export class StateService {
   public setIsAuthenticated(isAuthenticated: boolean) {
     this.subjectIsAuthenticated.next(isAuthenticated);
   }
-
-  public setSettingClaims(settingClaims: boolean) {
+/**
+ *True if the process of changing the custom claims still needs to be completed.
+ *False if it has been completed.
+ *
+ * @param  settingClaims
+ * @memberof StateService
+ */
+public setSettingClaims(settingClaims: boolean) {
     this.settingClaims.next(settingClaims);
   }
 
@@ -365,10 +425,21 @@ export class StateService {
     this.subjectSelectedRole.next(role);
   }
 
+ /**
+  *Select a parent customer other than that of the user.
+  *
+  * @param  parentCustomer
+  * @memberof StateService
+  */
   public setEffectiveParentCustomer(parentCustomer: CustomerModel){
     this.subjectSelectedParentCustomer.next(parentCustomer);
   }
-
+ /**
+  *Select a child customer other than that of the user.
+  *
+  * @param childCustomer
+  * @memberof StateService
+  */
   public setEffectiveChildCustomer(childCustomer: CustomerModel){
     this.subjectSelectedChildCustomer.next(childCustomer);
   }
@@ -382,7 +453,12 @@ export class StateService {
     const unreadCount = list.filter(x => x.isRead === false).length;
     this.subjectUnreadNotificationCount.next(unreadCount);
   }
-
+ /**
+  *Reset storage if the customer choice doesn't make sense for the current user.
+  *
+  * @private
+  * @memberof StateService
+  */
   private clearBadStorage(){
     if((this.currentUser.customerRole.toLowerCase() !== CustomerRole.internal.toLowerCase()
     && this.currentUser.customerId !== +this.storageService.getParentCustomerId()) ||

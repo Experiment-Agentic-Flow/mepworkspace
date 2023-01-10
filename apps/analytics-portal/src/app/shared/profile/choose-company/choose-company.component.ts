@@ -211,7 +211,13 @@ public initExternalUser(childCustomers: CustomerViewModel[]) {
     const filtered = customerArray.filter(s => s.id === customerId);
     return filtered.length > 0 ? filtered[0] : new CustomerViewModel();
   }
-
+ /**
+  *Clear parent/child selections if role is changed
+  *and populate parent customers with the correct list.
+  *Internal only.
+  *
+  * @memberof ChooseCompanyComponent
+  */
   public handleRoleChange(): void {
     const selectedRole = this.formGroup.value.roleFriendlyName;
     this.selectedNameWithCount = '';
@@ -244,7 +250,14 @@ public initExternalUser(childCustomers: CustomerViewModel[]) {
       this.updateValidState();
     }
   }
-
+ /**
+  *Clear child selection if Parent customer is changed,
+  *and populate child customers with the correct list.
+  *Internal only.
+  *
+  * @param parent
+  * @memberof ChooseCompanyComponent
+  */
   public handleParentChange(parent: CustomerViewModel): void {
     this.parentCustomer = parent;
     this.isLoadingChild = true;
@@ -350,17 +363,8 @@ public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childC
     // Internal users
     if (!this.isUserExternal) {
       this.stateService.setEffectiveRole(role);
-      //clear state if switch to internal role
-      if (roleFriendlyName.toLowerCase() === CustomerRole.internal.toLowerCase()) {
-        this.stateService.setEffectiveParentCustomer(null);
-        this.stateService.setEffectiveChildCustomer(null);
-      }
       // save external customer choices
-      else {
-        this.stateService.setEffectiveParentCustomer(newParentCustomer);
-        this.stateService.setEffectiveChildCustomer(newChildCustomer);
-      }
-
+      this.stateService.setEffectiveParentCustomer(newParentCustomer);
       // Save role
       this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
     }
