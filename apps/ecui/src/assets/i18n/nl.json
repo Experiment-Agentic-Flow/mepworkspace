@@ -1933,6 +1933,33 @@
     "enterNamePlaceholder": "nl - Enter a Database name",      
     "toggleCards": "nl - Show Tables"    
   },
+  "labEqCrewFleet": {
+    "labor": {
+      "title": "nl - Crew",
+      "checkboxListLabel": "nl - Trades",
+      "membersLabel": "nl - Crew Members",
+      "emptyStateNoRowsTitle": "nl - No Crew Members to display",
+      "emptyStateNoRowsText": "nl - Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "nl - Trade Code",
+        "name": "nl - Trade Name",
+        "quantity": "nl - Quantity"
+      }
+    },
+    "equipment": {
+      "title": "nl - Fleet",
+      "checkboxListLabel": "nl - Pieces",
+      "membersLabel": "nl - Fleet Members",
+      "emptyStateNoRowsTitle": "nl - No Fleet Members to display",
+      "emptyStateNoRowsText": "nl - Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "nl - Piece Code",
+        "name": "nl - Piece Name",
+        "quantity": "nl - Quantity"
+      }
+    }
+  },
+
   "labeqratetable": {
     "panelToolbar": {
       "info": {
