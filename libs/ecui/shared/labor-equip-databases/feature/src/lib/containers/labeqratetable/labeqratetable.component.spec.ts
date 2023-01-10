@@ -86,6 +86,7 @@ describe(LabEqRateTableComponent.name, () => {
         return of([]);
       },
 
+      loadAllRateTableMembers(rateTableId: string) {},
       updateRateTableMember(member: LabEqRateTableMemberDto) {}
 
     };    
@@ -224,7 +225,6 @@ describe(LabEqRateTableComponent.name, () => {
     component.loadRateTableData("rt1", dbs, tbls, mem, trades);
   });
 
-  it('should loadRateTableData', () => {
   it("should ngOnDestroy", () => {
     component.ngOnDestroy();
 
