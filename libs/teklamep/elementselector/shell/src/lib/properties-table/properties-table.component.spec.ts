@@ -731,16 +731,20 @@ describe('PropertiesTableComponent', () => {
     );
 
   using
-    .cases([false, 0, 2], [true, 1, 3])
+    .cases([false, [], 0, 2, 0], [true, [{ property: 'prop', selectedValue: undefined }], 1, 3, 0], [true, [], 0, 2, 1])
     .it(
       'test Select Deselect generic elements',
-      (returnValueForFunction, expectedCallsForfindTrimbleIdForUnspecifiedPls, expectedCallsForDispatch) => {
+      (
+        returnValueForFunction,
+        selectedItems,
+        expectedCallsForfindTrimbleIdForUnspecifiedPls,
+        expectedCallsForDispatch,
+        expectMakeSoftSelectionCall
+      ) => {
         const selectedItem = PropertiesTableComponentMocks.selectedItem;
         component.selectedProductLineName = 'unspecifiedPls';
-        component.selectedItem = undefined;
-        component.searchValuesMap = {};
-        component.selectedItems = [{ property: 'prop', selectedValue: undefined }];
-        component.selectableProperties = { selectedItem: [] };
+        component.selectedItems = selectedItems;
+        component.selectableProperties = { prop1: [] };
         const propertyIndex = 0;
 
         spyOn(component as any, 'clearPreviousFilters');
@@ -758,8 +762,10 @@ describe('PropertiesTableComponent', () => {
         expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
         expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
         expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
-        expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(1);
-        expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(expectedCallsForfindTrimbleIdForUnspecifiedPls);
+        expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(expectMakeSoftSelectionCall);
+        expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(
+          expectedCallsForfindTrimbleIdForUnspecifiedPls
+        );
         expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(expectedCallsForDispatch);
       }
     );
@@ -871,6 +877,20 @@ describe('PropertiesTableComponent', () => {
         }
       }
     );
+
+    it('makeSoftSelection - unspecified', () => {
+      component.unselectedProperties = ['Type'];
+      component.selectableProperties = PropertiesTableComponentMocks.selectablePropertiesWithOneTypeItem;
+      component.selectedProductLineName="Unspecified";
+      spyOn(component as any, 'findTrimbleIdForUnspecifiedPls').and.returnValue('testTrimbleId');
+      spyOn((component as any).selectedItemStore, 'dispatch');
+
+      (component as any).makeSoftSelection();
+
+      expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
+        fromESActions.foundTrimbleId({ trimbleId: 'testTrimbleId' })
+      );
+    });
 
   using
     .cases(
