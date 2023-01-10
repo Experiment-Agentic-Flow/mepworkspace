@@ -1,3 +1,4 @@
+import { DialogRef } from '@ngneat/dialog';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Component, OnInit } from '@angular/core';
@@ -11,6 +12,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 export class CreateBomComponent implements OnInit {
 
   textVisible = true;
+  isDropZoneActive = false;
   createBomForm: FormGroup;
   mockDropdownList = [
     "test1",
@@ -19,7 +21,12 @@ export class CreateBomComponent implements OnInit {
 
   private unsubscribe$ = new Subject();
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {
+
+    this.uploadFile = this.uploadFile.bind(this);
+    this.onDropZoneEnter = this.onDropZoneEnter.bind(this);
+    this.onDropZoneLeave = this.onDropZoneLeave.bind(this);
+   }
 
   ngOnInit(): void {
     this.setupBomForm();
@@ -41,6 +48,10 @@ export class CreateBomComponent implements OnInit {
     return this.bomFormatControl?.get('costCode');
   }
 
+  get bomDescriptionControl(){
+    return this.bomFormatControl?.get('bomDescription');
+  }
+
 
 
   setupBomForm(){
@@ -48,7 +59,8 @@ export class CreateBomComponent implements OnInit {
       bomName: null,
       assignToProject: null,
       bomFormat: null,
-      costCode: null
+      costCode: null,
+      bomDescription: null
     });
 
     this.createBomForm.valueChanges.pipe(
@@ -57,6 +69,25 @@ export class CreateBomComponent implements OnInit {
     ).subscribe(() => {
       //to be implemented
     })
+  }
+
+  uploadFile(e): void{
+    let fileName = e.value[0].name
+    this.textVisible = false;
+  }
+
+  onDropZoneEnter(e): void{
+    if (e.dropZoneElement.id === 'dropzone')
+    { this.isDropZoneActive = true; }
+  }
+
+  onDropZoneLeave(e): void{
+    if (e.dropZoneElement.id === 'dropzone')
+    { this.isDropZoneActive = false; }
+  }
+
+  onCancelClick(): void {
+    this.dialogRef.close(undefined);
   }
 
 }

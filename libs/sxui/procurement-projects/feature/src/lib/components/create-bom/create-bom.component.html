@@ -72,7 +72,7 @@
       <div fxFlex="100">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="true"
+          [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
         >
         {{ t('procurementProjects.projectDetails.bomListGrid.bomDescription')}}
         </label>
@@ -82,28 +82,34 @@
           class="bom-description-input theme-input"
           placeholder="Entering..."
           maxlength="500"
+          formControlName="bomDescription"
         ></textarea>
       </div>
     </div>
 
     <div fxLayout="row" fxFlex="100">
-      <div id="dropzone" fxFlex="auto">
+      <div id="dropzone" fxFlex="auto" [ngCLass]="isDropZoneActive ? ['dropzone-active'] : ['dx-theme-border-color']">
         <div *ngIf="textVisible">
+          <img id="uploadFile" src="assets/icons/uploadFile.svg"/>
           <h2>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.dragFileText')}}</h2>
           <br>
           <h6>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.supportedFilesText')}}</h6>
         </div>
-      </div>
-
-      <dx-file-uploader
+        <dx-file-uploader
         #fileUploader
         dialogTrigger="#dropzone"
         dropZone="#dropzone"
-        uploadMode="instantly"
+        uploadMode="useForm"
         [multiple]="true"
         [allowedFileExtnsions]="['.xlsx','.xls','.txt','.tsv','.csv']"
+        (onValueChanged)="uploadFile($event)"
+        (onDropZoneEnter)="onDropZoneEnter($event)"
+        (onDropZoneLeave)="onDropZoneLeave($event)"
         [visible]="false">
       </dx-file-uploader>
+      </div>
+
+
     </div>
 
     <div fxLayout="row" fxLayoutAlign="end center" id="dialog-buttons">
@@ -111,6 +117,7 @@
         <button
           id="cancel-button"
           class="theme-button-outline"
+          (click)="onCancelClick()"
         >
         {{t('procurementProjects.projectDetails.bomListGrid.createBomDialog.cancel')}}
         </button>
