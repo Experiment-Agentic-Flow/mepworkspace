@@ -163,7 +163,7 @@ export function annotationsReducer(
     }
 
     case saveNonTakeoffAnnotationsSuccess.type: {
-      const newState = { ...state };
+      const newState = cloneDeep( state );
       const oldIndex = newState.annotationGroups.findIndex((a) => a.id === action.payload.id);
       if (oldIndex > -1) {
         newState.annotationGroups.splice(oldIndex, 1);

@@ -3,6 +3,7 @@ import { ResultFilterCategory } from '../../models/result-filter-category';
 import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface ResultFilterState {
   isPanelOpen: boolean;
@@ -104,16 +105,18 @@ const reducer = createReducer<ResultFilterState>(
 );
 
 export function clearSelectedFilter(selectedFilterCategories: Array<ResultFilterCategory>, selectedFilter: string) {
-  for (let index = 0; index < selectedFilterCategories.length; index++) {
-    selectedFilterCategories[index].filterItems = selectedFilterCategories[index].filterItems.filter(
+  const selectedFilterCategoriesClone = cloneDeep(selectedFilterCategories);
+
+  for (let index = 0; index < selectedFilterCategoriesClone.length; index++) {
+    selectedFilterCategoriesClone[index].filterItems = selectedFilterCategoriesClone[index].filterItems.filter(
       (filterName) => filterName !== selectedFilter
     );
-    if (selectedFilterCategories[index].filterItems.length === 0) {
-      selectedFilterCategories.splice(index, 1);
+    if (selectedFilterCategoriesClone[index].filterItems.length === 0) {
+      selectedFilterCategoriesClone.splice(index, 1);
     }
   }
 
-  return selectedFilterCategories;
+  return selectedFilterCategoriesClone;
 }
 
 export function isEmptySelectedFilters(selectedFilterCategories: Array<ResultFilterCategory>) {
