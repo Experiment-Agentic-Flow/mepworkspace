@@ -9,10 +9,10 @@
   </div>
 
   <div class="row tiny" style="margin-bottom: 0px;">{{importFileNameText}}</div>
-  <div class="row align-items-center options" style="margin-bottom: 8px;">
-    <input type="text" class="options text" style="width:836px; padding-left: 8px; border: 1px solid #DDDDDD; cursor: pointer" readonly [id]="id + '-display-filename'" [value]="importOptions.filename" (click)="clickFileDisplayName($event)">
-    <input type="file" style="opacity: 0; width: 0px; margin: 0px; padding: 0px;" [id]="id + '-import-filename'" [name]="id + 'import-filename'" accept="text/*" (change)="onChangeFilename($event)">
-    <label class="browse-button options mt-2" style="cursor: pointer" [for]="id + '-import-filename'" tabindex="0">{{chooseFileText}}</label>
+  <div class="row align-items-center options mt-2" style="margin-bottom: 8px;">
+    <input type="text" class="col options text" style="width:836px; padding-left: 8px; border: 1px solid #DDDDDD; cursor: pointer" readonly [id]="id + '-display-filename'" [value]="importOptions.filename" (click)="clickFileDisplayName($event)">
+    <input type="file" class="col-auto" style="opacity: 0; width: 0px; margin: 0px; padding: 0px;" [id]="id + '-import-filename'" [name]="id + 'import-filename'" accept="text/*" (change)="onChangeFilename($event)">
+    <label class="col-auto browse-button options mt-2" style="cursor: pointer" [for]="id + '-import-filename'" tabindex="0">{{chooseFileText}}</label>
   </div>
 
   <div class="row align-items-center tiny" style="margin-bottom: 32px">
@@ -25,7 +25,7 @@
   <list-manager
     #listmanager
     [id]="id + '-list-manager'"
-    [listHeight]="'430px'"
+    [listHeight]="'335px'"
     [mapToItems]="importOptions.columnHeadings"
     [mappedItems]="importOptions.mappedFieldNames"
     [availableItems]="importOptions.availableFieldDisplayNames"
@@ -34,13 +34,13 @@
     [availableListLabel]="importOptions.availableListLabel"
   ></list-manager>
 
-  <div id="{{id}}-buttons" class="row" style="margin-top: 16px;">
-    <div style="display:inline-block; position: relative; left: 767px">
+  <div id="{{id}}-buttons" class="row justify-content-end" style="margin-top: 16px;">
+    <div class="col-auto pr-4" style="display:inline-block; position: relative;">
       <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" isColorChanged="true"
         width="77px" height="32px" borderRadius="2px" [id]="id + '-cancel'">
       </primary-button>
     </div>
-    <div style="display:inline-block; position: relative; left: 778px">
+    <div class="col-auto" style="display:inline-block; position: relative;">
       <primary-button [text]="importText" (onButton)="onOk()" isButtonMedium="true" [disabled]="okDisabled"
         width="77px" height="32px" borderRadius="2px" [id]="id + '-ok'">
       </primary-button>
