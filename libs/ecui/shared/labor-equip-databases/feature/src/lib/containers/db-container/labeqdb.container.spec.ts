@@ -56,7 +56,7 @@ describe('LabEqDatabasesContainer', () => {
                 HttpClientModule,
                 TranslocoTestingModule,
                 TranslocoLocaleModule.init(),
-                RouterTestingModule.withRoutes([{ path: 'labor/tables/test-1', component: LabEqDatabaseTablesContainer }]),
+                RouterTestingModule.withRoutes([{ path: 'labor/fleets/f1', component: LabEqDatabaseTablesContainer }]),
                 StoreModule.forRoot({})
             ],
             providers: [
