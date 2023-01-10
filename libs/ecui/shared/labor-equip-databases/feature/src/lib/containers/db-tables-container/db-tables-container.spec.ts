@@ -13,10 +13,10 @@ import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
-import { LabEqItem } from '../../models/labeqitemrow';
+import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
-import { TableType } from "../../models/tables";
+import { LabEqDbTableDefinition, TableType } from "../../models/tables";
 
 describe('LabEqDatabaseTablesContainer', () => {
     let component: LabEqDatabaseTablesContainer;
@@ -292,5 +292,21 @@ describe('LabEqDatabaseTablesContainer', () => {
         component.onRateTableDeleteItem(item.id);
         expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
     });
+
+    it('selectedTableRow', () => {
+        component.blendTable = new LabEqDbTableDefinition(TableType.blends, undefined, undefined);
+        component.blendTable.selectedRow = new LabEqItemRow(TableType.blends, undefined);
+        component.selectedTableRow(new LabEqDbTableDefinition(TableType.crews, undefined, undefined));
+        expect(component.blendTable.selectedRow).toBe(undefined);
+
+        component.tradesTable= new LabEqDbTableDefinition(TableType.trades, undefined, undefined);
+        component.crewsTable= new LabEqDbTableDefinition(TableType.crews, undefined, undefined);
+        component.rateTablesTable= new LabEqDbTableDefinition(TableType.rateTables, undefined, undefined);
+        component.blendTable= new LabEqDbTableDefinition(TableType.blends, undefined, undefined);
+        component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, undefined, undefined));
+        expect(component.crewsTable.selectedRow).toBe(undefined);
+        expect(component.rateTablesTable.selectedRow).toBe(undefined);
+        expect(component.blendTable.selectedRow).toBe(undefined);
+    })
 
 });
