@@ -11,14 +11,12 @@ namespace ctui_e2e
     public class AddFolderSteps
     {
         private WebDriverManager _webDriverManager;
-      //  private AssembliesPage _assembliesPage;
         private AssembliesHelper _assembliesHelper;
         string folderName="new";
     public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
-      //_assembliesPage = assembliesPage;
     }
     [When(@"the estimator adds a folder")]
         public void WhenTheEstimatorAddsAFolder()
