@@ -10,9 +10,9 @@ namespace ctui_e2e
     [Binding]
     public class AddFolderSteps
     {
-        private WebDriverManager _webDriverManager;
-        private AssembliesHelper _assembliesHelper;
-        string folderName="newFolderBDD";
+      private WebDriverManager _webDriverManager;
+      private AssembliesHelper _assembliesHelper;
+      public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage)
     {
       _webDriverManager = webDriverManager;
@@ -21,7 +21,7 @@ namespace ctui_e2e
     [When(@"the estimator adds a folder")]
         public void WhenTheEstimatorAddsAFolder()
         {
-           _assembliesHelper.AddFolder(folderName);
+          _assembliesHelper.AddFolder(folderName);
         }
 
         [Then(@"the folder is present in the folders structure")]
@@ -33,13 +33,13 @@ namespace ctui_e2e
         [When(@"the estimator cancel adding a folder")]
         public void WhenTheEstimatorCancelAddingAFolder()
         {
-            _assembliesHelper.CancelAddFolder(folderName);
+          _assembliesHelper.CancelAddFolder(folderName);
         }
 
         [Then(@"the folder is not present in the folders structure")]
         public void ThenTheFolderIsNotPresentInTheFoldersStructure()
         {
-            throw new PendingStepException();
-        }
+          _assembliesHelper.FolderIsNotPresent(folderName, 0);
+    }
     }
 }

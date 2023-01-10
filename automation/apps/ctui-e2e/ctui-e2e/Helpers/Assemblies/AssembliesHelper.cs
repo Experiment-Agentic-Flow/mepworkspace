@@ -25,6 +25,7 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
+      _assembliesPage.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CancelAddFolder(string folderName)
@@ -36,7 +37,13 @@ namespace ctui_e2e.Helpers.Assemblies
     }
     public void FolderIsPresent (string folderName, int indexOfTheFolder)
     {
+      _assembliesPage.WaitForDialogFolderToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(indexOfTheFolder));
+    }
+    public void FolderIsNotPresent(string folderName, int indexOfTheFolder)
+    {
+      _assembliesPage.WaitForDialogFolderToBeInvisible();
+      Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(indexOfTheFolder));
     }
   }
 }

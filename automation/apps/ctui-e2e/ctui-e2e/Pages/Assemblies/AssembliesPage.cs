@@ -21,13 +21,17 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byCreateFolderButton = By.Id("btnCreateFolder");
     private By _byCancelNewFolderButton = By.Id("btnCancelNewFolder");
     private By _byInputField = By.Id("folderName");
-    private By _byFolderName = By.CssSelector(".dx-treelist-cell-expandable[tabindex='0'] > .dx-treelist-text-content");
+    private By _byFolderName = By.ClassName("dx-treelist-text-content");
+    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byDialogFolder = By.CssSelector(".dx-popup-flex-height");
 
     //IWebElements
     //IReadOnlyCollection
     private IReadOnlyCollection<IWebElement> _allFolderNames => WebDriver.FindElements(_byFolderName);
     //Methods
     public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
+    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
+    public void WaitForDialogFolderToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byDialogFolder);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
