@@ -5,9 +5,9 @@
       id="{{ tool.id }}"
       type="button"
       [ngClass]="{
-        disabled: tool.enabled == false,
+        disabled: tool.enabled === false,
         btnactive: tool.state,
-        active: tool.state && tool.type == 'toggle'
+        active: tool.state && tool.type === 'toggle'
       }"
       class="btn btn-light"
       title="{{ tool.state && tool.onName ? tool.onName : tool.name }}"
