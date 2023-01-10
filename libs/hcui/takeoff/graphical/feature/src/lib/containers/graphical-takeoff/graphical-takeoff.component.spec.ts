@@ -689,6 +689,22 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.splitArea.last.size).toEqual(component.defaultCollapsedBottomPanelSplitPixel);
       expect(component.isSplitDisabled).toBeTruthy();
     });
+
+    it('should keep the bottom panel open and set the active bottom panel if panel is open and panel is not equal to the active bottom panel', () => {
+      component.isBottomPanelOpen = true;
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+      fixture.detectChanges();
+
+      takeoffToolbarComponent.auditTrailClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBe(true);
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.AuditTrail);      
+    });
   });
 
   describe('onScaleChanged', () => {

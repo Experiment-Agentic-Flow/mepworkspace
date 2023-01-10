@@ -14,7 +14,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
 // Long path
 import {
-  TwinePersistConfigService,
   Variable,
   VariableValue,
   Formula,
@@ -302,7 +301,6 @@ export async function estCompBeforeEachAsync() {
     providers: [
       { provide: Store },
       { provide: CostLibraryConfig, useValue: {} },
-      { provide: TwinePersistConfigService, useValue: {} },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
       { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
