@@ -15,6 +15,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 describe('AssembliesGridComponent', () => {
   let assembliesFacade: AssembliesFacade;
+  let assembliesService: AssembliesService;
   let fixture: ComponentFixture<AssembliesGridComponent>;
   let component: AssembliesGridComponent;
 
@@ -34,16 +35,15 @@ describe('AssembliesGridComponent', () => {
       getGridOptions: () => mockGridOptions,
     });
 
-    const assembliesServiceStub = MockService(AssembliesService, {
-      getAssemblies: () => of([]),
-    });
-
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.folders$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
+
+    assembliesService = MockService(AssembliesService);
+    spyOnAllFunctions(assembliesService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -56,7 +56,6 @@ describe('AssembliesGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
-        { provide: AssembliesService, useFactory: () => assembliesServiceStub },
         {
           provide: ConfirmationDialog,
           useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
@@ -65,6 +64,10 @@ describe('AssembliesGridComponent', () => {
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
+        },
+        {
+          provide: AssembliesService,
+          useValue: assembliesService,
         },
       ],
     }).compileComponents();
@@ -242,6 +245,9 @@ describe('AssembliesGridComponent', () => {
     });
 
     describe('on selectedFolder$ emits', () => {
+      beforeEach(()=> {
+        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
+      }) 
       it('should call translation to display folder name', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -278,8 +284,6 @@ describe('AssembliesGridComponent', () => {
       });
 
       it('should call AssembliesService to getAssemblies', () => {
-        const assembliesService = TestBed.inject(AssembliesService);
-        const spy = spyOn(assembliesService, 'getAssemblies');
 
         const item = {
           id: '2',
@@ -292,7 +296,7 @@ describe('AssembliesGridComponent', () => {
 
         initializeComponent();
 
-        expect(spy).toHaveBeenCalledWith('2');
+        expect(assembliesService.getAssemblies).toHaveBeenCalledWith('2');
       });
 
       it('should make the spinner visible and put assembliesLoaded on false', () => {
@@ -303,6 +307,7 @@ describe('AssembliesGridComponent', () => {
           path: 'path',
           hasItems: false,
         };
+
         assembliesFacade.selectedFolder$ = new BehaviorSubject<AssemblyFolder>(item);
 
         initializeComponent();
@@ -377,8 +382,7 @@ describe('AssembliesGridComponent', () => {
           assetName: 'name',
         };
 
-        const assembliesService = TestBed.inject(AssembliesService);
-        spyOn(assembliesService, 'getAssemblies').and.returnValue(of([assembly]));
+        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
 
         assembliesFacade.selectedAssembly$ = of(assembly);
         assembliesFacade.selectedFolder$ = of({
@@ -403,8 +407,7 @@ describe('AssembliesGridComponent', () => {
           assetName: 'name',
         };
 
-        const assembliesService = TestBed.inject(AssembliesService);
-        spyOn(assembliesService, 'getAssemblies').and.returnValue(of([assembly]));
+        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
 
         assembliesFacade.selectedAssembly$ = of(null);
         assembliesFacade.selectedFolder$ = of({
@@ -421,7 +424,6 @@ describe('AssembliesGridComponent', () => {
 
   describe('Grid configuration-setupGridOptions', () => {
     it('should set grid configurations', () => {
-      const assembliesService = TestBed.inject(AssembliesService);
       const assembly: Assembly = {
         id: '123',
         path: '',
@@ -431,7 +433,7 @@ describe('AssembliesGridComponent', () => {
         modifiedBy: 'modifiedBy',
         assetName: 'name',
       };
-      spyOn(assembliesService, 'getAssemblies').and.returnValue(of([assembly]));
+      (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
 
       assembliesFacade.selectedAssembly$ = of(assembly);
       assembliesFacade.selectedFolder$ = of({ id: 'testFolder' } as AssemblyFolder);
@@ -569,8 +571,9 @@ describe('AssembliesGridComponent', () => {
           path: 'path',
           hasItems: false,
         };
+        assembliesFacade.selectedFolder$ = of(assemblyFolder);       
+        (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
 
-        assembliesFacade.selectedFolder$ = of(assemblyFolder);
         initializeComponent();
 
         let folderNameItemText = component.gridOptions.toolbarOptions.items[4].text;
@@ -670,8 +673,7 @@ describe('AssembliesGridComponent', () => {
       assetName: 'name',
     };
 
-    const assembliesService = TestBed.inject(AssembliesService);
-    spyOn(assembliesService, 'getAssemblies').and.returnValue(of([assembly]));
+    (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([assembly]));
 
     const assembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.selectedAssembly$ = of(assembly);
@@ -682,8 +684,7 @@ describe('AssembliesGridComponent', () => {
   });
 
   it('hasAssemblies should be false if there are no assemblies', () => {
-    const assembliesService = TestBed.inject(AssembliesService);
-    spyOn(assembliesService, 'getAssemblies').and.returnValue(of(undefined));
+   (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of(undefined));
 
     assembliesFacade.selectedAssembly$ = of(null);
 
@@ -857,8 +858,7 @@ describe('AssembliesGridComponent', () => {
 
   describe('deleteSelectedAssemblyAction', () => {
     it('should enter on success subscription when deleteAssembly was successful', () => {
-      const assembliesService = TestBed.inject(AssembliesService);
-      const deleteAssemblySpy = spyOn(assembliesService, 'deleteAssembly').and.returnValue(of(true));
+      const deleteAssemblySpy = (assembliesService.deleteAssembly as jasmine.Spy).and.returnValue(of(true));
 
       const toastService = TestBed.inject(ToastService);
       const toastServiceSuccessSpy = spyOn(toastService, 'success');
@@ -897,8 +897,7 @@ describe('AssembliesGridComponent', () => {
       const toastService = TestBed.inject(ToastService);
       const toastServiceErrorSpy = spyOn(toastService, 'error');
 
-      const assembliesService = TestBed.inject(AssembliesService);
-      const deleteAssemblySpy = spyOn(assembliesService, 'deleteAssembly').and.returnValue(throwError({ status: 404 }));
+      const deleteAssemblySpy = (assembliesService.deleteAssembly as jasmine.Spy).and.returnValue(throwError({ status: 404 }));
 
       initializeComponent();
 
@@ -1001,7 +1000,6 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-
   describe('onDragStart', () => {
     it('should call selectAssembly from assembliesFacade', () => {
       initializeComponent();
@@ -1080,8 +1078,7 @@ describe('AssembliesGridComponent', () => {
         assetName: 'name',
       };
 
-      const assembliesService = TestBed.inject(AssembliesService);
-      const duplicateAssemblySpy = spyOn(assembliesService, 'duplicateAssembly').and.returnValue(of(assembly));
+      const duplicateAssemblySpy = (assembliesService.duplicateAssembly as jasmine.Spy).and.returnValue(of(assembly));
 
       initializeComponent();
       component.mepGrid = {
@@ -1114,8 +1111,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     it('should enter on error subscription when duplicateAssembly throws error', () => {
-      const assembliesService = TestBed.inject(AssembliesService);
-      const duplicateAssemblySpy = spyOn(assembliesService, 'duplicateAssembly').and.returnValue(
+      const duplicateAssemblySpy = (assembliesService.duplicateAssembly as jasmine.Spy).and.returnValue(
         throwError({ status: 404 })
       );
 
