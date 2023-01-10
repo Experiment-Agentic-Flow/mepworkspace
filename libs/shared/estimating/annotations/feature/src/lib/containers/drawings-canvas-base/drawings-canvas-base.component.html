@@ -188,7 +188,7 @@
       >
       </mep-views-panel>
 
-      <mep-drawings-list-panel *ngIf="showDrawingsListPanel"></mep-drawings-list-panel>
+      <mep-drawings-list-panel *ngIf="showDrawings"></mep-drawings-list-panel>
     </ng-template>
   </mep-slider-panel>
 
@@ -203,6 +203,7 @@
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
+    (drawingsSelected)="onDrawingsSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''">

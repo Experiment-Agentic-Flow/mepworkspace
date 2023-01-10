@@ -125,7 +125,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isFilterAndViewsPanelOpen = false;
   showViews = false;
   showFilters = false;
-  showDrawingsListPanel = false;
+  showDrawings = false;
   isAutoCountPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
@@ -876,19 +876,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.tool?.name === TOOLS.openDrawingsPanel) {
-      this.showDrawingsListPanel = !this.showDrawingsListPanel;
-
-      this.isFilterAndViewsPanelOpen = this.showDrawingsListPanel;
-      this.showFilters = false;
-      this.showViews = false;
-
-      //TODO - translations
-      this.filterAndViewsPanelTitleText = 'Drawings';
-
-      return;
-    }
-
     if (command.tool) {
       // set active style again because it could have been changed by add to run previously
       command.tool.style = this.activeStyle;
@@ -905,7 +892,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
     this.showViews = false;
     this.showFilters = true;
-    this.showDrawingsListPanel = false;
+    this.showDrawings = false;
   }
 
   onViewsSelected(event) {
@@ -913,7 +900,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
     this.showViews = true;
     this.showFilters = false;
-    this.showDrawingsListPanel = false;
+    this.showDrawings = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    //TODO - translations
+    this.filterAndViewsPanelTitleText = 'Drawings';
+
+    this.showDrawings = true;
+    this.showFilters = false;
+    this.showViews = false;
   }
 
   onFilterAndViewsPanelClose() {

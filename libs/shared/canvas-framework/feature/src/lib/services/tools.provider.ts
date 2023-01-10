@@ -71,23 +71,6 @@ export class ToolsProvider {
     };
   }
 
-  get openDrawingsPanel(): CanvasCommand {
-    return {
-      id: 'openDrawingsPanel',
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleMode,
-      category: TOOL_CATEGORY.drawing,
-      executeImmediately: true,
-      name: 'openDrawingsPanel',
-      tool: { name: TOOLS.openDrawingsPanel },
-      state: false,
-      svgIcon: this.assetPath('rename-drawing.svg'),
-      enabled: true,
-      default: true,
-      active: true,
-    };
-  }
-  
   get select(): CanvasCommand {
     return {
       id: 'canvasToolSelect',

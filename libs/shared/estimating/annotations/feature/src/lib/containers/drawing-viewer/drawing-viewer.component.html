@@ -19,6 +19,7 @@
     [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"
     [filterAndViewsPanelTitleText]="filterAndViewsPanelTitleText"
     [showViews]="showViews"
+    [showDrawings]="showDrawings"
     [selectedEstimateId]="selectedEstimateId"
     [activeDrawing]="activeDrawing"
     (cancelTakeoff)="onCancelCurrentTakeoff($event)"
@@ -36,6 +37,7 @@
       (toolSelected)="onToolSelected($event)"
       [detachedMode]="true"
       (viewsSelected)="onViewsSelected($event)"
+      (drawingsSelected)="onDrawingsSelected($event)"
     ></mep-drawing-view-toolbar>
 
     <mep-canvas
