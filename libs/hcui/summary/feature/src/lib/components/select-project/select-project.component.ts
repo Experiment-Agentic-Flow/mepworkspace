@@ -13,12 +13,13 @@ import { take } from 'rxjs/operators';
 export class SelectProjectComponent implements OnInit {
   selectProjectForm: FormGroup;
   selectedProject: ProjectResponse;
+  currentProject: ProjectResponse;
 
   constructor(private projectsFacade: ProjectsFacade, private formBuilder: FormBuilder, private dialogRef: DialogRef) {}
 
   ngOnInit() {
     this.projectsFacade.selectedProject$.pipe(take(1)).subscribe((project) => {
-      this.selectedProject = project;
+      this.selectedProject = this.currentProject = project;
     });
     this.setupSelectProjectForm();
   }
