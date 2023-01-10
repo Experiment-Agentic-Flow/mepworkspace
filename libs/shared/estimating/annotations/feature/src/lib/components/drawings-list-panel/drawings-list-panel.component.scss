@@ -1,0 +1,22 @@
+
+#drawings-list-virtual-scroll,
+cdk-virtual-scroll-viewport {
+    height: 100%;
+}
+
+.drawing-item {
+    margin: 10px;
+
+    .active-drawing {
+        font-weight: 800 !important;
+        color: blue;
+    }
+
+    .drawing-name {
+        font-weight: normal;
+    }
+
+    .scale-name {
+        font-size: 10px;
+    }
+}

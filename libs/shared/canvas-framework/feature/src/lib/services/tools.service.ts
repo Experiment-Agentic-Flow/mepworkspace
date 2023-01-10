@@ -646,8 +646,8 @@ export class ToolsService implements OnDestroy {
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
-    if(this.enableRenderPDFOnCanvas) {
-      tools.push(this.toolsProvider.renderPDFOnCanvas)
+    if (this.enableRenderPDFOnCanvas) {
+      tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
     return tools;
   }

@@ -11,7 +11,7 @@ import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -44,6 +44,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   isFilterAndViewsPanelOpen = false;
   selectedEstimateId = null;
   showViews = false;
+  showDrawings = false;
   tabs = [
     {
       name: 'tab1',
@@ -235,6 +236,16 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
     this.showViews = true;
+    this.showDrawings = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    //TODO - translations
+    this.filterAndViewsPanelTitleText = 'Drawings';
+
+    this.showDrawings = true;
+    this.showViews = false;
   }
 
   onCancelCurrentTakeoff(id) {
