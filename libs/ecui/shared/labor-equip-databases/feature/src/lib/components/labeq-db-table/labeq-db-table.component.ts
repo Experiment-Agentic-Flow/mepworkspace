@@ -315,25 +315,27 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   saveUserSettings() {
     let anyNonDefaults = (!this.table.isVisible || (this.table.isResizable && this.table.containerDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault));
+    if (anyNonDefaults)
+      this.saveUserSettingsNonDefaults()
+  }
 
-    if (anyNonDefaults) {
-      if (!this.userSettings.page)
-        this.userSettings.page = { tableHeights: {}, closedTables: {} };
-      else {
-        if (!this.userSettings.page.tableHeights)
-          this.userSettings.page.tableHeights = {};
+  saveUserSettingsNonDefaults() {
+    if (!this.userSettings.page)
+      this.userSettings.page = { tableHeights: {}, closedTables: {} };
+    else {
+      if (!this.userSettings.page.tableHeights)
+        this.userSettings.page.tableHeights = {};
 
-        if (!this.userSettings.page.closedTables)
-          this.userSettings.page.closedTables = {};
-      }
-
-      if (this.table.isResizable) {
-        this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
-        this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
-      }
-
-      this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
+      if (!this.userSettings.page.closedTables)
+        this.userSettings.page.closedTables = {};
     }
+
+    if (this.table.isResizable) {
+      this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
+      this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
+    }
+
+    this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
   }
 
 

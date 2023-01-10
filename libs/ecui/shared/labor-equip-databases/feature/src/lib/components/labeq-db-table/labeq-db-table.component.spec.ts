@@ -110,6 +110,7 @@ describe('LabEqDbTableComponent', () => {
 
     it('should create the component', () => {
         expect(component).toBeTruthy();
+        component.ngOnInit();
     });
 
     describe('onTextEditChanged', () => {
@@ -561,16 +562,16 @@ describe('LabEqDbTableComponent', () => {
       settings.page.closedTables = undefined;
       settings.page.tableHeights = undefined;
   
-      component.saveUserSettings();
+      component.saveUserSettingsNonDefaults();
   
       tableTrades.isVisible = false;
       settings.page.closedTables = {};
       settings.page.closedTables[TableType.trades] = true;
-      component.saveUserSettings();
+      component.saveUserSettingsNonDefaults();
   
       settings.page.tableHeights = {};
       settings.page.tableHeights[TableType.trades] = "1px";
-      component.saveUserSettings();
+      component.saveUserSettingsNonDefaults();
     });
   
     it("resizeObserverCallback", () => {

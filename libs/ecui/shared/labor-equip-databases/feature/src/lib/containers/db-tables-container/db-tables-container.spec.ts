@@ -18,7 +18,7 @@ import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { TableType } from "../../models/tables";
 
-describe('LabEqDatabaseTablesContainer', () => {
+describe(LabEqDatabaseTablesContainer.name, () => {
     let component: LabEqDatabaseTablesContainer;
     let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 

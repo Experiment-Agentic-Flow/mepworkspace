@@ -91,6 +91,10 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     //this.isEquipment = idAndType.labEqType === LabEqType.Equipment;
   }
 
+  get databaseId(): string {
+    return this.database?.id;
+  }
+
   setDatabase(database: LabEqDbDto) {
     this.database = database;
     if (this.database) {
@@ -134,7 +138,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.database.name))
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name))
     );
   }
 
@@ -160,7 +164,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onTradeCreateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
-    dto.databaseId = this.database.id;
+    dto.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createTrade(dto);
     this.updateLastModifiedDate();
@@ -187,7 +191,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqCrewDto;
-    updatedItem.databaseId = this.database.id;
+    updatedItem.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createCrew(updatedItem);
     this.updateLastModifiedDate();
@@ -219,7 +223,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onRateTableCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqRateTableDto;
-    updatedItem.databaseId = this.database.id;
+    updatedItem.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createRateTable(updatedItem);
     this.updateLastModifiedDate();
@@ -249,7 +253,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onBlendedRateTableCreate(item: LabEqItem) {
     const blendedRateTable = item as LabEqBlendedRateTableDto;
-    blendedRateTable.databaseId = this.database.id;
+    blendedRateTable.databaseId = this.database?.id;
 
     this.labEqDbsFacade.createBlendedRateTable(blendedRateTable);
     this.updateLastModifiedDate();
