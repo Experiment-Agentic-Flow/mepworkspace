@@ -11,7 +11,9 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaResult } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
+import { VariableValue } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
+import { FormulaTools } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula-tools';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,

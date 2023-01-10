@@ -17,6 +17,7 @@ import {
   Variable,
   Formula,
   FormulaResult,
+  FormulasModule
 } from '@hcworkspace/ecui/shared/formulas/feature';
 import {
   SystemwbsesFacade,
@@ -55,7 +56,6 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
@@ -130,7 +130,6 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;

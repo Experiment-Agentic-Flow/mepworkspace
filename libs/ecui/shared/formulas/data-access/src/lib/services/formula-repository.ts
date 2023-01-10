@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { FormulaDto, Formula, FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaDto, Formula, FormulaMetaData } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first} from 'rxjs/operators';
 import { FormulaService } from './formula.service';
