@@ -10,7 +10,7 @@
     }"
     *ngFor="let prop of properties; let i = index"
   >
-    <label id="property{{ i }}" class="property-label" 
+    <label id="property{{ i }}" class="property-label"
       >{{ t(prop.translationKey)
       }}<span *ngIf="prop.translationKey.includes(diameter)" id="diameterSign{{ i }}" class="center-icon">
         {{ diameterSign }}</span
