@@ -12,7 +12,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 export class CreateBomComponent implements OnInit {
 
   textVisible = true;
-  isDropZoneActive = false;
+  isDropZoneActive = true;
   createBomForm: FormGroup;
   fileName: string;
   mockDropdownList = [
@@ -25,8 +25,6 @@ export class CreateBomComponent implements OnInit {
   constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {
 
     this.uploadFile = this.uploadFile.bind(this);
-    this.onDropZoneEnter = this.onDropZoneEnter.bind(this);
-    this.onDropZoneLeave = this.onDropZoneLeave.bind(this);
    }
 
   ngOnInit(): void {
@@ -75,16 +73,6 @@ export class CreateBomComponent implements OnInit {
   uploadFile(e): void{
     this.fileName = e.value[0].name
     this.textVisible = false;
-  }
-
-  onDropZoneEnter(e): void{
-    if (e.dropZoneElement.id === 'dropzone')
-    { this.isDropZoneActive = true; }
-  }
-
-  onDropZoneLeave(e): void{
-    if (e.dropZoneElement.id === 'dropzone')
-    { this.isDropZoneActive = false; }
   }
 
   onCancelClick(): void {
