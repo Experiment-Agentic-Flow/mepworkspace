@@ -8,6 +8,7 @@ import {
   BomConfig,
   SxuiProcurementProjectsDataAccessModule,
   ProcurementProjectsService,
+  DistributorIntegrationConfig,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   SxuiProcurementProjectsFeatureModule,
@@ -70,6 +71,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
+import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -152,6 +154,10 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     {
       provide: BomConfig,
       useValue: bomConfig,
+    },
+    {
+      provide: DistributorIntegrationConfig,
+      useValue: distributorIntegrationConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {

@@ -83,4 +83,32 @@ describe('Projects Reducer', () => {
       expect(result.selectedBom).toBeNull();
     });
   });
+
+  describe('load erpRegistrations', () => {
+    it('should set state on loaderpRegistrationsSuccess', () => {
+      const bomsResponse = [{ bomName: 'Test BOM' }] as any;
+      const selectedBom = { name: 'selected-bom'} as any;
+      const distributorsResponse = [
+        { name: 'First Distributor', relationshipId: '1' },
+        { name: 'Second Distributor', relationshipId: '2' },
+      ] as any[];
+
+      const initialState = {
+        boms: bomsResponse,
+        selectedBom: selectedBom,
+        myDistributors: distributorsResponse
+      };
+
+      const action = SxuiProjectsActions.loadErpRegistrationsSuccess();
+      const result = reducer(initialState as any, action);
+
+      expect(result.boms.length).toEqual(bomsResponse.length);
+      expect(result.boms[0]).toEqual({ bomName: bomsResponse[0].bomName } as any);
+
+      expect(result.selectedBom).toEqual(selectedBom);
+
+      expect(result.myDistributors.length).toEqual(distributorsResponse.length);
+      expect(result.myDistributors[1]).toEqual({ name: distributorsResponse[1].name, relationshipId:distributorsResponse[1].relationshipId } as any);
+    });
+  });
 });
