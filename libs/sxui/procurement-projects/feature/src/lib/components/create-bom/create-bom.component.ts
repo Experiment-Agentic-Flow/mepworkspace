@@ -14,6 +14,7 @@ export class CreateBomComponent implements OnInit {
   textVisible = true;
   isDropZoneActive = false;
   createBomForm: FormGroup;
+  fileName: string;
   mockDropdownList = [
     "test1",
     "test1"
@@ -72,7 +73,7 @@ export class CreateBomComponent implements OnInit {
   }
 
   uploadFile(e): void{
-    let fileName = e.value[0].name
+    this.fileName = e.value[0].name
     this.textVisible = false;
   }
 

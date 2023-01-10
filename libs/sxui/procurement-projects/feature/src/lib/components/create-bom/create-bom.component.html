@@ -89,12 +89,15 @@
 
     <div fxLayout="row" fxFlex="100">
       <div id="dropzone" fxFlex="auto" [ngCLass]="isDropZoneActive ? ['dropzone-active'] : ['dx-theme-border-color']">
-        <div *ngIf="textVisible">
+        <div *ngIf="textVisible; else elseBlock">
           <img id="uploadFile" src="assets/icons/uploadFile.svg"/>
           <h2>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.dragFileText')}}</h2>
           <br>
           <h6>{{ t('procurementProjects.projectDetails.bomListGrid.createBomDialog.supportedFilesText')}}</h6>
         </div>
+        <ng-template #elseBlock>
+          <h2>{{fileName}}</h2>
+        </ng-template>
         <dx-file-uploader
         #fileUploader
         dialogTrigger="#dropzone"
