@@ -60,4 +60,28 @@ describe('TakeoffServiceEstimateItem', () => {
         badDto.secondaryPayload = '"itemDescription"';
         ei = TakeoffServiceEstimateItem.getEstimateItem(badDto);*/
       });
+
+      it('should reassign isNormalItem as true if the assembly header and member ids are defined', () => {
+        let ei: EstimateItem;
+        let estItem =  new EstimateItem("EstimateId", 'EstItemId');
+        estItem.assemblyHeaderId = '124';
+        estItem.assemblyMemberId = '977';
+
+        ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
+
+        expect(ei.id).toBe(estItem.id);
+        expect(ei.isNormalItem).toBeTruthy();
+      });
+
+      it('should reassign isNormalItem as false if the assembly header have id and member is not have id', () => {
+        let ei: EstimateItem;
+        let estItem =  new EstimateItem("EstimateId", 'EstItemId');
+        estItem.assemblyHeaderId = '124';
+        estItem.assemblyMemberId = '';
+
+        ei = TakeoffServiceEstimateItem.getEstimateItem(estItem);
+
+        expect(ei.id).toBe(estItem.id);
+        expect(ei.isNormalItem).toBeFalsy();
+      })
 });
