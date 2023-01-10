@@ -1660,7 +1660,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           { id: 'layerId1', nodeName: 'Layer1' },
           { id: 'layerId2', nodeName: 'Layer2' },
         ]);
-        stateService.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
