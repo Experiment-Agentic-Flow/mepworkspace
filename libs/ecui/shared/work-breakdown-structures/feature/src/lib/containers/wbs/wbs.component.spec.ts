@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
-import { JsonPatch, TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsComponent } from './wbs.component';
@@ -342,7 +342,6 @@ describe('WbsComponent', () => {
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },

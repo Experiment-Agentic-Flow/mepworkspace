@@ -30,14 +30,6 @@ describe('SortingColumnHeaderComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-
-        // //{ provide: Router, useValue: { url: 'projects' }  },
-        // {
-        //   provide: TwinePersistConfigService,
-        //   useValue: {
-        //     estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate'
-        //   }
-        // }
       ]
     }).compileComponents();
   });
