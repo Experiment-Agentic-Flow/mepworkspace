@@ -1,19 +1,22 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import {
-  AssembliesFacade,
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
+  AssembliesFacade,
   AssetManagerService,
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { Router } from '@angular/router';
-import { StateService } from '../../application-services/state.service';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+
+import { StateService } from '../../application-services/state.service';
 
 export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = DiscriminatorIndustry.Electrical;
 
@@ -36,12 +39,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   isSpinnerVisible$: Observable<boolean>;
   access3DViewer: boolean;
   private hasUnsavedChanges = false;
+  leaveDialog: {
+    afterClosed$: Observable<boolean>;
+  };
 
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
     private stateService: StateService,
-    private router: Router
+    private router: Router,
+    private mepDialogService: MepDialogService,
+    private translocoService: TranslocoService
   ) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -57,16 +65,28 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    let result = false;
-    if (this.hasUnsavedChanges) {
-      if (window.confirm('Are you sure?')) {
-        result = true;
-      }
-    } else {
-      result = true;
+    if (!this.hasUnsavedChanges) {
+      return true;
     }
 
-    return result;
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+
+    if (!this.leaveDialog) {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
+        message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
+        primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveBtn'),
+        secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayBtn'),
+      });
+      this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
+    }
+
+    this.leaveDialog.afterClosed$.subscribe((dialogResult) => {
+      this.leaveDialog = null;
+      navigateAway$.next(dialogResult);
+    });
+
+    return navigateAway$;
   }
 
   ngAfterViewInit(): void {
@@ -183,7 +203,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser
   //https://wesleygrimes.com/angular/2019/03/29/making-upgrades-to-angular-ngondestroy.html
   @HostListener('window:beforeunload')
-  ngOnDestroy(): void {    
+  ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.assembliesFacade.clearInMemoryDatabase();
   }
