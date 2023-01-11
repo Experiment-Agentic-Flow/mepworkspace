@@ -194,7 +194,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
         if(option && this.tabPressed) {
             let index = this.suggestions.findIndex((suggestion) => this.suggestionToTextInputValue(suggestion) === this.textInput.value);
-            this.textInput.value = this.searchProvider.suggestions[index].text;
+            const value = this.searchProvider.suggestions[index].text;
+            if (value) {
+              this.textInput.value = this.searchProvider.suggestions[index].text;
+            }
             // Commenting the below code because of MEPTW-4222
             // if (this.searchProvider.suggestions[0].namedValue.name) {                
             //     this.textInput.value = this.searchProvider.suggestions[0].namedValue.name;
