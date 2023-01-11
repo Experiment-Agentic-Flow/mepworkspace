@@ -243,6 +243,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
+  isAutoCountSearchPopupShown: boolean;
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
@@ -1557,6 +1559,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onCloseAutoCountSearchPattern(searchId: string): void {
+    this.isAutoCountSearchPopupShown = false;
     this.isAutoCountSearchPatternVisibleSubject.next(false);
 
     if (searchId) {
@@ -1771,5 +1774,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
+  }
+
+  onShown() {
+    this.isAutoCountSearchPopupShown = true;
   }
 }

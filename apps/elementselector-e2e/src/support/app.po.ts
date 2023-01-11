@@ -29,7 +29,7 @@ export class AppPage {
   computeUrl(
     accessToken: string,
     page?: string,
-    productType?: string,
+    openMode?: string,
     trimbleId?: string,
     editMode?: string,
     discipline?:string,
@@ -39,7 +39,7 @@ export class AppPage {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
-    url += productType ? 'openmode=' + productType + '&' : this.stringEmpty;
+    url += openMode ? 'openmode=' + openMode + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId + '&' : this.stringEmpty;
     url += editMode ? 'editmode=' + editMode + '&' : this.stringEmpty;   
     url += discipline ? 'discipline=' + discipline + '&' : this.stringEmpty;

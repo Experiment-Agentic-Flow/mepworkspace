@@ -11,6 +11,8 @@
         id="createSearchNameInput"
         class="theme-input"
         name="createSearchNameInput"
+        mepAutoSelect
+        [autoSelect]="shouldSelectNameInput"
         [(ngModel)]="searchName"
         [placeholder]="t('namePlaceholder')"
       />
