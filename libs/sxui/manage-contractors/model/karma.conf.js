@@ -5,12 +5,20 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('sxui/manage-contractors/model');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../coverage/libs/sxui/manage-contractors/model'),
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 99,
+          branches: 100,
+          functions: 98,
+          lines: 99,
+        },
+      },
     },
   });
 };
