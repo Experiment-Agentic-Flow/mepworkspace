@@ -11,7 +11,7 @@ import { MockSubscriptionService } from '../../../src/testing/mocks/mock-subscri
 import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
 import { MockVersionService } from '../../../src/testing/mocks/mock-version-service';
 import { AboutComponent } from '../home/components/about/about.component';
-import { ProfileComponent } from '../home/components/profile/profile.component';
+import { ProfileComponent } from '../shared/profile/profile.component';
 import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';

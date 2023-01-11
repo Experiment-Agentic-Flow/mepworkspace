@@ -6,6 +6,7 @@ export interface ISearchPanelComponent {
   selectedSearchProviderId: string | null;
   isFilterIconVisible: boolean;
   isResultFilteringActive: boolean;
+  isResultFilteringEnabled: boolean;
   isResultFilterApplied: boolean;
 
   clearSearch: EventEmitter<void>;

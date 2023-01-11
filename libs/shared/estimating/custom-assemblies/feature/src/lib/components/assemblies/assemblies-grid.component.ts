@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -23,7 +23,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
-  
+
   displayFolderNameToolbarItem: MEPToolbarItem = {
     location: 'before',
   };
@@ -37,6 +37,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   toolbarItems = [];
   draggedRowIndex = -1;
   private folderNameItem: MEPToolbarItem;
+  assembliesLoaded = false;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -60,19 +61,15 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      this.clearDataSource();
+      this.selectedFolderId = folder?.id;
+      this.assembliesLoaded = false;
       if (folder) {
-        this.selectedFolderId = folder.id;
-        this.isSpinnerVisible = true;
-        // hasAssemblies is set as true because when selecting a folder with considerate number of assemblies
-        // the message with no assemblies would appear until the grid it's populated with data
-        this.hasAssemblies = true;
+        this.isSpinnerVisible = true;        
         this.setupDataSource(this.selectedFolderId);
         this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: folder.folderName,
         });
-      } else {
-        this.selectedFolderId = null;
-        this.clearDataSource();
       }
     });
 
@@ -125,7 +122,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   duplicateSelectedAssembly(assemblyId: string) {
     this.isSpinnerVisible = true;
-    this.assembliesService.duplicateAssembly(assemblyId).subscribe(
+    this.assembliesService.duplicateAssembly(assemblyId).pipe(take(1)).subscribe(
       (item) => {
         let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
         let assembliesNew = [item];
@@ -145,9 +142,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setupDataSource(folderId) {
     this.assembliesService
-      .getAssembliesGridDataSource(folderId)
+      .getAssemblies(folderId)
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
       .subscribe(([data, selectedAssembly]) => {
+        this.assembliesLoaded = true;
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
         const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
@@ -162,7 +160,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       });
   }
 
-  clearDataSource() {
+  private clearDataSource() {
     this.isSpinnerVisible = false;
     this.hasAssemblies = false;
     if (this.gridOptions) {
@@ -183,6 +181,22 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       columnRenderingMode: 'virtual',
     });
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
+              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
+          )
+        ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editAssembly();
+        },
+        id: 'editAssembly',
+        templateCssClass: 't-input-icon t-input-icon-new ticons ticons-edit action-icon',
+      },
       {
         ...defaultCustomButtonToolbarItem,
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
@@ -274,5 +288,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.folderNameItem = this.createDisplayFolderNameToolbarItem({
       cssClass: 'displayFolderName',
     });
+  }
+
+  private editAssembly() {
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
   }
 }

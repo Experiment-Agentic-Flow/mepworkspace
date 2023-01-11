@@ -182,22 +182,6 @@ export class AssembliesEffects {
     )
   );
 
-  getAssembly$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.getAssembly),
-      switchMap((action) =>
-        this.assetManagerService.getAssembly(action.name).pipe(
-          map(() => {
-            return AssembliesActions.getAssemblySuccess();
-          }),
-          catchError((error) => {
-            this.toastService.error(error.message);
-            return of(AssembliesActions.getAssemblyFailure({ error }));
-          })
-        )
-      )
-    )
-  );
 
   createAssembly$ = createEffect(() =>
     this.actions$.pipe(

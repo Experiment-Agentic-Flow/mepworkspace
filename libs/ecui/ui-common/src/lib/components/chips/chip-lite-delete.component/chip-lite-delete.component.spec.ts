@@ -10,12 +10,12 @@ describe('ChipLiteDeleteComponent', () => {
   let component: ChipLiteDeleteComponent;
   let fixture: ComponentFixture<ChipLiteDeleteComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ChipLiteDeleteComponent],
       imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipLiteDeleteComponent);
