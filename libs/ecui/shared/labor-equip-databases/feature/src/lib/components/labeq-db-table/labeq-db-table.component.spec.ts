@@ -128,8 +128,10 @@ describe('LabEqDbTableComponent', () => {
                 fieldName: 'name',
                 newValue: 'test-item-updated'
             };
+            component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
             expect(spy).toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(true);
         });
 
         it('should emit updateItem', () => {
@@ -146,8 +148,10 @@ describe('LabEqDbTableComponent', () => {
                 fieldName: 'name',
                 newValue: 'test-item-updated'
             };
+            component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
             expect(spy).toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should not emit createItem or updateItem when code is empty', () => {
@@ -170,10 +174,12 @@ describe('LabEqDbTableComponent', () => {
                 newValue: 'test-item'
 
             };
+            component.table.items = [eventOrg.row];
             component.table.hasCodeField = true;
             component.onTextEditChanged(eventOrg);
             expect(updateItemSpy).not.toHaveBeenCalled();
             expect(createItemSpy).not.toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(true);
         });
     });
 
@@ -258,8 +264,10 @@ describe('LabEqDbTableComponent', () => {
 
     describe('createLabEqItemRow', () => {
         it('should create LabEqItemRow for trades', () => {
+            component.duplicateItem = undefined;
             const result = component.createLabEqItemRow();
             expect(result).toBeInstanceOf(LabEqItemRow);
+            expect(component.newLabEqItemRow).toBeInstanceOf(LabEqItemRow)
         });
         it('should create LabEqItemRow for crews', () => {
             const result = component.createLabEqItemRow();
@@ -358,6 +366,8 @@ describe('LabEqDbTableComponent', () => {
             const item = component.table.items[1];
             component.deleteLabEqItemRow(item);
             //expect(component.table.selectedId).toBe("item3");
+            expect(component.newLabEqItemRow).toBe(undefined);
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should assign previous item as selectedId', () => {
@@ -418,9 +428,23 @@ describe('LabEqDbTableComponent', () => {
 
             component.table.selectedRow.nameLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = 'name';
-            expect(component.disableCreateButton).toBe(false);
-           
+            expect(component.disableCreateButton).toBe(false);           
         });
+        it('disableTableCreateButton', () => {
+            component.newLabEqItemRow = undefined;
+            component.disableTableCreateButton(true);
+            expect(component.disableCreateButton).toBe(true);
+
+            component.newLabEqItemRow = new LabEqItemRow(TableType.crews, undefined, undefined);
+            component.newLabEqItemRow.isNewItem = true;
+            component.disableTableCreateButton(false);
+            expect(component.disableCreateButton).toBe(true);
+
+            component.newLabEqItemRow = new LabEqItemRow(TableType.trades, undefined, undefined);
+            component.newLabEqItemRow.isNewItem = false;
+            component.disableTableCreateButton(false);
+            expect(component.disableCreateButton).toBe(false);
+        })
     });
 
     //TODO: This need to revisit

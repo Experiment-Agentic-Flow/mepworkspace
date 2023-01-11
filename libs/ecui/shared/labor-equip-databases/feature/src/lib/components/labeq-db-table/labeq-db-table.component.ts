@@ -47,6 +47,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   private focusHelper = new FocusHelper();
   public showHeaderCard = false;
   disableCreateButton = false;
+  newLabEqItemRow: LabEqItemRow;
   private translationLanguageChanged: TranslationLanguageChanged;  
   public tableDivObserver : { disconnect: () => void, observe:(HTMLElement) => void};
   
@@ -81,7 +82,21 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
             let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto);
             this.table.items.push(newLabEqItem);
           }
+          if ( this.newLabEqItemRow && this.newLabEqItemRow.id ===labEqDbDto.id) {
+            this.newLabEqItemRow = undefined;
+            this.disableCreateButton = false;
+          }
         });
+
+        if (this.newLabEqItemRow && this.newLabEqItemRow.isNewItem) {
+          const newItem = this.table.items.find(i => i.id === this.newLabEqItemRow.id)
+          if (!newItem) {
+            this.table.items.push(this.newLabEqItemRow);
+          }
+          if (items.length === 0) {
+            this.table.items.push(this.newLabEqItemRow);
+          }
+        }
 
         if (this.tableType === TableType.databases) {
           let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
@@ -258,6 +273,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (duplicateFromRow && this.duplicateItem)
       this.duplicateItem.emit(newLabEqItemRow.labEqItem);
 
+    if(!duplicateFromRow) {
+      this.disableCreateButton = true;
+      this.newLabEqItemRow = newLabEqItemRow;
+    }
+
     return newLabEqItemRow;
   }
 
@@ -369,11 +389,13 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (row.isNewItem) {
       // wait, it's a new item (never created in service) so nothing to do, actually
       this.removeItemRow(row);
+      this.newLabEqItemRow = undefined;
+      this.disableCreateButton = false;
     } else {
       if (this.deleteItem)
         this.deleteItem.emit(row.labEqItem.id);
 
-      this.removeItemRow(row);
+        this.removeItemRow(row);
     }
   }
 
@@ -438,6 +460,12 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
           this.createItem.emit(row.labEqItem);
       }
     }
+    let isNewItem = table.items.find(i => i.isNewItem)
+    if (isNewItem) {
+      this.disableCreateButton = true;
+    } else {
+      this.disableCreateButton = false;
+    }
   }
 /*
   updateFieldToService(row: LabEqItemRow) {
@@ -457,10 +485,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 */
 
-  get isCreateDisableButton(): boolean {
-    if(this.table.selectedRow && (this.table.selectedRow.codeLogic.hasValue || (this.table.tableType === TableType.databases && this.table.selectedRow.nameLogic.hasValue)) && this.disableCreateButton){
+  disableTableCreateButton(eve: boolean) {
+    if (eve || this.newLabEqItemRow && this.newLabEqItemRow.isNewItem) {
+      this.disableCreateButton = true;
+    } else if (!eve && this.newLabEqItemRow && !this.newLabEqItemRow.isNewItem) {
       this.disableCreateButton = false;
     }
-    return this.disableCreateButton;
   }
 }
