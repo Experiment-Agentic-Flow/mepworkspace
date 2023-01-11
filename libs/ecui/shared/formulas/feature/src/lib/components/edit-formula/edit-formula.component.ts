@@ -22,9 +22,7 @@ import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { Formula, FormulaDto, FormulaMetaData } from '../../dto/formula';
-import { Variable } from '../../dto/variable';
-import { FormulaTools } from '../../dto/formula-tools';
+import { Formula, FormulaDto, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({
   selector: 'twineworkspace-edit-formula',

@@ -1,5 +1,5 @@
 import { FormulaEngineManager } from './formulaengine-manager';
-import { Formula, Variable, VariableValue, FormulaMetaData, FormulaTools } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula, Variable, VariableValue, FormulaMetaData, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitBase, UnitDto, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';

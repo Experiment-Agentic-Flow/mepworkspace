@@ -6,7 +6,7 @@ import { EstimateItem } from "../../data/EstimateItem";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { CostItem } from "../../data/CostItem";
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { Formula } from "libs/ecui/shared/formulas/feature/src/lib/dto/formula";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/Estimate";
 
 

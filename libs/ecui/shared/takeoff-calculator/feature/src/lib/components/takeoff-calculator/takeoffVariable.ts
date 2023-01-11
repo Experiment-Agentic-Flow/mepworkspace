@@ -1,4 +1,4 @@
-import { Variable } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 
 export class TakeoffVariable {

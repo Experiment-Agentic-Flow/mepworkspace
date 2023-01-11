@@ -1,7 +1,5 @@
 import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import { Formula, FormulaMetaData  } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
-import { Variable } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
-import { FormulaTools } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula-tools';
+import { Formula, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
   AssembliesFacade,

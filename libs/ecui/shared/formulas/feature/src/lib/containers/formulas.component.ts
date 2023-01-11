@@ -1,6 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { Formula, } from '../dto/formula';
-import { Variable } from '../dto/variable';
+import { Formula, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';

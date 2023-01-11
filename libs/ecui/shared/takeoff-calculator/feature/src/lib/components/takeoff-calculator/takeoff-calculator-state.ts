@@ -1,6 +1,5 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { Formula, FormulaMetaData, FormulaResult } from "libs/ecui/shared/formulas/feature/src/lib/dto/formula";
-import { Variable, VariableValue } from "libs/ecui/shared/formulas/feature/src/lib/dto/variable";
+import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue} from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { FormulaEngineManager } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager";

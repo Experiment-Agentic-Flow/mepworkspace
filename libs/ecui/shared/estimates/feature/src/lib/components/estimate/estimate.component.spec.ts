@@ -16,9 +16,8 @@ import { EstimateComponent, PtbItemNames } from './estimate.component';
 import {
   Variable,
   Formula,
-  FormulaResult,
-  FormulasModule
-} from '@hcworkspace/ecui/shared/formulas/feature';
+  FormulaResult
+} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
@@ -130,6 +129,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
+import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;

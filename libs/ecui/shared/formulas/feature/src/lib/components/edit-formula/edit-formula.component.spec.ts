@@ -13,8 +13,7 @@ import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shar
 import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FormulaMetaData } from '../../dto/formula';
-import { Variable } from '../../dto/variable';
+import { FormulaMetaData, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;

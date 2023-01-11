@@ -1,4 +1,4 @@
-import { Variable } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { Wbs as WbsVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../assemblyMember';
 import { AssemblyDto } from '../assembly';

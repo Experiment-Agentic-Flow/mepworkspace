@@ -21,7 +21,7 @@ import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem";
-import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 // tslint:disable: member-ordering

@@ -11,8 +11,7 @@ import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/form
 import { formulaRepositoryStub, formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
 import { FormulaRowComponent } from '../components/formula-row/formula-row.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { Formula } from '../dto/formula';
-import { Variable } from '../dto/variable';
+import { Formula, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 
 describe('FormulasComponent', () => {
   let component: FormulasComponent;

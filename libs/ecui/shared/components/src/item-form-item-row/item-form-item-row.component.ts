@@ -17,7 +17,7 @@ import {
   FormatParse,
   TranslationLanguageChanged
 } from '@hcworkspace/ecui/utils-common';
-import { Formula } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import {
   ItemRow,

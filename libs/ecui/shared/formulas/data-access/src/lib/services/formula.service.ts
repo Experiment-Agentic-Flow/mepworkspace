@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
-import { FormulaDto } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaDto } from '@hcworkspace/ecui/shared/formulas/model';
 import { Observable } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 

@@ -13,7 +13,7 @@ import {
   BrowserListItem,
   BrowserListWbsItem,
 } from './estimate-model';
-import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('EstimateModel', () => {
