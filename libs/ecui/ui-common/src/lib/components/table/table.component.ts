@@ -65,6 +65,7 @@ export class TableComponent implements OnInit {
   @Input() getRowInfo: TableGetRowInfo;
   @Input() findState: FindState;
   @Input() breadcrumbItems: BreadcrumbItem[] = [];
+  @Input() simulateNextInputControlOnEnter = false;
 
   initialSortFieldName: string;
   @Input('initialSortFieldName') set setInitialSortFieldName(value: string) {
@@ -633,13 +634,13 @@ export class TableComponent implements OnInit {
 
       for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);
-        if ( ! logic)
-            return false;
+        if ( ! logic) 
+          return false;
 
-        let thisCellHasAnError = !!logic.errorCode;
-        if (thisCellHasAnError)
+          let thisCellHasAnError = !!logic.errorCode;
+        if (thisCellHasAnError) 
             return false;
-      }
+        }
 
       const anyRowErrors = this._rowCollection.any(elem => {
           let rowIndex = this._rowCollection.indexOf(elem);

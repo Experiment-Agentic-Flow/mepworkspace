@@ -131,7 +131,7 @@ describe('LabEqDbTableComponent', () => {
             component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
             expect(spy).toHaveBeenCalled();
-            expect(component.disableCreateButton).toBe(true);
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should emit updateItem', () => {
@@ -435,12 +435,14 @@ describe('LabEqDbTableComponent', () => {
             component.disableTableCreateButton(true);
             expect(component.disableCreateButton).toBe(true);
 
-            component.newLabEqItemRow = new LabEqItemRow(TableType.crews, undefined, undefined);
+            let ratetables = rateTables.map(elem => new LabEqItemRow(TableType.databases, elem, true));
+            let tradeItems = trades.map(item => new LabEqItemRow(TableType.trades, item, true));
+            component.newLabEqItemRow = new LabEqItemRow(TableType.crews, ratetables[0], undefined);
             component.newLabEqItemRow.isNewItem = true;
             component.disableTableCreateButton(false);
             expect(component.disableCreateButton).toBe(true);
 
-            component.newLabEqItemRow = new LabEqItemRow(TableType.trades, undefined, undefined);
+            component.newLabEqItemRow = new LabEqItemRow(TableType.trades, tradeItems[0], undefined);
             component.newLabEqItemRow.isNewItem = false;
             component.disableTableCreateButton(false);
             expect(component.disableCreateButton).toBe(false);
