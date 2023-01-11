@@ -296,35 +296,14 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  private createOrders(isDigital: boolean) {
+  private createOrder(items: CreateOrderLineViewModel[]) {
     this.isBusy = true;
     this.stateService.createOrders({
       projectId: this.selectedProject.id,
       projectName: this.selectedProject.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
-      items: [
-        ...this.selectedRows$.value
-          .filter((row) => !!row.supplierName?.trim())
-          .map(
-            (row) =>
-              <CreateOrderLineViewModel>{
-                bomLineId: row.id,
-                catalogNumber: row.catalogNumber,
-                componentId: row.componentId,
-                currency: 'USD',
-                description: row.description,
-                manufacturer: row.manufacturerName,
-                quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
-                size: row.size,
-                supplierId: row.supplierId,
-                supplierName: row.supplierName,
-                unitPrice: row.unitPrice,
-                uom: row.priceQuantity,
-                isDigital: isDigital,
-              }
-          ),
-      ],
+      items: items
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -339,21 +318,32 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   getIsDigitalOrder() {
-    this.selectedRows$.value.map((row) => {
+    let isDigital: boolean
+    let items: CreateOrderLineViewModel[] = [];
+
+    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
       let erpRegistration = JSON.parse(localStorage.getItem('erpRegistration'));
 
       if(erpRegistration.supplierId === row.supplierId) {
-        let isDigital = erpRegistration.isDigital;
-        this.createOrders(isDigital);
+        isDigital = erpRegistration.isDigital;
+        items.push(this.createItem(row, isDigital));
       } else {
         this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-          let isDigital = (result && this.isDigitalOrdersEnabled);
+          isDigital = (result && this.isDigitalOrdersEnabled);
           let erpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
           localStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
-          this.createOrders(isDigital);
+          items.push(this.createItem(row, isDigital));
+
+          if(items.length > 0){
+            this.createOrder(items);
+          }
         });
       }
     });
+
+    if(items.length > 0){
+      this.createOrder(items);
+    }
   }
 
   hasErpRegistrations(supplierId: string) {
@@ -363,6 +353,24 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsFailure), mapTo(false));
 
     return merge(success$, error$).pipe(take(1));
+  }
+
+  createItem(row: any, isDigital: boolean) {
+    return <CreateOrderLineViewModel>{
+      bomLineId: row.id,
+      catalogNumber: row.catalogNumber,
+      componentId: row.componentId,
+      currency: 'USD',
+      description: row.description,
+      manufacturer: row.manufacturerName,
+      quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
+      size: row.size,
+      supplierId: row.supplierId,
+      supplierName: row.supplierName,
+      unitPrice: row.unitPrice,
+      uom: row.priceQuantity,
+      isDigital: isDigital,
+    }
   }
 
   private checkSuppliersName() {
