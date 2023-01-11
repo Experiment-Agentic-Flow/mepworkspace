@@ -89,6 +89,6 @@
     "uniqueFolderNameRequired": "Unique folder name is required"
   },
   "noDataText": "There are no items to display.",
-  "deletePrimaryButtonText": "Delete",
-  "deleteSecondaryButtonText": "Cancel"
+  "deleteConfirmButtonText": "Delete",
+  "deleteCancelButtonText": "Cancel"
 }

@@ -285,8 +285,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {
     const dialogOptions = createDialogOptions({
       message: this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder'),
-      primaryButtonText: this.translocoService.translate('assemblies.deletePrimaryButtonText'),
-      secondaryButtonText: this.translocoService.translate('assemblies.deleteSecondaryButtonText'),
+      primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
+      secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
     });
     const deleteDialog = this.mepDialog.customDialog(dialogOptions);
 

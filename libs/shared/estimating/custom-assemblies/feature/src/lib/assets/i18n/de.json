@@ -89,6 +89,6 @@
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
   },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
-  "deletePrimaryButtonText": "Löschen",
-  "deleteSecondaryButtonText": "Abbrechen"
+  "deleteConfirmButtonText": "Löschen",
+  "deleteCancelButtonText": "Abbrechen"
 }
