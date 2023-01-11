@@ -69,6 +69,10 @@ export const projectRoutes: Route[] = [
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
     resolve: { data: ProjectDetailsResolverService },
   },
 ];

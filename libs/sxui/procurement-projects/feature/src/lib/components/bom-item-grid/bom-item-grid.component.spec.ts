@@ -863,7 +863,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'loadErpRegistrations');
 
       let erpRegistration = { supplierId: '1', isDigital: true };
-      localStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+      sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       fixture.detectChanges();
@@ -981,7 +981,7 @@ describe('BomGridComponent', () => {
       );
     });
 
-    it('should create order with data stored on localStorage', () => {
+    it('should create order with data stored on sessionStorage', () => {
       const selectedRowsData: any[] = [
         {
           id: 'bom-line-id-1',
@@ -1007,6 +1007,9 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData,
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
