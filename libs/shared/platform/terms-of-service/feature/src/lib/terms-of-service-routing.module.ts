@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-service.component';
 import { TermsOfServiceResolverService } from './services/terms-of-service-resolver.service';

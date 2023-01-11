@@ -55,7 +55,6 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'discountMultiplier',
       'netPrice',
       'labor',
-      'priceLaborUnitDisplayValue',
       'priceQuantity',
       'laborQuantity',
       'priceTotal',

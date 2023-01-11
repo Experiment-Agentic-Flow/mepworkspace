@@ -14,7 +14,7 @@
       [placeholder]="scaleDropDownPlaceholderText"
       [closeOnSelect]="true"
       [class.no-scale-set]="!_selectedScaleId"
-      [disabled]="isScaleSelectorDisabled || disabled"
+      [disabled]="isScaleSelectorDisabled || disabled || takeoffEditingDisabled"
       (close)="onScaleSelectorClosed()"
     >
       <ng-template ng-loadingspinner-tmp>
@@ -43,29 +43,16 @@
     ></mep-style-selector>
   </div>
   <div class="control-section right-separator" *ngIf="workspaceTools.length > 0">
-    <canvas-toolbar
-      [readOnly]="!_selectedScaleId"
-      [tools]="workspaceTools"
-      (toolSelectedEvent)="onToolSelected($event)"
-    >
+    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="workspaceTools"
+      (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
   <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
-    <canvas-toolbar
-      [readOnly]="!_selectedScaleId"
-      [tools]="takeoffTools"
-      [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
-      (toolSelectedEvent)="onToolSelected($event)"
-    >
+    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="takeoffTools" (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
   <div class="control-section right-separator" *ngIf="nonTakeoffTools.length > 0">
-    <canvas-toolbar
-      [readOnly]="!_selectedScaleId"
-      [tools]="nonTakeoffTools"
-      [isIsometric]="isIsometric"
-      (toolSelectedEvent)="onToolSelected($event)"
-    >
+    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="nonTakeoffTools" (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
   <div class="control-section right-separator" *ngIf="modeTools.length > 0">
@@ -73,20 +60,12 @@
     </canvas-toolbar>
   </div>
   <div class="control-section" *ngIf="drawingTools.length > 0">
-    <canvas-toolbar
-      [readOnly]="!_selectedScaleId"
-      [tools]="drawingTools"
-      [isRenameDrawingEnabled]="isRenameDrawingEnabled"
-      (toolSelectedEvent)="onToolSelected($event)"
-    >
+    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="drawingTools" (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
   <div class="control-section" *ngIf="linkedTakeoffTools.length > 0">
-    <canvas-toolbar
-      [readOnly]="!_selectedScaleId"
-      [tools]="linkedTakeoffTools"
-      (toolSelectedEvent)="onToolSelected($event)"
-    >
+    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="linkedTakeoffTools"
+      (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
 
@@ -94,11 +73,7 @@
   </canvas-toolbar>
 
   <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
-    <canvas-toolbar
-      [tools]="debugTools"
-      (toolSelectedEvent)="onToolSelected($event)"
-      [isDebugToolsEnabled]="isDebugToolsEnabled"
-    >
+    <canvas-toolbar [tools]="debugTools" (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
 </div>

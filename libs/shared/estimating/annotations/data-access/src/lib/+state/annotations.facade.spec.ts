@@ -353,6 +353,24 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('currentAdderOrElevationValue$', () => {
+    it('should return the current adder or elevation value for that estimate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getcurrentAdderOrElevationValue) {
+          return of(789.12);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.currentAdderOrElevationValue$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(789.12);
+    });
+  });
+
   describe('currentLineItemQuantity$', () => {
     it('should return undefined if currentAnnotation is null', (done) => {
       const group = null as AnnotationGroup;
@@ -1148,6 +1166,18 @@ describe('AnnotationsFacade', () => {
       subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
+    });
+  });
+
+  describe('updateCurrentAdderOrElevationValue', () => {
+    it('should dispatch action to update current adder or evelvation value', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.updateCurrentAdderOrElevationValue(25.56);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateCurrentAdderOrElevationValue(25.56));
     });
   });
 });

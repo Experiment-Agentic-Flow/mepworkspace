@@ -9,7 +9,8 @@
       "search": "Search",
       "clear": "Clear",
       "searchTermRequired": "Search term is required",
-      "filterIconTooltip": "Filter Results"
+      "filterIconTooltip": "Filter Results",
+      "filterIconDisabledTooltip": "Filters are unavailable for category search results"
     },
     "searchResults": {
       "noResultsText": "No results found",
@@ -22,10 +23,12 @@
       "applyFilters": "Apply Filters",
       "apply": "Apply",
       "cancel": "Cancel",
-      "close": "Close"
+      "close": "Close",
+      "showMore": "Show More"
     },
     "appliedResultFilterPanel": {
-      "filtersApplied": "Filters Applied"
+      "filtersApplied": "Filters Applied",
+      "clear": "Clear All"
     }
   }
 }

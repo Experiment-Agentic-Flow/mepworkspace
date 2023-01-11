@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -85,6 +86,32 @@ describe('AnnotationStyleInputsComponent', () => {
   });
 
   describe('initialize', () => {
+    it('should have set the symbol points list', () => {
+      createComponent();
+
+      expect(component.allPointStyles).toEqual([
+        { label: 'en.stylesFeature.style.circle', pointStyle: CIRCLE_STYLES.circle, symbolPointId: null },
+        { label: 'en.stylesFeature.style.circleOutline', pointStyle: CIRCLE_STYLES.circleOutline, symbolPointId: null },
+        { label: 'en.stylesFeature.style.cross', pointStyle: CIRCLE_STYLES.cross, symbolPointId: null },
+        { label: 'en.stylesFeature.style.diagonalCross', pointStyle: CIRCLE_STYLES.crossDiagonal, symbolPointId: null },
+        { label: 'en.stylesFeature.style.square', pointStyle: CIRCLE_STYLES.square, symbolPointId: null },
+        { label: 'en.stylesFeature.style.squareOutline', pointStyle: CIRCLE_STYLES.squareOutline, symbolPointId: null },
+        { label: 'en.stylesFeature.style.triangle', pointStyle: CIRCLE_STYLES.triangle, symbolPointId: null },
+        {
+          label: 'en.stylesFeature.style.triangleOutline',
+          pointStyle: CIRCLE_STYLES.triangleOutline,
+          symbolPointId: null,
+        },
+        ...mockSymbolPoints.map((sb) => ({
+          label: sb.name,
+          pointStyle: CIRCLE_STYLES.symbolPoint,
+          symbolPointId: sb.id,
+        })),
+      ]);
+    });
+  });
+
+  describe('ngOnInit', () => {
     it('should create a input style formGroup with empty values', () => {
       annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of([]);
@@ -133,30 +160,6 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('font Family');
       expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('12');
       expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('font Weight');
-    });
-
-    it('should have set the symbol points list', () => {
-      createComponent();
-
-      expect(component.allPointStyles).toEqual([
-        { label: 'en.stylesFeature.style.circle', pointStyle: CIRCLE_STYLES.circle, symbolPointId: null },
-        { label: 'en.stylesFeature.style.circleOutline', pointStyle: CIRCLE_STYLES.circleOutline, symbolPointId: null },
-        { label: 'en.stylesFeature.style.cross', pointStyle: CIRCLE_STYLES.cross, symbolPointId: null },
-        { label: 'en.stylesFeature.style.diagonalCross', pointStyle: CIRCLE_STYLES.crossDiagonal, symbolPointId: null },
-        { label: 'en.stylesFeature.style.square', pointStyle: CIRCLE_STYLES.square, symbolPointId: null },
-        { label: 'en.stylesFeature.style.squareOutline', pointStyle: CIRCLE_STYLES.squareOutline, symbolPointId: null },
-        { label: 'en.stylesFeature.style.triangle', pointStyle: CIRCLE_STYLES.triangle, symbolPointId: null },
-        {
-          label: 'en.stylesFeature.style.triangleOutline',
-          pointStyle: CIRCLE_STYLES.triangleOutline,
-          symbolPointId: null,
-        },
-        ...mockSymbolPoints.map((sb) => ({
-          label: sb.name,
-          pointStyle: CIRCLE_STYLES.symbolPoint,
-          symbolPointId: sb.id,
-        })),
-      ]);
     });
 
     it('should have set selectedPointStyle for selected annotation', () => {
@@ -215,6 +218,67 @@ describe('AnnotationStyleInputsComponent', () => {
         pointStyle: CIRCLE_STYLES.symbolPoint,
         symbolPointId: 'symbolPoint_Id2',
       });
+    });
+
+    it('should read properties from first segment of highLitherLine when are multiple segments', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'circle_1 Text',
+            radius: 1,
+            opacity: 0.1,
+            strokeWidth: 1,
+            fontFamily: 'circle_1 font Family',
+            fontSize: '1',
+            fontWeight: 'circle_1 font Weight',
+            connectionIds: [{ attach: 'start', lineId: 'id_2' }],
+            groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            type: CANVAS_OBJECT_TYPE.circle,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+          {
+            id: 'id_2',
+            pointText: 'line_1 Text',
+            radius: 2,
+            opacity: 0.2,
+            strokeWidth: 2,
+            fontFamily: 'line_1 font Family',
+            fontSize: '2',
+            fontWeight: 'line_1 font Weight',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            type: CANVAS_OBJECT_TYPE.line,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+          {
+            id: 'id_3',
+            pointText: 'circle_2 Text',
+            radius: 3,
+            opacity: 0.3,
+            strokeWidth: 3,
+            fontFamily: 'circle_2 font Family',
+            fontSize: '3',
+            fontWeight: 'circle_2 font Weight',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+            type: CANVAS_OBJECT_TYPE.circle,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(2);
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('line_1 Text');
+      expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(1);
+      expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(2);
+      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(80);
+      expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('line_1 font Family');
+      expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('2');
+      expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('line_1 font Weight');
     });
   });
 

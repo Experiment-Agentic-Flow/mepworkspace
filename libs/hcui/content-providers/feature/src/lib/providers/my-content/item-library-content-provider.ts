@@ -51,7 +51,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
                 featureFlags.TruEst_UKLicense,
                 featureFlags.TruEst_SwissLicense,
                 selectedEstimate?.industry,
-                featureFlags.TruEst_DEV_PriceLabourUnit
               ),
             },
           },
@@ -69,7 +68,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
           measureType: itemLibraryItem.quantityIs?.toString() === '0' ? ItemMeasureType.Count : ItemMeasureType.Length,
           priceQuantity: itemLibraryItem.priceQuantity || 1,
           laborQuantity: itemLibraryItem.laborQuantity || 1,
-          priceLaborUnit: parseInt(itemLibraryItem.pricePer, 10) || 1,
           priceLaborUnitMeasure: '',
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.manufacturer,
@@ -85,7 +83,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry, isPriceLaborUnitEnabled) {
+  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry) {
     const allColumns = <any>[
       {
         dataField: 'catalogNumber',
@@ -127,21 +125,14 @@ export class ItemLibraryContentProvider implements ContentProvider {
         precision: 3,
       },
       {
-        dataField: 'pricePer',
-        caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceLaborUnit`),
-        visible: !isPriceLaborUnitEnabled,
-      },
-      {
         dataField: 'priceQuantity',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceUnit`),
         cellTextAlign: 'left',
-        visible: isPriceLaborUnitEnabled,
       },
       {
         dataField: 'laborQuantity',
         cellTextAlign: 'left',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.laborUnit`),
-        visible: isPriceLaborUnitEnabled,
       },
     ];
 

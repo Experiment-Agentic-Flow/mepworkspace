@@ -1,7 +1,6 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
-const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
@@ -10,11 +9,15 @@ module.exports = function (config) {
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-    },
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-application-login-orchestration-data-access',
-      outputFile: 'shared-login-orchestration-data-access.xml',
-    },
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 97,
+          branches: 100,
+          functions: 94,
+          lines: 97
+        }
+      }
+    }
   });
 };

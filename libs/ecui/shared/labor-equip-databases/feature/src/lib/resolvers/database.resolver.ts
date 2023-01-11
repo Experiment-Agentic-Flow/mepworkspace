@@ -6,6 +6,7 @@ import { mapTo, filter, switchMap, take, withLatestFrom, map, tap, switchMapTo }
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
+import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,7 @@ export class DatabaseResolver implements Resolve<boolean> {
     private actions$: Actions,
     private toastService: ToastService,
     private router: Router,
+    private translation: TranslocoService
   ) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
@@ -33,7 +35,7 @@ export class DatabaseResolver implements Resolve<boolean> {
     const error$ =
       this.actions$.pipe(
         ofType(LabEqActions.LabEqDbsLoadError),
-        tap((action) => this.toastService.error('Unable to load Labor Equipment Databases')),
+        tap((action) => this.toastService.error(this.translation.translate("labeq.databases.loadFailed"))),
         switchMap((action) => throwError(action))
       );
 

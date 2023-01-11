@@ -3,7 +3,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
@@ -21,9 +20,9 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { LayoutComponent } from '@hcworkspace/shared/application/shell/feature';
+import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 import { AppComponent } from './app.component';
@@ -31,6 +30,9 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { menuType } from './menu/menu-type';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -38,7 +40,12 @@ const appSettingsConfig: ApplicationSettingsConfig = <any>{
 };
 
 describe('AppComponent', () => {
+  let assembliesFacade: AssembliesFacade;
+
   beforeEach(() => {
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+
     const storeStub = {
       select: () => of(),
       dispatch: jasmine.createSpy('Store.dispatch'),
@@ -70,6 +77,8 @@ describe('AppComponent', () => {
 
     const licenseFacadeStub = <LicenseFacade>{
       featureDevBreadcrumbs$: of(false),
+      featureFlagData$: of(),
+      license$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -109,6 +118,10 @@ describe('AppComponent', () => {
             MockService(LogRocketService, {
               initLogRocket(): void {},
             }),
+        },
+        {
+          provide: AssembliesFacade,
+          useValue: assembliesFacade,
         },
       ],
     }).compileComponents();
@@ -285,6 +298,50 @@ describe('AppComponent', () => {
         fixture.detectChanges();
 
         expect(subject.featureDevBreadcrumbs).toEqual(testcase);
+      });
+    });
+
+    describe('ngOnInit', () => {
+      it('should call clear in memory database if have feature flag TruEst_AccessCraftTable and feature FEA-MEP-CRAFTTABLE', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+
+        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+
+        const trimbleLicense = {
+          features: ['FEA-MEP-CRAFTTABLE'],
+        } as TrimbleLicense;
+
+        licenseFacade.license$ = of(trimbleLicense);
+
+        const fixture = TestBed.createComponent(AppComponent);
+        fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
+      });
+
+      [
+        { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
+        { featureFlag: true, feature: 'FEA-MEP-CORE' },
+        { featureFlag: false, feature: 'FEA-MEP-CORE' },
+      ].forEach((testCase) => {
+        it(`should NOT call clear in memory database if have feature flag TruEst_AccessCraftTable is ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
+          const licenseFacade = TestBed.inject(LicenseFacade);
+
+          licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
+
+          const trimbleLicense = {
+            features: [testCase.feature],
+          } as TrimbleLicense;
+
+          licenseFacade.license$ = of(trimbleLicense);
+
+          const fixture = TestBed.createComponent(AppComponent);
+          fixture.componentInstance;
+          fixture.detectChanges();
+
+          expect(assembliesFacade.clearInMemoryDatabase).not.toHaveBeenCalled();
+        });
       });
     });
   });

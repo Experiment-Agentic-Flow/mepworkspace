@@ -1,4 +1,4 @@
-<div *transloco="let tl; read: 'app'" class="row h-100 min-width">
+<div *transloco="let tl; read: 'app'" class="row h-100 min-width" [ngClass]="disableApplication ? 'disable-app': ''">
   <div class="col d-flex flex-column h-100">
     <div id="header" class="row" *ngIf="!isModal" style="background-color: #FFFFFF; height: 39px;">
       <div class="col">

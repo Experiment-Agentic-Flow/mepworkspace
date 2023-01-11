@@ -2781,6 +2781,51 @@ describe('CanvasManager', () => {
         dirty: true,
       });
     });
+
+    it(`should not update properties of circles for ${CANVAS_OBJECT_GROUP_TYPE.highlighterLine}`, () => {
+      const circle1 = {
+        id: 'id_1',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: false,
+      };
+      const line = {
+        id: 'id_2',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.line,
+        dirty: false,
+      };
+      const circle2 = {
+        id: 'id_3',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: false,
+      };
+
+      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
+
+      const properties = {
+        groupId: 'test-group-id',
+        radius: 7,
+        strokeWidth: 3,
+        selectedAnnotationIds: [circle1.id, circle2.id],
+      };
+
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circle1).toEqual({
+        id: 'id_1',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: true,
+      });
+      expect(circle2).toEqual({
+        id: 'id_3',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: true,
+      });
+    });
   });
 
   describe('ResultsToDraw', () => {
@@ -4093,8 +4138,8 @@ describe('CanvasManager', () => {
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.original);
       expect(mockImage.top).toEqual(0);
       expect(mockImage.left).toEqual(0);
-      expect(mockImage.originX).toEqual('left');
-      expect(mockImage.originY).toEqual('top');
+      expect(mockImage.originX).toEqual('center');
+      expect(mockImage.originY).toEqual('center');
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(mockImage);
     });
   });
@@ -4119,8 +4164,8 @@ describe('CanvasManager', () => {
       expect(addImageSpy).toHaveBeenCalledWith(mockImage);
       expect(mockImage.top).toEqual(0);
       expect(mockImage.left).toEqual(0);
-      expect(mockImage.originX).toEqual('left');
-      expect(mockImage.originY).toEqual('top');
+      expect(mockImage.originX).toEqual('center');
+      expect(mockImage.originY).toEqual('center');
     });
   });
 

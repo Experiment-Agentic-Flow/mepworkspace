@@ -40,6 +40,22 @@
   }
 }
 
+#autoCountSearchResultMatchesActions {
+  display: flex;
+  gap: $spacing-03;
+  align-items: center;
+}
+
+.action-icon {
+  @include trimble-toolbar-icon-wrapper;
+  cursor: pointer;
+  position: inherit;
+
+  &:disabled, &:disabled:hover {
+    color: $col_gray_2;
+  }
+}
+
 #searchConfidenceSlider {
   margin: 7px;
 }

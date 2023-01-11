@@ -25,6 +25,7 @@ describe('Annotations Selectors', () => {
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
         isMeasurementReportInProgress: false,
+        currentAdderOrElevationValue: 37.25
       } as AnnotationsState,
     };
   });
@@ -43,6 +44,11 @@ describe('Annotations Selectors', () => {
     it('getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value', () => {
       const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
       expect(result).toBe(true);
+    });
+
+    it('getcurrentAdderOrElevationValue() should return the current adder or elevation value', () => {
+      const result = annotationsQuery.getcurrentAdderOrElevationValue(storeState);
+      expect(result).toBe(37.25);
     });
 
     it('getIsAnnotationGroupDeletedSuccess() should return isAnnotationGroupDeleted value', () => {

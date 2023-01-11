@@ -1,27 +1,36 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { ScaleType, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import { ToolbarBase, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
-import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LegendProcessor } from 'libs/shared/canvas-framework/feature/src/lib/services/legend.processor';
+import { takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
   templateUrl: './canvas-toolbar.component.html',
   styleUrls: ['./canvas-toolbar.component.scss'],
 })
-export class CanvasToolbarComponent implements OnInit {
+export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnChanges, OnDestroy {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
   _selectedScaleId: string = '';
-  TOOL_CATEGORY = TOOL_CATEGORY;
-  activeCommand: CanvasCommand = null;
-  activeCommandId: string = null;
-  isIsometric = false;
 
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() availableScales: Scale[];
@@ -29,42 +38,112 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() scaleDropDownPlaceholderText: string;
   @Input() isMultiPageRunPanelOpen = false;
   @Input() calibrateDrawingButtonText: string;
-  @Input() set selectedScale(scale: any) {
-    this._selectedScaleId = scale?.id || '';
-    this.isIsometric = scale?.scaleType === ScaleType.NoScale;
-  }
+
   @Input() disabled = false;
+
   @Input() isAutoCountResultsEnabled: boolean;
   @Input() isDebugToolsEnabled: boolean;
   @Input() isRenameDrawingEnabled: boolean;
-  @Input() styles: any;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
   workspaceTools: CanvasCommand[];
-  takeoffTools: CanvasCommand[];
-  nonTakeoffTools: CanvasCommand[];
-  modeTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
   linkedTakeoffTools: CanvasCommand[];
-  shortcutTools: CanvasCommand[];
-  enableStylesFeature$: Observable<boolean>;
-  enableLayersFeature$: Observable<boolean>;
 
-  constructor(toolsService: ToolsService, public stateService: StateService) {
-    this.workspaceTools = toolsService.getWorkspaceTools();
-    this.takeoffTools = toolsService.getTakeoffTools();
-    this.nonTakeoffTools = toolsService.getNonTakeoffTools();
-    this.modeTools = toolsService.getModeTools();
-    this.drawingTools = toolsService.getDrawingTools();
-    this.debugTools = toolsService.getDebugTools();
-    this.linkedTakeoffTools = toolsService.getLinkedTakeoffTools();
-    this.shortcutTools = toolsService.getShortcutTools();
-    this.enableStylesFeature$ = stateService.featureStyles$;
-    this.enableLayersFeature$ = stateService.featureLayers$;
+  enableStylesFeature$ = this.stateService.featureStyles$;
+  enableLayersFeature$ = this.stateService.featureLayers$;
+
+  takeoffEditingDisabled = false;
+
+  constructor(
+    activeCanvasService: ActiveCanvasService,
+    private legendProcessor: LegendProcessor,
+    toolsService: ToolsService,
+    private scalesService: ScalesService,
+    private stateService: StateService
+  ) {
+    super(activeCanvasService, toolsService, false);
+
+    this.workspaceTools = this.toolsService.getWorkspaceTools();
+    this.drawingTools = this.toolsService.getDrawingTools();
+    this.debugTools = this.toolsService.getDebugTools();
+    this.linkedTakeoffTools = this.toolsService.getLinkedTakeoffTools();
+  }
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  ngOnInit(): void {
+    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeDrawing) => {
+      const legendTool = this.modeTools.find((tool) => tool.command === COMMAND.toggleLegend);
+      if (legendTool) {
+        legendTool.state = this.legendProcessor.isLegendActive(activeDrawing);
+      }
+    });
+
+    this.scalesService.selectedScale$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedScale) => {
+      this._selectedScaleId = selectedScale?.id || '';
+      const isIsometric = selectedScale?.scaleType === ScaleType.NoScale;
+
+      this.nonTakeoffTools.forEach((tool) => {
+        if ([CANVAS_OBJECT_GROUP_TYPE.dimensionLine as string].includes(tool?.tool?.name)) {
+          tool.enabled = !isIsometric;
+        }
+      });
+    });
+
+    this.activeCanvasService.takeoffEditingDisabled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((takeoffEditingDisabled) => {
+        this.takeoffEditingDisabled = takeoffEditingDisabled;
+
+        this.workspaceTools.forEach((tool) => {
+          tool.enabled = !takeoffEditingDisabled;
+        });
+
+        this.drawingTools.forEach((tool) => {
+          if (tool.command === COMMAND.drawingCompare) {
+            tool.enabled = !takeoffEditingDisabled;
+          }
+        });
+      });
+
+    //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
+    setTimeout(() => {
+      if (this._selectedScaleId === '' && this.scaleSelector) {
+        this.scaleSelector.open();
+      }
+    }, 500);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.isAutoCountResultsEnabled) {
+      this.takeoffTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleAutoCountResults) {
+          tool.state = changes.isAutoCountResultsEnabled.currentValue;
+        }
+      });
+    }
+
+    if (changes.isDebugToolsEnabled) {
+      this.debugTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleDebugTools) {
+          tool.state = changes.isDebugToolsEnabled.currentValue;
+        }
+      });
+    }
+
+    if (changes.isRenameDrawingEnabled) {
+      this.drawingTools.forEach((tool) => {
+        if (tool.command === COMMAND.renameCurrentDrawing) {
+          tool.state = changes.isRenameDrawingEnabled.currentValue;
+        }
+      });
+    }
   }
 
   onToolSelected($event) {
@@ -107,14 +186,5 @@ export class CanvasToolbarComponent implements OnInit {
     if (layer.metadata.styleReferenceId) {
       this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
     }
-  }
-
-  public ngOnInit(): void {
-    //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
-    setTimeout(() => {
-      if (this._selectedScaleId === '' && this.scaleSelector) {
-        this.scaleSelector.open();
-      }
-    }, 500);
   }
 }

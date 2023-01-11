@@ -12,6 +12,7 @@ import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom 
 import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
+import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
@@ -86,6 +87,24 @@ export class AssembliesEffects {
     )
   );
 
+  moveFolder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveFolder),
+      concatMap((action) => {
+        return this.assembliesService.moveFolder(action.folderId, action.folderName, action.destinationFolderId).pipe(
+          map((movedFolder) => {
+            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.folderMovedSuccess'));
+            return AssembliesActions.moveFolderSuccess({ movedFolder });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.folderMovedFailure'));
+            return of(AssembliesActions.moveFolderFailure());
+          })
+        );
+      })
+    )
+  );
+
   createFolderStructure$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.createFolderStructure),
@@ -113,6 +132,15 @@ export class AssembliesEffects {
         )
       )
     )
+  );
+
+  loadAssemblyItemsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.loadAssemblyItemsSuccess),
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
+      ),
+    { dispatch: false }
   );
 
   moveAssembly$ = createEffect(() =>
@@ -171,13 +199,27 @@ export class AssembliesEffects {
     )
   );
 
-  createAssembly$ = createEffect(
+  createAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.createAssembly),
+      switchMap(() =>
+        this.assetManagerService.createAssembly().pipe(
+          map(() => {
+            return AssembliesActions.createAssemblySuccess();
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.createAssemblyFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  createAssemblySuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AssembliesActions.createAssembly),
-        switchMap(() => {
-          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
-        })
+        ofType(AssembliesActions.createAssemblySuccess),
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
       ),
     { dispatch: false }
   );
@@ -185,10 +227,20 @@ export class AssembliesEffects {
   saveAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.saveAssembly),
-      withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
-      switchMap(([action, selectedFolder, sessionToken]) =>
+      withLatestFrom(
+        this.assembliesFacade.selectedFolder$,
+        this.mepAuthenticateFacade.sessionToken$,
+        this.assembliesFacade.selectedAssembly$
+      ),
+      switchMap(([action, selectedFolder, sessionToken, selectedAssembly]) =>
         this.assetManagerService
-          .saveAssembly(action.name, selectedFolder.id, sessionToken.name, sessionToken.accessToken)
+          .saveAssembly(
+            action.name,
+            selectedFolder.id,
+            sessionToken.name,
+            sessionToken.accessToken,
+            selectedAssembly?.path.split('/').pop() //TODO: should be replace with selectedAssembly?.id
+          )
           .pipe(
             map((assembly) => {
               this.toastService.success(
@@ -287,6 +339,22 @@ export class AssembliesEffects {
       })
     )
   );
+
+  clearInMemoryDatabase$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.clearInMemoryDatabase),
+      switchMap(() =>
+        this.assetManagerService.clearInMemoryDatabase().pipe(
+          map(() => {
+            return AssembliesActions.clearInMemoryDatabaseSuccess();
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.clearInMemoryDatabaseFailure({ error }));
+          })
+        )
+      )
+    )
+  );
 }
 
 //TODO: after discovery refactors, check if can use a common model
@@ -297,7 +365,6 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     size: item.size,
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
-    priceLaborUnit: Number(item.pricePerUnit) || 1,
     priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
     laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
     measureType: item.measureType as MeasureType,

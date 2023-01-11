@@ -64,7 +64,7 @@ namespace hcui_e2e.Pages.CustomItem
 
     private IWebElement _getRequiredField(int rowNumber, CustomItemGridColumns column)
     {
-      WaitHelper.WaitUntilElementIsVisibleAndClickable(_getByForRequiredColumn(column));
+      WaitHelper.WaitUntilElementIsClickable(_getByForRequiredColumn(column));
       return this._getRequiredRow(rowNumber).FindElement(_getByForRequiredColumn(column));
     }
 
@@ -161,9 +161,9 @@ namespace hcui_e2e.Pages.CustomItem
       WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
     }
 
-    public void WaitForTakeoffButtonToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsVisibleAndClickable(_bytakeoffButton);
+    public void WaitForTakeoffButtonToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_bytakeoffButton);
     public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
-    public void WaitForCreateItemButtonToBeVisibleAndClickable() => WaitHelper.WaitUntilElementIsVisibleAndClickable(_byCreateItemButton);
+    public void WaitForCreateItemButtonToBeVisibleAndClickable() => WaitHelper.WaitUntilElementIsClickable(_byCreateItemButton);
   }
 }

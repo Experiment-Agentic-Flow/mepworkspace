@@ -209,6 +209,15 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('updateCurrentAdderOrElevationValue', () => {
+    it('should set the current adder or elevation value being used in the current estimate', () => {
+      const action = annotationsActions.updateCurrentAdderOrElevationValue(57.89);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.currentAdderOrElevationValue).toEqual(57.89);
+    });
+  });
+
   describe('saveLinkedViewAnnotationsSuccess', () => {
     it('should set the saved annotation Groups in annotationGroups', () => {
       const mockSaveGroupObject1: AnnotationGroupSaveObject = <any>{

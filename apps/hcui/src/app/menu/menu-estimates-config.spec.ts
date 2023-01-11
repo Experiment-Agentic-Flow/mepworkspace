@@ -3,7 +3,7 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Menu, MenuOptions } from '@hcworkspace/shared/application/shell/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';

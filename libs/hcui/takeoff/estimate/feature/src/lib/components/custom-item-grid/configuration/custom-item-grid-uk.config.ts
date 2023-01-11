@@ -30,7 +30,6 @@ export class CustomItemGridUkConfig {
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
-      this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceUnit,
       this.columnDefinitions.laborUnit,
     ];

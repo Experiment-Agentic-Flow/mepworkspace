@@ -1,74 +1,109 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { SimpleChange, SimpleChanges } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendProcessor, ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { ScalesService } from '../../services/scales.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-  const stateServiceStub = {
-    featureLayers$: of(),
-    setActiveStyle: () => {},
-    setActiveLayer: () => {},
-  };
-  const drawingFacadeStub = <any>{
-    loaded$: of([]),
-    loadAll() {},
-    allDrawingScales$: of([]),
-    activeDrawingScale$: of({}),
-    selectedDrawing$: of({
-      id: 'mockDrawingId1',
-      name: 'MockSVGDrawing',
-      src: '../../assets/testDrawings/testPlan.svg',
-      scale: {
-        id: 'scale1',
-        name: "1' = 10 feet",
-        screenLength: 1.0,
-        scaleType: 'Engineering',
-        screenUoM: {
-          id: '5786b056abcf3357ba547080',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
-        },
-        drawingLength: 10.0,
-        drawingUoM: {
-          id: '57868145abcf3357ba547073',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-        order: 200,
-      },
-    }),
-    selectedScale$: of({}),
-    suggestedScale$: of({}),
-    allDrawings$: of(),
-    loadAllScales() {},
-    editDrawingScale() {},
-  };
-  const translocoServceStub = {
+  const translocoServiceStub = {
     translateObject() {},
     config: {
       reRenderOnLangChange: false,
     },
     langChanges$: of(),
   };
+  let activeCanvasService: ActiveCanvasService;
+  let drawingsFacade: DrawingsFacade;
+  let legendProcessor: LegendProcessor;
   let toolsService: ToolsService;
+  let scalesService: ScalesService;
+  let stateService: StateService;
 
-  beforeEach(waitForAsync(() => {
+  let drawing: Drawing;
+  let scale: Scale;
+
+  beforeEach(async () => {
+    scale = {
+      drawingLength: 10.0,
+      id: 'scale1',
+      name: "1' = 10 feet",
+      screenLength: 1.0,
+      drawingUoM: {
+        id: '57868145abcf3357ba547073',
+        name: 'Feet',
+        abbreviation: 'ft',
+        isMetric: false,
+      },
+      screenUoM: {
+        id: '5786b056abcf3357ba547080',
+        name: 'Inches',
+        abbreviation: 'In',
+        isMetric: false,
+      },
+      scaleType: ScaleType.Imperial,
+    };
+
+    drawing = {
+      id: 'mockDrawingId1',
+      name: 'MockSVGDrawing',
+      src: '../../assets/testDrawings/testPlan.svg',
+      scale: scale,
+    } as Partial<Drawing> as Drawing;
+
+    activeCanvasService = MockService(ActiveCanvasService, {
+      annotationMode: new BehaviorSubject(MODES.select),
+      activeTool$: new BehaviorSubject(''),
+      polarMode$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
+      toggleAnnotations$: EMPTY,
+      pointText$: EMPTY,
+      takeoffEditingDisabled$: EMPTY,
+    });
+    spyOnAllFunctions(activeCanvasService);
+
+    drawingsFacade = MockService(DrawingsFacade, {
+      loaded$: of(true),
+      allDrawingScales$: of([]),
+      activeDrawingScale$: EMPTY,
+      selectedDrawing$: of(drawing),
+      selectedScale$: of(scale),
+      suggestedScale$: of({}),
+      allDrawings$: EMPTY,
+    });
+    spyOnAllFunctions(drawingsFacade);
+
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
+    scalesService = MockService(ScalesService, {
+      selectedScale$: of(scale),
+    });
+
+    stateService = MockService(StateService, {
+      featureLayers$: EMPTY,
+      selectedDrawing$: of(drawing),
+      setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
+      setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
+    });
+
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
     (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([{ id: 'workspace-tool' } as CanvasCommand]);
@@ -82,7 +117,7 @@ describe('CanvasToolbarComponent', () => {
     ]);
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FormsModule, NgSelectModule],
       declarations: [
         CanvasToolbarComponent,
@@ -91,15 +126,18 @@ describe('CanvasToolbarComponent', () => {
         MockComponent(LayerSelectorComponent),
       ],
       providers: [
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
+        { provide: ScalesService, useValue: scalesService },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
@@ -116,46 +154,6 @@ describe('CanvasToolbarComponent', () => {
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
     expect(component.linkedTakeoffTools).toEqual([{ id: 'linked-takeoff-tool' } as CanvasCommand]);
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
-  });
-
-  it('should set _selectedScale for the input selectedScale', () => {
-    component._selectedScaleId = null;
-    component.availableScales = [];
-    component.selectedScale = { id: 'test-scale' };
-
-    fixture.detectChanges();
-
-    expect(component._selectedScaleId).toEqual('test-scale');
-  });
-
-  it('should set _selectedScale for the input selectedScale is empty', () => {
-    component._selectedScaleId = null;
-    component.availableScales = [];
-    component.selectedScale = {};
-
-    fixture.detectChanges();
-
-    expect(component._selectedScaleId).toEqual('');
-  });
-
-  it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
-    component._selectedScaleId = 'test-scale-1';
-    component.availableScales = <any[]>[{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
-    component.selectedScale = { id: 'test-scale-2' };
-
-    fixture.detectChanges();
-
-    expect(component._selectedScaleId).toEqual('test-scale-2');
-  });
-
-  it('should set isIsometric to true if selectedScale is Isometric scale', () => {
-    component.isIsometric = false;
-    component.availableScales = [];
-    component.selectedScale = { id: 'test-scale', name: 'Not To Scale / Isometric', scaleType: 4 };
-
-    fixture.detectChanges();
-
-    expect(component.isIsometric).toBeTruthy();
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
@@ -176,7 +174,8 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
-    component._selectedScaleId = '';
+    scalesService.selectedScale$ = of(null);
+
     const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
     const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
     component.ngOnInit();
@@ -257,30 +256,27 @@ describe('CanvasToolbarComponent', () => {
 
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveLayer');
-      const layer = { id: '1', metadata: { styleReferenceId: '1' } } as LayerNode;
+      const stateService = TestBed.inject(StateService);
+      const layer = { id: 'layer-id', metadata: { styleReferenceId: '1' } } as LayerNode;
 
       component.setActiveLayerAndStyle(layer);
-      expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
+      expect(stateService.setActiveLayer).toHaveBeenCalledWith('layer-id');
     });
 
     it('should set style id if defined', () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
-      const layer = { id: '1', metadata: { styleReferenceId: '1' } } as LayerNode;
+      const stateService = TestBed.inject(StateService);
+      const layer = { id: 'layer-id', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
 
       component.setActiveLayerAndStyle(layer);
-      expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
+      expect(stateService.setActiveStyle).toHaveBeenCalledWith('style-id');
     });
 
     it('should not set style id if null', () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
-
+      const stateService = TestBed.inject(StateService);
       const layer = { id: '1', metadata: { styleReferenceId: null } } as LayerNode;
+
       component.setActiveLayerAndStyle(layer);
-      expect(setActiveStyleSpy).not.toHaveBeenCalled();
+      expect(stateService.setActiveStyle).not.toHaveBeenCalled();
     });
   });
 
@@ -291,6 +287,164 @@ describe('CanvasToolbarComponent', () => {
       component.onScaleSelectorClosed();
 
       expect(blurSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    [false, true].forEach((takeoffEditingDisabled) => {
+      it(`should ${
+        takeoffEditingDisabled ? 'disable' : 'enable'
+      } workspace tools and compare drawing tool if takeoffEditingDisabled$ = ${takeoffEditingDisabled}`, () => {
+        const drawingCompareTool: CanvasCommand = {
+          id: 'drawing-compare',
+          command: COMMAND.drawingCompare,
+        } as CanvasCommand;
+        const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
+
+        component.drawingTools = [drawingCompareTool, otherTool];
+
+        activeCanvasService.takeoffEditingDisabled$ = of(takeoffEditingDisabled);
+
+        component.ngOnInit();
+
+        component.workspaceTools.forEach((tool) => {
+          expect(tool.enabled).toEqual(!takeoffEditingDisabled);
+        });
+
+        expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
+        expect(otherTool.enabled).toBeFalsy();
+        expect(component.takeoffEditingDisabled).toEqual(takeoffEditingDisabled);
+      });
+    });
+    it('should set legend tool state based on whether legend is active for the selected drawing', () => {
+      const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
+      const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
+      component.modeTools = [differentTool];
+
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>(null);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
+
+      // initial value should not affect a different tool
+      component.ngOnInit();
+      expect(differentTool.state).toBe(false);
+
+      // a value should not affect a different tool
+      selectedDrawingSubject.next({ id: 'test-drawing-id0' } as Drawing);
+      expect(legendProcessor.isLegendActive).not.toHaveBeenCalled();
+      expect(differentTool.state).toBe(false);
+
+      component.modeTools.push(legendTool);
+      selectedDrawingSubject.next({ id: 'test-drawing-id1' } as Drawing);
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
+      expect(legendTool.state).toBe(false);
+      expect(differentTool.state).toBe(false);
+
+      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
+      selectedDrawingSubject.next({ id: 'test-drawing-id2' } as Drawing);
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
+      expect(legendTool.state).toBe(true);
+      expect(differentTool.state).toBe(false);
+    });
+
+    it('should set _selectedScale for scalesService.selectedScale$', () => {
+      component._selectedScaleId = null;
+
+      scalesService.selectedScale$ = of({ id: 'test-scale' } as Scale);
+
+      component.ngOnInit();
+
+      expect(component._selectedScaleId).toEqual('test-scale');
+    });
+
+    it('should set _selectedScale for scalesService.selectedScale$ is empty', () => {
+      component._selectedScaleId = null;
+      scalesService.selectedScale$ = of(null);
+
+      component.ngOnInit();
+
+      expect(component._selectedScaleId).toEqual('');
+    });
+
+    it('should set _selectedScale when scalesService.selectedScale$ is changed', () => {
+      component._selectedScaleId = 'test-scale-1';
+      scalesService.selectedScale$ = of({ id: 'test-scale-2' } as Scale);
+
+      component.ngOnInit();
+
+      expect(component._selectedScaleId).toEqual('test-scale-2');
+    });
+
+    it('should disable dimension tool if drawing scale is isometric', () => {
+      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+
+      const dimensionTool: CanvasCommand = { tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine } } as CanvasCommand;
+      component.nonTakeoffTools.push(dimensionTool);
+
+      component.ngOnInit();
+
+      expect(dimensionTool.enabled).toBeFalse();
+    });
+
+    it('should enable dimension tool if drawing scale is not isometric', () => {
+      scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
+
+      const dimensionTool: CanvasCommand = { tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine } } as CanvasCommand;
+      component.nonTakeoffTools.push(dimensionTool);
+
+      component.ngOnInit();
+
+      expect(dimensionTool.enabled).toEqual(true);
+    });
+  });
+
+  describe('ngOnChange', () => {
+    [true, false].forEach((testCase) => {
+      it(`should change state = ${testCase} of toggleAutoCountResults tool when isAutoCountResultsEnabled = ${testCase}`, () => {
+        const toggleAutoCountTool: CanvasCommand = { command: COMMAND.toggleAutoCountResults } as CanvasCommand;
+
+        component.takeoffTools = [toggleAutoCountTool];
+
+        const changes: SimpleChanges = {
+          isAutoCountResultsEnabled: new SimpleChange(false, testCase, false),
+        };
+
+        component.ngOnChanges(changes);
+
+        expect(toggleAutoCountTool.state).toEqual(testCase);
+      });
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
+        const debugTool: CanvasCommand = { command: COMMAND.toggleDebugTools } as CanvasCommand;
+
+        component.debugTools = [debugTool];
+
+        const changes: SimpleChanges = {
+          isDebugToolsEnabled: new SimpleChange(false, testCase, false),
+        };
+
+        component.ngOnChanges(changes);
+
+        expect(debugTool.state).toEqual(testCase);
+      });
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should change state = ${testCase} of rename drawing tool when isRenameDrawingEnabled = ${testCase}`, () => {
+        const renameDrawingTool: CanvasCommand = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
+
+        component.drawingTools = [renameDrawingTool];
+
+        const changes: SimpleChanges = {
+          isRenameDrawingEnabled: new SimpleChange(false, testCase, false),
+        };
+
+        component.ngOnChanges(changes);
+
+        expect(renameDrawingTool.state).toEqual(testCase);
+      });
     });
   });
 });

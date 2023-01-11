@@ -24,7 +24,7 @@ describe('CompareDrawingsBaseComponent', () => {
   let resetMatrixSpy;
   let drawingCompareSnackbarService;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsConfig = <any>{
@@ -43,7 +43,7 @@ describe('CompareDrawingsBaseComponent', () => {
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         CompareDrawingsBaseComponent,
@@ -62,7 +62,7 @@ describe('CompareDrawingsBaseComponent', () => {
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();

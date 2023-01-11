@@ -6,7 +6,7 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectsResolverService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ConnectLicenseIdGuard } from './guards/connect-license-id.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';

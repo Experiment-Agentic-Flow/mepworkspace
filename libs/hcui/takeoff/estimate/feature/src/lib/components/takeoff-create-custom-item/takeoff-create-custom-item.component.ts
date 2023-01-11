@@ -88,7 +88,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
   measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled: boolean;
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
@@ -117,11 +116,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.isFeatureServerSideCalculations$ = this.stateService.featureServerSideCalculations$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
-    this.stateService.splitPriceAndLaborUnitEnabled$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isSplitPriceAndLaborUnitEnabled) => {
-        this.isSplitPriceAndLaborUnitEnabled = isSplitPriceAndLaborUnitEnabled;
-      });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
@@ -247,6 +241,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
           name: this.userName,
         };
       }
+      //when the takeoff by SAGA is started, state properties should be re-initialized
+      //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
+      this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      this.stateService.initializeGraphicalTakeoffStateForSaga();
+
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
       } else {
@@ -329,7 +328,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         labor: 0,
       },
       quantity: undefined,
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       priceLaborUnitDisplayValue: '1',
@@ -345,7 +343,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     const {
       labor: { labor, totalLabor: laborTotal },
       price: { price, totalPrice: priceTotal },
-      priceLaborUnit,
       priceUnit,
       laborUnit,
       quantity,
@@ -373,10 +370,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       measureType,
       netPrice: price * discountMultiplier,
       origin: Origin.Manual,
-      priceLaborUnit: this.isSplitPriceAndLaborUnitEnabled ? 0 : priceLaborUnit,
-      priceLaborUnitDisplayValue: priceLaborUnitDisplayValue,
-      priceQuantity: this.isSplitPriceAndLaborUnitEnabled ? priceUnit : 0,
-      laborQuantity: this.isSplitPriceAndLaborUnitEnabled ? laborUnit : 0,
+      priceQuantity:  priceUnit,
+      laborQuantity:  laborUnit,
       priceTotal,
       sizeString: sizesDisplayValue,
       sizes: [sizeOne, sizeTwo, sizeThree],
