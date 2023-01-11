@@ -11,6 +11,12 @@ export const deleteProjectDistributor = createAction('[Procurement Projects] Del
   relationshipId,
 }));
 
+export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
+
+export const loadBomSuccess = createAction('[Procurement Projects] Load Bom Success', props<{ bom: BomModel }>());
+
+export const loadBomFailure = createAction('[Procurement Projects] Load Bom Failure', props<{ errorMessage: any }>());
+
 export const loadBoms = createAction('[Procurement Projects] Load Boms', (projectId: string) => ({ projectId }));
 
 export const loadBomsSuccess = createAction('[Procurement Projects] Load Boms Success', props<{ boms: BomModel[] }>());
@@ -30,3 +36,4 @@ export const loadErpRegistrationsSuccess = createAction('[Distributor Integratio
 
 export const loadErpRegistrationsFailure = createAction('[Distributor Integration] Load Erp Registrations Failure',
   props<{ errorMessage: any }>())
+
