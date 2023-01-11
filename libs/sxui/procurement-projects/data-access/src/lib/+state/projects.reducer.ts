@@ -14,6 +14,7 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
   boms: BomModel[];
+  bom: BomModel;
   selectedBom: BomModel;
 }
 
@@ -25,6 +26,7 @@ export const initialState: SxuiProjectsState = {
   ...sharedProjectsInitialState,
   myDistributors: [],
   boms: [],
+  bom: undefined,
   selectedBom: undefined,
 };
 
@@ -40,14 +42,21 @@ const projectsReducer = createReducer(
     myDistributors: state.myDistributors.filter((distributor) => distributor.relationshipId !== action.relationshipId),
   })),
 
+  on(SxuiProjectsActions.loadBomSuccess, (state, action) => ({
+    ...state,
+    bom: action.bom,
+  })),
+
   on(SxuiProjectsActions.loadBomsSuccess, (state, action) => ({
     ...state,
     boms: action.boms,
   })),
+
   on(SxuiProjectsActions.bomSelected, (state, action) => ({
     ...state,
     selectedBom: action.bom,
   })),
+
   on(SxuiProjectsActions.bomUnloaded, (state, action) => ({
     ...state,
     selectedBom: null,
@@ -60,6 +69,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     ...baseProjectsState,
     myDistributors: state.myDistributors,
     boms: state.boms,
+    bom: state.bom,
     selectedBom: state.selectedBom,
   };
   return projectsReducer(sxuiProjectState, action);

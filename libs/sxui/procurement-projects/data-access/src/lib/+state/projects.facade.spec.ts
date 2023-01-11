@@ -115,6 +115,43 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('BOM', () => {
+    it('should dispatch an action to load bom', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+
+      subject.loadBom('id');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadBom({ bomId: 'id' }));
+    });
+
+    it('should return a bom', () => {
+      const bom = {
+        name: 'test BOM',
+        description: 'Description of the test BOM',
+        applicationName: 'MEP',
+        createDate: new Date(),
+        createdBy: 'John',
+        lastUpdatedDate: new Date(),
+        projectId: null,
+      } as BomModel
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === projectsQuery.getBom) {
+          return of(bom);
+        }
+        return EMPTY;
+      });
+      const facade = new SxuiProjectsFacade(store);
+      let expectedBom = null;
+
+      facade.bom$.subscribe((bom) => (expectedBom = bom));
+
+      expect(expectedBom).toEqual(bom);
+    });
+  });
+
   describe('distributorDeleted', () => {
     it('should dispatch an action to projectDistributorDeleted', () => {
       const storeMock = TestBed.inject(Store);
