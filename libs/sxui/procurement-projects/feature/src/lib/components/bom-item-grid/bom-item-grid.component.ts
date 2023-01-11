@@ -340,10 +340,19 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   getIsDigitalOrder() {
     this.selectedRows$.value.map((row) => {
-      this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-        let isDigital = (result && this.isDigitalOrdersEnabled);
+      let erpRegistration = JSON.parse(localStorage.getItem('erpRegistration'));
+
+      if(erpRegistration.supplierId === row.supplierId) {
+        let isDigital = erpRegistration.isDigital;
         this.createOrders(isDigital);
-      });
+      } else {
+        this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+          let isDigital = (result && this.isDigitalOrdersEnabled);
+          let erpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
+          localStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+          this.createOrders(isDigital);
+        });
+      }
     });
   }
 
