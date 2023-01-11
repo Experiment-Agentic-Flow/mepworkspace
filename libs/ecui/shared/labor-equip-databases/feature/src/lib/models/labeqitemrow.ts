@@ -54,11 +54,16 @@ export class LabEqItemRow {
     }
 
     this.codeLogic.validatorKey = () => this.validateCodeKey();
+    this.codeLogic.validatorBlur = () => this.validateCodeBlur();
     this.nameLogic.validatorKey = () => this.validateNameKey();
   }
 
   validateCodeKey(): boolean {
     return TextInputValidator.validateMaxLength(this.codeLogic, this.maxLengthCode);
+  }
+
+  validateCodeBlur(): boolean {
+    return TextInputValidator.validateRequired(this.codeLogic);
   }
 
   validateNameKey(): boolean {
