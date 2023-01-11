@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
@@ -18,7 +18,6 @@ export const environment: IEnvironment = {
   consumerKey: '29a1e17f-dd66-40f4-84fe-0cd4b9aed1ab',
   productId: '3a7124ae-532e-4403-b9be-4943c90ffce5',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-  assembliesConfig:  <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] },
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -52,6 +51,7 @@ export const environment: IEnvironment = {
   ],
   trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,

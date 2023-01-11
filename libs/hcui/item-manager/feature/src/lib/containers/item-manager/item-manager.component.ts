@@ -72,12 +72,12 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(([companySettings, accessCraftTableEnabled]) => {
-        const regions =  this.stateService.assembliesConfig.regions;
-        const industries =  this.stateService.assembliesConfig.industries;
+        const regions =  this.stateService.regionsIndustriesConfig.regions;
+        const industries =  this.stateService.regionsIndustriesConfig.industries;
         const allIndustries = [industries, companySettings.selectedIndustries];
          //checked if selectedIndustries contains the industries accepted by the application
         const industriesResult = allIndustries.reduce((a, b) => a.filter(c => b.includes(c)));
-        
+
         if (accessCraftTableEnabled && regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
           this.navDataItems.push({
             path: '/assemblies',

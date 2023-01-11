@@ -1,4 +1,4 @@
-export interface AssembliesConfig {
+export interface RegionsIndustriesConfig {
   regions: string [];
   industries: string [];
 }
