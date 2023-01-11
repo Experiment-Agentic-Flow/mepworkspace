@@ -1,4 +1,4 @@
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { DistributorIntegrationConfig } from './../config/distributor-integration.config';
 import { Inject, Injectable } from "@angular/core";
 
