@@ -118,6 +118,7 @@ export class TableComponent implements OnInit {
   @Output() rowClick = new EventEmitter<{row: {id: string}, textInputFieldName?: string}>();
   @Output() rowDoubleClick = new EventEmitter<{row: {id: string}}>();
   @Output() nonRowClick = new EventEmitter();
+  @Output() isRowHasError = new EventEmitter<boolean>();
 
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onMoreMenuItem = new EventEmitter<{ row: {id: string}, menuItem: string }>();
@@ -645,9 +646,12 @@ export class TableComponent implements OnInit {
           for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
             let logic = this.getTextLogic(rowIndex, columnIndex);
             let thisCellHasAnError = logic ? !!logic.errorCode : false;
-            if (thisCellHasAnError)
-                return true;
+            if (thisCellHasAnError) {
+              this.isRowHasError.emit(true);
+              return true;
+            }            
           }
+          this.isRowHasError.emit(false);
           return false;
         });
 

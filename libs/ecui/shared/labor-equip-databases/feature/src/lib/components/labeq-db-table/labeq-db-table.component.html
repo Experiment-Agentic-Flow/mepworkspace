@@ -13,7 +13,7 @@
           <!-- [disabled]="databaseNameLogic.hasError || ! databaseNameLogic.hasValue"          -->
 
         <twineworkspace-table [id]="'table-' + table.id"
-          [isDisableButton] = "isCreateDisableButton"
+          [isDisableButton]="disableCreateButton"
           [emptyStateData]="emptyStateData"
           [tableTitle]="table.title" 
           [columnInfos]="table.columnInfos"
@@ -37,7 +37,8 @@
           dropdownWidth="154px" 
           iconSize="120px"
           leftIcon="common:emptystatevariableandmember" 
-          buttonText="+ {{ tl('createButton') }}">
+          buttonText="+ {{ tl('createButton') }}"
+          (isRowHasError)="disableTableCreateButton($event)">
         </twineworkspace-table>
 
       </div>
