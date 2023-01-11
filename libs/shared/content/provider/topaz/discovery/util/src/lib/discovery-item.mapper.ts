@@ -1,7 +1,9 @@
 import {
   AccubidData,
+  Contributor,
   DiscoveryItem,
   DiscoveryItemResponse,
+  LuckinsData,
   TraserData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
@@ -44,15 +46,23 @@ const determinePriceLaborDetail = (
   let laborQuantity: number;
 
   if (response.contributors) {
-    const traserData = response.contributors?.find((contributor) => contributor.provider === 'traser')
+    const traserData = response.contributors?.find((contributor) => contributor.provider === Contributor.Traser)
       ?.data as TraserData;
+
+    const luckinsData = response.contributors?.find((contributor) => contributor.provider === Contributor.Luckins)?.data as LuckinsData
+    if (luckinsData) {
+      laborHours = +luckinsData.labor;
+      laborQuantity = luckinsData.uomQuantity
+      priceQuantity = luckinsData.uomQuantity;
+      unitPrice = +luckinsData.listPrice;
+    }
 
     if (traserData) {
       unitPrice = traserData.column3Price as number;
       priceQuantity = traserData.uomQuantity as number;
     }
 
-    const accubidData = response?.contributors?.find((contributor) => contributor.provider === 'accubid')
+    const accubidData = response?.contributors?.find((contributor) => contributor.provider === Contributor.Accubid)
       ?.data as AccubidData;
 
     if (accubidData) {

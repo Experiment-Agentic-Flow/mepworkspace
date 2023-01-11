@@ -6,13 +6,13 @@ describe(ClipboardInstructionComponent.name, () => {
     let component: ClipboardInstructionComponent;
     let fixture: ComponentFixture<ClipboardInstructionComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             declarations: [ClipboardInstructionComponent],
             providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-        });
-    }));
+        }).compileComponents();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ClipboardInstructionComponent);

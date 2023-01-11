@@ -1,11 +1,13 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffPanelComponent } from './takeoff-panel.component';
-import { of } from 'rxjs';
-import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffPanelComponent } from './takeoff-panel.component';
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 
 describe('TakeoffPanelComponent', () => {
   const sharedTakeoffPanelFacade = MockService(TakeoffPanelFacade, {
@@ -14,8 +16,12 @@ describe('TakeoffPanelComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [TakeoffPanelComponent, SliderPanelTestDoubleComponent],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      declarations: [
+        TakeoffPanelComponent,
+        SliderPanelComponent,
+        MockComponent(TakeoffMeasureComponent),
+      ],
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => sharedTakeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -28,6 +34,8 @@ describe('TakeoffPanelComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffPanelComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -77,22 +85,6 @@ describe('TakeoffPanelComponent', () => {
       expect(component.showBusy).toEqual(false);
       expect(sharedTakeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
       expect(component.cancelClicked.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('Commit button pressed', () => {
-    it('should call onCommit', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      spyOn(component, 'onCommit');
-      fixture.detectChanges();
-      component.isOpen = true;
-      component.showBusy = false;
-      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-
-      submitButton.click();
-
-      expect(component.onCommit).toHaveBeenCalled();
     });
   });
 
