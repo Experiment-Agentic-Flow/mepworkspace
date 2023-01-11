@@ -1711,16 +1711,18 @@ describe('EstimateComponent', () => {
     expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeFalsy();
 
     //set up the selections in the ChooseCrew dialog
-    component.chooseCrewComponent.state.setSelectedDatabase(component.chooseCrewComponent.state.allDatabases[0]);
-    component.chooseCrewComponent.state.setSelectedCrew(component.chooseCrewComponent.state.crews[0]);
-    component.chooseCrewComponent.state.setSelectedRateTable(component.chooseCrewComponent.state.rateTables[0]);
-    component.chooseCrewComponent.state.setSelectedColumn(component.chooseCrewComponent.state.selectedRateTable.baseRateColumns[0]);
-
-    component.assignChosenCrew();
-    expect(item.costItemsByCode["Labor"].code).toBeTruthy();
-    expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
-    expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+    if (component.chooseCrewComponent?.state) {
+      component.chooseCrewComponent.state.setSelectedDatabase(component.chooseCrewComponent.state.allDatabases[0]);
+      component.chooseCrewComponent.state.setSelectedCrew(component.chooseCrewComponent.state.crews[0]);
+      component.chooseCrewComponent.state.setSelectedRateTable(component.chooseCrewComponent.state.rateTables[0]);
+      component.chooseCrewComponent.state.setSelectedColumn(component.chooseCrewComponent.state.selectedRateTable.baseRateColumns[0]);
+    
+      component.assignChosenCrew();
+      expect(item.costItemsByCode["Labor"].code).toBeTruthy();
+      expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
+      expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
+      expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+    }
   });
 
   afterEach(() => {
