@@ -14,7 +14,7 @@ b {
 hr {
   width: 542px;
   height: 0px;
-  border: 1px solid  #F1F1F6;
+  border: 1px solid $col_gray_neutral_light;
   flex: none;
   order: 0;
   align-self: stretch;
@@ -44,6 +44,7 @@ label {
   letter-spacing: 0.005em;
 
   color: #464B52;
+
 }
 
 .bom-description-input{
@@ -83,10 +84,7 @@ h2 {
   line-height: 150%;
   text-align: center;
   letter-spacing: 0.0015em;
-
   color: #6a6e79;
-
-
 }
 
 h6 {
@@ -96,9 +94,7 @@ h6 {
   line-height: 150%;
   text-align: center;
   letter-spacing: 0.0015em;
-
   color: #6a6e79;
-
 }
 
 div{
@@ -109,7 +105,6 @@ div{
   padding-top: 30px;
 }
 
-
  .cancel-button-container{
   padding-right: 10px;
  }
@@ -118,6 +113,10 @@ div{
   border-radius: 0px;
   border: 1px solid #e0e1e9;
   height: 32px;
+  border-bottom: 1px solid #6A6E79;
+   & input.dx-texteditor-input {
+    border-radius: 0px;
+   }
  }
 
  #uploadFile {
@@ -125,3 +124,5 @@ div{
   margin-left: auto;
   margin-right: auto;
  }
+
+
