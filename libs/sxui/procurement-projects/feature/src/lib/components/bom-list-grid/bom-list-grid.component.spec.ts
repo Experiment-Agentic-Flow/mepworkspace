@@ -1,3 +1,5 @@
+import { StateService } from '../../application-services/state.service';
+import { DialogService } from '@ngneat/dialog';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -30,6 +32,22 @@ describe('BomListGridComponent', () => {
       loadBoms() {},
     };
 
+    const dialogServiceStub = <any>{ open() {} };
+
+    const stateServiceStub = MockService(StateService, {
+      applicationName: 'app-name',
+      isCreateOrdersFailure$: EMPTY,
+      isCreateOrdersSuccess$: EMPTY,
+      isPublishItemsForDistributorPricingFailure$: EMPTY,
+      isPublishItemsForDistributorPricingSuccess$: EMPTY,
+      sessionToken$: EMPTY,
+      userId$: EMPTY,
+      isDigitalOrdersEnabled$: of(false),
+      isCreateBomEnabled$: of(false),
+      createOrders: () => {},
+      publishItemsForDistributorPricing: () => {}
+    })
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [BomListGridComponent, MockComponent(MEPGridComponent)],
@@ -37,6 +55,8 @@ describe('BomListGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
+        { provide: DialogService, useFactory: () => dialogServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     }).compileComponents();
   });
