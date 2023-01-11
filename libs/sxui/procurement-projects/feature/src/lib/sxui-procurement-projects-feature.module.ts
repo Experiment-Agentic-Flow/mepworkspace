@@ -1,3 +1,4 @@
+import { BomDetailsResolverService } from './services/bom-details-resolver.service';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
@@ -55,13 +56,14 @@ export const projectRoutes: Route[] = [
     resolve: { data: BomsResolverService },
   },
   {
-    path: 'bom',
+    path: 'bom/:bomId',
     pathMatch: 'full',
     component: BomComponent,
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
+    resolve: { data: BomDetailsResolverService }
   },
   {
     path: ':projectId',

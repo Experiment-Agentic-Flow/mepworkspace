@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
@@ -35,6 +35,7 @@ import { BomOrderCalculationService } from '../../services/bom-order-calculation
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() selectedBom: BomModel;
 
   @Output() createOrdersSuccess = new EventEmitter();
   @Output() createOrdersFailure = new EventEmitter();
@@ -46,7 +47,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.bomGridColumnDefinition.outstandingQuantity.dataField,
   ];
   private applicationName = this.stateService.applicationName;
-  private selectedBom: BomModel;
   private selectedProject: ProjectResponse;
 
   requestOptions: BomRequestOptions = {
@@ -74,9 +74,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService
   ) {
-    this.projectsFacade.selectedBom$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedBom) => (this.selectedBom = selectedBom));
 
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
