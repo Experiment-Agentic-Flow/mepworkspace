@@ -68,7 +68,7 @@ describe(LabEqFleetContainerComponent.name, () => {
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(LabEqFleetContainer);
+        fixture = TestBed.createComponent(LabEqFleetContainerComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     });
