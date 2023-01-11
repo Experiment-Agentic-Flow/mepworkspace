@@ -41,7 +41,7 @@ export default class PatternSearchTool extends AnnotationTool {
       detailScaleMultiplier: null,
       workspaceId: '',
       baseStrokeDashArray: [4, 4],
-      strokeWidth: 2,
+      strokeWidth: 0.5,
     };
   }
 
@@ -55,10 +55,6 @@ export default class PatternSearchTool extends AnnotationTool {
     this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
-
-    if (ActiveTool.tool.secondarySearchArea) {
-      this.rectangle.strokeWidth = 0.5;
-    }
 
     this.utilities.setObjectSpecialStyle(this.rectangle);
     this.rectangle.setCoords();

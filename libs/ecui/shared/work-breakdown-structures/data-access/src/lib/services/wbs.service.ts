@@ -1,6 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-//import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { WbsDto } from '../models/dto/wbs';
 import { Observable, of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
