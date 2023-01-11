@@ -16,7 +16,6 @@ import {
   CostLibraryService,
   CostLibraryDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';

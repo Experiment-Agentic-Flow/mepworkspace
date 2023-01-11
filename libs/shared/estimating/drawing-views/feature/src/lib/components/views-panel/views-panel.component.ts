@@ -113,6 +113,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       userId: null,
       userName: null,
     };
+
     this.viewsFacade.createPinnedView(viewToAdd);
   }
 
@@ -131,6 +132,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   isViewNameUnique = (control: AbstractControl): Observable<ValidationErrors | null> => {
     const viewName = control.value;
+
     return this.viewsService.getViewNameExists(this.drawingId, viewName).pipe(
       take(1),
       map((viewExists) => {

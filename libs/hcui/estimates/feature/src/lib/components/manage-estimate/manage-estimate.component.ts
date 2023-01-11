@@ -13,7 +13,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectModel } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectModel, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
@@ -64,10 +64,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isMCAAValid: boolean;
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
-  projects: ProjectModel[];
+  projects: ProjectResponse[];
   isProjectRequired: boolean;
+  selectedProject: any;
   selectedProjectId: string;
-  createNewProjectOption: ProjectModel;
+  createNewProjectOption: ProjectResponse;
   isFormSubmitted = false;
   selectIndustryEnabled = false;
   private selectedIndustries = [];
@@ -231,13 +232,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       contentLanguageControl.setValidators([Validators.required]);
       contentLanguageControl.updateValueAndValidity();
     }
-    if (this.isProjectSelectionEnabled) {
-      const projectSelectionControl = this.estimateForm.get('projectSelector');
-      if (this.isProjectRequired) {
-        projectSelectionControl.setValidators([Validators.required]);
-        projectSelectionControl.updateValueAndValidity();
-      }
-    }
   }
 
   closePopUp() {
@@ -285,7 +279,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     this.setControlValue('contentLanguageSelector', null);
     if (this.isProjectSelectionEnabled) {
-      this.setControlValue('projectSelector', this.createNewProjectOption);
+      this.selectedProject = this.createNewProjectOption;
     }
   }
 
@@ -329,15 +323,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return !this.isNewEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor
       ? false
       : this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid && this.isOnSubmit;
-  }
-
-  public get showWarningForInvalidProject() {
-    return (
-      this.isOnSubmit &&
-      this.isProjectRequired &&
-      this.selectedProjectId == null &&
-      !this.getControlValue('projectSelector').isCreateNewProjectOption
-    );
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -414,7 +399,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       const selectedProject = this.selectedProjectId
         ? this.projects.find((item) => item.id === this.selectedProjectId)
         : null;
-      this.setControlValue('projectSelector', selectedProject);
+      this.selectedProject = selectedProject;
     }
   }
 
@@ -449,8 +434,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
     this.mapFormFieldsToViewModel();
 
-    const projectSelectorValue = this.getControlValue('projectSelector');
-    if (projectSelectorValue && projectSelectorValue.isCreateNewProjectOption) {
+    if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
       this.estimateFacade.manageEstimateWithNewProject(
         this.estimateViewModel,
         this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
@@ -476,7 +460,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (
       this.isProjectRequired &&
       !this.selectedProjectId &&
-      !this.getControlValue('projectSelector').isCreateNewProjectOption
+      !this.selectedProject.isCreateNewProjectOption
     ) {
       return true;
     }
@@ -527,12 +511,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
+    this.selectedProject = event;
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
-    this.setControlValue('projectSelector', this.createNewProjectOption);
-    this.estimateProjectSelector.close();
+    this.selectedProject = this.createNewProjectOption;
   }
 
   onIndustryChanged(e) {
