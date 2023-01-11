@@ -93,6 +93,12 @@ describe('Discovery Uk Electrical Content Provider', () => {
     expect(subject).toBeDefined();
   });
 
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(DiscoveryUKElectricalContentProvider);
+
+    expect(subject.providerKey).toEqual(Catalog.TopazUK);
+  });
+
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       translationLoaded = true;

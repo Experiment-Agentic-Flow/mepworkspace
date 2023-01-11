@@ -4,7 +4,7 @@ import { HcuiTakeoffSharedModelModule } from './hcui-takeoff-shared-model.module
 describe('HcuiTakeoffSharedModelModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiTakeoffSharedModelModule],
+      imports: [HcuiTakeoffSharedModelModule]
     }).compileComponents();
   }));
 
