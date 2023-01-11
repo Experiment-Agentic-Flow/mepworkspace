@@ -1,4 +1,3 @@
-import { FormulaDto } from "@hcworkspace/ecui/twine-persist";
 import { WbsDto as WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -8,6 +7,7 @@ import { of } from "rxjs";
 import { waitForAsync, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
+import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
 import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";

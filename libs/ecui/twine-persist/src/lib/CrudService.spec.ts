@@ -158,7 +158,7 @@ describe(CrudService.name, () => {
   it('should update Entity with List of strings catchError when the httpClient DELETE throws an error', waitForAsync(
     inject([EntityService, HttpTestingController], (service: EntityService, backend: HttpTestingController) => {
       let patch :string[] = [];
-      patch.replace('name', 'Name');
+      patch.push('name', 'Name');
       const errors = [];
       service.patch('1', patch).subscribe({
         error: result => {

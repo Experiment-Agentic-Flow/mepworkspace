@@ -232,4 +232,19 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       this.labEqDbsFacade.updateLabEqDb(this.selectedDb);
     }
   }
+
+  selectedTableRow(table: LabEqDbTableDefinition) {
+    if(table.tableType != this.crewsTable.tableType) {
+      this.crewsTable.selectedRow = undefined;
+    } 
+    if(table.tableType != this.blendTable.tableType) {
+      this.blendTable.selectedRow = undefined
+    }  
+    if(table.tableType != this.rateTablesTable.tableType) {
+      this.rateTablesTable.selectedRow = undefined
+    }  
+    if(table.tableType != this.tradesTable.tableType) {
+      this.tradesTable.selectedRow = undefined
+    }
+  }
 }
