@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -125,7 +125,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   duplicateSelectedAssembly(assemblyId: string) {
     this.isSpinnerVisible = true;
-    this.assembliesService.duplicateAssembly(assemblyId).subscribe(
+    this.assembliesService.duplicateAssembly(assemblyId).pipe(take(1)).subscribe(
       (item) => {
         let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
         let assembliesNew = [item];
