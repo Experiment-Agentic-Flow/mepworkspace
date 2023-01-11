@@ -211,4 +211,15 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.bomUnloaded());
     });
   });
+
+  describe('loadErpRegistrations', () => {
+    it('should dispatch an action to load erpRegistrations', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.loadErpRegistrations('distributorId', 'queryType');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
+    });
+  });
 });

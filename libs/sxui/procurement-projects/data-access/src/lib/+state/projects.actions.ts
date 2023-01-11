@@ -28,3 +28,12 @@ export const loadBomLinesSuccess = createAction('[Procurement Projects] Load Bom
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
 export const bomUnloaded = createAction('[Procurement Projects] Bom Unloaded');
+
+export const loadErpRegistrations = createAction('[Distributor Integration] Load Erp Registrations',
+  (distributorId: string, queryType: string) => ({ distributorId, queryType }));
+
+export const loadErpRegistrationsSuccess = createAction('[Distributor Integration] Load Erp Registrations Success');
+
+export const loadErpRegistrationsFailure = createAction('[Distributor Integration] Load Erp Registrations Failure',
+  props<{ errorMessage: any }>())
+

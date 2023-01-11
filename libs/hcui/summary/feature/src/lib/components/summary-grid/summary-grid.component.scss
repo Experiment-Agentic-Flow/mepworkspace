@@ -41,3 +41,7 @@
 .mep-spinner-background {
   position: absolute;
 }
+
+::ng-deep .select-project-dialog .ngneat-dialog-backdrop .ngneat-dialog-content {
+  overflow: visible !important;
+}
