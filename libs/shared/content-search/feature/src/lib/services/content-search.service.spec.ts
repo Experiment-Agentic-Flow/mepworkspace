@@ -49,6 +49,7 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   isFilterIconVisible = false;
   isResultFilteringActive = false;
   isResultFilterApplied = false;
+  isResultFilteringEnabled = false;
   resultFilterClicked = new EventEmitter<void>();
 }
 
@@ -78,6 +79,8 @@ class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
 }
 
 class MockAppliedResultFilterPanelComponent implements IAppliedResultFilterPanelComponent {
+  filterSelected: EventEmitter<string>;
+  clearAllFilters: EventEmitter<void>;
   appliedResultFilters: AppliedResultFilter[];
 }
 

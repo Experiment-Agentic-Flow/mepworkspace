@@ -88,7 +88,7 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
+  autocountURI: 'https://dev-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
@@ -107,8 +107,8 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
-  trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
-  trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
+  trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',
+  trimbleNotificationsURI: 'https://dev-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
@@ -142,7 +142,7 @@ export const environment: IEnvironment = {
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
-  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',

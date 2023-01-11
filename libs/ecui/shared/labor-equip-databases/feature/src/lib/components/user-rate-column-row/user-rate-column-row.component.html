@@ -1,6 +1,6 @@
 <!-- This is all borrowed from group-sort-row -->
 <!-- This needs work! -->
-<div class="row align-items-center user-rate-column-row">
+<div *ngIf="userRateColumnRow" class="row align-items-center user-rate-column-row">
   <div class="col mt-3 mb-3">
     <div id="{{'label-' + userRateColumnRow.id}}" class="row align-items-center mb-1">
       <div class="row">

@@ -3,22 +3,19 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ListManagerComponent } from './list-manager.component';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 describe(ListManagerComponent.name, () => {
   let component: ListManagerComponent;
   let fixture: ComponentFixture<ListManagerComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule, FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations:[ListManagerComponent],
-      providers: [
-        { provide: TwinePersistConfigService, useValue: {} }
-      ]
+      providers: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ListManagerComponent);

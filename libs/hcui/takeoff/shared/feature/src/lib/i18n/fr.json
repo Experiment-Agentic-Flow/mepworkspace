@@ -1,0 +1,17 @@
+{
+  "takeoffPanel": {
+    "cancel": "Annuler",
+    "commit": "Valider"
+  },
+  "takeoffMeasure": {
+    "countBased": "Coût",
+    "lengthBased": "Longueur",
+    "itemIs": "L'article est basé sur",
+    "count": "Nombre",
+    "length": "Longueur",
+    "countPlaceholder": "Saisir la quantité",
+    "lengthPlaceholder": "Saisir la quantité",
+    "countRequired": "La quantité est requise",
+    "lengthRequired": "La quantité est requise"
+  }
+}

@@ -62,4 +62,8 @@ export class GraphicalTakeoffFacade {
       GraphicalTakeoffActions.deleteLineItemsByAnnotations({ itemIds: itemIds, annotationDetails: annotationDetails })
     );
   }
+
+  initializeStateForSagaTakeoff() {
+    this.store.dispatch(GraphicalTakeoffActions.initializeStateForSagaTakeoff());
+  }
 }

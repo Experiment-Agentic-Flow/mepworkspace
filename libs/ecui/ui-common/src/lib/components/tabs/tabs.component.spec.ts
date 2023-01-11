@@ -9,12 +9,12 @@ describe(TabsComponent.name, () => {
   let comp: TabsComponent;
   let fixture: ComponentFixture<TabsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [TabComponent, TabsComponent],
       imports: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TabsComponent);
@@ -131,12 +131,12 @@ describe(TestTabsComponent.name, () => {
   let comp: TestTabsComponent;
   let fixture: ComponentFixture<TestTabsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [TestTabsComponent, TabComponent, TabsComponent],
       imports: []
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TestTabsComponent);

@@ -6,7 +6,6 @@ export abstract class StateService {
   abstract favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract importFavourites$: Observable<boolean>;
-  abstract priceAndLaborUnitFeatureEnabled$: Observable<boolean>;
   abstract clearSelectedEstimate();
   abstract improveFavoritesFeatureEnabled$: Observable<boolean>;
   abstract assembliesContentProviders$: Observable<ContentProvider[]>;

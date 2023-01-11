@@ -16,6 +16,7 @@ import { LabEqBaseRateColumnRowComponent } from './components/base-rate-column-r
 import { LabEqDbTableComponent } from './components/labeq-db-table/labeq-db-table.component';
 import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
 import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/db-tables-container';
+import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
 
 @NgModule({
   imports: [
@@ -28,16 +29,21 @@ import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/d
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-   // SharedLabEqTradesDataAccessModule,
     TranslocoLocaleModule.init()
   ],
   declarations: [
+    
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
     LabEqRateTableComponent,
     LabEqDbTableComponent,
     LabEqDatabasesContainer,
-    LabEqDatabaseTablesContainer]
+    LabEqDatabaseTablesContainer,
+    ChooseCrewComponent
+  ],
+  exports: [
+    ChooseCrewComponent
+  ]
 })
 export class SharedLabEqDbFeatureModule {}

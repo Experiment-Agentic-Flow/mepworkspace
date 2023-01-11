@@ -8,7 +8,7 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -25,6 +25,7 @@ import { ReceivedNotificationMessage } from '../+state/notifications/models/noti
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -46,6 +47,7 @@ export class SharedAnnotationStateService extends StateService {
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
+  featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
@@ -60,6 +62,8 @@ export class SharedAnnotationStateService extends StateService {
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
+  currentAdderOrElevationValue$: Observable<number>;
+  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -72,8 +76,8 @@ export class SharedAnnotationStateService extends StateService {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
   selectedSearchId$: Observable<string>;
-  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
-    this.autocountFacade.updateSelectedMatches(selectedMatches);
+  updateSelectedMatches(matchSelections: MatchSelection[]) {
+    this.autocountFacade.updateSelectedMatches(matchSelections);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -94,7 +98,8 @@ export class SharedAnnotationStateService extends StateService {
     private autocountFacade: AutocountFacade,
     private viewsFacade: ViewsFacade,
     private drawingService: DrawingsService,
-    private canvasStyleMapper: CanvasStyleMapper
+    private canvasStyleMapper: CanvasStyleMapper,
+    private annotationsFacade: AnnotationsFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -118,6 +123,7 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
+    this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
     
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
@@ -140,6 +146,9 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
     );
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
@@ -225,5 +234,13 @@ export class SharedAnnotationStateService extends StateService {
 
   renameDrawing(drawingId: string, newName: string, oldName: string) {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
+  }
+
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+    this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  setDrawingsListFilterText(filteredText: string) {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
   }
 }

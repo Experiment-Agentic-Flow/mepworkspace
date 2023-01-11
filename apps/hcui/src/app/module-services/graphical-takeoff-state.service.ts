@@ -31,6 +31,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -53,13 +54,12 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.isNALicenseFlag$,
       this.estimatesFacade.selectedEstimateIndustry$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
-        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      map(([isNALicense, estimateIndustry]) => {
+        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
@@ -67,6 +67,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

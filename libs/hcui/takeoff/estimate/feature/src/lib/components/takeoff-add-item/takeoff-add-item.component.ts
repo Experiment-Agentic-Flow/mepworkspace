@@ -58,12 +58,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAutoFittingsToggled$: Observable<boolean>;
   isAutoFittingsToggleVisible$: Observable<boolean>;
   isLengthMeasureType$: Observable<boolean>;
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userName: string;
   shouldSaveAnnotation: boolean = false;
+  isCommitted = false;
 
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
@@ -130,6 +130,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         //retry the current takeoff in case of an error
         this.showBusy = false;
+        this.isCommitted = false;
         this.estimateTakeoffFacade.retryStateForSagaTakeoff();
       });
 
@@ -150,7 +151,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.showBusy = false;
+        //busy spinner should not be stopped when a commit is in progress, so it is set based on the isCommitted variable
+        this.showBusy = this.isCommitted;
         this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
@@ -231,7 +233,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
       });
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
@@ -260,6 +261,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
+    //isCommitted variable controls the busy spinner when a commit is in progress
+    this.isCommitted = true;
     this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
@@ -279,6 +282,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
           name: this.userName,
         };
       }
+      //when the takeoff by SAGA is started, state properties should be re-initialized
+      //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
+      this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      this.stateService.initializeGraphicalTakeoffStateForSaga();
+
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
       } else {
@@ -368,8 +376,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       quantity: this.estimateLineItem.quantity,
       priceUnit: this.estimateLineItem.priceQuantity,
       laborUnit: this.estimateLineItem.laborQuantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
-      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue,
     };
   }
 
@@ -382,8 +388,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       quantity: undefined,
       priceUnit: 1,
       laborUnit: 1,
-      priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
     };
   }
 }

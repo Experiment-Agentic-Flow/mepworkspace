@@ -3,6 +3,7 @@
 .side-bar {
   flex-direction: column;
   position: absolute;
+  margin: 0;
   width: 41px;
   height: auto;
   background: $col_white;
@@ -16,11 +17,15 @@
 }
 
 .vertical-center {
-  margin: 0;
-  position: absolute;
   top: 50%;
   -ms-transform: translateY(-50%);
   transform: translateY(-50%);
+}
+
+.vertical-top {
+  top: 10%;
+  -ms-transform: translateY(-10%);
+  transform: translateY(-10%);
 }
 
 :host::ng-deep button.btn.btn-light {

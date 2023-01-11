@@ -6,12 +6,12 @@ describe(PrintOptionComponent.name, () => {
   let component: PrintOptionComponent;
   let fixture: ComponentFixture<PrintOptionComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [PrintOptionComponent],
       providers: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PrintOptionComponent);

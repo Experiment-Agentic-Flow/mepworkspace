@@ -57,6 +57,7 @@ import {
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
+  updateCurrentAdderOrElevationValue,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -82,6 +83,7 @@ export interface AnnotationsState {
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
   isMeasurementReportInProgress: boolean;
+  currentAdderOrElevationValue?: number;
 }
 
 export const initialState: AnnotationsState = {
@@ -106,6 +108,7 @@ export const initialState: AnnotationsState = {
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
+  currentAdderOrElevationValue: null
 };
 
 export interface AnnotationsPartialState {
@@ -651,6 +654,13 @@ export function annotationsReducer(
       state = {
         ...state,
         isMeasurementReportInProgress: false,
+      };
+      break;
+    }
+    case updateCurrentAdderOrElevationValue.type: {
+      state = {
+        ...state,
+        currentAdderOrElevationValue: action.currentAdderOrElevationValue,
       };
       break;
     }

@@ -5,6 +5,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -200,14 +201,14 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('rename current drawing', () => {
+  describe('renameCurrentDrawing', () => {
     it('should define COMMAND.renameCurrentDrawing', () => {
       const canvasCommand = toolsProvider.renameCurrentDrawing;
       expect(canvasCommand.command).toEqual(COMMAND.renameCurrentDrawing);
     });
   });
 
-  describe('measurement summary', () => {
+  describe('measurementSummary', () => {
     it('should define COMMAND.measurementSummary', () => {
       const canvasCommand = toolsProvider.measurementSummary;
       expect(canvasCommand.id).toEqual('canvasMeasurementSummary');
@@ -217,7 +218,7 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.enabled).toEqual(true);
       expect(canvasCommand.active).toEqual(false);
       expect(canvasCommand.state).toEqual(false);
-    })
+    });
   });
 
   describe('toggleAnnotations', () => {
@@ -231,7 +232,7 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('download active drawing', () => {
+  describe('downloadActiveDrawing', () => {
     it('should define COMMAND.downloadActiveDrawing', () => {
       const canvasCommand = toolsProvider.downloadActiveDrawing;
       expect(canvasCommand.id).toEqual('canvasDownloadActiveDrawing');
@@ -253,6 +254,55 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.category).toEqual(TOOL_CATEGORY.debug);
       expect(canvasCommand.enabled).toEqual(true);
       expect(canvasCommand.active).toEqual(false);
+    });
+  });
+
+  describe('combineTools', () => {
+    it('should return a tool that combines ids, names, commands and hotkeys', () => {
+      const result = toolsProvider.combineTools([
+        {
+          id: 'foo',
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          name: 'The Foo',
+          command: 'fooCmd' as COMMAND,
+          hotkey: 'fooHotkey' as KEY_BINDING_ACTION,
+        },
+        {
+          id: 'bar',
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          name: 'The Bar',
+          command: 'barCmd' as COMMAND,
+          hotkey: 'barHotkey' as KEY_BINDING_ACTION,
+        },
+      ]);
+
+      expect(result.id).toEqual('combo_foo_bar');
+      expect(result.name).toEqual('The Foo + The Bar');
+      expect(result.command).not.toBeDefined();
+      expect(result.commandsCombo).toEqual(['fooCmd' as COMMAND, 'barCmd' as COMMAND]);
+      expect(result.hotkey).not.toBeDefined();
+      expect(result.hotkeysCombo).toEqual(['fooHotkey' as KEY_BINDING_ACTION, 'barHotkey' as KEY_BINDING_ACTION]);
+    });
+
+    it('should return a tool that has a consistent type, category and other properties', () => {
+      const result = toolsProvider.combineTools([
+        {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          invisible: true,
+        },
+        {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          invisible: true,
+        },
+      ]);
+
+      expect(result.type).toBe(TOOL_TYPE.toggle);
+      expect(result.category).toBe(TOOL_CATEGORY.commands);
+      expect(result.invisible).toBe(true);
     });
   });
 });

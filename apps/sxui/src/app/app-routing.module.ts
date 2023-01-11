@@ -9,7 +9,7 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { MyOrdersComponent, OrderListComponent } from '@hcworkspace/sxui/orders/feature';
 import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
