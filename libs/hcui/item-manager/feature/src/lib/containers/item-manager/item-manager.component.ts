@@ -6,7 +6,6 @@ import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Component({
   selector: 'mep-item-manager',
@@ -73,11 +72,13 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(([companySettings, accessCraftTableEnabled]) => {
-        if (
-          accessCraftTableEnabled &&
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.selectedIndustries.some((x) => x === DiscriminatorIndustry.Electrical)
-        ) {
+        const regions =  this.stateService.assembliesConfig.regions;
+        const industries =  this.stateService.assembliesConfig.industries;
+        const allIndustries = [industries, companySettings.selectedIndustries];
+         //checked if selectedIndustries contains the industries accepted by the application
+        const industriesResult = allIndustries.reduce((a, b) => a.filter(c => b.includes(c)));
+        
+        if (accessCraftTableEnabled && regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
           this.navDataItems.push({
             path: '/assemblies',
             name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),

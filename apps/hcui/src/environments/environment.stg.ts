@@ -1,5 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -94,6 +96,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   assembliesURI: 'https://stg-services.trimbleplatform.ninja/assemblyservices',
   assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
+  assembliesConfig:  <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] },
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   azureSignalRConnectionInfoURI: '',

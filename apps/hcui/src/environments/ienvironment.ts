@@ -1,5 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -28,6 +29,7 @@ export interface IEnvironment {
   readonly applicationSettingsURI: string;
   readonly assembliesURI: string;
   readonly assetsURI: string;
+  readonly assembliesConfig: AssembliesConfig;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly azureSignalRConnectionInfoURI: string;
@@ -163,6 +165,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationSettingsURI = null;
   assembliesURI = null;
   assetsURI = null;
+  assembliesConfig = null;
   authenticationURI = null;
   authorizationURI = null;
   azureSignalRConnectionInfoURI = null;

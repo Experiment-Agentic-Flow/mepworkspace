@@ -1,3 +1,4 @@
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -157,6 +158,8 @@ describe('ItemManagerComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.companySettings$ = of({ region: testCase.region, industry: testCase.industry, selectedIndustries:[testCase.industry]} as CompanySettings);
         stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
+        stateService.assembliesConfig = <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] };
+
         component.header$ = of('');
         fixture.detectChanges();
 
@@ -326,6 +329,11 @@ describe('ItemManagerComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
 
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of({ region:  Discriminator.CA, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
+      stateService.accessCraftTableEnabled$ = of(true);
+      stateService.assembliesConfig = <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] };
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
@@ -349,6 +357,11 @@ describe('ItemManagerComponent', () => {
     it('should call addItem on the active component with the list option "itemList"', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
+      stateService.accessCraftTableEnabled$ = of(true);
+      stateService.assembliesConfig = <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] };
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;

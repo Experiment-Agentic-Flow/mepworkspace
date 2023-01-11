@@ -1,3 +1,4 @@
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { inject, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
@@ -53,6 +54,8 @@ describe('AssembliesGuard  Guard', () => {
         isEditMode: false,
         selectedIndustries: [testCase.industry],
       });
+      stateService.assembliesConfig = <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] };
+
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{};
 
@@ -78,6 +81,8 @@ describe('AssembliesGuard  Guard', () => {
         isEditMode: false,
         selectedIndustries: [testCase.industry],
       });
+      stateService.assembliesConfig = <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] };
+
       const emits = [];
       const expected$ = hot('d|', { d: '' });
       const next: ActivatedRouteSnapshot = <any>{
