@@ -83,7 +83,7 @@ describe('ToolbarBase', () => {
 
     drawingTools = [
       {
-        type: TOOL_TYPE.simple,
+        type: TOOL_TYPE.custom,
         command: COMMAND.drawingCompare,
         category: TOOL_CATEGORY.drawing,
         executeImmediately: true,
@@ -113,7 +113,7 @@ describe('ToolbarBase', () => {
 
     stateService = MockService(StateService);
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
   });
 
   it('should create an instance', () => {
@@ -139,7 +139,7 @@ describe('ToolbarBase', () => {
     const polarSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.polarMode$ = polarSubject.asObservable();
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
     expect(polarTool.state).toEqual(false);
 
     polarSubject.next(true);
@@ -154,7 +154,7 @@ describe('ToolbarBase', () => {
     const drawingCompareSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
     expect(drawingCompareTool.state).toEqual(false);
 
     drawingCompareSubject.next(true);
@@ -169,7 +169,7 @@ describe('ToolbarBase', () => {
     const drawingCompareSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
     expect(drawingCompareTool.state).toEqual(false);
 
     drawingCompareSubject.next(true);
@@ -183,7 +183,7 @@ describe('ToolbarBase', () => {
     const crosshairSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
     expect(crosshairTool.state).toEqual(false);
 
     crosshairSubject.next(true);
@@ -197,7 +197,7 @@ describe('ToolbarBase', () => {
     const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
     expect(toggleAnnotationsTool.state).toEqual(false);
 
     toggleAnnotationsSubject.next(true);
@@ -211,7 +211,7 @@ describe('ToolbarBase', () => {
     const pointTextSubject = new BehaviorSubject<boolean>(false);
     activeCanvasService.pointText$ = pointTextSubject.asObservable();
 
-    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, stateService, false);
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
     expect(pointTextTool.state).toEqual(false);
 
     pointTextSubject.next(true);

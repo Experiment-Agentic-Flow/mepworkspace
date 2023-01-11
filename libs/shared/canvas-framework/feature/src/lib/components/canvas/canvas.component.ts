@@ -300,6 +300,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.toggleTool(command);
           break;
         case TOOL_TYPE.simple:
+        case TOOL_TYPE.debug:
+          // executes command.command string on the canvasManager object, js treats it like a function call
+          this.canvasManager[command.command](command.commandArgs);
+          break;
+        case TOOL_TYPE.custom:
+          if (command.command === COMMAND.addToRun) {
+            this.addToRun();
+          }
+
           if (command.command === COMMAND.drawingCompare) {
             if (command.commandArgs !== undefined) {
               this.isInDrawingCompareMode = command.commandArgs;
@@ -315,16 +324,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               };
               this.notificationEvent.emit(callbackEvent);
             }
-            break;
           }
-        case TOOL_TYPE.debug:
-          // executes command.command string on the canvasManager object, js treats it like a function call
-          this.canvasManager[command.command](command.commandArgs);
-          break;
-        case TOOL_TYPE.custom:
-          if (command.command === COMMAND.addToRun) {
-            this.addToRun();
-          }
+
           break;
         default:
           console.log('No handler for tool.type: ' + command.type);

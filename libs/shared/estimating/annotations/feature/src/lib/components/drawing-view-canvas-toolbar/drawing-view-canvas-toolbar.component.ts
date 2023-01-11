@@ -18,7 +18,7 @@ export class DrawingViewCanvasToolbarComponent extends ToolbarBase implements On
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
   constructor(activeCanvasService: ActiveCanvasService, stateService: StateService, toolsService: ToolsService) {
-    super(activeCanvasService, toolsService, stateService, true);
+    super(activeCanvasService, toolsService, true, stateService.featureSaveOverlays$);
 
     this.enableDetachedWindowSelect$ = stateService.enableDetachedWindowSelect$.pipe(takeUntil(this.unsubscribe$));
   }

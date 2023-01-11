@@ -592,7 +592,7 @@ export class ToolsProvider {
   get drawingCompare(): CanvasCommand {
     return {
       id: 'canvasDrawingCompare',
-      type: TOOL_TYPE.simple,
+      type: TOOL_TYPE.custom,
       command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
