@@ -3,9 +3,11 @@ import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
@@ -15,6 +17,8 @@ export class CtuiAssembliesStateService extends StateService {
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
   access3DViewer$: Observable<boolean>;
+  assembliesConfig : AssembliesConfig;
+
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
@@ -27,5 +31,7 @@ export class CtuiAssembliesStateService extends StateService {
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_Access3DViewer));
+    this.assembliesConfig = environment.assembliesConfig;
+
   }
 }

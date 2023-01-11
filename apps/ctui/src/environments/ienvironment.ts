@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -8,6 +9,7 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly aptrinsicKey: string;
   readonly assetURI: string;
+  readonly assembliesConfig: AssembliesConfig;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly clientIdQ: string;
@@ -39,6 +41,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   aptrinsicKey = null;
   assetURI = null;
+  assembliesConfig = null;
   authenticationURI = null;
   authorizationURI = null;
   clientIdQ = null;

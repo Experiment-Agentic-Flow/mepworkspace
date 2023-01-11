@@ -1,4 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
@@ -8,6 +10,7 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2',
   assetURI: 'https://dev-services.trimbleplatform.ninja/asset', //'http://localhost:19832/asset',
+  assembliesConfig:  <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] },
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
