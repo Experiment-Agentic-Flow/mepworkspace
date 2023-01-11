@@ -22,11 +22,11 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { ModalUrlService, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { AssembliesContainerComponent } from './containers/assemblies-container/assemblies-container.component';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
-import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { TwineSharedComponentsModule } from 'libs/ecui/shared/components/src/twine-shared-components.module';
+import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 

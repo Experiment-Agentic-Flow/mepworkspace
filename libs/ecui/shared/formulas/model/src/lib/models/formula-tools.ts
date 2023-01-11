@@ -1,7 +1,6 @@
 //import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 //import { StringUtils } from "@hcworkspace/ecui/utils-common";
-import { UnitDto, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { Guid } from "guid-typescript";
 import { Formula, FormulaMetaData } from "./formula";
