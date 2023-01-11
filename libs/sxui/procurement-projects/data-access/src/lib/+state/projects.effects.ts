@@ -8,6 +8,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
+import { DistributorIntegrationService } from '../services/distributor-integration.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -17,7 +18,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected translocoService: TranslocoService,
     protected projectsService: ProjectsService,
     protected projectsFacade: SxuiProjectsFacade,
-    private bomService: BomService
+    private bomService: BomService,
+    private distributorIntegrationService: DistributorIntegrationService
   ) {
     super(actions$, toastService, translocoService, projectsService, projectsFacade);
   }
@@ -33,6 +35,26 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           catchError((error) => {
             console.error('Boms Load Error', error);
             return of(SxuiProjectsActions.loadBomsFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadErpRegistrations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.loadErpRegistrations),
+      switchMap((action) => {
+        return this.distributorIntegrationService.getErpRegistrations(action.distributorId, action.queryType).pipe(
+          map((response) => {
+            if(response.status === 204){
+              return SxuiProjectsActions.loadErpRegistrationsFailure({errorMessage: 'No ErpRegistrations were found'});
+            }
+
+            return SxuiProjectsActions.loadErpRegistrationsSuccess();
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: error }))
           })
         );
       })

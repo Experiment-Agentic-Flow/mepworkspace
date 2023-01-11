@@ -33,7 +33,7 @@ describe('TakeoffContentService', () => {
     it('should lookup item details for the specified item from the correct provider', () => {
       const stateService = TestBed.inject(StateService);
       const expectedProvider = {
-        providerKey: 'provider-a',
+        providerKey: Catalog.Custom,
         getContentDetails: jasmine.createSpy().and.returnValue(of({})),
       };
       stateService.contentProviders$ = of(<any>[
@@ -41,7 +41,7 @@ describe('TakeoffContentService', () => {
         { providerKey: 'provider-b', getContentDetails: jasmine.createSpy().and.returnValue(of({})) },
       ]);
       const subject = TestBed.inject(TakeoffContentService);
-      subject.prepareContentForTakeoff('item-id', 'provider-a');
+      subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
       expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id');
     });
@@ -51,7 +51,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of({
                 children: [{}],
@@ -65,7 +65,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
@@ -79,7 +79,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of({
                 children: [{}],
@@ -93,7 +93,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
@@ -107,7 +107,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of({
                 children: [{}],
@@ -122,7 +122,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
@@ -138,7 +138,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of({
                 availableSizes: [{ size: 'size-a' } as ContentItemSize, { size: 'size-b' } as ContentItemSize],
@@ -150,7 +150,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setAvailableLineItemSizes = jasmine.createSpy('setAvailableLineItemSizes');
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith([
           { size: 'size-a' } as ContentItemSize,
@@ -162,7 +162,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of({
                 availableSizes: undefined,
@@ -174,7 +174,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setAvailableLineItemSizes = jasmine.createSpy('setAvailableLineItemSizes');
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setAvailableLineItemSizes).toHaveBeenCalledWith([]);
       });
@@ -215,7 +215,7 @@ describe('TakeoffContentService', () => {
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
             {
-              providerKey: 'provider-key',
+              providerKey: Catalog.Custom,
               getContentDetails() {
                 return of(getMockContentItem());
               },
@@ -223,7 +223,7 @@ describe('TakeoffContentService', () => {
           ]);
 
           const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
+          subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             jasmine.objectContaining<EstimateLineItem>({
@@ -253,7 +253,7 @@ describe('TakeoffContentService', () => {
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
             {
-              providerKey: 'provider-key',
+              providerKey: Catalog.Custom,
               getContentDetails() {
                 return of({
                   ...getMockContentItem(),
@@ -266,7 +266,7 @@ describe('TakeoffContentService', () => {
           ]);
 
           const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
+          subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             jasmine.objectContaining({
@@ -305,7 +305,7 @@ describe('TakeoffContentService', () => {
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
             {
-              providerKey: 'provider-key',
+              providerKey: Catalog.Custom,
               getContentDetails() {
                 return of(mockContent);
               },
@@ -313,7 +313,7 @@ describe('TakeoffContentService', () => {
           ]);
 
           const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
+          subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             jasmine.objectContaining<EstimateLineItem>({
@@ -331,7 +331,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of(getMockContentItem());
             },
@@ -339,7 +339,7 @@ describe('TakeoffContentService', () => {
         ]);
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
@@ -375,7 +375,7 @@ describe('TakeoffContentService', () => {
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
             {
-              providerKey: 'provider-key',
+              providerKey: Catalog.Custom,
               getContentDetails() {
                 return of({
                   ...getMockContentItem(),
@@ -386,7 +386,7 @@ describe('TakeoffContentService', () => {
           ]);
 
           const subject = TestBed.inject(TakeoffContentService);
-          subject.prepareContentForTakeoff('item-id', 'provider-key');
+          subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             jasmine.objectContaining({
@@ -420,7 +420,7 @@ describe('TakeoffContentService', () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
-            providerKey: 'provider-key',
+            providerKey: Catalog.Custom,
             getContentDetails() {
               return of({
                 children: [
@@ -441,7 +441,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
         const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', 'provider-key');
+        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
@@ -456,7 +456,7 @@ describe('TakeoffContentService', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentProviders$ = of(<any>[
         {
-          providerKey: 'provider-key',
+          providerKey: Catalog.Custom,
           getContentDetails() {
             return of({
               children: null,
@@ -470,7 +470,7 @@ describe('TakeoffContentService', () => {
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
       const subject = TestBed.inject(TakeoffContentService);
-      subject.prepareContentForTakeoff('item-id', 'provider-key');
+      subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
         jasmine.objectContaining({

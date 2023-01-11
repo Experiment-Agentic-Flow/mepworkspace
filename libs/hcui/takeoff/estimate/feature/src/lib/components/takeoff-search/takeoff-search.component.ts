@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -46,7 +47,7 @@ export class TakeoffSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item) => {
-      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
+      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey as Catalog);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });

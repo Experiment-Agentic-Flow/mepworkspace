@@ -17,6 +17,7 @@ export interface IEnvironment {
   readonly contentPricingSignalrURI: string;
   readonly contentProcurementManagerURI: string;
   readonly distributorManagementURI: string;
+  readonly distributorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
@@ -60,6 +61,7 @@ export class IEnvironmentTest implements IEnvironment {
   contentProcurementManagerURI = null;
   contentPricingSignalrURI = null;
   distributorManagementURI = null;
+  distributorIntegrationURI = null;
   distributorPricingURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;

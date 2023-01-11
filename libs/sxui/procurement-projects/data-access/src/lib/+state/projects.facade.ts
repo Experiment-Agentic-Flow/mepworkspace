@@ -45,4 +45,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bomUnloaded() {
     this.store.dispatch(SxuiProjectsActions.bomUnloaded());
   }
+
+  loadErpRegistrations(distributorId: string, queryType: string) {
+    this.store.dispatch(SxuiProjectsActions.loadErpRegistrations(distributorId, queryType));
+  }
 }
