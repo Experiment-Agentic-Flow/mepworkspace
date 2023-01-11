@@ -52,7 +52,7 @@ import { AlternateComponent } from './components/estimate/alternate/alternate.co
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+//import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -116,7 +116,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     SharedApplicationNavigationFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedLabEqDbDataAccessModule,
-    SharedLabEqDbFeatureModule
+    //SharedLabEqDbFeatureModule
   ],
   declarations: [
     EstimatesComponent,
