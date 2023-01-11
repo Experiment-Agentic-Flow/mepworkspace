@@ -10,6 +10,7 @@ import { HcuiTakeoffSharedDataAccessModule } from '@hcworkspace/hcui/takeoff/sha
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-measure.component';
+import { TakeoffItemDescriptionComponent } from './components/takeoff-item-description/takeoff-item-description.component';
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 
 @NgModule({
@@ -24,7 +25,7 @@ import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.
     TranslocoModule,
     TranslocoLocaleModule.init(),
   ],
-  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent],
+  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -35,6 +36,6 @@ import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.
       multi: true,
     },
   ],
-  exports: [TakeoffPanelComponent, TakeoffMeasureComponent],
+  exports: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent],
 })
 export class HcuiTakeoffSharedFeatureModule {}
