@@ -14,7 +14,7 @@ import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class TopazCaElectricalContentProvider implements ContentProvider {
-  providerKey = 'topaz-electrical-ca';
+  providerKey = Catalog.TopazNaElectrical;
   contentSearchConfig: ContentSearchProviderConfig;
   constructor(
     topazContentSearchAdapter: TopazSearchAdapter,

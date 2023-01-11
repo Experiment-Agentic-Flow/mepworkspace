@@ -1,11 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {
-  ApplicationType,
-  ContentLanguage,
-  DiscriminatorIndustry
-} from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -13,6 +9,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
@@ -868,7 +865,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.estimateForm.get('projectSelector').value).toEqual(component.createNewProjectOption);
+        expect(component.selectedProject).toEqual(component.createNewProjectOption);
       });
 
       it('should set projectSelector to undefined when projectSelection is disabled', () => {
@@ -1090,7 +1087,6 @@ describe('ManageEstimateComponent', () => {
             description: '',
             startDate: '',
             endDate: '',
-            licenseId: '152',
           },
           {
             id: '2',
@@ -1098,9 +1094,8 @@ describe('ManageEstimateComponent', () => {
             description: '',
             startDate: '',
             endDate: '',
-            licenseId: '152',
           },
-        ];
+        ] as ProjectResponse[];
         component.selectedProjectId = '2';
 
         component.mapViewModelToFormFields();
@@ -1120,8 +1115,7 @@ describe('ManageEstimateComponent', () => {
           name: 'en.mepEstimates.industry.electrical',
         });
 
-        const selectedProject = component.estimateForm.get('projectSelector').value;
-        expect(selectedProject.id).toEqual('2');
+        expect(component.selectedProject.id).toEqual('2');
       });
 
       it('should set form fileds based on estimateViewModel fields - no projectId set', () => {
@@ -1155,7 +1149,6 @@ describe('ManageEstimateComponent', () => {
             description: '',
             startDate: '',
             endDate: '',
-            licenseId: '152',
           },
           {
             id: '2',
@@ -1163,9 +1156,8 @@ describe('ManageEstimateComponent', () => {
             description: '',
             startDate: '',
             endDate: '',
-            licenseId: '152',
           },
-        ];
+        ] as ProjectResponse[];
         component.projectId = null;
 
         component.mapViewModelToFormFields();
@@ -1494,10 +1486,9 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
+        component.selectedProject = { isCreateNewProjectOption: true };
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
 
         component.onSubmit();
 
@@ -1519,10 +1510,9 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = false;
+        component.selectedProject = { isCreateNewProjectOption: true };
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
 
         component.onSubmit();
 
@@ -2285,7 +2275,7 @@ describe('ManageEstimateComponent', () => {
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
       component.projectId = null;
       component.isProjectRequired = true;
-      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: false });
+      component.selectedProject = { isCreateNewProjectOption: false };
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -2334,7 +2324,7 @@ describe('ManageEstimateComponent', () => {
       component.isProjectRequired = true;
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
-      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
+      component.selectedProject = { isCreateNewProjectOption: true };
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -2794,108 +2784,6 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
-  describe('showWarningForInvalidProject', () => {
-    it('should show warning when project selection is invalid, project selection is required, onSubmit is true and create new project options is not selected', () => {
-      const expectedResult = true;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = null;
-      component.isProjectRequired = true;
-      component.isOnSubmit = true;
-      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: false });
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should not show warning when project selection is invalid, project selection is required, onSubmit is true and create new project options is selected', () => {
-      const expectedResult = false;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = null;
-      component.isProjectRequired = true;
-      component.isOnSubmit = true;
-      component.estimateForm.get('projectSelector').setValue({ isCreateNewProjectOption: true });
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should not show warning when project selection is invalid, project selection is required and onSubmit is false', () => {
-      const expectedResult = false;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = null;
-      component.isProjectRequired = true;
-      component.isOnSubmit = false;
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should not show warning when project selection is invalid, project selection is not required and onSubmit is false', () => {
-      const expectedResult = false;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = null;
-      component.isProjectRequired = true;
-      component.isOnSubmit = false;
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should not show warning when project selection is invalid, project selection is not required and onSubmit is true', () => {
-      const expectedResult = false;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = null;
-      component.isProjectRequired = false;
-      component.isOnSubmit = true;
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should not show warning when project selection is valid, project selection is required and onSubmit is false', () => {
-      const expectedResult = false;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = '1';
-      component.isProjectRequired = true;
-      component.isOnSubmit = false;
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should not show warning when project selection is valid, project selection is not required and onSubmit is true', () => {
-      const expectedResult = false;
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.projectId = '1';
-      component.isProjectRequired = false;
-      component.isOnSubmit = true;
-
-      const result = component.showWarningForInvalidProject;
-
-      expect(result).toEqual(expectedResult);
-    });
-  });
-
   describe('onSelectionChanged', () => {
     it('should set projectId to the selected value isNewEstimate=false', () => {
       const expectedResult = 'testId';
@@ -2939,7 +2827,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('onCreateNewProjectOptionClicked', () => {
-    it('should set the selected project to undefined, update the value of the select project to the create new project option and close the control', () => {
+    it('should set the selected project to undefined, update the value of the select project to the create new project option', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2947,15 +2835,13 @@ describe('ManageEstimateComponent', () => {
       component.estimateProjectSelector = <any>{
         close() {},
       };
-      const closeSpy = spyOn(component.estimateProjectSelector, 'close');
 
       fixture.detectChanges();
 
       component.onCreateNewProjectOptionClicked();
 
       expect(component.selectedProjectId).toBeUndefined();
-      expect(component.estimateForm.get('projectSelector').value).toEqual(component.createNewProjectOption);
-      expect(closeSpy).toHaveBeenCalled();
+      expect(component.selectedProject).toEqual(component.createNewProjectOption);
     });
   });
 

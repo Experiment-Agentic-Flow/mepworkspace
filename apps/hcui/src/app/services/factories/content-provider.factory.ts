@@ -191,10 +191,10 @@ export class ContentProviderFactory {
     isUKLicense: boolean,
     isTopazDiscoveryUKEnabled: boolean,
     isCHLicense: boolean,
-    industry,
-    region,
-    isTopazDiscoveryEnabled,
-    isCraftTableAssembliesEnabled,
+    industry: DiscriminatorIndustry,
+    region: string,
+    isTopazDiscoveryEnabled: boolean,
+    isCraftTableAssembliesEnabled: boolean,
     includeAssemblies = true
   ) {
     const contentProviders: ContentProvider[] = [];

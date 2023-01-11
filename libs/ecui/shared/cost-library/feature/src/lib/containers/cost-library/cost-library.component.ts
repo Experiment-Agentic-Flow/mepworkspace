@@ -1575,8 +1575,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return {
       width: width + 'px',
       left: 'calc(50% - ' + width / 2 + 'px)',
-      height: height + 'px',
-      top: 'calc(50% - ' + height / 2 + 'px)',
+      height: 'auto',
+      top: 'calc(50% - ' + 360 + 'px)'
     };
   }
 

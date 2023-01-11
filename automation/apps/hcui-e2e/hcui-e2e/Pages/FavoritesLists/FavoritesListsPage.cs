@@ -48,6 +48,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _bySize = By.CssSelector("[data-test-field=\"size\"]");
     private By _bySource = By.CssSelector("[data-test-field=\"source\"]");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byUniqueWarningMessage = By.CssSelector("[class=\"text-danger\"]");
 
     // IWebElement
     private IWebElement _addItemsButton => WebDriver.FindElement(_byAddItemsButton);
@@ -72,6 +73,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     private IWebElement _nameTextbox => WebDriver.FindElement(_byFavouriteNameInput);
     private IWebElement _noItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
     private IWebElement _saveButton => WebDriver.FindElement(_byModalSubmit);
+    private IWebElement _uniqueWarningMessage => WebDriver.FindElement(_byUniqueWarningMessage);
     private IWebElement _yesDeleteButton => WebDriver.FindElement(_byModalSubmit);
 
     // IReadOnlyCollection
@@ -85,7 +87,6 @@ namespace hcui_e2e.Pages.FavoritesLists
     private IReadOnlyCollection<IWebElement> _allSources => WebDriver.FindElements(_bySource);
     private IReadOnlyCollection<IWebElement> _contentLanguageOption => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));    
     private IReadOnlyCollection<IWebElement> _industryToSelect => WebDriver.FindElements(By.ClassName("ng-option-label"));
-
     // Methods
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(elementNo), _byCatalogNumber);
     public void ClearName()
@@ -154,11 +155,17 @@ namespace hcui_e2e.Pages.FavoritesLists
       IWebElement _titleName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));
       ActionsHelper.DoubleClick(_titleName, By.CssSelector("[title=\"" + title + "\"]"));
     }
-    public void EnterName(string listName) => ActionsHelper.SendKeys(_nameTextbox, listName);    
+    public void EnterName(string listName) => ActionsHelper.SendKeys(_nameTextbox, listName);
+    public void EnterUpdatedName(string listName) => ActionsHelper.ClearAndSendKeys(_nameTextbox, listName);
     public string IndustryDisplayed() => ActionsHelper.ReturnText(_industryDisplayed, _byIndustry);
+    public bool IsCreateButtonEnabled() => ActionsHelper.IsElementEnabled(_modalSubmit, 10);
+    public bool IsSaveButtonEnabled() => ActionsHelper.IsElementEnabled(_modalSubmit, 10);
+    public bool IsUniqueWarningMessageDisplayed() => ActionsHelper.IsElementVisible(_byUniqueWarningMessage, 10);
+
     public string ItemTypeDisplayed(int elementNo) => ActionsHelper.ReturnText(_allItemTypes.ElementAt(elementNo), _byItemType);
     public string ManufacturerDisplayed(int elementNo) => ActionsHelper.ReturnText(_allManufacturers.ElementAt(elementNo), _byManufacturer);
     public void MoveDown() => _nameDisplayed.SendKeys(Keys.ArrowDown);
+    public string NameDisplayedAt(int elementNo) => ActionsHelper.ReturnText(_allFavoritesListsNames.ElementAt(elementNo), _byName, 100);
     public string NameDisplayedValue() => ActionsHelper.ReturnText(_nameDisplayed, _byName,100);
     public void NameIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_nameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);

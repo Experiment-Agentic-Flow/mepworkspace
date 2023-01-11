@@ -9,7 +9,6 @@ import { of, throwError } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
 import { CosttypeService, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
