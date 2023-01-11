@@ -1,7 +1,8 @@
 {
   "takeoffPanel": {
     "cancel": "Abbrechen",
-    "commit": "Übernehmen"
+    "commit": "Übernehmen",
+    "itemDescription": "Artikel Bezeichnung"
   },
   "takeoffMeasure": {
     "countBased": "Anzahl",

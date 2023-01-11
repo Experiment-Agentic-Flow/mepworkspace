@@ -1,7 +1,8 @@
 {
   "takeoffPanel": {
     "cancel": "Annuler",
-    "commit": "Valider"
+    "commit": "Valider",
+    "itemDescription": "Description de l'article"
   },
   "takeoffMeasure": {
     "countBased": "Coût",
