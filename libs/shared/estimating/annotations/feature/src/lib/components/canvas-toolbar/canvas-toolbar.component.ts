@@ -66,7 +66,7 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
     private scalesService: ScalesService,
     protected stateService: StateService
   ) {
-    super(activeCanvasService, toolsService, stateService, false);
+    super(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
 
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();

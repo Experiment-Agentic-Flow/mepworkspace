@@ -1,8 +1,7 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 export abstract class ToolbarBase {
@@ -17,8 +16,8 @@ export abstract class ToolbarBase {
   constructor(
     protected activeCanvasService: ActiveCanvasService,
     protected toolsService: ToolsService,
-    protected stateService: StateService,
-    protected isDetached: boolean
+    protected isDetached: boolean,
+    protected featureSaveOverlays$: Observable<boolean>
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
     this.nonTakeoffTools = toolsService.getNonTakeoffTools(isDetached);
@@ -46,7 +45,7 @@ export abstract class ToolbarBase {
       });
     });
 
-    combineLatest([this.activeCanvasService.drawingCompareMode$, this.stateService.featureSaveOverlays$])
+    combineLatest([this.activeCanvasService.drawingCompareMode$, this.featureSaveOverlays$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([value, featureSaveOverlays]) => {
         this.drawingTools.forEach((tool) => {

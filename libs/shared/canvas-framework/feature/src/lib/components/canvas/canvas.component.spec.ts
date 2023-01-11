@@ -934,7 +934,7 @@ describe('CanvasComponent', () => {
     it('should turn on drawing compare mode if commandArgs is true', () => {
       const command: CanvasCommand = {
         category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.simple,
+        type: TOOL_TYPE.custom,
         command: COMMAND.drawingCompare,
         commandArgs: true,
       };
@@ -947,7 +947,7 @@ describe('CanvasComponent', () => {
     it('should turn off drawing compare mode if commandArgs is false', () => {
       const command: CanvasCommand = {
         category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.simple,
+        type: TOOL_TYPE.custom,
         command: COMMAND.drawingCompare,
         commandArgs: false,
       };
@@ -960,7 +960,7 @@ describe('CanvasComponent', () => {
     it('should turn on drawing compare mode if commandArgs is undefined and drawing compare mode is off', () => {
       const command: CanvasCommand = {
         category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.simple,
+        type: TOOL_TYPE.custom,
         command: COMMAND.drawingCompare,
       };
 
@@ -972,7 +972,7 @@ describe('CanvasComponent', () => {
     it('should turn off drawing compare mode if commandArgs is undefined and drawing compare mode is on', () => {
       const command: CanvasCommand = {
         category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.simple,
+        type: TOOL_TYPE.custom,
         command: COMMAND.drawingCompare,
         state: true,
       };
@@ -985,7 +985,7 @@ describe('CanvasComponent', () => {
     it('should emit cancelDrawingCompareCallBack notification when cancelling drawing compare', () => {
       const command: CanvasCommand = {
         category: TOOL_CATEGORY.drawing,
-        type: TOOL_TYPE.simple,
+        type: TOOL_TYPE.custom,
         command: COMMAND.drawingCompare,
         commandArgs: false,
       };
