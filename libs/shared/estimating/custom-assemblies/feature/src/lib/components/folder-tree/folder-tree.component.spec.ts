@@ -3,13 +3,14 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
@@ -18,6 +19,7 @@ describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
   let assembliesFacade: AssembliesFacade;
+  let mepDialogService: MepDialogService;
 
   beforeEach(() => {
     const config: AssembliesConfig = <any>{};
@@ -27,6 +29,9 @@ describe('FolderTreeComponent', () => {
     assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
     assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
 
     TestBed.configureTestingModule({
       declarations: [
@@ -46,7 +51,7 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: MepDialogService, useValue: mepDialogService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -821,10 +826,7 @@ describe('FolderTreeComponent', () => {
 
   describe('deleteSelectedFolder', () => {
     it('should call deleteConfirmation', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
-        afterClosed$: of(false),
-      });
+      const deleteSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
       initializeComponent();
       component.deleteSelectedFolder(<any>'123456');
 
@@ -841,8 +843,7 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       initializeComponent();
       const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
 
@@ -860,8 +861,7 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
       initializeComponent();
       const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
 
@@ -869,6 +869,24 @@ describe('FolderTreeComponent', () => {
       await fixture.whenStable();
 
       expect(deleteSpy).not.toHaveBeenCalled();
+    });
+
+    it('should correctly configure the delete dialog', async () => {
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+
+      initializeComponent();
+      component.deleteSelectedFolder(<any>'123456');
+      await fixture.whenStable();
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith({
+        message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
+        primaryButtonText: 'en.assemblies.deletePrimaryButtonText',
+        secondaryButtonText: 'en.assemblies.deleteSecondaryButtonText',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
     });
   });
 

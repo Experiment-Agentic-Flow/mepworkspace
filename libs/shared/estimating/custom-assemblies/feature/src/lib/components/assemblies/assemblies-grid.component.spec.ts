@@ -2,11 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
 
@@ -18,6 +19,7 @@ describe('AssembliesGridComponent', () => {
   let assembliesService: AssembliesService;
   let fixture: ComponentFixture<AssembliesGridComponent>;
   let component: AssembliesGridComponent;
+  let mepDialogService: MepDialogService;
 
   beforeEach(async () => {
     const mockGridOptions = {
@@ -41,6 +43,9 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.folders$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.isAssemblyMovedSuccessfully$ = of(false);
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
 
     assembliesService = MockService(AssembliesService);
     spyOnAllFunctions(assembliesService);
@@ -56,10 +61,7 @@ describe('AssembliesGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
-        {
-          provide: ConfirmationDialog,
-          useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
-        },
+        { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         {
           provide: AssembliesFacade,
@@ -247,7 +249,7 @@ describe('AssembliesGridComponent', () => {
     describe('on selectedFolder$ emits', () => {
       beforeEach(()=> {
         (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
-      }) 
+      })
       it('should call translation to display folder name', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate');
@@ -571,7 +573,7 @@ describe('AssembliesGridComponent', () => {
           path: 'path',
           hasItems: false,
         };
-        assembliesFacade.selectedFolder$ = of(assemblyFolder);       
+        assembliesFacade.selectedFolder$ = of(assemblyFolder);
         (assembliesService.getAssemblies as jasmine.Spy).and.returnValue(of([]));
 
         initializeComponent();
@@ -798,8 +800,7 @@ describe('AssembliesGridComponent', () => {
   describe('deleteSelectedAssembly', () => {
     [true, false].forEach((value) =>
       it('should not change isSpinnerVisible value if deleteConfirmationDialog result is false', () => {
-        const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-        spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+        spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
         initializeComponent();
         component.mepGrid = {
@@ -826,8 +827,7 @@ describe('AssembliesGridComponent', () => {
     );
 
     it('should call change deleteAssembly', () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       initializeComponent();
 
@@ -853,6 +853,23 @@ describe('AssembliesGridComponent', () => {
       component.deleteSelectedAssembly('1');
 
       expect(deleteAssemblySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should correctly configure the delete dialog', () => {
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+
+      initializeComponent();
+      component.deleteSelectedAssembly('1');
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith({
+        message: 'en.assemblies.assembliesGrid.permanentlyDeleteAssembly',
+        primaryButtonText: 'en.assemblies.deletePrimaryButtonText',
+        secondaryButtonText: 'en.assemblies.deleteSecondaryButtonText',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
     });
   });
 
