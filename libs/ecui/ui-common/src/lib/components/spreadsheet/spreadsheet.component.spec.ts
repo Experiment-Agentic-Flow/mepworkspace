@@ -13,7 +13,7 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { ViewState } from './view/view-state';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
-import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
+import { FormulaDto, Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientModule } from '@angular/common/http';
 import {
   //UiCommonModule, ItemFormCostRowComponent, WbsRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent, KeyboardEventKey,
