@@ -1,7 +1,7 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';

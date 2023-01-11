@@ -1,7 +1,7 @@
 import { 
   NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, FormulaSearchProvider, FormulaSearchType, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType} from "./search-providers"
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Formula } from "@hcworkspace/ecui/shared/formulas/feature";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 // tslint:disable-next-line: nx-enforce-module-boundaries

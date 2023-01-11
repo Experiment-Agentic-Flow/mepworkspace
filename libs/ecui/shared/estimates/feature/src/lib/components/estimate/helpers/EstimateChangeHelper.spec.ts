@@ -16,7 +16,7 @@ import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-acce
 import { ChangeHistoryRow } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
-import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { WbsItem } from "../../../data/WbsItem";
 
 describe(EstimateChangeHelper.name, () => {

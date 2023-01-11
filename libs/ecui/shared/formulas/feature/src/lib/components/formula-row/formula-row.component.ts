@@ -6,7 +6,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { DropdownItem, MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Formula } from '../../dto/formula';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({
   selector: 'twineworkspace-formula-row',

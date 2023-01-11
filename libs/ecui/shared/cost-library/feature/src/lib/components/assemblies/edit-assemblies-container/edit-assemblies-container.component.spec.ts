@@ -5,7 +5,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
 import {
   Variable
-} from '@hcworkspace/ecui/shared/formulas/feature';
+} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   Assembly,
   LibraryData as LibraryDataVM,

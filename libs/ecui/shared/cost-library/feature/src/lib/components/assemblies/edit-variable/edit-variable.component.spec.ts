@@ -7,7 +7,7 @@ import {
   UnitRepository
 } from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { SimpleChange } from '@angular/core';
 //import { UnitSearchType, SuggestionSelection } from 'libs/ui-common/src/lib/components/autoComplete/SearchProviders';
 //import { TextInputLogic } from 'libs/ui-common/src/lib/components/textinput/logic/TextInputLogic';

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
 import { FormulaService } from './formula.service';
 import { FormulaRepository } from './formula-repository';
-import { Formula } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from "rxjs"

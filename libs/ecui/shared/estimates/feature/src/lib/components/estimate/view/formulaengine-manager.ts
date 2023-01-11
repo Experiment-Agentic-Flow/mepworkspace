@@ -9,9 +9,7 @@ import {
   CompiledFormulaResult,
   FormulaEngineErrorReturn
 } from '@hcworkspace/ecui/formula-engine/data-access';
-import { Formula } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
-import { Variable, VariableValue } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
-import { FormulaTools } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula-tools';
+import { Variable, VariableValue, Formula, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Injectable } from '@angular/core';

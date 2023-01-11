@@ -11,9 +11,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Formula, FormulaResult } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula';
-import { FormulaTools } from 'libs/ecui/shared/formulas/feature/src/lib/dto/formula-tools';
-import { Variable, VariableValue } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
 import { TakeoffVariable } from './takeoffVariable';
 import { TextInputLogicMode, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import {

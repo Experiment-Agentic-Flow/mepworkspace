@@ -1,4 +1,4 @@
-import { Variable } from 'libs/ecui/shared/formulas/feature/src/lib/dto/variable';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 
