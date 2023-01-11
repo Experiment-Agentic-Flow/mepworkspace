@@ -12,7 +12,7 @@ import { BomCellTemplateComponent } from "./bom-cell-template.component";
         caption="Bom Name"
         cellTemplate="bomTemplate"
       ></dxi-column>
-      <mep-bom-name-cell-template></mep-bom-name-cell-template>
+      <mep-bom-cell-template></mep-bom-cell-template>
     </dx-data-grid>`,
   })
 
