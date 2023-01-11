@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -43,6 +43,7 @@ export const environment: IEnvironment = {
   ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -91,7 +92,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   assembliesURI: 'https://services.trimbleplatform.com/assemblyservices',
   assetsURI: 'https://services.trimbleplatform.com/asset',
-  assembliesConfig:  <AssembliesConfig>{ regions: [Discriminator.US, Discriminator.CA] ,industries : [DiscriminatorIndustry.Electrical] },
   azureSignalRConnectionInfoURI: '', // no prod url yet
   closeoutURI: 'https://services.trimbleplatform.com/closeouts',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',

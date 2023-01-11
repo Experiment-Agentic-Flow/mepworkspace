@@ -8,7 +8,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { map, withLatestFrom } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AssembliesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -25,7 +25,7 @@ export class ItemManagerStateService extends StateService {
   improveIndustrySelectionEnabled$: Observable<boolean>;
   customerId$: Observable<string>;
   accessCraftTableEnabled$: Observable<boolean>;
-  assembliesConfig : AssembliesConfig;
+  regionsIndustriesConfig : RegionsIndustriesConfig;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -55,7 +55,7 @@ export class ItemManagerStateService extends StateService {
       })
     );
 
-    this.assembliesConfig = environment.assembliesConfig;
+    this.regionsIndustriesConfig = environment.regionsIndustriesConfig;
   }
 
   clearSelectedEstimate() {
