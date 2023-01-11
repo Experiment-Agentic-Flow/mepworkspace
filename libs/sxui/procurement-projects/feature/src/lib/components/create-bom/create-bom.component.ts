@@ -71,5 +71,4 @@ export class CreateBomComponent implements OnInit {
   onCancelClick(): void {
     this.dialogRef.close(undefined);
   }
-
 }

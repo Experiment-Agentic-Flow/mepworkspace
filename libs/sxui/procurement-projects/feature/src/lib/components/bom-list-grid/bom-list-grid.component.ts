@@ -1,4 +1,3 @@
-import { height1 } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
@@ -6,7 +5,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { Subject } from 'rxjs';
+import { Subject, Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -14,6 +13,7 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogService } from '@ngneat/dialog';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -27,18 +27,26 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
+  private isCreateBomEnabled: boolean;
 
   constructor(
     private gridConfig: BomListGridConfig,
     private translocoService: TranslocoService,
     private sxuiProjectsFacade: SxuiProjectsFacade,
-    private dialog: DialogService
-  ) {}
+    private dialog: DialogService,
+    private stateService: StateService
+  ) {
+    this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
+      this.isCreateBomEnabled = enabled;
+    });
+  }
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupDatasource();
-    this.setupToolbarOptions();
+    if(this.isCreateBomEnabled){
+      this.setupToolbarOptions();
+    }
   }
 
   setupGridOptions(): void {
