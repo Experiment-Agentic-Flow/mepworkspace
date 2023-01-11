@@ -22,6 +22,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -68,13 +69,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   userId: string;
   featureDevBreadcrumbs: boolean;
+  isNewTakeoffPanel = false;
 
   constructor(
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
     private toastService: ToastService,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private sharedTakeoffFacade: SharedTakeoffFacade 
   ) {
     this.stateService.selectedDrawing$
       .pipe(
@@ -85,6 +88,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
+    this.createRunOnTakeoffStarted();
     combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
         filter(
@@ -178,6 +183,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
+
+  private createRunOnTakeoffStarted() {
+    this.sharedTakeoffFacade.takeoffStarted$
+      .subscribe((takeoff) => {
+
+        //Temporary flag while operating 2 takeoff pannels, can be removed when takeoff refactor is complete
+        this.isNewTakeoffPanel = true;
+        this.closeBottomPanel();
+        this.stateService.resetCurrentTakeoff();
+        setTimeout(() => {
+          this.createAnnotationGroup(takeoff.id, takeoff.measureType);
+        });
+      });
+  }
+
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
     if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
@@ -295,12 +315,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: any) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
-        this.takeoffAddItemPanelApi.commit();
+        if (this.isNewTakeoffPanel){
+          this.isNewTakeoffPanel = false;
+          this.sharedTakeoffFacade.commitTakeoff();
+        }
+        else{
+          this.takeoffAddItemPanelApi.commit();
+        }
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        if (e.data.isExternal === false) {
-          // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
-          this.takeoffAddItemPanelApi.closeTakeoffPanel();
+        if (this.isNewTakeoffPanel){
+          this.isNewTakeoffPanel = false;
+          this.sharedTakeoffFacade.cancelTakeoff();
+        }
+        else{
+          if (e.data.isExternal === false) {
+            // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
+            this.takeoffAddItemPanelApi.closeTakeoffPanel();
+          }
         }
         break;
     }
