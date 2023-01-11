@@ -45,6 +45,7 @@ export class DistributorManagementService {
   }
 
   searchDistributors(
+    countryCode: string,
     postalCode: string,
     distance: number,
     industryTypes: string[],
@@ -52,6 +53,7 @@ export class DistributorManagementService {
     pageSize: number
   ) {
     const queryParams: string[] = [];
+    queryParams.push(`CountryCode=${encodeURIComponent(countryCode)}`);
     queryParams.push(`PostalCode=${encodeURIComponent(postalCode)}`);
     queryParams.push(`Distance=${encodeURIComponent(distance)}`);
     queryParams.push(...industryTypes.map((industryType) => `IndustryTypes=${encodeURIComponent(industryType)}`));
