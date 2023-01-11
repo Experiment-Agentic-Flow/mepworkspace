@@ -36,6 +36,12 @@ describe('LuckinsContentProvider', () => {
     expect(subject).toBeDefined();
   });
 
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(LuckinsContentProvider);
+
+    expect(subject.providerKey).toEqual(Catalog.Luckins);
+  });
+
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       const subject = TestBed.inject(LuckinsContentProvider);

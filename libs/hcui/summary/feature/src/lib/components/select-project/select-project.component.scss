@@ -11,10 +11,11 @@
 
 #modalHeader {
   display: flex;
+  flex-direction: column;
   padding-bottom: 3px;
 }
 
-#modalTitle {
+#modalTitle, #modalDescription {
   width: 100%;
   float: left;
 }
@@ -49,10 +50,4 @@
   color: $col_gray_8;
   background-color: $col_white;
   margin-top: 2px;
-}
-
-#projectList {
-  height: 200px;
-  width: 100%;
-  border: 1px solid $col_gray_1;
 }

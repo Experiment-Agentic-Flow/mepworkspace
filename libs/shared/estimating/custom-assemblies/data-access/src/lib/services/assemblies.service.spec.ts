@@ -1,7 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyFolderResponse,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
@@ -83,7 +87,7 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('getAssembliesGridDataSource', () => {
+  describe('getAssemblies', () => {
     it('should get assemblies list by folder id', () => {
       const assemblies: Assembly[] = [
         { id: '123', path: 'Folder1' } as Assembly,
@@ -97,7 +101,7 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getAssembliesGridDataSource('folderId').subscribe((res) => result.push(res));
+      assembliesService.getAssemblies('folderId').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://asset.service/files/folder/folderId');
       request.flush(assemblies);

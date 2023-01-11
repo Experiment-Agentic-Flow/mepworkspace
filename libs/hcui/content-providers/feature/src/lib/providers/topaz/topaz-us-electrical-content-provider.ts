@@ -11,10 +11,11 @@ import {
 } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { SearchParams } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class TopazUsElectricalContentProvider implements ContentProvider {
-  providerKey = 'topaz-electrical-us';
+  providerKey = Catalog.TopazNaElectrical;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
