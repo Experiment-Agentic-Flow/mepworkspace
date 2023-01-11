@@ -13,12 +13,10 @@ export class DistributorIntegrationService {
   }
 
   getErpRegistrations(distributorId: string, queryType: string) {
-    const queryParams: string[] = [];
+    const paramsObj = { DistributorId: distributorId, QueryType: queryType }
+    const searchParams = new URLSearchParams(paramsObj);
 
-    queryParams.push(`DistributorId=${encodeURIComponent(distributorId)}`);
-    queryParams.push(`QueryType=${encodeURIComponent(queryType)}`);
-
-    const url = `${this.distributorIntegrationURI}/ErpRegistrations?${queryParams.join('&')}`;
+    const url = `${this.distributorIntegrationURI}/ErpRegistrations?${searchParams.toString()}`;
 
     return this.httpClient.get(url, { observe: 'response' });
   }
