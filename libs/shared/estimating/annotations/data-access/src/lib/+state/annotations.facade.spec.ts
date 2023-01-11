@@ -1157,9 +1157,8 @@ describe('AnnotationsFacade', () => {
 
       const measurementReportRequestObject: MeasurementReportRequest = {
         estimateId: '1234',
-        drawings: { ["drawingId1"]: "Drawing1", ["drawingId2"]: "Drawing2" },
+        drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
         layers: { ["layerId1"]: "Layer1", ["layerId2"]: "Layer2" },
-        measurementSystem: MeasurementSystem.MetricScale
       };
       const estimateName = "estimateName";
 
