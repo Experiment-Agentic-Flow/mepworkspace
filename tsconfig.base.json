@@ -29,6 +29,7 @@
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
       "@hcworkspace/ecui/shared/labor-equip-databases/data-access": [
         "libs/ecui/shared/labor-equip-databases/data-access/src/index.ts"
       ],
