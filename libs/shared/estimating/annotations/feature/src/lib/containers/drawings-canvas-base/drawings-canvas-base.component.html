@@ -112,8 +112,10 @@
     [showCloseButton]="false"
     [visible]="isAutoCountSearchPatternVisible$ | async"
     (onContentReady)="onContentReady($event)"
+    (onShown)="onShown()"
   >
     <mep-autocount-search-popup
+      [shouldSelectNameInput]="isAutoCountSearchPopupShown"
       (editSearchArea)="activateAutoCountTool($event)"
       (close)="onCloseAutoCountSearchPattern($event)"
     >

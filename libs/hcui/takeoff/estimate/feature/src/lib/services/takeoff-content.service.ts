@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
@@ -13,13 +13,12 @@ import { StateService } from '../application-services/state.service';
 export class TakeoffContentService {
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade, private stateService: StateService) {}
 
-  prepareContentForTakeoff(contentItemId: string, contentProviderKey: string) {
+  prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
     const contentProvider$ = this.stateService.contentProviders$.pipe(
       take(1),
-      map((providers) => providers.find((provider) => provider.providerKey === contentProviderKey))
+      map((providers) => providers.find((provider) => provider.providerKey === catalog))
     );
 
-    contentProvider$.pipe();
     combineLatest([
       this.stateService.selectedEstimateId$,
       this.stateService.selectedDrawing$,
