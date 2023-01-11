@@ -90,10 +90,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
         if (this.newLabEqItemRow && this.newLabEqItemRow.isNewItem) {
           const newItem = this.table.items.find(i => i.id === this.newLabEqItemRow.id)
-          if (!newItem) {
-            this.table.items.push(this.newLabEqItemRow);
-          }
-          if (items.length === 0) {
+          if (!newItem || items.length === 0) {
             this.table.items.push(this.newLabEqItemRow);
           }
         }
@@ -485,10 +482,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 */
 
-  disableTableCreateButton(eve: boolean) {
-    if (eve || this.newLabEqItemRow && this.newLabEqItemRow.isNewItem) {
+  disableTableCreateButton(isErrorExists: boolean) {
+    if (isErrorExists || this.newLabEqItemRow && this.newLabEqItemRow.isNewItem) {
       this.disableCreateButton = true;
-    } else if (!eve && this.newLabEqItemRow && !this.newLabEqItemRow.isNewItem) {
+    } else if (!isErrorExists && this.newLabEqItemRow && !this.newLabEqItemRow.isNewItem) {
       this.disableCreateButton = false;
     }
   }

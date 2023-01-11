@@ -38,7 +38,8 @@
           iconSize="120px"
           leftIcon="common:emptystatevariableandmember" 
           buttonText="+ {{ tl('createButton') }}"
-          (isRowHasError)="disableTableCreateButton($event)">
+          (isRowHasError)="disableTableCreateButton($event)"
+          [simulateNextInputControlOnEnter]="true">
         </twineworkspace-table>
 
       </div>
