@@ -57,6 +57,12 @@ describe('Item Library Provider Config', () => {
       expect(subject).toBeDefined();
     });
 
+    it('should declare the provider key', () => {
+      const subject = TestBed.inject(ItemLibraryContentProvider);
+
+      expect(subject.providerKey).toEqual(Catalog.ItemLibrary);
+    });
+
     describe('Content Search Configuration', () => {
       it('should configure the content provider name', () => {
         const subject = TestBed.inject(ItemLibraryContentProvider);
