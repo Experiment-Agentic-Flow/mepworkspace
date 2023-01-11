@@ -12,6 +12,7 @@ describe('ToolbarBase', () => {
   let modeTools: CanvasCommand[];
   let takeoffTools: CanvasCommand[];
   let nonTakeoffTools: CanvasCommand[];
+  let drawingTools: CanvasCommand[];
 
   beforeEach(() => {
     class TestToolbarBase extends ToolbarBase {}
@@ -77,6 +78,18 @@ describe('ToolbarBase', () => {
       },
     ];
 
+    drawingTools = [
+      {
+        type: TOOL_TYPE.simple,
+        command: COMMAND.drawingCompare,
+        category: TOOL_CATEGORY.drawing,
+        executeImmediately: true,
+        name: 'drawingCompare',
+        enabled: true,
+        state: false,
+      },
+    ];
+
     activeCanvasService = MockService(ActiveCanvasService, {
       annotationMode: new BehaviorSubject(MODES.select),
       activeTool$: new BehaviorSubject(''),
@@ -84,6 +97,7 @@ describe('ToolbarBase', () => {
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
+      drawingCompareMode$: EMPTY,
     });
 
     toolsService = MockService(ToolsService, {
@@ -91,6 +105,7 @@ describe('ToolbarBase', () => {
       getNonTakeoffTools: jasmine.createSpy('getNonTakeoffTools').and.returnValue(nonTakeoffTools),
       getModeTools: jasmine.createSpy('getModeTools').and.returnValue(modeTools),
       getShortcutTools: jasmine.createSpy('getShortcutTools').and.returnValue([]),
+      getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
     });
 
     toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
@@ -124,6 +139,20 @@ describe('ToolbarBase', () => {
 
     polarSubject.next(true);
     expect(polarTool.state).toEqual(true);
+  });
+
+  it('should change the state for drawingCompare tool', () => {
+    class TestToolbarBase extends ToolbarBase {}
+    const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
+
+    const drawingCompareSubject = new BehaviorSubject<boolean>(false);
+    activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
+
+    toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false);
+    expect(drawingCompareTool.state).toEqual(false);
+
+    drawingCompareSubject.next(true);
+    expect(drawingCompareTool.state).toEqual(true);
   });
 
   it('should change the state for crosshairTool', () => {
