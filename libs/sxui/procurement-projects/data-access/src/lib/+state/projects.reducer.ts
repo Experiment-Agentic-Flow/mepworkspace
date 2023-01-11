@@ -51,6 +51,9 @@ const projectsReducer = createReducer(
   on(SxuiProjectsActions.bomUnloaded, (state, action) => ({
     ...state,
     selectedBom: null,
+  })),
+  on(SxuiProjectsActions.loadErpRegistrationsSuccess, (state) => ({
+    ...state
   }))
 );
 

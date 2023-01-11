@@ -59,9 +59,9 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
-import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { SelectProjectComponent } from '../select-project/select-project.component';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -596,6 +596,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       width: 350,
       closeButton: false,
       enableClose: false,
+      windowClass: 'select-project-dialog'
     });
     dialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
