@@ -880,8 +880,8 @@ describe('FolderTreeComponent', () => {
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith({
         message: 'en.assemblies.assembliesFoldersTree.permanentlyDeleteFolder',
-        primaryButtonText: 'en.assemblies.deletePrimaryButtonText',
-        secondaryButtonText: 'en.assemblies.deleteSecondaryButtonText',
+        primaryButtonText: 'en.assemblies.deleteConfirmButtonText',
+        secondaryButtonText: 'en.assemblies.deleteCancelButtonText',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,

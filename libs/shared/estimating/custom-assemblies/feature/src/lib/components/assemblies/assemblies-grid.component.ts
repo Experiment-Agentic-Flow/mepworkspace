@@ -65,7 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.selectedFolderId = folder?.id;
       this.assembliesLoaded = false;
       if (folder) {
-        this.isSpinnerVisible = true;        
+        this.isSpinnerVisible = true;
         this.setupDataSource(this.selectedFolderId);
         this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: folder.folderName,
@@ -88,8 +88,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   deleteSelectedAssembly(assemblyId: string) {
     const dialogOptions = createDialogOptions({
       message: this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
-      primaryButtonText: this.translocoService.translate('assemblies.deletePrimaryButtonText'),
-      secondaryButtonText: this.translocoService.translate('assemblies.deleteSecondaryButtonText'),
+      primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
+      secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
     });
     const deleteDialog = this.mepDialog.customDialog(dialogOptions);
 
