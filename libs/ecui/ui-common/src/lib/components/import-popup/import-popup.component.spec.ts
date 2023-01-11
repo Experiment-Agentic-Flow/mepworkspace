@@ -4,7 +4,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ImportOptions, ImportPopupComponent } from './import-popup.component';
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 describe(ImportPopupComponent.name, () => {
@@ -15,9 +14,7 @@ describe(ImportPopupComponent.name, () => {
     await TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ImportPopupComponent],
-      providers: [
-        { provide: TwinePersistConfigService, useValue: {} }
-      ]
+      providers: []
     }).compileComponents();
   });
 
