@@ -16,7 +16,7 @@
       <div class="form-group">
         <label id="selectProjectLabel" class="theme-input-label">{{ t('currentProject') }}</label>
         <br />
-        <b *ngIf="selectedProject">{{ currentProject.name }}</b>
+        <b *ngIf="currentProject" data-test="current-project">{{ currentProject.name }}</b>
       </div>
 
       <div class="form-group">

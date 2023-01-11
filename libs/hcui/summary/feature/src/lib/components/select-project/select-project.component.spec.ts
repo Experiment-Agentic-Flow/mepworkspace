@@ -57,6 +57,21 @@ describe('SelectProjectComponent', () => {
     expect(component.selectedProject).toEqual(expectedSelectedProject);
   });
 
+  it('should set the current project with the currently selected one', () => {
+    const expectedProject = { id: 'project-id', name: 'Project Name' } as ProjectResponse;
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProject$ = of(expectedProject);
+
+    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const currentProject = fixture.debugElement.nativeElement.querySelector("[data-test='current-project']");
+    expect(currentProject).toBeTruthy();
+    expect(currentProject.innerHTML).toBe(expectedProject.name);
+    expect(component.currentProject).toEqual(expectedProject);
+  });
+
   it('should change the current selected project when the user selects a project from dropdown', () => {
     const expectedSelectedProject = { id: 'project-id', name: 'Project Name' } as ProjectResponse;
 
