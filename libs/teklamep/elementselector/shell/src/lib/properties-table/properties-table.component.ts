@@ -179,7 +179,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
     // select element in the UI
     event.component.selectItem(propertyListIndex);
-    
+
     // scroll to element if the list is longer
     event.component.scrollToItem(propertyListIndex);
 
@@ -389,15 +389,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.makeSoftSelection();
       } else {
         this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
-        if (
-          this.selectedItems.length === Object.keys(this.selectableProperties).length &&
-          this.selectedPropertiesNotContainCommonProperties()
-        ) {
-          this.selectedItemStore.dispatch(
-            fromESActions.foundTrimbleId({
-              trimbleId: this.findTrimbleIdForUnspecifiedPls(),
-            })
-          );
+
+        if (this.selectedPropertiesNotContainCommonProperties()) {
+          if (this.selectedItems.length === Object.keys(this.selectableProperties).length) {
+            this.selectedItemStore.dispatch(
+              fromESActions.foundTrimbleId({
+                trimbleId: this.findTrimbleIdForUnspecifiedPls(),
+              })
+            );
+          } else {
+            this.makeSoftSelection();
+          }
         }
       }
       this.searchValuesMap[propertyName] = util.emptyString;
@@ -603,11 +605,19 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     }
 
     if (allUnselectedColumnsAreSoftSelected) {
-      this.selectedItemStore.dispatch(
-        fromESActions.foundTrimbleId({
-          trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems),
-        })
-      );
+      if (!this.selectedProductLineName.toLowerCase().includes(this.utilService.unspecifiedPLS)) {
+        this.selectedItemStore.dispatch(
+          fromESActions.foundTrimbleId({
+            trimbleId: this.findTrimbleIdBasedOnProperties(softSelectedItems),
+          })
+        );
+      } else {
+        this.selectedItemStore.dispatch(
+          fromESActions.foundTrimbleId({
+            trimbleId: this.findTrimbleIdForUnspecifiedPls(),
+          })
+        );
+      }
     } else {
       this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
     }
