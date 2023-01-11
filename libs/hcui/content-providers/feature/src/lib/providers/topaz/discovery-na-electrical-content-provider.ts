@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { map, take  } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';

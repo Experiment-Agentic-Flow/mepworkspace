@@ -65,10 +65,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
   }
 
-  getAssembly(name: string) {
-    this.store.dispatch(AssembliesActions.getAssembly({ name }));
-  }
-
   deleteFolder(folderId: string) {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
   }

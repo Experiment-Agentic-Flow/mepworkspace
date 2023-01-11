@@ -9,6 +9,9 @@ export * from './lib/components/user-rate-column-row/user-rate-column-row.compon
 export * from './lib/components/labeq-db-table/labeq-db-table.component';
 export * from './lib/containers/db-container/labeqdb.container';
 export * from './lib/containers/db-tables-container/db-tables-container';
+export * from './lib/containers/crewfleet-container/labeq-crew-container.component';
+export * from './lib/containers/crewfleet-container/labeq-fleet-container.component';
+export * from './lib/components/labeq-crewfleet/labeq-crewfleet.component';
 export * from './lib/containers/labeqratetable/labeqratetable.component';
 export * from './lib/containers/labeqratetable/labeqratetable-member-spreadsheetrowcell-commandexecuter';
 export * from './lib/containers/labeqratetable/labeqratetable-statusbar';
