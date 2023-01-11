@@ -12,6 +12,9 @@ export class SearchBarComponent implements ISearchPanelComponent {
   @Input() isFilterIconVisible = false;
   @Input() isResultFilteringActive = false;
   @Input() isResultFilterApplied = false;
+  @Input() isResultFilteringEnabled = false;
+
+  isFilterTooltipVisible = false;
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
@@ -46,5 +49,9 @@ export class SearchBarComponent implements ISearchPanelComponent {
 
   onFilterIconClick() {
     this.resultFilterClicked.emit();
+  }
+
+  toggleFilterTooltipVisibility() {
+    this.isFilterTooltipVisible = !this.isFilterTooltipVisible;
   }
 }

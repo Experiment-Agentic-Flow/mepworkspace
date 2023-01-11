@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import { Variable, Formula, FormulaMetaData, FormulaDto, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
   AssembliesFacade,
@@ -25,7 +25,6 @@ import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
-import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMember, AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -33,6 +32,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 @Component({
   // tslint:disable-next-line: component-selector

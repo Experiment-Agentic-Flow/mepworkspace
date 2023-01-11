@@ -1943,6 +1943,33 @@
     "enterNamePlaceholder": "Enter a Database name",
     "toggleCards": "Show Tables"
   },
+  "labEqCrewFleet": {
+    "labor": {
+      "title": "Crew",
+      "checkboxListLabel": "Trades",
+      "membersLabel": "Crew Members",
+      "emptyStateNoRowsTitle": "No Crew Members to display",
+      "emptyStateNoRowsText": "Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "Trade Code",
+        "name": "Trade Name",
+        "quantity": "Quantity"
+      }
+    },
+    "equipment": {
+      "title": "Fleet",
+      "checkboxListLabel": "Pieces",
+      "membersLabel": "Fleet Members",
+      "emptyStateNoRowsTitle": "No Fleet Members to display",
+      "emptyStateNoRowsText": "Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "Piece Code",
+        "name": "Piece Name",
+        "quantity": "Quantity"
+      }
+    }
+  },
+
   "labeqratetable": {
     "defaultUserRateColumnName": "Custom Rate",
     "defaultLaborBaseRateColumnName": "Regular Time",
