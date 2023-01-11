@@ -24,33 +24,11 @@ export class CreateBomComponent implements OnInit {
     "test1"
   ]
 
-  private unsubscribe$ = new Subject();
-
   constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {
    }
 
   ngOnInit(): void {
     this.setupBomForm();
-  }
-
-  get bomNameControl(){
-    return this.createBomForm?.get('bomName');
-  }
-
-  get assignToProjectControl(){
-    return this.createBomForm?.get('assignToProject');
-  }
-
-  get bomFormatControl(){
-    return this.createBomForm?.get('bomFormat');
-  }
-
-  get costCodeControl(){
-    return this.bomFormatControl?.get('costCode');
-  }
-
-  get bomDescriptionControl(){
-    return this.bomFormatControl?.get('bomDescription');
   }
 
   setupBomForm(){
