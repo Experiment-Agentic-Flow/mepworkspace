@@ -319,16 +319,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let items: CreateOrderLineViewModel[] = [];
 
     this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
-      let erpRegistration = JSON.parse(localStorage.getItem('erpRegistration'));
+      let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
 
-      if(erpRegistration.supplierId === row.supplierId) {
+      if(erpRegistration !== null && erpRegistration.supplierId === row.supplierId) {
         isDigital = erpRegistration.isDigital;
         items.push(this.createItem(row, isDigital));
       } else {
         this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
           isDigital = (result && this.isDigitalOrdersEnabled);
           let erpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
-          localStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+          sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
           items.push(this.createItem(row, isDigital));
 
           if(items.length > 0){
