@@ -3417,7 +3417,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     } else if (isLaborCrewField) {
       const labeqdb = cit.costItem.labEqDatabaseId ? this.chooseCrewComponent.state.allDatabases.find(db => db.id === cit.costItem.labEqDatabaseId) : undefined;
       const labeqDbName = labeqdb ? labeqdb.name : "";
-      this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
+      if (this.chooseCrewComponent.state)
+        this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
       this.chooseCrewComponent.showSelectedValues();
       this.chooseCrewDialog.show();
     }
