@@ -137,7 +137,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
       }
       return a.name.localeCompare(b.name);
     };
-    const result = [...wbsBreakdowns];
-    return result.sort(sortFn);
+    const sortedWbsBreakdowns = [...wbsBreakdowns];
+    return sortedWbsBreakdowns.sort(sortFn);
   }
 }
