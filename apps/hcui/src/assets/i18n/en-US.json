@@ -1572,6 +1572,7 @@
     "takeoff": "Takeoff",
     "summary": "Summary",
     "projects": "Projects",
-    "pickSuppliers": "Pick Suppliers"
+    "pickSuppliers": "Pick Suppliers",
+    "priceResults": "Résultats de tarification"
   }
 }

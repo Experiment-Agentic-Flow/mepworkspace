@@ -1570,6 +1570,7 @@
     "takeoff": "Stückliste",
     "summary": "Zusammenfassung",
     "projects": "Projekte",
-    "pickSuppliers": "Lieferanten auswählen"
+    "pickSuppliers": "Lieferanten auswählen",
+    "priceResults": "Preisfindungsergebnisse"
   }
 }
