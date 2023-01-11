@@ -54,9 +54,6 @@ export class AuthenticatedHeaderComponent implements OnInit {
   public openModalProfile(chooseCustomer: boolean): void {
     this.bsModalRef = this.modalService.show(ProfileComponent, ModalSize.medium);
 
-    // To hide or show the choose company button without making an extra call
-    this.bsModalRef.content.hasChildren = this.hasChildren;
-
     //go straight to choose company
     if(chooseCustomer){
       this.bsModalRef.content.isSelectingCustomer = true;
@@ -86,6 +83,7 @@ public checkHasChildren(){
     if(this.stateService.currentUser.customerRole.toLowerCase()
       === CustomerRole.internal.toLowerCase()){
       this.hasChildren = true;
+      this.stateService.setHasChildren(true);
     }
     else{
       this.customerService.getAllChildrenForCustomer(
@@ -93,6 +91,10 @@ public checkHasChildren(){
       ).pipe(take(1)).subscribe((result => {
         if(result.length > 1) {
           this.hasChildren = true;
+          this.stateService.setHasChildren(true);
+        }
+        else {
+          this.stateService.setHasChildren(false);
         }
       }));
    }

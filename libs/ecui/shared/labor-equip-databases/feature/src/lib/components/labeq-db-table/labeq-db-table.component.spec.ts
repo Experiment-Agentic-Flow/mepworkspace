@@ -13,6 +13,7 @@ import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
 import { LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
+import { EventEmitter } from '@angular/core';
 
 describe('LabEqDbTableComponent', () => {
     let component: LabEqDbTableComponent;
@@ -371,17 +372,23 @@ describe('LabEqDbTableComponent', () => {
         it('should set selectedRow on RowClick', () => {
             const item = component.table.items[1];
             const eventArg = <any>{ row: item, textInputFieldName: 'name' };
+            component.selectedTable = new EventEmitter();
+            const spy = spyOn(component.selectedTable, 'emit');
 
             component.onRowClick(eventArg);
             expect(component.table.selectedRow).toBe(item);
+            expect(spy).toHaveBeenCalled()
         });
 
         it('should set selectedRow on onRowDoubleClick', () => {
             const item = component.table.items[2];
             const eventArg = <any>{ row: item };
+            component.selectedTable = new EventEmitter();
+            const spy = spyOn(component.selectedTable, 'emit');
 
             component.onRowDoubleClick(eventArg);
             expect(component.table.selectedRow).toBe(item);
+            expect(spy).toHaveBeenCalled()
         });
 
 
@@ -392,15 +399,18 @@ describe('LabEqDbTableComponent', () => {
             component.onNonRowClick();
             expect(component.table.selectedId).toBeUndefined();
         });
+
     });
 
     describe('disableCreateButton', () => {
         it('should check create button status', () => {
             const item = component.table.items[1];
             const eventArg = <any>{ row: item, textInputFieldName: 'name' };
-
+            component.selectedTable = new EventEmitter();
+            const spy = spyOn(component.selectedTable, 'emit');
             component.onRowClick(eventArg);
             expect(component.table.selectedRow).toBe(item);
+            expect(spy).toHaveBeenCalled();
 
             component.table.selectedRow.codeLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = '';

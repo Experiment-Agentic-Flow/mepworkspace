@@ -35,6 +35,7 @@ import { EstimatesResolverService } from './services/estimates-resolver.service'
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { BreadcrumbEstimatesRoutingResolverService } from './services/breadcrumb-estimates-resolver.service';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 
 @NgModule({
   imports: [
@@ -64,6 +65,7 @@ import { BreadcrumbEstimatesRoutingResolverService } from './services/breadcrumb
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,
+    SharedPlatformProjectsFeatureModule,
     FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],

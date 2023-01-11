@@ -22,6 +22,7 @@ describe('Content search transloco scope', () => {
               clear: 'Clear',
               searchTermRequired: 'Search term is required',
               filterIconTooltip: 'Filter Results',
+              filterIconDisabledTooltip: "Filters are unavailable for category search results"
             },
             searchResults: {
               noResultsText: 'No results found',
@@ -61,6 +62,7 @@ describe('Content search transloco scope', () => {
               clear: 'Clear',
               searchTermRequired: 'Search term is required',
               filterIconTooltip: 'Filter Results',
+              filterIconDisabledTooltip: "Filters are unavailable for category search results"
             },
             searchResults: {
               noResultsText: 'No results found',
@@ -100,6 +102,7 @@ describe('Content search transloco scope', () => {
               clear: 'Löschen',
               searchTermRequired: 'Suchbegriff erforderlich',
               filterIconTooltip: 'Ergebnisse filtern',
+              filterIconDisabledTooltip: "Filter sind für Kategoriesuchergebnisse nicht verfügbar"
             },
             searchResults: {
               noResultsText: 'Keine Ergebnisse gefunden',
@@ -139,6 +142,7 @@ describe('Content search transloco scope', () => {
               clear: 'Supprimer',
               searchTermRequired: 'Le terme recherché est requis',
               filterIconTooltip: 'Filtrer les résultats',
+              filterIconDisabledTooltip: "Les filtres ne sont pas disponibles pour les résultats de recherche par catégorie"
             },
             searchResults: {
               noResultsText: 'Aucun résultat trouvé',
