@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
-import { BreadcrumbData } from '../../../../../../libs/hcui/estimates/feature/src';
+import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProjectsFacade } from '../../../../../../libs/shared/platform/projects/data-access/src';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+
 @Injectable({
   providedIn: 'root',
 })
