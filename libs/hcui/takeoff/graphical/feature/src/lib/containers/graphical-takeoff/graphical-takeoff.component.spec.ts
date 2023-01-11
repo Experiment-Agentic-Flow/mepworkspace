@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Discriminator, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -115,7 +115,7 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-     
+
       const results = [];
       component.showHvacTakeoff$.subscribe((result) => {
         results.push(result);
@@ -135,7 +135,7 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-     
+
       const results = [];
       component.showAssembliesTakeoff$.subscribe((result) => {
         results.push(result);
@@ -688,6 +688,22 @@ describe('GraphicalTakeoffComponent', () => {
       expect(splitComponent.unit).toBe('pixel');
       expect(component.splitArea.last.size).toEqual(component.defaultCollapsedBottomPanelSplitPixel);
       expect(component.isSplitDisabled).toBeTruthy();
+    });
+
+    it('should keep the bottom panel open and set the active bottom panel if panel is open and panel is not equal to the active bottom panel', () => {
+      component.isBottomPanelOpen = true;
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+      fixture.detectChanges();
+
+      takeoffToolbarComponent.auditTrailClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBe(true);
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.AuditTrail);      
     });
   });
 
@@ -1482,6 +1498,30 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.onTakeoffCancelled).toHaveBeenCalled();
       expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('onDuplicateItemPanelOpenChangeFromAuditTrail', () => {
+    it('should close the bottom panel when duplicate item panel is opened from audit trail', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onDuplicateItemPanelOpenChangeFromAuditTrail(true);
+      fixture.detectChanges();
+
+      expect(component.isBottomPanelOpen).toEqual(false);
+    });
+
+    it('should open the bottom panel when duplicate item panel is closed from audit trail', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onDuplicateItemPanelOpenChangeFromAuditTrail(false);
+      fixture.detectChanges();
+
+      expect(component.isBottomPanelOpen).toEqual(true);
     });
   });
 

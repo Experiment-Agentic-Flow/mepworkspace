@@ -31,6 +31,11 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "selectProject": "Select Project",
+  "currentProject":"Current project:",
+  "instructiveText":"Select a project for the bill of materials to be created within",
+  "alternativeProject":"Alternative project:",
+  "projectPlaceholder": "Select Project",
+  "createNewProject": "Create New Project",
   "send": "Send",
   "projectOwnership": "Project Ownership"
 }

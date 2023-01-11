@@ -3,7 +3,6 @@ import { EditFormulaComponent } from './edit-formula.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-//import { AssemblyVariableType, FormulaDto, TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -45,7 +44,7 @@ describe('EditFormulaComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     // const formulaServiceStub = <any>{
     const formulaRepositoryStub = <any>{
       getById(id) {
@@ -72,7 +71,7 @@ describe('EditFormulaComponent', () => {
       validateFormulas() { return of([]); }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -94,7 +93,7 @@ describe('EditFormulaComponent', () => {
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditFormulaComponent);

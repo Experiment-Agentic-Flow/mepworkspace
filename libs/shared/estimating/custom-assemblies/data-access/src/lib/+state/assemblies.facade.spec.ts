@@ -174,13 +174,6 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
-  it('getAssembly should dispatch getAssembly action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.getAssembly('name');
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getAssembly({ name: 'name' }));
-  });
 
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);

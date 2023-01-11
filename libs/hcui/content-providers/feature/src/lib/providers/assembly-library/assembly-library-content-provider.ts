@@ -22,7 +22,7 @@ import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/sh
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssemblyLibraryContentProvider implements ContentProvider {
-  providerKey = 'assembly-library';
+  providerKey = Catalog.AssemblyLibrary;
   contentSearchConfig: ContentSearchProviderConfig; 
 
   constructor(

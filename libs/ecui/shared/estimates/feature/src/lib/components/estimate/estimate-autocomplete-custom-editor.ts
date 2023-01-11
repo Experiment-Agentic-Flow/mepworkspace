@@ -1,13 +1,14 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { Formula } from "../../../../../../../twine-persist/src/lib/costlibraries/models/dto/formula/formula";
-import { CodeAndNameSearchProvider, FormulaSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection, UnitSearchProvider } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
+import { CodeAndNameSearchProvider, FormulaSearchProvider, NameSearchProvider, NameSearchType, SearchProvider, SuggestionSelection, UnitSearchProvider } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
 import { AutoCompleteCustomEditor, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, FieldPath } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, FieldPath, FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "../../data/EstimateItem";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { CostItem } from "../../data/CostItem";
 import { CostType } from "../../data/CostType";
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/Estimate";
 
 
 
@@ -24,35 +25,35 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   private keyQuantityTypeLogic = new TextInputLogic();
   private keyQuantityTypeSearchProvider = new NameSearchProvider();
 
-  private laborDatabases: {id: string, name: string, type: LabEqType}[] = [];
+  private laborDatabases: LabEqDatabase[] = [];
   private laborDatabasesLogic = new TextInputLogic();
-  private laborDatabasesSearchProvider = new NameSearchProvider();
+  private laborDatabasesSearchProvider = new NameSearchProvider<LabEqDatabase>();
 
-  private laborRateTables: {id: string, name: string, databaseId: string, baseRateColumns: {name: string}[]}[] = [];
+  private laborRateTables: LabEqRateTable[] = [];
   private laborRateTablesLogic = new TextInputLogic();
-  private laborRateTablesSearchProvider = new NameSearchProvider();
+  private laborRateTablesSearchProvider = new NameSearchProvider<LabEqRateTable>();
 
-  private laborRateTableColumns: {name: string}[] = [];
+  private laborRateTableColumns: LabEqRateTableBaseColumn[] = [];
   private laborRateTableColumnsLogic = new TextInputLogic();
-  private laborRateTableColumnsSearchProvider = new NameSearchProvider();
+  private laborRateTableColumnsSearchProvider = new NameSearchProvider<LabEqRateTableBaseColumn>();
 
-  private equipmentDatabases: {id: string, name: string, type: LabEqType}[] = [];
+  private equipmentDatabases: LabEqDatabase[] = [];
   private equipmentDatabasesLogic = new TextInputLogic();
-  private equipmentDatabasesSearchProvider = new NameSearchProvider();
+  private equipmentDatabasesSearchProvider = new NameSearchProvider<LabEqDatabase>();
 
-  private equipmentRateTables: {id: string, name: string, databaseId: string, baseRateColumns: {name: string}[]}[] = [];
+  private equipmentRateTables: LabEqRateTable[] = [];
   private equipmentRateTablesLogic = new TextInputLogic();
-  private equipmentRateTablesSearchProvider = new NameSearchProvider();
+  private equipmentRateTablesSearchProvider = new NameSearchProvider<LabEqRateTable>();
 
-  private equipmentRateTableColumns: {name: string}[] = [];
+  private equipmentRateTableColumns: LabEqRateTableBaseColumn[] = [];
   private equipmentRateTableColumnsLogic = new TextInputLogic();
-  private equipmentRateTableColumnsSearchProvider = new NameSearchProvider();
+  private equipmentRateTableColumnsSearchProvider = new NameSearchProvider<LabEqRateTableBaseColumn>();
 
-  private crews: {id: string, code: string, name: string, databaseId: string}[] = [];
+  private crews: LabEqCrewOrFleet[] = [];
   private crewsLogic = new TextInputLogic();
   private crewsSearchProvider = new CodeAndNameSearchProvider();
 
-  private fleets: {id: string, code: string, name: string, databaseId: string}[] = [];
+  private fleets: LabEqCrewOrFleet[] = [];
   private fleetsLogic = new TextInputLogic();
   private fleetsSearchProvider = new CodeAndNameSearchProvider();
 
@@ -232,8 +233,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
 
-  setLaborDatabases(databases: {id: string, name: string, type: LabEqType}[]) {
-    this.laborDatabases = databases;//.filter(db => db.type == LabEqType.Labor);
+  setLaborDatabases(laborDatabases: LabEqDatabase[]) {
+    this.laborDatabases = laborDatabases;//.filter(db => db.type == LabEqType.Labor);
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
       if (costType.costCategory == CostCategory.Labor)
@@ -241,17 +242,17 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     });
   }
 
-  setEquipmentDatabases(databases: {id: string, name: string, type: LabEqType}[]) {
-    this.equipmentDatabases = databases;//.filter(db => db.type == LabEqType.Equipment);
+  setEquipmentDatabases(equipmentDatabases: LabEqDatabase[]) {
+    this.equipmentDatabases = equipmentDatabases;//.filter(db => db.type == LabEqType.Equipment);
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
       if (costType.costCategory == CostCategory.Equipment)
-        this.equipmentDatabasesSearchProvider.setItems(databases);
+        this.equipmentDatabasesSearchProvider.setItems(this.equipmentDatabases);
     });
   }
 
-  setLaborRateTables(rateTables: {id: string, name: string, databaseId: string, baseRateColumns: {name: string}[]}[]) {
-    this.laborRateTables = rateTables;
+  setLaborRateTables(laborRateTables: LabEqRateTable[]) {
+    this.laborRateTables = laborRateTables;
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
       if (costType.costCategory == CostCategory.Labor)
@@ -259,8 +260,8 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     });
   }
 
-  setEquipmentRateTables(rateTables: {id: string, name: string, databaseId: string, baseRateColumns: {name: string}[]}[]) {
-    this.equipmentRateTables = rateTables;
+  setEquipmentRateTables(equipmentRateTables: LabEqRateTable[]) {
+    this.equipmentRateTables = equipmentRateTables;
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
       if (costType.costCategory == CostCategory.Equipment)
@@ -268,16 +269,16 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     });
   }  
 
-  setFleets(fleet: {id: string, code: string, name: string, databaseId: string}[]) {
-    this.fleets = fleet;
+  setFleets(fleets: LabEqCrewOrFleet[]) {
+    this.fleets = fleets;
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
       if (costType.costCategory == CostCategory.Equipment)
-        this.fleetsSearchProvider.setItems(fleet);
+        this.fleetsSearchProvider.setItems(this.fleets);
     });
   }
 
-  setCrews(crews: {id: string, code: string, name: string, databaseId: string}[]) {
+  setCrews(crews: LabEqCrewOrFleet[]) {
     this.crews = crews;
     Object.keys(this.costTypesByFieldName).forEach(fieldName => {
       const costType = this.costTypesByFieldName[fieldName];
@@ -352,8 +353,6 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       const value = FieldPath.getValueFromPropertyPath(item, fieldName);
       textLogic.setInitialValue(value);
     }
-
-    return;
   }
 
   onAutoCompleteSelected(selected: SuggestionSelection, item: {id: string}, fieldName: string): void {
@@ -386,16 +385,17 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
       else {
         const cit = estimateItem.getCostItemAndTypeFromFieldName(fieldName);
         if (cit) {
-          const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
+          const isEquipmentCostType = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
+          const labEqType = isEquipmentCostType ? LabEqType.Equipment : LabEqType.Labor;          
           const isCode = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code"));
           //const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqDatabaseName"));
           const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableName"));
           const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableColumnName"));
           if (isRateTable || isCode) {
-            this.filterByLabEqDatabaseId(cit.costItem.labEqDatabaseId, isEquipment ? LabEqType.Equipment : LabEqType.Labor);
+            this.filterByLabEqDatabaseId(cit.costItem.labEqDatabaseId, labEqType);
             searchProvider.reloadSuggestions();
           } else if (isRateTableColumn) {
-            this.filterByLabEqRateTableName (cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, isEquipment ? LabEqType.Equipment : LabEqType.Labor);
+            this.filterByLabEqRateTableName (cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, labEqType);
             searchProvider.reloadSuggestions();
           }
         }
@@ -461,20 +461,38 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     this.applyUserChange(item, this.fieldNameKeyQuantityType, newKeyQuantityType, ChangeMethod.SelectFromList);
   }
 
+  // sameLabEqName(name1: string, name2: string): boolean {
+  //   return FieldUtils.sameLocaleLowerCase(name1, name2);
+  // }
+
+  // sameLabEqCode(code1: string, code2: string): boolean {
+  //   return FieldUtils.sameLocaleLowerCase(code1, code2);
+  // }
+  //const crewsOrFleets = isEquipmentCostType ? this.fleets : this.crews;
+  //let match = databases.firstOrDefault(db => this.sameLabEqName(db.name, databaseName));
+  //const rateTables = isEquipmentCostType ? this.equipmentRateTables : this.laborRateTables;
+  //const databases = isEquipmentCostType ? this.equipmentDatabases : this.laborDatabases;
+  //let match = crewsOrFleets.firstOrDefault(cf => this.sameLabEqCode(cof.code, crewOrFleetCode));
+  //let match = databases.firstOrDefault(db => this.sameLabEqName(db.name, databaseName));
+  //let match = rateTables.firstOrDefault(rt => this.sameLabEqName(rt.name, rateTableName));
+  //let match = rateTableColumns.firstOrDefault(rtc => this.sameLabEqName(rtc.name, rateTableColumnName));
+  //let match = crewsOrFleets.firstOrDefault(cf => this.sameLabEqCode(cf.code, crewOrFleetCode));
 
   onAutoCompleteEnteredLabEq(item: {id: string}, fieldName): void {
     const textLogic = this.textLogics[fieldName];
     if (textLogic?.hasValue) {
-      const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
+      const isEquipmentCostType = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
+      const labEqType = isEquipmentCostType ? LabEqType.Equipment : LabEqType.Labor;          
+      const isCode = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code"));
       const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqDatabaseName"));
       const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableName"));
       const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableColumnName"));
   
       if (isDatabase) {
-        const databases = isEquipment ? this.laborDatabases : this.equipmentDatabases;
+        const databasesSearchProvider = isEquipmentCostType ? this.equipmentDatabasesSearchProvider : this.laborDatabasesSearchProvider;
         const databaseName = textLogic.value;
         if (databaseName) {
-          let match = databases.firstOrDefault(db => db.name === databaseName);
+          let match = databasesSearchProvider.matchItem(databaseName);
           if (match) {
             this.applyUserChange(item, fieldName, databaseName, ChangeMethod.CellEdit);
           } else {
@@ -482,10 +500,10 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
           }
         }
       } else if (isRateTable) {
-        const rateTables = isEquipment ? this.laborRateTables : this.equipmentRateTables;
+        const rateTablesSearchProvider = isEquipmentCostType ? this.equipmentRateTablesSearchProvider : this.laborRateTablesSearchProvider;
         const rateTableName = textLogic.value;
         if (rateTableName) {
-          let match = rateTables.firstOrDefault(rt => rt.name === rateTableName);
+          let match = rateTablesSearchProvider.matchItem(rateTableName);
           if (match) {
             this.applyUserChange(item, fieldName, rateTableName, ChangeMethod.CellEdit);
           } else {
@@ -493,20 +511,28 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
           }
         }
       } else if (isRateTableColumn) {
-        // TODO
-      } else {
-          const crewsOrFleets = isEquipment ? this.fleets : this.crews;
-          const crewOrFleetCode = textLogic.value;
-          if (crewOrFleetCode) {
-            let match = crewsOrFleets.firstOrDefault(cof => cof.code === crewOrFleetCode);
-            if (match) {
-              this.applyUserChange(item, fieldName, crewOrFleetCode, ChangeMethod.CellEdit);
-            } else {
-              textLogic.errorCode = "noMatchesFound";
-            }
+        const rateTablesColumnSearchProvider = isEquipmentCostType ? this.equipmentRateTableColumnsSearchProvider : this.laborRateTableColumnsSearchProvider;
+        const rateTableColumnName = textLogic.value;
+        if (rateTableColumnName) {
+          let match = rateTablesColumnSearchProvider.matchItem(rateTableColumnName);
+          if (match) {
+            this.applyUserChange(item, fieldName, rateTableColumnName, ChangeMethod.CellEdit);
+          } else {
+            textLogic.errorCode = "noMatchesFound";
           }
         }
-
+      } else if (isCode) {
+        const crewsOrFleetsProvider = isEquipmentCostType ? this.fleetsSearchProvider : this.crewsSearchProvider;
+        const crewOrFleetCode = textLogic.value;
+        if (crewOrFleetCode) {
+          let match = crewsOrFleetsProvider.matchItem(crewOrFleetCode);
+          if (match) {
+            this.applyUserChange(item, fieldName, crewOrFleetCode, ChangeMethod.CellEdit);
+          } else {
+            textLogic.errorCode = "noMatchesFound";
+          }
+        }
+      }
     } else {
       this.applyUserChange(item, fieldName, "", ChangeMethod.CellEdit);
     }
@@ -516,37 +542,39 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   onAutoCompleteSelectedLabEq(selected: SuggestionSelection, item: {id: string}, fieldName): void {
     const searchProvider = this.searchProviders[fieldName];
     const value = searchProvider.getSelectedValue(selected);
-    const isEquipment = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
-    const isDatabase = fieldName.endsWith("." + CostItem.nameof("labEqDatabaseName"));
-    const isRateTable = fieldName.endsWith("." + CostItem.nameof("labEqRateTableName"));
-    const isRateTableColumn = fieldName.endsWith("." + CostItem.nameof("labEqRateTableColumnName"));
+    const isEquipmentCostType = this.costTypesByFieldName[fieldName].costCategory === CostCategory.Equipment;
+    const isCode = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code"));          
+    const isDatabase = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqDatabaseName"));
+    const isRateTable = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableName"));
+    const isRateTableColumn = EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqRateTableColumnName"));
 
     let newValue = "";
 
     if (isDatabase) {
       const databaseName = value;
-      const databases = isEquipment ? this.equipmentDatabases : this.laborDatabases;
-      let match = databases.firstOrDefault(p => p.name === databaseName);
+      const databasesSearchProvider = isEquipmentCostType ? this.equipmentDatabasesSearchProvider : this.laborDatabasesSearchProvider;
+
+      let match = databasesSearchProvider.matchItem(databaseName);
       if (match)
-        newValue = match.name;
+        newValue = match.namedValue.name;
     } else if (isRateTable) {
       const rateTableName = value;
-      const rateTables = isEquipment ? this.equipmentRateTables : this.laborRateTables;
-      let match = rateTables.firstOrDefault(p => p.name === rateTableName);
+      const rateTablesSearchProvider = isEquipmentCostType ? this.equipmentRateTablesSearchProvider : this.laborRateTablesSearchProvider;
+      let match = rateTablesSearchProvider.matchItem(rateTableName);
       if (match)
-        newValue = match.name;
+        newValue = match.namedValue.name;
     } else if (isRateTableColumn) {
       const rateTableColumnName = value;
-      const rateTableColumns = this.getLabEqRateTableColumns("", "", isEquipment ? LabEqType.Equipment : LabEqType.Labor);
-      let match = rateTableColumns.firstOrDefault(p => p.name === rateTableColumnName);
+      const rateTableColumnsSearchProvider = isEquipmentCostType ? this.equipmentRateTableColumnsSearchProvider : this.laborRateTableColumnsSearchProvider;
+      let match = rateTableColumnsSearchProvider.matchItem(rateTableColumnName);
       if (match)
-        newValue = match.name;
-    } else {
+        newValue = match.namedValue.name;
+    } else if (isCode) {
       const crewOrFleetCode = value;
-      const crewsOrFleets = isEquipment ? this.fleets : this.crews;
-      let match = crewsOrFleets.firstOrDefault(p => p.code === crewOrFleetCode);
+      const crewsOrFleetsSearchProvider = isEquipmentCostType ? this.fleetsSearchProvider : this.crewsSearchProvider;
+      let match = crewsOrFleetsSearchProvider.matchItemCode(crewOrFleetCode);
       if (match)
-        newValue = match.code;
+        newValue = match.namedValue.code;
     }
 
     this.applyUserChange(item, fieldName, newValue, ChangeMethod.SelectFromList);

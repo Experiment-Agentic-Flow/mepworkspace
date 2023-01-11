@@ -16,9 +16,10 @@ import { LabEqBaseRateColumnRowComponent } from './components/base-rate-column-r
 import { LabEqDbTableComponent } from './components/labeq-db-table/labeq-db-table.component';
 import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
 import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/db-tables-container';
+import { LabEqCrewContainerComponent } from "./containers/crewfleet-container/labeq-crew-container.component";
+import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/labeq-fleet-container.component";
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
-import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
-
+import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewfleet.component";
 @NgModule({
   imports: [
     CommonModule,
@@ -38,10 +39,12 @@ import { ChooseCrewState } from './components/choose-crew/choose-crew-state';
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
     LabEqRateTableComponent,
-    
     LabEqDbTableComponent,
     LabEqDatabasesContainer,
     LabEqDatabaseTablesContainer,
+    LabEqCrewContainerComponent,
+    LabEqFleetContainerComponent,
+    LabEqCrewFleetComponent,
     ChooseCrewComponent
   ],
   exports: [

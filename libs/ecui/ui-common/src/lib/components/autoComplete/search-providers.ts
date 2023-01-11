@@ -13,7 +13,7 @@ export interface PlacesServiceClient {
 export interface ISearchType {
     toString(): string;
     getValue(): any;
-    getValueText(): string;    
+    getValueText(): string;
 }
 
 export class SuggestionSelection {
@@ -471,10 +471,15 @@ export class CodeAndNameSearchProvider<T> extends SearchProvider {
       return this.items.firstOrDefault(i => i.toString().includes(codeOrName));
   }
 
-  matchItem(code: string): CodeAndNameSearchType {
+  matchItem(codeAndName: string): CodeAndNameSearchType {
       // It returns the matched item
-      return this.items.firstOrDefault(i => i.toString() === code);
+      return this.items.firstOrDefault(i => i.toString() === codeAndName);
   }
+
+  matchItemCode(code: string): CodeAndNameSearchType {
+    // It returns the matched item
+    return this.items.firstOrDefault(i => i.namedValue.code === code);
+}
 
   // Reload suggestions for showing them all
   reloadSuggestions(noSortNeeded: boolean = false) {

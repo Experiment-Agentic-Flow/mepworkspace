@@ -1883,6 +1883,7 @@
   },
   "labeq": {
     "databases": {
+      "title": "Databases",
       "labor": {
         "emptyStateNoRowsTitle": "No Labor Databases to display",
         "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
@@ -1945,6 +1946,33 @@
     "enterNamePlaceholder": "Enter a Database name",
     "toggleCards": "Show Tables"
   },
+  "labEqCrewFleet": {
+    "labor": {
+      "title": "Crew",
+      "checkboxListLabel": "Trades",
+      "membersLabel": "Crew Members",
+      "emptyStateNoRowsTitle": "No Crew Members to display",
+      "emptyStateNoRowsText": "Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "Trade Code",
+        "name": "Trade Name",
+        "quantity": "Quantity"
+      }
+    },
+    "equipment": {
+      "title": "Fleet",
+      "checkboxListLabel": "Pieces",
+      "membersLabel": "Fleet Members",
+      "emptyStateNoRowsTitle": "No Fleet Members to display",
+      "emptyStateNoRowsText": "Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "Piece Code",
+        "name": "Piece Name",
+        "quantity": "Quantity"
+      }
+    }
+  },
+
   "labeqratetable": {
     "panelToolbar": {
       "info": {

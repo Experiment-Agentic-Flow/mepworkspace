@@ -41,8 +41,8 @@ describe('EditVariableComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         EditVariableComponent, 
         MockComponent(MoreComponent), 
@@ -60,7 +60,7 @@ describe('EditVariableComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditVariableComponent);

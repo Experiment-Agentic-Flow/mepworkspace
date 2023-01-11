@@ -49,8 +49,8 @@ describe('EstimateItem', () => {
         getById(id: string) { return of(new FormulaDto()); }
     };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [
                 TranslocoTestingModule,
                 FormulasModule
@@ -61,7 +61,7 @@ describe('EstimateItem', () => {
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         estimate = new Estimate("", "");

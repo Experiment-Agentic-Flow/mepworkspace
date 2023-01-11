@@ -10,7 +10,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Router, Routes } from '@angular/router';
+import { NavigationEnd, Router, Routes } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
@@ -31,7 +31,6 @@ import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -77,12 +76,13 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-project',
   },
   {
-    text: 'Twine_2DTO',
-    link: '/settings',
-    icon: 'icon-settings.svg',
+    text: 'en.drawings.title',
+    link: '/drawings',
+    icon: 'icon-drawings.svg',
+    isMatIcon: true,
     selected: false,
     featureName: 'Twine_2DTO',
-    id: 'left-nav-menu-item-settings',
+    id: 'left-nav-menu-item-drawings',
   },
 ];
 
@@ -154,8 +154,9 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let store: Store<TestSchema>;
   let locationSpy;
+  let windowsSpy;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
@@ -198,7 +199,7 @@ describe('AppComponent', () => {
         stalled: false,
       },
     ];
-    spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+    windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
 
     let store = {};
@@ -218,7 +219,7 @@ describe('AppComponent', () => {
     routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
     { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
         UiCommonModule,
@@ -246,7 +247,6 @@ describe('AppComponent', () => {
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TwinePersistConfigService, useValue: { logRocketProjectId: '4ozw0m/twine-localhost' } },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
@@ -279,7 +279,7 @@ describe('AppComponent', () => {
     }).compileComponents();
     store = TestBed.inject(Store);
     router = TestBed.inject(Router);
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);
@@ -636,5 +636,26 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
     expect(component.disableApplication).toBeTruthy();
+  });
+
+  it('should de-select drawings menu, if the drawings tab is closed',()=>{
+    locationSpy.and.returnValue('/estimates');
+    windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
+    spyOn(component.knownWindowsList,'filter').and.returnValue([]);
+    component.featureMenuItems =  [{
+      text: 'en.drawings.title',
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      isMatIcon: true,
+      selected: false,
+      featureName: component.twine_2DTO,
+      id: 'left-nav-menu-item-drawings',
+    }];
+    
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+
+    expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
+
   })
 });
