@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { ProjectsFacade } from '../../../../../../libs/shared/platform/projects/data-access/src';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 

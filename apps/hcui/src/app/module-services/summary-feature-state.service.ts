@@ -25,8 +25,6 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { environment } from '../../environments/environment';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -66,7 +64,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isTrialCustomer$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse>;
   featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
@@ -80,8 +77,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
     private distributorPricingFacade: DistributorPricingFacade,
-    private wbsFacade: WbsFacade,
-    private projectsFacade: ProjectsFacade
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -138,7 +134,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
           : false;
       })
     );
-    this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.featureDevBreadcrumbs$ = licenseFacade.featureDevBreadcrumbs$;
   }
 

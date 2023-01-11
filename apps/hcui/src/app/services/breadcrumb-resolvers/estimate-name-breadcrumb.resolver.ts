@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { EstimatesFacade } from '../../../../../../libs/shared/estimating/estimates/data-access/src';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 @Injectable({
   providedIn: 'root',
