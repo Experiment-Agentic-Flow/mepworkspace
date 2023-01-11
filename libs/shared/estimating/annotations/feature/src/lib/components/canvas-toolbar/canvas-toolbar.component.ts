@@ -64,15 +64,16 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
     private legendProcessor: LegendProcessor,
     toolsService: ToolsService,
     private scalesService: ScalesService,
-    private stateService: StateService
+    protected stateService: StateService
   ) {
-    super(activeCanvasService, toolsService, false);
+    super(activeCanvasService, toolsService, stateService, false);
 
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();
     this.debugTools = this.toolsService.getDebugTools();
     this.linkedTakeoffTools = this.toolsService.getLinkedTakeoffTools();
   }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }

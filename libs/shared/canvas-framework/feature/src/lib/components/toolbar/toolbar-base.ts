@@ -1,7 +1,8 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
-import { Subject } from 'rxjs';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 export abstract class ToolbarBase {
@@ -16,6 +17,7 @@ export abstract class ToolbarBase {
   constructor(
     protected activeCanvasService: ActiveCanvasService,
     protected toolsService: ToolsService,
+    protected stateService: StateService,
     protected isDetached: boolean
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -44,13 +46,15 @@ export abstract class ToolbarBase {
       });
     });
 
-    this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.drawingCompare) {
-          tool.state = value;
-        }
+    combineLatest([this.activeCanvasService.drawingCompareMode$, this.stateService.featureSaveOverlays$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([value, featureSaveOverlays]) => {
+        this.drawingTools.forEach((tool) => {
+          if (tool.command === COMMAND.drawingCompare && featureSaveOverlays) {
+            tool.state = value;
+          }
+        });
       });
-    });
 
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.modeTools.forEach((tool) => {
