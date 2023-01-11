@@ -33,7 +33,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Output() closeReplaceItemSlider = new EventEmitter();
   @Output() replacementSuccess = new EventEmitter();
 
-  FAVORITES_PROVIDER_KEY = 'favorites';
+  readonly FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
   selectedLineItem$: Observable<EstimateLineItem>;
@@ -130,27 +130,28 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$
-      .pipe(withLatestFrom(this.stateService.contentProviders$))
-      .subscribe(([selectedItemEvent, contentProviders]) => {
+      .subscribe((selectedItemEvent) => {
+        
         if (selectedItemEvent.data == null) {
           this.estimateTakeoffFacade.setSelectedLineItem(null);
           this.enableReplaceItemButton.next(false);
           return;
         }
-
+        
         let itemId: string;
-        let itemProviderKey: string;
+        let catalog: Catalog;
         if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-          itemId = (selectedItemEvent.data as any).sourceId;
-          itemProviderKey = this.getContentProviderKey(selectedItemEvent, contentProviders);
+          const { source, sourceId } = selectedItemEvent.data as any;
+          itemId = sourceId;
+          catalog = source as Catalog;
         } else {
           itemId = selectedItemEvent.data.id;
-          itemProviderKey = selectedItemEvent.providerKey;
+          catalog = selectedItemEvent.providerKey as Catalog;
         }
 
         this.estimateTakeoffFacade.setSelectedLineItem(null);
         this.showMepBusyForSelection.next(true);
-        this.contentService.prepareContentForTakeoff(itemId, itemProviderKey);
+        this.contentService.prepareContentForTakeoff(itemId, catalog);
       });
   }
 
@@ -220,31 +221,9 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       )
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers
-          .filter((provider) => provider.providerKey !== 'assemblies')
+          .filter((provider) => provider.providerKey !== Catalog.Assemblies)
           .map((provider) => provider.contentSearchConfig);
       });
-  }
-
-  private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
-    switch (addedItem.data.source) {
-      case Catalog.Assemblies:
-        return 'assemblies';
-      case Catalog.BuildingData:
-        return 'building-data';
-      case Catalog.ItemLibrary:
-        return 'item-library';
-      case Catalog.Luckins:
-        return 'luckins-uk';
-      case Catalog.LuckinsIGH:
-        return 'luckins-igh';
-      case Catalog.TopazNaElectrical:
-        return contentProviders.find(
-          (provider) =>
-            provider.providerKey === 'topaz-electrical-us' ||
-            provider.providerKey === 'topaz-electrical-ca' ||
-            provider.providerKey === 'discovery-na-electrical'
-        ).providerKey;
-    }
   }
 
   ngOnDestroy(): void {
