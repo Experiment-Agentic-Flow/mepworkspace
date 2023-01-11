@@ -875,7 +875,7 @@ describe('BomGridComponent', () => {
         actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
         fixture.detectChanges();
 
-        expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 2 : 0);
+        expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
       }));
     });
 
