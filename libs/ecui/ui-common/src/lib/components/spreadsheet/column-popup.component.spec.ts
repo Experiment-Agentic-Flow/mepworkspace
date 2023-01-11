@@ -5,7 +5,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ColumnPopupComponent } from './column-popup.component';
 import { DataType, FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, ColumnInfoOperations, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -13,7 +12,7 @@ describe(ColumnPopupComponent.name, () => {
   let component: ColumnPopupComponent;
   let fixture: ComponentFixture<ColumnPopupComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     // const appSettingsFacadeStub = <any>{
     //   get userAppData$() {
     //     return of({ value: { settings: { Views: new ViewSettingsDto() } } });
@@ -21,15 +20,12 @@ describe(ColumnPopupComponent.name, () => {
     //   saveUserAppSettings: () => {}
     // };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ColumnPopupComponent],
-      providers: [
-       // { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: TwinePersistConfigService, useValue: {} }
-      ]
+      providers: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ColumnPopupComponent);

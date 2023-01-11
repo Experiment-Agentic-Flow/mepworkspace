@@ -15,8 +15,8 @@ describe('TakeoffItemsComponent', () => {
   let component: TakeoffItemsComponent;
   let fixture: ComponentFixture<TakeoffItemsComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         UiCommonModule,
@@ -26,7 +26,7 @@ describe('TakeoffItemsComponent', () => {
       ],
       declarations: [TakeoffItemsComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffItemsComponent);

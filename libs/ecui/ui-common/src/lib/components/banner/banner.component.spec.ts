@@ -6,13 +6,13 @@ describe(BannerComponent.name, () => {
     let component: BannerComponent;
     let fixture: ComponentFixture<BannerComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [],
             declarations: [BannerComponent],
             providers: []
-        });
-    }));
+        }).compileComponents();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(BannerComponent);

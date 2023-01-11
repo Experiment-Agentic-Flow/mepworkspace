@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { Formula, FormulaDto, FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaDto, FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first} from 'rxjs/operators';
 import { Assembly } from '@hcworkspace/ecui/shared/cost-library/data-access';

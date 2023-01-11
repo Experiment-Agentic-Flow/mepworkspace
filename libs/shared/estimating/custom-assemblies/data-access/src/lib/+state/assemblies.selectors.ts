@@ -12,6 +12,7 @@ const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.
 const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
 const getIsAssemblyMoved = createSelector(getAssembliesState, (state) => state.isAssemblyMoved);
+const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => state.isCreatorInitialized);
 
 export const assembliesQuery = {
   getAllFolders,
@@ -23,4 +24,5 @@ export const assembliesQuery = {
   getTopazItems,
   getIsSpinnerVisible,
   getIsAssemblyMoved,
+  getIsCreatorInitialized 
 };

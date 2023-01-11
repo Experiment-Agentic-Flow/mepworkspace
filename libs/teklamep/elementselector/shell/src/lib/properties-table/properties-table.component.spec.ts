@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { PropertiesTableComponent } from './properties-table.component';
 import { of } from 'rxjs';
 import * as fromESActions from '../+state/elementselector-shell.actions';
@@ -114,6 +115,64 @@ describe('PropertiesTableComponent', () => {
     searchMode: 'contains',
     translationKey: 'type',
   };
+
+  const testCommonPropertiesNotEqual = {
+    height1Description: '100',
+    manufacturerName: 'Trimble Generic',
+    productClass: 'duct',
+    productLine: 'Unspecified Ventilation Ducts',
+    productType: 'Rectandular Duct',
+    shape: 'Rectangular',
+    type: 'Aluminium',
+    width1Description: '100',
+  };
+
+  const testCommonPropertiesEqual = {
+    height1Description: '90',
+    manufacturerName: 'Trimble Generic',
+    productClass: 'duct',
+    productLine: 'Unspecified Ventilation Ducts',
+    productType: 'Rectandular Duct',
+    shape: 'Rectangular',
+    type: 'Aluminium',
+    width1Description: '100',
+  };
+
+  const testSelectedItems: util.SelectedItem[] = [
+    {
+      property: 'type',
+      selectedValue: {
+        disabled: false,
+        displayValue: 'Aluminium',
+        measureUnit: 0,
+        softSelected: false,
+        sortingValue: undefined,
+        value: 'Aluminium',
+      },
+    },
+    {
+      property: 'width1Description',
+      selectedValue: {
+        disabled: false,
+        displayValue: '100 mm',
+        measureUnit: MeasureUnit.mm,
+        softSelected: false,
+        sortingValue: undefined,
+        value: '100',
+      },
+    },
+    {
+      property: 'height1Description',
+      selectedValue: {
+        disabled: false,
+        displayValue: '90 mm',
+        measureUnit: MeasureUnit.mm,
+        softSelected: false,
+        sortingValue: undefined,
+        value: '90',
+      },
+    },
+  ];
 
   const mockedState = {
     treeView: {
@@ -671,59 +730,45 @@ describe('PropertiesTableComponent', () => {
       }
     );
 
-  it('test Select Deselect generic elements', () => {
-    const selectedItem = PropertiesTableComponentMocks.selectedItem;
-    component.selectedProductLineName = 'unspecifiedPls';
-    component.selectedItem = undefined;
-    component.searchValuesMap = {};
-    const propertyIndex = 0;
+  using
+    .cases([false, [], 0, 2, 0], [true, [{ property: 'prop', selectedValue: undefined }], 1, 3, 0], [true, [], 0, 2, 1])
+    .it(
+      'test Select Deselect generic elements',
+      (
+        returnValueForFunction,
+        selectedItems,
+        expectedCallsForfindTrimbleIdForUnspecifiedPls,
+        expectedCallsForDispatch,
+        expectMakeSoftSelectionCall
+      ) => {
+        const selectedItem = PropertiesTableComponentMocks.selectedItem;
+        component.selectedProductLineName = 'unspecifiedPls';
+        component.selectedItems = selectedItems;
+        component.selectableProperties = { prop1: [] };
+        const propertyIndex = 0;
 
-    spyOn(component as any, 'clearPreviousFilters');
-    spyOn(component as any, 'updateSelection');
-    spyOn(component as any, 'filterUnselectedColumns');
-    spyOn(component as any, 'filterSelectedColumns');
-    spyOn(component as any, 'makeSoftSelection');
-    spyOn((component as any).selectedItemStore, 'dispatch');
-    spyOn(component as any, 'findTrimbleIdForUnspecifiedPls');
+        spyOn(component as any, 'clearPreviousFilters');
+        spyOn(component as any, 'updateSelection');
+        spyOn(component as any, 'filterUnselectedColumns');
+        spyOn(component as any, 'filterSelectedColumns');
+        spyOn(component as any, 'makeSoftSelection');
+        spyOn((component as any).selectedItemStore, 'dispatch');
+        spyOn(component as any, 'findTrimbleIdForUnspecifiedPls');
+        spyOn(component as any, 'selectedPropertiesNotContainCommonProperties').and.returnValue(returnValueForFunction);
 
-    (component as any).selectDeselectElement(selectedItem, property.propertyName, propertyIndex);
+        (component as any).selectDeselectElement(selectedItem, property.propertyName, propertyIndex);
 
-    expect((component as any).clearPreviousFilters).toHaveBeenCalledTimes(1);
-    expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
-    expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
-    expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
-    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(0);
-    expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(0);
-    expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(2);
-  });
-
-  it('test Select Deselect generic elements and send trimbleID', () => {
-    const selectedItem = PropertiesTableComponentMocks.selectedItem;
-    component.selectedProductLineName = 'unspecifiedPls';
-    component.selectedItem = undefined;
-    component.searchValuesMap = {};
-    component.selectedItems = [{ property: 'prop', selectedValue: undefined }];
-    component.selectableProperties = { selectedItem: [] };
-    const propertyIndex = 0;
-
-    spyOn(component as any, 'clearPreviousFilters');
-    spyOn(component as any, 'updateSelection');
-    spyOn(component as any, 'filterUnselectedColumns');
-    spyOn(component as any, 'filterSelectedColumns');
-    spyOn(component as any, 'makeSoftSelection');
-    spyOn((component as any).selectedItemStore, 'dispatch');
-    spyOn(component as any, 'findTrimbleIdForUnspecifiedPls');
-
-    (component as any).selectDeselectElement(selectedItem, property.propertyName, propertyIndex);
-
-    expect((component as any).clearPreviousFilters).toHaveBeenCalledTimes(1);
-    expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
-    expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
-    expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
-    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(0);
-    expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(1);
-    expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(3);
-  });
+        expect((component as any).clearPreviousFilters).toHaveBeenCalledTimes(1);
+        expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
+        expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
+        expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
+        expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(expectMakeSoftSelectionCall);
+        expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(
+          expectedCallsForfindTrimbleIdForUnspecifiedPls
+        );
+        expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(expectedCallsForDispatch);
+      }
+    );
 
   it('test clear Previous Filters', () => {
     component.properties = [{ propertyName: 'type' }, { propertyName: 'diameter' }];
@@ -832,6 +877,20 @@ describe('PropertiesTableComponent', () => {
         }
       }
     );
+
+    it('makeSoftSelection - unspecified', () => {
+      component.unselectedProperties = ['Type'];
+      component.selectableProperties = PropertiesTableComponentMocks.selectablePropertiesWithOneTypeItem;
+      component.selectedProductLineName="Unspecified";
+      spyOn(component as any, 'findTrimbleIdForUnspecifiedPls').and.returnValue('testTrimbleId');
+      spyOn((component as any).selectedItemStore, 'dispatch');
+
+      (component as any).makeSoftSelection();
+
+      expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
+        fromESActions.foundTrimbleId({ trimbleId: 'testTrimbleId' })
+      );
+    });
 
   using
     .cases(
@@ -967,6 +1026,24 @@ describe('PropertiesTableComponent', () => {
         expect(component.selectableProperties).toEqual(expectedSelectableProperties);
       }
     );
+
+  using
+    .cases(
+      [null, testSelectedItems, true],
+      [testCommonPropertiesNotEqual, null, false],
+      [testCommonPropertiesEqual, null, false],
+      [testCommonPropertiesNotEqual, testSelectedItems, true],
+      [testCommonPropertiesEqual, testSelectedItems, false]
+    )
+    .it('test selectedPropertiesNotContainCommonProperties', (commonProperties, selectedItems, expectedResult) => {
+      component.selectedItems = selectedItems;
+      component.selectableProperties = { type: [], height1Description: [], width1Description: [] };
+      (component as any).commonProperties = commonProperties;
+
+      const result = (component as any).selectedPropertiesNotContainCommonProperties();
+
+      expect(result).toEqual(expectedResult);
+    });
 
   it('test if focus is passes', () => {
     spyOn(component, 'passFocus').and.callThrough();

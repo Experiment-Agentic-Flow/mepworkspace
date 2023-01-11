@@ -4,14 +4,14 @@ import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TypeId } from './TypeId';
 
 describe('EstimateFieldInfoTemplates', () => {
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: TranslocoService, useValue: <any>{translate() {}} }
             ]
         }).compileComponents();
-    }));
+    });
 
     it('translateDisplayNames', () => {
         const trans = TestBed.inject(TranslocoService);
