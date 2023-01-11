@@ -2,7 +2,7 @@ import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { BreadcrumbData } from '../models/breadcrumb-data';
+import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable({
   providedIn: 'root',

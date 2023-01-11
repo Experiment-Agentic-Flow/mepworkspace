@@ -11,7 +11,6 @@ import {
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  BreadcrumbTakeoffRoutingResolverService,
   estimateTakeoffRoutes,
   EstimateV2Guard,
   WbsNodesResolverService,
@@ -77,6 +76,7 @@ import {
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { BreadcrumbRoutingResolverService } from './services/breadcrumb-resolvers/breadcrumb-routing-resolver.service';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -351,7 +351,12 @@ const appRoutes: Routes = [
     children: estimateTakeoffRoutes(menuType),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -361,7 +366,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolverService },
   },
   {
     path: 'graphical-takeoff',
@@ -374,6 +379,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
+      routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -386,7 +392,7 @@ const appRoutes: Routes = [
     },
     resolve: {
       WbsNodesResolverService,
-      breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
+      breadcrumbData: BreadcrumbRoutingResolverService,
     },
   },
   {
