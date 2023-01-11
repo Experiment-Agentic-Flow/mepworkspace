@@ -824,6 +824,9 @@ describe('BomGridComponent', () => {
       projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
       spyOn(projectsFacade, 'loadErpRegistrations');
 
+      let erpRegistration = { supplierId: '1', isDigital: true };
+      localStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+
       fixture = TestBed.createComponent(BomItemGridComponent);
       fixture.detectChanges();
       orderButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
@@ -935,6 +938,60 @@ describe('BomGridComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.orderButton.text'
       );
+    });
+
+    it('should create order with data stored on localStorage', () => {
+      const selectedRowsData: any[] = [
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: '1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+        }
+      ];
+
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
+        .withArgs(selectedRowsData[0])
+        .and.returnValue(5)
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData,
+      } as any);
+
+      orderButtonToolbarItem.itemClicked({});
+
+      expect(stateService.createOrders).toHaveBeenCalledWith({
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'project-id-1',
+        projectName: 'project-name-1',
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            currency: 'USD',
+            description: 'description-1',
+            manufacturer: 'manufacturer-name-1',
+            quantity: 5,
+            size: 'size-1',
+            supplierId: '1',
+            supplierName: 'supplier-name-1',
+            unitPrice: 10,
+            uom: 1,
+            isDigital: true,
+          }
+        ],
+      });
     });
 
     it('should create orders when click the order button', () => {
