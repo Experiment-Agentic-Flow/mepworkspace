@@ -3,6 +3,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 
 export enum TitleBarMode {
   None = "",
+  Name = "name", // this is for simple display with no possibility of a drodown 
   Estimate = "estimate",
   LabEqRateTable = "labEqRateTable",
   LabEqDatabase = "labEqLabEqDatabase"
@@ -51,12 +52,13 @@ export class TitleBarService {
     this.titleBarItemName.next({id, name});
   }
 
-  setTitleBarMode(titleBarItem: NameAndId) {
-    this.titleBarItem.next(titleBarItem);
+  setTitleBarMode(titleBarMode: TitleBarMode) {
+    this.titleBarMode = titleBarMode;
   }
 
   public clear() {
     this.titleBarMode = TitleBarMode.None;
+    this.titleBarItem.next(undefined);
   }
 }
 
