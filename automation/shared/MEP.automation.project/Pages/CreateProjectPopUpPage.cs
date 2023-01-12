@@ -13,67 +13,58 @@ namespace MEP.automation.project.Pages
     // *********************************                   By Elements                   *****************************************************
     private By _byAccountId = By.Id("accountProjectId");
     private By _byAddress = By.Id("projectAddress");
+    private By _byCancelButton = By.Id("btnCancelProject");
+    private By _byCreateButton = By.Id("btnCreateProject");
     private By _byDescription = By.Id("projectDescription");
-    private By _byEndDate = By.Id("endDate");
+    private By _byEndDateTextInput = By.CssSelector("#endDate .dx-texteditor-input");
     private By _byEstimator = By.Id("estimator");
     private By _byInternalId = By.Id("internalProjectId");
     private By _byInviteEmail = By.CssSelector("div.ng-input input");
     private By _byManager = By.Id("projectManager");
     private By _byName = By.Id("projectName");
-    private By _byPagePopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
-    private By _byStartDate = By.Id("startDate");
+    private By _byPagePopUpTitle = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
+    private By _byPagePopUp = By.CssSelector("div.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height");
     private By _byTextInput = By.CssSelector("[class=\"dx-texteditor-input\"]");
 
-
-    // *********************************                   IWebElements                  *****************************************************
-    private IWebElement _accountId => WebDriver.FindElement(_byAccountId);
-    private IWebElement _address => WebDriver.FindElement(_byAddress);
-    private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelProject"));
-    public IWebElement _createButton => WebDriver.FindElement(By.Id("btnCreateProject"));
-    private IWebElement _createProjectPopUpTitle => WebDriver.FindElement(_byPagePopUp);      
-    private IWebElement _description => WebDriver.FindElement(_byDescription);    
-    private IWebElement _endDate => WebDriver.FindElement(_byEndDate).FindElement(_byTextInput);    
-    private IWebElement _estimator => WebDriver.FindElement(_byEstimator);
-    private IWebElement _internalId => WebDriver.FindElement(_byInternalId);
-    private IWebElement _inviteEmail => WebDriver.FindElement(_byInviteEmail);
-    private IWebElement _manager => WebDriver.FindElement(_byManager);
-    private IWebElement _name => WebDriver.FindElement(_byName);    
-    private IWebElement _startDate => WebDriver.FindElement(_byStartDate).FindElement(_byTextInput);
-
-
-
+        
     // *********************************                   Methods                       *****************************************************
-    public void ClickCancelButton() => ActionsHelper.Click(() => _cancelButton);
+    public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
-    public void ClickCreateButton() => ActionsHelper.Click(() => _createButton);
-
-    public void EnterAccountId(string AccountId) => ActionsHelper.SendKeys(() => _accountId, AccountId);
-
-    public void EnterAddress(string Address) => ActionsHelper.SendKeys(() => _address, Address);
-
-    public void EnterEndDate(string EndDate) => ActionsHelper.SendKeys(() => _endDate, EndDate);
-
-    public void EnterEstimator(string Estimator) => ActionsHelper.SendKeys(() => _estimator, Estimator);
-
-    public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(() => _inviteEmail, InviteEmail);
-
-    public void EnterInternalId(string InternalId) => ActionsHelper.SendKeys(() => _internalId, InternalId);
-
-    public void EnterManager(string Manager) => ActionsHelper.SendKeys(() => _manager, Manager);
-
-    public void EnterProjectDescription(string ProjectDescription) => ActionsHelper.SendKeys(() => _description, ProjectDescription);
-
-    public void EnterProjectName(string ProjectName) => ActionsHelper.SendKeys(() => _name, ProjectName);
-
-    public void EnterStartDate(string StartDate) => ActionsHelper.SendKeys(() => _startDate, StartDate);
-
-    public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(() => _createProjectPopUpTitle, _byPagePopUp);
-
-    public bool IsCreateProjectPopUpDisplayed()
+    public void ClickCreateButton()
     {
-      ActionsHelper.MoveToElement(() => _createProjectPopUpTitle, _byPagePopUp);
-      return ActionsHelper.IsElementDisplayed(() => _createProjectPopUpTitle);
+      WaitHelper.WaitUntilElementExists(_byCancelButton);
+      WaitHelper.WaitUntilElementExists(_byCreateButton);
+      ActionsHelper.Click(_byCreateButton);
     }
+
+    public void EnterAccountId(string AccountId) => ActionsHelper.SendKeys(_byAccountId, AccountId);
+
+    public void EnterAddress(string Address) => ActionsHelper.SendKeys(_byAddress, Address);
+
+    public void EnterEndDate(string EndDate) => ActionsHelper.SendKeys(_byEndDateTextInput, EndDate);
+
+    public void EnterEstimator(string Estimator) => ActionsHelper.SendKeys(_byEstimator, Estimator);
+
+    public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(_byInviteEmail, InviteEmail);
+
+    public void EnterInternalId(string InternalId) => ActionsHelper.SendKeys(_byInternalId, InternalId);
+
+    public void EnterManager(string Manager) => ActionsHelper.SendKeys(_byManager, Manager);
+
+    public void EnterProjectDescription(string ProjectDescription) => ActionsHelper.SendKeys(_byDescription, ProjectDescription);
+
+    public void EnterProjectName(string ProjectName)
+    {
+      ActionsHelper.SendKeys(_byName, ProjectName);
+      ActionsHelper.HitTabKey();
+    }
+
+    public void EnterStartDate(string StartDate) => ActionsHelper.SendKeys(_byTextInput, StartDate);
+
+    public string GetCreateProjectPopUpTitle() => ActionsHelper.ReturnText(_byPagePopUpTitle);
+
+    public bool IsCreateProjectPopUpDisplayed() => ActionsHelper.IsElementDisplayed(_byPagePopUp);
+
     public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
   }
 }
