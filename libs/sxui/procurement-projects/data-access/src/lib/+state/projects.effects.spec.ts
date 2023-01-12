@@ -15,6 +15,27 @@ describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxuiProjectsEffects;
 
+  const mockBom1 = {
+    id: '1',
+    name: 'test BOM',
+    description: 'Description of the test BOM',
+    applicationName: 'MEP',
+    createDate: new Date(),
+    createdBy: 'John',
+    lastUpdatedDate: new Date(),
+    projectId: 'id',
+  };
+  const mockBom2 = {
+    id: '2',
+    name: 'BOM 1234',
+    description: 'wonderful serenity',
+    applicationName: 'MEP',
+    createDate: new Date(),
+    createdBy: 'Caroline',
+    lastUpdatedDate: new Date(),
+    projectId: 'id',
+  };
+
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = {
       translate: () => {},
@@ -53,26 +74,7 @@ describe('ProjectsEffects', () => {
   describe('loadBoms', () => {
     it('should fetch all BOMs and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(BomService);
-      const mockBom1 = {
-        id: '1',
-        name: 'test BOM',
-        description: 'Description of the test BOM',
-        applicationName: 'MEP',
-        createDate: new Date(),
-        createdBy: 'John',
-        lastUpdatedDate: new Date(),
-        projectId: 'id',
-      };
-      const mockBom2 = {
-        id: '2',
-        name: 'BOM 1234',
-        description: 'wonderful serenity',
-        applicationName: 'MEP',
-        createDate: new Date(),
-        createdBy: 'Caroline',
-        lastUpdatedDate: new Date(),
-        projectId: 'id',
-      };
+
       const expectedResult = [mockBom1, mockBom2];
       service.getBoms = jasmine.createSpy('getBomList').and.returnValue(of([mockBom1, mockBom2]));
       let result;
@@ -150,6 +152,35 @@ describe('ProjectsEffects', () => {
 
       expect(service.getErpRegistrations).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: errorMessage }));
+    });
+  });
+
+  describe('loadBom', () => {
+    it('should GET BOM and dispatch loadBomSuccess action', () => {
+      const service = TestBed.inject(BomService);
+
+      const expectedResult = mockBom1;
+      service.getBom = jasmine.createSpy('getBom').and.returnValue(of(mockBom1));
+      let result;
+      effects.loadBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadBom({ bomId: '1' }));
+
+      expect(service.getBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadBomSuccess({ bom: expectedResult }));
+    });
+
+    it('should dispatch loadBomFailure action when error is thrown from getBom on the service ', () => {
+      const service = TestBed.inject(BomService);
+      service.getBom = jasmine.createSpy('getBom').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+      let result;
+      effects.loadBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.loadBom({ bomId: '1' }));
+
+      expect(service.getBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.loadBomFailure({ errorMessage: 'error' }));
     });
   });
 });

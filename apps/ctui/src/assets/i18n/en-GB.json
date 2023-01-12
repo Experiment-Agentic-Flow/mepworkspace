@@ -26,7 +26,5 @@
     "electrical": "Electrical",
     "hvac": "HVAC"
   },
-  "permanentlyDeleteItem": " ",
-  "yesDelete": "Delete",
-  "cancelButton": "Cancel"
+  "permanentlyDeleteItem": " "
 }

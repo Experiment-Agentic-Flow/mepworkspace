@@ -9,13 +9,24 @@ import { Menu } from '@hcworkspace/shared/application/navigation/model';
 export class MenuDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  content(): Menu {
+  jobManagement(): Menu {
     return {
-      id: 'menuContent',
-      text: this.translocoService.translate('leftNavigation.content'),
-      link: '/content',
-      icon: 'icon-home.svg',
+      id: 'menuJobManagement',
+      text: this.translocoService.translate('leftNavigation.jobManagement'),
+      link: '/jobManagement',
+      icon: 'Vector.svg',
       items: [],
     };
   }
+
+  schemaManagement(): Menu {
+    return {
+      id: 'menuSchemaManagement',
+      text: this.translocoService.translate('leftNavigation.schemaManagement'),
+      link: '/schemaManagement',
+      icon: 'Group.svg',
+      items: [],
+    };
+  }
+
 }
