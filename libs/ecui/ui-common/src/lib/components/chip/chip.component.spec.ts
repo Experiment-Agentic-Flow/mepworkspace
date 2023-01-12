@@ -3,7 +3,18 @@ import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem, CostCenterErrorCodes, ActionChipConfig, ChipItem, BaseChipConfig, ChipTypes } from './chip.component';
+import {
+  ChipComponent,
+  FilterChipConfig,
+  chipColors,
+  InputChipConfig,
+  InputChipItem,
+  CostCenterErrorCodes,
+  ActionChipConfig,
+  ChipItem,
+  BaseChipConfig,
+  ChipTypes,
+} from './chip.component';
 
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -18,16 +29,10 @@ describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ChipComponent],
-      imports: [
-        FormsModule,
-        HttpClientModule,
-        UiCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ]
+      imports: [FormsModule, HttpClientModule, UiCommonModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
     }).compileComponents();
   });
 
@@ -73,10 +78,10 @@ describe(`Input ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ChipComponent],
-      imports: [FormsModule, HttpClientModule, UiCommonModule]
+      imports: [FormsModule, HttpClientModule, UiCommonModule],
     }).compileComponents();
   });
 
@@ -115,7 +120,7 @@ describe(`Input ${ChipComponent.name}`, () => {
 
     const t1 = comp.item as InputChipItem;
     t1.itemExists = () => false;
-    t1.chipItemError = {code:'costCenterAlreadyExists'}
+    t1.chipItemError = { code: 'costCenterAlreadyExists' };
     t1.textInput.value = 'change';
     comp.applyChanges();
 
@@ -150,7 +155,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     const item = comp.item as InputChipItem;
     item.itemExists = () => true;
     item.textInput.value = 'change';
-    item.chipItemError = {code:'k'}
+    item.chipItemError = { code: 'k' };
     comp.items = [item];
     comp.onAllowEditingWhileAdding = undefined;
     comp.edit();
@@ -302,51 +307,49 @@ describe(`Input ${ChipComponent.name}`, () => {
     comp.ngAfterViewChecked();
     const t1 = comp.item as InputChipItem;
     t1.itemExists = () => true;
-    t1.chipItemError = {code:'k'}
+    t1.chipItemError = { code: 'k' };
     t1.textInput.value = 'change';
     comp.ngAfterViewChecked();
-
   });
 
-  it('ActionChipConfig creation',()=>{
+  it('ActionChipConfig creation', () => {
     const actionChip = new ActionChipConfig(true);
     expect(actionChip.canFilter).toBeTruthy();
     expect(actionChip.isReadOnly).toBeTruthy();
     expect(actionChip.useBsDropdown).toBeTruthy();
-
   });
 
-  it('create ChipItems and select and deselect ',()=>{
+  it('create ChipItems and select and deselect ', () => {
     let config = new InputChipConfig(true, true);
     //config.chipType = ChipTypes.Action;
-    
-    let chip = new ChipItem('chip1','text',config);
+
+    let chip = new ChipItem('chip1', 'text', config);
     chip.select();
     expect(chip.isSelected).toBeTruthy();
 
     config = new InputChipConfig(true);
-    chip = new ChipItem('chip','text',config);
+    chip = new ChipItem('chip', 'text', config);
     chip.deselect();
     expect(chip.isSelected).toBeFalsy();
 
     const config1 = new ActionChipConfig(true);
     comp.item = config1.createChipItem('chip1', 'Chip');
     const spy = spyOn(comp, 'remove');
-    chip = new ChipItem('chip','text',config1);
-    comp.onRightBtnClick()
+    chip = new ChipItem('chip', 'text', config1);
+    comp.onRightBtnClick();
     comp.onAllowEditingWhileAdding = undefined;
-    comp.edit()
-    expect(spy).not.toHaveBeenCalled()
+    comp.edit();
+    expect(spy).not.toHaveBeenCalled();
   });
 
-  it('InputChipItem - validateKey',()=>{
+  it('InputChipItem - validateKey', () => {
     const config = new InputChipConfig(true, true);
 
-    const inputChip = new InputChipItem('id','chip',config);
-    inputChip.chipItemError = {code: ''};
+    const inputChip = new InputChipItem('id', 'chip', config);
+    inputChip.chipItemError = { code: '' };
     inputChip.validateNameKey();
 
-    expect(inputChip.chipItemError ).toBeUndefined();
+    expect(inputChip.chipItemError).toBeUndefined();
   });
 
   afterAll(() => {

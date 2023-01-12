@@ -12,7 +12,17 @@ import { CosttypeService, CostTypeDto, CostType as CostTypeVM } from '@hcworkspa
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  MoreMenuComponent,
+  DropdownItem,
+  MoreKeys,
+  TextInputComponent,
+  TextInputLogic,
+  BsSimpleModalComponent,
+  BsComboBoxComponent,
+  PrimaryButtonComponent,
+  TextInputErrorComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -29,7 +39,7 @@ describe('CostTypeRowComponent', () => {
   let newCostType: EditingCostTypeRow;
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
@@ -53,32 +63,42 @@ describe('CostTypeRowComponent', () => {
       deleteCostType: () => {},
       duplicateCostType: () => {},
       restoreCostType: () => {},
-      hardDeleteCostType: () => {}
+      hardDeleteCostType: () => {},
     };
 
     const costTypeServiceStub = <any>{
       getExisitingCostTypeData() {
         return of([]);
-      }
+      },
     };
 
     await TestBed.configureTestingModule({
-      declarations: [CostTypeRowComponent, CostTypeTableComponent, FormatDatePipe, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent],
+      declarations: [
+        CostTypeRowComponent,
+        CostTypeTableComponent,
+        FormatDatePipe,
+        MockComponent(MoreMenuComponent),
+        BsSimpleModalComponent,
+        BsComboBoxComponent,
+        PrimaryButtonComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+      ],
       imports: [
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        TranslocoLocaleModule.forRoot(),
+        StoreModule.forRoot({}),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
-        { provide: CosttypeService, useFactory: () => costTypeServiceStub }
-      ]
+        { provide: CosttypeService, useFactory: () => costTypeServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -166,7 +186,7 @@ describe('CostTypeRowComponent', () => {
     newCostType1.pendingRestore = false;
     allCostTypes.push(newCostType1);
 
-    allCostTypes = allCostTypeDtos.map(costTypeDto => {
+    allCostTypes = allCostTypeDtos.map((costTypeDto) => {
       const costTypeVM = new CostTypeVM();
       costTypeVM.loadFromDto(costTypeDto);
       costTypeVM.isDeleted = false;
@@ -267,7 +287,7 @@ describe('CostTypeRowComponent', () => {
     //new ct delete
     component.setCostType = newCostType;
     spyOn(component.newRowDelete, 'emit');
-    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
+    const hasErrorEmitSpy = spyOn(component.hasError, 'emit');
     component.onMoreMenuItem(MoreKeys.Duplicate);
     expect(component.newRowDelete.emit).not.toHaveBeenCalled();
     component.onMoreMenuItem(MoreKeys.Delete);
@@ -294,7 +314,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = null;
     fixture.detectChanges();
     component.costType = component.allCostTypes[component.allCostTypes.length - 1];
-    
+
     component.onCostTypeFocusOut();
     fixture.detectChanges();
     expect(component.comboBoxCostType.dropDownErrorCode).toBeDefined();
@@ -317,7 +337,7 @@ describe('CostTypeRowComponent', () => {
   it('should create new cost type', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    const template = allCostTypeDtos.find((x) => x.id === '1');
 
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
@@ -342,7 +362,7 @@ describe('CostTypeRowComponent', () => {
     expect(component.costType.nameLogic.hasError).toBeTruthy();
 
     component.costType.nameLogic = new TextInputLogic();
-    component.costType.nameLogic.value = "Other";
+    component.costType.nameLogic.value = 'Other';
     component.validateNameBlur();
     expect(component.costType.nameLogic.errorCode).toBe('');
   });
@@ -350,7 +370,7 @@ describe('CostTypeRowComponent', () => {
   it('should revert existing cost type while adding new cost type', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    const template = allCostTypeDtos.find((x) => x.id === '1');
 
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = '';
@@ -368,7 +388,7 @@ describe('CostTypeRowComponent', () => {
   it('else part for error', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    const template = allCostTypeDtos.find((x) => x.id === '1');
 
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = '';
@@ -389,7 +409,7 @@ describe('CostTypeRowComponent', () => {
   it('save or update', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    const template = allCostTypeDtos.find((x) => x.id === '1');
 
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
@@ -431,7 +451,7 @@ describe('CostTypeRowComponent', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     component.costType.isCreateSave = true;
-    component.costType.nameLogic.value = "Name"
+    component.costType.nameLogic.value = 'Name';
     component.costType.costTypeTemplate = new CostTypeDto();
     component.costType.costTypeTemplate.id = '1';
     component.costType.originalCostTypeTemplate = new CostTypeDto();
@@ -446,7 +466,7 @@ describe('CostTypeRowComponent', () => {
     expect(component.costType.originalCostTypeTemplate).toBeDefined();
   });
   it('else part for saveOrUpdate', () => {
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    const template = allCostTypeDtos.find((x) => x.id === '1');
     component.costType.costTypeTemplate = template;
     component.costType.costTypeTemplate.id = '1';
     component.costType.originalCostTypeTemplate = template;
@@ -454,21 +474,21 @@ describe('CostTypeRowComponent', () => {
     component.saveOrUpdate();
     expect(component.costType.costTypeTemplate).toBeDefined();
     expect(component.costType.originalCostTypeTemplate).toBeDefined();
-  })
+  });
 
   //not reverting anymore
-  
+
   // Enable the below UT for 3539
   it('should revert existing cost type', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
-    component.costType.nameLogic.value = "name"
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    component.costType.nameLogic.value = 'name';
+    const template = allCostTypeDtos.find((x) => x.id === '1');
 
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
-    component.costType.costType.name = ''
+    component.costType.costType.name = '';
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template) as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
@@ -488,7 +508,7 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = 'test';
     component.costType.costType.loadFromDto(allCostTypeDtos[1]);
 
-    const template = allCostTypeDtos.find(x => x.id === '1');
+    const template = allCostTypeDtos.find((x) => x.id === '1');
     component.costType.costTypeTemplate = template;
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
@@ -526,7 +546,7 @@ describe('CostTypeRowComponent', () => {
   });
 
   it('costTypeRowFocusOut', () => {
-    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
+    const hasErrorEmitSpy = spyOn(component.hasError, 'emit');
     component.costTypeRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     fixture.detectChanges();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
@@ -537,10 +557,10 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType = new CostTypeVM();
     component.costType.costType.id = '1';
 
-    const error:any = {};
+    const error: any = {};
     error.costType = new CostTypeVM();
     error.costType.id = '1';
-    error.error = '424-error'
+    error.error = '424-error';
 
     const costTypesFacade = TestBed.inject(CosttypesFacade);
     spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
@@ -556,10 +576,10 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType = new CostTypeVM();
     component.costType.costType.id = '1';
 
-    const error:any = {};
+    const error: any = {};
     error.costType = new CostTypeVM();
     error.costType.id = '1';
-    error.error = '421'
+    error.error = '421';
 
     const costTypesFacade = TestBed.inject(CosttypesFacade);
     spyOnProperty(costTypesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
@@ -570,34 +590,36 @@ describe('CostTypeRowComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('on focusing text input with error',()=>{
+  it('on focusing text input with error', () => {
     const event = new TextInputComponent(null);
     event.textInput = new TextInputLogic();
 
-    event.textInput.errorCode = "fieldMustBeFewerChars";
+    event.textInput.errorCode = 'fieldMustBeFewerChars';
 
-    component.costTypeRowItem = { nativeElement: jasmine.createSpyObj('nativeElement', ['scrollIntoView']) } as ElementRef;
+    component.costTypeRowItem = {
+      nativeElement: jasmine.createSpyObj('nativeElement', ['scrollIntoView']),
+    } as ElementRef;
     component.onFocus(event);
     expect(component.costTypeRowItem.nativeElement.scrollIntoView).toBeDefined();
-  })
-  it('on focusing text input with/without error',()=>{
+  });
+  it('on focusing text input with/without error', () => {
     const event = new TextInputComponent(null);
     event.textInput = new TextInputLogic();
-    event.textInput.errorCode = "fieldMustBeFewerChars";
+    event.textInput.errorCode = 'fieldMustBeFewerChars';
     component.costTypeRowItem = undefined;
     component.onFocus(event);
 
-    event.textInput.errorCode = "";
+    event.textInput.errorCode = '';
     component.onFocus(event);
     expect(component.costTypeRowItem).toBeUndefined();
-  })
-  it('else part for costtype row item',()=>{
+  });
+  it('else part for costtype row item', () => {
     const event = new TextInputComponent(null);
     event.textInput = new TextInputLogic();
 
-    event.textInput.errorCode = "fieldMustBeFewerChars";
+    event.textInput.errorCode = 'fieldMustBeFewerChars';
     component.costTypeRowItem = { nativeElement: undefined } as ElementRef;
     component.onFocus(event);
     expect(component.costTypeRowItem.nativeElement).toBeUndefined();
-  })
+  });
 });

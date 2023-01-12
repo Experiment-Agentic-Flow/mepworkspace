@@ -16,25 +16,23 @@ describe('TicksheetTotalsComponent', () => {
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const storeStub = <any>{
-        select() {
-          return EMPTY;
-        },
-        dispatch(action: any) {},
-      };
-      TestBed.configureTestingModule({
-        declarations: [TicksheetTotalsComponent],
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        providers: [
-          { provide: Store, useValue: storeStub },
-          { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    const storeStub = <any>{
+      select() {
+        return EMPTY;
+      },
+      dispatch(action: any) {},
+    };
+    TestBed.configureTestingModule({
+      declarations: [TicksheetTotalsComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      providers: [
+        { provide: Store, useValue: storeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TicksheetTotalsComponent);

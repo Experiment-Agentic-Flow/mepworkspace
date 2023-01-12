@@ -10,23 +10,40 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { FormsModule } from '@angular/forms';
-import { PrintOptionComponent} from './print-option/print-option.component';
+import { PrintOptionComponent } from './print-option/print-option.component';
 import { UiCommonModule } from '../../ui-common.module';
 import { ColumnPopupComponent } from './column-popup.component';
 import { GridOptionsPopupComponent } from './grid-options-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
-
 @NgModule({
-    imports: [
-        CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule.init(), UiCommonModule, UtilsCommonModule
-    ],
-    declarations: [
-        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent, ClipboardInstructionComponent
-    ],
-    exports: [
-        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent
-    ]
+  imports: [
+    CommonModule,
+    FormsModule,
+    WjGridModule,
+    WjInputModule,
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
+    UiCommonModule,
+    UtilsCommonModule,
+  ],
+  declarations: [
+    InsertColumnComponent,
+    UnitEditorComponent,
+    SpreadsheetComponent,
+    ColumnPopupComponent,
+    GridOptionsPopupComponent,
+    PrintOptionComponent,
+    ClipboardInstructionComponent,
+  ],
+  exports: [
+    InsertColumnComponent,
+    UnitEditorComponent,
+    SpreadsheetComponent,
+    ColumnPopupComponent,
+    GridOptionsPopupComponent,
+    PrintOptionComponent,
+  ],
 })
 export class TwineSpreadsheetModule {}

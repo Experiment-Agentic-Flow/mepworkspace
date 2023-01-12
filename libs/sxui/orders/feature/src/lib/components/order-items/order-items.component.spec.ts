@@ -183,7 +183,7 @@ describe('OrderItemsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
         OrderItemsComponent,
         MockComponent(MEPGridComponent),
@@ -667,7 +667,7 @@ describe('OrderItemsComponent', () => {
             .createSpy('translateObject')
             .and.returnValue('There are unsaved changes to the purchase order.');
 
-          component.isOrderSaved = false
+          component.isOrderSaved = false;
           component['deleteLastOrderItem']('1');
 
           expect(toastService.error).toHaveBeenCalledWith('There are unsaved changes to the purchase order.');

@@ -7,19 +7,16 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TrimbleInfoBoxComponent', () => {
-
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
-      declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
-      providers: []
-    })
-    .compileComponents();
+      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+      declarations: [TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
+      providers: [],
+    }).compileComponents();
   });
 
   describe('template', () => {
     it('should only display the info box while being flagged to be visible', () => {
-
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
@@ -34,8 +31,7 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(infoBox).toBeNull();
     });
 
-    it('should customise the header text', ()=> {
-
+    it('should customise the header text', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
       fixture.componentInstance.headerText = 'header text';
@@ -45,8 +41,7 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(headerTextElement.innerHTML).toBe('header text');
     });
 
-    it('should only display the show details link while the details are collapsed', ()=> {
-
+    it('should only display the show details link while the details are collapsed', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
@@ -60,8 +55,7 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(showDetailsLink).toBeNull();
     });
 
-    it('should only display a hide details link while the details are visible', ()=> {
-
+    it('should only display a hide details link while the details are visible', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
@@ -80,8 +74,7 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(hideDetailsLink).toBeNull();
     });
 
-    it('should apply the default stripe class by when the box type is not set', ()=> {
-
+    it('should apply the default stripe class by when the box type is not set', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
@@ -90,10 +83,9 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(box.classes['info-box-stripe-default']).toBeTruthy();
     });
 
-    it('should apply the default stripe class when the box type is set to info', ()=> {
-
+    it('should apply the default stripe class when the box type is set to info', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
-      fixture.componentInstance.boxType = 'info'
+      fixture.componentInstance.boxType = 'info';
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
@@ -101,10 +93,9 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(box.classes['info-box-stripe-default']).toBeTruthy();
     });
 
-    it('should apply the warning stripe class when the box type is set to warning', ()=> {
-
+    it('should apply the warning stripe class when the box type is set to warning', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
-      fixture.componentInstance.boxType = 'warning'
+      fixture.componentInstance.boxType = 'warning';
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
@@ -112,10 +103,9 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(box.classes['info-box-stripe-warning']).toBeTruthy();
     });
 
-    it('should apply the error stripe class when the box type is set to error', ()=> {
-
+    it('should apply the error stripe class when the box type is set to error', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
-      fixture.componentInstance.boxType = 'error'
+      fixture.componentInstance.boxType = 'error';
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
@@ -123,8 +113,7 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(box.classes['info-box-stripe-error']).toBeTruthy();
     });
 
-    it('should apply the expanded class when the box is expanded', ()=> {
-
+    it('should apply the expanded class when the box is expanded', () => {
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
       fixture.componentInstance.isExpanded$ = new BehaviorSubject(true);
       fixture.componentInstance.visible = true;

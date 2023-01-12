@@ -11,7 +11,12 @@ import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { WbsTypeDto, HierarchyLevel, WbsItemsFacade, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import {
+  WbsTypeDto,
+  HierarchyLevel,
+  WbsItemsFacade,
+  WorkBreakdownStructuresConfig,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../../containers/wbs/wbs.component';
@@ -26,12 +31,12 @@ describe('WbsSettingsLevelComponent', () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return;
       },
-      loadAllSystemWbses() {}
+      loadAllSystemWbses() {},
     };
 
     const wbsItemsFacadeStub = <any>{
@@ -42,17 +47,25 @@ describe('WbsSettingsLevelComponent', () => {
         return of([]);
       },
       clearUpdatedWbsItem() {},
-      loadAll() {}
+      loadAll() {},
     };
 
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
+      imports: [
+        UiCommonModule,
+        RouterTestingModule,
+        FormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        StoreModule.forRoot({}),
+      ],
       declarations: [
         WbsSettingsLevelComponent,
         WbsSettingsComponent,
         WbsComponent,
         WbsItemRowComponent,
-        WbsItemsContainerComponent
+        WbsItemsContainerComponent,
       ],
       providers: [
         { provide: Store },
@@ -61,7 +74,7 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: CostLibraryConfig, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ]
+      ],
     }).compileComponents();
   });
 
@@ -111,7 +124,7 @@ describe('WbsSettingsLevelComponent', () => {
     expect(component.hierarchyLevel.nameLogic.hasError).toBeFalsy();
   });
 
-  it('Should focus based on hierarchy level',()=>{
+  it('Should focus based on hierarchy level', () => {
     const hierarchyLevels = [];
     let hierarchyLevel = new HierarchyLevel();
     hierarchyLevel.id = '1';
@@ -133,12 +146,12 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '1';
     component.hierarchyLevel.nameLogic.setInitialValue('');
-    let event= null;
+    let event = null;
     component.hierarchyLevelFocusOut();
 
     const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
-    component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
-    event= {} as FocusEvent;
+    component.textInput.input.nativeElement = { style: { width: '50%', minWidth: '30px' }, focus: () => {} };
+    event = {} as FocusEvent;
     component.hierarchyLevelFocusOut();
     expect(spy).toHaveBeenCalled();
 
@@ -150,24 +163,22 @@ describe('WbsSettingsLevelComponent', () => {
 
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
+    component.hierarchyLevel.levelNumber = 1213221424654351737157812354467425831;
     component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
     let object: ChangeDetectorRef;
-    component.textInput=new TextInputComponent(object);
-    const nativeElement="new";
-    component.textInput.input=new ElementRef(nativeElement);
-    component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
+    component.textInput = new TextInputComponent(object);
+    const nativeElement = 'new';
+    component.textInput.input = new ElementRef(nativeElement);
+    component.textInput.input.nativeElement = { style: { width: '50%', minWidth: '30px' }, focus: () => {} };
     component.hierarchyLevelFocusOut();
     expect(spy).toHaveBeenCalled();
-
   });
 
-  it('Should focus based on hierarchy level',()=>{
-
+  it('Should focus based on hierarchy level', () => {
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '1';
     component.hierarchyLevel.nameLogic.setInitialValue('');
-    let emitSpy= spyOn(component.hasError,"emit");
+    let emitSpy = spyOn(component.hasError, 'emit');
     expect(component.validateHierarchyLevelKey()).toBeTruthy();
     expect(emitSpy).toHaveBeenCalled();
 
@@ -182,20 +193,19 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel.nameLogic.setInitialValue('Level 3');
     expect(component.validateHierarchyLevelKey()).toBeTruthy();
     expect(emitSpy).toHaveBeenCalled();
-
   });
 
-  it('Should emit error when textinput is focused',()=>{
-    let emitSpy= spyOn(component.hasError,"emit");
+  it('Should emit error when textinput is focused', () => {
+    let emitSpy = spyOn(component.hasError, 'emit');
     let textInput = new TextInputComponent(null);
     textInput.textInput = new TextInputLogic();
-    textInput.textInput.errorCode = "";
+    textInput.textInput.errorCode = '';
     component.onFocus(textInput);
     expect(emitSpy).toHaveBeenCalledWith(false);
 
     textInput.textInput.setInitialValue('A large name for hierarchy level to test error');
-    textInput.textInput.errorCode = "fieldMustBeFewerChars";
+    textInput.textInput.errorCode = 'fieldMustBeFewerChars';
     component.onFocus(textInput);
     expect(emitSpy).toHaveBeenCalledWith(true);
-  })
+  });
 });

@@ -26,65 +26,64 @@ describe('ProjectComponent', () => {
   let fixture: ComponentFixture<ProjectComponent>;
   let projectDetails: ProjectDetails;
 
-  beforeEach(
-    async() => {
-      const activatedRouteStub = <any>{
-        get params() {
-          return of({ projectId: '1' });
-        },
-      };
-      const projectsFacadeStub = <any>{
-        get projectUpdated$() {
-          return of(undefined);
-        },
-        get getProjectDetails$() {
-          return of(projectDetails);
-        },
-        get getProjectDetailsError$() {
-          return of(undefined);
-        },
-        loadAll() {},
-        selectProject() {},
-        projectDetails() {},
-        clearProject() {},
-      };
+  beforeEach(async () => {
+    const activatedRouteStub = <any>{
+      get params() {
+        return of({ projectId: '1' });
+      },
+    };
+    const projectsFacadeStub = <any>{
+      get projectUpdated$() {
+        return of(undefined);
+      },
+      get getProjectDetails$() {
+        return of(projectDetails);
+      },
+      get getProjectDetailsError$() {
+        return of(undefined);
+      },
+      loadAll() {},
+      selectProject() {},
+      projectDetails() {},
+      clearProject() {},
+    };
 
-      const appSettingsFacadeStub = <any>{
-        get userAppData$() {
-          return of({ value: {} });
-        },
-        saveUserAppSettings: () => {},
-      };
-      const authFacadeStub = {
-        get sessionToken$() {
-          return of('accessToken');
-        },
-      };
+    const appSettingsFacadeStub = <any>{
+      get userAppData$() {
+        return of({ value: {} });
+      },
+      saveUserAppSettings: () => {},
+    };
+    const authFacadeStub = {
+      get sessionToken$() {
+        return of('accessToken');
+      },
+    };
 
-      await TestBed.configureTestingModule({
-        imports: [
-          RouterTestingModule,
-          HttpClientTestingModule,
-          FormsModule,
-          UiCommonModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
-        ],
-        declarations: [ProjectComponent, MockComponent(ProjectSettingsComponent), MockComponent(WjInputDate)],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-          {
-            provide: ProjectConfig,
-            useValue: {
-              projectURI: 'http://service/projects',
-            },
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        HttpClientTestingModule,
+        FormsModule,
+        UiCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
+      declarations: [ProjectComponent, MockComponent(ProjectSettingsComponent), MockComponent(WjInputDate)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        {
+          provide: ProjectConfig,
+          useValue: {
+            projectURI: 'http://service/projects',
           },
-          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-        ],
-      }).compileComponents();
-    });
+        },
+        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectComponent);

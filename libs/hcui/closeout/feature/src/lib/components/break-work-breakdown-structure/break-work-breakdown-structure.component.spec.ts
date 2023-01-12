@@ -1,7 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxiColumnTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { By } from '@angular/platform-browser';
-import { Breakdown, BreakdownPayloadModel, BreakdownType, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  Breakdown,
+  BreakdownPayloadModel,
+  BreakdownType,
+  CloseoutFacade,
+  SignedDecimalPipe,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -73,7 +82,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         SignedDecimalPipe,
         MockDirective(WorkBreakdownCategoryColorDirective),
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
@@ -112,9 +121,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     component.dataSourceUpdating('7', { factor: 1.8 });
 
     expect(component.updatedBreakdownPayload.wbsBreakdowns[0].factor).toEqual(1.8);
-    expect(component.wbsBreakdownsChanged.emit).toHaveBeenCalledWith(
-      component.updatedBreakdownPayload.wbsBreakdowns
-    );
+    expect(component.wbsBreakdownsChanged.emit).toHaveBeenCalledWith(component.updatedBreakdownPayload.wbsBreakdowns);
   });
 
   it('should call onEditorPreparing to focus', () => {
@@ -231,7 +238,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     { columnDataField: 'factor', expectedColumnPosition: 2 },
     { columnDataField: 'adjHoursDisplay', expectedColumnPosition: 3 },
     { columnDataField: 'globalAdjHoursDisplay', expectedColumnPosition: 4 },
-    { columnDataField: 'totalHours', expectedColumnPosition: 5 }
+    { columnDataField: 'totalHours', expectedColumnPosition: 5 },
   ].forEach((testCase) => {
     it(`gridContainerSystemBreakdown should show ${testCase.columnDataField} column`, () => {
       const fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
@@ -255,38 +262,41 @@ describe('BreakWorkBreakdownStructureComponent', () => {
   });
 
   using
-  .cases(
-    [
-      [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
-      [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-    ],
-    [
-      [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
-      [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
-    ],
-    [
-      [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
-      [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
-    ],
-    [
-      [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
-      [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
-    ],
-    [
-      [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-      [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-    ]
-  )
-  .it('should test if sortBreakdownsByName sorts the Breakdown ascending correctly', (unsortedList, expectedResult) => {
-    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
-    component = fixture.componentInstance;
-    const result = component.sortBreakdownsByName(unsortedList);
+    .cases(
+      [
+        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
+        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+      ],
+      [
+        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
+        [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
+      ],
+      [
+        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
+        [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
+      ],
+      [
+        [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
+        [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
+      ],
+      [
+        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+      ]
+    )
+    .it(
+      'should test if sortBreakdownsByName sorts the Breakdown ascending correctly',
+      (unsortedList, expectedResult) => {
+        fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+        component = fixture.componentInstance;
+        const result = component.sortBreakdownsByName(unsortedList);
 
-    expect(result.length).toEqual(expectedResult.length);
-    for (let index = 0; index < result.length; index++) {
-      expect(result[index].name).toEqual(expectedResult[index].name);
-    }
-  });
+        expect(result.length).toEqual(expectedResult.length);
+        for (let index = 0; index < result.length; index++) {
+          expect(result[index].name).toEqual(expectedResult[index].name);
+        }
+      }
+    );
 
   it('should set the proper color based on the selectedBreakdown', () => {
     fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
@@ -301,7 +311,9 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     ];
 
     const divElment = fixture.debugElement.query(By.css('.left-border')).nativeElement;
-    const color = component.workBreakdownTrees.find((tree) => tree.name === divElment.getAttribute('ng-reflect-selected-breakdown')).color;
+    const color = component.workBreakdownTrees.find(
+      (tree) => tree.name === divElment.getAttribute('ng-reflect-selected-breakdown')
+    ).color;
     divElment.setAttribute('style.backgroundColor', color);
 
     expect(divElment.getAttribute('style.backgroundColor')).toEqual('green');

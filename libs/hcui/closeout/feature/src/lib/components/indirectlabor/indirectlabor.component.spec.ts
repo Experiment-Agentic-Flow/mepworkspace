@@ -10,46 +10,44 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { By } from '@angular/platform-browser';
 
 describe('IndirectlaborComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const closeoutFacadeStub = <any>{
-        LaborLandingShow(x: boolean) {},
-        DirectLaborTotalsShow(x: boolean) {},
-      };
+  beforeEach(waitForAsync(() => {
+    const closeoutFacadeStub = <any>{
+      LaborLandingShow(x: boolean) {},
+      DirectLaborTotalsShow(x: boolean) {},
+    };
 
-      const featureToggleData: any = {
-        TruEst_UKLicense: false,
-        TruEst_SwissLicense: false,
-      };
+    const featureToggleData: any = {
+      TruEst_UKLicense: false,
+      TruEst_SwissLicense: false,
+    };
 
-      const stateServiceStub = {
-        featureFlagData$: of(featureToggleData),
-      };
+    const stateServiceStub = {
+      featureFlagData$: of(featureToggleData),
+    };
 
-      const gridServiceStub = {
-        rowAdded$: of(),
-        rowUpdated$: of(),
-        rowDeleted$: of(),
-        initialize: () => {},
-        setDataSource: () => {},
-        deleteRow: null,
-        addRow: null,
-      };
+    const gridServiceStub = {
+      rowAdded$: of(),
+      rowUpdated$: of(),
+      rowDeleted$: of(),
+      initialize: () => {},
+      setDataSource: () => {},
+      deleteRow: null,
+      addRow: null,
+    };
 
-      TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
-      TestBed.configureTestingModule({
-        declarations: [IndirectlaborComponent],
-        imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-        providers: [
-          IndirectlaborComponent,
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-          { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-          { provide: GridRowManagerService, useFactory: () => gridServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
+    TestBed.configureTestingModule({
+      declarations: [IndirectlaborComponent],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      providers: [
+        IndirectlaborComponent,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+        { provide: GridRowManagerService, useFactory: () => gridServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -85,7 +83,9 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(
+      jasmine.objectContaining({ newRowPosition: 'top' })
+    );
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
@@ -100,7 +100,8 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(
+      jasmine.objectContaining({
         newRowData: {
           description: null,
           hours: 0,
@@ -304,7 +305,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("burden", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('burden', 'visible', false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
@@ -319,7 +320,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('fringe', 'visible', false);
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
@@ -336,7 +337,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("hourlyCost", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('hourlyCost', 'visible', false);
     });
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
@@ -365,7 +366,7 @@ describe('IndirectlaborComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('fringe', 'visible', false);
     });
   });
 

@@ -7,14 +7,9 @@ import { WbsType as WbsTypeVM } from '../../../../../data-access/src/lib/models/
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import {
-  JsonPatch} from '@hcworkspace/ecui/twine-persist';
-import {
-  SystemwbsesFacade
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  CostLibraryService
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TranslocoModule, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -28,17 +23,17 @@ import {
   WbsItemsFacade,
   WbsTypeClients,
   WorkBreakdownStructuresConfig,
-  WbsItem
+  WbsItem,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -53,13 +48,13 @@ describe('WbsSettingsComponent', () => {
       loadAllSystemWbses() {},
       updateWbsType(id: string, patch: JsonPatch) {},
       clearWbsTypeUpdateError() {},
-      clearUpdatedWbsType() {}
+      clearUpdatedWbsType() {},
     };
 
     const costLibraryServiceStub = <any>{
       checkWbsTypeIsInUseAndOnline(wbsId: any) {
         return of([]);
-      }
+      },
     };
 
     const wbsItemsFacadeStub = <any>{
@@ -74,7 +69,7 @@ describe('WbsSettingsComponent', () => {
       },
 
       loadAll() {},
-      clearUpdatedWbsItem() {}
+      clearUpdatedWbsItem() {},
     };
 
     await TestBed.configureTestingModule({
@@ -85,8 +80,8 @@ describe('WbsSettingsComponent', () => {
         HttpClientTestingModule,
         TranslocoModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        TranslocoLocaleModule.forRoot(),
+        StoreModule.forRoot({}),
       ],
       declarations: [
         FormatDatePipe,
@@ -94,7 +89,7 @@ describe('WbsSettingsComponent', () => {
         WbsSettingsLevelComponent,
         WbsComponent,
         WbsItemRowComponent,
-        WbsItemsContainerComponent
+        WbsItemsContainerComponent,
       ],
       providers: [
         { provide: Store },
@@ -102,8 +97,8 @@ describe('WbsSettingsComponent', () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
-      ]
+        { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
+      ],
     }).compileComponents();
   });
 
@@ -143,7 +138,7 @@ describe('WbsSettingsComponent', () => {
     component.ngOnInit();
 
     wbsType.id = '2';
-    const index = component.wbsTypes.findIndex(wh => wh.id === wbsType.id);
+    const index = component.wbsTypes.findIndex((wh) => wh.id === wbsType.id);
     component.levels[index] = new HierarchyLevel();
     component.levels[index].nameLogic = new TextInputLogic();
     component.ngOnInit();
@@ -186,7 +181,7 @@ describe('WbsSettingsComponent', () => {
       parentWorkBreakDownId: '1',
       lastModifiedBy: 'user1',
       workBreakDownTypeId: '1',
-      rootWorkBreakDownTypeId: '1'
+      rootWorkBreakDownTypeId: '1',
     };
     const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
     spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbsItem) as any);

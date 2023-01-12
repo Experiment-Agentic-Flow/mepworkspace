@@ -18,19 +18,18 @@ describe('SummaryGridUkConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
-      isSplitPriceLabourUnitEnabled$: of(false)
+      isSplitPriceLabourUnitEnabled$: of(false),
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         SummaryGridUkConfig,
         SummaryGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
-
   });
 
   it('should provide currency to summary grid for UK', () => {
@@ -63,7 +62,7 @@ describe('SummaryGridUkConfig', () => {
       'laborTotal',
       'workBreakdown2',
       'workBreakdown3',
-      'workBreakdown4'
+      'workBreakdown4',
     ];
     const stateService: StateService = TestBed.inject(StateService);
     const wbsTreeList: WorkBreakdownTree[] = [

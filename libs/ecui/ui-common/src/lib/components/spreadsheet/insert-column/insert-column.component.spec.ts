@@ -15,10 +15,10 @@ describe('InsertColumnComponent', () => {
   let fixture: ComponentFixture<InsertColumnComponent>;
   // let viewState: ViewState;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [InsertColumnComponent /*, FieldListComponent, SearchPipe*/],
-      imports: [RouterTestingModule, UiCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [RouterTestingModule, UiCommonModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
     }).compileComponents();
   });
 
@@ -147,7 +147,7 @@ describe('InsertColumnComponent', () => {
     const selectedIds = ['1', '2'];
     component.fieldSelectionMode = FieldInfoSelectionMode.Single;
     component.insertColumnManager = new InsertColumnManager();
-    component.insertColumnManager.insertedCallback = ids => {
+    component.insertColumnManager.insertedCallback = (ids) => {
       ids = selectedIds;
     };
     const closeSpy = spyOn(component.close, 'emit');
@@ -182,7 +182,7 @@ describe('InsertColumnComponent', () => {
     expect(component.rightIcon).toBe('');
   });
 
-  afterAll(()=>{
+  afterAll(() => {
     TestBed.resetTestingModule();
-  })
+  });
 });

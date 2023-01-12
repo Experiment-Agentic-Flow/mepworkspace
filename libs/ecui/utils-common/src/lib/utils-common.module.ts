@@ -23,7 +23,7 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
     TwineCommonDirectivesModule,
     TwineDataSourcesModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [BusyDirective, ErrorMessagesComponent, SearchPipe, FormatDatePipe, NonDeletedPipe, SafeHtmlPipe],
   exports: [
@@ -34,9 +34,9 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
     FormatDatePipe,
     SearchPipe,
     NonDeletedPipe,
-    SafeHtmlPipe
+    SafeHtmlPipe,
   ],
-  providers: [ToastService, CookieService]
+  providers: [ToastService, CookieService],
 })
 export class UtilsCommonModule {
   public static forRoot(config: UtilsConfig): ModuleWithProviders<UtilsCommonModule> {
@@ -45,9 +45,9 @@ export class UtilsCommonModule {
       providers: [
         {
           provide: UtilsConfigService,
-          useValue: config
-        }
-      ]
+          useValue: config,
+        },
+      ],
     };
   }
 }
