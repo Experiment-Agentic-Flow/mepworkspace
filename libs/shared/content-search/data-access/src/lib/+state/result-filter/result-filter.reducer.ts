@@ -91,7 +91,8 @@ const reducer = createReducer<ResultFilterState>(
   }),
 
   on(ResultFilterActions.clearSelectedFilter, (state, { selectedFilter }) => {
-    const selectedFilterCategories = clearSelectedFilter(state.selectedFilterCategories, selectedFilter);
+    const selectedFilterCategoriesClone = cloneDeep(state.selectedFilterCategories);
+    const selectedFilterCategories = clearSelectedFilter(selectedFilterCategoriesClone, selectedFilter);
     if (isEmptySelectedFilters(selectedFilterCategories))
       return {
         ...initialResultFilterState,
@@ -105,18 +106,16 @@ const reducer = createReducer<ResultFilterState>(
 );
 
 export function clearSelectedFilter(selectedFilterCategories: Array<ResultFilterCategory>, selectedFilter: string) {
-  const selectedFilterCategoriesClone = cloneDeep(selectedFilterCategories);
-
-  for (let index = 0; index < selectedFilterCategoriesClone.length; index++) {
-    selectedFilterCategoriesClone[index].filterItems = selectedFilterCategoriesClone[index].filterItems.filter(
+  for (let index = 0; index < selectedFilterCategories.length; index++) {
+    selectedFilterCategories[index].filterItems = selectedFilterCategories[index].filterItems.filter(
       (filterName) => filterName !== selectedFilter
     );
-    if (selectedFilterCategoriesClone[index].filterItems.length === 0) {
-      selectedFilterCategoriesClone.splice(index, 1);
+    if (selectedFilterCategories[index].filterItems.length === 0) {
+      selectedFilterCategories.splice(index, 1);
     }
   }
 
-  return selectedFilterCategoriesClone;
+  return selectedFilterCategories;
 }
 
 export function isEmptySelectedFilters(selectedFilterCategories: Array<ResultFilterCategory>) {
