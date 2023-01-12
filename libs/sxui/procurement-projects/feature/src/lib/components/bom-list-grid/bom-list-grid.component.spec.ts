@@ -104,7 +104,7 @@ describe('BomListGridComponent', () => {
       expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
     });
 
-    it('should open create bom dialog when click on Create new bom button', () => {
+    it('should handle create new bom click from the toolbar', () => {
       spyOn(component, 'onCreateNewBomClicked')
       createBomToolbarItem.itemClicked({});
 

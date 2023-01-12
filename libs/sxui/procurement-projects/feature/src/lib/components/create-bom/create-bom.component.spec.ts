@@ -48,4 +48,18 @@ describe('CreateBomComponent', () => {
     expect(dialogRefSpy).toHaveBeenCalled();
   })
 
+  it('should set text visibility from div to false when uploading a file', () => {
+    let event = <any>{
+      value: [
+        {name: "fileName"}
+      ]
+    }
+    const fixture = TestBed.createComponent(CreateBomComponent);
+    fixture.detectChanges();
+    component.uploadFile(event);
+
+    expect(component.textVisible).toBe(false);
+    expect(component.fileName).toBe('fileName');
+  })
+
 });
