@@ -25,14 +25,13 @@ import { ChooseCrewComponent } from './components/choose-crew/choose-crew.compon
     FormsModule,
     UiCommonModule,
     UtilsCommonModule,
-    TwineSpreadsheetModule,    
+    TwineSpreadsheetModule,
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [
-    
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
@@ -40,10 +39,8 @@ import { ChooseCrewComponent } from './components/choose-crew/choose-crew.compon
     LabEqDbTableComponent,
     LabEqDatabasesContainer,
     LabEqDatabaseTablesContainer,
-    ChooseCrewComponent
+    ChooseCrewComponent,
   ],
-  exports: [
-    ChooseCrewComponent
-  ]
+  exports: [ChooseCrewComponent],
 })
 export class SharedLabEqDbFeatureModule {}

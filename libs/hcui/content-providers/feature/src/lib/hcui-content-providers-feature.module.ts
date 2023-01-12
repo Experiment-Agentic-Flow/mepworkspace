@@ -12,7 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     HcuiContentProvidersMyContentDataAccessModule,
     SharedContentProvidersBuildingDataDataAccessModule,
     SharedContentProvidersLuckinsDataAccessModule,
@@ -27,7 +27,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
         loader: scopeLoader,
       },
       multi: true,
-    }
+    },
   ],
 })
 export class HcuiContentProvidersFeatureModule {

@@ -22,7 +22,7 @@ import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.
     DxNumberBoxModule,
     SharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [TakeoffPanelComponent, TakeoffMeasureComponent],
   providers: [

@@ -77,7 +77,7 @@ describe('OrderListGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -131,7 +131,7 @@ describe('OrderListGridComponent', () => {
       component.isProjectNameVisible = false;
       fixture.detectChanges();
 
-      expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
+      expect(mepGrid.gridOptions.columns.find((column) => column.dataField === 'projectName')).toEqual(undefined);
       expect(mepGrid.gridOptions.columns.length).toEqual(8);
     });
   });

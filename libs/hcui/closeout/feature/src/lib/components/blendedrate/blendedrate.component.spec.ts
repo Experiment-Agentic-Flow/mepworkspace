@@ -1,6 +1,9 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BlendedrateComponent } from './blendedrate.component';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxiColumnTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
@@ -34,35 +37,39 @@ describe('BlendedrateComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false
-  }
+    breakdownStarted: false,
+  };
 
   closeoutFacadeStub = <any>{
-    get labor$() { return of(dummyPayload); },
-  }
+    get labor$() {
+      return of(dummyPayload);
+    },
+  };
 
   const featureToggleData: any = {
     TruEst_UKLicense: true,
-    TruEst_SwissLicense: false
+    TruEst_SwissLicense: false,
   };
 
   const stateServiceStub = {
-    featureFlagData$: of(featureToggleData)
-  }
+    featureFlagData$: of(featureToggleData),
+  };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [BlendedrateComponent,
-        MockComponent(SwitchRateComponent)
-      ],
+      declarations: [BlendedrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
       ],
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-    })
-      .compileComponents();
+      imports: [
+        DevextremeTestDoublesModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -70,7 +77,6 @@ describe('BlendedrateComponent', () => {
     component = fixture.componentInstance;
     component.getValidValue = (value: any) => 42;
     fixture.detectChanges();
-
   });
 
   it('should create', () => {
@@ -86,7 +92,7 @@ describe('BlendedrateComponent', () => {
   it('should update and emit with dataSourceUpdating', () => {
     spyOn(component.saveLabor, 'emit');
 
-    component.dataSourceUpdating('', { 'burden': 12 });
+    component.dataSourceUpdating('', { burden: 12 });
 
     expect(component.saveLabor.emit).toHaveBeenCalled();
     expect(component.laborModel.blended.burden).toEqual(12);
@@ -96,7 +102,7 @@ describe('BlendedrateComponent', () => {
     describe('Defaults', () => {
       it('should show "Burden" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -104,15 +110,15 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'burden');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'burden');
 
         expect(column.visible).toBeTruthy();
       });
 
       it('should show "Fringe" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -120,15 +126,15 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'fringe');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeTruthy();
       });
 
       it('should show "Total" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -136,15 +142,15 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'total');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'total');
 
         expect(column.visible).toBeTruthy();
       });
 
       it('should align the cost column based on data type', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -152,8 +158,8 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'cost');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'cost');
 
         expect(column.alignment).toBeUndefined();
       });
@@ -162,7 +168,7 @@ describe('BlendedrateComponent', () => {
     describe('CH License', () => {
       it('should hide "Fringe" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: true, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: true, TruEst_UKLicense: false });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -170,8 +176,8 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'fringe');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeFalsy();
       });
@@ -180,7 +186,7 @@ describe('BlendedrateComponent', () => {
     describe('UK License', () => {
       it('should hide "Burden" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -188,15 +194,15 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'burden');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'burden');
 
         expect(column.visible).toBeFalsy();
       });
 
       it('should hide "Fringe" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -204,15 +210,15 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'fringe');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeFalsy();
       });
 
       it('should hide "Total" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -220,15 +226,15 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'total');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'total');
 
         expect(column.visible).toBeFalsy();
       });
 
       it('should align the cost column to the left', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true });
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -236,8 +242,8 @@ describe('BlendedrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'cost');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'cost');
 
         expect(column.alignment).toEqual('left');
       });
@@ -247,7 +253,7 @@ describe('BlendedrateComponent', () => {
   it('ensureValidCost() should call getValidValue() and set cost', () => {
     // Arrange
     const newValue = 42;
-    const mockData = { cost: -1 }
+    const mockData = { cost: -1 };
     const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
     // Act
@@ -262,7 +268,7 @@ describe('BlendedrateComponent', () => {
   it('ensureValidBurden() should call getValidValue() and set burden', () => {
     // Arrange
     const newValue = 42;
-    const mockData = { burden: -1 }
+    const mockData = { burden: -1 };
     const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
     // Act
@@ -277,7 +283,7 @@ describe('BlendedrateComponent', () => {
   it('ensureValidFringe() should call getValidValue() and set fringe', () => {
     // Arrange
     const newValue = 42;
-    const mockData = { fringe: -1 }
+    const mockData = { fringe: -1 };
     const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
     // Act
@@ -303,10 +309,10 @@ describe('BlendedrateComponent', () => {
 
   it('onFocusInAction() should select all input text', () => {
     // Arrange
-    const mockParentEl = document.createElement("div");
-    const mockEl = document.createElement("input");
-    mockEl.className = "dx-texteditor-input";
-    mockEl.value = "testword";
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
     mockParentEl.appendChild(mockEl);
 
     // Act
@@ -318,7 +324,7 @@ describe('BlendedrateComponent', () => {
   });
 
   it('fetchOpacity() should return opacity value', () => {
-    const newValue = { 'opacity': '42.0' };
+    const newValue = { opacity: '42.0' };
     component.currentOpacity = newValue;
     const result = component.fetchOpacity();
     expect(result).toEqual(newValue);

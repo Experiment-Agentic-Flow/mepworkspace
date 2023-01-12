@@ -10,7 +10,6 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 
-
 @NgModule({
   imports: [
     CommonModule,
@@ -20,8 +19,8 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     UtilsCommonModule,
     TranslocoModule,
     DragDropModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.forRoot(),
   ],
-  declarations: [CostTypeRowComponent, CostTypeTableComponent]
+  declarations: [CostTypeRowComponent, CostTypeTableComponent],
 })
 export class SharedCostTypesFeatureModule {}

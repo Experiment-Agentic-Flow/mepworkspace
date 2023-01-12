@@ -15,7 +15,7 @@ describe('AdderElevationPaneComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         FormsModule,
         ReactiveFormsModule,
         DxTooltipModule,
@@ -199,10 +199,10 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('commitButtonDisabled', () => {
-    it('should disable the commit button even if the input is valid',  async () => {
+    it('should disable the commit button even if the input is valid', async () => {
       component.adderElevationMode = 'Elevation';
       component.ngOnInit(); // ensure validators are updated
-      
+
       fixture.detectChanges();
 
       const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
@@ -244,15 +244,15 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('enableCommitButton', () => {
-    it('should set commitButtonDisabled to false', async () => {     
+    it('should set commitButtonDisabled to false', async () => {
       component.commitButtonDisabled = true;
-      
+
       component.enableCommitButton();
 
       expect(component.commitButtonDisabled).toBe(false);
     });
   });
-  
+
   describe('onValueChanged', () => {
     it('should set the adder-elevation form value and enable the commit button.', async () => {
       const valueSpy = spyOn(component.adderElevationControl, 'setValue');

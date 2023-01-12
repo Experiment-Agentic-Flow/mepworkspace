@@ -38,7 +38,7 @@ import { AssembliesGuard } from './services/assemblies.guard';
     ReactiveFormsModule,
     AngularSplitModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,

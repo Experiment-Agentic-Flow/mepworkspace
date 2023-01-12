@@ -6,21 +6,27 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from 'rxjs/testing';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
-import {
-  CostLibrariesFacade,
-  CostCenter,
-  SystemwbsesFacade,
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade, CostCenter, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryCreateDto,
   CostLibraryService,
-  CostLibraryDto
+  CostLibraryDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, InputLabelComponent, ChipItem, KeyboardEventKey, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import {
+  ChipWbsBoxComponent,
+  ChipComponent,
+  PrimaryButtonComponent,
+  TextInputComponent,
+  TextInputErrorComponent,
+  InputLabelComponent,
+  ChipItem,
+  KeyboardEventKey,
+  SnackbarService,
+} from '@hcworkspace/ecui/ui-common';
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
@@ -36,19 +42,19 @@ describe(CreateCostlibraryComponent.name, () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
       },
 
-      loadAllSystemWbses() { }
+      loadAllSystemWbses() {},
     };
 
     const costLibraryServiceStub = <any>{
       createCostLibrary(costLibrary: any) {
         return of([]);
-      }
+      },
     };
 
     const costLibrariesFacadestub = <any>{
@@ -56,10 +62,10 @@ describe(CreateCostlibraryComponent.name, () => {
         return of([]);
       },
       get loadError$() {
-        return of("");
+        return of('');
       },
-      loadAll() { },
-      clearCostLibraryError() { }
+      loadAll() {},
+      clearCostLibraryError() {},
     };
 
     await TestBed.configureTestingModule({
@@ -68,11 +74,9 @@ describe(CreateCostlibraryComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
-        RouterTestingModule.withRoutes([
-          { path: 'libraries/costs/1', component: CostLibraryComponent }
-        ])
+        RouterTestingModule.withRoutes([{ path: 'libraries/costs/1', component: CostLibraryComponent }]),
       ],
       declarations: [
         CreateCostlibraryComponent,
@@ -89,8 +93,8 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
-      ]
+        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+      ],
     }).compileComponents();
   });
 
@@ -110,7 +114,7 @@ describe(CreateCostlibraryComponent.name, () => {
       spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(
         of([
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' },
-          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' }
+          { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' },
         ]) as any
       );
 
@@ -142,7 +146,7 @@ describe(CreateCostlibraryComponent.name, () => {
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
-      const spy= spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
+      const spy = spyOn(costLibrariesFacadestub, 'clearCostLibraryError');
       testFixture.detectChanges();
 
       expect(subject.showSnackbar).toBeTruthy();
@@ -152,7 +156,10 @@ describe(CreateCostlibraryComponent.name, () => {
   it('enable or disable cost center field', () => {
     component.enableOrDisableButtons = false;
     fixture.detectChanges();
-    component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'east' }];
+    component.costCenters = [
+      { id: '1', name: 'east' },
+      { id: '2', name: 'east' },
+    ];
 
     component.setSwitchOnOrOff();
     expect(component.enableOrDisableButtons).toBeTruthy();
@@ -163,7 +170,7 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   it('should create cost library with any alphanumeric chars', () => {
-    component.placeholder = "cost center";
+    component.placeholder = 'cost center';
     component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
     const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><';
     component.name.value = alphaNumeric;
@@ -212,10 +219,13 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   it('should create cost library', () => {
-    component.placeholder = "cost center";
+    component.placeholder = 'cost center';
     component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
     component.name.value = 'test';
-    component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+    component.costCenters = [
+      { id: '1', name: 'east' },
+      { id: '2', name: 'west' },
+    ];
     component.selectedSystemWbsTypes({ id: '1', isSelected: true } as ChipItem);
     component.selectedSystemWbsTypes({ id: '2', isSelected: true } as ChipItem);
     component.enableOrDisableButtons = true;
@@ -239,7 +249,10 @@ describe(CreateCostlibraryComponent.name, () => {
 
   it('should not create cost library', () => {
     component.name.value = 'test';
-    component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+    component.costCenters = [
+      { id: '1', name: 'east' },
+      { id: '2', name: 'west' },
+    ];
 
     costLibraryService = TestBed.inject(CostLibraryService);
     const spy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
@@ -297,8 +310,8 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   it('create button should be disabled when cost center field has error', () => {
-    component.name.value = "hello";
-    component.placeholder = "cost center";
+    component.name.value = 'hello';
+    component.placeholder = 'cost center';
     component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
     component.enableOrDisableButtons = true;
     component.hasCostCenterError = true;
@@ -342,11 +355,13 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   it('can addCostCenter', () => {
-    const stub = (contCenter: CostCenter) => { /* do nothing */ };
+    const stub = (contCenter: CostCenter) => {
+      /* do nothing */
+    };
     //component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
-    component.addCostCenter("test", { addChip: stub } as unknown as ChipWbsBoxComponent);
+    component.addCostCenter('test', { addChip: stub } as unknown as ChipWbsBoxComponent);
 
-    expect(component.costCenters.firstOrDefault(cc => cc.name == "test")).toBeTruthy();
+    expect(component.costCenters.firstOrDefault((cc) => cc.name == 'test')).toBeTruthy();
   });
 
   it('should update placeholder in cost center field', () => {
@@ -365,7 +380,7 @@ describe(CreateCostlibraryComponent.name, () => {
     const spy = spyOn(router, 'navigate');
 
     component.createCostLibraryURL = '/libraries/costs/create';
-    component.cancel()
+    component.cancel();
     expect(routeSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
   });

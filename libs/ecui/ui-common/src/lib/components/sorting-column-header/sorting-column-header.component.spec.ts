@@ -8,15 +8,19 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SortingColumnHeaderComponent } from './sorting-column-header.component';
 
 import { SortingColumnHeadersLogic } from './sorting-column-header.component';
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '../../ui-common.module';
 
 describe('SortingColumnHeaderComponent', () => {
   let component: SortingColumnHeaderComponent<object>;
   let fixture: ComponentFixture<SortingColumnHeaderComponent<object>>;
-  const rows: object[] = [{ name: 'dog', qty: 3 }, { name: 'cat', qty: 2 }, { name: 'rabbit', qty: 0 }];
+  const rows: object[] = [
+    { name: 'dog', qty: 3 },
+    { name: 'cat', qty: 2 },
+    { name: 'rabbit', qty: 0 },
+  ];
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -24,13 +28,11 @@ describe('SortingColumnHeaderComponent', () => {
         FormsModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [SortingColumnHeaderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -56,11 +58,11 @@ describe('SortingColumnHeaderComponent', () => {
 
     //   expect(component.sortLevel).toBe(0);
 
-      const desc = component.sortingDescending;
-      expect(desc).toBe(false);
+    const desc = component.sortingDescending;
+    expect(desc).toBe(false);
 
-      const arrow = component.showSortArrow;
-      expect(desc).toBe(false);
+    const arrow = component.showSortArrow;
+    expect(desc).toBe(false);
 
     // fixture.detectChanges();
     // helper.mustHaveIds(['arrow3']);
@@ -104,23 +106,26 @@ describe('SortingColumnHeaderComponent', () => {
   it('can sort rows', () => {
     component.columnHeadersLogic.addSort('name', DataType.String);
     expect(component.columnHeadersLogic.rows).toEqual([]);
-    
+
     // tslint:disable-next-line: arrow-return-shorthand
-    component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 1;}
+    component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType) => {
+      return 1;
+    };
     component.columnHeadersLogic.rows = [...rows];
     component.columnHeadersLogic.sortRows();
     expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
-
   });
 
-  it('sort Rows else case',()=>{
-     // tslint:disable-next-line: arrow-return-shorthand
-     component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 0;}
-     component.columnHeadersLogic.rows = [];
-     component.columnHeadersLogic.rows = [...rows];
-     component.columnHeadersLogic.sortRows();
-     expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
-  })
+  it('sort Rows else case', () => {
+    // tslint:disable-next-line: arrow-return-shorthand
+    component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType) => {
+      return 0;
+    };
+    component.columnHeadersLogic.rows = [];
+    component.columnHeadersLogic.rows = [...rows];
+    component.columnHeadersLogic.sortRows();
+    expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
+  });
 
   it('on click apply sort', () => {
     component.fieldName = 'name';
@@ -130,15 +135,15 @@ describe('SortingColumnHeaderComponent', () => {
     component.applySort();
 
     component.notSortable = true;
-    component.onClick(new MouseEvent("click"));
+    component.onClick(new MouseEvent('click'));
 
     component.notSortable = false;
     component.columnHeadersLogic.rows = rows;
     expect(component.showSortArrow).toBeTruthy();
-    
+
     component.onSortBy = new EventEmitter();
     const spy = spyOn(component.onSortBy, 'emit').and.callThrough();
-    component.onClick(new MouseEvent("click"));
+    component.onClick(new MouseEvent('click'));
     expect(spy).toHaveBeenCalled();
   });
 
@@ -188,7 +193,6 @@ describe('SortingColumnHeaderComponent', () => {
 
     component.columnHeadersLogic.addSort('type', DataType.String);
     expect(component.columnHeadersLogic.sortInfos[0].descending).toBeTruthy();
-
   });
 
   //   it('sortByColumn with "name" if sortAscending is true', () => {

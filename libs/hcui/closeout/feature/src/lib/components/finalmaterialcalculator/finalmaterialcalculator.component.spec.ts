@@ -16,13 +16,13 @@ describe('FinalmaterialcalculatorComponent', () => {
   let fixture: ComponentFixture<FinalmaterialcalculatorComponent>;
 
   const featureToggleData: any = {
-    TruEst_UKLicense: false
+    TruEst_UKLicense: false,
   };
 
   const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
-    }
+    },
   };
 
   @Component({ template: '', selector: 'mep-finalmaterialdetail' })
@@ -32,12 +32,18 @@ describe('FinalmaterialcalculatorComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      imports: [
+        DevextremeTestDoublesModule,
+        HttpClientTestingModule,
+        FeatureToggleModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [FinalmaterialcalculatorComponent, FinalmaterialdetailMockComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -49,7 +55,7 @@ describe('FinalmaterialcalculatorComponent', () => {
       markup: 0,
       total: 0,
       pricedItemsTotalCost: 0,
-      quotedItemsTotalCost: 0
+      quotedItemsTotalCost: 0,
     };
     fixture = TestBed.createComponent(FinalmaterialcalculatorComponent);
     component = fixture.componentInstance;
@@ -104,7 +110,7 @@ describe('FinalmaterialcalculatorComponent', () => {
     expect(component.featureFlagData$).toBeDefined;
 
     const emits = [];
-    component.featureFlagData$.subscribe(data => {
+    component.featureFlagData$.subscribe((data) => {
       emits.push(data);
     });
 
@@ -120,7 +126,7 @@ describe('FinalmaterialcalculatorComponent', () => {
     expect(overheadBox).not.toBe(null);
   });
 
-  it('should not update tax/overhead/markup from input change if already defined', () =>{
+  it('should not update tax/overhead/markup from input change if already defined', () => {
     var temp: MaterialPricingModel = {
       subtotal: 0,
       tax: 1,
@@ -128,16 +134,16 @@ describe('FinalmaterialcalculatorComponent', () => {
       markup: 0,
       total: 0,
       pricedItemsTotalCost: 0,
-      quotedItemsTotalCost: 0
+      quotedItemsTotalCost: 0,
     };
     component.materialPricingModel = temp;
     expect(component.materialPricingModel.tax).toBe(0);
 
-    temp.overhead = .5;
+    temp.overhead = 0.5;
     component.materialPricingModel = temp;
     expect(component.materialPricingModel.overhead).toBe(0);
 
-    temp.markup = .25;
+    temp.markup = 0.25;
     component.materialPricingModel = temp;
     expect(component.materialPricingModel.markup).toBe(0);
   });

@@ -10,11 +10,25 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
-import { EstimateService, MEPEstimateDto, EstimateItemService, EstimatesConfig, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UiCommonModule, SnackbarEntryActionType, SnackbarEntryMessageType, MoreKeys } from '@hcworkspace/ecui/ui-common';
+import {
+  EstimateService,
+  MEPEstimateDto,
+  EstimateItemService,
+  EstimatesConfig,
+  EstimateTotalsService,
+} from '@hcworkspace/ecui/shared/estimates/data-access';
+import {
+  UiCommonModule,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  MoreKeys,
+} from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { Estimate, EstimateDataAccess, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
-import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbstype';
+import {
+  WbsTypeClients,
+  WbsTypeDto,
+} from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbstype';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
@@ -24,7 +38,7 @@ describe('EstimateWbsComponent', () => {
   let fixture: ComponentFixture<EstimateWbsComponent>;
   let estimate: Estimate;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -35,12 +49,12 @@ describe('EstimateWbsComponent', () => {
       },
       clearDeletedWbsType() {},
       deleteWbsType() {},
-      loadAllSystemWbses() {}
+      loadAllSystemWbses() {},
     };
     const estimateServiceStub = <any>{
       get() {
         return of([]);
-      }
+      },
     };
 
     await TestBed.configureTestingModule({
@@ -51,7 +65,7 @@ describe('EstimateWbsComponent', () => {
         UiCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [EstimateWbsComponent],
       providers: [
@@ -62,8 +76,8 @@ describe('EstimateWbsComponent', () => {
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService },
         WbsServiceStub.provide(),
-        { provide: EstimateTotalsService }
-      ]
+        { provide: EstimateTotalsService },
+      ],
     }).compileComponents();
   });
 
@@ -73,7 +87,13 @@ describe('EstimateWbsComponent', () => {
     fixture.detectChanges();
     component.estimate = new Estimate('3', 'test');
     component.estimate.projectId = '1';
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(
+      new MEPEstimateDto(),
+      estimate,
+      undefined,
+      undefined,
+      undefined
+    );
   });
 
   it('should create', () => {
@@ -145,7 +165,9 @@ describe('EstimateWbsComponent', () => {
 
   it('should get deleted wbs id and display snackbar', () => {
     estimate = new Estimate('@test1', 'test estimate 1');
-    component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+    component.wbsHierarchyToDelete = new WbsHierarchy(estimate, '1', 'Test', 'test', [
+      new WbsType(estimate, '2', '', ''),
+    ]);
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
     spy.and.returnValue(of('123') as any);
@@ -159,7 +181,13 @@ describe('EstimateWbsComponent', () => {
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
 
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(
+      new MEPEstimateDto(),
+      estimate,
+      undefined,
+      undefined,
+      undefined
+    );
 
     component.moreClicked('undefined', undefined);
     expect(spy).not.toHaveBeenCalled();
@@ -169,7 +197,13 @@ describe('EstimateWbsComponent', () => {
     estimate = new Estimate('21', 'test 1');
     EstimateDataSource.buildMockEstimate(estimate, 10);
     component.estimate = estimate;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(
+      new MEPEstimateDto(),
+      estimate,
+      undefined,
+      undefined,
+      undefined
+    );
 
     const wbsTypes = estimate.wbsTypes.getAll();
 
@@ -186,7 +220,7 @@ describe('EstimateWbsComponent', () => {
 
   it('Should show confirmDeleteModal when onPromptDelete is called with false ', () => {
     const spy = spyOn(component.confirmDeleteModal, 'show');
-    component.wbsHierarchyToDelete = new WbsHierarchy("", "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+    component.wbsHierarchyToDelete = new WbsHierarchy('', '1', 'Test', 'test', [new WbsType(estimate, '2', '', '')]);
     component.onPromptDelete(false);
     expect(spy).toHaveBeenCalled();
   });
@@ -207,10 +241,16 @@ describe('EstimateWbsComponent', () => {
     estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate, 10);
     component.estimate = estimate;
-    const wbsHierarchy = new WbsHierarchy(estimate.id, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+    const wbsHierarchy = new WbsHierarchy(estimate.id, '1', 'Test', 'test', [new WbsType(estimate, '2', '', '')]);
 
     component.deleteLowestWbsTypeId = wbsHierarchy.wbsTypes.last().id;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(
+      new MEPEstimateDto(),
+      estimate,
+      undefined,
+      undefined,
+      undefined
+    );
     component.wbsHierarchyToDelete = wbsHierarchy;
 
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
@@ -221,16 +261,23 @@ describe('EstimateWbsComponent', () => {
   });
 
   it('Else part - should call deleteWbsType once user confirm to delete in popup', () => {
-
     estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate, 10);
     component.estimate = estimate;
     const wbsTypes = component.estimate.wbsTypes.getAll();
 
-    component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
+    component.wbsHierarchyToDelete = new WbsHierarchy(estimate, '1', 'Test', 'test', [
+      new WbsType(estimate, '2', '', ''),
+    ]);
 
     component.deleteLowestWbsTypeId = wbsTypes[0].id;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.estimateDataAccess = new EstimateDataAccess(
+      new MEPEstimateDto(),
+      estimate,
+      undefined,
+      undefined,
+      undefined
+    );
 
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
@@ -241,8 +288,16 @@ describe('EstimateWbsComponent', () => {
 
   it('Else part for Wbs type was deleted', () => {
     estimate = new Estimate('@test1', 'test estimate 1');
-    component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "3", "")]);
-    const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+    component.wbsHierarchyToDelete = new WbsHierarchy(estimate, '1', 'Test', 'test', [
+      new WbsType(estimate, '2', '3', ''),
+    ]);
+    const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(
+      new MEPEstimateDto(),
+      estimate,
+      undefined,
+      undefined,
+      undefined
+    );
     component.wbsHierarchyWasDeleted(estimate, component.wbsHierarchyToDelete, estimateDataAccess);
   });
 });

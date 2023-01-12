@@ -12,7 +12,7 @@ describe('ChooseBoxComponent', () => {
   let component: ChooseBoxComponent;
   let fixture: ComponentFixture<ChooseBoxComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -21,13 +21,13 @@ describe('ChooseBoxComponent', () => {
         UiCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [ChooseBoxComponent, BsComboBoxComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store }
-      ]
+        { provide: Store },
+      ],
     }).compileComponents();
   });
 
