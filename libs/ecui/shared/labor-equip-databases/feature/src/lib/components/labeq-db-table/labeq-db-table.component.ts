@@ -225,7 +225,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   createLabEqItemRow(duplicateFromRow?: LabEqItemRow): LabEqItemRow {
     const isNewItem =   this.table.items.find(i=> i.isNewItem)
-    if(isNewItem) return;
+    if(!duplicateFromRow && isNewItem) return;
+    
     this.selectedTable.emit(this.table);
     const tableType = this.table.tableType;
     // if (tableType !== tableType.databases && this.isNewLabEqDb && this.showHeaderCard) {
