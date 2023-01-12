@@ -170,10 +170,10 @@ export const estimateCloseoutRoutes = (menuType) => [
     RouterModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceAutoSelectModule,
+    SharedUserInterfaceAutoSelectModule
   ],
   declarations: [
     CloseoutComponent,
@@ -216,7 +216,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutGeneralExpensesComponent,
     EstimateCloseoutSubContractorsComponent,
     EstimateCloseoutFinalPricingComponent,
-    WorkBreakdownCategoryColorDirective,
+    WorkBreakdownCategoryColorDirective
   ],
 })
 export class HcuiCloseoutFeatureModule {}

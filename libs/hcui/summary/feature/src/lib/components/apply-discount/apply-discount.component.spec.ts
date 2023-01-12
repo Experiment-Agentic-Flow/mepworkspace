@@ -11,7 +11,7 @@ import { PricedItem, SummaryFacade } from '@hcworkspace/hcui/summary/data-access
 
 @Directive({
   // eslint-disable-next-line @angular-eslint/directive-selector
-  selector: '[routerLink]',
+  selector: '[routerLink]'
 })
 class RouterLinkTestDoubleDirective {
   // eslint-disable-next-line @angular-eslint/no-input-rename
@@ -32,25 +32,24 @@ describe('ApplyDiscountComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const summaryFacade = <any>{
-      get selectedPricedItemIds$() {
-        return of([]);
-      },
-      bulkUpdatePricedItemDiscountMultiplier(discountValue) {},
-      updateSelectedPricedItems([]) {},
-      updatePricedItemDiscountMultiplier() {},
-      saveSummary() {},
+      get selectedPricedItemIds$() { return of([]); },
+      bulkUpdatePricedItemDiscountMultiplier(discountValue) { },
+      updateSelectedPricedItems([]) { },
+      updatePricedItemDiscountMultiplier() { },
+      saveSummary() { }
     };
 
     TestBed.configureTestingModule({
       declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective, FinallaborcalculatorMockComponent],
-      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ApplyDiscountComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        RouterLinkTestDoubleDirective,
-      ],
-    }).compileComponents();
+        RouterLinkTestDoubleDirective
+      ]
+    })
+      .compileComponents();
   }));
 
   it('should create', () => {
@@ -104,13 +103,11 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValidator = <any>{
         instance: {
           // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-          validate: () => ({ isValid: false }),
-        },
+          validate: () => ({ isValid: false })
+        }
       };
       const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
-      const summaryFacadeSpy = spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake(
-        (discount) => {}
-      );
+      const summaryFacadeSpy = spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake(discount => { });
       subject.applyDiscount();
       expect(summaryFacadeSpy).not.toHaveBeenCalled();
     });
@@ -121,11 +118,11 @@ describe('ApplyDiscountComponent', () => {
       subject.discountValidator = <any>{
         instance: {
           // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-          validate: () => ({ isValid: false }),
-        },
+          validate: () => ({ isValid: false })
+        }
       };
       subject.discountControl = <any>{
-        format: {},
+        format: {}
       };
       subject.showApplyDiscountDialog({});
       subject.applyDiscount();
@@ -136,7 +133,7 @@ describe('ApplyDiscountComponent', () => {
       const subject = TestBed.inject(ApplyDiscountComponent);
       subject.discountValue = '';
       subject.discountControl = <any>{
-        format: {},
+        format: {}
       };
       subject.showApplyDiscountDialog({});
       expect(subject.discountValue).toBe('1.000');
@@ -145,38 +142,37 @@ describe('ApplyDiscountComponent', () => {
     it('should hide the dialog when a discount multiplier is applied', () => {
       const subject = TestBed.inject(ApplyDiscountComponent);
       const pricedItemSingle = new PricedItem();
-      pricedItemSingle.id = '123';
+      pricedItemSingle.id = "123";
       subject.selectedPricedItemsList = new Array<PricedItem>();
       subject.selectedPricedItemsList.push(pricedItemSingle);
       subject.discountValue = '0.5';
       subject.discountValidator = <any>{
         instance: {
           // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-          validate: () => ({ isValid: true }),
-        },
+          validate: () => ({ isValid: true })
+        }
       };
       const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake((discount) => {});
+      spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake(discount => { });
       subject.applyDiscount();
       expect(subject.showDialog).toBe(false);
+
     });
 
     it('should call the facade to apply a discount multiplier', () => {
       const subject = TestBed.inject(ApplyDiscountComponent);
       const pricedItemSingle = new PricedItem();
-      pricedItemSingle.id = '123';
+      pricedItemSingle.id = "123";
       subject.selectedPricedItemsList = new Array<PricedItem>();
       subject.selectedPricedItemsList.push(pricedItemSingle);
       subject.discountValue = '0.5';
       subject.discountValidator = <any>{
         instance: <any>{
-          validate: () => ({ isValid: true }),
-        },
+          validate: () => ({ isValid: true })
+        }
       };
       const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
-      const summaryFacadeSpy = spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake(
-        (discount) => {}
-      );
+      const summaryFacadeSpy = spyOn(summaryFacade, 'bulkUpdatePricedItemDiscountMultiplier').and.callFake(discount => { });
       subject.applyDiscount();
       expect(summaryFacadeSpy).toHaveBeenCalledWith(0.5);
     });
@@ -191,7 +187,7 @@ describe('ApplyDiscountComponent', () => {
   it('deselectAllSelectedItems should call the facde to unselect all rows', () => {
     const subject: ApplyDiscountComponent = TestBed.inject(ApplyDiscountComponent);
     const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(([]) => {});
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(([]) => { });
     subject.deselectAllSelectedItems();
     expect(summaryFacadeSpy).toHaveBeenCalledWith([]);
   });
@@ -200,8 +196,8 @@ describe('ApplyDiscountComponent', () => {
     const subject: ApplyDiscountComponent = TestBed.inject(ApplyDiscountComponent);
     const htmlElement = {};
     subject.discountControl = <any>{
-      instance: { focus: () => {} },
-      element: { nativeElement: { querySelector: () => htmlElement } },
+      instance: { focus: () => { } },
+      element: { nativeElement: { querySelector: () => htmlElement } }
     };
     const focusSpy = spyOn(subject.discountControl.instance, 'focus');
     subject.onPopupShown();

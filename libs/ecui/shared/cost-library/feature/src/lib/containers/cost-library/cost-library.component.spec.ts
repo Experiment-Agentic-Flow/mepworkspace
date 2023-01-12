@@ -228,7 +228,7 @@ describe(CostLibraryComponent.name, () => {
   unit.name = 'Labor';
   units.push(unit);
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
       getLibraryForSpreadsheet(id: string) {
         return of({ items: undefined });
@@ -361,7 +361,7 @@ describe(CostLibraryComponent.name, () => {
         HttpClientTestingModule,
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         UiCommonModule,
         UtilsCommonModule,
       ],

@@ -14,12 +14,7 @@ import {
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimatesComponent } from './estimates.component';
-import {
-  ProjectDto,
-  ProjectService,
-  ProjectDetails,
-  ConnectFolderItem,
-} from '@hcworkspace/ecui/shared/projects/data-access';
+import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MEPEstimateDto, EstimatesFacade, EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
@@ -29,11 +24,7 @@ import {
   WbsDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-  SystemwbsesFacade,
-  CostLibraryConfig,
-  CostLibrariesFacade,
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import {
   UiCommonModule,
@@ -56,99 +47,98 @@ describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
 
-  beforeEach(async () => {
-    const authFacadeStub = {
-      get userName$() {
-        return of(null);
-      },
-    }; /* TODO: Use in future
+  beforeEach(
+    async() => {
+      const authFacadeStub = {
+        get userName$() {
+          return of(null);
+        },
+      }; /* TODO: Use in future
     const estimateServiceStub = <any>{
       get: () => of([]),
       delete: () => of(true),
       update: (dto: MEPEstimateDto) => of(dto)
     };*/
-    const costLibrariesFacadeStub = <any>{
-      get loadError$() {
-        return of('error');
-      },
-      clearCostLibraryError() {},
-    };
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
-      get deletedWbsType$() {
-        return of();
-      },
-
-      loadAllSystemWbses() {},
-      createWbs() {},
-      deleteWbsType() {},
-      updateWbsType() {},
-      clearDeletedWbsType() {},
-    };
-    const estimateItemServiceStub = <any>{
-      // IF return undefined, UI MUST handle it properly
-      delete: () => of(),
-      add: (item: any) => of(item),
-      batchaddOldTakeoffService: (item: any) => of(item),
-      batchdelete: () => of(),
-      getByEstimateId: () => of({ estimateItem: [] }),
-      addEstimateItems(value: string[]) {
-        return of([]);
-      },
-    };
-
-    const projectServiceStub = <any>{
-      getConfigAndProjects: () => of(undefined),
-      getDetails: () => of(undefined),
-    };
-    const activatedRouteStub = <any>{
-      get params() {
-        return of({ projectId: undefined });
-      },
-      get snapshot() {
-        return {
-          queryParamMap: {
-            get: (name: string) => 'false',
-          },
-        };
-      },
-    };
-
-    await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        FormsModule,
-        UiCommonModule,
-        UtilsCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-      ],
-      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-        //{ provide: EstimateService, useFactory: () => estimateServiceStub },
-        EstimatesFacadeStub.provide(),
-        { provide: ProjectService, useFactory: () => projectServiceStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        WbsTypeServiceStub.provide(),
-        WbsServiceStub.provide(),
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        EstimateTotalsServiceStub.provide(),
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        {
-          provide: CostLibraryConfig,
-          useValue: {
-            estimateURI: 'http://service/estimates',
-          },
+      const costLibrariesFacadeStub = <any>{
+        get loadError$() {
+          return of('error');
         },
-      ],
-    }).compileComponents();
-  });
+        clearCostLibraryError() {},
+      };
+      const systemWbsesFacadeStub = <any>{
+        get allSystemWbses$() {
+          return of([]);
+        },
+        get deletedWbsType$() {
+          return of();
+        },
+
+        loadAllSystemWbses() {},
+        createWbs() {},
+        deleteWbsType() {},
+        updateWbsType() {},
+        clearDeletedWbsType() {},
+      };
+      const estimateItemServiceStub = <any>{
+        // IF return undefined, UI MUST handle it properly
+        delete: () => of(),
+        add: (item: any) => of(item),
+        batchaddOldTakeoffService: (item: any) => of(item),
+        batchdelete: () => of(),
+        getByEstimateId: () => of({ estimateItem: [] }),
+        addEstimateItems(value: string[]) { return of([]) },
+      };
+
+      const projectServiceStub = <any>{
+        getConfigAndProjects: () => of(undefined),
+        getDetails: () => of(undefined),
+      };
+      const activatedRouteStub = <any>{
+        get params() {
+          return of({ projectId: undefined });
+        },
+        get snapshot() {
+          return {
+            queryParamMap: {
+              get: (name: string) => 'false',
+            },
+          };
+        },
+      };
+
+      await TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          HttpClientTestingModule,
+          FormsModule,
+          UiCommonModule,
+          UtilsCommonModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+          EstimatesFacadeStub.provide(),
+          { provide: ProjectService, useFactory: () => projectServiceStub },
+          { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+          WbsTypeServiceStub.provide(),
+          WbsServiceStub.provide(),
+          { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+          EstimateTotalsServiceStub.provide(),
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+          {
+            provide: CostLibraryConfig,
+            useValue: {
+              estimateURI: 'http://service/estimates',
+            },
+          },
+        ],
+      }).compileComponents();
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimatesComponent);
@@ -591,7 +581,7 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeDefined();
 
     // Change name
-    // component.duplicatePopup.data.name = component.estimates[0].name + '.1';
+   // component.duplicatePopup.data.name = component.estimates[0].name + '.1';
 
     // Click OK
     const facade = TestBed.inject(EstimatesFacade);
@@ -697,8 +687,8 @@ describe('EstimatesComponent', () => {
     //component.confirmOk({});
     component.closeDuplicateModal(true);
 
-    dto.name = component.duplicatingEstimate.name;
-    component.duplicatingEstimate.sourceEstimate.projectId = '2';
+    dto.name = component.duplicatingEstimate.name
+    component.duplicatingEstimate.sourceEstimate.projectId = '2'
     component.duplicateEstimateFromData('4');
     expect(dto.projectName).toBe(project.name);
   });

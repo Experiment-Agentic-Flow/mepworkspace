@@ -40,7 +40,7 @@ describe('KeyQuantityTypeTableComponent', () => {
   const row1 = new KeyQuantityTypeRow(kqt1, true);
   const row2 = new KeyQuantityTypeRow(kqt2);
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     kqt1.id = '1';
     kqt1.name = 'test1';
     kqt1.lastModified = new Date();
@@ -79,7 +79,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({}),
       ],
       providers: [

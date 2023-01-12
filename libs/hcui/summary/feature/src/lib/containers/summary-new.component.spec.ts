@@ -13,45 +13,47 @@ import { PriceUpdateService } from '../services/price-update.service';
 import { SummaryNewComponent } from './summary-new.component';
 
 describe('SummaryNewComponent', () => {
-  beforeEach(waitForAsync(() => {
-    const stateServiceStub = MockService(StateService, {
-      contentViewType$: EMPTY,
-      selectedEstimateId$: EMPTY,
-      selectedCustomer$: EMPTY,
-      isSupplierPricingEnabled$: EMPTY,
-      isPublishItemsForDistributorPricingFailure$: EMPTY,
-      isPublishItemsForDistributorPricingSuccess$: EMPTY,
-      publishItemsForDistributorPricing: () => {},
-    });
+  beforeEach(
+    waitForAsync(() => {
+      const stateServiceStub = MockService(StateService, {
+        contentViewType$: EMPTY,
+        selectedEstimateId$: EMPTY,
+        selectedCustomer$: EMPTY,
+        isSupplierPricingEnabled$: EMPTY,
+        isPublishItemsForDistributorPricingFailure$: EMPTY,
+        isPublishItemsForDistributorPricingSuccess$: EMPTY,
+        publishItemsForDistributorPricing: () => {},
+      });
 
-    const summaryFacadeStub = {
-      loadSummaryNotifications() {},
-    };
+      const summaryFacadeStub = {
+        loadSummaryNotifications() {},
+      };
 
-    const priceUpdateServiceStub = {
-      checkForPriceUpdate() {},
-    };
-    const translocoServiceStub = {
-      translate() {},
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
-    TestBed.configureTestingModule({
-      declarations: [SummaryNewComponent, MockComponent(SummaryGridComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: PriceUpdateService, useFactory: () => priceUpdateServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      ],
-    }).compileComponents();
-  }));
+      const priceUpdateServiceStub = {
+        checkForPriceUpdate() {},
+      };
+      const translocoServiceStub = {
+        translate() {},
+        config: {
+          availableLangs: ['en-GB', 'en-US'],
+          defaultLang: 'en-US',
+          reRenderOnLangChange: false,
+        },
+        langChanges$: of(),
+      };
+      TestBed.configureTestingModule({
+        declarations: [SummaryNewComponent, MockComponent(SummaryGridComponent)],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: PriceUpdateService, useFactory: () => priceUpdateServiceStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);

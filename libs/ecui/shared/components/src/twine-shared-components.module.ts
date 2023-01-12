@@ -26,9 +26,9 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     FormsModule,
-    ScrollingModule,
+    ScrollingModule
   ],
   declarations: [
     EstimateWbsItemRowComponent,
@@ -40,7 +40,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     ItemFormItemRowComponent,
     ItemFormCostRowComponent,
     ItemFormGrandRowComponent,
-    ContentTreeComponent,
+    ContentTreeComponent
   ],
   exports: [
     EstimateWbsItemRowComponent,
@@ -49,10 +49,9 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     AddEstimateItemComponent,
     TakeoffItemsComponent,
     AttributeComponent,
-    ItemFormItemRowComponent,
-    ItemFormCostRowComponent,
-    ItemFormGrandRowComponent,
-    ContentTreeComponent,
-  ],
+    ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent,
+    ContentTreeComponent
+  ]
 })
-export class TwineSharedComponentsModule {}
+export class TwineSharedComponentsModule {
+}

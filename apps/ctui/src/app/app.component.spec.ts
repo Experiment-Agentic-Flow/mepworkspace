@@ -23,14 +23,14 @@ describe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
-  let assembliesFacade: AssembliesFacade;
+  let assembliesFacade: AssembliesFacade
 
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FlexLayoutModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -191,9 +191,10 @@ describe('AppComponent', () => {
     expect(initLogRocketSpy).not.toHaveBeenCalled();
   });
 
-  describe('ngOnInit', () => {
-    it('should call clear in memory database', () => {
+  describe('ngOnInit', ()=> {
+    it('should call clear in memory database', ()=> {      
       expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
-    });
-  });
+    })
+  })
+
 });

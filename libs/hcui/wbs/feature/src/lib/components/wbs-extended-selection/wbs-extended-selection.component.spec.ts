@@ -20,14 +20,15 @@ describe('WbsExtendedSelectionComponent', () => {
 
   beforeEach(() => {
     const wbsFacadeStub = <any>{
-      customerWbsNodes$: of([
-        <WbsNodeExtended>{
-          id: '9999',
-          nodeName: 'node1',
-          isSelected: true,
-          treeName: 'WorkBreakdown2',
-        },
-      ]),
+      customerWbsNodes$:
+        of([
+          <WbsNodeExtended>{
+            id: '9999',
+            nodeName: 'node1',
+            isSelected: true,
+            treeName: 'WorkBreakdown2',
+          },
+        ]),
       get lastUsedWorkBreakdowns$() {
         return of([]);
       },
@@ -40,7 +41,7 @@ describe('WbsExtendedSelectionComponent', () => {
         ]);
       },
       defaultNodeCopies$: of(),
-      deletedWbsNodes$: of(),
+      deletedWbsNodes$: of()
     };
 
     const wbsStateService: WbsStateService = <any>{
@@ -55,7 +56,7 @@ describe('WbsExtendedSelectionComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxDropDownBoxModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxDropDownBoxModule],
       declarations: [
         MockComponent(WbsSelectedTagsViewComponent),
         MockDirective(DxTemplateDirective),
@@ -235,7 +236,7 @@ describe('WbsExtendedSelectionComponent', () => {
         content: () => contentElement,
         getDataSource() {
           return {
-            _items: [],
+               _items: []
           };
         },
       },
@@ -247,59 +248,59 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.openDropDown.next).toHaveBeenCalledWith(true);
   });
 
-  [
-    {
-      isSimpleMode: false,
-      expectedWidth: undefined,
-      width: undefined,
-    },
-    {
-      isSimpleMode: false,
-      expectedWidth: '100px',
-      width: '100px',
-    },
-    {
-      isSimpleMode: true,
-      expectedWidth: '300px',
-      width: undefined,
-    },
-    {
-      isSimpleMode: true,
-      expectedWidth: '300px',
-      width: '100px',
-    },
-  ].forEach((testCase) => {
-    it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
-      component.dxDropdownBox = <any>{
-        instance: {
-          close() {},
-          open() {},
-        },
-      };
+    [
+      {
+        isSimpleMode: false,
+        expectedWidth: undefined,
+        width: undefined,
+      },
+      {
+        isSimpleMode: false,
+        expectedWidth: '100px',
+        width: '100px',
+      },
+      {
+        isSimpleMode: true,
+        expectedWidth: '300px',
+        width: undefined,
+      },
+      {
+        isSimpleMode: true,
+        expectedWidth: '300px',
+        width: '100px',
+      },
+    ].forEach((testCase) => {
+      it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
+        component.dxDropdownBox = <any>{
+          instance: {
+            close() {},
+            open() {},
+          },
+        };
 
-      const contentElement = {
-        style: { padding: undefined, width: testCase.width },
-        parentElement: {
-          style: { padding: undefined },
-        },
-        parentNode: {
-          style: { width: testCase.width, minWidth: undefined, maxWidth: undefined },
-        },
-      };
-      const event = {
-        component: {
-          content: () => contentElement,
-        },
-      };
-      spyOn(component.openDropDown, 'next');
-      component.isSimpleMode = testCase.isSimpleMode;
+        const contentElement = {
+          style: { padding: undefined, width: testCase.width },
+          parentElement: {
+            style: { padding: undefined },
+          },
+          parentNode: {
+            style: { width: testCase.width, minWidth: undefined, maxWidth: undefined },
+          },
+        };
+        const event = {
+          component: {
+            content: () => contentElement,
+          },
+        };
+        spyOn(component.openDropDown, 'next');
+        component.isSimpleMode = testCase.isSimpleMode;
 
-      component.onDropDownBoxOpened(event);
+        component.onDropDownBoxOpened(event);
 
-      expect(event.component.content().parentNode.style.width).toEqual(testCase.expectedWidth);
-      expect(event.component.content().style.width).toEqual(testCase.expectedWidth);
+        expect(event.component.content().parentNode.style.width).toEqual(testCase.expectedWidth);
+        expect(event.component.content().style.width).toEqual(testCase.expectedWidth);
+      });
     });
-  });
 
   it('should display the dropdown wbsDropdownBox when some tags are present for any wbs categories', () => {
     fixture.detectChanges();
@@ -1018,6 +1019,7 @@ describe('WbsExtendedSelectionComponent', () => {
       component.ngOnInit();
       fixture.detectChanges();
 
+
       expect(component.dataSource).not.toBeNull();
       expect(component.activeWbsNodesExtended).toEqual(testCase.expectedNodes);
     });
@@ -1681,7 +1683,7 @@ describe('WbsExtendedSelectionComponent', () => {
         nodeName: nodeName1,
         treeId: treeId1,
         forestId: forestId,
-      },
+      }
     ];
     const wbsNodesUpdated: WbsNode[] = [
       {
@@ -1705,12 +1707,12 @@ describe('WbsExtendedSelectionComponent', () => {
         forestId: forestId,
         treeName: nameTree1,
         color: colorTree1,
-        isSelected: false,
-      },
+        isSelected: false
+      }
     ];
     const treeIdColors = [
-      { treeId: treeId1, color: colorTree1 },
-      { treeId: treeId2, color: colorTree2 },
+      { treeId: treeId1, color: colorTree1, },
+      { treeId: treeId2, color: colorTree2, },
     ];
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.customerWbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
@@ -1730,7 +1732,7 @@ describe('WbsExtendedSelectionComponent', () => {
         forestId: forestId,
         treeName: nameTree1,
         color: colorTree1,
-        isSelected: false,
+        isSelected: false
       },
       {
         id: nodeId2,
@@ -1739,7 +1741,7 @@ describe('WbsExtendedSelectionComponent', () => {
         forestId: forestId,
         treeName: nameTree2,
         color: colorTree2,
-        isSelected: false,
+        isSelected: false
       },
     ];
     (wbsFacade.customerWbsNodes$ as BehaviorSubject<WbsNode[]>).next(wbsNodesUpdated);
@@ -1782,7 +1784,7 @@ describe('WbsExtendedSelectionComponent', () => {
         nodeName: 'node2',
         isSelected: true,
         treeName: 'WorkBreakdown3',
-      },
+      }
     ];
 
     const wbsTrees: WorkBreakdownTree[] = [
@@ -1800,7 +1802,7 @@ describe('WbsExtendedSelectionComponent', () => {
       workBreakdowns: new FormBuilder().group({
         WorkBreakdown2: selectedNodes[0],
         WorkBreakdown3: selectedNodes[1],
-        WorkBreakdown4: selectedNodes[2],
+        WorkBreakdown4: selectedNodes[2]
       }),
     });
 
@@ -1821,16 +1823,20 @@ describe('WbsExtendedSelectionComponent', () => {
     const forestId = 'forest1';
     const nodeId1 = '1';
     const nodeName1 = 'node1';
-    const wbsTrees: WorkBreakdownTree[] = [{ id: treeId1, name: nameTree1, color: colorTree1 }];
+    const wbsTrees: WorkBreakdownTree[] = [
+      { id: treeId1, name: nameTree1, color: colorTree1 },
+    ];
     const wbsNodes: WbsNode[] = [
       {
         id: nodeId1,
         nodeName: nodeName1,
         treeId: treeId1,
         forestId: forestId,
-      },
+      }
     ];
-    const treeIdColors = [{ treeId: treeId1, color: colorTree1 }];
+    const treeIdColors = [
+      { treeId: treeId1, color: colorTree1, },
+    ];
     const expectedWbsNodesUpdated: WbsNodeExtended[] = [
       {
         id: nodeId1,
@@ -1839,7 +1845,7 @@ describe('WbsExtendedSelectionComponent', () => {
         forestId: forestId,
         treeName: nameTree1,
         color: colorTree1,
-        isSelected: true,
+        isSelected: true
       },
     ];
 
@@ -1922,9 +1928,9 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: '789', name: 'WorkBreakdown4', color: 'green' },
     ];
     const treeIdColors = [
-      { treeId: '123', color: 'blue' },
-      { treeId: '456', color: 'red' },
-      { treeId: '789', color: 'green' },
+      { treeId: '123', color: 'blue', },
+      { treeId: '456', color: 'red', },
+      { treeId: '789', color: 'green', },
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
@@ -1935,13 +1941,14 @@ describe('WbsExtendedSelectionComponent', () => {
     spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
     component.form = new FormBuilder().group({
-      workBreakdowns: new FormBuilder().group({}),
+      workBreakdowns: new FormBuilder().group({
+      }),
     });
     component.selectedNodesExtended = selectedNodesExtended;
 
     fixture.detectChanges();
 
-    const expectedActiveNodes: WbsNodeExtended[] = [
+    const expectedActiveNodes : WbsNodeExtended[] = [
       {
         id: '9999',
         nodeName: 'node1',
@@ -1998,9 +2005,7 @@ describe('WbsExtendedSelectionComponent', () => {
     component.onManageWbsClicked();
     fixture.detectChanges();
 
-    const manageExtendedWbsComponent = fixture.debugElement
-      .query(By.directive(ManageExtendedWbsComponent))
-      .injector.get(ManageExtendedWbsComponent);
+    const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent)).injector.get(ManageExtendedWbsComponent);
 
     expect(manageExtendedWbsComponent.panelWidth).toEqual('581');
   });

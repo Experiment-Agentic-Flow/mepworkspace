@@ -10,23 +10,25 @@ describe('FinallabordetailComponent', () => {
   let fixture: ComponentFixture<FinallabordetailComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
-  beforeEach(waitForAsync(() => {
-    closeoutFacadeStub = <any>{
-      closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
-      setCloseoutNavModel(arg: any) {
-        this.closeoutNavModel$.next(arg);
-      },
-    };
+  beforeEach(
+    waitForAsync(() => {
+      closeoutFacadeStub = <any>{
+        closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
+        setCloseoutNavModel(arg: any) {
+          this.closeoutNavModel$.next(arg);
+        },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [FinallabordetailComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-      ],
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [FinallabordetailComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FinallabordetailComponent);

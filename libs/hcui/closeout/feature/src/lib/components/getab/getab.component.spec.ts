@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, ReplaySubject } from 'rxjs';
@@ -9,42 +9,44 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { GridRowManagerService } from 'libs/shared/legacy/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 
 describe('GetabComponent', () => {
+
   beforeEach(waitForAsync(() => {
     const featureToggleData: any = {
-      TruEst_UKLicense: true,
+      TruEst_UKLicense: true
     };
 
     const stateServiceStub = {
-      featureFlagData$: of(featureToggleData),
+      featureFlagData$: of(featureToggleData)
     };
 
     const closeoutFacade = <any>{
       get generalExpense$() {
         return of();
-      },
+      }
     };
 
     const gridServiceStub = {
       rowAdded$: of(),
       rowUpdated$: of(),
       rowDeleted$: of(),
-      initialize: () => {},
-      setDataSource: () => {},
+      initialize: () => { },
+      setDataSource: () => { },
       deleteRow: null,
-      addRow: null,
-    };
+      addRow: null
+    }
 
     TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-        { provide: GridRowManagerService, useFactory: () => gridServiceStub },
-      ],
-    }).compileComponents();
+        { provide: GridRowManagerService, useFactory: () => gridServiceStub }
+      ]
+    })
+      .compileComponents();
   }));
 
   it('should create', () => {
@@ -54,6 +56,7 @@ describe('GetabComponent', () => {
   });
 
   it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
+
     const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -70,6 +73,7 @@ describe('GetabComponent', () => {
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
+
     const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -81,41 +85,40 @@ describe('GetabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(
-      jasmine.objectContaining({ newRowPosition: 'top' })
-    );
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
+
     const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = <any>{ generalExpenseList: [] }
 
     //Act
     fixture.detectChanges();
 
+
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(
-      jasmine.objectContaining({
-        newRowData: {
-          generalExpense: null,
-          quantity: 0,
-          cost: 0,
-          initialTotal: 0,
-          tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-          overhead: 0,
-          markup: 0,
-          adjustedTotal: 0,
-          delete: false,
-        },
-      })
-    );
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
+      newRowData: {
+        generalExpense: null,
+        quantity: 0,
+        cost: 0,
+        initialTotal: 0,
+        tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+        overhead: 0,
+        markup: 0,
+        adjustedTotal: 0,
+        delete: false
+      }
+    }));
   });
 
   it('should provide the grid service with the data to populate the grid', async () => {
+
     const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -132,6 +135,7 @@ describe('GetabComponent', () => {
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
+
     const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowDeleted$ = new ReplaySubject(1);
     gridServiceStub.deleteRow = (id) => gridServiceStub.rowDeleted$.next({ id: id });
@@ -158,12 +162,7 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{
-      generalExpenseList: [
-        { id: '1', description: 'item a' },
-        { id: '2', description: 'item b' },
-      ],
-    }; // Current payload with existing items
+    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', description: 'item a' }, { id: '2', description: 'item b' }] }; // Current payload with existing items
 
     const emitSpy = jasmine.createSpy('emit');
     subject.save = <any>{ emit: emitSpy };
@@ -174,12 +173,7 @@ describe('GetabComponent', () => {
     gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a edit' }); // Existing item edited
 
     // Assert
-    expect(emitSpy).toHaveBeenCalledWith({
-      generalExpenseList: [
-        { id: '1', description: 'item a edit' },
-        { id: '2', description: 'item b' },
-      ],
-    });
+    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [{ id: '1', description: 'item a edit' }, { id: '2', description: 'item b' }] });
   });
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async () => {
@@ -204,9 +198,9 @@ describe('GetabComponent', () => {
 
   it('should update existing item totals when new data is received so that server side calculations are reflected', async () => {
     const gridServiceStub = TestBed.inject(GridRowManagerService);
-    const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 };
+    const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
-      updateFunc(localItemForTest); // call the actual update to check if applies the totals correctly to our item.
+      updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
     });
 
     const fixture = TestBed.createComponent(GetabComponent);
@@ -226,7 +220,7 @@ describe('GetabComponent', () => {
 
   it('should NOT update item totals when setting the payload for the first time', () => {
     const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate');
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
@@ -254,21 +248,22 @@ describe('GetabComponent', () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
 
-    spyOn(subject, 'onKeyPress').and.callFake(() => {});
+    spyOn(subject, 'onKeyPress').and.callFake(() => { });
     const e = { event: { keyCode: 46 } };
     subject.onKeyPress(e);
     expect(subject.onKeyPress).toHaveBeenCalled();
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
+
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
 
     const fakeEvent = {
       event: {
         keyCode: 14, // Random number not 46 (46 is delete/decimal)
-        preventDefault: function () {},
-      },
+        preventDefault: function () { }
+      }
     };
     spyOn(fakeEvent.event, 'preventDefault');
     subject.onKeyPress(fakeEvent);
@@ -285,12 +280,12 @@ describe('GetabComponent', () => {
       const subject = fixture.componentInstance;
       subject.payloadModel = <any>{ generalExpenseList: [] };
       const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
 
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('tax', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("tax", "visible", false);
     });
 
     it('should hide "Overhead" column for UK license', () => {
@@ -298,13 +293,13 @@ describe('GetabComponent', () => {
       const subject = fixture.componentInstance;
       subject.payloadModel = <any>{ generalExpenseList: [] };
       const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
 
       // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('overhead', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
@@ -316,7 +311,7 @@ describe('GetabComponent', () => {
       subject.payloadModel = <any>{ generalExpenseList: [] };
 
       const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
 
       // Act
       fixture.detectChanges();
@@ -329,52 +324,54 @@ describe('GetabComponent', () => {
     it('should use the object for English as a default', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('');
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.en);
-    });
+    })
 
     it('should use the object for German if Swiss German', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de-CH');
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("de-CH");
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.de);
-    });
+    })
 
     it('should use the object for French if French', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr-FR');
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr-FR");
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.fr);
-    });
+    })
 
     it('should set currentColumnWidths.initialTotal to 1 if language is English', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('en');
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
       component.getabColumnWidths.en.initialTotal = 1;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.en);
       expect(component.currentColumnWidths.initialTotal).toEqual(1);
-    });
+    })
 
     it('should set currentColumnWidths.initialTotal to 2 if language is French', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr');
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr");
       component.getabColumnWidths.fr.initialTotal = 2;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.fr);
       expect(component.currentColumnWidths.initialTotal).toEqual(2);
-    });
+    })
+
   });
+
 });

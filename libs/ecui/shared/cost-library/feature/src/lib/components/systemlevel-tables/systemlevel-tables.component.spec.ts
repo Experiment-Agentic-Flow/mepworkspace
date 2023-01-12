@@ -14,20 +14,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  UiCommonModule,
-  BsConfirmModalComponent,
-  ConfirmModalData,
-  BaseModalData,
-  BsSimpleModalComponent,
-  SnackbarEntryActionType,
-  SnackbarEntryMessageType,
-  DropdownItem,
-  BsDropdownComponent,
-  MoreMenuComponent,
-  TextInputErrorComponent,
-  PrimaryButtonComponent,
-} from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, BsConfirmModalComponent, ConfirmModalData, BaseModalData, BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, DropdownItem, BsDropdownComponent, MoreMenuComponent, TextInputErrorComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
@@ -50,30 +37,23 @@ export const systemWbsesFacadeStub = <any>{
   get getSelectedWbsTypes$() {
     return of(undefined);
   },
-  clearSelectedWbsTypes() {},
-  clearDeletedWbsType() {},
-  loadAllSystemWbses() {},
-  selectWbsTypes() {},
-  deleteWbsType() {},
-  updateWbsType() {},
+  clearSelectedWbsTypes() { },
+  clearDeletedWbsType() { },
+  loadAllSystemWbses() { },
+  selectWbsTypes() { },
+  deleteWbsType() { },
+  updateWbsType() { },
+
 };
 
 const costLibraryServiceStub = <any>{
-  checkWbsTypeIsInUse() {
-    return of([]);
-  },
-  checkWbsTypeIsInUseAndOnline() {
-    return of([]);
-  },
-};
+  checkWbsTypeIsInUse() { return of([]); },
+  checkWbsTypeIsInUseAndOnline() { return of([]); }
+}
 
 const licenseFacadeStub = {
-  get featureFlagData$() {
-    return of({ Twine_LaborRate: true });
-  },
-  get flagsLoaded$() {
-    return of(true);
-  },
+  get featureFlagData$() { return of({ Twine_LaborRate: true }) },
+  get flagsLoaded$() { return of(true) }
 };
 
 //TODO: Random build failure issue
@@ -84,8 +64,8 @@ describe('SystemlevelTablesComponent', () => {
 
   let showCalled = false;
   let initCalled = false;
-  let showStub = () => (showCalled = true);
-  let initStub = (data) => (initCalled = true);
+  let showStub = () => showCalled = true;
+  let initStub = (data) => initCalled = true;
 
   const allWbsTypeDtos: WbsTypeDto[] = [];
   //All WbsType
@@ -131,9 +111,9 @@ describe('SystemlevelTablesComponent', () => {
           isOnline: false,
           focused: false,
           translationNeeded: true,
-          isDefault: false,
-        },
-      ],
+          isDefault:false
+        }
+      ]
     },
     {
       type: 'wbsType',
@@ -151,9 +131,8 @@ describe('SystemlevelTablesComponent', () => {
           isOnline: false,
           focused: false,
           translationNeeded: true,
-          isDefault: true,
-        },
-        {
+          isDefault: true
+        }, {
           id: '1',
           name: 'libraries.systemLevelTables.tableName.wbsType1',
           createdBy: '',
@@ -163,9 +142,9 @@ describe('SystemlevelTablesComponent', () => {
           isOnline: true,
           focused: false,
           translationNeeded: true,
-          isDefault: true,
-        },
-      ],
+          isDefault: true
+        }
+      ]
     },
     {
       type: 'keyQuantityTypes',
@@ -187,8 +166,9 @@ describe('SystemlevelTablesComponent', () => {
         },
       ],
     },
-  ];
-  beforeEach(async () => {
+
+  ]
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
@@ -198,24 +178,26 @@ describe('SystemlevelTablesComponent', () => {
         BsConfirmModalComponent,
         TextInputErrorComponent,
         PrimaryButtonComponent,
+
       ],
       imports: [
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({}),
-        RouterTestingModule.withRoutes([{ path: 'libraries/wbs/wbsType', component: WbsComponent }]),
+        RouterTestingModule.withRoutes([
+          { path: 'libraries/wbs/wbsType', component: WbsComponent }
+        ])
+
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } },
-      ],
+        { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
   });
 
@@ -239,7 +221,7 @@ describe('SystemlevelTablesComponent', () => {
   it('should validate undefined value', () => {
     component.setScrollContainer = undefined;
     expect(component.setScrollContainer).toBeUndefined();
-  });
+  })
 
   it('should display required section UI items', () => {
     component.menuItems = [];
@@ -266,6 +248,7 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('showDeleteConfirmModalData', () => {
+
     component.wbsTypeDeleteConfirmModal = undefined;
     component.showDeleteConfirmModalData();
     expect(showCalled).toBe(false);
@@ -273,13 +256,14 @@ describe('SystemlevelTablesComponent', () => {
 
     component.wbsTypeDeleteConfirmModal = new BsConfirmModalComponent();
     component.showDeleteConfirmModalData();
-    expect(component.wbsTypeDeleteConfirmModal.validatorBlur({ value: 'new' })).toBeTruthy();
+    expect(component.wbsTypeDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
 
     component.wbsTypeDeleteConfirmModal.show = showStub;
     component.wbsTypeDeleteConfirmModal.init = initStub;
     component.showDeleteConfirmModalData();
     expect(showCalled).toBe(true);
     expect(initCalled).toBe(true);
+
   });
 
   it('showCantChangeOnlineModal', () => {
@@ -323,14 +307,14 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('should check onkeypress', () => {
-    let event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyPress(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyPress(event);
@@ -339,32 +323,20 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('onTabKey', () => {
-    const spy = spyOn(component, 'navigateToTable');
-    component.onTabKey(
-      { key: KeyboardEventKey.Space } as KeyboardEvent,
-      component.libraryTypes.find((i) => i.elements),
-      component.libraryTypes[0].type
-    );
+    const spy = spyOn(component, 'navigateToTable')
+    component.onTabKey(({ key: KeyboardEventKey.Space } as KeyboardEvent), component.libraryTypes.find(i => i.elements), component.libraryTypes[0].type);
     expect(spy).toHaveBeenCalled();
 
-    component.onTabKey(
-      { key: KeyboardEventKey.Enter } as KeyboardEvent,
-      component.libraryTypes.find((i) => i.elements),
-      component.libraryTypes[0].type
-    );
+    component.onTabKey(({ key: KeyboardEventKey.Enter } as KeyboardEvent), component.libraryTypes.find(i => i.elements), component.libraryTypes[0].type);
     expect(spy).toHaveBeenCalled();
 
-    component.onTabKey(
-      { key: KeyboardEventKey.Tab } as KeyboardEvent,
-      component.libraryTypes.find((i) => i.elements),
-      component.libraryTypes[0].type
-    );
-  });
+    component.onTabKey(({ key: KeyboardEventKey.Tab } as KeyboardEvent), component.libraryTypes.find(i => i.elements), component.libraryTypes[0].type);
+  })
 
   it('navigateToTable', () => {
     //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     //const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
-    const table = {
+    const table =  {
       id: '',
       name: 'libraries.systemLevelTables.tableName.wbsType',
       createdBy: '',
@@ -373,24 +345,24 @@ describe('SystemlevelTablesComponent', () => {
       route: '/libraries/wbs/wbsType',
       isOnline: false,
       focused: false,
-      translationNeeded: true,
+      translationNeeded: true
     };
-    component.navigateToTable(table, 'type');
+    component.navigateToTable(table, 'type')
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true) as any);
-    component.navigateToTable(table, 'wbsType');
+    component.navigateToTable(table, 'wbsType')
     //expect(spy).toHaveBeenCalled();
   });
 
   it('showDeletePopup', () => {
-    const spy = spyOn(component, 'showDeleteConfirmModalData');
+    const spy = spyOn(component, 'showDeleteConfirmModalData')
     component.showDeletePopup(allWbsTypeDtos[0]);
     expect(spy).toHaveBeenCalled();
-  });
+  })
 
   it('should close the modal popup when pressing Ok', () => {
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
+    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
     component.confirmOk();
     expect(spy).not.toHaveBeenCalled();
 
@@ -400,7 +372,7 @@ describe('SystemlevelTablesComponent', () => {
   });
   it('should not display delete model when check wbstype in use', () => {
     const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(true) as any);
-    spyOn(component, 'showCantDeleteModal');
+    spyOn(component, 'showCantDeleteModal')
     component.checkWbsTypeIsInUse(allWbsTypeDtos[0]);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -409,7 +381,7 @@ describe('SystemlevelTablesComponent', () => {
 
   it('should display delete model when check wbstype not in use', () => {
     const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(of(false) as any);
-    spyOn(component, 'showDeletePopup');
+    spyOn(component, 'showDeletePopup')
     component.checkWbsTypeIsInUse(allWbsTypeDtos[0]);
     fixture.detectChanges();
     expect(spy1).toHaveBeenCalled();
@@ -419,11 +391,11 @@ describe('SystemlevelTablesComponent', () => {
     component.wbsTypeCantDeleteModal = new BsSimpleModalComponent();
     component.moreClicked('delete', allWbsTypeDtos[0]);
 
-    const spy = spyOn(component, 'changeWbsTypeOnlineStatus');
+    const spy = spyOn(component, 'changeWbsTypeOnlineStatus')
     component.moreClicked('Enable WBS Table Sharing', allWbsTypeDtos[0]);
     expect(spy).toHaveBeenCalled();
 
-    const spyInUse = spyOn(component, 'checkWbsTypeIsInUse');
+    const spyInUse = spyOn(component, 'checkWbsTypeIsInUse')
     component.moreClicked('delete', allWbsTypeDtos[1]);
     expect(spyInUse).toHaveBeenCalled();
   });
@@ -436,7 +408,7 @@ describe('SystemlevelTablesComponent', () => {
     const expandCollapseIcon1 = undefined;
     component.status(component.libraryTypes[0], expandCollapseIcon1);
     expect(expandCollapseIcon1).toBe(undefined);
-  });
+  })
 
   it('onKeyUpStatus', () => {
     // let event = { stopPropagation: () => { } } as KeyboardEvent;
@@ -445,32 +417,24 @@ describe('SystemlevelTablesComponent', () => {
     // const spy = spyOn(event, 'stopPropagation');
     spyOn(component, 'status');
     const expandCollapseIcon = document.createElement('div');
-    component.onKeyUpStatus(
-      { key: KeyboardEventKey.Tab, stopPropagation: () => {} } as KeyboardEvent,
-      libraryType[0],
-      expandCollapseIcon
-    );
+    component.onKeyUpStatus({ key: KeyboardEventKey.Tab, stopPropagation: () => { } } as KeyboardEvent, libraryType[0], expandCollapseIcon);
 
-    component.onKeyUpStatus(
-      { key: KeyboardEventKey.Enter, stopPropagation: () => {} } as KeyboardEvent,
-      libraryType[0],
-      expandCollapseIcon
-    );
+    component.onKeyUpStatus({ key: KeyboardEventKey.Enter, stopPropagation: () => { } } as KeyboardEvent, libraryType[0], expandCollapseIcon);
     expect(component.status).toHaveBeenCalled();
     // expect(spy).toHaveBeenCalled();
-  });
+  })
 
   it('cant change wbstype online status', () => {
     const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(true) as any);
-    const spy = spyOn(component, 'showCantChangeOnlineModal');
+    const spy = spyOn(component, 'showCantChangeOnlineModal')
     component.changeWbsTypeOnlineStatus(allWbsTypeDtos[0], false);
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
 
-    const spy2 = spyOn(component, 'changeOnlineSettings');
+    const spy2 = spyOn(component, 'changeOnlineSettings')
     component.changeWbsTypeOnlineStatus(allWbsTypeDtos[0], true);
     expect(spy2).toHaveBeenCalled();
-  });
+  })
 
   it('should validate error', () => {
     const spy = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(throwError('error') as any);
@@ -478,32 +442,32 @@ describe('SystemlevelTablesComponent', () => {
     expect(spy).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
     const wbsType = new WbsTypeDto();
-    wbsType.id = '';
-    wbsType.code = '';
+    wbsType.id = "";
+    wbsType.code = "";
     const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUse').and.returnValue(throwError('error') as any);
     component.checkWbsTypeIsInUse(wbsType);
     expect(spy1).toHaveBeenCalled();
     expect(component.showSnackbar).toBeTruthy();
-  });
+  })
 
   it('change wbstype online status', () => {
     const spy1 = spyOn(costLibraryService, 'checkWbsTypeIsInUseAndOnline').and.returnValue(of(false) as any);
-    const spy = spyOn(component, 'changeOnlineSettings');
+    const spy = spyOn(component, 'changeOnlineSettings')
     component.changeWbsTypeOnlineStatus(allWbsTypeDtos[0], false);
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
-  });
+  })
 
   it('change online settings to wbs', () => {
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    spyOn(systemWbsesFacade, 'updateWbsType');
+    spyOn(systemWbsesFacade, 'updateWbsType')
     const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of([allWbsTypeDtos[0]]) as any);
     const patch = new JsonPatch();
     patch.replace('isOnline', true);
     component.changeOnlineSettings(allWbsTypeDtos[0], true);
     expect(spy).toHaveBeenCalled();
     expect(systemWbsesFacade.updateWbsType).toHaveBeenCalledWith(allWbsTypeDtos[0].id, patch);
-  });
+  })
 
   it('change online settings', () => {
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
@@ -513,16 +477,16 @@ describe('SystemlevelTablesComponent', () => {
     const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$').and.returnValue(of(wbsType) as any);
     component.changeOnlineSettings(allWbsTypeDtos[0], true);
     expect(spy).toHaveBeenCalled();
-  });
+  })
 
   it('get more menu items', () => {
     component.getMoreItems(allWbsTypeDtos[1]);
     expect(allWbsTypeDtos[1].isOnline).toBeTruthy();
 
-    allWbsTypeDtos[0].isOnline = false;
+    allWbsTypeDtos[0].isOnline=false;
     component.getMoreItems(allWbsTypeDtos[0]);
     expect(allWbsTypeDtos[0].isOnline).toBeFalsy();
-  });
+  })
   it('should show the snackbar', () => {
     component.showSnackbar('snackbar', SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
     fixture.detectChanges();
@@ -545,7 +509,7 @@ describe('SystemlevelTablesComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    spyOn(systemWbsesFacade, 'loadAllSystemWbses');
+    spyOn(systemWbsesFacade, 'loadAllSystemWbses')
     //spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     const item = new DropdownItem('wbs');
     component.ngOnInit();
@@ -565,35 +529,14 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('should reset to wbs page', () => {
-    const entity: WbsTypeDto[] = [
-      {
-        id: '1',
-        name: 'wbs',
-        code: '001',
-        createdBy: 'User1',
-        createdById: 'User1',
-        created: new Date(),
-        isJobCostCategory: false,
-        lastModifiedBy: 'user1',
-        lastModifiedById: 'user1',
-        isOnline: true,
-        lastModified: new Date(),
-        order: 1,
-        parentWorkBreakDownTypeId: null,
-        rootWorkBreakDownTypeId: null,
-        wbsHierarchyId: 'wbs1',
-        isDefault: true,
-        wbses: [],
-        wbsTypeClient: WbsTypeClients.system,
-        clientId: undefined,
-      },
-    ];
+    const entity: WbsTypeDto[] = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', createdById: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', lastModifiedById: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [],
+    wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity) as any);
     component.libraryTypes = libraryType;
-    component.libraryTypes[0].translationNeeded = true;
-    component.libraryTypes[0].elements[0].translationNeeded = true;
-    const index = component.libraryTypes.findIndex((x) => (x.type = 'wbsType'));
+    component.libraryTypes[0].translationNeeded=true;
+    component.libraryTypes[0].elements[0].translationNeeded=true;
+    const index = component.libraryTypes.findIndex(x => x.type = 'wbsType')
     component.libraryTypes[index].elements = [
       {
         id: '',
@@ -605,9 +548,8 @@ describe('SystemlevelTablesComponent', () => {
         isOnline: false,
         focused: false,
         translationNeeded: true,
-        isDefault: true,
-      },
-      {
+        isDefault:true
+      }, {
         id: '1',
         name: 'libraries.systemLevelTables.tableName.wbsTable1',
         createdBy: '',
@@ -617,8 +559,8 @@ describe('SystemlevelTablesComponent', () => {
         isOnline: true,
         focused: false,
         translationNeeded: true,
-        isDefault: true,
-      },
+        isDefault: true
+      }
     ];
 
     component.resetToSelectedWbs();
@@ -635,4 +577,6 @@ describe('SystemlevelTablesComponent', () => {
     expect(vlbraryElement.translationNeeded).toBeFalsy();
     expect(component.wbsTypeCantDeleteModal).toBeUndefined();
   });
+
 });
+

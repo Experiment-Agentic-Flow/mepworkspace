@@ -77,25 +77,27 @@ describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        FormsModule,
-        DevextremeTestDoublesModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        NgSelectModule,
-      ],
-      declarations: [AddTakeoffComponent],
-      providers: [
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [
+          HttpClientTestingModule,
+          FormsModule,
+          DevextremeTestDoublesModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+          NgSelectModule,
+        ],
+        declarations: [AddTakeoffComponent],
+        providers: [
+          { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddTakeoffComponent);

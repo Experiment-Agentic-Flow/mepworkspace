@@ -8,7 +8,7 @@ import { TranslationLanguageChanged } from './translation-utils';
 describe('FormatValue', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
   });
 
@@ -24,7 +24,7 @@ describe('FormatValue', () => {
     expect(result).toBe('');
 
     result = FormatValue.format({ name: true }, undefined, 'qty', DataType.Boolean, '');
-    expect(result).not.toBe('Yes');
+    expect(result).not.toBe('Yes')
 
     result = FormatValue.format({ name: true }, undefined, 'qty', DataType.Number, '');
     expect(result).toBe('');

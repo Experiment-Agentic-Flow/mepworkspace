@@ -63,87 +63,88 @@ describe('CreateProjectComponent', () => {
   units.uom.push(u1);
   units.uom.push(u2);
 
-  beforeEach(async () => {
-    const authFacadeStub = {
-      get sessionToken$() {
-        return of({ email: 'user1@example.com', name: 'user1' });
-      },
-    };
-
-    const projectsFacadeStub = <any>{
-      get allProjectTypes$() {
-        return of([]);
-      },
-      get connectLicenses$() {
-        return of([new ConnectLicense('1', 'Trimble')]);
-      },
-      get createdProject$() {
-        return of(undefined);
-      },
-      get getCreateProjectError$() {
-        return of(undefined);
-      },
-      loadAll() {},
-      loadAllProjectTypes() {},
-      loadConnectLicenses() {},
-      loadConnectLicenses1() {},
-      clearProject() {},
-      createProject() {},
-    };
-
-    const unitRepositoryStub = <any>{
-      getUnits: () => of([]),
-    };
-
-    const routerStub = {
-      navigate: () => {
-        return false;
-      },
-    };
-
-    const snackBarServiceStub = <any>{
-      show() {},
-      clearEntry() {},
-    };
-
-    await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        WjInputModule,
-        FormsModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-      ],
-      declarations: [
-        CreateProjectComponent,
-        MockComponent(InvitePersonsComponent),
-        MockComponent(SearchPersonComponent),
-        MockComponent(TextInputComponent),
-        MockComponent(BsComboBoxComponent),
-        MockComponent(PrimaryButtonComponent),
-        MockComponent(SpinnerComponent),
-        MockComponent(CreationWizardComponent),
-        MockComponent(InputLabelComponent),
-      ],
-      providers: [
-        { provide: Router, useFactory: () => routerStub },
-        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        {
-          provide: ProjectConfig,
-          useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
+  beforeEach(
+    async() => {
+      const authFacadeStub = {
+        get sessionToken$() {
+          return of({ email: 'user1@example.com', name: 'user1' });
         },
-        ProjectArchitectServiceStub.provide(),
-        ProjectClientServiceStub.provide(),
-        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-      ],
-    })
-      .compileComponents()
-      .then(() => console.log('Compiled create-project'));
-  });
+      };
+
+      const projectsFacadeStub = <any>{
+        get allProjectTypes$() {
+          return of([]);
+        },
+        get connectLicenses$() {
+          return of([new ConnectLicense('1', 'Trimble')]);
+        },
+        get createdProject$() {
+          return of(undefined);
+        },
+        get getCreateProjectError$() {
+          return of(undefined);
+        },
+        loadAll() {},
+        loadAllProjectTypes() {},
+        loadConnectLicenses() {},
+        loadConnectLicenses1() {},
+        clearProject() {},
+        createProject() {},
+      };
+
+      const unitRepositoryStub = <any>{
+        getUnits: () => of([]),
+      };
+
+      const routerStub = {
+        navigate: () => {
+          return false;
+        },
+      };
+
+      const snackBarServiceStub = <any>{
+        show() {},
+        clearEntry() {},
+      };
+
+      await TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          HttpClientTestingModule,
+          WjInputModule,
+          FormsModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [
+          CreateProjectComponent,
+          MockComponent(InvitePersonsComponent),
+          MockComponent(SearchPersonComponent),
+          MockComponent(TextInputComponent),
+          MockComponent(BsComboBoxComponent),
+          MockComponent(PrimaryButtonComponent),
+          MockComponent(SpinnerComponent),
+          MockComponent(CreationWizardComponent),
+          MockComponent(InputLabelComponent),
+        ],
+        providers: [
+          { provide: Router, useFactory: () => routerStub },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+          {
+            provide: ProjectConfig,
+            useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
+          },
+          ProjectArchitectServiceStub.provide(),
+          ProjectClientServiceStub.provide(),
+          { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+        ],
+      })
+        .compileComponents()
+        .then(() => console.log('Compiled create-project'));
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateProjectComponent);

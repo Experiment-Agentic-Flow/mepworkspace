@@ -11,7 +11,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 describe('AssemblyLengthCountItemsGridDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         AssemblyLengthCountItemsGridDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

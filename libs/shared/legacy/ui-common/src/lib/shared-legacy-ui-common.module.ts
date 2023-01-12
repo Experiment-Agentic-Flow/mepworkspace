@@ -21,7 +21,7 @@ export const uiCommonRoutes: Route[] = [
     CommonModule,
     RouterModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     SharedLegacyUtilsCommonModule,
     A11yModule,
   ],
