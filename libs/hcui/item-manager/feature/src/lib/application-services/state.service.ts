@@ -1,6 +1,5 @@
 import { Observable } from 'rxjs';
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 export abstract class StateService {
   abstract userId$: Observable<string>;
@@ -13,6 +12,4 @@ export abstract class StateService {
   abstract improveIndustrySelectionEnabled$: Observable<boolean>;
   abstract customerId$: Observable<string>;
   abstract accessCraftTableEnabled$: Observable<boolean>;
-  abstract regionsIndustriesConfig: RegionsIndustriesConfig;
-
 }

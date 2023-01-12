@@ -8,8 +8,6 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { map, withLatestFrom } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +23,6 @@ export class ItemManagerStateService extends StateService {
   improveIndustrySelectionEnabled$: Observable<boolean>;
   customerId$: Observable<string>;
   accessCraftTableEnabled$: Observable<boolean>;
-  regionsIndustriesConfig : RegionsIndustriesConfig;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -54,8 +51,6 @@ export class ItemManagerStateService extends StateService {
         return featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1;
       })
     );
-
-    this.regionsIndustriesConfig = environment.regionsIndustriesConfig;
   }
 
   clearSelectedEstimate() {
