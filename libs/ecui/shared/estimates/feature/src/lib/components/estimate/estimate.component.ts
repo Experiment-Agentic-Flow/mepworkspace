@@ -3118,10 +3118,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.takeoffCalculator.takeoffCalculatorState.result.unit,
           this.takeoffCalculator.takeoffCalculatorState.result.value
         );
-        this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
-          pass.values.push(new PassValue(value.name, value.unit, value.value));
-        });
-
+        if (this.takeoffCalculator.takeoffCalculatorState.values) {
+          this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
+            pass.values.push(new PassValue(value.name, value.unit, value.value));
+          });
+        }
+        
         trackableChangeUpdate.fromValues["pass"] = pass;
 
         this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);

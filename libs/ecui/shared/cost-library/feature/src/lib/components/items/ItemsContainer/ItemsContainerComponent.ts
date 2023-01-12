@@ -817,7 +817,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     //TwineCommon.hideDropdownOnScroll();
     const dropdownListElements = document.getElementsByClassName('dropdown-list show');
     const dropdownElements = document.getElementsByClassName('dropdown show');
-    if (dropdownListElements && dropdownListElements.length > 0) {
+    if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.length > 0) {
       const dropdownElement = dropdownElements.item(0) as HTMLElement;
       const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 

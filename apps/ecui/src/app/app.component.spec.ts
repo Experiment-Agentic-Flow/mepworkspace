@@ -548,20 +548,21 @@ describe('AppComponent', () => {
   });
 
   it('should switchTitleBarItem', () => {
+    component.testing = true;
     component.titleBarItem = new Estimate("abc");
-    component.switchTitleBarItem("", true);
+    component.switchTitleBarItem("");
     component.setTitleBarMode(TitleBarMode.Estimate);
-    component.switchTitleBarItem("123", true);
-    component.returnToParent(true);
+    component.switchTitleBarItem("123");
+    component.returnToParent();
 
     component.titleBarItem = new LabEqRateTableDto();
     component.setTitleBarMode(TitleBarMode.LabEqRateTable);
-    component.switchTitleBarItem("123", true);
-    component.returnToParent(true);
+    component.switchTitleBarItem("123");
+    component.returnToParent();
 
     component.setTitleBarMode(TitleBarMode.LabEqDatabase);
-    component.switchTitleBarItem("123", true);
-    component.returnToParent(true);
+    component.switchTitleBarItem("123");
+    component.returnToParent();
 
     expect(component.dropPanelLabelNavigateBack).toBeFalsy();
   });
