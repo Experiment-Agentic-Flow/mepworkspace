@@ -1,6 +1,7 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
+using liveCount_e2e.TestData.AutoCount;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -33,10 +34,15 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     ValuesSliderAutoCount startSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[1];
     ValuesSliderAutoCount endSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[2];
     ValuesSliderAutoCount sliderInterval = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[3];
+    ToasterSnackBarMessaging snackBarMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[0];
+    ToasterSnackBarMessaging toasterMessaging = JsonConvert.DeserializeObject<List<ToasterSnackBarMessaging>>(File.ReadAllText(@"TestData/AutoCount/ToasterSnackBarMessaging.json"))[1];
 
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSnackbarPage _canvasSnackbarPage;
+    private CanvasToasterPage _canvasToasterPage;
     private HeaderPage _headerPage;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -48,7 +54,10 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       (
       CanvasLayerHelper canvasLayerHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSnackbarPage canvasSnackbarPage,
+      CanvasToasterPage canvasToasterPage,
       HeaderPage headerPage,
+      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -58,7 +67,10 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     {
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSnackbarPage = canvasSnackbarPage;
+      _canvasToasterPage = canvasToasterPage;
       _headerPage = headerPage;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -282,6 +294,51 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
 
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
     }
+
+    [When(@"the estimator clicks new search button")]
+    public void WhenTheEstimatorClicksNewSearchButton()
+    {
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
+    }
+
+    [Then(@"the estimator validates the snackbar graphical area")]
+    public void ThenTheEstimatorValidatesTheSnackbarGraphicalArea()
+    {
+      Assert.Equal(snackBarMessaging.newPrimaryAutoCountSnackbar, _canvasSnackbarPage.ReturnTextSnackBarTextContent());
+    }
+
+    [When(@"the estimator creates a new Primary AutoCount search with default layer and style")]
+    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy325CanvasCoordinates.xCoord,
+        xy290CanvasCoordinates.yCoord,
+        //end xy
+        xy360CanvasCoordinates.xCoord,
+        xy350CanvasCoordinates.yCoord
+      };
+
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
+                                       xyCoords, "A1 Original 50%", sliderConfidence.fiftyPercent, RotationOption.OriginalRotation,
+                                       0, 0, 0);
+    }
+
+    [Then(@"the estimator validates the green toaster for initiated Auto Count")]
+    public void ThenTheEstimatorValidatesTheGreenToasterForInitiatedAutoCount()
+    {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(toasterMessaging.initiateNewAutoCountSearchToaster, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+
   }
 }
 

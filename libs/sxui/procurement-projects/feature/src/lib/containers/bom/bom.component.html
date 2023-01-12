@@ -1,9 +1,10 @@
 <div class="bom-items-container">
-  <div class="bom-navigation-breadcrumbs">
+  <div class="bom-navigation-breadcrumbs" *ngIf="displayBreadcrumb">
     <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
   </div>
   <div class="bom-item-grid-container">
     <mep-sxui-bom-item-grid
+      [selectedBom]="selectedBom$ | async"
       (createOrdersSuccess)="onCreateOrdersSuccess()"
       (createOrdersFailure)="onCreateOrdersFailure()"
     ></mep-sxui-bom-item-grid>

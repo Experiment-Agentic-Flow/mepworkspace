@@ -57,6 +57,21 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('load bom ', () => {
+    it('Should set bom object on loadBomSuccess', () => {
+      const initialState = {
+        bom: undefined,
+      };
+      const bomResponse = { name: 'Test BOM' } as any;
+
+      const action = SxuiProjectsActions.loadBomSuccess({ bom: bomResponse });
+      const result = reducer(initialState as any, action);
+
+      expect(result.bom).not.toEqual(undefined);
+      expect(result.bom.name).toEqual('Test BOM');
+    });
+  });
+
   describe('Selected bom ', () => {
     it('Should set the selected bom to be the bom within the bomSelected action', () => {
       const initialState = {

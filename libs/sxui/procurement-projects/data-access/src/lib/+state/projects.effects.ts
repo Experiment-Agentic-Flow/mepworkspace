@@ -60,4 +60,21 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
+
+  loadBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.loadBom),
+      switchMap((action) => {
+        return this.bomService.getBom(action.bomId).pipe(
+          map((bom) => {
+            return SxuiProjectsActions.loadBomSuccess({ bom: bom });
+          }),
+          catchError((error) => {
+            console.error('Bom Load Error', error);
+            return of(SxuiProjectsActions.loadBomFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
 }
