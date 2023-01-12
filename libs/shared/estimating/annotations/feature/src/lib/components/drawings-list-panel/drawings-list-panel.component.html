@@ -1,7 +1,7 @@
 <div id="drawing-list-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
-  <div class="drawings-count">{{ filteredDrawings.length }} Drawings</div>
+  <div class="drawings-count">{{ filteredDrawings.length }} / {{ allDrawingsCount }} {{ t('drawings') }}</div>
 
-  <div class="drawings-filter" *transloco="let tc">
+  <div class="drawings-filter">
     <div class="t-input-icon ticons ticons-search"></div>
     <input
       id="txtSearch"
@@ -22,9 +22,12 @@
         *cdkVirtualFor="let drawing of filteredDrawings"
       >
         <div class="drawing-item" (click)="setActiveDrawing(drawing.id)">
-          <div class="drawing-name">{{ drawing.name }}</div>
-          <div class="scale-name">Scale: {{ drawing.scale?.name || 'No Scale' }}</div>
-          <div class="drawing-status">Status: {{ statusItems[drawing.status] }}</div>
+          <div class="drawing-name" title="{{ drawing.name }}">{{ drawing.name }}</div>
+          <div class="scale-name">
+            {{ t('scale') }}:
+            <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
+          </div>
+          <div class="drawing-status">{{ t('status') }}: {{ statusItems[drawing.status] }}</div>
         </div>
 
         <div class="actions">
@@ -33,8 +36,8 @@
           </div>
 
           <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing && enableDetachedWindows$ | async">
-            <a (click)="openInDetachWindow(drawing.id)" target="_blank" title="{{ t('detachedWindowTooltip') }}">
-              <i class="ticons ticons-launch" id="detachedWindow{{ index }}" ></i>
+            <a (click)="openInDetachedWindow(drawing.id)" target="_blank" title="{{ t('detachedWindowTooltip') }}">
+              <i class="ticons ticons-launch" id="detachedWindow{{ index }}"></i>
             </a>
           </div>
         </div>

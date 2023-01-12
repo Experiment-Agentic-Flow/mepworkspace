@@ -241,8 +241,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   onDrawingsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
-    //TODO - translations
-    this.filterAndViewsPanelTitleText = 'Drawings';
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
 
     this.showDrawingsPanel = event;
     this.showViewsPanel = false;

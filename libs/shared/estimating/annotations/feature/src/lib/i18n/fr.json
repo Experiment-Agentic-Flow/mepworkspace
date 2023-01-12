@@ -188,5 +188,13 @@
       "completeMsg": "L'aperçu des mesures a été téléchargé avec succès",
       "errorNotification": "Erreur lors du téléchargement du récapitulatif des mesures"
     }
+  },
+  "drawingsPanel": {
+    "findPlaceholder": "Trouver",
+    "drawings": "Dessins",
+    "scale": "Échelle",
+    "status": "Statut",
+    "noScale": "Aucune échelle",
+    "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
   }
 }
