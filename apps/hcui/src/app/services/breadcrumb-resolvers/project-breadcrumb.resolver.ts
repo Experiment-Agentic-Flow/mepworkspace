@@ -9,8 +9,6 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ProjectBreadcrumbResolver implements Resolve<Observable<BreadcrumbData[]>> {
-  breadcrumbsData: any[] = [];
-
   resolve(route: ActivatedRouteSnapshot): Observable<BreadcrumbData[]> {
     return this.projectFacade.selectedProject$.pipe(
       map((selectedProject) => {

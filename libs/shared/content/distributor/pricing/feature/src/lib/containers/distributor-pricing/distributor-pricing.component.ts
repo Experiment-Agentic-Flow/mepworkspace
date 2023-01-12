@@ -18,6 +18,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   private startingBreadcrumb: Breadcrumb[] = [];
   private hasAppliedPrices = false;
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
+  featureDevBreadcrumbs: boolean;
 
   constructor(
     private router: Router,
@@ -57,6 +58,9 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
     });
 
     this.urlChange.next(this.router.url);
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(take(1))
+      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
   private setupBreadCrumb(url: string): Breadcrumb[] {

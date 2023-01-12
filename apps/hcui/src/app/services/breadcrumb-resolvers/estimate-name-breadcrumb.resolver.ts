@@ -9,20 +9,20 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
   providedIn: 'root',
 })
 export class EstimateNameBreadcrumbResolver implements Resolve<Observable<BreadcrumbData[]>> {
-  breadcrumbsData: any[] = [];
-
   resolve(route: ActivatedRouteSnapshot): Observable<BreadcrumbData[]> {
-    return this.estimatesFacade.selectedEstimate$.pipe(map(selectedEstimate => {
-      const estimateBreadCrumb = {
-        name: `${selectedEstimate.name}`,
-        path: 'estimate-takeoff/audit-trail',
-      };
+    return this.estimatesFacade.selectedEstimate$.pipe(
+      map((selectedEstimate) => {
+        if (selectedEstimate) {
+          const estimateBreadCrumb = {
+            name: selectedEstimate.name,
+            path: 'estimate-takeoff/audit-trail',
+          };
 
-      return [estimateBreadCrumb];
-    }));
+          return [estimateBreadCrumb];
+        }
+      })
+    );
   }
 
-  constructor(private estimatesFacade: EstimatesFacade) {
-
-  }
+  constructor(private estimatesFacade: EstimatesFacade) {}
 }
