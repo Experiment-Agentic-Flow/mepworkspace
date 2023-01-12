@@ -17,7 +17,7 @@ const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', redirectTo: 'content', pathMatch: 'full' },
+  { path: '', redirectTo: 'jobManagement', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -60,12 +60,21 @@ const routes: Routes = [
     resolve: { CustomerResolverService },
   },
   {
-    path: 'content',
+    path: 'jobManagement',
     component: ConstructionContentHomeComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: menuType.home,
-      menuItemIds: ['menuContent'],
+      menuItemIds: ['menuJobManagement'],
+    }
+  },
+  {
+    path: 'schemaManagement',
+    component: ConstructionContentHomeComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuSchemaManagement'],
     }
   },
   {
