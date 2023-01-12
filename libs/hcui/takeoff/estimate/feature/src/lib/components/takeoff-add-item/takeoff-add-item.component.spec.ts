@@ -78,7 +78,7 @@ describe('TakeoffAddItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
         MockModule(NgSelectModule),

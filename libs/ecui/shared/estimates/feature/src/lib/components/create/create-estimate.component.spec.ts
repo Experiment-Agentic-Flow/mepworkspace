@@ -25,62 +25,60 @@ describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
-  beforeEach(
-    async() => {
-      const mepAuthenticateFacadeStub = {
-        get userName$() {
-          return of(null);
-        },
-      };
-      const unitRepositoryStub = <any>{
-        getUnits: () => {
-          return of([]);
-        },
-      };
-      const estimatesFacadeStub = <any>{
-        get loaded$() {
-          return of(true);
-        },
-        get allEstimates$() {
-          return of([]);
-        },
-        get error$() {
-          return of(undefined);
-        },
-        get createdEstimate$() {
-          return of(undefined);
-        },
-        loadAll() {},
-        clearCreatedEstimate() {},
-        createEstimate() {},
-      };
-      const activatedRouteStub = <any>{
-        get params() {
-          return of({ projectId: undefined });
-        },
-      };
+  beforeEach(async () => {
+    const mepAuthenticateFacadeStub = {
+      get userName$() {
+        return of(null);
+      },
+    };
+    const unitRepositoryStub = <any>{
+      getUnits: () => {
+        return of([]);
+      },
+    };
+    const estimatesFacadeStub = <any>{
+      get loaded$() {
+        return of(true);
+      },
+      get allEstimates$() {
+        return of([]);
+      },
+      get error$() {
+        return of(undefined);
+      },
+      get createdEstimate$() {
+        return of(undefined);
+      },
+      loadAll() {},
+      clearCreatedEstimate() {},
+      createEstimate() {},
+    };
+    const activatedRouteStub = <any>{
+      get params() {
+        return of({ projectId: undefined });
+      },
+    };
 
-      await TestBed.configureTestingModule({
-        imports: [
-          RouterTestingModule,
-          FormsModule,
-          HttpClientTestingModule,
-          UiCommonModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
-        ],
-        declarations: [CreateEstimateComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-          { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-          ProjectServiceStub.provide(),
-        ],
-      }).compileComponents();
-    }
-  );
+    await TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        HttpClientTestingModule,
+        UiCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
+      declarations: [CreateEstimateComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        ProjectServiceStub.provide(),
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateEstimateComponent);

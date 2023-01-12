@@ -80,7 +80,7 @@ describe('EstimateCloseoutComponent', () => {
     routes = [{ path: 'estimate-closeout/final-pricing', component: StubComponent }];
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },

@@ -25,14 +25,19 @@ import { SelectProjectOptionComponent } from './components/select-project-option
     DxDateBoxModule,
     DxScrollViewModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     FormsModule,
     SharedUserInterfaceMepToolbarModule,
     ReactiveFormsModule,
     NgSelectModule,
     SharedLegacyUiModule,
   ],
-  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent, SelectProjectOptionComponent],
+  declarations: [
+    ProjectsComponent,
+    ManageProjectComponent,
+    ModifiedByCellTemplateComponent,
+    SelectProjectOptionComponent,
+  ],
   exports: [ModifiedByCellTemplateComponent, ProjectsComponent, ManageProjectComponent, SelectProjectOptionComponent],
   providers: [
     {

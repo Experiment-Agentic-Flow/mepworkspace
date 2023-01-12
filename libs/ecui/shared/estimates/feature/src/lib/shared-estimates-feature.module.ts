@@ -107,7 +107,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     WjGridModule,
     WjInputModule,
     TwineSpreadsheetModule,
@@ -134,7 +134,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,
-    ChangeTableComponent
+    ChangeTableComponent,
   ],
   // Commented out to fix errors of ng b Shared -c prod
   // SharedProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export

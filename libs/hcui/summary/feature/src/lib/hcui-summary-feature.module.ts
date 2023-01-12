@@ -99,7 +99,7 @@ export const summaryRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContactsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
@@ -124,7 +124,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
-    SummarySupplierGroupingTemplateComponent
+    SummarySupplierGroupingTemplateComponent,
   ],
   exports: [
     SummaryComponent,
@@ -136,7 +136,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
-    SummarySupplierGroupingTemplateComponent
+    SummarySupplierGroupingTemplateComponent,
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

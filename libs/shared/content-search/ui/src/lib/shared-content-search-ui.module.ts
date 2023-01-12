@@ -28,7 +28,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
     DxScrollViewModule,
     DxTooltipModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     FormsModule,
     SharedLegacyUiModule,
     NgbTooltipModule,

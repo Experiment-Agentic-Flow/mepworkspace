@@ -4,7 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
-import { UnitsFacade, UnitOfMeasureAndMetadata, UnitSystemDto, EditingUnitRow, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  UnitsFacade,
+  UnitOfMeasureAndMetadata,
+  UnitSystemDto,
+  EditingUnitRow,
+  UnitRepository,
+} from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
 import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
@@ -13,7 +19,17 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/ecui/shared/units/feature';
-import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, PrimaryButtonComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  BreadcrumbComponent,
+  BsSimpleModalComponent,
+  ComboTitleComponent,
+  MoreMenuComponent,
+  PrimaryButtonComponent,
+  SectionHeaderComponent,
+  SnackbarService,
+  SpinnerComponent,
+  TextInputComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { MockComponent } from 'ng-mocks';
@@ -109,23 +125,23 @@ describe('UnitComponent', () => {
   unit.isDefault = true;
   allUnitDtos.push(unit);
 
-  beforeEach(async() => {
-      const unitRepositoryStub = <any>{
-          reset: () => {
-              return false;
-          }
-      };
+  beforeEach(async () => {
+    const unitRepositoryStub = <any>{
+      reset: () => {
+        return false;
+      },
+    };
 
-      // const unitServiceStub: UnitService = <any>{
-      //   getUnits() {},
-      //   add() {},
-      //   update() {},
-      //   delete() {},
-      //   restore() {},
-      //   getUnitsMetaData() {}
-      // };
-            
-      const unitsFacadeStub = <any>{
+    // const unitServiceStub: UnitService = <any>{
+    //   getUnits() {},
+    //   add() {},
+    //   update() {},
+    //   delete() {},
+    //   restore() {},
+    //   getUnitsMetaData() {}
+    // };
+
+    const unitsFacadeStub = <any>{
       get unitOfMeasureAndMetadataLoaded$() {
         return of(true);
       },
@@ -157,7 +173,7 @@ describe('UnitComponent', () => {
       clearRestoredUnit: () => {},
       clearUnits: () => {},
       clearUpdatedUnit: () => {},
-      clearCreatedUnit: () => {}
+      clearCreatedUnit: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -167,25 +183,36 @@ describe('UnitComponent', () => {
         HttpClientModule,
         UtilsCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        TranslocoLocaleModule.forRoot(),
+        StoreModule.forRoot({}),
       ],
-      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, ComboTitleComponent, SectionHeaderComponent,BreadcrumbComponent, PrimaryButtonComponent, SpinnerComponent, BsSimpleModalComponent, MockComponent(MoreMenuComponent)],
+      declarations: [
+        UnitComponent,
+        UnitRowContainerComponent,
+        UnitRowExpandedComponent,
+        ComboTitleComponent,
+        SectionHeaderComponent,
+        BreadcrumbComponent,
+        PrimaryButtonComponent,
+        SpinnerComponent,
+        BsSimpleModalComponent,
+        MockComponent(MoreMenuComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         SnackbarService,
         { provide: Store },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        //{ provide: UnitService, useFactory: () => unitServiceStub },        
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
-      ]
+        //{ provide: UnitService, useFactory: () => unitServiceStub },
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UnitComponent);
     component = fixture.componentInstance;
-    allUnits = allUnitDtos.map(unitDto => {
+    allUnits = allUnitDtos.map((unitDto) => {
       const unitVM = new UnitVM();
       unitVM.loadFromDto(unitDto);
       return EditingUnitRow.fromUnitVM(unitVM, allUnitDtos);
@@ -197,18 +224,18 @@ describe('UnitComponent', () => {
     component.allUnits = [...allUnits];
     component.allUnitsDto = [...allUnitDtos];
     component.unitTypes = [
-      ...unitTypes.map(ut => {
+      ...unitTypes.map((ut) => {
         const utvm = new UnitTypeVM();
         utvm.loadFromDto(ut);
         return utvm;
-      })
+      }),
     ];
     component.unitSystems = [
-      ...unitSystems.map(us => {
+      ...unitSystems.map((us) => {
         const usvm = new UnitSystemVM();
         usvm.loadFromDto(us);
         return usvm;
-      })
+      }),
     ];
     fixture.detectChanges();
   });
@@ -223,7 +250,7 @@ describe('UnitComponent', () => {
     const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
       uom: [...allUnitDtos],
       unitType: unitTypes,
-      unitSystem: unitSystems
+      unitSystem: unitSystems,
     };
     const unitsFacade = TestBed.inject(UnitsFacade);
     const allUnits = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
@@ -234,7 +261,7 @@ describe('UnitComponent', () => {
     expect(component.unitTypes.length).toBe(unitTypes.length);
     expect(component.unitSystems.length).toBe(unitSystems.length);
   });
-///* rewrite these
+  ///* rewrite these
   it('should check ngOnInit calls - deletedUnit 1', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const snackbarService = TestBed.inject(SnackbarService);
@@ -389,11 +416,11 @@ describe('UnitComponent', () => {
     component.ngOnInit();
     expect(component.unitsLoaded).toBeFalsy();
   });
-//*/
+  //*/
   it('should check new row delete', () => {
     component.onNewRowDelete(allUnits[1]);
     expect(component.allUnits.length).toBe(7);
-    expect(component.allUnits.find(unit => unit.unit.id === '2')).toBeUndefined();
+    expect(component.allUnits.find((unit) => unit.unit.id === '2')).toBeUndefined();
   });
 
   it('should check unit cant delete ok click', () => {
@@ -473,8 +500,8 @@ describe('UnitComponent', () => {
     component.allUnits[0].unitInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     component.allUnits[0].unitInput.input = {
       nativeElement: {
-        focus: () => {}
-      }
+        focus: () => {},
+      },
     };
     component.allUnits[0].isCreateSave = true;
     component.setUpUnits([allUnitDtos[1]]);
@@ -514,7 +541,7 @@ describe('UnitComponent', () => {
     expect(component.allUnits[0].isCreateSave).toBeFalsy();
   });
 
-  it('should cover showSpaceOnNewRowError',()=>{
+  it('should cover showSpaceOnNewRowError', () => {
     component.showSpace = false;
     component.allUnits = allUnits;
     component.allUnits[component.allUnits.length - 1].divUnitRow = undefined;
@@ -525,5 +552,5 @@ describe('UnitComponent', () => {
     component.allUnits[component.allUnits.length - 1].divUnitRow = {} as HTMLElement;
     component.showSpaceOnNewRowError(true);
     expect(component.showSpace).toBeTruthy();
-  })
+  });
 });

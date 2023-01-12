@@ -12,7 +12,11 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { BomService, SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  BomService,
+  SxuiProjectsActions,
+  SxuiProjectsFacade,
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -112,7 +116,7 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
 
       declarations: [
         BomItemGridComponent,
@@ -376,7 +380,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
 
@@ -397,7 +401,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
 
@@ -415,7 +419,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -459,7 +463,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -509,7 +513,7 @@ describe('BomGridComponent', () => {
         );
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [testCase.item] } as any);
 
@@ -528,7 +532,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
       fixture.detectChanges();
@@ -549,7 +553,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
 
@@ -638,7 +642,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'123' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: '123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -670,7 +674,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -702,7 +706,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -909,7 +913,7 @@ describe('BomGridComponent', () => {
         ]);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         orderButtonToolbarItem.itemClicked({});
 
@@ -996,20 +1000,20 @@ describe('BomGridComponent', () => {
           sourcePrice: 100,
           unitPrice: 10,
           priceQuantity: 1,
-        }
+        },
       ];
 
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
       spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
         .withArgs(selectedRowsData[0])
-        .and.returnValue(5)
+        .and.returnValue(5);
 
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData,
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: 'bom-id-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1033,7 +1037,7 @@ describe('BomGridComponent', () => {
             unitPrice: 10,
             uom: 1,
             isDigital: true,
-          }
+          },
         ],
       });
     });
@@ -1080,7 +1084,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: 'bom-id-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1162,7 +1166,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
@@ -1197,7 +1201,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1229,7 +1233,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1265,7 +1269,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1297,7 +1301,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 

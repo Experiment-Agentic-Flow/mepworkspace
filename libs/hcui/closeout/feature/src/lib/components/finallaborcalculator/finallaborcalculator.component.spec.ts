@@ -16,29 +16,35 @@ describe('FinallaborcalculatorComponent', () => {
   let fixture: ComponentFixture<FinallaborcalculatorComponent>;
 
   const featureToggleData: any = {
-    TruEst_UKLicense: false
+    TruEst_UKLicense: false,
   };
 
   const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
-    }
+    },
   };
 
   @Component({ template: '', selector: 'mep-finallabordetail' })
   class FinallabordetailMockComponent {
     @Input() currencySymbol$: Observable<string>;
-    @Input() isV2Estimate:boolean;
+    @Input() isV2Estimate: boolean;
   }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      imports: [
+        DevextremeTestDoublesModule,
+        HttpClientTestingModule,
+        FeatureToggleModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -51,7 +57,7 @@ describe('FinallaborcalculatorComponent', () => {
       total: 0,
       directLaborTotalCost: 0,
       breakdownFactoringTotalCost: 0,
-      indirectLaborTotalCost: 0
+      indirectLaborTotalCost: 0,
     };
 
     fixture = TestBed.createComponent(FinallaborcalculatorComponent);
@@ -108,7 +114,7 @@ describe('FinallaborcalculatorComponent', () => {
     expect(component.featureFlagData$).toBeDefined;
 
     const emits = [];
-    component.featureFlagData$.subscribe(data => {
+    component.featureFlagData$.subscribe((data) => {
       emits.push(data);
     });
 
@@ -124,7 +130,7 @@ describe('FinallaborcalculatorComponent', () => {
     expect(overheadBox).not.toBe(null);
   });
 
-  it('should not update tax/overhead/markup from input change if already defined', () =>{
+  it('should not update tax/overhead/markup from input change if already defined', () => {
     var temp: LaborPricingModel = {
       subtotal: 0,
       tax: 1,
@@ -133,16 +139,16 @@ describe('FinallaborcalculatorComponent', () => {
       total: 0,
       directLaborTotalCost: 0,
       breakdownFactoringTotalCost: 0,
-      indirectLaborTotalCost: 0
+      indirectLaborTotalCost: 0,
     };
     component.laborPricingModel = temp;
     expect(component.laborPricingModel.tax).toBe(0);
 
-    temp.overhead = .5;
+    temp.overhead = 0.5;
     component.laborPricingModel = temp;
     expect(component.laborPricingModel.overhead).toBe(0);
 
-    temp.markup = .25;
+    temp.markup = 0.25;
     component.laborPricingModel = temp;
     expect(component.laborPricingModel.markup).toBe(0);
   });

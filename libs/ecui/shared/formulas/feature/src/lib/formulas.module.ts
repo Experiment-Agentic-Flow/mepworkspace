@@ -19,17 +19,11 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
-    SharedCostLibraryFeatureModule
+    TranslocoLocaleModule.forRoot(),
+    SharedCostLibraryFeatureModule,
   ],
-  declarations: [
-    FormulasComponent,
-    FormulaRowComponent,
-    EditFormulaComponent
-  ]
+  declarations: [FormulasComponent, FormulaRowComponent, EditFormulaComponent],
 })
-
 export class FormulasModule {
-  constructor() {
-  }
+  constructor() {}
 }

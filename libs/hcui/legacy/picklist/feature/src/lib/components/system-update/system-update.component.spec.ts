@@ -2,7 +2,10 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
-import { DevextremeTestDoublesModule, DxTextBoxTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxTextBoxTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -42,30 +45,28 @@ describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
-        declarations: [
-          SystemUpdateComponent,
-          MepMaterialInstallTestDoubleComponent,
-          MepColorSelectorTestDoubleComponent,
-          MeppicklisteditDoubleComponent,
-          MeppicklisteditJobItemDoubleComponent,
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          {
-            provide: DomSanitizer,
-            useValue: {
-              sanitize: () => 'safeString',
-              bypassSecurityTrustUrl: () => 'safeString',
-            },
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+      declarations: [
+        SystemUpdateComponent,
+        MepMaterialInstallTestDoubleComponent,
+        MepColorSelectorTestDoubleComponent,
+        MeppicklisteditDoubleComponent,
+        MeppicklisteditJobItemDoubleComponent,
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: DomSanitizer,
+          useValue: {
+            sanitize: () => 'safeString',
+            bypassSecurityTrustUrl: () => 'safeString',
           },
-        ],
-      }).compileComponents();
-    })
-  );
+        },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemUpdateComponent);

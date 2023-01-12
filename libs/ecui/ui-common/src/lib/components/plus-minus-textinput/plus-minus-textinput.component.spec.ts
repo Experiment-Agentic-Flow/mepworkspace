@@ -1,29 +1,26 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { RouterTestingModule } from "@angular/router/testing"
-import { FormsModule } from "@angular/forms";
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
-import { EventEmitter } from "@angular/core";
+import { PlusMinusTextInputComponent } from './plus-minus-textinput.component';
+import { EventEmitter } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
-import { TextInputLogic } from "../textinput/logic/text-input-logic";
+import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { KeyboardEventKey } from '../common/keyboard';
 
 describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
   let fixture: ComponentFixture<PlusMinusTextInputComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule,
-        TranslocoLocaleModule.init(),],
+      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -71,13 +68,13 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.onKeyUpPlus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.plusButtonDisabled).toBeFalsy();
 
-    component.textInput.value = "1";
+    component.textInput.value = '1';
     component.onKeyUp({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
     expect(component.textInput.hasValue).toBeTruthy();
 
-    component.textInput.value = "1";
+    component.textInput.value = '1';
     component.index = new EventEmitter();
-    const spy = spyOn(component.index, 'emit')
+    const spy = spyOn(component.index, 'emit');
     component.textInput.validatorBlur = () => true;
     component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
@@ -87,7 +84,7 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('on click minus', ()=> {
+  it('on click minus', () => {
     let event: KeyboardEvent;
     component.textInput.setValueDirect(1);
     component.incrementBy = 1;
@@ -96,7 +93,7 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.textInput.numberMinimumValue = 2;
     component.onClickMinus(event);
     fixture.detectChanges();
-    expect(component.textInput.hasValue).toBeTruthy();    
+    expect(component.textInput.hasValue).toBeTruthy();
 
     component.textInput.setValueDirect(24);
     component.incrementBy = 12;
@@ -112,7 +109,7 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.textInput.hasValue).toBeTruthy();
   });
 
-  it('on click plus', ()=> {
+  it('on click plus', () => {
     let event: KeyboardEvent;
     component.incrementBy = 12;
     component.textInput.setValueDirect(24);
@@ -122,7 +119,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
     component.onClickPlus(event);
     fixture.detectChanges();
-    expect(component.textInput.hasValue).toBeTruthy();    
+    expect(component.textInput.hasValue).toBeTruthy();
 
     component.textInput.setValueDirect(3);
     component.incrementBy = 1;
@@ -132,7 +129,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
     component.onClickPlus(event);
     fixture.detectChanges();
-    expect(component.textInput.hasValue).toBeTruthy();    
+    expect(component.textInput.hasValue).toBeTruthy();
 
     component.textInput.setValueDirect(NaN);
     component.onClickPlus(event);
@@ -146,11 +143,11 @@ describe(PlusMinusTextInputComponent.name, () => {
 
     component.onClickPlus(event);
     fixture.detectChanges();
-    expect(component.textInput.hasValue).toBeTruthy();  
+    expect(component.textInput.hasValue).toBeTruthy();
   });
 
   it('numericOnlyKeyPress & numericOnlyPaste', () => {
-    const event = { key: "a" } as KeyboardEvent;
+    const event = { key: 'a' } as KeyboardEvent;
     component.numericOnlyKeyPress(event);
     const dt1 = new DataTransfer();
     const event1 = new ClipboardEvent('paste', { clipboardData: dt1 });
@@ -160,30 +157,42 @@ describe(PlusMinusTextInputComponent.name, () => {
   });
 
   it('onButtonKeyPress', () => {
-    const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    const event = {
+      key: KeyboardEventKey.Delete,
+      preventDefault: () => {},
+      stopPropagation: () => {},
+    } as KeyboardEvent;
     const spy = spyOn(event, 'preventDefault');
     component.onButtonKeyPress(event);
     expect(spy).not.toHaveBeenCalled();
 
-    const event1 = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy1 = spyOn(event1, 'preventDefault')
+    const event1 = {
+      key: KeyboardEventKey.Space,
+      preventDefault: () => {},
+      stopPropagation: () => {},
+    } as KeyboardEvent;
+    const spy1 = spyOn(event1, 'preventDefault');
     component.onButtonKeyPress(event1);
     expect(spy1).toHaveBeenCalled();
 
-    const event2 = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy2 = spyOn(event2, 'preventDefault')
+    const event2 = {
+      key: KeyboardEventKey.Enter,
+      preventDefault: () => {},
+      stopPropagation: () => {},
+    } as KeyboardEvent;
+    const spy2 = spyOn(event2, 'preventDefault');
     component.onButtonKeyPress(event2);
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();
   });
 
   it('should focus on input', () => {
-    component.onFocus()
+    component.onFocus();
     expect(component.textInput.focused).toBeTruthy();
   });
 
   it('should focus out on input', () => {
-    component.onFocusOut()
+    component.onFocusOut();
     expect(component.textInput.focused).toBeFalsy();
   });
 });

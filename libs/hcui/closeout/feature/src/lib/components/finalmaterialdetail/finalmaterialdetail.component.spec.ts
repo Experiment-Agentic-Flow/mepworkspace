@@ -18,21 +18,20 @@ describe('FinalmaterialdetailComponent', () => {
   let component: FinalmaterialdetailComponent;
   let fixture: ComponentFixture<FinalmaterialdetailComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     subGroups$: of(),
-    updateSub() {}
-  }
+    updateSub() {},
+  };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule,TranslocoTestingModule, TranslocoLocaleModule.init() ],
-      declarations: [ FinalmaterialdetailComponent],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      declarations: [FinalmaterialdetailComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        { provide: Router, useValue: mockRouter }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: Router, useValue: mockRouter },
       ],
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

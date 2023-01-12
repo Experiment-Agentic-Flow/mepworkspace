@@ -3,7 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
-import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access'
+import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemsContainerComponent } from './wbs-items-container.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
@@ -16,10 +16,18 @@ import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-mod
 import { WbsItemsFacade } from '../../../../../data-access/src/lib/+state/wbs-items.facade';
 import { WorkBreakdownStructuresConfig } from '../../../../../data-access/src/lib/config/work-breakdown-structures.config';
 import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import {
+  BsConfirmModalComponent,
+  BsSimpleModalComponent,
+  MoreMenuComponent,
+  PrimaryButtonComponent,
+  TextInputComponent,
+  TextInputErrorComponent,
+  UiCommonModule,
+} from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
-import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -30,10 +38,10 @@ describe('WbsItemsContainerComponent', () => {
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of([]);
-    }
-  };  
+    },
+  };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
         return of(undefined);
@@ -45,7 +53,7 @@ describe('WbsItemsContainerComponent', () => {
         return of(undefined);
       },
       clearCreatedWbsItem: () => {},
-      clearUpdatedWbsItem: () => {}
+      clearUpdatedWbsItem: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -54,17 +62,21 @@ describe('WbsItemsContainerComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        TranslocoLocaleModule.forRoot(),
+        StoreModule.forRoot({}),
       ],
       declarations: [
         WbsComponent,
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, 
+        WbsSettingsLevelComponent,
         MockComponent(MoreMenuComponent),
-        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent,
+        TextInputComponent,
+        TextInputErrorComponent,
+        BsSimpleModalComponent,
+        BsConfirmModalComponent,
+        PrimaryButtonComponent,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -74,9 +86,9 @@ describe('WbsItemsContainerComponent', () => {
         { provide: SystemwbsesFacade },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
-        { provide: EstimatesConfig, useFactory: () => config }
-      ]
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        { provide: EstimatesConfig, useFactory: () => config },
+      ],
     }).compileComponents();
   });
 

@@ -28,15 +28,15 @@ describe('MyOrdersComponent', () => {
     });
 
     const orderServiceStub = MockService(OrderService, {
-      getOrderSummaries: () => EMPTY
+      getOrderSummaries: () => EMPTY,
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [MyOrdersComponent, MockComponent(OrderListGridComponent)],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        { provide: OrderService, useFactory: () => orderServiceStub }
+        { provide: OrderService, useFactory: () => orderServiceStub },
       ],
     }).compileComponents();
 
@@ -63,7 +63,7 @@ describe('MyOrdersComponent', () => {
         lastModifiedDate: new Date(),
         totalCost: 1,
         totalQuantity: 1,
-        status: OrderStatusEnum.Draft
+        status: OrderStatusEnum.Draft,
       } as OrderSummary;
 
       const mockOrderSummary2 = {
@@ -78,7 +78,7 @@ describe('MyOrdersComponent', () => {
         lastModifiedDate: new Date(),
         totalCost: 2,
         totalQuantity: 2,
-        status: OrderStatusEnum.Draft
+        status: OrderStatusEnum.Draft,
       } as OrderSummary;
 
       const mockOrderSummaries1 = {
@@ -87,8 +87,8 @@ describe('MyOrdersComponent', () => {
         totalPages: 2,
         totalItems: 2,
         pageNumber: 1,
-        pageSize: 2
-      } as Paginated<OrderSummary>
+        pageSize: 2,
+      } as Paginated<OrderSummary>;
 
       const mockOrderSummaries2 = {
         items: [mockOrderSummary1],
@@ -96,12 +96,12 @@ describe('MyOrdersComponent', () => {
         totalPages: 2,
         totalItems: 1,
         pageNumber: 2,
-        pageSize: 2
-      } as Paginated<OrderSummary>
+        pageSize: 2,
+      } as Paginated<OrderSummary>;
 
       const mockOrderSummaries3 = {
         items: [mockOrderSummary1, mockOrderSummary2, mockOrderSummary1],
-      } as Paginated<OrderSummary>
+      } as Paginated<OrderSummary>;
 
       const ordersFcade = TestBed.inject(OrdersFacade);
       const orderService = TestBed.inject(OrderService);

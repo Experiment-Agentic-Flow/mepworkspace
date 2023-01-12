@@ -70,10 +70,7 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    ConstructionContentHomeComponent
-  ],
+  declarations: [AppComponent, ConstructionContentHomeComponent],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,
@@ -124,7 +121,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
