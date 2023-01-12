@@ -28,6 +28,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 import { AssembliesGuard } from './services/assemblies.guard';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 @NgModule({
   imports: [
@@ -51,6 +52,7 @@ import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
     AngularSvgIconModule,
     FlexLayoutModule,
     DxTooltipModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [
     FolderTreeComponent,
