@@ -56,7 +56,7 @@ describe('BomComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  ['/orders/myorders', '/orders/orderlist'].forEach((route) => {
+  ['/orders/myorders', '/orders/orderlist', '/ORDERS/MYORDERS', '/ORDERS/ORDERLIST'].forEach((route) => {
     it(`should set displayBreadcrumb to false when route is ${route}`, () => {
       const router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
