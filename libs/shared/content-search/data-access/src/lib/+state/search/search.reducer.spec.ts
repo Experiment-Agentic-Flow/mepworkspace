@@ -160,7 +160,7 @@ describe('Content Search Reducer', () => {
   describe('cancelSearch', () => {
     it('should clear the existing search term in state', () => {
       const initialState: SearchState = <any>{ searchTerm: 'search-term-1' };
-      const action = SearchActions.cancelSearch();
+      const action = SearchActions.searchCancelled#();
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.searchTerm).not.toBe(initialState.searchTerm);
@@ -169,7 +169,7 @@ describe('Content Search Reducer', () => {
 
     it('should update the searching flag as NOT in progress', () => {
       const initialState: SearchState = <any>{ isSearching: true };
-      const action = SearchActions.cancelSearch();
+      const action = SearchActions.searchCancelled#();
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.isSearching).toBeFalsy();
@@ -182,7 +182,7 @@ describe('Content Search Reducer', () => {
         selectedSearchResultsKeys: ['existing-result'],
         totalResultsCount: 10,
       };
-      const action = SearchActions.cancelSearch();
+      const action = SearchActions.searchCancelled#();
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState).toEqual(jasmine.objectContaining(defaultSearchResultsState));

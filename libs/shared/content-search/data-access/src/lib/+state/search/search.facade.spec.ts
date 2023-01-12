@@ -128,7 +128,7 @@ describe('SearchFacade', () => {
 
       subject.cancelSearch();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.cancelSearch());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.searchCancelled#());
     });
   });
 

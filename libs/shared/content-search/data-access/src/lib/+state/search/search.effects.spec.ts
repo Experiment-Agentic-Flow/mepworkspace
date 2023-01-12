@@ -273,7 +273,7 @@ describe('Search Effects:', () => {
 
           // Assert
           expect(emits.length).toEqual(1);
-          expect(emits[0]).toEqual({ scopeKey, ...SearchActions.cancelSearch() });
+          expect(emits[0]).toEqual({ scopeKey, ...SearchActions.searchCancelled#() });
         }));
       });
 
@@ -572,7 +572,7 @@ describe('Search Effects:', () => {
           expect(emits.length).toEqual(1);
           expect(emits[0]).toEqual({
             scopeKey,
-            ...SearchActions.cancelSearch(),
+            ...SearchActions.searchCancelled#(),
           });
         }));
       });
