@@ -65,6 +65,7 @@ export class TableComponent implements OnInit {
   @Input() getRowInfo: TableGetRowInfo;
   @Input() findState: FindState;
   @Input() breadcrumbItems: BreadcrumbItem[] = [];
+  @Input() simulateNextInputControlOnEnter = false;
 
   initialSortFieldName: string;
   @Input('initialSortFieldName') set setInitialSortFieldName(value: string) {
@@ -118,6 +119,7 @@ export class TableComponent implements OnInit {
   @Output() rowClick = new EventEmitter<{row: {id: string}, textInputFieldName?: string}>();
   @Output() rowDoubleClick = new EventEmitter<{row: {id: string}}>();
   @Output() nonRowClick = new EventEmitter();
+  @Output() isRowHasError = new EventEmitter<boolean>();
 
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onMoreMenuItem = new EventEmitter<{ row: {id: string}, menuItem: string }>();
@@ -630,30 +632,33 @@ export class TableComponent implements OnInit {
       if (this.disabled)
         return true;
 
-      for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
-        let logic = this.getTextLogic(rowIndex, columnIndex);
-        if ( ! logic)
-            return false;
+    for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
+      let logic = this.getTextLogic(rowIndex, columnIndex);
+      if ( ! logic) 
+      return false;
 
-        let thisCellHasAnError = !!logic.errorCode;
-        if (thisCellHasAnError)
-            return false;
+      let thisCellHasAnError = !!logic.errorCode;
+      if (thisCellHasAnError)
+        return false;
       }
 
-      const anyRowErrors = this._rowCollection.any(elem => {
-          let rowIndex = this._rowCollection.indexOf(elem);
-          for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
-            let logic = this.getTextLogic(rowIndex, columnIndex);
-            let thisCellHasAnError = logic ? !!logic.errorCode : false;
-            if (thisCellHasAnError)
-                return true;
-          }
-          return false;
-        });
+    const anyRowErrors = this._rowCollection.any(elem => {
+      let rowIndex = this._rowCollection.indexOf(elem);
+      for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
+        let logic = this.getTextLogic(rowIndex, columnIndex);
+        let thisCellHasAnError = logic ? !!logic.errorCode : false;
+        if (thisCellHasAnError) {
+          this.isRowHasError.emit(true);
+          return true;
+        }
+      }
+      this.isRowHasError.emit(false);
+      return false;
+    });
 
-      const disableThisRow = anyRowErrors;
-      
-      return disableThisRow;
+    const disableThisRow = anyRowErrors;
+
+    return disableThisRow;
   }
 
 }
