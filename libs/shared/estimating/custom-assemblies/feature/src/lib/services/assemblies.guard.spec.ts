@@ -5,7 +5,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/applic
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { AssembliesGuard, StateService } from '../..';
+import { AssembliesFeatureConfig, AssembliesGuard, StateService } from '../..';
 
 describe('AssembliesGuard  Guard', () => {
   let subject: AssembliesGuard;
@@ -20,11 +20,19 @@ describe('AssembliesGuard  Guard', () => {
       applicationSettings$: of({}),
     } as StateService;
 
+    const config: AssembliesFeatureConfig = {
+      regionsIndustriesConfig: {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AssembliesGuard,
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AssembliesFeatureConfig, useFactory: () => config },
       ],
     });
 
@@ -54,7 +62,12 @@ describe('AssembliesGuard  Guard', () => {
         isEditMode: false,
         selectedIndustries: [testCase.industry],
       });
-      stateService.regionsIndustriesConfig = <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] };
+
+      const config: AssembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+      config.regionsIndustriesConfig = {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      };
 
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{};
@@ -81,7 +94,12 @@ describe('AssembliesGuard  Guard', () => {
         isEditMode: false,
         selectedIndustries: [testCase.industry],
       });
-      stateService.regionsIndustriesConfig = <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] };
+
+      const config: AssembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+      config.regionsIndustriesConfig = {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      };
 
       const emits = [];
       const expected$ = hot('d|', { d: '' });
