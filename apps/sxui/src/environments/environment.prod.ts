@@ -17,6 +17,7 @@ export const environment: IEnvironment = {
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
   distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
+  distributorIntegrationURI: 'https://cloud.api.trimble.com/topaz/distributor-integration',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://services.trimbleplatform.com/extendedprojects',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',

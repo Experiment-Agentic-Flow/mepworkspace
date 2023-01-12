@@ -7,7 +7,7 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -44,6 +44,7 @@ export class SharedAnnotationStateService extends StateService {
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
+  featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
@@ -75,8 +76,8 @@ export class SharedAnnotationStateService extends StateService {
   setSelectedSearchId(searchId: string) {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
-  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
-    this.autocountFacade.updateSelectedMatches(selectedMatches);
+  updateSelectedMatches(matchSelections: MatchSelection[]) {
+    this.autocountFacade.updateSelectedMatches(matchSelections);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -138,6 +139,9 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
     );
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {

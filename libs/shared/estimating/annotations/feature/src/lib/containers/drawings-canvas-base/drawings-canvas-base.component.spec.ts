@@ -55,7 +55,7 @@ import {
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -66,6 +66,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -267,6 +268,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
+      featureSaveOverlays$: of(false),
       selectedOrDefaultStyle$: of({}),
       canvasSettings$: of({
         verticalLength: 'Adder',
@@ -381,6 +383,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockDirective(SpinnerDirective),
+        MockDirective(AutoSelectDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
@@ -961,7 +964,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = "Elevation";
         component.adderOrElevationValue = 25;
 
@@ -971,7 +974,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = "Elevation";
         component.adderOrElevationValue = null;
 
@@ -981,7 +984,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = "Elevation";
         component.adderOrElevationValue = 0;
 
@@ -991,7 +994,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
+        spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = "Adder";
         component.adderOrElevationValue = 25;
 
@@ -1537,10 +1540,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should open the drawing compare dialog if command is canvasDrawingCompare', () => {
-        spyOn(component, 'showDrawingComparePopup');
+      it('should open the drawing compare if command is canvasDrawingCompare', () => {
+        spyOn(component, 'showDrawingCompare');
         component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.showDrawingComparePopup).toHaveBeenCalled();
+        expect(component.showDrawingCompare).toHaveBeenCalled();
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
@@ -1920,13 +1923,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    describe('showDrawingComparePopup()', () => {
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays on', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(true);
+      });
+
+      it('should open the drawing compare side panel', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+
+        component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
+        fixture.detectChanges();
+
+        component.showDrawingCompare();
+
+        expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(true);
+      });
+    });
+
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays off', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(false);
+      });
+
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
 
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
@@ -1941,12 +1970,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(2);
         expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
       });
@@ -1957,7 +1988,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.drawingCompareList.length).toBe(0);
@@ -1973,12 +2004,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(0);
       });
     });
@@ -4055,6 +4088,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
     });
+
+    it('should set isAutoCountSearchPopupShown to false', () => {
+      component.onCloseAutoCountSearchPattern(undefined);
+
+      expect(component.isAutoCountSearchPopupShown).toEqual(false);
+    });
   });
 
   describe('onEditPrimarySearch', () => {
@@ -4722,7 +4761,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         className: 'match1',
         selected: false,
       };
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: 'search-Id1',
           className: 'match1',
@@ -5101,7 +5140,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onHoverPanelEvent(data);
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
     });
-    
+
     it('should call onNavigateToLinkedView with data', () => {
       const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
       const changeSpy = spyOn(component, 'onNavigateToLinkedView');
@@ -5263,6 +5302,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
+    });
+  });
+
+  describe('onShown', () => {
+    it('should set isAutoCountSearchPopupShown to true', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      popup.onShown.emit();
+
+      expect(component.isAutoCountSearchPopupShown).toEqual(true);
     });
   });
 });

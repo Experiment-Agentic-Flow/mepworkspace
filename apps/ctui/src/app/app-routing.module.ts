@@ -11,11 +11,12 @@ import {
   AssembliesComponent,
   AssembliesGuard,
   AssemblyBuilderComponent,
-  AssemblyItemsResolverService,
+  AssemblyBuilderGuard,  
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 const routes: Routes = [
   { path: '', redirectTo: 'assemblies', pathMatch: 'full' },
@@ -36,7 +37,7 @@ const routes: Routes = [
     },
   },
   {
-    path: 'assemblies',
+    path: ROUTE_PATHS.ASSEMBLIES,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
     component: AssembliesComponent,
     data: {
@@ -51,8 +52,9 @@ const routes: Routes = [
     },
   },
   {
-    path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, AssemblyBuilderGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -63,23 +65,8 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'apiError/accessDenied' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
-  },
-  {
-    path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
-    component: AssemblyBuilderComponent,
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isGainsightHidden: false,
-        isUserSettingsHidden: false,
-        isApplicationIconInteractive: true,
-      } as TopBarElements,
-      isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'apiError/accessDenied' },
-    },
-    resolve: { AssemblyItemsResolverService },
   },
   {
     path: 'customers',

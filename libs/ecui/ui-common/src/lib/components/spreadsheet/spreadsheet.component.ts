@@ -10,8 +10,8 @@ import { FlexGridUpdatableWrapper } from './view/flexgrid-updatable-wrapper';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
-import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType } from '@hcworkspace/ecui/utils-common';
+import { UserAppDataViewModel, UserAppSettingsGridSettings, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType, FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
 import { PrintOptionComponent } from './print-option/print-option.component';
@@ -39,6 +39,8 @@ import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src
 import { GridOptions, RowHeight } from './grid-options-popup.component';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
 import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
+import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
 
 export interface AutoCompleteCustomEditor {
   getTextLogic: (fieldName: string) => TextInputLogic;
@@ -121,6 +123,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   public columnCommandExecuter: SpreadsheetColumnCommandExecuter;
 
   rowHeightBase = 38; //cell padding and margins are calculated based on this magic number
+  gridSettings:UserAppSettingsGridSettings;
 
   setGridOptions(gridOptions: GridOptions) {
     if (gridOptions.rowHeight == RowHeight.thin) {
@@ -135,16 +138,19 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
     //this.viewState.invalidateGrid();
 
-    if (!this.userAppData.value.gridSettings) {
-      this.userAppData.value.gridSettings = {gridOptions};
+    if (!this.gridSettings) {
+      this.gridSettings = {gridOptions};
     }
 
-    this.userAppData.value.gridSettings.gridOptions = gridOptions;
-    this.stateService.saveUserSettings(this.userAppData.toDto());
+    this.gridSettings.gridOptions = gridOptions;
+
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.gridSettings = this.gridSettings;
+    this.userAppSettingManager.setSettingByKeys(userDataModelValue.gridSettings.gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings")+'.'+FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));    
   }
   
   getGridOptions(): GridOptions {
-    return this.userAppData.value.gridSettings.gridOptions;
+    return this.gridSettings?.gridOptions;
   }
 
   //isClipboardDeleteEnabled: boolean = true;
@@ -167,7 +173,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private licenseFacade: LicenseFacade,
     //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
-    private stateService: StateService
+    private stateService: StateService,
+    private userAppSettingManager: UserAppSettingManager,
   ) {
 
     if (this.stateService) {
@@ -487,10 +494,16 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       this.handleClipboard();
     }
 
-    const gridOptions = this.userAppData?.value?.gridSettings?.gridOptions;
-    if (gridOptions) {
-      this.setGridOptions(gridOptions);
-    }
+    this.userAppSettingManager
+    .getSettings()
+    .pipe(take(1))
+    .subscribe((userDataModelValue) => {
+      this.gridSettings = userDataModelValue?.gridSettings;
+      if (this.gridSettings && this.gridSettings?.gridOptions) {
+        this.setGridOptions(this.gridSettings.gridOptions);
+      }
+    });    
+   
   }
 
   handleClipboard() {
@@ -1180,8 +1193,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           if (this.isChoosable && this.isChoosable(dataItem, columnInfo.fieldName).isChoosableColumn) {
             if (isF2) {
               this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex});
-            }
-            break;
+            } else if ( ! this.isAutoCompleteEditor(columnInfo)) 
+              break;
           }
 
           if (this.isAutoCompleteEditor(columnInfo) && isF2) {

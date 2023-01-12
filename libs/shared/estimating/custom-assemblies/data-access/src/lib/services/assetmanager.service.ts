@@ -1,9 +1,8 @@
-import { Inject, Injectable } from '@angular/core';
 import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { Subject, from, Observable, of } from 'rxjs';
-
+import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/creator-craft-table';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
+import { Inject, Injectable } from '@angular/core';
+import { Subject, from, Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -11,11 +10,13 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   private updatedItemsSubject = new Subject<Item[]>();
   updatedItems$ = this.updatedItemsSubject.asObservable();
+  assemblyIsSaved$ = this.assetManager.assemblySaved$;
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  createAssembly() {
-    return from(this.assetManager.createAssembly());
+  createAssembly(): Observable<boolean> {
+    this.assetManager.createAssembly();
+    return of(true);
   }
 
   // the subscribe should be done after createAssembly or openAssembly
@@ -55,8 +56,21 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  saveAssembly(name: string, folderId: string, userName: string, accessToken: string): Observable<Assembly> {
-    return from(this.assetManager.saveAssembly(name, folderId, userName, accessToken));
+  saveAssembly(
+    name: string,
+    folderId: string,
+    userName: string,
+    accessToken: string,
+    fileName?: string
+  ): Observable<Assembly> {
+    const assemblyData: AssetData = {
+      assetName: name,
+      parentFolderId: folderId,
+      userName,
+      fileName,
+    };
+
+    return from(this.assetManager.saveAssembly(assemblyData, accessToken));
   }
 
   openAssembly(id: string, accessToken: string) {
@@ -81,7 +95,8 @@ export class AssetManagerService {
   }
 
   //clears the database and stops the notifications
-  clearInMemoryDatabase() {
+  clearInMemoryDatabase(): Observable<boolean> {
     this.assetManager.clearInMemoryDatabase();
+    return of(true);
   }
 }

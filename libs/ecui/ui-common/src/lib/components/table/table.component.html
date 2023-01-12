@@ -137,7 +137,7 @@
           cdkDrag
 
           [cdkDragDisabled]="!isDraggable(rowIndex)"
-          class="useEllipses"
+          class="ellipses"
           cdkDragLockAxis="y"
           (click)="onRowClick($event, row)"
           (dblclick)="onDoubleClick($event, row)"
@@ -193,7 +193,7 @@
                 [escapeKeyReverts]="true"
                 [restoreFocusOnError]="false"
                 [inheritBackground]="false"
-                [simulateNextInputControlOnEnter]="false"
+                [simulateNextInputControlOnEnter]="simulateNextInputControlOnEnter"
                 [isBubbleErrorToolTip]="true"
                 (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
                 (focus)="textInputFocus(rowIndex, columnIndex)"

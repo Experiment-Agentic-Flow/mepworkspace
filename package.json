@@ -84,7 +84,7 @@
     "@technology/web3d-plugin-grid": "file:trimble-creator/web3d-plugin-grid-3.0.4016.tgz",
     "@technology/web3d-plugin-materia": "file:trimble-creator/web3d-plugin-materia-3.0.4016.tgz",
     "@technology/web3d-plugin-trimbim": "file:trimble-creator/web3d-plugin-trimbim-3.0.4016.tgz",
-    "@trimble-creator/creator-craft-table": "file:trimble-creator/trimble-creator-creator-craft-table-0.0.1.tgz",
+    "@trimble-creator/creator-craft-table": "file:trimble-creator/trimble-creator-creator-craft-table-0.0.2.tgz",
     "@trimbleinc/modus-bootstrap": "1.4.0",
     "@twebcomponents/tc-emb-api": "file:./tc-emb-api",
     "@types/fabric": "4.5.6",

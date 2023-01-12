@@ -11,7 +11,9 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assemblies-takeoff',
@@ -45,7 +47,7 @@ export class AssembliesTakeoffComponent {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item) => {
-      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
+      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey as Catalog);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });
@@ -89,8 +91,8 @@ export class AssembliesTakeoffComponent {
     this.takeoffQuantityCleared.emit(e);
   }
 
-  onTakeoffItemCommitted() {
-    this.takeoffCommitted.emit();
+  onTakeoffItemCommitted(e: TakeoffCommittedEventArgs) {
+    this.takeoffCommitted.emit(e);
   }
 
   onTakeoffItemCancelled() {

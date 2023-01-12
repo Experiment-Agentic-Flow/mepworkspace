@@ -9,7 +9,8 @@
       "search": "Rechercher",
       "clear": "Supprimer",
       "searchTermRequired": "Le terme recherché est requis",
-      "filterIconTooltip": "Filtrer les résultats"
+      "filterIconTooltip": "Filtrer les résultats",
+      "filterIconDisabledTooltip": "Les filtres ne sont pas disponibles pour les résultats de recherche par catégorie"
     },
     "searchResults": {
       "noResultsText": "Aucun résultat trouvé",
@@ -22,7 +23,8 @@
       "applyFilters": "Appliquer les filtres",
       "apply": "Appliquer",
       "cancel": "Annuler",
-      "close": "Fermer"
+      "close": "Fermer",
+      "showMore": "Montre plus"
     },
     "appliedResultFilterPanel": {
       "filtersApplied": "Filtres appliqués",
