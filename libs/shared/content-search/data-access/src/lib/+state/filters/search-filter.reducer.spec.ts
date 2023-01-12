@@ -172,7 +172,7 @@ describe('Search Filter Reducer', () => {
           ...initialFilterState,
           isLoadingFilters: true,
         };
-        const newState = searchFilterReducer(initialState, SearchActions.cancelSearch());
+        const newState = searchFilterReducer(initialState, SearchActions.searchCancelled#());
         expect(newState.isLoadingFilters).toBeFalsy();
       });
 
@@ -181,7 +181,7 @@ describe('Search Filter Reducer', () => {
           ...initialFilterState,
           selectedFilterKeys: ['filter-key'],
         };
-        const newState = searchFilterReducer(initialState, SearchActions.cancelSearch());
+        const newState = searchFilterReducer(initialState, SearchActions.searchCancelled#());
 
         expect(newState.selectedFilterKeys).toEqual([]);
       });

@@ -247,7 +247,7 @@ describe('Search Filter Effects', () => {
       actions$.next(SearchProviderActions.searchProviderSelected({ providerId: 'mock-provider-b' }));
       tick(51);
 
-      expect(emits[1]).toEqual({ scopeKey, ...SearchActions.cancelSearch()});
+      expect(emits[1]).toEqual({ scopeKey, ...SearchActions.searchCancelled#()});
     }));
   });
 
@@ -350,7 +350,7 @@ describe('Search Filter Effects', () => {
         actions$.next(SearchProviderActions.searchProviderSelected({ providerId: 'mock-provider' }));
         tick(51);
 
-        expect(emits[1]).toEqual({ scopeKey, ...SearchActions.cancelSearch()});
+        expect(emits[1]).toEqual({ scopeKey, ...SearchActions.searchCancelled#()});
       }));
 
       it('should not emit anything if hasChildren of the filter is false', () => {

@@ -6,6 +6,7 @@ import * as SearchActions from './search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
 import * as ResultFilterActions from '../result-filter/result-filter.actions';
+import * as FilterActions from '../filters/search-filter.actions';
 import { SearchProviderFacade } from '../providers/search-provider.facade';
 import { SearchFacade } from './search.facade';
 import { PagedSearchParams } from '../../models/search-params';
@@ -28,9 +29,14 @@ export class SearchEffects extends ScopedEffects {
   }
 
   cancelSearch$ = this.scopeActions$.pipe(
-    ofType(SearchActions.searchTermUpdated, SearchProviderActions.searchProviderSelected, SearchActions.clearState),
+    ofType(
+      SearchActions.searchTermUpdated,
+      SearchProviderActions.searchProviderSelected,
+      SearchActions.clearState,
+      FilterActions.filterCategoriesSelected
+    ),
     filter((action) => action.type !== SearchActions.searchTermUpdated.type || !action.searchTerm),
-    mapTo(SearchActions.cancelSearch())
+    mapTo(SearchActions.searchCancelled())
   );
 
   pagedSearch$ = this.createScopedEffect(() =>

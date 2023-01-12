@@ -22,17 +22,17 @@ export class SearchFilterEffects extends ScopedEffects {
   }
   
   cancelLoadFilterCategories$ = this.scopeActions$.pipe(
-    ofType(SearchProviderActions.searchProviderSelected),
+    ofType(SearchProviderActions.searchProviderSelected, SearchActions.searchTermUpdated),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
     filter(([,selectedProvider]) => !selectedProvider.searchAdapter.filterCategoriesSupported),
-    mapTo(SearchActions.cancelSearch())
+    mapTo(SearchFilterActions.categorySearchCancelled())
   );
 
   cancelLoadFilterSubCategories$ = this.scopeActions$.pipe(
-    ofType(SearchProviderActions.searchProviderSelected),
+    ofType(SearchProviderActions.searchProviderSelected, SearchActions.searchTermUpdated),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
     takeUntil(this.unsubscribe),
-    mapTo(SearchActions.cancelSearch())
+    mapTo(SearchFilterActions.categorySearchCancelled())
   );
 
   beginFilterSearch$ = this.createScopedEffect(() =>

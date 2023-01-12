@@ -60,6 +60,13 @@ const reducer = createReducer<SearchFilterState>(
       selectedFilterKeys: [...action.selectedFilterIds],
     };
   }),
+  on(SearchFilterActions.categorySearchCancelled, SearchActions.searchTermUpdated, (state, action) => {
+    return {
+      ...state,
+      selectedFilterKeys: [],
+      isLoadingFilters: false
+    };
+  }),
 
   // Non filter actions
   on(SearchActions.clearState, SearchProviderActions.searchProviderSelected, (state, action) => {
@@ -67,13 +74,7 @@ const reducer = createReducer<SearchFilterState>(
       ...initialFilterState,
     };
   }),
-  on(SearchActions.cancelSearch, (state, action) => {
-    return {
-      ...state,
-      selectedFilterKeys: [],
-      isLoadingFilters: false
-    };
-  }),
+ 
 );
 
 /**

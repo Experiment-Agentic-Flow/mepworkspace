@@ -68,7 +68,7 @@ const reducer = createReducer<SearchState>(
       isSearching: false,
     };
   }),
-  on(SearchActions.cancelSearch, (state, action) => {
+  on(SearchActions.searchCancelled, (state, action) => {
     return {
       ...state,
       ...defaultSearchResultsState,
@@ -112,7 +112,7 @@ const reducer = createReducer<SearchState>(
       selectedSearchResultsKeys: [],
     };
   }),
-  on(SearchActions.cancelSearch, (state, action) => {
+  on(SearchActions.searchCancelled, (state, action) => {
     return {
       ...state,
       ...defaultSearchResultsState,

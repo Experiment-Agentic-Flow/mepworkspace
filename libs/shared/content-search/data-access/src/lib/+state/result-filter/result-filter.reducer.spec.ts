@@ -289,7 +289,7 @@ describe('Result Filter Reducer', () => {
           isPanelOpen: true,
           selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
-        const action = SearchActions.cancelSearch();
+        const action = SearchActions.searchCancelled#();
         const newState = resultFilterReducer(initialState, action);
 
         expect(newState).toEqual(initialResultFilterState);

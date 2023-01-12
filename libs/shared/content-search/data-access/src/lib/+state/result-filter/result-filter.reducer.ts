@@ -78,7 +78,7 @@ const reducer = createReducer<ResultFilterState>(
       };
     }
   }),
-  on(SearchProviderActions.searchProviderSelected, SearchActions.cancelSearch, SearchActions.clearState, () => {
+  on(SearchProviderActions.searchProviderSelected, SearchActions.searchCancelled, SearchActions.clearState, () => {
     return {
       ...initialResultFilterState,
     };
