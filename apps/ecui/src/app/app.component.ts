@@ -157,7 +157,7 @@ export class AppComponent implements OnInit {
     private estimatesFacade: EstimatesFacade,
     private userAppSettingManager: UserAppSettingManager
   ) {
-    this.labEqDatabaseURL = "/labor/table";
+    this.labEqDatabaseURL = "/labor/tables";
     this.labEqRateTableURL = "/labor/ratetable";
     this.estimateOpenedURL = '/estimates/';
     this.estimateURL = '/estimates';
@@ -195,7 +195,9 @@ export class AppComponent implements OnInit {
       } else {
         this.featureMenuItems.remove(drawingsMenu);
       }
-      this.setTitleBarItem(undefined);
+
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+        this.setTitleBarItem(undefined);
     });
 
     router.events.subscribe((event) => {
@@ -203,6 +205,20 @@ export class AppComponent implements OnInit {
         localStorage.setItem(this.browserRefresh, JSON.stringify(!router.navigated));
       }
     });
+  }
+
+  titleBarItemChanged(titleBarItem) {
+    this.setTitleBarLabels();
+    this.setTitleBarItem(titleBarItem);
+  }    
+
+  titleBarItemNameChange(nameAndId: {id: string, name: string}) {
+    if (this.allTitleBarItems && nameAndId) {
+      const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
+      if (me) {
+        me.name = nameAndId.name;
+      }
+    }
   }
 
   ngOnInit() {
@@ -370,33 +386,17 @@ export class AppComponent implements OnInit {
     });
 */
 
-    this.titleBarService.allTitleBarItems$.subscribe((allTitleBarItems) => {
+    this.titleBarService.allTitleBarItems$.pipe(takeUntil(this.unsubscribe)).subscribe((allTitleBarItems) => {
       this.allTitleBarItems = allTitleBarItems;
     });
 
-    this.titleBarService.titleBarItemName$.subscribe((nameAndId) => {
-      if (this.allTitleBarItems && nameAndId) {
-        const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
-        if (me) {
-          me.name = nameAndId.name;
-        }
-      }
+    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
+      this.titleBarItemNameChange(nameAndId);
     });
 
-    this.titleBarService.titleBarItem$.subscribe((titleBarItem) => {
-      if (titleBarItem) {
-        if (this.titleBarService.titleBarMode === TitleBarMode.LabEqRateTable) {
-          const labEqRateTable = titleBarItem as LabEqRateTable;
-          const copy = {} as TitleBarItem;
-          copy.id = labEqRateTable.id;
-          copy.name = labEqRateTable.databaseName + "  >  " + labEqRateTable.name;
-          titleBarItem = copy;
-        }
-        
-        this.setTitleBarLabels();
-        this.setTitleBarItem(titleBarItem);
-      }
-    });    
+    this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {
+      this.titleBarItemChanged(titleBarItem);
+    });
 
     this.utilityService.signOut$.subscribe((data) => {
       if (data) {
@@ -439,32 +439,41 @@ export class AppComponent implements OnInit {
     }
   }
 
-  switchTitleBarItem(id: string) {
+  navigateThen(url: string, optThen: () => void, testing = false) {
+    if ( ! testing)
+      this.router.navigate([url]).then(() => optThen());
+    else
+      optThen();
+  }
+
+  switchTitleBarItem(id: string, testing = false) {
     if (id) {
       const titleBarMode = this.titleBarService.titleBarMode;
       
       if (titleBarMode === TitleBarMode.Estimate) {
         const url = this.estimateURL + "/" + id;
         this.setEstimateId(id);
-        this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));    
+        this.navigateThen(url, () => this.titleBarService.selectTitleBarItem(id), testing);    
       } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
         const url = this.labEqRateTableURL + "/" + id;
-        this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));    
+        this.navigateThen(url, () => this.titleBarService.selectTitleBarItem(id), testing);    
       } else if (titleBarMode === TitleBarMode.LabEqDatabase) {
         const url = this.labEqDatabaseURL + "/" + id;
-        this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));    
+        this.navigateThen(url, () => this.titleBarService.selectTitleBarItem(id), testing);    
       }
     }
   }
 
-  returnToParent() {
+  returnToParent(testing = false) {
     const titleBarMode = this.titleBarService.titleBarMode;
     if (titleBarMode === TitleBarMode.Estimate) {
       const estimate = this.titleBarItem as Estimate;
-      this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
+      if (estimate && ! testing)
+        this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
     } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
       const labEqRateTable = this.titleBarItem as LabEqRateTable;
-      this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}/estimates`]);
+      if (labEqRateTable && ! testing)
+        this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}/estimates`]);
     }
   }
 
@@ -477,7 +486,7 @@ export class AppComponent implements OnInit {
   }
 
   setTitleBarItem(titleBarItem: TitleBarItem) {
-    if (titleBarItem && this.router.url.includes(titleBarItem.id)) {
+    if (titleBarItem && (this.router.url.includes(titleBarItem.id) || ! titleBarItem.id)) {
       // && !this.router.url.includes('addons')) {
       this.titleBarItem = titleBarItem;
       //} else if (this.router.url.includes('addons')) {
@@ -651,8 +660,8 @@ export class AppComponent implements OnInit {
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimateId", this.titleBarItem.id);
-      localStorage.setItem(this.titleBarItem.id + "-parentTabId", this.multiWindowService.id);
+      localStorage.setItem("estimateId", this.estimateId);
+      localStorage.setItem(this.estimateId + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, '_blank');
     }
@@ -667,6 +676,10 @@ export class AppComponent implements OnInit {
   setLanguage(lang: string) {
     this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+  }
+
+  setTitleBarMode(titleBarMode: TitleBarMode) {
+    this.titleBarService.titleBarMode = titleBarMode;
   }
 
   setTitleBarLabels() {
