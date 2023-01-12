@@ -709,7 +709,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.annotationId = null;
         variable.drawingId = null;
 
-        this.doCheckUnlinkedVariables();
+       // this.doCheckUnlinkedVariables();
 
         if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
           this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;

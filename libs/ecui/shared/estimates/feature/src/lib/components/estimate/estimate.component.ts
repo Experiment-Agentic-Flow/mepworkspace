@@ -219,6 +219,7 @@ import * as cloneDeep from 'lodash/cloneDeep';
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { ChooseCrewComponent } from '../../../../../../labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
 import { CostItem } from '../../data/CostItem';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -3758,6 +3759,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       newCanvasLink.drawingId = newChange.drawingId;
       newCanvasLink.variableId = newChange.variable.id;
       newCanvasLink.variableName = newChange.variable.name;
+
+      if(newCanvasLink.annotationId === null) {
+        let unlinkTakeoffIds: UnlinkTakeoffId[] = [];
+        this.estimate.estimateItems.forEach((estimateItem) => {
+          if (Object.keys(estimateItem.canvasLinks).length >= 1) {
+            Object.values(estimateItem.canvasLinks).forEach((value) => {
+              if (oldCanvasLink.annotationId === value.annotationId) {
+                unlinkTakeoffIds.push({takeoffId: estimateItem.takeoffId, groupId: oldCanvasLink.annotationId});
+              }
+            });
+          }
+        })
+
+        if (unlinkTakeoffIds.length === 1) {
+          this.stateService.unlinkTakeoffs(unlinkTakeoffIds);
+        }
+      }
 
       this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
 
