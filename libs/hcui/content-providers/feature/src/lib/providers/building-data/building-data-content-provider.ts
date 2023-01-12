@@ -21,7 +21,7 @@ import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class BuildingDataContentProvider implements ContentProvider {
-  providerKey = 'building-data';
+  providerKey = Catalog.BuildingData;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(

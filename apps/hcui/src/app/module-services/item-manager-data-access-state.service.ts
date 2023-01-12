@@ -1,12 +1,21 @@
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/item-manager/data-access';
 import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class ItemManagerDataAccessStateService extends StateService {
-  constructor(private luckinsService: LuckinsSearchService) {
+  region$: Observable<Region>;
+  isTopazDiscoveryEnabled$: Observable<boolean>;
+
+  constructor(private luckinsService: LuckinsSearchService, private applicationSettingsFacade: ApplicationSettingsFacade,  private licenseFacade: LicenseFacade,) {
     super();
+
+    this.region$ = this.applicationSettingsFacade.region$;
+    this.isTopazDiscoveryEnabled$ = this.licenseFacade.featureTopazDiscovery$;
   }
 
   getLuckinsItemDetails(itemId): Observable<any> {

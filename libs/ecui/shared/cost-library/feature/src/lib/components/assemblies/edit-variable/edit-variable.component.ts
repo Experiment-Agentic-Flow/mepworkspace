@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, OnDestroy, AfterViewChecked, OnChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { VariableUtilities } from '../../variables/variable-utilities';
 import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common'
