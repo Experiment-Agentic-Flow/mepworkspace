@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
+import { take } from 'rxjs/operators';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
 import { StateService } from '../application-services/state.service';
 
@@ -8,7 +9,15 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class FavoritesService {
-  constructor(private itemManagerFacade: ItemManagerFacade, private stateService: StateService) {}
+  private currentRegion: Region;
+  private isTopazDiscoveryEnabled: boolean;
+
+  constructor(private itemManagerFacade: ItemManagerFacade, private stateService: StateService) {
+    this.stateService.region$.pipe(take(1)).subscribe((region) => (this.currentRegion = region));
+    this.stateService.isTopazDiscoveryEnabled$
+      .pipe(take(1))
+      .subscribe((isEnabled) => (this.isTopazDiscoveryEnabled = isEnabled));
+  }
 
   addFavoriteListItemFromContentSearch(favoriteId: string, searchItem: any, sortOrder: number) {
     this.createFavoriteListItemFromSearchItem(favoriteId, searchItem, sortOrder);
@@ -16,31 +25,35 @@ export class FavoritesService {
 
   createFavoriteListItemFromSearchItem(favoriteId: string, searchItem: any, sortOrder: number) {
     switch (searchItem.providerKey) {
-      case 'building-data':
+      case Catalog.BuildingData:
         this.createBuildingDataFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
-      case 'item-library':
+      case Catalog.ItemLibrary:
         this.createItemLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
-      case 'luckins-uk':
+      case Catalog.Luckins:
         this.createLuckinsUkFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
-      case 'luckins-igh':
+      case Catalog.LuckinsIGH:
         this.createLuckinsIGHFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
-      case 'topaz-electrical-us':
-        this.createTopazUsFavoriteItem(favoriteId, searchItem.data, sortOrder);
-        break;
-      case 'topaz-electrical-ca':
-        this.createTopazCaFavoriteItem(favoriteId, searchItem.data, sortOrder);
-        break;
-      case 'assemblies':
+      case Catalog.Assemblies:
         this.createAssembliesFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
-      case 'discovery-na-electrical':
-        this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
-        break;
-      case 'assembly-library':
+      case Catalog.TopazNaElectrical:
+        if (this.isTopazDiscoveryEnabled) {
+          this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
+          break;
+        } else {
+          if (this.currentRegion === 'CA') {
+            this.createTopazCaFavoriteItem(favoriteId, searchItem.data, sortOrder);
+            break;
+          }
+          this.createTopazUsFavoriteItem(favoriteId, searchItem.data, sortOrder);
+          break;
+        }
+
+      case Catalog.AssemblyLibrary:
         this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
     }

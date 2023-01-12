@@ -11,7 +11,7 @@ import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class LuckinsIghContentProvider implements ContentProvider {
-  providerKey = 'luckins-igh';
+  providerKey = Catalog.LuckinsIGH
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(

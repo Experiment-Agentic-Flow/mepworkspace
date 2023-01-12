@@ -4,6 +4,7 @@
   </div>
   <div class="bom-item-grid-container">
     <mep-sxui-bom-item-grid
+      [selectedBom]="selectedBom$ | async"
       (createOrdersSuccess)="onCreateOrdersSuccess()"
       (createOrdersFailure)="onCreateOrdersFailure()"
     ></mep-sxui-bom-item-grid>

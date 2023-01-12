@@ -9,12 +9,11 @@ import {
   CompiledFormulaResult,
   FormulaEngineErrorReturn
 } from '@hcworkspace/ecui/formula-engine/data-access';
-import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { Variable, VariableValue, Formula, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Injectable } from '@angular/core';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
-import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 

@@ -94,6 +94,7 @@ import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+
 import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
 import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -114,6 +115,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild('costLibraryItemsImportModal') costLibraryItemsImportModal: BsComponentModalComponent;
   @ViewChild('costLibraryItemsImportPopup') costLibraryItemsImportPopup: ImportPopupComponent;
   @ViewChild('mergeModal') mergeModal: BsComponentModalComponent;
+  @ViewChild(AssembliesContainerComponent) assembliesContainerComponent: AssembliesContainerComponent;
   @Input() id: string;
 
   library: LibraryDataVM;
@@ -145,7 +147,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   addAssembly = false;
   userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   hideItems: boolean;
-  assemblies: AssemblyDto[];
   assemblyToggleItem = new AssemblyToggleItem();
   assemblyData = new Assembly();
   assemblyNameHasError = false;
@@ -399,7 +400,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           );
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
-          this.assemblies = assemblies;
+          this.assembliesContainerComponent.init(assemblies);
 
           if (this.itemsContainerComponent) {
             this.itemsContainerComponent.libraryLoaded(this.library);
@@ -1538,7 +1539,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   reloadItems() {
     this._chipWbsHierarchies = undefined;
-    this.itemsContainerComponent.collapseRow();
+    this.itemsContainerComponent?.collapseRow();
     setTimeout(() => {
       this.loadLibrary();
     }, 500);
