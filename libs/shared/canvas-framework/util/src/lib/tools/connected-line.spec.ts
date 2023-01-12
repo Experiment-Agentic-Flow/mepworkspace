@@ -1511,14 +1511,59 @@ describe('ConnectedLineTool', () => {
       expect(resetRunSpy).not.toHaveBeenCalled();
     });
 
-    it('should not cancel if all drawn lines are reverted', () => {
-      connectedLineTool.onMouseUp({ e: event });
-
+    it('should not cancel if last added point is reverted while not adding to run', () => {
       const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
+      ActiveTool.tool.isAddition = false;
+      connectedLineTool.onMouseMove({ e: event });
+
       connectedLineTool.undoInRun();
 
       expect(canvas.fire).not.toHaveBeenCalled();
       expect(resetRunSpy).toHaveBeenCalled();
+    });
+
+    it('should cancel if last added point is reverted while adding to run', () => {
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
+      ActiveTool.tool.isAddition = true;
+      connectedLineTool.onMouseMove({ e: event });
+
+      connectedLineTool.undoInRun();
+
+      expect(canvas.fire).toHaveBeenCalled();
+      expect(resetRunSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resetRun', () => {
+    let event: MouseEvent;
+    beforeEach(() => {
+      event = new MouseEvent('test');
+    });
+
+    it('should remove connections for the point with start addition on Addition = true', () => {
+      ActiveTool.tool.isAddition = true;
+
+      connectedLineTool.onMouseMove({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+
+      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      connectedLineTool.resetRun();
+
+      expect(spyResults.Selector.getObjectGroup[2].removeConnection).toHaveBeenCalled();
+      const destroyArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      for (let i = 0; i < destroyArgs.length; i++) {
+        expect(destroyArgs[i]).toEqual(addedObjects[i]);
+      }
+    });
+
+    it('should not reset adderElevationMode', () => {
+      ActiveCanvas.isInAdderMode = true;
+
+      connectedLineTool.resetRun();
+
+      expect(ActiveCanvas.isInAdderMode).toBeTruthy();
     });
   });
 

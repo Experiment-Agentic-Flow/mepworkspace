@@ -1110,18 +1110,21 @@ describe('PointGroupTool', () => {
       });
     });
 
-    describe('isAddition', () => {
-      beforeEach(() => {
-        ActiveTool.tool.isAddition = true;
-      });
+    it('should not cancel if last added point is reverted while not adding to run', () => {
+      ActiveTool.tool.isAddition = false;
+      pointGroupTool.onMouseUp({ e: event });
 
-      it('should not cancel if all added points are reverted', () => {
-        pointGroupTool.onMouseUp({ e: event });
+      pointGroupTool.undoInRun();
 
-        pointGroupTool.undoInRun();
+      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
+    });
 
-        expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
-      });
+    it('should cancel if last added point is reverted while adding to run', () => {
+      ActiveTool.tool.isAddition = true;
+
+      pointGroupTool.undoInRun();
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalled();
     });
   });
 });
