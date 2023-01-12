@@ -14,12 +14,12 @@ describe(ImportEstimateComponent.name, () => {
     let component: ImportEstimateComponent;
     let fixture: ComponentFixture<ImportEstimateComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+        await TestBed.configureTestingModule({
             imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
             declarations:[ImportEstimateComponent]
           }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ImportEstimateComponent);

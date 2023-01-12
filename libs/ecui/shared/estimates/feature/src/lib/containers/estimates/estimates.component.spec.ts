@@ -48,7 +48,7 @@ describe('EstimatesComponent', () => {
   let fixture: ComponentFixture<EstimatesComponent>;
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const authFacadeStub = {
         get userName$() {
           return of(null);
@@ -106,7 +106,7 @@ describe('EstimatesComponent', () => {
         },
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           HttpClientTestingModule,
@@ -138,8 +138,7 @@ describe('EstimatesComponent', () => {
           },
         ],
       }).compileComponents();
-    })
-  );
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimatesComponent);

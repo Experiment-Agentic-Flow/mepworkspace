@@ -7,6 +7,7 @@
       (canvasCallback)="onCanvasCallback($event)"
       (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
+      (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
     >
     </mep-drawings-canvas-base>
   </ng-container>
@@ -16,7 +17,9 @@
   <ecui-takeoff-calculator  
   [unitByCodeRepository]="unitByCodeRepository"
   [selectedEstimateItem]="selectedEstimateItem"
-  (isInvalidLink)="isInvalidLink($event)">
+  [unlinkDetails]="unlinkDetails"
+  (isInvalidLink)="isInvalidLink($event)"
+  (onSelectedAnnotationGroup)="onSelectedAnnotationGroup($event)">
   </ecui-takeoff-calculator>
 </ng-template>
 

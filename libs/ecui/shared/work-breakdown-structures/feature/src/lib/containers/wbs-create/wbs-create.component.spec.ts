@@ -19,7 +19,7 @@ describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     /*
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -54,7 +54,7 @@ describe('WbsCreateComponent', () => {
       },      
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -84,7 +84,7 @@ describe('WbsCreateComponent', () => {
         //{ provide: Router, useValue: { url: [{ path: 'WbsCreate' }] } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsCreateComponent);

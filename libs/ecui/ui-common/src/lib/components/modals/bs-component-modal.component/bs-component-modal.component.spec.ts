@@ -5,11 +5,11 @@ describe('BsComponentModalComponent', () => {
   let component: BsComponentModalComponent;
   let fixture: ComponentFixture<BsComponentModalComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [BsComponentModalComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsComponentModalComponent);

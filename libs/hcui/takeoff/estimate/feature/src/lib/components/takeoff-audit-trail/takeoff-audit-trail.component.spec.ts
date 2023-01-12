@@ -217,10 +217,11 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.isOpen).toBeTruthy();
     });
 
-    it('should set the item for duplication on the duplicate takeoff item panel', () => {
+  it('should set the item for duplication on the duplicate takeoff item panel', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
+      const duplicatePanelOpenSpy = spyOn(component.duplicateItemPanelOpenChange, 'emit');
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -230,6 +231,9 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
 
+      duplicatePanel.isOpenChange.emit(true);
+
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledOnceWith(true);
       expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description' });
     });
 
@@ -237,6 +241,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
+      const duplicatePanelOpenSpy = spyOn(component.duplicateItemPanelOpenChange, 'emit');
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -248,6 +253,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
       duplicatePanel.isOpenChange.emit(false);
 
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledOnceWith(false);
       expect(component.duplicateItem).toBeUndefined();
     });
 

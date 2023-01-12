@@ -6,12 +6,12 @@ describe('TrimbleButtonComponent', () => {
   let component: TrimbleButtonComponent;
   let fixture: ComponentFixture<TrimbleButtonComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ TrimbleButtonComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TrimbleButtonComponent);
