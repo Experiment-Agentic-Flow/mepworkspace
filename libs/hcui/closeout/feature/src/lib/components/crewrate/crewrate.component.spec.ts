@@ -5,7 +5,10 @@ import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxiColumnTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
@@ -34,23 +37,23 @@ describe('CrewrateComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false
+    breakdownStarted: false,
   };
 
   closeoutFacadeStub = <any>{
     labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) { }
+    LaborLandingShow(x: boolean) {},
   };
 
   const featureToggleData: any = {
     TruEst_UKLicense: true,
-    TruEst_SwissLicense: false
+    TruEst_SwissLicense: false,
   };
 
   const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
-    }
+    },
   };
 
   beforeEach(waitForAsync(() => {
@@ -59,9 +62,9 @@ describe('CrewrateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
     }).compileComponents();
   }));
 
@@ -85,7 +88,7 @@ describe('CrewrateComponent', () => {
       burden: 0,
       fringe: 0,
       total: 0,
-      delete: false
+      delete: false,
     };
 
     dummyPayload.crewItemList = [dummyCrewList];
@@ -116,7 +119,7 @@ describe('CrewrateComponent', () => {
       const fakeEl = {
         rowType: 'data',
         column: { dataField: 'total' },
-        cellElement: { bgColor: '#000000' }
+        cellElement: { bgColor: '#000000' },
       };
 
       component.onCellPrepared(fakeEl);
@@ -127,7 +130,7 @@ describe('CrewrateComponent', () => {
       const fakeEl = {
         rowType: 'data',
         column: { dataField: 'fringe' },
-        cellElement: { bgColor: '#000000' }
+        cellElement: { bgColor: '#000000' },
       };
 
       component.onCellPrepared(fakeEl);
@@ -138,7 +141,7 @@ describe('CrewrateComponent', () => {
   it('should add function to element with onEditorPreparing call', () => {
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: { onFocusIn: null }
+      editorOptions: { onFocusIn: null },
     };
 
     component.onEditorPreparing(fakeEl);
@@ -148,7 +151,7 @@ describe('CrewrateComponent', () => {
   it('should not add function to element with onEditorPreparing call', () => {
     const fakeEl = {
       parentType: 'invalid',
-      editorOptions: { onFocusIn: null }
+      editorOptions: { onFocusIn: null },
     };
 
     component.onEditorPreparing(fakeEl);
@@ -164,7 +167,7 @@ describe('CrewrateComponent', () => {
 
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: { onFocusIn: (args: any) => {} }
+      editorOptions: { onFocusIn: (args: any) => {} },
     };
 
     component.onEditorPreparing(fakeEl);
@@ -177,8 +180,8 @@ describe('CrewrateComponent', () => {
     const fakeEvent = {
       event: {
         keyCode: 14, // Random number not 46 (46 is delete)
-        preventDefault: function() {}
-      }
+        preventDefault: function () {},
+      },
     };
     spyOn(fakeEvent.event, 'preventDefault');
     component.onKeyPress(fakeEvent);
@@ -194,8 +197,8 @@ describe('CrewrateComponent', () => {
       it('shoud check no. of visible columns', () => {
         const columns = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .filter(c => c.visible !== false);
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .filter((c) => c.visible !== false);
 
         expect(columns.length).toEqual(3);
       });
@@ -203,8 +206,8 @@ describe('CrewrateComponent', () => {
       it('should hide "Burden" column', () => {
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'burden');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'burden');
 
         expect(column.visible).toBeFalsy();
       });
@@ -212,8 +215,8 @@ describe('CrewrateComponent', () => {
       it('should hide "Fringe" column', () => {
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'fringe');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeFalsy();
       });
@@ -221,8 +224,8 @@ describe('CrewrateComponent', () => {
       it('should hide "Total" column', () => {
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'total');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'total');
 
         expect(column.visible).toBeFalsy();
       });
@@ -241,8 +244,8 @@ describe('CrewrateComponent', () => {
 
         const columns = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .filter(c => c.visible !== false);
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .filter((c) => c.visible !== false);
 
         expect(columns.length).toEqual(5);
       });
@@ -259,8 +262,8 @@ describe('CrewrateComponent', () => {
 
         const column = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .find(c => c.dataField === 'fringe');
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeFalsy();
       });
@@ -279,8 +282,8 @@ describe('CrewrateComponent', () => {
 
         const columns = fixture.debugElement
           .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
-          .filter(c => c.visible !== false);
+          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .filter((c) => c.visible !== false);
 
         expect(columns.length).toEqual(6);
       });

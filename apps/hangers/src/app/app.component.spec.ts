@@ -12,7 +12,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 describe('AppComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AppComponent],
       providers: [
         {
@@ -21,8 +21,9 @@ describe('AppComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false },
           },
-        }],
-      }).compileComponents();
+        },
+      ],
+    }).compileComponents();
   }));
 
   it('should create the app', () => {

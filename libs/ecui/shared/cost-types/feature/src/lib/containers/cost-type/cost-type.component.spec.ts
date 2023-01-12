@@ -43,7 +43,7 @@ describe('CostTypeTableComponent', () => {
   let allCostTypes: EditingCostTypeRow[] = [];
   let allCostTypeDtos: CostTypeDto[] = [];
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
@@ -120,7 +120,7 @@ describe('CostTypeTableComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
       ],
       providers: [

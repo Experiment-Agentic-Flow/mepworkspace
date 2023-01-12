@@ -15,7 +15,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         WbsSelectionGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -76,8 +76,8 @@ describe('WbsSelectionGridColumnDefinition', () => {
 
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate')
-           .withArgs('workBreakdownStructure.treeNames.' + testCase.name)
-           .and.returnValue(testCase.translateValue);
+          .withArgs('workBreakdownStructure.treeNames.' + testCase.name)
+          .and.returnValue(testCase.translateValue);
 
         const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
         spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));

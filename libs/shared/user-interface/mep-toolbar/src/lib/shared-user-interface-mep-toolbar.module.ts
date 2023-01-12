@@ -5,7 +5,7 @@ import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/to
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
-import {RouterModule} from '@angular/router'
+import { RouterModule } from '@angular/router';
 
 @NgModule({
   imports: [
@@ -14,16 +14,10 @@ import {RouterModule} from '@angular/router'
     DxTooltipModule,
     TranslocoModule,
     DxPopupModule,
-    TranslocoLocaleModule.init(),
-    RouterModule
+    TranslocoLocaleModule.forRoot(),
+    RouterModule,
   ],
-  declarations:[
-    MepToolbarComponent,
-    ToolbarTemplatesComponent,
-  ],
-  exports:[
-    MepToolbarComponent,
-    ToolbarTemplatesComponent
-  ],
+  declarations: [MepToolbarComponent, ToolbarTemplatesComponent],
+  exports: [MepToolbarComponent, ToolbarTemplatesComponent],
 })
 export class SharedUserInterfaceMepToolbarModule {}

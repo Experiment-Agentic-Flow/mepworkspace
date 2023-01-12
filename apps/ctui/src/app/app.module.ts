@@ -107,7 +107,7 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     FlexLayoutModule,

@@ -15,34 +15,32 @@ class StubComponent {}
 
 describe('DistributorManagementComponent', () => {
   let router: Router;
-  beforeEach(
-    waitForAsync(() => {
-      const routes: Routes = [
-        {
-          path: '',
-          component: DistributorManagementComponent,
-          children: [
-            { path: 'mydistributors', component: StubComponent },
-            { path: 'mydistributors/add', component: StubComponent },
-            { path: 'mydistributors/recommendSupplier', component: StubComponent },
-          ],
-        },
-      ];
-
-      TestBed.configureTestingModule({
-        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [
-          DistributorManagementComponent,
-          StubComponent,
-          MockComponent(MepBreadcrumbComponent),
-          MockComponent(DistributorsGridComponent),
+  beforeEach(waitForAsync(() => {
+    const routes: Routes = [
+      {
+        path: '',
+        component: DistributorManagementComponent,
+        children: [
+          { path: 'mydistributors', component: StubComponent },
+          { path: 'mydistributors/add', component: StubComponent },
+          { path: 'mydistributors/recommendSupplier', component: StubComponent },
         ],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
+      },
+    ];
 
-      router = TestBed.inject(Router);
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      declarations: [
+        DistributorManagementComponent,
+        StubComponent,
+        MockComponent(MepBreadcrumbComponent),
+        MockComponent(DistributorsGridComponent),
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DistributorManagementComponent);

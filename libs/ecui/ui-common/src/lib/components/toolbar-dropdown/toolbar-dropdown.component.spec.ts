@@ -14,19 +14,18 @@ describe(ToolBarDropdownComponent.name, () => {
   let component: ToolBarDropdownComponent;
   let fixture: ComponentFixture<ToolBarDropdownComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         TranslocoTestingModule,
-        UiCommonModule
+        UiCommonModule,
       ],
       declarations: [ToolBarDropdownComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    })
-      .compileComponents();
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -87,11 +86,11 @@ describe(ToolBarDropdownComponent.name, () => {
     component.textPath = 'name';
     component.itemsSource = [
       ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
+      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details'),
     ];
 
     if (extraItems) {
-      extraItems.forEach(ei => component.itemsSource.push(ei));
+      extraItems.forEach((ei) => component.itemsSource.push(ei));
     }
 
     fixture.detectChanges();
@@ -148,7 +147,7 @@ describe(ToolBarDropdownComponent.name, () => {
     component.onFocusOut({
       preventDefault: () => {},
       stopPropagation: () => {},
-      relatedTarget: divElem as EventTarget
+      relatedTarget: divElem as EventTarget,
     } as FocusEvent);
     expect(component.focused).toBeTruthy();
   });

@@ -12,7 +12,15 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BsConfirmModalComponent, KeyboardEventKey, SnackbarService, MoreMenuComponent, TextInputComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import {
+  BsConfirmModalComponent,
+  KeyboardEventKey,
+  SnackbarService,
+  MoreMenuComponent,
+  TextInputComponent,
+  PrimaryButtonComponent,
+  TextInputErrorComponent,
+} from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent } from 'ng-mocks';
 
@@ -28,22 +36,22 @@ export const costLibrariesFacadeStub = <any>{
     return of([]);
   },
   get error$() {
-    return of("error");
+    return of('error');
   },
   get loadError$() {
-    return of("error");
+    return of('error');
   },
   get deleteError$() {
-    return of("error");
+    return of('error');
   },
   get updateError$() {
-    return of("error");
+    return of('error');
   },
-  updateCostLibrary: () => { },
-  deleteCostLibrary: () => { },
-  loadAll() { },
-  clearDeletedLibrary() { },
-  clearCostLibraryError() { }
+  updateCostLibrary: () => {},
+  deleteCostLibrary: () => {},
+  loadAll() {},
+  clearDeletedLibrary() {},
+  clearCostLibraryError() {},
 };
 
 export const systemWbsesFacadeStub = <any>{
@@ -53,7 +61,7 @@ export const systemWbsesFacadeStub = <any>{
 };
 
 const routerMock = {
-  navigate: () => { },
+  navigate: () => {},
 };
 
 describe(ViewCostLibrariesComponent.name, () => {
@@ -61,7 +69,7 @@ describe(ViewCostLibrariesComponent.name, () => {
   let fixture: ComponentFixture<ViewCostLibrariesComponent>;
   let library: CostLibraryDto;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
         ViewCostLibrariesComponent,
@@ -69,15 +77,15 @@ describe(ViewCostLibrariesComponent.name, () => {
         MockComponent(MoreMenuComponent),
         BsConfirmModalComponent,
         PrimaryButtonComponent,
-        TextInputErrorComponent
+        TextInputErrorComponent,
       ],
       imports: [
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        StoreModule.forRoot({})
+        TranslocoLocaleModule.forRoot(),
+        StoreModule.forRoot({}),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -158,7 +166,7 @@ describe(ViewCostLibrariesComponent.name, () => {
 
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(throwError("error"));
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(throwError('error'));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -184,14 +192,17 @@ describe(ViewCostLibrariesComponent.name, () => {
     patch.replace('isOnline', cdto.IsOnline);
     library.isOnline = true;
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-    let updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(of(library) as any);
+    let updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(
+      of(library) as any
+    );
 
     component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
     expect(updatedLibrarySpy).toHaveBeenCalled();
 
-    component.costLibraryCollection = [library,
+    component.costLibraryCollection = [
+      library,
       { id: '1', isOnline: true, name: 'cost1' },
       { id: '2', isOnline: true, name: 'Sample Cost Library' },
     ];
@@ -208,7 +219,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     };
     component.moreClicked('Disable Library Sharing', lib);
     expect(updatedLibrarySpy).toHaveBeenCalled();
-    
+
     updatedLibrarySpy.and.returnValue(of(undefined) as any);
     component.moreClicked('Disable Library Sharing', lib);
     expect(updatedLibrarySpy).toHaveBeenCalled();
@@ -241,7 +252,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     component.costLibraryDeleteConfirmModal = new BsConfirmModalComponent();
     component.showCostLibraryDeleteConfirmModal();
     fixture.detectChanges();
-    expect(component.costLibraryDeleteConfirmModal.validatorBlur({ value: "" })).toBeTruthy();
+    expect(component.costLibraryDeleteConfirmModal.validatorBlur({ value: '' })).toBeTruthy();
   });
 
   it('on Tab by space key should navigate to respective Cost Library page', () => {
@@ -306,7 +317,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
-  })
+  });
 
   it('should change status flag', () => {
     library.isOnline = true;

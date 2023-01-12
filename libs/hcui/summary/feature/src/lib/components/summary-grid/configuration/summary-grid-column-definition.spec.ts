@@ -19,7 +19,7 @@ describe('SummaryGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         SummaryGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -324,8 +324,8 @@ describe('SummaryGridColumnDefinition', () => {
   });
 
   describe(`Add the currency on column's caption for Summary BOM`, () => {
-    ['unitPrice', 'netPrice', 'priceTotal'].forEach((propertyName)=>{
-      it(`should show currency symbol on ${propertyName} column caption`, () =>{
+    ['unitPrice', 'netPrice', 'priceTotal'].forEach((propertyName) => {
+      it(`should show currency symbol on ${propertyName} column caption`, () => {
         const currencySymbol = '$';
         const stateService = TestBed.inject(StateService);
         stateService.currencySymbol$ = of(currencySymbol);
@@ -334,9 +334,9 @@ describe('SummaryGridColumnDefinition', () => {
 
         const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
 
-        expect(summaryGridColumnDefinition[propertyName].caption).toEqual(`${propertyName} (${currencySymbol})`)
-      })
-    })
+        expect(summaryGridColumnDefinition[propertyName].caption).toEqual(`${propertyName} (${currencySymbol})`);
+      });
+    });
   });
 
   describe('workBreakdown columns', () => {
@@ -357,9 +357,13 @@ describe('SummaryGridColumnDefinition', () => {
         },
       ];
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.treeNames.WorkBreakdown2').and.returnValue('System')
-      .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3').and.returnValue('Phase')
-      .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4').and.returnValue('Area');
+      spyOn(translocoService, 'translate')
+        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown2')
+        .and.returnValue('System')
+        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3')
+        .and.returnValue('Phase')
+        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4')
+        .and.returnValue('Area');
 
       stateService.estimateWbsTrees$ = of(wbsTreeList);
 
@@ -401,5 +405,5 @@ describe('SummaryGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
-  }); 
+  });
 });

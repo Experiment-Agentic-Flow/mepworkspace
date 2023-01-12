@@ -25,16 +25,14 @@ describe('FormulasComponent', () => {
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot(),
       ],
-      declarations: [
-        FormulasComponent, FormulaRowComponent
-      ],
+      declarations: [FormulasComponent, FormulaRowComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: FormulaService, useFactory: () => formulaServiceStub }
-      ]
+        { provide: FormulaService, useFactory: () => formulaServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -56,11 +54,10 @@ describe('FormulasComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('resortedRows',()=> {
+  it('resortedRows', () => {
     const formula = new Formula();
     formula.id = '1';
-    formula.name = 'test',
-    formula.unit = 'acre'
+    (formula.name = 'test'), (formula.unit = 'acre');
 
     const formulas: Formula[] = [];
     formulas.push(formula);
@@ -70,32 +67,29 @@ describe('FormulasComponent', () => {
     expect(component.allFormulas.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('delete Formula row',()=> {
+  it('delete Formula row', () => {
     const formula = new Formula();
     formula.id = '1';
-    formula.name = 'test',
-    formula.unit = 'acre'
+    (formula.name = 'test'), (formula.unit = 'acre');
 
     const spy = spyOn(component, 'showSnackbar');
     component.deleteFormula(formula);
     expect(spy).toHaveBeenCalled();
   });
 
-  it('duplicate Formula', ()=> {
+  it('duplicate Formula', () => {
     let variable = new Variable();
-    variable.id = '1';    
+    variable.id = '1';
 
     const formula = new Formula();
     formula.id = '1';
-    formula.name = 'test',
-    formula.unit = 'acre'
-    formula.variables = [variable];    
+    (formula.name = 'test'), (formula.unit = 'acre');
+    formula.variables = [variable];
 
     const formula1 = new Formula();
     formula1.id = '1';
-    formula1.name = 'Copy of test',
-    formula1.unit = 'acre'
-    formula1.variables = [variable]; 
+    (formula1.name = 'Copy of test'), (formula1.unit = 'acre');
+    formula1.variables = [variable];
 
     component.allFormulas.push(formula);
     component.allFormulas.push(formula1);
@@ -103,5 +97,4 @@ describe('FormulasComponent', () => {
     component.duplicatedFormula(formula);
     expect(component.allFormulas.length).toBe(3);
   });
-  
 });

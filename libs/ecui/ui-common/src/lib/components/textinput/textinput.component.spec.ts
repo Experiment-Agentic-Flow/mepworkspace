@@ -17,11 +17,11 @@ describe(TextInputComponent.name, () => {
   let comp: TextInputComponent;
   let fixture: ComponentFixture<TextInputComponent>;
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    }).compileComponents();;
+      imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -39,8 +39,8 @@ describe(TextInputComponent.name, () => {
     helper.mustHaveIds([`${comp.id}Bar`, comp.id]);
     helper.cantHaveIds([`${comp.id}Error`]);
     const selectedText = InputUtils.getSelectedText(comp.input.nativeElement);
-    expect(selectedText).toBe("");
-    InputUtils.getSelectedText(undefined)
+    expect(selectedText).toBe('');
+    InputUtils.getSelectedText(undefined);
   });
 
   it('can focus', () => {
@@ -88,16 +88,18 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
     comp.title = 'title';
-    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => {} } as KeyboardEvent);
 
     comp.escapeKeyReverts = true;
-    let spy = spyOn(comp.collapseDropdown,'emit');
-    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
+    let spy = spyOn(comp.collapseDropdown, 'emit');
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => {} } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
-    comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
-        key: KeyboardEventKey.Alt
-      } || { key: KeyboardEventKey.Tab }) as KeyboardEvent);
+    comp.onKeyUp(
+      ({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
+          key: KeyboardEventKey.Alt,
+        } || { key: KeyboardEventKey.Tab }) as KeyboardEvent
+    );
 
     comp.textInput.completeEditAfterMillisecondDelay = 2;
     comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
@@ -117,9 +119,9 @@ describe(TextInputComponent.name, () => {
     comp.simulateNextInputControlOnEnter = false;
     //const spy = spyOn(comp.focusout, 'emit');
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    comp.onKeyUp({ ctrlKey: true,key: 'x'} as KeyboardEvent);
-    comp.onKeyUp({ ctrlKey: true,key: 'c'} as KeyboardEvent);
-    comp.onKeyUp({ ctrlKey: true,key: ''} as KeyboardEvent);
+    comp.onKeyUp({ ctrlKey: true, key: 'x' } as KeyboardEvent);
+    comp.onKeyUp({ ctrlKey: true, key: 'c' } as KeyboardEvent);
+    comp.onKeyUp({ ctrlKey: true, key: '' } as KeyboardEvent);
   });
 
   it('can accept input when focus out', () => {
@@ -225,7 +227,7 @@ describe(TextInputComponent.name, () => {
   });
 
   it('onContextMenu', () => {
-    const event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
+    const event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
     const spyEvent = spyOn(event, 'preventDefault');
     comp.onContextMenu(event);
     expect(spyEvent).toHaveBeenCalled();
@@ -412,14 +414,13 @@ describe(TextInputComponent.name, () => {
 
     text.value = '';
     expect(TextInputValidator.validateRequired(text)).toBeFalsy();
-    text.checkNumberRangeError(4,2,3);
+    text.checkNumberRangeError(4, 2, 3);
     text.localeChanged();
     expect(text.logicMode).toBe(TextInputLogicMode.Integer);
 
     text.logicMode = undefined;
     text.localeChanged();
     expect(text.logicMode).toBe(undefined);
-    
   });
 
   it('TextInputLogic on edit Completed', () => {
@@ -443,7 +444,7 @@ describe(TextInputComponent.name, () => {
 
     comp.doFocus();
     expect(input).toBeDefined();
-    const input1 = undefined
+    const input1 = undefined;
     fixture.detectChanges();
     comp.doFocus();
     expect(input1).toBeUndefined();

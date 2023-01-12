@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxiColumnTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { PricingLaborComponent } from './pricing-labor.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -9,20 +12,18 @@ describe('PricingLaborComponent', () => {
   let component: PricingLaborComponent;
   let fixture: ComponentFixture<PricingLaborComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [PricingLaborComponent],
-        imports: [
-          TranslocoTestingModule,
-          DevextremeTestDoublesModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
-        ],
-        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [PricingLaborComponent],
+      imports: [
+        TranslocoTestingModule,
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PricingLaborComponent);
@@ -271,7 +272,7 @@ describe('PricingLaborComponent', () => {
     expect(component.priceLaborQuantity.priceUnit).toEqual(newPriceUnit);
     expect(component.priceDataSource[0].priceUnit).toEqual(newPriceUnit);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy  as jasmine.Spy).toHaveBeenCalledWith(newPriceUnit);
+    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPriceUnit);
   });
 
   it('onLaborChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
@@ -384,7 +385,7 @@ describe('PricingLaborComponent', () => {
     expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLaborUnit);
   });
 
-  [undefined, -1].forEach(newLaborUnit =>
+  [undefined, -1].forEach((newLaborUnit) =>
     it('onLaborUnitChanged() should not set the value of laborUnit if new value is less than 0 or not a number', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
@@ -434,7 +435,7 @@ describe('PricingLaborComponent', () => {
         quantity: 4,
         priceUnit: 1,
         laborUnit: 1,
-    //    priceLaborUnit: 1,
+        //    priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
@@ -462,7 +463,7 @@ describe('PricingLaborComponent', () => {
         quantity: 4,
         priceUnit: 1,
         laborUnit: 1,
-  //      priceLaborUnit: 1,
+        //      priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
@@ -489,7 +490,7 @@ describe('PricingLaborComponent', () => {
         quantity: 4,
         priceUnit: 0,
         laborUnit: 0,
-  //      priceLaborUnit: undefined,
+        //      priceLaborUnit: undefined,
         priceLaborUnitDisplayValue: '1',
       };
 
@@ -516,7 +517,7 @@ describe('PricingLaborComponent', () => {
         quantity: undefined,
         priceUnit: 1,
         laborUnit: 1,
-  //      priceLaborUnit: 1,
+        //      priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
@@ -542,7 +543,7 @@ describe('PricingLaborComponent', () => {
         quantity: 1,
         priceUnit: 1,
         laborUnit: 1,
-   //     priceLaborUnit: 1,
+        //     priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
       };
 
@@ -568,7 +569,7 @@ describe('PricingLaborComponent', () => {
         quantity: 0,
         priceUnit: 0,
         laborUnit: 0,
-    //    priceLaborUnit: 0,
+        //    priceLaborUnit: 0,
         priceLaborUnitDisplayValue: '0',
       };
 

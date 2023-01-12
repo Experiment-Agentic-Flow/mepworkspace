@@ -5,17 +5,27 @@ import { EditAssembliesHeaderComponent } from './edit-assemblies-header.componen
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AssembliesFacade, Assembly, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { MockComponent } from 'ng-mocks';
-import { TextInputComponent, CustomCheckBoxComponent, TextInputLogic, KeyboardEventKey, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { AssemblyMember, AssemblyMemberType, AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  TextInputComponent,
+  CustomCheckBoxComponent,
+  TextInputLogic,
+  KeyboardEventKey,
+  SnackbarService,
+} from '@hcworkspace/ecui/ui-common';
+import {
+  AssemblyMember,
+  AssemblyMemberType,
+  AssemblyDto,
+  CostLibraryAssemblyService,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ElementRef } from '@angular/core';
 
-
 describe('AddAssembliesHeaderComponent', () => {
   let component: EditAssembliesHeaderComponent;
   let fixture: ComponentFixture<EditAssembliesHeaderComponent>;
-  
+
   const assembliesFacadeStub = <any>{
     addAssembly: (value: any) => {},
     get createdAssembly$() {
@@ -31,60 +41,66 @@ describe('AddAssembliesHeaderComponent', () => {
       return EMPTY;
     },
     loadAssembliesByLibraryId() {},
-    get uploadedImage$(){
-      return of("")
+    get uploadedImage$() {
+      return of('');
     },
-    get uploadedImageError$(){
-      return of("")
+    get uploadedImageError$() {
+      return of('');
     },
-    get deletedImage$(){
+    get deletedImage$() {
       return of(true);
     },
-    get error$(){
-      return of("");
+    get error$() {
+      return of('');
     },
-    get downloadedImage$(){
+    get downloadedImage$() {
       return of([]);
     },
-    get downloadedImageError$(){
-      return of("");
+    get downloadedImageError$() {
+      return of('');
     },
     get createAssemblyError$() {
-      return of("error");
+      return of('error');
     },
     get deletedImageError$() {
-      return of("error");
+      return of('error');
     },
     get loadAssembliesError$() {
-      return of("error");
+      return of('error');
     },
     downloadImage() {},
     uploadImage() {},
     deleteImage() {},
-    clearAssemblyError() {}
+    clearAssemblyError() {},
   };
 
   const costLibraryAssemblyServiceStub = <any>{
     deleteImage(formData) {
       return of();
-    }
+    },
   };
 
   const routerStub = <any>{
     navigate() {},
-    get queryParams() { return of({ isNotFound: false }) },
+    get queryParams() {
+      return of({ isNotFound: false });
+    },
   };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MockComponent(EditAssembliesHeaderComponent), MockComponent(TextInputComponent), MockComponent(CustomCheckBoxComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule ],
+      declarations: [
+        MockComponent(EditAssembliesHeaderComponent),
+        MockComponent(TextInputComponent),
+        MockComponent(CustomCheckBoxComponent),
+      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryAssemblyService, useFactory: () => costLibraryAssemblyServiceStub },
-        { provide: Router, useFactory: () => routerStub }
-      ]
+        { provide: Router, useFactory: () => routerStub },
+      ],
     }).compileComponents();
   });
 
@@ -115,7 +131,14 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(spy).toHaveBeenCalled();
 
     component.myFileInput = { nativeElement: document.createElement('div') } as ElementRef;
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
+    const file1: FileList = {
+      [0]: new File(
+        new Array('hi'),
+        'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'
+      ),
+      length: 1,
+      item: null,
+    };
 
     component.setFile({ target: { files: file1 } });
     expect(component.file).toBe(null);
@@ -147,12 +170,14 @@ describe('AddAssembliesHeaderComponent', () => {
   it('get assemblies with ngOnInit', () => {
     const assembly = new AssemblyDto();
     assembly.id = '12';
-    assembly.description = 'test'
+    assembly.description = 'test';
     assembly.libraryId = '1';
-    const assemblies:AssemblyDto[] = [];
+    const assemblies: AssemblyDto[] = [];
     assemblies.push(assembly);
 
-    const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(of(assemblies) as any);
+    const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(
+      of(assemblies) as any
+    );
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -160,7 +185,7 @@ describe('AddAssembliesHeaderComponent', () => {
   it('should throw error', () => {
     component.assembly = new Assembly();
     component.assembly.id = '12';
-    component.assembly.description = 'test'
+    component.assembly.description = 'test';
     component.assembly.libraryId = '1';
 
     const router = TestBed.inject(Router);
@@ -168,12 +193,12 @@ describe('AddAssembliesHeaderComponent', () => {
     spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of('error') as any);
     component.ngOnInit();
     expect(route).toHaveBeenCalled();
-  })
+  });
 
   it('should throw error when loading assemblies', () => {
     component.assembly = new Assembly();
     component.assembly.id = '12';
-    component.assembly.description = 'test'
+    component.assembly.description = 'test';
     component.assembly.libraryId = '1';
 
     const router = TestBed.inject(Router);
@@ -181,13 +206,12 @@ describe('AddAssembliesHeaderComponent', () => {
     spyOnProperty(assembliesFacadeStub, 'loadAssembliesError$').and.returnValue(of('error') as any);
     component.ngOnInit();
     expect(route).toHaveBeenCalled();
-  })
-
+  });
 
   it('should create assembly', () => {
     component.assembly = new Assembly();
     component.assembly.id = undefined;
-    component.assembly.description = "desc";
+    component.assembly.description = 'desc';
     component.assemblyNameLogic.value = 'Description';
     component.library = new LibraryData();
     component.library.id = '123';
@@ -195,7 +219,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
 
-    component.assembly.description = "Description";
+    component.assembly.description = 'Description';
     component.assemblyNameLogic.value = 'Description';
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toBeDefined();
@@ -204,7 +228,7 @@ describe('AddAssembliesHeaderComponent', () => {
   it('should update assembly', () => {
     component.assembly = new Assembly();
     component.assembly.id = '456';
-    component.assembly.note = 'note'
+    component.assembly.note = 'note';
     component.assemblyNameLogic.value = 'Name';
     component.assemblyCodeLogic.value = 'Code';
     component.memo = 'memo';
@@ -214,8 +238,8 @@ describe('AddAssembliesHeaderComponent', () => {
     const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
     component.setImageFile({ target: { files: file } });
     expect(component.file).toBe(file[0]);
-    expect(component.toolTipAssemblyCode).toBe("Code");
-    expect(component.toolTipNote).toBe("memo");
+    expect(component.toolTipAssemblyCode).toBe('Code');
+    expect(component.toolTipNote).toBe('memo');
     const spy = spyOn(assembliesFacadeStub, 'updateAssembly').and.callThrough();
 
     component.createOrUpdateAssembly();
@@ -225,7 +249,7 @@ describe('AddAssembliesHeaderComponent', () => {
   it('else part of updateAssembly', () => {
     component.assembly = new Assembly();
     component.assembly.id = '456';
-    component.assembly.note = 'memo'
+    component.assembly.note = 'memo';
     component.assembly.description = 'Name';
     component.assembly.code = 'Code';
     component.assemblyNameLogic.value = 'Name';
@@ -240,7 +264,7 @@ describe('AddAssembliesHeaderComponent', () => {
 
     component.assembly = new Assembly();
     component.assembly.id = '456';
-    component.assembly.note = ''
+    component.assembly.note = '';
     component.assembly.description = 'Name';
     component.assembly.code = 'Code';
     component.assemblyNameLogic.value = 'Name';
@@ -269,13 +293,13 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyCodeEditingComplete();
 
     component.assemblyCodeLogic.value = 'Code';
-    const spy = spyOn(component, 'updateAssembly')
+    const spy = spyOn(component, 'updateAssembly');
     component.assemblyCodeEditingComplete();
     expect(spy).toHaveBeenCalled();
-  })
+  });
 
   it('should check assembly items keys', () => {
-    component.checkedAssemblyItemsKeys = ['1', '2', '3']
+    component.checkedAssemblyItemsKeys = ['1', '2', '3'];
     component.checkBoxClicked('1');
     expect(component.checkedAssemblyItemsKeys.length).toBe(2);
 
@@ -285,7 +309,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.checkedAssemblyItemsKeys = undefined;
     component.checkBoxClicked('0');
     expect(component.checkedAssemblyItemsKeys).toBe(undefined);
-  })
+  });
 
   it('validate assembly name blur', () => {
     component.validateAssemblyNameBlur();
@@ -302,7 +326,8 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(component.assemblyNameLogic.hasError).toBeFalsy();
     expect(component.assemblyNameLogic.validateBlur()).toBeTruthy();
 
-    component.assemblyNameLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+    component.assemblyNameLogic.value =
+      'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
     component.validateAssemblyNameBlur();
     expect(component.assemblyNameLogic.hasError).toBeTruthy();
 
@@ -323,7 +348,7 @@ describe('AddAssembliesHeaderComponent', () => {
 
     component.assembly = new Assembly();
     component.assembly.id = '456';
-    component.assembly.note = 'memo'
+    component.assembly.note = 'memo';
     component.assembly.description = 'Duplicate 12';
     component.assembly.code = 'Code';
 
@@ -339,7 +364,7 @@ describe('AddAssembliesHeaderComponent', () => {
   it('validate assembly name key', () => {
     component.assemblyNameLogic.value = 'Test';
     component.validateAssemblyNameKey();
-    expect(component.assemblyNameLogic.hasError).toBeFalsy();  
+    expect(component.assemblyNameLogic.hasError).toBeFalsy();
   });
 
   it('validate assembly code key', () => {
@@ -372,7 +397,7 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(component.assemblyCodeLogic.validateBlur()).toBeFalsy();
   });
 
-  it('setAssembly data', ()=> {
+  it('setAssembly data', () => {
     const assembly = new Assembly();
     assembly.id = '1';
     assembly.code = '1';
@@ -397,7 +422,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.setFile({ target: { files: file } });
     expect(component.file).toBeDefined();
 
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of("1234") as any);
+    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of('1234') as any);
     const spy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
     component.ngOnInit();
     expect(component.file).toBeDefined();
@@ -412,7 +437,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.onAddImageDivClick(event);
 
     component.file = {};
-    component.fileBrowse(event);  // else path
+    component.fileBrowse(event); // else path
     component.onAddImageDivClick(event);
 
     const service = TestBed.inject(CostLibraryAssemblyService);
@@ -422,11 +447,11 @@ describe('AddAssembliesHeaderComponent', () => {
 
     spyOn(component.itemsLoaded, 'emit').and.callThrough();
     spy1.and.returnValue(throwError('error'));
-    component.fileRemove(event);  // else path
+    component.fileRemove(event); // else path
     expect(component.fileRemoved).toBeTruthy();
     expect(component.showSnackbar).toBeTruthy();
   });
-  
+
   it('else part of ngOnInit()', () => {
     spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
@@ -435,7 +460,7 @@ describe('AddAssembliesHeaderComponent', () => {
     spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
 
-    component.assembly.imageId = "1234";
+    component.assembly.imageId = '1234';
     spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
     component.ngOnInit();
     expect(component.assembly.imageId).toBeDefined();
@@ -460,7 +485,9 @@ describe('AddAssembliesHeaderComponent', () => {
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
 
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
+    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(
+      throwError('error') as any
+    );
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
     expect(spy).toHaveBeenCalled();
@@ -478,5 +505,4 @@ describe('AddAssembliesHeaderComponent', () => {
     component.setImageFile({ target: { files: file1 } });
     expect(component.file).toEqual(file1[0]);
   });
-
 });

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { WorkBreakdownTree } from  '@hcworkspace/hcui/wbs/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, ReplaySubject } from 'rxjs';
@@ -18,16 +18,16 @@ describe('SummaryGridNaMechanicalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(),
-      isSplitPriceLabourUnitEnabled$: of(false)
+      isSplitPriceLabourUnitEnabled$: of(false),
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         SummaryGridNaMechanicalConfig,
         SummaryGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
@@ -61,7 +61,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'laborTotal',
       'workBreakdown2',
       'workBreakdown3',
-      'workBreakdown4'
+      'workBreakdown4',
     ];
     const stateService: StateService = TestBed.inject(StateService);
     const wbsTreeList: WorkBreakdownTree[] = [

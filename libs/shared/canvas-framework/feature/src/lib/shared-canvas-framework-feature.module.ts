@@ -16,7 +16,7 @@ import {
   DxDropDownBoxModule,
   DxTreeViewModule,
   DxTooltipModule,
-  DxContextMenuModule
+  DxContextMenuModule,
 } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { FormsModule } from '@angular/forms';
@@ -42,9 +42,9 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     DxTooltipModule,
     DxContextMenuModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule,
-    NgxResizeObserverModule
+    NgxResizeObserverModule,
   ],
   declarations: [
     CanvasComponent,
@@ -53,7 +53,7 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     HoverPanelComponent,
     NotificationPanelComponent,
     SvgObjectsComponent,
-    PointStyleViewerComponent
+    PointStyleViewerComponent,
   ],
   exports: [
     CanvasComponent,
@@ -62,18 +62,18 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     HoverPanelComponent,
     NotificationPanelComponent,
     SvgObjectsComponent,
-    PointStyleViewerComponent
+    PointStyleViewerComponent,
   ],
-  providers:[
+  providers: [
     ToolsService,
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: featureScopeName,
-        loader: featureScopeLoader
+        loader: featureScopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class SharedCanvasFrameworkFeatureModule {}

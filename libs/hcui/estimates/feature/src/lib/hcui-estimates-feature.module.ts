@@ -56,7 +56,7 @@ import { BreadcrumbEstimatesRoutingResolverService } from './services/breadcrumb
     SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     NgSelectModule,
     DxDateBoxModule,
     SharedLegacyUiModule,
@@ -68,7 +68,12 @@ import { BreadcrumbEstimatesRoutingResolverService } from './services/breadcrumb
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  providers: [EstimatesResolverService, UserResolverService, BreadcrumbEstimatesRoutingResolverService, EstimatesProjectGuard],
+  providers: [
+    EstimatesResolverService,
+    UserResolverService,
+    BreadcrumbEstimatesRoutingResolverService,
+    EstimatesProjectGuard,
+  ],
 })
 export class HcuiEstimatesFeatureModule {
   public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {
