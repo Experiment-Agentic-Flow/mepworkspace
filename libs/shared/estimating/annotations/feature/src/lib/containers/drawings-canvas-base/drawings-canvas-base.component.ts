@@ -890,15 +890,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onFilterSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+
+    this.showFiltersPanel = event;
     this.showViewsPanel = false;
-    this.showFiltersPanel = true;
     this.showDrawingsPanel = false;
   }
 
   onViewsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViewsPanel = true;
+
+    this.showViewsPanel = event;
     this.showFiltersPanel = false;
     this.showDrawingsPanel = false;
   }
@@ -908,7 +910,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //TODO - translations
     this.filterAndViewsPanelTitleText = 'Drawings';
 
-    this.showDrawingsPanel = true;
+    this.showDrawingsPanel = event;
     this.showFiltersPanel = false;
     this.showViewsPanel = false;
   }

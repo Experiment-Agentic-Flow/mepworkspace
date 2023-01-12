@@ -91,21 +91,21 @@ cdk-virtual-scroll-viewport {
       font-size: 10px;
       font-weight: 600;
     }
+  }
 
-    .actions {
-      display: flex;
-      gap: 5px;
-      align-items: center;
+  .actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
 
-      img {
-        height: 16px;
-        width: 16px;
-        vertical-align: inherit;
-      }
+    img {
+      height: 16px;
+      width: 16px;
+      vertical-align: inherit;
+    }
 
-      .open-newTab {
-        cursor: pointer;
-      }
+    .open-newTab {
+      cursor: pointer;
     }
   }
 }
