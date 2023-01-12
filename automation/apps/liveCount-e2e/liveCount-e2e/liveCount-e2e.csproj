@@ -55,6 +55,9 @@
     <Compile Update="TestData\Arrow\BasicDraw\Imperial.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\AutoCount\ToasterSnackBarMessaging.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\DefaultDrawingScales\DefaultDrawingScales.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -166,6 +169,12 @@
     <Compile Update="TestData\UnlinkedLength\BasicDraw\Metric.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\UnlinkedLength\Delete\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\UnlinkedLength\Delete\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\UnlinkedLength\InsertPoint\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -263,6 +272,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AutoCountProperties.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AutoCount\ToasterSnackBarMessaging.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\CanvasDrawings.json">
@@ -393,6 +405,12 @@
     </None>
     <None Update="TestData\UnlinkedLength\BasicDraw\Metric.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\UnlinkedLength\Delete\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\UnlinkedLength\Delete\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedLength\InsertPoint\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

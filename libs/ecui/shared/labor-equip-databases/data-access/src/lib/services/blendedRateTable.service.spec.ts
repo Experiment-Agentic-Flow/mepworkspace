@@ -10,7 +10,6 @@ describe('BlendsService', () => {
   const createBlendedRateTable = (
     id: string,
     databaseId: string,
-    code: string = '',
     name: string = '',
     rateTableBlends: RateTableBlend[] = [],
     isDeleted: boolean = false,
@@ -18,7 +17,6 @@ describe('BlendsService', () => {
     ): LabEqBlendedRateTableDto => ({
       id,
       databaseId,
-      code,
       name,
       rateTableBlends,
       isDeleted,
@@ -45,7 +43,7 @@ describe('BlendsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     const results = [];
-    const blendedRateTable = [createBlendedRateTable('1', databaseId, 'test1', 'Test 1'), createBlendedRateTable('2', '2', 'test2', 'Test 2')];
+    const blendedRateTable = [createBlendedRateTable('1', databaseId, 'Test 1'), createBlendedRateTable('2', '2', 'Test 2')];
     service.getDbBlendedRateTables(databaseId).subscribe(result => {
       results.push(result);
     });
@@ -69,7 +67,7 @@ describe('BlendsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:LabEqBlendedRateTableDto;
-    const blendedRateTable = createBlendedRateTable('1', databaseId, 'test1', 'Test 1');
+    const blendedRateTable = createBlendedRateTable('1', databaseId, 'Test 1');
     service.createBlendRateTable(blendedRateTable).subscribe(result => {
       results = result;
     });
@@ -89,7 +87,7 @@ describe('BlendsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:LabEqBlendedRateTableDto;
-    const blendedRateTable = createBlendedRateTable('1', databaseId, 'test1', 'Test 1');
+    const blendedRateTable = createBlendedRateTable('1', databaseId, 'Test 1');
     service.updateBlendedRateTable(blendedRateTable).subscribe(result => {
       results = result;
     });
@@ -109,7 +107,7 @@ describe('BlendsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const databaseId = "1";
     let results:boolean;
-    const blendedRateTable = createBlendedRateTable('1', databaseId, 'test1', 'Test 1');
+    const blendedRateTable = createBlendedRateTable('1', databaseId, 'Test 1');
     service.deleteBlendedRateTable(blendedRateTable.id).subscribe(result => {
       results = result;
     });

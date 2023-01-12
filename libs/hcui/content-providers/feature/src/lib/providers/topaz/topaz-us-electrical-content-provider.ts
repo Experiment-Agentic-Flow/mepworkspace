@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, switchMap, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -10,20 +10,18 @@ import {
   TopazSearchService,
 } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
+import { SearchParams } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class TopazUsElectricalContentProvider implements ContentProvider {
-  providerKey = 'topaz-electrical-us';
+  providerKey = Catalog.TopazNaElectrical;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
     private topazSearchService: TopazSearchService,
     topazContentSearchAdapter: TopazSearchAdapter,
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {
+    private translocoService: TranslocoService  ) {
     combineLatest([
       this.translocoService.events$.pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)

@@ -6,9 +6,11 @@
   position: absolute; // prevent spinner background from bleeding across entire screen.
 }
 
-.additional-button-area, .vertical-panel, .side-panel {
+.additional-button-area,
+.vertical-panel,
+.side-panel {
   z-index: 1501;
-  position:fixed;
+  position: fixed;
   background-color: $col_white;
   transition: 0.3s;
 }
@@ -26,14 +28,14 @@
 }
 
 .vertical-panel {
-  width: calc(100% - 48px)!important;
+  width: calc(100% - 48px) !important;
   border: 1px solid $col_gray_2;
 
   &-top {
     height: 300px;
     top: -300px;
 
-    &.open{
+    &.open {
       top: 0;
     }
   }
@@ -42,7 +44,7 @@
     height: 0;
     bottom: 50px;
 
-    &.open{
+    &.open {
       height: 300px;
     }
   }
@@ -98,6 +100,7 @@
   justify-content: flex-start;
   max-height: 50px;
 }
+
 .title {
   padding: 11px 11px;
   flex-grow: 2;
@@ -107,6 +110,7 @@
   display: flex;
   justify-content: flex-end;
 }
+
 .close-icon-holder {
   height: 34px;
   font-size: 20px;
@@ -137,7 +141,7 @@
   right: 0;
   bottom: 0;
   top: 0;
-  background-color: rgba($col_gray_8, .6);
+  background-color: rgba($col_gray_8, 0.6);
 }
 
 ::ng-deep #sidePanel .title {

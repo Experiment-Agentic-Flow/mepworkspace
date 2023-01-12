@@ -9,11 +9,11 @@ describe('EstimateClItemRowComponent', () => {
   let component: EstimateClItemRowComponent;
   let fixture: ComponentFixture<EstimateClItemRowComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [EstimateClItemRowComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateClItemRowComponent);

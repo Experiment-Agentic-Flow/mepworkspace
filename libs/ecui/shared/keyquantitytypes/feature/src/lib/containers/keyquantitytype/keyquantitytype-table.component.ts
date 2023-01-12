@@ -32,11 +32,12 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   public tableGetRowInfo: TableGetRowInfo;
   public initialSortFieldName = "";
   public findState: FindState;
-
+  public textInputFieldNames = [FieldPath.nameof<KeyQuantityTypeRow>("name")];
   keyQuantityTypesLoaded: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;
-
+  disableCreateButton: boolean;
+  
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
   showSpace = false;
@@ -285,5 +286,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.breadcrumbItems.push(
           BreadcrumbItem.createLabelItem(this.translation.translate("keyQuantityTypes.breadcrumbTableName"))
       );
+  }
+
+  disableTableCreateButton(isErrorExists: boolean) {
+    if (isErrorExists) {
+      this.disableCreateButton = true;
+    } else if (!isErrorExists) {
+      this.disableCreateButton = false;
+    }
   }
 }

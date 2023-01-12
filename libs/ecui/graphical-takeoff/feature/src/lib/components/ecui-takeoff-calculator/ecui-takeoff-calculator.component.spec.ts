@@ -15,7 +15,7 @@ import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitsFacade, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { StateService as SharedTakeoffCalulatorFeatureStateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature'
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 
@@ -128,6 +128,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     );
 
     let mockAnnotationGroup = {
+      id: 'ag-123',
       annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }],
     } as AnnotationGroup;
 
@@ -142,6 +143,17 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       component.ngOnInit();
 
       expect(selectAnnotationAndValueSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit selected annotation group when selected annotation group isdefined', () => {
+      stateService.selectedAnnotationGroup$ = of(mockAnnotationGroup);
+      createComponent();
+      component.keepAnnotationSelected = false;
+
+      const onSelectedAnnotationGroupEmitSpy = spyOn(component.onSelectedAnnotationGroup, 'emit');
+      component.ngOnInit();
+
+      expect(onSelectedAnnotationGroupEmitSpy).toHaveBeenCalledWith(mockAnnotationGroup);
     });
   });
 

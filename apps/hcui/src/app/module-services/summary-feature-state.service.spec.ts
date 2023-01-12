@@ -25,6 +25,7 @@ describe('SummaryFeatureStateService', () => {
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
+      featureTruEstCXSupplierPricingUK$: EMPTY,
     };
 
     const hideSystemsServiceStub = <any>{
@@ -476,6 +477,17 @@ describe('SummaryFeatureStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isSupplierPricingEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "isSupplierPricingUKEnabled$" to value of "featureTruEstCXSupplierPricingUK$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTruEstCXSupplierPricingUK$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isSupplierPricingUKEnabled$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

@@ -11,13 +11,13 @@ describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;
   let fixture: ComponentFixture<BsDropdownComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [BsDropdownComponent]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsDropdownComponent);
