@@ -19,11 +19,17 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
-    SharedCostLibraryFeatureModule,
+    TranslocoLocaleModule.init(),
+    SharedCostLibraryFeatureModule
   ],
-  declarations: [FormulasComponent, FormulaRowComponent, EditFormulaComponent],
+  declarations: [
+    FormulasComponent,
+    FormulaRowComponent,
+    EditFormulaComponent
+  ]
 })
+
 export class FormulasModule {
-  constructor() {}
+  constructor() {
+  }
 }

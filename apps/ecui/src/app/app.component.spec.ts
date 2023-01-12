@@ -156,7 +156,7 @@ describe('AppComponent', () => {
   let locationSpy;
   let windowsSpy;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
@@ -209,21 +209,15 @@ describe('AppComponent', () => {
       },
       setItem: (key: string, value: string) => {
         store[key] = `${value}`;
-      },
+      }
     };
     // spyOn(localStorage, 'getItem')
     //   .and.callFake(mockLocalStorage.getItem);
     // spyOn(localStorage, 'setItem')
     //   .and.callFake(mockLocalStorage.setItem);
 
-    routes = [
-      { path: 'libraries', component: AppComponent },
-      { path: 'estimates', component: AppComponent },
-      { path: 'projects', component: AppComponent },
-      { path: 'drawings', component: AppComponent },
-      { path: 'eula', component: AppComponent },
-      { path: 'graphical-takeoff', component: AppComponent },
-    ];
+    routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
+    { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
     await TestBed.configureTestingModule({
       imports: [
@@ -232,7 +226,7 @@ describe('AppComponent', () => {
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
         StoreDevtoolsModule.instrument(),
@@ -485,7 +479,7 @@ describe('AppComponent', () => {
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
     window.dispatchEvent(se);
     localStorage.setItem = jasmine.createSpy('setItem');
-    spyOn(localStorage, 'getItem').and.returnValue('browserRefresh');
+    spyOn(localStorage,'getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
     spyOn(window, 'addEventListener').and.returnValue(
       se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
@@ -560,7 +554,7 @@ describe('AppComponent', () => {
     component.loadMenuItems();
 
     locationSpy.and.returnValue('/drawings');
-    localStorage.setItem(component.estimateId + '-parentTabId', undefined);
+    localStorage.setItem(component.estimateId + "-parentTabId", undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
@@ -605,13 +599,13 @@ describe('AppComponent', () => {
     expect(component.estimateDtos.length).toBe(1);
   });
 
-  it('should call beforeUnloadHandler and unloadHandler', () => {
+  it('should call beforeUnloadHandler and unloadHandler',()=>{
     locationSpy.and.returnValue('/estimates');
     let multiWindowService = TestBed.inject(MultiWindowService);
-    let clearSpy = spyOn(multiWindowService, 'clear');
-    let spy = spyOn(multiWindowService, 'saveWindow');
+    let clearSpy = spyOn(multiWindowService,'clear');
+    let spy = spyOn(multiWindowService,'saveWindow');
     component.estimateId = '1';
-    localStorage.setItem(component.estimateId + '-parentTabId', multiWindowService.id);
+    localStorage.setItem(component.estimateId + "-parentTabId", multiWindowService.id);
 
     component.beforeUnloadHandler(undefined);
     expect(locationSpy).toHaveBeenCalled();
@@ -635,34 +629,33 @@ describe('AppComponent', () => {
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
 
-  it('should disable the application, if the parent tab is closed', () => {
+  it('should disable the application, if the parent tab is closed',()=>{
     locationSpy.and.returnValue('/graphical-takeoff');
-    spyOn(localStorage, 'getItem').and.returnValue('undefined');
+    spyOn(localStorage,'getItem').and.returnValue('undefined');
 
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
     expect(component.disableApplication).toBeTruthy();
   });
 
-  it('should de-select drawings menu, if the drawings tab is closed', () => {
+  it('should de-select drawings menu, if the drawings tab is closed',()=>{
     locationSpy.and.returnValue('/estimates');
     windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
-    spyOn(component.knownWindowsList, 'filter').and.returnValue([]);
-    component.featureMenuItems = [
-      {
-        text: 'en.drawings.title',
-        link: '/drawings',
-        icon: 'icon-drawings.svg',
-        isMatIcon: true,
-        selected: false,
-        featureName: component.twine_2DTO,
-        id: 'left-nav-menu-item-drawings',
-      },
-    ];
-
+    spyOn(component.knownWindowsList,'filter').and.returnValue([]);
+    component.featureMenuItems =  [{
+      text: 'en.drawings.title',
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      isMatIcon: true,
+      selected: false,
+      featureName: component.twine_2DTO,
+      id: 'left-nav-menu-item-drawings',
+    }];
+    
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
-    expect(component.isSidebarShow({ url: component.settingsURL } as NavigationEnd)).toBeFalsy();
-  });
+    expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
+
+  })
 });

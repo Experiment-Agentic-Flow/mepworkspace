@@ -5,25 +5,21 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SimpleTextInputWithAutoSuggestOptionsComponent } from './simple-text-input-with-auto-suggest-options.component';
-import {
-  GetSuggestionsDataSourceComponent,
-  SelectedItemDataSourceComponent,
-  KeysDownDirective,
-} from '@hcworkspace/ecui/utils-common';
+import { GetSuggestionsDataSourceComponent, SelectedItemDataSourceComponent, KeysDownDirective } from '@hcworkspace/ecui/utils-common';
 
 describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   let component: SimpleTextInputWithAutoSuggestOptionsComponent;
   let fixture: ComponentFixture<SimpleTextInputWithAutoSuggestOptionsComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
-        KeysDownDirective,
+        KeysDownDirective
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
   });
 
@@ -43,8 +39,8 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   it('should focus', () => {
     component.input = {
       nativeElement: {
-        focus: () => {},
-      },
+        focus: () => {}
+      }
     };
     component.focus();
 
@@ -55,10 +51,10 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
 
     component.input = {
       nativeElement: {
-        value: 'text',
-      },
+        value: 'text'
+      }
     };
-    component.formatter = (text) => 'text';
+    component.formatter = text => 'text';
     component.findMatch('text');
     expect(component.findMatch('text')).toBeTruthy();
   });

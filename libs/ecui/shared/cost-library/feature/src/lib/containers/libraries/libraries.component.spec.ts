@@ -7,11 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { CostLibrariesComponent } from '../../components/cost-libraries/libraries/costlibraries.component';
 import { Store, StoreModule } from '@ngrx/store';
-import {
-  CostLibrariesFacade,
-  SystemwbsesFacade,
-  CostLibraryConfig,
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -19,17 +15,7 @@ import { ViewCostLibrariesComponent } from '../../components/cost-libraries/view
 import { SystemlevelTablesComponent } from '../../components/systemlevel-tables/systemlevel-tables.component';
 import { CreateCostlibraryComponent } from '../../components/cost-libraries/createcostlibrary/createcostlibrary.component';
 import { costLibrariesFacadeStub } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component.spec';
-import {
-  BsConfirmModalComponent,
-  BsDropdownComponent,
-  BsSimpleModalComponent,
-  ComboTitleComponent,
-  PrimaryButtonComponent,
-  SectionHeaderComponent,
-  SpinnerComponent,
-  TextInputErrorComponent,
-  UiCommonModule,
-} from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
@@ -38,12 +24,8 @@ describe(LibrariesComponent.name, () => {
   let fixture: ComponentFixture<LibrariesComponent>;
 
   const licenseFacadeStub = {
-    get featureFlagData$() {
-      return of({ Twine_WIP: true });
-    },
-    get flagsLoaded$() {
-      return of(true);
-    },
+    get featureFlagData$() { return of({ Twine_WIP: true }) },
+    get flagsLoaded$() { return of(true) }
   };
 
   const systemWbsesFacadeStub = <any>{
@@ -53,7 +35,7 @@ describe(LibrariesComponent.name, () => {
     get error$() {
       return of(undefined);
     },
-    get isSystemWbsesLoaded$() {
+    get isSystemWbsesLoaded$(){
       return of([]);
     },
     get deletedWbsType$() {
@@ -65,15 +47,15 @@ describe(LibrariesComponent.name, () => {
     get getSelectedWbsTypes$() {
       return of(undefined);
     },
-    clearSelectedWbsTypes() {},
-    clearDeletedWbsType() {},
-    loadAllSystemWbses() {},
-    selectWbsTypes() {},
-    deleteWbsType() {},
-    updateWbsType() {},
+    clearSelectedWbsTypes() { },
+    clearDeletedWbsType() { },
+    loadAllSystemWbses() { },
+    selectWbsTypes() { },
+    deleteWbsType() { },
+    updateWbsType() { }
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
         LibrariesComponent,
@@ -87,7 +69,7 @@ describe(LibrariesComponent.name, () => {
         BsSimpleModalComponent,
         SectionHeaderComponent,
         PrimaryButtonComponent,
-        TextInputErrorComponent,
+        TextInputErrorComponent
       ],
       imports: [
         RouterTestingModule,
@@ -95,8 +77,8 @@ describe(LibrariesComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        StoreModule.forRoot({}),
+        TranslocoLocaleModule.init(),
+        StoreModule.forRoot({})
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -105,8 +87,8 @@ describe(LibrariesComponent.name, () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: CostLibraryConfig, useValue: {} },
-      ],
+        { provide: CostLibraryConfig, useValue: {} }
+      ]
     }).compileComponents();
   });
 
@@ -124,5 +106,5 @@ describe(LibrariesComponent.name, () => {
   it('verify ngOnInit', () => {
     component.ngOnInit();
     expect(component.showLoader).toBeTruthy();
-  });
+  })
 });

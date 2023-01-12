@@ -1,10 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { Router } from '@angular/router';
 
 import { CreationWizardComponent } from './creation-wizard.component';
@@ -14,10 +14,10 @@ describe('CreationWizardComponent', () => {
   let component: CreationWizardComponent;
   let fixture: ComponentFixture<CreationWizardComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [CreationWizardComponent],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
   });
 
@@ -27,7 +27,7 @@ describe('CreationWizardComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it("should create", () => {
     expect(component).toBeDefined();
   });
 
@@ -35,54 +35,57 @@ describe('CreationWizardComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have these
-    helper.mustHaveIds(['close-button', 'esc-text']);
+    helper.mustHaveIds(["close-button", "esc-text"]);
   });
 
-  it('can check onKeyUp', () => {
+  it("can check onKeyUp", () => {
     const spy = spyOn(component, 'cancel');
-    component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
-    expect(spy).toHaveBeenCalled();
+      component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+      expect(spy).toHaveBeenCalled();
   });
 
-  it('can check onKeyUp1', () => {
+  it("can check onKeyUp1", () => {
     const spy = spyOn(component, 'cancel');
-    component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
-    expect(spy).not.toHaveBeenCalled();
+      component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
+      expect(spy).not.toHaveBeenCalled();
   });
 
-  it('should be onTabKeyEscape', () => {
+  it("should be onTabKeyEscape", () => {
     const spy = spyOn(component, 'cancel');
     component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
-  });
 
-  it('should be onTabKeyEscape1', () => {
-    const spy = spyOn(component, 'cancel');
-    component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
-    expect(spy).toHaveBeenCalled();
-  });
+});
 
-  it('should be onTabKeyEscape2', () => {
-    const spy = spyOn(component, 'cancel');
-    component.onTabKeyEscape({ key: KeyboardEventKey.F1 } as KeyboardEvent);
-    expect(spy).not.toHaveBeenCalled();
-  });
+it("should be onTabKeyEscape1", () => {
 
-  it('should be cancel', () => {
-    const calledUrl = `/libraries/costs/create`;
-    const returnedUrl = `/libraries`;
-    component.callerUrl = calledUrl;
-    component.returnUrl = returnedUrl;
+  const spy = spyOn(component, 'cancel');
+  component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
+  expect(spy).toHaveBeenCalled();
+
+});
+
+it("should be onTabKeyEscape2", () => {
+  const spy = spyOn(component, 'cancel');
+  component.onTabKeyEscape({ key: KeyboardEventKey.F1 } as KeyboardEvent);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+it("should be cancel", () => {
+  const calledUrl = `/libraries/costs/create`
+  const returnedUrl = `/libraries`;
+  component.callerUrl = calledUrl;
+  component.returnUrl = returnedUrl;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url', 'get').and.returnValue(calledUrl as any);
+    spyOnProperty(router, 'url', 'get').and.returnValue(calledUrl as any)
 
-    const spy = spyOn(router, 'navigate');
+    const spy=spyOn(router , 'navigate');
     component.cancel();
     expect(spy).toHaveBeenCalledWith([returnedUrl] as any);
-  });
+});
 
-  afterAll(() => {
-    TestBed.resetTestingModule();
-  });
+afterAll(() => {
+  TestBed.resetTestingModule();
+});
 });

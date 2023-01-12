@@ -21,24 +21,26 @@ describe('PriceAndLaborComponent', () => {
     calculateTotalPriceLabor(payload: PriceLaborPayload) {},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [PriceAndLaborComponent],
-      providers: [
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: SharedFeatureConfig, useValue: {} },
-        { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
-      ],
-      imports: [
-        TranslocoTestingModule,
-        DevextremeTestDoublesModule,
-        TranslocoLocaleModule.forRoot(),
-        ReactiveFormsModule,
-        HttpClientTestingModule,
-      ],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [PriceAndLaborComponent],
+        providers: [
+          { provide: FormBuilder, useFactory: () => formBuilder },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: SharedFeatureConfig, useValue: {} },
+          { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
+        ],
+        imports: [
+          TranslocoTestingModule,
+          DevextremeTestDoublesModule,
+          TranslocoLocaleModule.init(),
+          ReactiveFormsModule,
+          HttpClientTestingModule,
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PriceAndLaborComponent);

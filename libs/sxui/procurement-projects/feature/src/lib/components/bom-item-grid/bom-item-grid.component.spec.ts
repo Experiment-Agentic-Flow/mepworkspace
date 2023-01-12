@@ -94,7 +94,7 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
 
       declarations: [
         BomItemGridComponent,

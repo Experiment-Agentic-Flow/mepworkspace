@@ -15,16 +15,16 @@ describe('TakeoffItemsComponent', () => {
   let component: TakeoffItemsComponent;
   let fixture: ComponentFixture<TakeoffItemsComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        StoreModule.forRoot({}),
+        TranslocoLocaleModule.init(),
+        StoreModule.forRoot({})
       ],
-      declarations: [TakeoffItemsComponent],
+      declarations: [TakeoffItemsComponent]
     }).compileComponents();
   });
 
@@ -38,8 +38,8 @@ describe('TakeoffItemsComponent', () => {
     item.descriptionLogic.errorCode = '';
     component.items = [item];
 
-    const dummyElement = document.createElement('card');
-    dummyElement.id = 'estimate-Takeoff-items-card';
+    const dummyElement = document.createElement("card");
+    dummyElement.id = "estimate-Takeoff-items-card";
     dummyElement.scrollTop = 0;
     spyOn(document, 'getElementById').and.returnValue({} as HTMLElement);
 
@@ -66,11 +66,7 @@ describe('TakeoffItemsComponent', () => {
   });
 
   it('should check onkeypress1 expand or collapse', () => {
-    const event = {
-      key: KeyboardEventKey.Delete,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-    } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeoffItem());
@@ -79,18 +75,11 @@ describe('TakeoffItemsComponent', () => {
   });
 
   it('should check onkeypress2 expand or collapse', () => {
-    const event = {
-      key: KeyboardEventKey.Delete,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-    } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.item.isRowSelected = false;
-    component.onKeyupDeleteTakeoffItems(
-      { key: KeyboardEventKey.Escape } as KeyboardEvent,
-      new AddEstimateTakeoffItem()
-    );
+    component.onKeyupDeleteTakeoffItems({ key: KeyboardEventKey.Escape } as KeyboardEvent, new AddEstimateTakeoffItem());
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
     fixture.detectChanges();
@@ -104,15 +93,11 @@ describe('TakeoffItemsComponent', () => {
     component.item.isRowSelected = true;
     component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
     expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();   
   });
 
   it('should check onkeypress3 expand or collapse', () => {
-    const event = {
-      key: KeyboardEventKey.ArrowUp,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-    } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
@@ -125,21 +110,19 @@ describe('TakeoffItemsComponent', () => {
       'a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a1234567891234567a12345678912';
     component.item.descriptionLogic.value = description;
 
-    component.item = component.items[component.items.length - 1];
+    component.item = component.items[component.items.length-1];
     component.item.descriptionLogic.value = description;
-    document.body.append(
-      '<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>'
-    );
+    document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
     fixture.detectChanges();
 
     component.validateItemKey();
     expect(component.item.descriptionLogic.errorCode).toBeTruthy();
     expect(component.item.descriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
-
+    
     const item = new AddEstimateTakeoffItem();
     item.descriptionLogic = new TextInputLogic();
     item.descriptionLogic.errorCode = '';
-    component.items = [item, item, item];
+    component.items =[item, item, item];
     component.item = component.items[0];
 
     component.item.descriptionLogic.value = description;
@@ -158,13 +141,11 @@ describe('TakeoffItemsComponent', () => {
     component.descriptionInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     component.descriptionInput.input = {
       nativeElement: {
-        style: { width: '', minWidth: '' },
-      },
-    } as ElementRef;
-    document.body.append(
-      '<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>'
-    );
-    fixture.detectChanges();
+        style: { width: '', minWidth: '' }
+      }
+    } as ElementRef;   
+    document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
+    fixture.detectChanges(); 
     component.onFocusDescription();
 
     const item = new AddEstimateTakeoffItem();
@@ -178,11 +159,11 @@ describe('TakeoffItemsComponent', () => {
     item1.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
     item1.onEditDesc = true;
 
-    component.items = [item, item, item1];
+    component.items =[item, item, item1];
     component.item = component.items[component.items.length - 1];
     component.item.onEditDesc = true;
-    component.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
-
+    component.item.descriptionLogic.errorCode= 'fieldMustBeFewerChars';
+  
     component.onFocusDescription();
     expect(component.descriptionInput).toBeDefined();
 
@@ -196,37 +177,29 @@ describe('TakeoffItemsComponent', () => {
     component.saveChanges();
     component.validateItemKey();
     //expect(component.item.isRowSelected).toBeFalsy();
-    //expect(component.item.description).toBe('test');
+   //expect(component.item.description).toBe('test');
     expect(component.item.descriptionLogic.errorCode).toBeFalsy();
   });
 
   it('should emit duplicate takeoff item', () => {
-    const spy = spyOn(component.TakeoffItemDuplicateEvent, 'emit');
+    const spy = spyOn(component.TakeoffItemDuplicateEvent, 'emit')
     component.duplicateTakeoffItem(new AddEstimateTakeoffItem());
     expect(spy).toHaveBeenCalled();
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupDuplicateTakeoffItems(event, new AddEstimateTakeoffItem());
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
 
-    const event1 = {
-      key: KeyboardEventKey.Enter,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-    } as KeyboardEvent;
+    const event1 = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     component.onKeyupDuplicateTakeoffItems(event1, new AddEstimateTakeoffItem());
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should check else part of onKeyupDuplicateTakeoffItems', () => {
-    const event = {
-      key: KeyboardEventKey.ArrowUp,
-      preventDefault: () => {},
-      stopPropagation: () => {},
-    } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupDuplicateTakeoffItems(event, new AddEstimateTakeoffItem());
@@ -242,30 +215,28 @@ describe('TakeoffItemsComponent', () => {
 
   it('should check descriptionInput with undefined', () => {
     component.descriptionInput = undefined;
-    document.body.append(
-      '<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>'
-    );
+    document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
     fixture.detectChanges();
     component.onFocusDescription();
     component.saveChanges();
     expect(component.descriptionInput).toBeUndefined();
   });
 
-  it('focus Description on edit', () => {
+  it("focus Description on edit",()=>{
     component.onEditIconClick(undefined, undefined);
     expect(component.item).toBeDefined();
     expect(component.item.onEditDesc).toBeFalsy();
 
-    component.onEditIconClick(component.item, { key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.onEditIconClick(component.item, {key: KeyboardEventKey.Enter} as KeyboardEvent);
     expect(component.item.onEditDesc).toBeTruthy();
 
     component.item.onEditDesc = false;
-    component.onEditIconClick(component.item, { key: KeyboardEventKey.Delete } as KeyboardEvent);
+    component.onEditIconClick(component.item, {key: KeyboardEventKey.Delete} as KeyboardEvent);
     expect(component.item.onEditDesc).toBeFalsy();
   });
 
   // TODO: this test needs fixing: intermittent failure
-  xit('on selecting single Item', () => {
+  xit("on selecting single Item",()=>{
     let item = new AddEstimateTakeoffItem();
     item.descriptionLogic = new TextInputLogic();
     item.isRowSelected = true;
@@ -275,9 +246,10 @@ describe('TakeoffItemsComponent', () => {
     expect(item.isRowSelected).toBeFalsy();
 
     component.descriptionInput = undefined;
-    component.onEditIconClick(component.item, { key: KeyboardEventKey.Enter } as KeyboardEvent);
+    component.onEditIconClick(component.item, {key: KeyboardEventKey.Enter} as KeyboardEvent);
     expect(component.item.onEditDesc).toBeTruthy();
-  });
+
+  })
 
   // Not used. So commenting it out for now
   // it('should retrun from focusing the takeoff item row', () => {

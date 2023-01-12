@@ -15,7 +15,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  Discriminator,
+  DiscriminatorIndustry
+} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -292,7 +296,7 @@ describe('TakeoffTicksheetComponent', () => {
         DevextremeTestDoublesModule,
         TranslocoTestingModule,
         FeatureToggleModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
       ],
       declarations: [
         TakeoffTicksheetComponent,

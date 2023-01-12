@@ -25,7 +25,7 @@ import { SelectProjectComponent } from './components/select-project/select-proje
     DxDateBoxModule,
     DxScrollViewModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     FormsModule,
     SharedUserInterfaceMepToolbarModule,
     ReactiveFormsModule,

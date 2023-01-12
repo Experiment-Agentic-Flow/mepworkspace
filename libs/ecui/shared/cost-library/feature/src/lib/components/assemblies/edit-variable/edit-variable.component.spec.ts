@@ -2,26 +2,16 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { EditVariableComponent } from './edit-variable.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  UnitOfMeasureAndMetadata,
+  UnitRepository
+} from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
 import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { SimpleChange } from '@angular/core';
 //import { UnitSearchType, SuggestionSelection } from 'libs/ui-common/src/lib/components/autoComplete/SearchProviders';
 //import { TextInputLogic } from 'libs/ui-common/src/lib/components/textinput/logic/TextInputLogic';
-import {
-  UnitSearchType,
-  SuggestionSelection,
-  TextInputLogic,
-  UiCommonModule,
-  TextInputLogicMode,
-  MoreComponent,
-  TextInputComponent,
-  AutoCompleteComponent,
-  TabsComponent,
-  TabComponent,
-  InputLabelComponent,
-  TextInputErrorComponent,
-} from '@hcworkspace/ecui/ui-common';
+import { UnitSearchType, SuggestionSelection, TextInputLogic, UiCommonModule, TextInputLogicMode, MoreComponent, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
@@ -31,13 +21,13 @@ describe('EditVariableComponent', () => {
   let fixture: ComponentFixture<EditVariableComponent>;
   const units = new UnitOfMeasureAndMetadata();
   let unit = new UnitDto();
-  unit.code = 'sqft';
+  unit.code =  'sqft';
   units.uom = new Array<UnitDto>();
   units.uom.push(unit);
   unit = new UnitDto();
-  unit.code = 'meter';
+  unit.code =  'meter';
   units.uom.push(unit);
-  const unitsFromUnitRepository = units.uom.map((dto) => new UnitWithCode(dto.code, undefined));
+  const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
   //   const unitsFacadeStub = <any>{
   //     get allUnitOfMeasureAndMetadata$() {
   //       return of(units);
@@ -48,27 +38,27 @@ describe('EditVariableComponent', () => {
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
-    },
+    }
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        EditVariableComponent,
-        MockComponent(MoreComponent),
-        TextInputComponent,
-        AutoCompleteComponent,
-        TabsComponent,
+        EditVariableComponent, 
+        MockComponent(MoreComponent), 
+        TextInputComponent, 
+        AutoCompleteComponent, 
+        TabsComponent, 
         TabComponent,
         InputLabelComponent,
         TextInputErrorComponent,
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
   });
 
@@ -93,7 +83,7 @@ describe('EditVariableComponent', () => {
     component.ngOnChanges({
       allVariables: new SimpleChange(null, component.allVariables, null),
       autoSelectNameOnLoad: new SimpleChange(null, component.autoSelectNameOnLoad, null),
-      variableToEdit: new SimpleChange(null, component.variableToEdit, null),
+      variableToEdit: new SimpleChange(null, component.variableToEdit, null)
     });
     fixture.detectChanges();
 
@@ -164,15 +154,15 @@ describe('EditVariableComponent', () => {
   it('on Suggestion Selected', () => {
     const u1 = new UnitDto();
     u1.name = 'sqft';
-    u1.code = 'sqft';
+    u1.code =  'sqft';
     const u2 = new UnitDto();
     u1.name = 'm2';
-    u2.code = 'm2';
+    u2.code =  'm2';
 
     const selection = new SuggestionSelection();
     const v = new UnitDto();
     v.name = 'sqft';
-    v.code = 'sqft';
+    v.code =  'sqft';
     selection.suggestion = new UnitSearchType(v, v.code);
     component.unitSearchProvider.setItems([u1, u2]);
 
@@ -185,9 +175,9 @@ describe('EditVariableComponent', () => {
 
   it('onUnitEntered', () => {
     const u1 = new UnitDto();
-    u1.code = 'sqft';
+    u1.code =  'sqft';
     const u2 = new UnitDto();
-    u2.code = 'm2';
+    u2.code =  'm2';
     component.unitSearchProvider.setItems([u1, u2]);
     component.onUnitEntered();
 
@@ -202,7 +192,7 @@ describe('EditVariableComponent', () => {
 
   it('validate variable on blur', () => {
     component.variableToEdit = new Variable();
-    component.variableToEdit.name = 'name';
+    component.variableToEdit.name = "name";
     fixture.detectChanges();
     component.variableNameLogic = new TextInputLogic();
     expect(component.variableNameLogic.validatorBlur).toBeFalsy();
@@ -230,7 +220,7 @@ describe('EditVariableComponent', () => {
     expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
 
     component.variableNameLogic.value = 'name1';
-    component.variableToEdit.name = 'name1';
+    component.variableToEdit.name = "name1";
     component.validateVariableNameBlur();
     expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
   });
@@ -298,7 +288,7 @@ describe('EditVariableComponent', () => {
     expect(component.maximumLogic.integerValue).toBe(variable.maximum);
     expect(component.initialValueLogic.integerValue).toBe(variable.initialValue);
 
-    variable.note = undefined;
+    variable.note = undefined
     component.setFieldValues(variable);
     expect(component.note).toBe('');
   });

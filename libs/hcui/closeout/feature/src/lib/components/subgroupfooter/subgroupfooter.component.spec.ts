@@ -25,36 +25,33 @@ describe('SubgroupfooterComponent', () => {
     calculated: true,
     subContractors: null,
     total: 0,
-    deleted: false,
+    deleted: false
   };
 
   const featureToggleData: any = {
-    TruEst_UKLicense: false,
+    TruEst_UKLicense: false
   };
 
   const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
-    },
+    }
   };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [
-        DevextremeTestDoublesModule,
-        FeatureToggleModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-      ],
+      imports: [DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [SubgroupfooterComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-      ],
-    }).compileComponents();
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
+      ]
+    })
+      .compileComponents();
   }));
 
   beforeEach(() => {
+
     fixture = TestBed.createComponent(SubgroupfooterComponent);
     component = fixture.componentInstance;
     component.subContractorGroup = foo;
@@ -74,10 +71,10 @@ describe('SubgroupfooterComponent', () => {
 
   it('should select all input with focusInAction', () => {
     // Building out mock elements since the DevExtreme stuff is populated async
-    const mockParentEl = document.createElement('div');
-    const mockEl = document.createElement('input');
-    mockEl.className = 'dx-texteditor-input';
-    mockEl.value = 'testword';
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
     mockParentEl.appendChild(mockEl);
 
     component.onFocusInAction({ element: mockParentEl });
@@ -90,7 +87,7 @@ describe('SubgroupfooterComponent', () => {
     expect(component.featureFlagData$).toBeDefined;
 
     const emits = [];
-    component.featureFlagData$.subscribe((data) => {
+    component.featureFlagData$.subscribe(data => {
       emits.push(data);
     });
 
@@ -107,7 +104,7 @@ describe('SubgroupfooterComponent', () => {
     expect(component.featureFlagData$).toBeDefined;
 
     const emits = [];
-    component.featureFlagData$.subscribe((data) => {
+    component.featureFlagData$.subscribe(data => {
       emits.push(data);
     });
 

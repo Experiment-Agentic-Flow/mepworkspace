@@ -18,44 +18,46 @@ class StubComponent {}
 describe('DistributorPricingComponent', () => {
   let router: Router;
 
-  beforeEach(waitForAsync(() => {
-    const routes: Routes = [
-      {
-        path: '',
-        component: DistributorPricingComponent,
-        children: [
-          { path: 'summary', component: StubComponent },
-          { path: 'summary/pricing', component: StubComponent },
-          { path: 'summary/pricing/pricing-results', component: StubComponent },
+  beforeEach(
+    waitForAsync(() => {
+      const routes: Routes = [
+        {
+          path: '',
+          component: DistributorPricingComponent,
+          children: [
+            { path: 'summary', component: StubComponent },
+            { path: 'summary/pricing', component: StubComponent },
+            { path: 'summary/pricing/pricing-results', component: StubComponent },
+          ],
+        },
+      ];
+
+      const mockStateService = MockService(StateService, {
+        startingBreadcrumb$: of([
+          { name: 'estimate-name', path: '/summary' },
+          { name: 'Summary', path: '/summary' },
+        ]),
+        pricingRoute: '/summary/pricing',
+        priceResultsRoute: '/summary/pricing/pricing-results',
+      });
+
+      const mockPricingFacade = MockService(DistributorPricingFacade, {
+        isApplyingPrices$: EMPTY,
+        pricingRequestId$: EMPTY,
+      });
+
+      TestBed.configureTestingModule({
+        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [DistributorPricingComponent, StubComponent, MockComponent(MepBreadcrumbComponent)],
+        providers: [
+          { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },
+          { provide: StateService, useFactory: () => mockStateService },
         ],
-      },
-    ];
+      }).compileComponents();
 
-    const mockStateService = MockService(StateService, {
-      startingBreadcrumb$: of([
-        { name: 'estimate-name', path: '/summary' },
-        { name: 'Summary', path: '/summary' },
-      ]),
-      pricingRoute: '/summary/pricing',
-      priceResultsRoute: '/summary/pricing/pricing-results',
-    });
-
-    const mockPricingFacade = MockService(DistributorPricingFacade, {
-      isApplyingPrices$: EMPTY,
-      pricingRequestId$: EMPTY,
-    });
-
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [DistributorPricingComponent, StubComponent, MockComponent(MepBreadcrumbComponent)],
-      providers: [
-        { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },
-        { provide: StateService, useFactory: () => mockStateService },
-      ],
-    }).compileComponents();
-
-    router = TestBed.inject(Router);
-  }));
+      router = TestBed.inject(Router);
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DistributorPricingComponent);

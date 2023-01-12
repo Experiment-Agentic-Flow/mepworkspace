@@ -114,7 +114,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TwineCommonSimpleControlsModule,
     ScrollingModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     AutosizeModule,
   ],
   declarations: [
@@ -198,7 +198,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-    TablePopupComponent,
+    TablePopupComponent
+
   ],
   exports: [
     TrimbleButtonComponent,
@@ -281,7 +282,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-    TablePopupComponent,
+    TablePopupComponent
   ],
 })
 export class UiCommonModule {}

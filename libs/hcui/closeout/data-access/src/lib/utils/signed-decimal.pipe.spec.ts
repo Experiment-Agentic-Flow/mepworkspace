@@ -8,11 +8,11 @@ describe('SignedDecimalPipe', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        SignedDecimalPipe,
-      ],
+        SignedDecimalPipe
+      ]
     });
     pipe = TestBed.inject(SignedDecimalPipe);
   });

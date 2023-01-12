@@ -31,12 +31,14 @@ class WrapperComponent {
 }
 
 describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [WrapperComponent, SummaryDiscountMultiplierCellTemplateComponent],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [WrapperComponent, SummaryDiscountMultiplierCellTemplateComponent],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

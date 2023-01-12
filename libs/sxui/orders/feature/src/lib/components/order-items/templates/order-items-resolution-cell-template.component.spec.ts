@@ -18,7 +18,7 @@ describe('OrderItemsResolutionCellTemplateComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [MockModule(DxTemplateModule), TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [OrderItemsResolutionCellTemplateComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

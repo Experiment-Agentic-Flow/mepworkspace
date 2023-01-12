@@ -131,8 +131,7 @@ export const estimateTakeoffRoutes = (menuType) => [
       },
       {
         path: 'hvac',
-        loadChildren: () =>
-          import('@hcworkspace/hcui/takeoff/hvac/feature').then((m) => m.HcuiTakeoffHvacFeatureModule),
+        loadChildren: () => import('@hcworkspace/hcui/takeoff/hvac/feature').then((m) => m.HcuiTakeoffHvacFeatureModule),
         data: {
           breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
@@ -202,7 +201,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedLegacyUiCommonModule,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     DxButtonModule,
     HcuiWbsFeatureModule,
     HcuiTakeoffSharedUiModule,
@@ -218,7 +217,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
-    DxSelectBoxModule,
+    DxSelectBoxModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -264,7 +263,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
-    AssembliesTakeoffComponent,
+    AssembliesTakeoffComponent,    
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {

@@ -8,6 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
+
 @NgModule({
   imports: [
     CommonModule,
@@ -16,8 +17,8 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init()
   ],
-  declarations: [KeyQuantityTypeTableComponent],
+  declarations: [ KeyQuantityTypeTableComponent]
 })
 export class SharedKeyQuantityTypesFeatureModule {}
