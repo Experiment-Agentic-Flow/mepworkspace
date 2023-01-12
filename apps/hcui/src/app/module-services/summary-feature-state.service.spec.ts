@@ -543,10 +543,11 @@ describe('SummaryFeatureStateService', () => {
       licenseFacade.featureDevBreadcrumbs$ = of(testcase);
       const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
 
-      const emit = [];
-      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+      const emits = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emits.push(result));
 
-      expect(emit[0]).toEqual(testcase);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(testcase);
     });
   });
 });

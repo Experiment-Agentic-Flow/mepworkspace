@@ -75,7 +75,7 @@ import {
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { BreadcrumbRoutingResolverService } from './services/breadcrumb-resolvers/breadcrumb-routing-resolver.service';
+import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -226,7 +226,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
   {
@@ -365,7 +365,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolverService },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -391,7 +391,7 @@ const appRoutes: Routes = [
     },
     resolve: {
       WbsNodesResolverService,
-      breadcrumbData: BreadcrumbRoutingResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
   {
@@ -410,7 +410,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuSummary'],
     },
     resolve: {
-      breadcrumbData: BreadcrumbRoutingResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
   {

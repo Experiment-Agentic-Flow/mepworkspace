@@ -1572,6 +1572,7 @@
     "takeoff": "Saisie",
     "summary": "Aperçu",
     "projects": "Projets",
-    "pickSuppliers": "Sélectionner les fournisseurs"
+    "pickSuppliers": "Sélectionner les fournisseurs",
+    "priceResults": "Résultats de tarification"
   }
 }
