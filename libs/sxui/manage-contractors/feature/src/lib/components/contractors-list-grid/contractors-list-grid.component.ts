@@ -16,7 +16,7 @@ import mockData from './../../assets/json/mockdata.json';
 export class ContractorsListGridComponent implements OnInit {
   isDataLoaded = false;
   initialLoadDone = false;
-  contractors: ContractorList[] = mockData.contractorsMockData;
+  contractors: ContractorList[] = mockData.contractorsMockData; // API's not ready so using mock data
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
@@ -29,18 +29,17 @@ export class ContractorsListGridComponent implements OnInit {
   ngOnInit() {
     this.manageContractorsTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
-    });
+    });  
   }
 
   setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions();
-    console.log(this.gridOptions);
-    this.gridOptions.editing!.mode = 'cell';
-    this.gridOptions.wordWrapEnabled = true;
-    this.gridOptions.height = '100%';
-    this.gridOptions.width = '100%';
-    this.gridOptions.scrolling!.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
-    this.gridOptions.dataSource = this.contractors;
+      this.gridOptions = this.gridConfig.getGridOptions();
+      this.gridOptions.editing!.mode = 'cell';
+      this.gridOptions.wordWrapEnabled = true;
+      this.gridOptions.height = '100%';
+      this.gridOptions.width = '100%';
+      this.gridOptions.scrolling!.showScrollbar = 'onHover';
+      this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
+      this.gridOptions.dataSource = this.contractors;
   }
 }

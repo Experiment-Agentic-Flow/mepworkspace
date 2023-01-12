@@ -17,7 +17,7 @@ import { ContractorActionsCellTemplateComponent } from './components/contractors
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ContractorStatusDateCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-date-cell-template.component';
 
-export const ordersFeatureRoutes: Route[] = [
+export const manageContractorsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContractorsListGridComponent,
@@ -27,7 +27,7 @@ export const ordersFeatureRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(ordersFeatureRoutes),
+    RouterModule.forChild(manageContractorsFeatureRoutes),
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
