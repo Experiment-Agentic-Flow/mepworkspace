@@ -400,7 +400,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           );
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
-          this.assembliesContainerComponent.init(assemblies);
+
+          if(this.assembliesContainerComponent) {
+            this.assembliesContainerComponent.init(assemblies);
+          }
 
           if (this.itemsContainerComponent) {
             this.itemsContainerComponent.libraryLoaded(this.library);
