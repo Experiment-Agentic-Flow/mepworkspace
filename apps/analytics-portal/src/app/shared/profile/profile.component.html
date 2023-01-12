@@ -72,7 +72,7 @@
       type="button"
       class="btn btn-primary"
       (click)="profileSave()"
-      [disabled]="profileForm.invalid || !isDirty()"
+      [disabled]="(profileForm.invalid || !isDirty()) || customerChanged"
     >
       Save changes
     </button>
