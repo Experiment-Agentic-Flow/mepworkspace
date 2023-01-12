@@ -9,17 +9,6 @@
     "createdBy": "Created By",
     "address": "Address",
     "suppliers": "Suppliers",
-    "createBomDialog": {
-      "assignToPoject": "Assign to Project",
-      "bomFormat": "BOM Format",
-      "costCode": "Cost Code",
-      "enteringPlaceholder": "Entering...",
-      "typeToFilterPlaceholder": "Type to filter...",
-      "dragFileText": "Drag files or browse to upload.",
-      "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
-      "createBom": "Create BOM",
-      "cancel": "Cancel"
-    },
     "distributorsGrid": {
       "name": "Supplier",
       "accountId": "Account ID",
@@ -92,5 +81,16 @@
   "accountProjectId": "Account Project ID",
   "editProjectTooltip": "Edit Project",
   "orders":"Orders",
-  "order":"Order"
+  "order":"Order",
+  "createBomDialog": {
+    "assignToPoject": "Assign to Project",
+    "bomFormat": "BOM Format",
+    "costCode": "Cost Code",
+    "enteringPlaceholder": "Entering...",
+    "typeToFilterPlaceholder": "Type to filter...",
+    "dragFileText": "Drag files or browse to upload.",
+    "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
+    "createBom": "Create BOM",
+    "cancel": "Cancel"
+  }
 }
