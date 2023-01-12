@@ -11,7 +11,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BomComponent } from './bom.component';
 import { BomItemGridComponent } from '../../components/bom-item-grid/bom-item-grid.component';
-import { Router } from '@angular/router';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 
@@ -45,20 +45,44 @@ describe('BomComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {
+  const initComponent = () => {
     fixture = TestBed.createComponent(BomComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  };
 
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
+
+  ['/orders/myorders', '/orders/orderlist'].forEach((route) => {
+    it(`should set displayBreadcrumb to false when route is ${route}`, () => {
+      const router = TestBed.inject(Router);
+        spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+          previousNavigation: <NavigationExtras>{
+            finalUrl: route,
+          },
+        });
+
+        initComponent();
+
+        expect(component.displayBreadcrumb).toEqual(false);
+    });
+  })
 
   describe('Create Orders Success', () => {
     it('should navigate to the orders page when create orders got success', () => {
       const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/testRoute',
+        },
+      });
       spyOn(router, 'navigate');
+
+      initComponent();
+
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
       bomBreadcrumbsService.breadcrumbs$ = of([{ name: 'selected-bom', path: '/bom' }]);
       fixture = TestBed.createComponent(BomComponent);
@@ -84,6 +108,15 @@ describe('BomComponent', () => {
 
   describe('Create Orders Failure', () => {
     it('should show red toast when create orders got failure', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/testRoute',
+        },
+      });
+
+      initComponent();
+
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('procurementProjects.projectDetails.bomGrid.createOrdersFailure' as any)
