@@ -1,5 +1,7 @@
-<div class="distributor-pricing-container bg-white" *transloco="let t; read: 'distributorPricing.priceSettings'">
-  <div class="distributor-pricing-breadcrumbs" *ngIf="(breadcrumbList$ | async).length > 0 && (this.stateService.featureDevBreadcrumbs$ | async) === false">
+<div class="distributor-pricing-container bg-white" *transloco="let t; read: 'distributorPricing.priceSettings'"
+  [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}">
+  <div class="distributor-pricing-breadcrumbs"
+    *ngIf="(breadcrumbList$ | async).length > 0 && (this.stateService.featureDevBreadcrumbs$ | async) === false">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList$ | async"> </mep-breadcrumb>
   </div>
   <div class="content">
