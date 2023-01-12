@@ -1,16 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateNameBreadcrumbResolver implements Resolve<Observable<BreadcrumbData[]>> {
-  resolve(route: ActivatedRouteSnapshot): Observable<BreadcrumbData[]> {
+export class EstimateNameBreadcrumbResolver implements Resolve<Observable<BreadcrumbData>>, OnDestroy {
+  readonly unsubscribe$ = new Subject();
+
+  constructor(private estimatesFacade: EstimatesFacade) {}
+
+  resolve(route: ActivatedRouteSnapshot): Observable<BreadcrumbData> {
     return this.estimatesFacade.selectedEstimate$.pipe(
+      takeUntil(this.unsubscribe$),
       map((selectedEstimate) => {
         if (selectedEstimate) {
           const estimateBreadCrumb = {
@@ -18,11 +23,13 @@ export class EstimateNameBreadcrumbResolver implements Resolve<Observable<Breadc
             path: 'estimate-takeoff/audit-trail',
           };
 
-          return [estimateBreadCrumb];
+          return estimateBreadCrumb;
         }
       })
     );
   }
 
-  constructor(private estimatesFacade: EstimatesFacade) {}
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }

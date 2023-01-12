@@ -175,16 +175,4 @@ describe('SummaryNewComponent', () => {
 
     expect(container).toBeDefined();
   });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(testcase);
-      const fixture = TestBed.createComponent(SummaryNewComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.featureDevBreadcrumbs).toEqual(testcase);
-    });
-  });
 });

@@ -1,16 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectBreadcrumbResolver implements Resolve<Observable<BreadcrumbData[]>> {
+export class ProjectNameBreadcrumbResolver implements Resolve<Observable<BreadcrumbData[]>>, OnDestroy {
+  readonly unsubscribe$ = new Subject();
+
+  constructor(private projectFacade: ProjectsFacade) {}
+
   resolve(route: ActivatedRouteSnapshot): Observable<BreadcrumbData[]> {
     return this.projectFacade.selectedProject$.pipe(
+      takeUntil(this.unsubscribe$),
       map((selectedProject) => {
         const projectBreadCrumb = {
           path: '/projects',
@@ -27,5 +32,7 @@ export class ProjectBreadcrumbResolver implements Resolve<Observable<BreadcrumbD
     );
   }
 
-  constructor(private projectFacade: ProjectsFacade) {}
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }

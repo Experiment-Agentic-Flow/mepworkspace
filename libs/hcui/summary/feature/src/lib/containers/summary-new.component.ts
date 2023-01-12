@@ -1,6 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -14,7 +13,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @Output() canDeactivateChanged = new EventEmitter<any>();
 
   private unsubscribe$ = new Subject();
-  featureDevBreadcrumbs: boolean;
 
   constructor(
     private summaryFacade: SummaryFacade,
@@ -22,9 +20,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(take(1))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
 
     /* Removed code for checking price update on HON-14981*/
   }

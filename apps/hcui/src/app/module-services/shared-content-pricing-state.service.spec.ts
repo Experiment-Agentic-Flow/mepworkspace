@@ -6,6 +6,7 @@ import { EMPTY, of } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -34,6 +35,13 @@ describe('SharedContentPricingStateService', () => {
           useFactory: () =>
             MockService(MepAuthenticateFacade, {
               sessionToken$: EMPTY,
+            }),
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () =>
+            MockService(LicenseFacade, {
+              featureDevBreadcrumbs$: EMPTY,
             }),
         },
       ],
@@ -65,5 +73,19 @@ describe('SharedContentPricingStateService', () => {
     subject.sessionToken$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs with licenseFacade.featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      const subject = TestBed.inject(SharedContentPricingStateService);
+
+      const emits = [];
+      subject.featureDevBreadcrumbs$.subscribe((featureDevBreadcrumbs) => emits.push(featureDevBreadcrumbs));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(testcase);
+    });
   });
 });
