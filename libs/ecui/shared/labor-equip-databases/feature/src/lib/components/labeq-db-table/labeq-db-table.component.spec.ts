@@ -264,10 +264,8 @@ describe('LabEqDbTableComponent', () => {
 
     describe('createLabEqItemRow', () => {
         it('should create LabEqItemRow for trades', () => {
-            component.duplicateItem = undefined;
             const result = component.createLabEqItemRow();
             expect(result).toBeInstanceOf(LabEqItemRow);
-            expect(component.newLabEqItemRow).toBeInstanceOf(LabEqItemRow)
         });
         it('should create LabEqItemRow for crews', () => {
             const result = component.createLabEqItemRow();
@@ -366,8 +364,6 @@ describe('LabEqDbTableComponent', () => {
             const item = component.table.items[1];
             component.deleteLabEqItemRow(item);
             //expect(component.table.selectedId).toBe("item3");
-            expect(component.newLabEqItemRow).toBe(undefined);
-            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should assign previous item as selectedId', () => {
@@ -428,25 +424,7 @@ describe('LabEqDbTableComponent', () => {
 
             component.table.selectedRow.nameLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = 'name';
-            expect(component.disableCreateButton).toBe(false);           
         });
-        it('disableTableCreateButton', () => {
-            component.newLabEqItemRow = undefined;
-            component.disableTableCreateButton(true);
-            expect(component.disableCreateButton).toBe(true);
-
-            let ratetables = rateTables.map(elem => new LabEqItemRow(TableType.databases, elem, true));
-            let tradeItems = trades.map(item => new LabEqItemRow(TableType.trades, item, true));
-            component.newLabEqItemRow = new LabEqItemRow(TableType.crews, ratetables[0], undefined);
-            component.newLabEqItemRow.isNewItem = true;
-            component.disableTableCreateButton(false);
-            expect(component.disableCreateButton).toBe(true);
-
-            component.newLabEqItemRow = new LabEqItemRow(TableType.trades, tradeItems[0], undefined);
-            component.newLabEqItemRow.isNewItem = false;
-            component.disableTableCreateButton(false);
-            expect(component.disableCreateButton).toBe(false);
-        })
     });
 
     //TODO: This need to revisit
@@ -656,5 +634,13 @@ describe('LabEqDbTableComponent', () => {
     it('should create blends table', () => {
         const cols = LabEqItemRow.createTableColumnInfos(TableType.blends, "code", "name", "lastmodified")
         expect(cols.length).toEqual(2);
-    });    
+    });
+    
+    it('should check create button status', () => {
+        component.disableTableCreateButton(true);
+        expect(component.disableCreateButton).toBe(true);
+    
+        component.disableTableCreateButton(false);
+        expect(component.disableCreateButton).toBe(false);
+    })
 });
