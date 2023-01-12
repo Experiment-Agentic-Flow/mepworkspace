@@ -16,7 +16,7 @@
         class="btn btn-light"
         (keyup)="$event.preventDefault(); $event.stopPropagation()"
         (click)="onDrawingsSelected($event)"
-        title="Drawings"
+        title="{{ t('drawingsPanel.drawings') }}"
       >
         <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/rename-drawing.svg"></svg-icon>
       </button>

@@ -84,6 +84,10 @@ cdk-virtual-scroll-viewport {
       @include truncate-text();
       font-size: 10px;
       font-weight: 600;
+
+      & .no-scale {
+        color: $col_red;
+      }
     }
 
     .drawing-status {

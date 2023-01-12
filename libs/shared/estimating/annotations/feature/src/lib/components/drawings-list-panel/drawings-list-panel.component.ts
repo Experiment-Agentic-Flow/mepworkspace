@@ -16,6 +16,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy {
   @Input() detachedMode: boolean = false;
   @Input() activeDrawing: Drawing = null;
 
+  allDrawingsCount = 0;
   filteredDrawings: Drawing[];
   drawingSearchText = '';
 
@@ -37,6 +38,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy {
       .pipe(
         takeUntil(this.unsubscribe$),
         map(([allDrawings, filterText]) => {
+          this.allDrawingsCount = allDrawings.length;
           this.drawingSearchText = filterText;
           let filtered: Drawing[] = [];
 
@@ -68,7 +70,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy {
     this.scrollToActiveDrawing();
   }
 
-  openInDetachWindow(drawingId: string) {
+  openInDetachedWindow(drawingId: string) {
     const url = this.router.serializeUrl(
       this.router.createUrlTree(['/drawing-viewer'], {
         queryParams: {

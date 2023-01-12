@@ -191,8 +191,12 @@
       "errorNotification": "Failed to download the measurement summary"
     }
   },
-  "drawingsPanel":{
+  "drawingsPanel": {
     "findPlaceholder": "Find",
+    "drawings": "Drawings",
+    "scale": "Scale",
+    "status": "Status",
+    "noScale": "No Scale",
     "detachedWindowTooltip": "Open in new tab"
   }
 }
