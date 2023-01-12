@@ -16,15 +16,15 @@ export class SearchFilterEffects extends ScopedEffects {
     actions$: Actions,
     scopeService: ScopeService,
     private searchProviderFacade: SearchProviderFacade,
-    private searchFilterFacade: SearchFilterFacade,
+    private searchFilterFacade: SearchFilterFacade
   ) {
-    super(actions$, scopeService)
+    super(actions$, scopeService);
   }
-  
+
   cancelLoadFilterCategories$ = this.scopeActions$.pipe(
     ofType(SearchProviderActions.searchProviderSelected, SearchActions.searchTermUpdated),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
-    filter(([,selectedProvider]) => !selectedProvider.searchAdapter.filterCategoriesSupported),
+    filter(([, selectedProvider]) => !selectedProvider.searchAdapter.filterCategoriesSupported),
     mapTo(SearchFilterActions.categorySearchCancelled())
   );
 
