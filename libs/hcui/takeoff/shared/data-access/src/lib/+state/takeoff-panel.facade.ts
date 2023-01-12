@@ -11,7 +11,7 @@ export class TakeoffPanelFacade {
   readonly commitTakeoff$: Observable<Action>;
   readonly cancelTakeoff$: Observable<Action>;
 
-  constructor(private actions$: Actions, private store: Store<any>) {
+  constructor(private store: Store<any>, private actions$: Actions) {
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffQuery.getIsTakeoffPanelOpen);
     this.commitTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.commitTakeoff));
     this.cancelTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.cancelTakeoff));

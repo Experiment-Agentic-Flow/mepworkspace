@@ -28,7 +28,7 @@ export class SharedTakeoffFacade {
     );
   }
 
-  constructor(private actions$: Actions, private store: Store<any>) {
+  constructor(private store: Store<any>, private actions$: Actions) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff).pipe(filter((takeoff) => !!takeoff));
 
     this.takeoffStarted$ = this.actions$
