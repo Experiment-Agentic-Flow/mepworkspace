@@ -246,6 +246,7 @@ describe('Search Effects:', () => {
         SearchProviderActions.searchProviderSelected(<any>{}),
         SearchActions.clearState(),
         SearchActions.searchTermUpdated({ searchTerm: '' }),
+        SearchFilterActions.filterCategoriesSelected(<any>{}),
       ].forEach((cancelAction) => {
         it(`should cancel the current scoped search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
           const { providerFacade, filterFacade, searchFacade } = getDependencies();
@@ -273,7 +274,7 @@ describe('Search Effects:', () => {
 
           // Assert
           expect(emits.length).toEqual(1);
-          expect(emits[0]).toEqual({ scopeKey, ...SearchActions.searchCancelled#() });
+          expect(emits[0]).toEqual({ scopeKey, ...SearchActions.searchCancelled() });
         }));
       });
 
@@ -572,7 +573,7 @@ describe('Search Effects:', () => {
           expect(emits.length).toEqual(1);
           expect(emits[0]).toEqual({
             scopeKey,
-            ...SearchActions.searchCancelled#(),
+            ...SearchActions.searchCancelled(),
           });
         }));
       });

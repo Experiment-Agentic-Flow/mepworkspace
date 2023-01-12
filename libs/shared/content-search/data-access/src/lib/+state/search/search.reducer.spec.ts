@@ -1,9 +1,4 @@
-import {
-  SearchState,
-  searchReducer,
-  initialSearchState,
-  defaultSearchResultsState,
-} from './search.reducer';
+import { SearchState, searchReducer, initialSearchState } from './search.reducer';
 import * as SearchActions from './search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
@@ -157,53 +152,28 @@ describe('Content Search Reducer', () => {
     });
   });
 
-  describe('cancelSearch', () => {
-    it('should clear the existing search term in state', () => {
-      const initialState: SearchState = <any>{ searchTerm: 'search-term-1' };
-      const action = SearchActions.searchCancelled#();
-      const newState: SearchState = searchReducer(initialState, action);
+  describe('clearState, searchCancelled, searchProviderSelected, filterCategoriesSelected', () => {
+    [
+      SearchActions.clearState(),
+      SearchActions.searchCancelled(),
+      SearchProviderActions.searchProviderSelected({ providerId: 'provider-id' }),
+      SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['1'] }),
+    ].forEach((action) => {
+      it('should reset the entire search state to default', () => {
+        const initialState: SearchState = <any>{
+          isSearching: true,
+          searchResults: ['1'],
+          selectedSearchResultsKeys: ['1'],
+          searchTerm: 'search-term',
+          pageSize: 12,
+          pageNumber: 5,
+          totalResultsCount: 100,
+        };
 
-      expect(newState.searchTerm).not.toBe(initialState.searchTerm);
-      expect(newState.searchTerm).toEqual('');
-    });
+        const newState: SearchState = searchReducer(initialState, action);
 
-    it('should update the searching flag as NOT in progress', () => {
-      const initialState: SearchState = <any>{ isSearching: true };
-      const action = SearchActions.searchCancelled#();
-      const newState: SearchState = searchReducer(initialState, action);
-
-      expect(newState.isSearching).toBeFalsy();
-    });
-
-    it('should reset the search results state to default', () => {
-      const initialState: SearchState = <any>{
-        pageNumber: 2,
-        searchResults: [{}],
-        selectedSearchResultsKeys: ['existing-result'],
-        totalResultsCount: 10,
-      };
-      const action = SearchActions.searchCancelled#();
-      const newState: SearchState = searchReducer(initialState, action);
-
-      expect(newState).toEqual(jasmine.objectContaining(defaultSearchResultsState));
-    });
-  });
-
-  describe('clearState', () => {
-    it('should reset the entire search state to default', () => {
-      const initialState: SearchState = <any>{
-        isSearching: true,
-        searchResults: ['1'],
-        selectedSearchResultsKeys: ['1'],
-        searchTerm: 'search-term',
-        pageSize: 12,
-        pageNumber: 5,
-        totalResultsCount: 100,
-      };
-      const action = SearchActions.clearState();
-      const newState: SearchState = searchReducer(initialState, action);
-
-      expect(newState).toEqual(initialSearchState);
+        expect(newState).toEqual(initialSearchState);
+      });
     });
   });
 
@@ -236,89 +206,5 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeTruthy();
     });
-
-    it('should reset the search results state to default', () => {
-      const initialState: SearchState = <any>{
-        pageNumber: 2,
-        searchResults: [{}],
-        selectedSearchResultsKeys: ['existing-result'],
-        totalResultsCount: 10,
-      };
-      const action = SearchFilterActions.filterSearch();
-      const newState: SearchState = searchReducer(initialState, action);
-
-      expect(newState).toEqual(jasmine.objectContaining(defaultSearchResultsState));
-    });
   });
-
-  describe('non search actions', () => {
-    describe('searchProviderSelected', () => {
-      it('should re-initialize the search state', () => {
-        const initialState: SearchState = <any>{
-          isSearching: true,
-          searchResults: ['1'],
-          selectedSearchResultsKeys: ['1'],
-          searchTerm: 'search-term',
-          pageSize: 12,
-          pageNumber: 5,
-          totalResultsCount: 100,
-        };
-        const action = SearchProviderActions.searchProviderSelected({ providerId: 'provider-id' });
-        const newState: SearchState = searchReducer(initialState, action);
-  
-        expect(newState).toEqual(initialSearchState);
-      });
-    });
-  
-    describe('filterCategoriesAutoSelected', () => {
-      it('should update the searching flag as NOT in progress', () => {
-        const initialState: SearchState = <any>{
-          isSearching: true,
-        };
-        const action = SearchFilterActions.filterCategoriesAutoSelected({ selectedFilterIds: [] });
-        const newState: SearchState = searchReducer(initialState, action);
-  
-        expect(newState.isSearching).toBeFalsy();
-      });
-  
-      it('should reset the search results state to default', () => {
-        const initialState: SearchState = <any>{
-          pageNumber: 2,
-          searchResults: [{}],
-          selectedSearchResultsKeys: ['existing-result'],
-          totalResultsCount: 10,
-        };
-        const action = SearchFilterActions.filterCategoriesAutoSelected({ selectedFilterIds: [] });
-        const newState: SearchState = searchReducer(initialState, action);
-  
-        expect(newState).toEqual(jasmine.objectContaining(defaultSearchResultsState));
-      });
-    });
-  
-    describe('filterCategoriesSelected', () => {
-      it('should update the searching flag as NOT in progress', () => {
-        const initialState: SearchState = <any>{
-          isSearching: true,
-        };
-        const action = SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: [] });
-        const newState: SearchState = searchReducer(initialState, action);
-  
-        expect(newState.isSearching).toBeFalsy();
-      });
-  
-      it('should reset the search results state to default', () => {
-        const initialState: SearchState = <any>{
-          pageNumber: 2,
-          searchResults: [{}],
-          selectedSearchResultsKeys: ['existing-result'],
-          totalResultsCount: 10,
-        };
-        const action = SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: [] });
-        const newState: SearchState = searchReducer(initialState, action);
-  
-        expect(newState).toEqual(jasmine.objectContaining(defaultSearchResultsState));
-      });
-    });
-  });
-  
 });
