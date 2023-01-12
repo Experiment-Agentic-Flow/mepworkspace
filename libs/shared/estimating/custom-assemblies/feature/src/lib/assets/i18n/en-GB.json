@@ -48,8 +48,8 @@
   "assembliesBuilder": {
     "closeDialogTitle": "Leave?",
     "closeDialogMessage": "Your work will not be saved",
-    "closeDialogLeaveBtn": "Yes, Leave",
-    "closeDialogStayBtn": "Stay"
+    "closeDialogLeaveButton": "Yes, Leave",
+    "closeDialogStayButton": "Stay"
   },
   "assembliesContentSearch": {
     "library": "Library",

@@ -48,8 +48,8 @@
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",
     "closeDialogMessage": "Votre travail ne sera pas enregistré",
-    "closeDialogLeaveBtn": "Oui, quitter",
-    "closeDialogStayBtn": "Rester"
+    "closeDialogLeaveButton": "Oui, quitter",
+    "closeDialogStayButton": "Rester"
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",
