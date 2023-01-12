@@ -16,7 +16,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private previousRoute: string;
-  private listOfRoutes: string [] = ['/orders/myorders', '/orders/orderlist'];
+  private routesWithoutBreadCrumbs: string [] = ['/orders/myorders', '/orders/orderlist'];
 
   breadCrumbs$: Observable<Breadcrumb[]>;
   selectedBom$: Observable<BomModel>;
@@ -61,14 +61,14 @@ export class BomComponent implements OnInit, OnDestroy {
   }
 
   private setupVisibilityOfBreadCrumbs() {
-    if(this.previousRoute !== undefined) {
+    if(this.previousRoute) {
       let previousRoute = { route: this.previousRoute };
       sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
     }
 
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-    if(this.listOfRoutes.some(route => route.localeCompare(previousRoute.route, 'en', { sensitivity: 'base' }) === 0)) {
+    if(this.routesWithoutBreadCrumbs.some(route => route.localeCompare(previousRoute.route, 'en', { sensitivity: 'base' }) === 0)) {
       this.displayBreadcrumb = false;
     }
   }
