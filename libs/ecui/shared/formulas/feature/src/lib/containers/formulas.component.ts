@@ -83,6 +83,7 @@ export class FormulasComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.titleBarService.clear();
+    this.translationLanguageChanged.destroy();
   }
 
   resortedRows(fieldName: string) {
