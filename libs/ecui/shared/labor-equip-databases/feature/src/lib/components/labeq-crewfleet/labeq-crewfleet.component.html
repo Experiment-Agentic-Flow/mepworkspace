@@ -1,0 +1,88 @@
+<div *transloco="let tl;" style="padding-bottom:16px">
+
+  <div style.font-size="24px">{{title}}</div>
+  <div style.font-size="20px">{{crewOrFleetCodeAndName}}</div>
+
+  <div> 
+    <tradepiecelist-sidepanel 
+      [tradePieceList]="tradeOrPieceCheckboxes"
+      [labEqType]="labEqType"
+      [includeAllCheck]="false"
+      (checkBoxChanged)="onTradeOrPieceChecked($event)"
+    ></tradepiecelist-sidepanel>  
+  </div>
+
+  <div class="container-fluid w-100s m-0 p-0 table"
+  (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event)">
+    <div class="box-system" tabindex="-1">
+      <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
+        (click)="$event.stopPropagation()">
+      </div>
+      <div 
+        [ngClass]="['container', 'table-card-fullscreen' ]"
+        [style.height]="'500px'">
+
+        <twineworkspace-table [id]="'table-' + 'crew'"
+
+          [emptyStateData]="emptyStateData"
+          [tableTitle]="membersLabel" 
+          [columnInfos]="columnInfos"
+          [rowCollection]="memberRows" 
+          [textInputFieldNames]="textInputFieldNames"
+          [moreMenuItems]="moreMenuItems" 
+          (onMoreMenuItem)="invokeCommandOnRow($event)"
+          [moreMenuAsToolbarButtons]="true" 
+          [border]="true" 
+          [notDraggable]="true" 
+          [selectedRow]="selectedRow"
+          [validateInputField]="validateInputField"
+          [notSortable]="true" 
+          [findState]="findState"
+          (newEntryEvent)="createLabEqItemRow()"
+          (rowClick)="onRowClick($event)" 
+          (rowDoubleClick)="onRowDoubleClick($event)"
+          (nonRowClick)="onNonRowClick()" 
+          (textEditChanged)="onTextEditChanged($event)" 
+          buttonType="None" 
+        ></twineworkspace-table>
+
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- <div class="container-fluid w-100s m-0 p-0 table"
+    (keyup)="onTableKeyUp($event)" (keydown)="onTableKeyDown($event)">
+    <div class="box-system" tabindex="-1">
+      <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
+        (click)="$event.stopPropagation()">
+      </div>
+      <div class="container table-card-fullscreen">
+
+        <twineworkspace-table 
+          [id]="'table-crew'"
+          [disabled]="false" 
+          [emptyStateData]="emptyStateData"
+          [tableTitle]="title" 
+          [columnInfos]="columnInfos"
+          [rowCollection]="memberRows" 
+          [textInputFieldNames]="textInputFieldNames"
+          [border]="true" 
+          [notSortable]="false" 
+          [notDraggable]="true" 
+          [selectedRow]="selectedRow"
+          [validateInputField]="validateInputField"
+          [findState]="findState"
+          (rowClick)="onRowClick($event)" 
+          (rowDoubleClick)="onRowDoubleClick($event)"
+          (nonRowClick)="onNonRowClick()" 
+          (textEditChanged)="onTextEditChanged($event)"
+        ></twineworkspace-table>
+
+      </div>
+    </div>
+  </div> -->
+
+
+</div>
+
