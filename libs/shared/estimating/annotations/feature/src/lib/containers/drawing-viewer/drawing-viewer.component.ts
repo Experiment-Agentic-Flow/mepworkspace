@@ -43,8 +43,8 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   filterAndViewsPanelTitleText: string;
   isFilterAndViewsPanelOpen = false;
   selectedEstimateId = null;
-  showViews = false;
-  showDrawings = false;
+  showViewsPanel = false;
+  showDrawingsPanel = false;
   tabs = [
     {
       name: 'tab1',
@@ -235,8 +235,8 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   onViewsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViews = true;
-    this.showDrawings = false;
+    this.showViewsPanel = true;
+    this.showDrawingsPanel = false;
   }
 
   onDrawingsSelected(event) {
@@ -244,8 +244,8 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     //TODO - translations
     this.filterAndViewsPanelTitleText = 'Drawings';
 
-    this.showDrawings = true;
-    this.showViews = false;
+    this.showDrawingsPanel = true;
+    this.showViewsPanel = false;
   }
 
   onCancelCurrentTakeoff(id) {

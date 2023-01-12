@@ -23,6 +23,6 @@
     >
     </mep-views-panel>
 
-    <mep-drawings-list-panel *ngIf="showDrawings"></mep-drawings-list-panel>
+    <mep-drawings-list-panel *ngIf="showDrawings" [detachedMode]="true" [activeDrawing]="activeDrawing"></mep-drawings-list-panel>
   </ng-template>
 </mep-slider-panel>
