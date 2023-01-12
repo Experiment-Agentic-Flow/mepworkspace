@@ -1,29 +1,44 @@
-<!-- <ng-template transloco let-t>
-  <h1> {{ t('title') }} </h1>
-</ng-template> -->
+<div id="drawing-list-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
+  <div class="drawings-count">{{ filteredDrawings.length }} Drawings</div>
 
-<!-- <div class="box">
-  <div class="drawing-item-container" *ngFor="let drawing of drawings">
-    <div class="drawing-item">
-      <div class="drawing-name" [ngClass]="{'active': drawing.active}">{{drawing.name}}</div>
-      <div>
-        <span>Scale:{{drawing.scaleName}}</span>
-        <span>Active: {{drawing.active}}</span>
-      </div>
-    </div>
+  <div class="drawings-filter" *transloco="let tc">
+    <div class="t-input-icon ticons ticons-search"></div>
+    <input
+      id="txtSearch"
+      type="text"
+      class="t-input input-with-icon"
+      placeholder="{{ t('findPlaceholder') }}"
+      [ngModel]="drawingSearchText"
+      (ngModelChange)="handleDrawingSearch($event)"
+      autocomplete="off"
+    />
   </div>
-</div> -->
 
-<div id="drawings-list-virtual-scroll">
-  <cdk-virtual-scroll-viewport itemSize="50">
-    <div class="drawing-item-container" *cdkVirtualFor="let drawing of drawings">
-      <div class="drawing-item">
-        <div class="drawing-name" [ngClass]="{'active-drawing': drawing.active}">{{drawing.name}}</div>
-        <div class="scale-name">
-          <span>Scale: {{drawing.scaleName}}</span>&nbsp;&nbsp;
-          <span>Active: {{drawing.active}}</span>
+  <div id="drawings-list-virtual-scroll">
+    <cdk-virtual-scroll-viewport itemSize="50">
+      <div
+        class="drawing-item-container"
+        [ngClass]="{ 'active-drawing': drawing.id === activeDrawing.id }"
+        *cdkVirtualFor="let drawing of filteredDrawings"
+      >
+        <div class="drawing-item" (click)="setActiveDrawing(drawing.id)">
+          <div class="drawing-name">{{ drawing.name }}</div>
+          <div class="scale-name">Scale: {{ drawing.scale?.name || 'No Scale' }}</div>
+          <div class="drawing-status">Status: {{ statusItems[drawing.status] }}</div>
+        </div>
+
+        <div class="actions">
+          <div *ngIf="drawing.hasAnnotations">
+            <img src="assets/images/has_annotations.svg" />
+          </div>
+
+          <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing && enableDetachedWindows$ | async">
+            <a (click)="openInDetachWindow(drawing.id)" target="_blank" title="{{ t('detachedWindowTooltip') }}">
+              <i class="ticons ticons-launch" id="detachedWindow{{ index }}" ></i>
+            </a>
+          </div>
         </div>
       </div>
-    </div>
-  </cdk-virtual-scroll-viewport>
+    </cdk-virtual-scroll-viewport>
+  </div>
 </div>

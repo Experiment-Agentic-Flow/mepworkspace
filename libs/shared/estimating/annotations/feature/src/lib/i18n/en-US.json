@@ -190,5 +190,9 @@
       "completeMsg": "The measurement summary has successfully been downloaded",
       "errorNotification": "Failed to download the measurement summary"
     }
+  },
+  "drawingsPanel":{
+    "findPlaceholder": "Find",
+    "detachedWindowTooltip": "Open in new tab"
   }
 }

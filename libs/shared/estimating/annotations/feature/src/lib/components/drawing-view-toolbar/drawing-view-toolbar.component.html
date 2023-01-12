@@ -8,12 +8,17 @@
     }"
     *transloco="let t; read: 'sharedAnnotations'"
   >
-
     <div *ngIf="!isInDrawingCompareMode">
-      <button id="drawingsList" type="button" [ngClass]="{ btnactive: drawingsActive }" class="btn btn-light"
-        (keyup)="$event.preventDefault(); $event.stopPropagation()" (click)="onDrawingsSelected($event)"
-        title="Drawings">
-        <i class="ticons ticons-filter"></i>
+      <button
+        id="drawingsList"
+        type="button"
+        [ngClass]="{ btnactive: drawingsActive }"
+        class="btn btn-light"
+        (keyup)="$event.preventDefault(); $event.stopPropagation()"
+        (click)="onDrawingsSelected($event)"
+        title="Drawings"
+      >
+        <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/rename-drawing.svg"></svg-icon>
       </button>
     </div>
 

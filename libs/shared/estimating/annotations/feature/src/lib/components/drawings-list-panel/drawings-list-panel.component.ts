@@ -1,47 +1,113 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawings-list-panel',
   templateUrl: './drawings-list-panel.component.html',
   styleUrls: ['./drawings-list-panel.component.scss'],
 })
-export class DrawingsListPanelComponent implements AfterViewInit {
-  drawings: DrawingTest[];
-  activeDrawing: DrawingTest;
+export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy {
+  @Input() detachedMode: boolean = false;
+  @Input() activeDrawing: Drawing = null;
+
+  filteredDrawings: Drawing[];
+  drawingSearchText = '';
+
+  enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
   @ViewChild(CdkVirtualScrollViewport) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
 
-  constructor() {
-    this.drawings = Array.from(Array(5000)).map((_, i) => {
-      return {
-        id: 'id_' + i,
-        hasAnnotations: i % 2 === 0,
-        name: 'Drawing Name ' + i,
-        active: i == 200,
-        scaleName: 'Scale Type ' + (i % 4),
-      };
-    });
+  private loadedComponent = false;
+  private readonly unsubscribe$ = new Subject();
 
-    this.activeDrawing = this.drawings.find((d) => d.active);
+  statusItems = {
+    0: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
+    1: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
+    2: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
+  };
+
+  constructor(private stateService: StateService, private router: Router, private translocoService: TranslocoService) {
+    combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        map(([allDrawings, filterText]) => {
+          this.drawingSearchText = filterText;
+          let filtered: Drawing[] = [];
+
+          if (allDrawings && allDrawings.length > 0) {
+            if (!filterText) {
+              filtered = allDrawings;
+            } else {
+              filtered = allDrawings.filter((drawing) => drawing.name.toLowerCase().includes(filterText.toLowerCase()));
+            }
+          }
+
+          return filtered;
+        })
+      )
+      .subscribe((filteredDrawings) => {
+        this.filteredDrawings = [...filteredDrawings];
+
+        this.scrollToActiveDrawing();
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 
   ngAfterViewInit(): void {
-    // scroll to active drawing
+    this.loadedComponent = true;
+
+    this.scrollToActiveDrawing();
+  }
+
+  openInDetachWindow(drawingId: string) {
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['/drawing-viewer'], {
+        queryParams: {
+          drawingId,
+        },
+      })
+    );
+
+    const detachedWindow = window.open(url, '_blank');
+    detachedWindow['stateOptions'] = { isDetached: true, activeDrawingId: drawingId };
+  }
+
+  handleDrawingSearch(searchText: string) {
+    this.stateService.setDrawingsListFilterText(searchText);
+  }
+
+  setActiveDrawing(drawingId: string) {
+    if (this.detachedMode) {
+      return;
+    }
+
+    if (this.activeDrawing?.id === drawingId) {
+      return;
+    }
+
+    this.stateService.selectDrawing(drawingId);
+  }
+
+  private scrollToActiveDrawing() {
+    if (!this.loadedComponent) {
+      return;
+    }
+
     setTimeout(() => {
-      const index = this.drawings.findIndex((d) => this.activeDrawing.id === d.id);
+      const index = this.filteredDrawings.findIndex((d) => this.activeDrawing?.id === d.id);
 
       if (index > -1) {
         this.cdkVirtualScrollViewport.scrollToIndex(index, 'smooth');
       }
     }, 100);
   }
-}
-
-export interface DrawingTest {
-  id: string;
-  name: string;
-  scaleName: string;
-  active: boolean;
-  hasAnnotations: boolean;
 }

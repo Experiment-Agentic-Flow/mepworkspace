@@ -149,7 +149,10 @@
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search *ngIf="isAutoCountRepeatSearchVisible" (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search
+      *ngIf="isAutoCountRepeatSearchVisible"
+      (close)="onCloseAutoCountRepeatSearch()"
+    ></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
@@ -168,7 +171,7 @@
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [isOpen]="isFilterAndViewsPanelOpen"
-    [panelHeight]="'calc(100% + 45px)'"
+    [panelHeight]="'100%'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
     [showCloseBtn]="true"
@@ -178,17 +181,17 @@
       <h2 class="title" id="headerTitle">{{ filterAndViewsPanelTitleText }}</h2>
     </ng-template>
     <ng-template #panelContent>
-      <mep-annotation-filters-panel *ngIf="showFilters"> </mep-annotation-filters-panel>
+      <mep-annotation-filters-panel *ngIf="showFiltersPanel"> </mep-annotation-filters-panel>
 
       <mep-views-panel
-        *ngIf="showViews"
+        *ngIf="showViewsPanel"
         [drawingId]="activeDrawing.id"
         [estimateJobId]="selectedEstimateId"
         (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
       >
       </mep-views-panel>
 
-      <mep-drawings-list-panel *ngIf="showDrawings"></mep-drawings-list-panel>
+      <mep-drawings-list-panel *ngIf="showDrawingsPanel" [activeDrawing]="activeDrawing"></mep-drawings-list-panel>
     </ng-template>
   </mep-slider-panel>
 
