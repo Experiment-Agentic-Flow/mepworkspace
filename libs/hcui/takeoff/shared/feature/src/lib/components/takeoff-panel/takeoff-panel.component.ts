@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+//import { MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
   selector: 'mep-takeoff-panel',
@@ -16,6 +17,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() title: string = '';
+
+  //@ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
+
 
   @Output() cancelClicked = new EventEmitter<void>();
 
