@@ -765,19 +765,20 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isSplitDisabled).toBeTruthy();
     });
 
-    it('should set active bottom panel to the panel clicked when the active bottom panel is different to the one clicked', () => {
+    it('should keep the bottom panel open and set the active bottom panel if panel is open and panel is not equal to the active bottom panel', () => {
       component.isBottomPanelOpen = true;
-      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
       fixture.detectChanges();
 
-      takeoffToolbarComponent.hvacTakeoffClicked.emit();
+      takeoffToolbarComponent.auditTrailClicked.emit();
       fixture.detectChanges();
 
       const takeoffBottomPanelComponent = fixture.debugElement
         .query(By.directive(TakeoffBottomPanelComponent))
         .injector.get(TakeoffBottomPanelComponent);
 
-        expect(takeoffBottomPanelComponent.activePanel).toBe(TakeoffBottomPanelType.HVAC);
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBe(true);
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.AuditTrail);      
     });
   });
 
