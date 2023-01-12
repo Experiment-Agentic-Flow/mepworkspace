@@ -38,7 +38,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
-    
+    private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
+
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_byAutoCountSidePanelPrimarySearchName);
     private IReadOnlyCollection<IWebElement> GetAutoCountSidePanelPrimarySearchCount()
@@ -59,8 +60,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement CustomRotationStartSlider => WebDriver.FindElement(_byCustomRotationStartSlider);
     private IWebElement IntervalSlider => WebDriver.FindElement(_byIntervalSlider);
     private IWebElement CreateSearchButtonModalAutoCount => WebDriver.FindElement(_byCreateSearchButtonModalAutoCount);
+    private IWebElement DeleteAutoCountButton => WebDriver.FindElement(_byDeleteAutoCountButton);
 
     // Methods
+    public void ClickDeleteAutoCountButton() => ActionsHelper.Click(DeleteAutoCountButton);
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(NewSearchAutoCountButton);
     public void ClickRepeatSearchSidePanelButton() => ActionsHelper.Click(RepeatSearchAutoCountButton);
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(CreateSearchNameAutoCount, searchNameAutoCount);
