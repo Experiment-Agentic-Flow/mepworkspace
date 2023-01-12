@@ -61,7 +61,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { SelectProjectComponent } from '../select-project/select-project.component';
+import { SendToProjectComponent } from '../send-to-project/send-to-project.component';
 
 @Component({
   selector: 'mep-summary-grid',
@@ -592,7 +592,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   onSendToProcurementClicked() {
-    const dialog = this.dialog.open(SelectProjectComponent, {
+    const dialog = this.dialog.open(SendToProjectComponent, {
       width: 350,
       closeButton: false,
       enableClose: false,

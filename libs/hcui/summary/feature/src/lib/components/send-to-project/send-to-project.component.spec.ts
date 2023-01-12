@@ -6,11 +6,11 @@ import { DialogRef } from '@ngneat/dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 
-import { SelectProjectComponent } from './select-project.component';
+import { SendToProjectComponent } from './send-to-project.component';
 
-describe('SelectProjectComponent', () => {
-  let component: SelectProjectComponent;
-  let fixture: ComponentFixture<SelectProjectComponent>;
+describe('SendToProjectComponent', () => {
+  let component: SendToProjectComponent;
+  let fixture: ComponentFixture<SendToProjectComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
   const dialogRefStub = {
@@ -25,7 +25,7 @@ describe('SelectProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
-      declarations: [SelectProjectComponent],
+      declarations: [SendToProjectComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
@@ -36,7 +36,7 @@ describe('SelectProjectComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SelectProjectComponent);
+    fixture = TestBed.createComponent(SendToProjectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -50,7 +50,7 @@ describe('SelectProjectComponent', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(expectedSelectedProject);
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProjectComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -62,7 +62,7 @@ describe('SelectProjectComponent', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(expectedProject);
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProjectComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -106,7 +106,7 @@ describe('SelectProjectComponent', () => {
       .withArgs('projects.selectProject', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProjectComponent);
     fixture.detectChanges();
 
     const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalTitle') as HTMLHeadingElement;
@@ -122,7 +122,7 @@ describe('SelectProjectComponent', () => {
       .withArgs('projects.instructiveText', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProjectComponent);
     fixture.detectChanges();
 
     const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalDescription') as HTMLHeadingElement;
@@ -138,7 +138,7 @@ describe('SelectProjectComponent', () => {
       .withArgs('projects.currentProject', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProjectComponent);
     fixture.detectChanges();
 
     const projectLabel = fixture.debugElement.nativeElement.querySelector('#selectProjectLabel') as HTMLLabelElement;
@@ -154,7 +154,7 @@ describe('SelectProjectComponent', () => {
       .withArgs('projects.cancel', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProjectComponent);
     fixture.detectChanges();
 
     const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLButtonElement;

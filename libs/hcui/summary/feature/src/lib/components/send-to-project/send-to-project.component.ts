@@ -7,10 +7,10 @@ import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-select-project',
-  templateUrl: './select-project.component.html',
-  styleUrls: ['./select-project.component.scss'],
+  templateUrl: './send-to-project.component.html',
+  styleUrls: ['./send-to-project.component.scss'],
 })
-export class SelectProjectComponent implements OnInit {
+export class SendToProjectComponent implements OnInit {
   selectProjectForm: FormGroup;
   selectedProject: ProjectResponse;
   currentProject: ProjectResponse;

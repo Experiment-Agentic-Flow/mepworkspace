@@ -20,7 +20,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { SelectProjectComponent } from '../select-project/select-project.component';
+import { SendToProjectComponent } from '../send-to-project/send-to-project.component';
 import {
   CustomizeExcelCellOptions,
   MEPGridComponent,
@@ -146,7 +146,7 @@ describe('SummaryGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(PricingStatusComponent),
         MockComponent(SendQuoteComponent),
-        MockComponent(SelectProjectComponent),
+        MockComponent(SendToProjectComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

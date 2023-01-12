@@ -3,7 +3,7 @@
     <div id="modalHeaderContainer">
       <div id="modalHeader">
         <h2 id="modalTitle">{{ t('selectProject') }}</h2>
-        <h3 id="modalDescription">{{ t('instructiveText') }}</h3>
+        <h3 id="modalDescription">{{ 'summary.instructiveText'| transloco }}</h3>
       </div>
       <div id="closePanelContainer">
         <button id="closePanelBtn" class="btn close-icon-holder" (click)="onCancelForm()">
@@ -14,13 +14,13 @@
 
     <div id="modalBody">
       <div class="form-group">
-        <label id="selectProjectLabel" class="theme-input-label">{{ t('currentProject') }}</label>
+        <label id="selectProjectLabel" class="theme-input-label">{{ 'summary.currentProject'| transloco }}</label>
         <br />
         <b *ngIf="currentProject" data-test="current-project">{{ currentProject.name }}</b>
       </div>
 
       <div class="form-group">
-        <label id="alternativeProjectLabel" class="theme-input-label">{{ t('alternativeProject') }}</label>
+        <label id="alternativeProjectLabel" class="theme-input-label">{{ 'summary.alternativeProject'| transloco }}</label>
         <mep-select-project-option
           [selectedProject]="selectedProject"
           (selectionChanged)="onSelectedProjectChanged($event)"

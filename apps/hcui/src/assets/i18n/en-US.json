@@ -182,7 +182,10 @@
     "requestVendorQuote": "Quote request sent.",
     "unableRequestVendorQuote": "Unable to request vendor quote",
     "loadSummary": "Error loading priced items",
-    "applyPricingUpdate": "Error applying price updates"
+    "applyPricingUpdate": "Error applying price updates",
+    "currentProject":"Current project:",
+    "instructiveText":"Select a project for the bill of materials to be created within",
+    "alternativeProject":"Alternative project:"
   },
   "newSummary": {
     "loadSummaryError": "Failed to load items",
