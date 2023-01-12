@@ -64,6 +64,23 @@ describe('SxuiProjects Selectors', () => {
     expect(result).toEqual(dummyBoms);
   });
 
+  it('getBom() should return a bom object', () => {
+    const dummyBom = {
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: null,
+    } as BomModel;
+
+    storeState.projects.bom = dummyBom;
+    const result = projectsQuery.getBom(storeState);
+
+    expect(result).toEqual(dummyBom);
+  });
+
   it('getSelectedBom() should return the selected BOM', () => {
     storeState.projects.selectedBom = { name: 'selected-bom' };
     const result = projectsQuery.getSelectedBom(storeState);

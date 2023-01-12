@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   PatternSearchArea,
@@ -19,6 +19,8 @@ import isEqual from 'lodash/isEqual';
   styleUrls: ['./autocount-search-popup.component.scss'],
 })
 export class AutoCountSearchPopupComponent implements OnDestroy {
+  @Input() public shouldSelectNameInput: boolean = false;
+
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
@@ -116,6 +118,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   search() {
+    this.shouldSelectNameInput = false;
+
     if (this.isEditSearch) {
       this.rerunSearch();
     } else {
@@ -155,6 +159,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   }
 
   cancel() {
+    this.shouldSelectNameInput = false;
     this.onClose(this.searchId || this.area?.secondarySearchArea?.searchId);
   }
 
