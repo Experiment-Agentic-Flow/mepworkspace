@@ -13,7 +13,6 @@ import { CosttypesFacade } from './costtypes.facade';
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CosttypesLoaded, CreateCostType, CostTypeEdit, CostTypeDelete, RestoreCostType, DuplicateCostType, ClearCostType, ClearCostTypeEditError, ClearDeletedCostType, ClearRestoredCostType, CostTypeHardDelete, ClearCreatedCostType, ClearDuplicatedCostType } from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';

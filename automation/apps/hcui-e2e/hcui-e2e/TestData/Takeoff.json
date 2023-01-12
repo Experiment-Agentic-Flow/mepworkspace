@@ -70,5 +70,14 @@
     "itemType": "Elbow",
     "manufacturer": "Enfield",
     "itemSource": "Trade Service"
+  },
+  {
+    "RegionIndustry": "USElec",
+    "catalogNumber": "",
+    "searchKey": "30A 600V Fusible Safety Switch NEMA 1",
+    "size": "",
+    "itemType": "Distribution",
+    "manufacturer": "",
+    "itemSource": "Trimble Assemblies"
   }
 ]
