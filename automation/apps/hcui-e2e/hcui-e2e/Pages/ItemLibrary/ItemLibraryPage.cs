@@ -16,15 +16,22 @@ namespace hcui_e2e.Pages.ItemLibrary
     }
 
     // By elements
+    private By _byAddFolderButton = By.Id("modalSubmit");
+    private By _byAddItemListButton = By.Id("modalSubmit");
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     //private By _byAddButton = By.Id("_modalSubmit");
     private By _byAddNewButton = By.Id("itemMgrAddNewDropDown");
+    private By _byAddNewFolder = By.Id("addNewFolderOption");
+    private By _byAddNewItemList = By.Id("addNewItemListOption");
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byDeleteButton = By.Id("deleteButton");
+    private By _byEditNameButton = By.Id("editNameButton");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
+    private By _byMenuMyContent = By.Id("menuMycontent");
+    private By _byMenuProjects = By.Id("menuProjects");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
@@ -55,21 +62,21 @@ namespace hcui_e2e.Pages.ItemLibrary
     private IWebElement _firstFolder => WebDriver.FindElement(By.CssSelector("[class=\"list-text no-selection sort-order-1\"]"));
 
     // methods
-    public void YesDeleteButtonIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
-    public void ClickAddFolderButton() => ActionsHelper.Click(_addFolderButton);
-    public void ClickAddItemListButton() => ActionsHelper.Click(_addItemListButton);
-    public void ClickAddNewButton() => ActionsHelper.Click(_addNewButton);
-    public void ClickAddNewFolder() => ActionsHelper.Click(_addNewFolder);
-    public void ClickAddNewItemList() => ActionsHelper.Click(_addNewItemList);
-    public void ClickDeleteButton() => ActionsHelper.Click(_deleteButton);
-    public void ClickEditNameButton() => ActionsHelper.Click(_editNameButton);
+    public void YesDeleteButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byYesDeleteButton);
+    public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
+    public void ClickAddItemListButton() => ActionsHelper.Click(_byAddItemListButton);
+    public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
+    public void ClickAddNewFolder() => ActionsHelper.Click(_byAddNewFolder);
+    public void ClickAddNewItemList() => ActionsHelper.Click(_byAddNewItemList);
+    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
+    public void ClickEditNameButton() => ActionsHelper.Click(_byEditNameButton);
     public void ClickFirstFolderName() => ActionsHelper.Click(_allFolderNames.ElementAt(0));
     public void ClickFirstItemListName() => ActionsHelper.Click(_allItemListNames.ElementAt(0));
-    public void ClickFolderDisplayed() => ActionsHelper.Click(_folderNameDisplayed);
-    public void ClickItemListDisplayed() => ActionsHelper.Click(_itemListNameDisplayed);
-    public void ClickMenuMyContent() => ActionsHelper.Click(_menuMyContent);
-    public void ClickMenuProjects() => ActionsHelper.Click(_menuProjects);
-    public void ClickYesDeleteButton() => ActionsHelper.Click(_yesDeleteButton);
+    public void ClickFolderDisplayed() => ActionsHelper.Click(_byFirstFolder);
+    public void ClickItemListDisplayed() => ActionsHelper.Click(_byItemListNameDisplayed);
+    public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
+    public void ClickMenuProjects() => ActionsHelper.Click(_byMenuProjects);
+    public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
     public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_allFolderNames, _byAllFolderNames, Times.ONE_SECOND);
     public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_allItemListNames, _byAllItemListNames, Times.ONE_SECOND);
     public void EnterFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
@@ -85,7 +92,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     //public void WaitForAddButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddButton);
 
-    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisibleAndClickable(_byAddNewButton);
+    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byAddNewButton);
 
     public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
 
@@ -98,7 +105,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
     //public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
-    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementIsVisibleAndClickable(_byEnabledYesDeleteButton);
+    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementIsClickable(_byEnabledYesDeleteButton);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
