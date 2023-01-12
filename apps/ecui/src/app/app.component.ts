@@ -86,6 +86,7 @@ export class AppComponent implements OnInit {
   alive = true;
 
   translationLanguageChanged: TranslationLanguageChanged;
+  testing = false;
 
   userName: string;
   userEmail: string;
@@ -439,40 +440,40 @@ export class AppComponent implements OnInit {
     }
   }
 
-  navigateThen(url: string, optThen: () => void, testing = false) {
-    if ( ! testing)
-      this.router.navigate([url]).then(() => optThen());
+  navigateAndSelect(url: string, id: string) {
+    if ( ! this.testing)
+      this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));
     else
-      optThen();
+      this.titleBarService.selectTitleBarItem(id);
   }
 
-  switchTitleBarItem(id: string, testing = false) {
+  switchTitleBarItem(id: string) {
     if (id) {
       const titleBarMode = this.titleBarService.titleBarMode;
       
       if (titleBarMode === TitleBarMode.Estimate) {
         const url = this.estimateURL + "/" + id;
         this.setEstimateId(id);
-        this.navigateThen(url, () => this.titleBarService.selectTitleBarItem(id), testing);    
+        this.navigateAndSelect(url, id);    
       } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
         const url = this.labEqRateTableURL + "/" + id;
-        this.navigateThen(url, () => this.titleBarService.selectTitleBarItem(id), testing);    
+        this.navigateAndSelect(url, id);    
       } else if (titleBarMode === TitleBarMode.LabEqDatabase) {
         const url = this.labEqDatabaseURL + "/" + id;
-        this.navigateThen(url, () => this.titleBarService.selectTitleBarItem(id), testing);    
+        this.navigateAndSelect(url, id);    
       }
     }
   }
 
-  returnToParent(testing = false) {
+  returnToParent() {
     const titleBarMode = this.titleBarService.titleBarMode;
     if (titleBarMode === TitleBarMode.Estimate) {
       const estimate = this.titleBarItem as Estimate;
-      if (estimate && ! testing)
+      if (estimate && ! this.testing)
         this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
     } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
       const labEqRateTable = this.titleBarItem as LabEqRateTable;
-      if (labEqRateTable && ! testing)
+      if (labEqRateTable && ! this.testing)
         this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}/estimates`]);
     }
   }
