@@ -182,7 +182,10 @@
     "requestVendorQuote": "Angebotsanfrage gesendet.",
     "unableRequestVendorQuote": "Lieferantenangebot kann nicht angefordert werden",
     "loadSummary": "Fehler beim Laden der Preiselemente",
-    "applyPricingUpdate": "Fehler beim Anwenden der Preisaktualisierungen"
+    "applyPricingUpdate": "Fehler beim Anwenden der Preisaktualisierungen",
+    "currentProject":"Aktuelles Projekt:",
+    "instructiveText":"Wählen Sie ein Projekt aus, in dem die Stückliste erstellt werden soll",
+    "alternativeProject":"Alternatives Projekt:"
   },
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
