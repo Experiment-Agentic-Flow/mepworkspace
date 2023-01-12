@@ -25,7 +25,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('assignToProject').value"
         >
-        {{t('procurementProjects.projectDetails.createBomDialog.assignToPoject')}}
+        {{t('procurementProjects.createBomDialog.assignToPoject')}}
         </label>
         <dx-select-box
           placeholder="Type to filter..."
@@ -44,7 +44,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('bomFormat').value"
         >
-        {{ t('procurementProjects.projectDetails.createBomDialog.bomFormat')}}
+        {{ t('procurementProjects.createBomDialog.bomFormat')}}
         </label>
         <dx-select-box
           placeholder="Type to filter..."
@@ -60,7 +60,7 @@
           class="theme-input-label"
           [class.theme-input-required-asterisk]="!createBomForm.get('costCode').value"
         >
-        {{ t('procurementProjects.projectDetails.createBomDialog.costCode')}}
+        {{ t('procurementProjects.createBomDialog.costCode')}}
         </label>
         <dx-select-box
           placeholder="Type to filter..."
@@ -96,9 +96,9 @@
       <div id="dropzone" fxFlex="auto">
         <div *ngIf="textVisible; else elseBlock">
           <img id="uploadFile" src="assets/icons/uploadFile.svg"/>
-          <h2>{{ t('procurementProjects.projectDetails.createBomDialog.dragFileText')}}</h2>
+          <h2>{{ t('procurementProjects.createBomDialog.dragFileText')}}</h2>
           <br>
-          <h6>{{ t('procurementProjects.projectDetails.createBomDialog.supportedFilesText')}}</h6>
+          <h6>{{ t('procurementProjects.createBomDialog.supportedFilesText')}}</h6>
         </div>
         <ng-template #elseBlock>
           <h2>{{fileName}}</h2>
@@ -125,7 +125,7 @@
           class="theme-button-outline"
           (click)="onCancelClick()"
         >
-        {{t('procurementProjects.projectDetails.createBomDialog.cancel')}}
+        {{t('procurementProjects.createBomDialog.cancel')}}
         </button>
       </div>
       <div>
@@ -133,7 +133,7 @@
           class="theme-button-primary"
           [disabled]="createBomForm.invalid"
         >
-        {{ t("procurementProjects.projectDetails.createBomDialog.createBom")}}
+        {{ t("procurementProjects.createBomDialog.createBom")}}
         </button>
       </div>
     </div>
