@@ -12,6 +12,7 @@
     (updateItem)="onTradeUpdateItem($event)"
     (deleteItem)="onTradeDeleteItem($event)"
     (duplicateItem)="onTradeDuplicateItem($event)"
+    (selectedTable)="selectedTableRow($event)"
   ></twineworkspace-labor-equipment-dbs-table>
   
   <twineworkspace-labor-equipment-dbs-table 
@@ -24,6 +25,7 @@
     (deleteItem)="onCrewDeleteItem($event)"
     (duplicateItem)="onCrewDuplicateItem($event)"
     (editItem)="onCrewEditItem($event)"
+    (selectedTable)="selectedTableRow($event)"
   ></twineworkspace-labor-equipment-dbs-table>
 
   <twineworkspace-labor-equipment-dbs-table 
@@ -36,6 +38,7 @@
     (deleteItem)="onRateTableDeleteItem($event)"
     (duplicateItem)="onRateTableDuplicateItem($event)"
     (editItem)="onRateTableEditItem($event)"
+    (selectedTable)="selectedTableRow($event)"
     ></twineworkspace-labor-equipment-dbs-table>
 
   <!-- <twineworkspace-labor-equipment-dbs-table 
@@ -45,6 +48,7 @@
     [tableType]="blendTableType"
     (createItem)="onBlendedRateTableCreateItem($event)"
     (updateItem)="onBlendedRateTableUpdateItem($event)"
-    (deleteItem)="onBlendedRateTableDeleteItem($event)">
+    (deleteItem)="onBlendedRateTableDeleteItem($event)"
+    (selectedTable)="selectedTableRow($event)">
   </twineworkspace-labor-equipment-dbs-table> -->
 </div>

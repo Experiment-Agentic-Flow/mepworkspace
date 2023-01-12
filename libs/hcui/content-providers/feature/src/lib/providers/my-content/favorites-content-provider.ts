@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { filter, map, take, tap, withLatestFrom } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
-  FavoritesSearchAdapter,
-  FavoritesSearchService,
+  FavoritesSearchAdapter
 } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { scopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class FavoritesContentProvider implements ContentProvider {
