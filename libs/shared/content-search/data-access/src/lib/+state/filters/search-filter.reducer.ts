@@ -13,7 +13,7 @@ export interface SearchFilterState {
 export const initialFilterState: SearchFilterState = {
   isLoadingFilters: false,
   filterCategories: [],
-  selectedFilterKeys: []
+  selectedFilterKeys: [],
 };
 
 const reducer = createReducer<SearchFilterState>(
@@ -54,17 +54,21 @@ const reducer = createReducer<SearchFilterState>(
       isLoadingFilters: action.loading,
     };
   }),
-  on(SearchFilterActions.filterCategoriesSelected, SearchFilterActions.filterCategoriesAutoSelected, (state, action) => {
-    return {
-      ...state,
-      selectedFilterKeys: [...action.selectedFilterIds],
-    };
-  }),
+  on(
+    SearchFilterActions.filterCategoriesSelected,
+    SearchFilterActions.filterCategoriesAutoSelected,
+    (state, action) => {
+      return {
+        ...state,
+        selectedFilterKeys: [...action.selectedFilterIds],
+      };
+    }
+  ),
   on(SearchFilterActions.categorySearchCancelled, SearchActions.searchTermUpdated, (state, action) => {
     return {
       ...state,
       selectedFilterKeys: [],
-      isLoadingFilters: false
+      isLoadingFilters: false,
     };
   }),
 
@@ -73,27 +77,26 @@ const reducer = createReducer<SearchFilterState>(
     return {
       ...initialFilterState,
     };
-  }),
- 
+  })
 );
 
 /**
  * Find and replace a filter in the tree with a copy that includes the loaded subcategories.
  * */
- export function updateFilterWithsubcategories(
+export function updateFilterWithsubcategories(
   allFilters: SearchFilterCategory[],
   children: SearchFilterCategory[],
   parentFilterId: string
 ) {
   const categoryFilters = [...allFilters];
-  const parentFilterIndex = categoryFilters.findIndex(filter => filter.id === parentFilterId);
+  const parentFilterIndex = categoryFilters.findIndex((filter) => filter.id === parentFilterId);
 
   if (parentFilterIndex > -1) {
     categoryFilters[parentFilterIndex].children = children;
     categoryFilters[parentFilterIndex].areChildrenLoaded = true;
   } else {
     const childFilters = [];
-    categoryFilters.forEach(filter => {
+    categoryFilters.forEach((filter) => {
       if (!!filter.children) {
         childFilters.push(...filter.children);
       }
