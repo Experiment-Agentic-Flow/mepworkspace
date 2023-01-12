@@ -1,8 +1,14 @@
 {
   "projectType": "library",
   "sourceRoot": "libs/sxui/manage-contractors/model/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/manage-contractors/model/**/*.ts", "libs/sxui/manage-contractors/model/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -11,6 +17,11 @@
         "karmaConfig": "libs/sxui/manage-contractors/model/karma.conf.js"
       },
       "outputs": ["testreports/sxui-manage-contractors-model"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
     }
   },
   "tags": ["scope:sxui", "type:model"]
