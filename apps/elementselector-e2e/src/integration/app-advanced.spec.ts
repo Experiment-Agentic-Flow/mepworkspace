@@ -106,18 +106,8 @@ test.describe('Element Selector advanced tests', () => {
     const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, null, null, 'Sheet Metal');
     page.goto(computedUrl);
 
-    const firstProductLine = await pageObject.getProductLine(0);
-    await firstProductLine.click();
-
-    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
-    await firstProductLineSubcategory.click();
-
     const noOfProps = await pageObject.getNoOfProperties();
-    for (let i = 0; i < noOfProps; i++) {
-      const properties = await pageObject.getAllPropertiesListElements(i);
-      const firstProperty = properties.nth(0);
-      await firstProperty.click();
-    }
+    await pageObject.selectProperties(noOfProps);
 
     const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
     await fittingsFilter.click();
