@@ -88,5 +88,7 @@
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
   },
-  "noDataText": "Keine Artikel zum Anzeigen vorhanden."
+  "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+  "deleteConfirmButtonText": "Löschen",
+  "deleteCancelButtonText": "Abbrechen"
 }

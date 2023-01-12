@@ -26,7 +26,5 @@
     "electrical": "Électricité",
     "hvac": "CVC"
   },
-  "permanentlyDeleteItem": " ",
-  "yesDelete": "Supprimer",
-  "cancelButton": "Annuler"
+  "permanentlyDeleteItem": " "
 }
