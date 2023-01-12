@@ -22,14 +22,14 @@ import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/component
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
   let fixture: ComponentFixture<DataEntryComponent>;
   function dataChanged(id: string, fieldName: string, dataType: DataType, value: any): void {}
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -50,7 +50,7 @@ describe(DataEntryComponent.name, () => {
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DataEntryComponent);

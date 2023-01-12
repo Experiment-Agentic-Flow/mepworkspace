@@ -7,21 +7,19 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('HvacTakeoffComponent', () => {
-  const stateServiceStub = MockService(StateService, {
-    hvacContentProviders$: EMPTY,
-  });
-
-  const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
-
   beforeEach(waitForAsync(() => {
+    const stateServiceStub = MockService(StateService, {
+      hvacContentProviders$: EMPTY,
+    });
+  
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [
-        HvacTakeoffComponent, 
-        MockComponent(ContentSearchComponent)
-      ],
+      declarations: [HvacTakeoffComponent, MockComponent(ContentSearchComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
@@ -29,9 +27,6 @@ describe('HvacTakeoffComponent', () => {
       ],
     }).compileComponents();
   }));
-
-  beforeEach(() => {
-  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacTakeoffComponent);
@@ -80,22 +75,30 @@ describe('HvacTakeoffComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call startTakeoff when a search item is added', () => {
+    it('should call takeoffStarted when a search item is added', () => {
       const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'startTakeoff');
-      
+      spyOn(sharedTakeoffFacade, 'takeoffStarted');
       const options = {
-        api:{
-          events:{
-            searchItemAdded$: of({})
-          }
-        }
+        api: {
+          events: {
+            searchItemAdded$: of({
+              data: {
+                catalog: Catalog.Topaz,
+                itemDescription: '',
+                itemId: '',
+                itemType: '',
+                manufacturerName: '',
+                measureType: ItemMeasureType.Count,
+              },
+            }),
+          },
+        },
       };
 
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.startTakeoff).toHaveBeenCalled();
+      expect(sharedTakeoffFacade.takeoffStarted).toHaveBeenCalled();
     });
   });
 });

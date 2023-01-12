@@ -192,6 +192,16 @@ export class PropertiesTableComponentMocks {
     };
   }
 
+  static get selectablePropertiesWithOneTypeItem() {
+    return {
+      ['Type']: [
+        this.generateType({ value: 'Flexible' })
+      ],
+      ['Diameter1']: PropertiesTableComponentMocks.diameterList,
+      ['Diameter2']: PropertiesTableComponentMocks.diameterList,
+    };
+  }
+
   static get invalidTypeSelectableProp() {
     return {
       ['Type']: [this.generateType({ value: '-' })],

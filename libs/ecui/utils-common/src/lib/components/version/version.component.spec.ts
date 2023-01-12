@@ -6,14 +6,14 @@ describe('VersionComponent', () => {
   let component: VersionComponent;
   let fixture: ComponentFixture<VersionComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
 
     const versionStub: VersionService = <any> {
       get versionNumber() { return; },
       get deployedEnvironment() {return;}
     }
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ VersionComponent ],
       providers: [
         { provide: VersionService, useFactory: () => versionStub },
@@ -21,7 +21,7 @@ describe('VersionComponent', () => {
       ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(VersionComponent);

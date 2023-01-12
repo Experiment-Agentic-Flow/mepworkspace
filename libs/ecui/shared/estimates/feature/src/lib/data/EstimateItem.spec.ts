@@ -10,9 +10,9 @@ import { TranslocoTestingModule } from "@ngneat/transloco";
 import { waitForAsync, TestBed } from "@angular/core/testing";
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { of } from 'rxjs';
-import { Formula, FormulaDto } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula, FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { AddSubtractZero, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -49,8 +49,8 @@ describe('EstimateItem', () => {
         getById(id: string) { return of(new FormulaDto()); }
     };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [
                 TranslocoTestingModule,
                 FormulasModule
@@ -61,7 +61,7 @@ describe('EstimateItem', () => {
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         estimate = new Estimate("", "");
