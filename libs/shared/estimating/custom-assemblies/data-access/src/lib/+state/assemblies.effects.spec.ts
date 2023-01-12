@@ -398,41 +398,6 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('getAssembly$', () => {
-    it('should dispatch an action to getAssemblySuccess after load assembly items', () => {
-      const serviceStub = TestBed.inject(AssetManagerService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const response = cold('a', { a: 'name' });
-      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(response);
-      actions$ = hot('-a', {
-        a: AssembliesActions.getAssembly({ name: 'name' }),
-      });
-
-      expect(subject.getAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.getAssemblySuccess() }));
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to getAssemblyFailure on error from server', () => {
-      const serviceStub = TestBed.inject(AssetManagerService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-
-      const response = cold('#', null, errorResponse);
-      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(response);
-      actions$ = hot('-a', {
-        a: AssembliesActions.getAssembly({ name: 'name' }),
-      });
-
-      expect(subject.getAssembly$).toBeObservable(
-        hot('-a', { a: AssembliesActions.getAssemblyFailure({ error: errorResponse }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-  });
 
   describe('addAssemblyItemIn3D$', () => {
     it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {

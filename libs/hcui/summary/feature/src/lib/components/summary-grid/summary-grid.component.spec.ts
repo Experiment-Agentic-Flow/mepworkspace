@@ -20,7 +20,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { SelectProjectComponent } from '../select-project/select-project.component';
 import {
   CustomizeExcelCellOptions,
   MEPGridComponent,
