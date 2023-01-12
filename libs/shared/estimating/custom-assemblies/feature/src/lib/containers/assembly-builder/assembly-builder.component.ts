@@ -75,8 +75,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       const dialogOptions = createDialogOptions({
         title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
         message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
-        primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveBtn'),
-        secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayBtn'),
+        primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
+        secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
       });
       this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
     }

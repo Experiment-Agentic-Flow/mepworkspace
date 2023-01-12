@@ -65,7 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.selectedFolderId = folder?.id;
       this.assembliesLoaded = false;
       if (folder) {
-        this.isSpinnerVisible = true;        
+        this.isSpinnerVisible = true;
         this.setupDataSource(this.selectedFolderId);
         this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: folder.folderName,
@@ -215,6 +215,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultDeleteToolbarItem,
+        id: 'deleteAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>

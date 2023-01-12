@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -439,7 +439,30 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should NOT deactivate when assembly is NOT saved and NO confirmation', () => {
+    it('should not create another dialog if one already exists and put leaveDialog on null when stay or leave button of the dialog is clicked', fakeAsync((
+      done
+    ) => {
+      assetManagerService.assemblyIsSaved$ = of(false);
+      const dialogSpy = spyOn(mepDialogService, 'customDialog');
+      initComponent();
+
+      component.leaveDialog = {
+        afterClosed$: of(false),
+      };
+      fixture.detectChanges();
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).not.toHaveBeenCalled();
+      expect(component.leaveDialog).toBeNull();
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+    }));
+
+    it('should NOT deactivate when assembly is NOT saved and NO confirmation', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
       const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
         afterClosed$: of(false),
@@ -447,12 +470,13 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
 
       expect(dialogSpy).toHaveBeenCalledOnceWith({
         title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
         message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveBtn',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayBtn',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -460,11 +484,12 @@ describe('AssemblyBuilderComponent', () => {
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeFalse();
+        done();
       });
       expect(component.leaveDialog).toBeNull();
-    });
+    }));
 
-    it('should deactivate when assembly is NOT saved and action is confirmed', () => {
+    it('should deactivate when assembly is NOT saved and action is confirmed', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
       const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
         afterClosed$: of(true),
@@ -472,12 +497,13 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
 
       expect(dialogSpy).toHaveBeenCalledOnceWith({
         title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
         message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveBtn',
-        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayBtn',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
@@ -485,9 +511,10 @@ describe('AssemblyBuilderComponent', () => {
       } as MEPDialogOptions);
       result$.subscribe((result) => {
         expect(result).toBeTrue();
+        done();
       });
       expect(component.leaveDialog).toBeNull();
-    });
+    }));
 
     it('should deactivate when assembly is saved', () => {
       assetManagerService.assemblyIsSaved$ = of(true);
