@@ -31,7 +31,7 @@ export default class PointGroupTool extends AnnotationTool {
   protected readonly objectsToSave: any[] = [];
   private isDraggedPoint = false;
   private additionStarted = false;
-  private additionStarts: number = 0;
+  private additionStarts = 0;
   private runStarted = false;
 
   constructor(
@@ -327,6 +327,13 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   undoInRun() {
+    if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 1) {
+      // Cancel on last undo when adding to run
+      const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+      return;
+    }
+
     const lastPoint = this.objectsToSave.pop();
     if (lastPoint) {
       this.canvas.remove(lastPoint);

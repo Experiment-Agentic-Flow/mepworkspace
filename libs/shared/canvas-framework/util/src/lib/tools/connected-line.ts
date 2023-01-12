@@ -466,7 +466,14 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   undoInRun() {
     if (this.lines.length < 2) {
-      this.resetRun();
+      if (this.additionStarts > 0) {
+        // Cancel on last undo when adding to run
+        const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+        this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+      } else {
+        // Restart the run
+        this.resetRun();
+      }
       return;
     }
 
