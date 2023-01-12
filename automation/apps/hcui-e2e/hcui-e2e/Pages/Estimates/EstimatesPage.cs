@@ -1,9 +1,8 @@
-using MEP.automation.core;
-using MEP.automation.core.Values;
-using MEP.automation.project.Pages;
-using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
+using MEP.automation.core;
+using MEP.automation.core.Values;
+using OpenQA.Selenium;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Pages.Estimates
@@ -22,6 +21,7 @@ namespace hcui_e2e.Pages.Estimates
 
     //By locators
 
+    private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byEstimatesMenu = By.Id("menuEstimates");
     private By _byCreateEstimateButton = By.Id("createEstimate");
     private By _byWithoutDrawingContainer = By.CssSelector(".takeoff-without-container");
@@ -89,12 +89,11 @@ namespace hcui_e2e.Pages.Estimates
     }
 
     public void IsEstimatesMenuVisible()
-    {
-      ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
+    {      
       WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
       WaitHelper.WaitUntilElementExists(_byEstimatesMenu);
-      projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
+      WaitForSmallBlueSpinnerToBeInvisible();
+      WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilTextToBePresentInElement(_estimatesMenu, "Estimates");
       WaitHelper.WaitUntilElementIsVisible(_byWithDrawingContainer);
       WaitHelper.WaitUntilElementIsVisible(_byWithoutDrawingContainer);
@@ -102,14 +101,13 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickEstimatesLink()
     {
-      NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
+      NavigationHelper.ClickOnNavigationLink(_byEstimatesMenu);
     }
 
     public void IsEstimatesPageVisible()
-    {
-      ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
-      projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
-      projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
+    {      
+      WaitForSmallBlueSpinnerToBeInvisible();
+      WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
       WaitHelper.WaitUntilElementIsClickable(_byCreateEstimateButton);
       WaitHelper.WaitUntilUrlContains("estimates");
@@ -163,6 +161,8 @@ namespace hcui_e2e.Pages.Estimates
       }
       return isDisplayed;
     }
+
+    public void WaitUntilBigBlueSpinnerIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
 
     public void WaitUntilEstimatePopupIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byEstimatePopupContent);
 

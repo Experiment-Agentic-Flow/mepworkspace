@@ -203,14 +203,17 @@ describe('BomGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of({ accessToken: 'access-token' } as any);
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedBom$ = of(<BomModel>{ id: BOM_ID, name: 'bom-name-1' });
+      projectsFacade.bom$ = of(<BomModel>{ id: BOM_ID, name: 'bom-name-1' });
+
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { id: BOM_ID } as BomModel;
+
       const bomService = TestBed.inject(BomService);
       spyOn(bomService, 'getDataSourceConfiguration')
         .withArgs({ bomId: BOM_ID, authorizationToken: 'access-token' })
         .and.returnValue({ dataSource: ['item 1', 'item 2'], store: {} } as any);
 
-      const fixture = TestBed.createComponent(BomItemGridComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
@@ -371,6 +374,10 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [{ id: 1, bomId: '123' }],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
 
       expect(router.navigate).toHaveBeenCalledWith(['/pricing']);
@@ -388,6 +395,10 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [{ id: 1, bomId: '123' }],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
@@ -402,6 +413,9 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id2', bomId: '123', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -443,6 +457,9 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -490,6 +507,10 @@ describe('BomGridComponent', () => {
             }),
           ])
         );
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
         fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [testCase.item] } as any);
 
         // Act
@@ -505,6 +526,10 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
       fixture.detectChanges();
 
@@ -522,6 +547,10 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
 
       const spinnerDirective = fixture.debugElement
@@ -608,6 +637,9 @@ describe('BomGridComponent', () => {
         ],
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'123' } as BomModel;
+
       // Act
       getPricesToolbarItem.itemClicked({});
 
@@ -637,6 +669,9 @@ describe('BomGridComponent', () => {
         ],
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
+
       // Act
       getPricesToolbarItem.itemClicked({});
 
@@ -665,6 +700,9 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -825,7 +863,7 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'loadErpRegistrations');
 
       let erpRegistration = { supplierId: '1', isDigital: true };
-      localStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+      sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       fixture.detectChanges();
@@ -869,6 +907,9 @@ describe('BomGridComponent', () => {
             priceQuantity: 1,
           },
         ]);
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
 
         orderButtonToolbarItem.itemClicked({});
 
@@ -940,7 +981,7 @@ describe('BomGridComponent', () => {
       );
     });
 
-    it('should create order with data stored on localStorage', () => {
+    it('should create order with data stored on sessionStorage', () => {
       const selectedRowsData: any[] = [
         {
           id: 'bom-line-id-1',
@@ -966,6 +1007,9 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData,
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1034,6 +1078,9 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData,
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1114,6 +1161,9 @@ describe('BomGridComponent', () => {
         ],
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
 
@@ -1145,6 +1195,10 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
       component.hasErpRegistrations('bom-line-id-1');
@@ -1173,6 +1227,10 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
       isCreateOrdersSuccessSubject.next({});
@@ -1205,6 +1263,10 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
       component.hasErpRegistrations('bom-line-id-1');
@@ -1233,6 +1295,10 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
       isCreateOrdersFailureSubject.next({});

@@ -129,8 +129,10 @@ describe('LabEqDbTableComponent', () => {
                 fieldName: 'name',
                 newValue: 'test-item-updated'
             };
+            component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
             expect(spy).toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should emit updateItem', () => {
@@ -147,8 +149,10 @@ describe('LabEqDbTableComponent', () => {
                 fieldName: 'name',
                 newValue: 'test-item-updated'
             };
+            component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
             expect(spy).toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should not emit createItem or updateItem when code is empty', () => {
@@ -171,10 +175,12 @@ describe('LabEqDbTableComponent', () => {
                 newValue: 'test-item'
 
             };
+            component.table.items = [eventOrg.row];
             component.table.hasCodeField = true;
             component.onTextEditChanged(eventOrg);
             expect(updateItemSpy).not.toHaveBeenCalled();
             expect(createItemSpy).not.toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(true);
         });
     });
 
@@ -419,8 +425,6 @@ describe('LabEqDbTableComponent', () => {
 
             component.table.selectedRow.nameLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = 'name';
-            expect(component.disableCreateButton).toBe(false);
-           
         });
     });
 
@@ -631,5 +635,13 @@ describe('LabEqDbTableComponent', () => {
     it('should create blends table', () => {
         const cols = LabEqItemRow.createTableColumnInfos(TableType.blends, "code", "name", "lastmodified")
         expect(cols.length).toEqual(2);
-    });    
+    });
+    
+    it('should check create button status', () => {
+        component.disableTableCreateButton(true);
+        expect(component.disableCreateButton).toBe(true);
+    
+        component.disableTableCreateButton(false);
+        expect(component.disableCreateButton).toBe(false);
+    })
 });
