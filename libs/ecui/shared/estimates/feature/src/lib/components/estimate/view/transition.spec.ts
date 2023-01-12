@@ -1,4 +1,3 @@
-import { FormulaDto } from "@hcworkspace/ecui/twine-persist";
 import { WbsDto as WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -8,6 +7,7 @@ import { of } from "rxjs";
 import { waitForAsync, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
+import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
 import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
@@ -17,6 +17,7 @@ import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadshe
 import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { StateService } from "../../../application-services/state.service";
+import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
 
 describe('transition', () => {
     let estimate: Estimate;
@@ -39,6 +40,18 @@ describe('transition', () => {
         saveUserSettings: () => {}
       };
 
+      const userAppSettingManagerStub = <any>{
+        getSettingByKeys(key) {
+          return of();
+        },
+  
+        setSettingByKeys(value, key) {},
+  
+        getSettings() {
+          return of({});
+        },
+      };
+
     beforeEach(async() => {
         await TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule, FormulasModule],
@@ -47,6 +60,7 @@ describe('transition', () => {
                 { provide: FormulaService, useFactory: () => formulaServiceStub },
                 { provide: StateService, useFactory: () => stateServiceStub },
                 { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+                { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
             ]
         }).compileComponents();
     });
@@ -56,7 +70,8 @@ describe('transition', () => {
         //settingsServiceFacade = Inject(SettingsServiceFacade);
         const trans:TranslocoService = TestBed.inject(TranslocoService);
         const settings:StateService = TestBed.inject(StateService);
-        const vil = new ViewInfoLoader(trans, settings);
+        const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+        const vil = new ViewInfoLoader(trans, service, settings);
         const el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
         transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined);

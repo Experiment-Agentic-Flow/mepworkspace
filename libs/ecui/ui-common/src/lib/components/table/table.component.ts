@@ -499,7 +499,7 @@ export class TableComponent implements OnInit {
             let columnIndex = this.columnInfos.indexOf(columnInfo);
             let logic: TextInputLogic = this.getTextLogic(rowIndex, columnIndex);
             const value = this.getFieldValue(row, textInputFieldName);   
-            if (logic && typeof value == "string") {
+            if (logic && typeof value == "string" || typeof value == "number") {
               logic.clearError();
               logic.setInitialValue(value);
             }

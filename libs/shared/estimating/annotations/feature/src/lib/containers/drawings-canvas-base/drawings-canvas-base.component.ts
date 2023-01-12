@@ -8,13 +8,13 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   SaveWorkspaceCallbackData,
-  TOOLS
+  TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -26,22 +26,23 @@ import {
   defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
-  MeasurementReportRequest
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
-  AutoCountSearchResultComponent
+  AutoCountSearchResultComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
-  MatchSelection, PatternSearchArea,
+  MatchSelection,
+  PatternSearchArea,
   ResultsToDraw,
   SearchResult,
-  SecondarySearchArea
+  SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -54,15 +55,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  skip,
-  take,
-  takeUntil,
-  takeWhile, withLatestFrom
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -250,6 +243,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+
+  isAutoCountSearchPopupShown: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -1558,6 +1553,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onCloseAutoCountSearchPattern(searchId: string): void {
+    this.isAutoCountSearchPopupShown = false;
     this.isAutoCountSearchPatternVisibleSubject.next(false);
 
     if (searchId) {
@@ -1772,5 +1768,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
+  }
+
+  onShown() {
+    this.isAutoCountSearchPopupShown = true;
   }
 }
