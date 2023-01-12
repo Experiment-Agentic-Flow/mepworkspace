@@ -1,3 +1,4 @@
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { DialogService } from '@ngneat/dialog';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -15,6 +16,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
   let fixture: ComponentFixture<BomListGridComponent>;
+  let createBomToolbarItem: MEPToolbarItem;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -43,7 +45,7 @@ describe('BomListGridComponent', () => {
       sessionToken$: EMPTY,
       userId$: EMPTY,
       isDigitalOrdersEnabled$: of(false),
-      isCreateBomEnabled$: of(false),
+      isCreateBomEnabled$: of(true),
       createOrders: () => {},
       publishItemsForDistributorPricing: () => {}
     })
@@ -65,6 +67,10 @@ describe('BomListGridComponent', () => {
     fixture = TestBed.createComponent(BomListGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    createBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+      (i) => i.id === "create-new-bom"
+    )
   });
 
   it('should create', () => {
@@ -79,7 +85,6 @@ describe('BomListGridComponent', () => {
       sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
-
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual(boms);
     });
@@ -98,5 +103,14 @@ describe('BomListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
     });
+
+    it('should open create bom dialog when click on Create new bom button', () => {
+      spyOn(component, 'onCreateNewBomClicked')
+      createBomToolbarItem.itemClicked({});
+
+      fixture.detectChanges();
+
+      expect(component.onCreateNewBomClicked).toHaveBeenCalled();
+    })
   });
 });
