@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Internal;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -39,6 +40,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // Methods
     public void ClickAddNewLayerButton() => ActionsHelper.MoveToElementAtOffsetClick(AddNewLayerButton, _byAddNewLayerButton, 5, 5);
+    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(LayerDropdown.ElementAt(6));
     public void ClickCreateLayerButton() => ActionsHelper.Click(CreateLayerButton);
     public void ClickCloseLayerSliderButton() => ActionsHelper.Click(CloseLayerSliderButton);
     public void ClickDefaultStyleDropdown() => ActionsHelper.Click(DefaultStyleDropdown);
