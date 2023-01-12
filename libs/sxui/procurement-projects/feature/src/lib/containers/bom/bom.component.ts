@@ -16,6 +16,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private previousRoute: string;
+  private listOfRoutes: string [] = ['/orders/myorders', '/orders/orderlist'];
 
   breadCrumbs$: Observable<Breadcrumb[]>;
   selectedBom$: Observable<BomModel>;
@@ -67,7 +68,7 @@ export class BomComponent implements OnInit, OnDestroy {
 
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-    if(previousRoute?.route === '/orders/myorders' || previousRoute?.route === '/orders/orderlist') {
+    if(this.listOfRoutes.some(route => route.localeCompare(previousRoute.route, 'en', { sensitivity: 'base' }) === 0)) {
       this.displayBreadcrumb = false;
     }
   }
