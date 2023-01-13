@@ -22,7 +22,7 @@ export const environment: IEnvironment = {
   logRocketKey: '',
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   production: false,
-  redirectUrl: 'http://stg-ccui.mepdevelopment.net/login',
+  redirectUrl: 'https://stg-ccui.mepdevelopment.net/',
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
