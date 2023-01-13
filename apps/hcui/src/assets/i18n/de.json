@@ -178,14 +178,19 @@
       "contacts": "Kontakte",
       "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben"
     },
+    "sendToProcurement": {
+      "currentProject": "Aktuelles Projekt:",
+      "instructiveText": "Wählen Sie ein Projekt aus, in dem die Stückliste erstellt werden soll",
+      "alternativeProject": "Alternatives Projekt:",
+      "selectProject": "Projekt auswählen",
+      "send": "Senden",
+      "cancel": "Abbrechen"
+    },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
     "requestVendorQuote": "Angebotsanfrage gesendet.",
     "unableRequestVendorQuote": "Lieferantenangebot kann nicht angefordert werden",
     "loadSummary": "Fehler beim Laden der Preiselemente",
-    "applyPricingUpdate": "Fehler beim Anwenden der Preisaktualisierungen",
-    "currentProject":"Aktuelles Projekt:",
-    "instructiveText":"Wählen Sie ein Projekt aus, in dem die Stückliste erstellt werden soll",
-    "alternativeProject":"Alternatives Projekt:"
+    "applyPricingUpdate": "Fehler beim Anwenden der Preisaktualisierungen"
   },
   "newSummary": {
     "loadSummaryError": "Fehler beim Laden von Artikeln",
@@ -952,9 +957,9 @@
     "calibratedScaleName": "Kalibriert",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
-    "renameDrawing":"Zeichnung umbenennen",
-    "measurementSummary":"Zusammenfassung der Messung",
-    "downloadActiveDrawing":"Aktive Zeichnung herunterladen",
+    "renameDrawing": "Zeichnung umbenennen",
+    "measurementSummary": "Zusammenfassung der Messung",
+    "downloadActiveDrawing": "Aktive Zeichnung herunterladen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
@@ -1196,8 +1201,8 @@
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
-      "addTagFail":"Tag kann nicht hinzugefügt werden",
-      "deleteTagFail":"Tag konnte konnte nicht gelöscht werden"
+      "addTagFail": "Tag kann nicht hinzugefügt werden",
+      "deleteTagFail": "Tag konnte konnte nicht gelöscht werden"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Kennzeichnung-Name ist erforderlich",

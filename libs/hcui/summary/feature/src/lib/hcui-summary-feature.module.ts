@@ -54,7 +54,7 @@ import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/t
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
-import { SendToProjectComponent } from './components/send-to-project/send-to-project.component';
+import { SendToProcurementComponent } from './components/send-to-procurement/send-to-procurement.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -113,7 +113,7 @@ export const summaryRoutes: Route[] = [
     MissingInformationWarningBoxComponent,
     GroupingComponent,
     PriceUpdateInformationBoxComponent,
-    SendToProjectComponent,
+    SendToProcurementComponent,
     SendQuoteComponent,
     UniqueQuoteNameValidatorDirective,
     SummaryNewComponent,
