@@ -164,7 +164,7 @@ describe('FolderTreeComponent', () => {
       component.treeList = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          deselectAll: jasmine.createSpy('deselectAll').and.returnValue('111'),
           getSelectedRowsData() {
             return [{ id: '123456' }];
           },
@@ -183,23 +183,21 @@ describe('FolderTreeComponent', () => {
       const element = {
         key: 'id123',
       };
-      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(true);
 
       component.onRowCollapsed(element);
 
       flush();
       expect(component.treeList.instance.selectRows).toHaveBeenCalled();
-      expect(component.treeList.instance.deselectRows).toHaveBeenCalled();
-      expect(spyOnOIsParentForNode).toHaveBeenCalled();
+      expect(component.treeList.instance.deselectAll).toHaveBeenCalled();
     }));
 
-    it('should not select the parent node when the row is collapsed and selected node is the same  with collapsed node ', fakeAsync(() => {
+    it('should select the parent node when the row is collapsed and selected node is the same with collapsed node ', fakeAsync(() => {
       initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          deselectAll: jasmine.createSpy('deselectAll').and.returnValue('111'),
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -218,14 +216,12 @@ describe('FolderTreeComponent', () => {
       const element = {
         key: '11',
       };
-      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(true);
 
       component.onRowCollapsed(element);
 
       flush();
-      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
-      expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
-      expect(spyOnOIsParentForNode).not.toHaveBeenCalled();
+      expect(component.treeList.instance.selectRows).toHaveBeenCalled();
+      expect(component.treeList.instance.deselectAll).toHaveBeenCalled();
     }));
 
     it('should not select the parent node when the row is collapsed and collapsed node is not parent ', fakeAsync(() => {
@@ -234,7 +230,7 @@ describe('FolderTreeComponent', () => {
       component.treeList = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          deselectAll: jasmine.createSpy('deselectAll').and.returnValue('111'),
           getSelectedRowsData() {
             return [{ id: '11' }];
           },
@@ -253,23 +249,21 @@ describe('FolderTreeComponent', () => {
       const element = {
         key: '12331',
       };
-      const spyOnOIsParentForNode = spyOn(component, 'isParentForNode').and.returnValue(false);
 
       component.onRowCollapsed(element);
 
       flush();
-      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
-      expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
-      expect(spyOnOIsParentForNode).toHaveBeenCalled();
+      expect(component.treeList.instance.selectRows).toHaveBeenCalled();
+      expect(component.treeList.instance.deselectAll).toHaveBeenCalled();
     }));
 
-    it('should not select the parent node when the row is collapsed and selected node is undefined', fakeAsync(() => {
+    it('should select the parent node when the row is collapsed and selected node is undefined', fakeAsync(() => {
       initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
+          deselectAll: jasmine.createSpy('deselectAll').and.returnValue('111'),
           getSelectedRowsData() {
             return [undefined];
           },
@@ -292,101 +286,7 @@ describe('FolderTreeComponent', () => {
       component.onRowCollapsed(element);
 
       flush();
-      expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
-    }));
-
-    it('isParentForNode should return true when collapsedId is the same with parentId  ', () => {
-      initializeComponent();
-
-      const result = component.isParentForNode('123456789', '123456789');
-      expect(result).toBeTruthy();
-    });
-
-    it('isParentForNode should return true when collapsedId is parent ', () => {
-      initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          getNodeByKey() {
-            return { data: { id: '123456789', parentId: '2' } };
-          },
-          getDataSource: () =>
-            <any>{
-              store: () =>
-                <any>{
-                  load: () =>
-                    new Promise<any[]>((resolve, reject) => {
-                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
-                    }),
-                },
-            },
-        },
-      };
-
-      const result = component.isParentForNode('123456789', '12345678922');
-      expect(result).toBeTruthy();
-    });
-
-    it('isParentForNode should return false when collapsedId is not parent ', () => {
-      initializeComponent();
-      component.treeList = <any>{
-        instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          getNodeByKey() {
-            return { data: { id: 'a111', parentId: null } };
-          },
-          getDataSource: () =>
-            <any>{
-              store: () =>
-                <any>{
-                  load: () =>
-                    new Promise<any[]>((resolve, reject) => {
-                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
-                    }),
-                },
-            },
-        },
-      };
-
-      const result = component.isParentForNode('123', '45');
-      expect(result).toBeFalsy();
-    });
-
-    it('should call assembliesFacade unloadFolders', fakeAsync(() => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
-
-      component.treeList = <any>{
-        instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          getSelectedRowsData() {
-            return [{ id: '123456' }];
-          },
-          getDataSource: () =>
-            <any>{
-              store: () =>
-                <any>{
-                  load: () =>
-                    new Promise<any[]>((resolve, reject) => {
-                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
-                    }),
-                },
-            },
-        },
-      };
-      const element = {
-        key: 'id123',
-      };
-      spyOn(component, 'isParentForNode').and.returnValue(true);
-
-      component.onRowCollapsed(element);
-
-      flush();
-
-      expect(assembliesFacade.unloadFolders).toHaveBeenCalledWith('id123');
+      expect(component.treeList.instance.selectRows).toHaveBeenCalled();
     }));
   });
 
@@ -414,6 +314,12 @@ describe('FolderTreeComponent', () => {
   it('onRowExpanding should trigger a loadFolders action', () => {
     const assembliesFacade = TestBed.inject(AssembliesFacade);
     initializeComponent();
+    component.treeList = <any>{
+      instance: <any>{
+        selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
+        deselectAll: jasmine.createSpy('deselectAll').and.returnValue('111'),
+      }
+    }
     const testFolderStructure = { id: '567', key: '123' };
 
     component.onRowExpanding(testFolderStructure);
