@@ -15,6 +15,7 @@ import { CustomerModel } from '../../../models/customer-model';
 import { StorageService } from '../../../services/storage.service';
 import { Router } from '@angular/router';
 import { IdentityService } from '../../../services/identity.service';
+import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-choose-company',
@@ -49,7 +50,8 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public storageService: StorageService,
     public errorService: ErrorService,
-    public identityService: IdentityService) {
+    public identityService: IdentityService,
+    public toastService: ToastService) {
   }
 
   public get isUserExternal(): boolean {
@@ -355,27 +357,8 @@ public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childC
       name: childView.name,
       role: roleFriendlyName as CustomerRole
     } as CustomerModel;
-
-    //set effective child
-    this.stateService.setEffectiveChildCustomer(newChildCustomer);
-
-    const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
-    // Internal users
-    if (!this.isUserExternal) {
-      this.stateService.setEffectiveRole(role);
-      // save external customer choices
-      this.stateService.setEffectiveParentCustomer(newParentCustomer);
-      // Save role
-      this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
-    }
-
-    // We save parent for external users as well to validate
-    this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
-      this.stateService.effectiveParentCustomer.name);
-    this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
-      this.stateService.effectiveChildCustomer.name);
-    // Get Customer Id Claims for the selected customer
-    this.identityService.addCustomerIdClaims();
+  // Get Customer Id Claims for the selected customer
+    this.identityService.addCustomerIdClaims(newParentCustomer, newChildCustomer);
   };
 
   public close(goBack: boolean): void {
