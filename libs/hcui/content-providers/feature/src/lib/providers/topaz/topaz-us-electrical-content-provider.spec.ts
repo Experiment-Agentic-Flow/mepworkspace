@@ -45,6 +45,12 @@ describe('Topaz US Electrical Content Provider', () => {
     expect(subject).toBeDefined();
   });
 
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(TopazUsElectricalContentProvider);
+
+    expect(subject.providerKey).toEqual(Catalog.TopazNaElectrical);
+  });
+
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       const subject = TestBed.inject(TopazUsElectricalContentProvider);

@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
+import * as fromESActions from '../+state/elementselector-shell.actions';
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 
 import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/content-service';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
@@ -452,6 +454,7 @@ export class TreeViewComponent implements OnInit {
       }
     }
     this.selectedRowElement = undefined;
+    this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
   }
 
   /**
