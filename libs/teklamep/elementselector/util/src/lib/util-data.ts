@@ -26,6 +26,8 @@ import {
   width2Description,
   width3,
   width3Description,
+  connectingElemDiameterDescription,
+  connectingElemDiameter,
 } from '@hcworkspace/teklamep/shared/content-service';
 
 /**
@@ -208,6 +210,11 @@ const secondBranchDiameter = {
   sortingPropertyName: diameter4,
 };
 
+const connectingDiameter = {
+  propertyName: connectingElemDiameterDescription,
+  translationKey: diameterTranslateKey,
+  sortingPropertyName: connectingElemDiameter,
+};
 /**
  * discipline list
  */
@@ -267,7 +274,7 @@ export const ductRectFittingsCategories: Map<string, Property[]> = new Map([
 ]);
 
 export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([
-  [saddleFittingName, [type, diameter, outgoingHeight, outgoingWidth]],
+  [saddleFittingName, [type, connectingDiameter, outgoingHeight, outgoingWidth]],
 ]);
 
 export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = new Map([
