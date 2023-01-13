@@ -47,7 +47,6 @@ import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-librar
 import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-//import * as fc from '../../../../../../../ui-common/src/lib/components/filters/filter-conditions/filter-conditions';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
@@ -56,13 +55,9 @@ import {
   ChipSelection,
   CostCenterErrorCodes,
 } from 'libs/ecui/ui-common/src/lib/components/chip/chip.component';
-import { IconButtonComponent } from 'libs/ecui/ui-common/src/lib/components/buttons/icon-button/icon-button.component';
 import { nameof, FileHelper } from '@hcworkspace/ecui/utils-common';
 import {
-  BaseModalData,
   BreadcrumbItem,
-  BsSimpleModalComponent,
-  ConfirmModalData,
   FilterCondition,
   FilterConditionTypes,
   NoneCondition,
@@ -74,9 +69,10 @@ import {
   TrackableChangeUpdate,
   BsComponentModalComponent,
   DropdownItem,
+  ImportOptions,
+  ImportPopupComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
   UserAppDataViewModel,
@@ -84,13 +80,7 @@ import {
   UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
-import { EstimateFieldInfoTemplates } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates';
-import {
-  ImportOptions,
-  ImportPopupComponent,
-} from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
-import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
+import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
 import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -400,7 +390,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           );
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
-          this.assembliesContainerComponent.init(assemblies);
+
+          if(this.assembliesContainerComponent) {
+            this.assembliesContainerComponent.init(assemblies);
+          }
 
           if (this.itemsContainerComponent) {
             this.itemsContainerComponent.libraryLoaded(this.library);
