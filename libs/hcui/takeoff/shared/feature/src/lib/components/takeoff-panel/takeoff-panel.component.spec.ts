@@ -28,7 +28,6 @@ describe('TakeoffPanelComponent', () => {
         TakeoffPanelComponent,
         SliderPanelComponent,
         MockComponent(TakeoffMeasureComponent),
-        //MepSpinnerDirectiveStub,
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
         FormGroupDirective
@@ -72,7 +71,7 @@ describe('TakeoffPanelComponent', () => {
       expect(onSubmitSpy).toHaveBeenCalled();
     });
 
-    it('should subscribe to cancel takeoff close the slider and hide teh busy indicator when it emits', () => {
+    it('should subscribe to cancel takeoff close the slider and hide the busy indicator when it emits', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.showBusy = true;
