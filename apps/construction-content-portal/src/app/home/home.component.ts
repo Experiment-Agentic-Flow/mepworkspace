@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'mep-construction-content-home',
+  selector: 'mep-ccui-home',
   templateUrl: './home.component.html',
 //   styleUrls: ['./home.component.scss'],
 })
