@@ -1515,12 +1515,25 @@ describe('ConnectedLineTool', () => {
       const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
       ActiveTool.tool.isAddition = false;
       connectedLineTool.onMouseMove({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
 
       connectedLineTool.undoInRun();
 
       expect(canvas.fire).not.toHaveBeenCalled();
       expect(resetRunSpy).toHaveBeenCalled();
     });
+
+    it('should cancel if undo is used when no points have been added while not adding to run', () => {
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
+      ActiveTool.tool.isAddition = false;
+      connectedLineTool.onMouseMove({ e: event });
+
+      connectedLineTool.undoInRun();
+
+      expect(canvas.fire).toHaveBeenCalled();
+      expect(resetRunSpy).not.toHaveBeenCalled();
+    });
+
 
     it('should cancel if last added point is reverted while adding to run', () => {
       const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
