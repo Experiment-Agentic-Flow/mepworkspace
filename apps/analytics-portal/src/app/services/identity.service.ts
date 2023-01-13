@@ -21,6 +21,7 @@ import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
+import { ToastService } from './toast.service';
 import { UserService } from './user.service';
 
 @Injectable({
@@ -39,7 +40,8 @@ export class IdentityService {
     public errorService: ErrorService,
     public profilesService: ProfilesService,
     public modalService: ModalService,
-    public dataSharingService: DataSharingService
+    public dataSharingService: DataSharingService,
+    public toastService: ToastService
   ) { }
 
   public navigateToTIDLogin(finalRoute: string) {
@@ -131,45 +133,17 @@ export class IdentityService {
           }
           else{
             debugger
-            //TODO add a counter
-            this.removeCustomerIdClaims().then(() =>
-            this.addCustomerIdClaims(parentCustomer, childCustomer));
+            this.logout();
           }
         },
         error => {
           //toast
-          //this.toastService.error('Error setting company.');
-          //this.close(true);
+          this.toastService.error('Error setting company.');
         }
       )
     );
   }
 
-  public async removeCustomerIdClaims(): Promise<boolean>{
-    const claims = [
-      {
-        type: ClaimType.parentCustomerId,
-        value: this.stateService.effectiveParentCustomer.id.toString()
-      },
-      {
-        type: ClaimType.childCustomerId,
-        value: this.stateService.effectiveChildCustomer.id.toString()
-      }
-    ] as CustomClaim[];
-    this.subscriptions.push(
-      this.userService.removeClaim(claims).subscribe(
-        (session: AuthorizationSession) => {
-
-
-        },
-        error => {
-          this.errorService.navigateToErrorPage(`Failed to add customer Id.`);
-        }
-      )
-    );
-
-    return false;
-  }
   public async initializeUser(res: AuthExchangeResponseModel) {
     // Check if User has set their Data Sharing Preference
     // const userRelationsList = await this.getUserRelationsList();
