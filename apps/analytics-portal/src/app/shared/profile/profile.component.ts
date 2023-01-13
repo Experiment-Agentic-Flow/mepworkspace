@@ -142,6 +142,7 @@ export class ProfileComponent implements OnInit {
   public async profileSave() {
     if(!this.isDirty()){
       this.closeEvent.emit();
+      return;
     }
     const userObj = new UserInformationWrapper();
     userObj.data = [];
