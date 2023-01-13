@@ -3,7 +3,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 
 export enum TitleBarMode {
   None = "",
-  Name = "name", // this is for simple display with no possibility of a drodown 
+  Name = "name", // this is for simple display of text not dependent on data, just the name of the page  
   Estimate = "estimate",
   LabEqRateTable = "labEqRateTable",
   LabEqDatabase = "labEqLabEqDatabase"
@@ -14,6 +14,11 @@ export interface NameAndId {
   name: string;
 }
 
+// Access to the TitleBar is through this service
+//
+// Note: Only one page can use the TitleBar, and some pages do not use it, so if you page uses the TitelBar, make 
+// sure your page's ngOnDestroy() calls titleBarService.clear() so it does not leave anything behind.
+//
 @Injectable({
   providedIn: 'root'
 })

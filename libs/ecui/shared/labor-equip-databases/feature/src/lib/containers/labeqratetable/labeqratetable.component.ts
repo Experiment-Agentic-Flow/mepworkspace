@@ -303,6 +303,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     //public changeHelper: EstimateChangeHelper,
     public translation: TranslocoService,
     public readonly snackbarService: SnackbarService,
+    public readonly titleBarService: TitleBarService,
     private changeDetectionRef: ChangeDetectorRef,
     private licenseFacade: LicenseFacade,
     public readonly clipboard: SpreadsheetClipboard,
