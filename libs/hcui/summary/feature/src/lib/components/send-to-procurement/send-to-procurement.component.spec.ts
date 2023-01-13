@@ -1,16 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DialogRef } from '@ngneat/dialog';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { SelectProjectComponent } from './select-project.component';
+import { SendToProcurementComponent } from './send-to-procurement.component';
 
-describe('SelectProjectComponent', () => {
-  let component: SelectProjectComponent;
-  let fixture: ComponentFixture<SelectProjectComponent>;
+describe('SendToProcurementComponent', () => {
+  let component: SendToProcurementComponent;
+  let fixture: ComponentFixture<SendToProcurementComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
   const dialogRefStub = {
@@ -18,14 +20,14 @@ describe('SelectProjectComponent', () => {
     data: { selectProjectInput: '' },
   };
 
-  beforeEach(async () => {
+  beforeEach(waitForAsync(() => {
     const projectsFacadeStub = <any>{
       selectedProject$: EMPTY,
     };
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
-      declarations: [SelectProjectComponent],
+      declarations: [SendToProcurementComponent, MockComponent(SelectProjectComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
@@ -33,10 +35,10 @@ describe('SelectProjectComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     }).compileComponents();
-  });
+  }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SelectProjectComponent);
+    fixture = TestBed.createComponent(SendToProcurementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -50,7 +52,7 @@ describe('SelectProjectComponent', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(expectedSelectedProject);
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProcurementComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -62,7 +64,7 @@ describe('SelectProjectComponent', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(expectedProject);
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProcurementComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -103,10 +105,10 @@ describe('SelectProjectComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('projects.selectProject', undefined, 'en')
+      .withArgs('summary.sendToProcurement.selectProject', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalTitle') as HTMLHeadingElement;
@@ -119,10 +121,10 @@ describe('SelectProjectComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('projects.instructiveText', undefined, 'en')
+      .withArgs('summary.sendToProcurement.instructiveText', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalDescription') as HTMLHeadingElement;
@@ -135,10 +137,10 @@ describe('SelectProjectComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('projects.currentProject', undefined, 'en')
+      .withArgs('summary.sendToProcurement.currentProject', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const projectLabel = fixture.debugElement.nativeElement.querySelector('#selectProjectLabel') as HTMLLabelElement;
@@ -151,10 +153,10 @@ describe('SelectProjectComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('projects.cancel', undefined, 'en')
+      .withArgs('summary.sendToProcurement.cancel', undefined, 'en')
       .and.returnValue('translated');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
+    const fixture = TestBed.createComponent(SendToProcurementComponent);
     fixture.detectChanges();
 
     const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLButtonElement;
