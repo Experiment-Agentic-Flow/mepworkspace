@@ -383,7 +383,7 @@ export class TableComponent implements OnInit {
       // close more menu if focus shifted to duplicated new row
       const dropdownListElements = document.getElementsByClassName('dropdown-list show');
       const dropdownElements = document.getElementsByClassName('dropdown show');
-      if (dropdownListElements && dropdownListElements.length > 0) {
+      if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.item && dropdownElements.item.length > 0) {
         const dropdownElement = dropdownElements.item(0) as HTMLElement;
         const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 
