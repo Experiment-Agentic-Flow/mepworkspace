@@ -5,8 +5,9 @@ import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/mod
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -38,13 +39,14 @@ describe('DrawingViewToolbarComponent', () => {
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule],
+      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule)],
       declarations: [
         DrawingViewToolbarComponent,
         MockComponent(ToolbarComponent),
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: ToolsService, useValue: MockService(ToolsService) },
         { provide: StateService, useValue: stateService },
@@ -291,7 +293,7 @@ describe('DrawingViewToolbarComponent', () => {
       expect(component.viewsActive).toBe(false);
     });
   });
-  
+
   describe('Toolbar position', () => {
     [
       { position: 'center', expectedCssClass: 'vertical-center' },
