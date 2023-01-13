@@ -34,8 +34,8 @@ describe('TakeoffSearchComponent', () => {
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
       declarations: [
         TakeoffSearchComponent,
@@ -50,7 +50,7 @@ describe('TakeoffSearchComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
