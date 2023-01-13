@@ -105,7 +105,6 @@ export class IdentityService {
     this.subscriptions.push(
       this.userService.addClaim(claims).subscribe(
         (session: AuthorizationSession) => {
-          debugger
           if(session !== null){
             this.stateService.setAccessToken(session.accessToken);
             //this.stateService.setIdToken(session.token);
@@ -132,7 +131,6 @@ export class IdentityService {
             this.stateService.effectiveChildCustomer.name);
           }
           else{
-            debugger
             this.logout();
           }
         },
