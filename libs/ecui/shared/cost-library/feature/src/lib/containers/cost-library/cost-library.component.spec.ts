@@ -1526,7 +1526,7 @@ describe(CostLibraryComponent.name, () => {
     component.onMergeConfirm();
     expect(spy).toHaveBeenCalled();
     expect(reloadItemsSpy).toHaveBeenCalled();
-
+    expect(component.getChipCostCenters()).toBeUndefined();
   });
 
   it('should close the merge dialog popup while clicking on Cancel button', () => {
