@@ -49,12 +49,11 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
-import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
+//import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
 
 import {
   ConditionCriteria,
   ConditionInfo,
-  DataEntryMode,
   DataType,
   DisplayCategory,
   FieldPath,
@@ -72,9 +71,11 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
+  ChooseBoxComponent,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
+  IsChoosable,
   PanelToolbarItem,
   ViewGroupRow,
 } from '@hcworkspace/ecui/ui-common';
@@ -3207,7 +3208,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const chooseBoxData = this.wbsChooser.getChooseBoxData(item, fieldName, value);
 
       //initialize the choose box
-      this.chooseBox.initialize(chooseBoxData, true);
+      if (this.chooseBox && this.chooseBox.initialize)
+        this.chooseBox.initialize(chooseBoxData, true);
+
       this.chooseModal.show();
     }
   }

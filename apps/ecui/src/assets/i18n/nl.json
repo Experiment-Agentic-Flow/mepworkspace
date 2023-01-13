@@ -855,7 +855,7 @@
         "Takeoff2D": "nl - 2D Takeoff",
         "pressToLink": "nl - Press to link",
         "linked": "nl - Linked",
-        "emptyStateInnerText":"nl - Select anywhere within an estimate item row to associate dimension variables."
+        "emptyStateInnerText":"nl - Dimension variables associated with selected estimate items will be shown here."
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
