@@ -100,6 +100,7 @@ export const uiCommonRoutes: Route[] = [
 import { AutosizeModule } from 'ngx-autosize';
 import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
 
 @NgModule({
   imports: [
@@ -131,6 +132,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     BreadcrumbComponent,
     BsComboBoxComponent,
     ComboBoxComponent,
+    ChooseBoxComponent,
     BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
@@ -213,6 +215,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     AutoCompleteComponent,
     BreadcrumbComponent,
     ComboBoxComponent,
+    ChooseBoxComponent,
     BsComboBoxComponent,
     BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,

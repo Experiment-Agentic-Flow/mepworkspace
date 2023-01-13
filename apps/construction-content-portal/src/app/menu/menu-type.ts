@@ -1,9 +1,11 @@
 export interface IMenuType {
   home: string,
-  content: string
+  jobManagement: string,
+  schemaManagement: string
 }
 
 export const menuType: IMenuType = {
   home: 'Home',
-  content: "Content"
+  jobManagement: "Job Management",
+  schemaManagement: "Schema Management"
 }

@@ -19,6 +19,7 @@ export * from './lib/components/custom-checkbox/custom-checkbox.component';
 export * from './lib/components/change-history/change-history.component';
 export * from './lib/components/change-history/change-history-row/change-history-row.component';
 export * from './lib/components/change-history/change-filter/change-filter.component';
+export * from './lib/components/choosebox/choosebox.component';
 export * from './lib/components/chip/chip.component';
 export * from './lib/components/chip-panel/chip-panel-service';
 export * from './lib/components/chip-panel/chip-panel.component';

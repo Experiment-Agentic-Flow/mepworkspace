@@ -1,6 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -10,6 +9,7 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -45,7 +45,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog,
+    private mepDialog: MepDialogService,
     private toastService: ToastService,
     private assembliesFacade: AssembliesFacade
   ) {
@@ -65,7 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.selectedFolderId = folder?.id;
       this.assembliesLoaded = false;
       if (folder) {
-        this.isSpinnerVisible = true;        
+        this.isSpinnerVisible = true;
         this.setupDataSource(this.selectedFolderId);
         this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: folder.folderName,
@@ -86,9 +86,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   deleteSelectedAssembly(assemblyId: string) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(
-      this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly')
-    );
+    const dialogOptions = createDialogOptions({
+      message: this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
+      primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
+      secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
+    });
+    const deleteDialog = this.mepDialog.customDialog(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
