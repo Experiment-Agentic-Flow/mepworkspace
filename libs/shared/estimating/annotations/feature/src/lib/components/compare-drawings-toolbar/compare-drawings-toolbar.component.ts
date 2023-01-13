@@ -13,6 +13,8 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() isInManualAlignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
+  @Input() showExitButton = false;
+  @Input() saveOverlaysEnabled = false;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
 
@@ -24,7 +26,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
-
+  
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
       this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
@@ -38,6 +40,10 @@ export class CompareDrawingsToolbarComponent implements OnInit {
     else {
       this.cancelDrawingCompareMode.emit();
     }
+  }
+
+  onExit(): void {
+    this.cancelDrawingCompareMode.emit();
   }
 
   onManualAlignNext(): void {

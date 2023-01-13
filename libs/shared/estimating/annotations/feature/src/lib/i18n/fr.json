@@ -138,6 +138,7 @@
     "savedOverlays": "Superpositions enregistrées",
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
+    "exitButton": "Exit",
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "copyAllAnnotationsButton": "Copier toutes les annotations",

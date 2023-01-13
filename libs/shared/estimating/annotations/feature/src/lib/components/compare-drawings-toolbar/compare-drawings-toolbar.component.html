@@ -1,6 +1,7 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
 
   <div id="leftDiv" class="left-division" [ngClass]="isInManualAlignMode ? 'man-align-mode' : 'normal-mode'">
+    <p *ngIf="drawingNamesText && !isInManualAlignMode && saveOverlaysEnabled" class="drawing-name">{{ drawingNamesText }}</p>
     <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step1'">
       <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
       <div class="drawing-name">{{ originalDrawingName }}</div>
@@ -12,14 +13,15 @@
   </div>
 
   <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
-    <button
-      class="t-button secondary-color cancel-button"
-      (click)="onCancel()"
-    >
+    <button *ngIf="!showExitButton" class="t-button secondary-color cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
 
-    <button
+    <button *ngIf="showExitButton" class="t-button secondary-color cancel-button" (click)="onExit()">
+      {{ t('exitButton') }}
+    </button>
+
+    <button 
       *ngIf="isInManualAlignMode"
       [disabled]="isNextBtnDisabled"
       class="t-button primary-button"
@@ -47,6 +49,6 @@
     >
       {{ t('copyAllAnnotationsButton') }}
     </button>
-    <p *ngIf="drawingNamesText && !isInManualAlignMode" class="drawing-name">{{ drawingNamesText }}</p>
+    <p *ngIf="drawingNamesText && !isInManualAlignMode && !saveOverlaysEnabled" class="drawing-name">{{ drawingNamesText }}</p>
   </div>
 </div>

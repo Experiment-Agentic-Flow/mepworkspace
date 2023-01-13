@@ -38,6 +38,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject();
   transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
+  showExitButton = false;
+  saveOverlaysEnabled = false;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -50,6 +52,11 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
+
+    this.stateService.featureSaveOverlays$.pipe(takeUntil(this.unsubscribe)).subscribe((saveOverlays: boolean) => {
+      this.saveOverlaysEnabled = saveOverlays;
+      this.showExitButton = saveOverlays;
+    });
   }
 
   ngOnInit(): void {
@@ -117,6 +124,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onActivateManualAlignMode() {
+    this.showExitButton = false;
     this.resetManualAlignValues();
     this.isInManualAlignMode = true;
     this.snackbarService.hideAllSnackbars();
@@ -159,6 +167,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onManualAlignmentComplete() {
+    this.showExitButton = this.saveOverlaysEnabled;
     this.snackbarService.hideAllSnackbars();
     this.toggleSpinner.emit(true);
     this.isInManualAlignMode = false;
@@ -212,6 +221,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onDeactivateManualAlignMode() {
+    this.showExitButton = this.saveOverlaysEnabled;
     this.toggleSpinner.emit(true);
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
@@ -242,6 +252,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     }
 
     if (event?.name === CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack) {
+      this.showExitButton = this.saveOverlaysEnabled;
       this.toggleSpinner.emit(false);
     }
 
