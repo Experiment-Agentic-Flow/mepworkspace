@@ -43,7 +43,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { ChooseBoxComponent, ChoiceSelected } from '../estimate/choose-box/choose-box.component';
+//import { ChooseBoxComponent, ChoiceSelected } from '../estimate/choose-box/choose-box.component';
 import { ChangeMethod, DataType, ChangeType, RepositoryById, CanvasLink } from '@hcworkspace/ecui/utils-common';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
@@ -85,6 +85,8 @@ import {
   ViewInfo,
   SpreadsheetComponent,
   ViewColumnInfo,
+  ChooseBoxComponent,
+  ChoiceSelected
 } from '@hcworkspace/ecui/ui-common';
 import {
   ItemFormItemRowComponent,

@@ -1078,6 +1078,19 @@ describe('AutoCountSearchResultComponent', () => {
       expect(closedSpy).toHaveBeenCalled();
     });
 
+    it('should deselect search results modal on drawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+
+      createComponent().init(searchResult.searchId);
+
+      const deselectSpy = spyOn(component, 'selectAll');
+
+      component.onDrawSearchResults();
+
+      expect(deselectSpy).toHaveBeenCalledOnceWith(false);
+    });
+
     it('should not emit onDrawSearchResults if no matches are selected', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of([]);

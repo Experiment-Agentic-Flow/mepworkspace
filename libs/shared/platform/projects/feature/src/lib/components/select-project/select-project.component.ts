@@ -6,11 +6,11 @@ import cloneDeep from 'lodash/cloneDeep';
 import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
-  selector: 'mep-select-project-option',
-  templateUrl: './select-project-option.component.html',
-  styleUrls: ['./select-project-option.component.scss'],
+  selector: 'mep-select-project',
+  templateUrl: './select-project.component.html',
+  styleUrls: ['./select-project.component.scss'],
 })
-export class SelectProjectOptionComponent implements OnInit {
+export class SelectProjectComponent implements OnInit {
   @ViewChild('projectSelector') projectSelector: NgSelectComponent;
 
   @Input() selectedProject: ProjectResponse;
