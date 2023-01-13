@@ -3,5 +3,5 @@ import { AssembliesFeatureConfig } from '@hcworkspace/shared/estimating/custom-a
 import { environment } from '../../environments/environment';
 
 export const assembliesFeatureConfig: AssembliesFeatureConfig = {
-  regionsIndustriesConfig: environment.regionsIndustriesConfig,
+  regionsIndustriesConfig: environment.workbenchRegionsIndustriesConfig,
 };

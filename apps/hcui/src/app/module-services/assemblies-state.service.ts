@@ -14,7 +14,6 @@ export class AssembliesStateService extends StateService {
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
   access3DViewer$: Observable<boolean>;
-
   constructor(
     private contentProviderFactory: AssembliesContentProviderFactory,
     private customerFacade: CustomerFacade,

@@ -19,7 +19,6 @@ export interface IEnvironment {
   readonly trialproductSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
-  readonly regionsIndustriesConfig: RegionsIndustriesConfig;
   readonly features: IEnvironmentFeatures;
   readonly logRocketKey: string;
 
@@ -93,6 +92,7 @@ export interface IEnvironment {
   readonly trimbleEcom: string;
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
+  readonly workbenchRegionsIndustriesConfig: RegionsIndustriesConfig;
   readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -156,7 +156,7 @@ export class IEnvironmentTest implements IEnvironment {
   trialproductSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
-  regionsIndustriesConfig = null;
+  workbenchRegionsIndustriesConfig = null;
   features = null;
 
   ampURI = null;
