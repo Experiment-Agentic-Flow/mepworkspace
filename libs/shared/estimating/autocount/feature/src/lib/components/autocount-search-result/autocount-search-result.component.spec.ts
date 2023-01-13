@@ -401,7 +401,7 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ];
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100, 0);
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url,50, 0);
       }
       expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
     }));
@@ -1076,6 +1076,19 @@ describe('AutoCountSearchResultComponent', () => {
       component.onDrawSearchResults();
 
       expect(closedSpy).toHaveBeenCalled();
+    });
+
+    it('should deselect search results modal on drawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+
+      createComponent().init(searchResult.searchId);
+
+      const deselectSpy = spyOn(component, 'selectAll');
+
+      component.onDrawSearchResults();
+
+      expect(deselectSpy).toHaveBeenCalledOnceWith(false);
     });
 
     it('should not emit onDrawSearchResults if no matches are selected', () => {
