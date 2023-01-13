@@ -52,7 +52,9 @@ const mockStateService = {
   currentUser: new UserViewModel(),
   dataSharingAccepted: null,
   effectiveParentCustomer: MockFactory.getParentCompany(),
-  effectiveChildCustomer: MockFactory.getChildCompany()
+  effectiveChildCustomer: MockFactory.getChildCompany(),
+  setEffectiveChildCustomer: () => {},
+  setEffectiveParentCustomer: () => {}
 };
 
 const mockRouter = {
