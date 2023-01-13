@@ -117,6 +117,12 @@ export class FiltersComponent implements OnInit {
           newDiscipline: event.itemData.id,
         })
       );
+
+      this.filtersStore.dispatch(
+        fromESShellAction.changeProductLine({
+          newSelectedProductLine: util.emptyString,
+        })
+      );
     }
   }
 
@@ -133,6 +139,12 @@ export class FiltersComponent implements OnInit {
       this.filtersStore.dispatch(
         fromESShellAction.changeShape({
           newShape: event.itemData,
+        })
+      );
+      
+      this.filtersStore.dispatch(
+        fromESShellAction.changeProductLine({
+          newSelectedProductLine: util.emptyString,
         })
       );
     }
@@ -152,6 +164,12 @@ export class FiltersComponent implements OnInit {
       this.filtersStore.dispatch(
         fromESShellAction.changeFitting({
           newFitting: event.itemData.id,
+        })
+      );
+
+      this.filtersStore.dispatch(
+        fromESShellAction.changeProductLine({
+          newSelectedProductLine: util.emptyString,
         })
       );
 
