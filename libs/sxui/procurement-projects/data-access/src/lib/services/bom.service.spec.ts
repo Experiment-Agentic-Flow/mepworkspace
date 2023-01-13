@@ -64,6 +64,18 @@ describe('BomService', () => {
     expect(req.request.method).toEqual('GET');
   });
 
+  it('should get bom', () => {
+    const service: BomService = TestBed.inject(BomService);
+    const configStub: BomConfig = TestBed.inject(BomConfig);
+    configStub.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+    service.getBom('id').subscribe();
+
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms/id');
+    expect(req.request.method).toEqual('GET');
+  });
+
   it('should get boms count', () => {
     const service: BomService = TestBed.inject(BomService);
     const configStub: BomConfig = TestBed.inject(BomConfig);

@@ -1,3 +1,4 @@
+import { BomCellTemplateComponent } from './components/order-list-grid/templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
 import { OrderStatusCellTemplateComponent } from './components/order-list-grid/templates/order-status-cell-template.components';
@@ -86,7 +87,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderListGridComponent,
     OrderStatusCellTemplateComponent,
     PurchaseOrderCellTemplateComponent,
-    OrderProjectNameCellTemplateComponent
+    OrderProjectNameCellTemplateComponent,
+    BomCellTemplateComponent
   ],
   providers: [
     {

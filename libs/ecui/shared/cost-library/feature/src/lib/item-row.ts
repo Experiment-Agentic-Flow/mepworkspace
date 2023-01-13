@@ -8,7 +8,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { WbsType  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";

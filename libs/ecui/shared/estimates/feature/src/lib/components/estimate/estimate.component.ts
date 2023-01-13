@@ -11,7 +11,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -49,12 +49,11 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
-import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
+//import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
 
 import {
   ConditionCriteria,
   ConditionInfo,
-  DataEntryMode,
   DataType,
   DisplayCategory,
   FieldPath,
@@ -72,9 +71,11 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
+  ChooseBoxComponent,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
+  IsChoosable,
   PanelToolbarItem,
   ViewGroupRow,
 } from '@hcworkspace/ecui/ui-common';
@@ -122,7 +123,6 @@ import {
   WbsHierarchyNotifier,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
@@ -2338,6 +2338,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const view = this.viewState.getViewInfo();
 
     let pinned = {type: view.type, name: view.name};
+    let pinnedViews = [];
 
     switch (op) {
       case ViewInfoOperations.Save:
@@ -2348,19 +2349,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
       case MoreKeys.Pin:
         if (this.userAppData.value.settings.Views.PinnedViews) {
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned);
-        } else {
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey] = [];
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned)
-        }
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+        } 
+         pinnedViews.push(pinned);
+         this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       case MoreKeys.UnPin:
         if (this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
           let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type);
-          this.userAppData.value.settings.Views.PinnedViews.remove(pinnedView);
+          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+          pinnedViews.remove(pinnedView);
         }
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+        this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       default:
         this.viewPopup.init(op, view, this.views);
@@ -3208,7 +3208,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const chooseBoxData = this.wbsChooser.getChooseBoxData(item, fieldName, value);
 
       //initialize the choose box
-      this.chooseBox.initialize(chooseBoxData, true);
+      if (this.chooseBox && this.chooseBox.initialize)
+        this.chooseBox.initialize(chooseBoxData, true);
+
       this.chooseModal.show();
     }
   }

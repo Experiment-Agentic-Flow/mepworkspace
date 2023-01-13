@@ -1,19 +1,11 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod, ChoiceSelected, ChooseBoxAccept, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { WbsItem } from '../../../data/WbsItem';
 import { WbsType } from '../../../data/WbsType';
-
-import {
-    GetChooseBoxData,
-    ChooseBoxData,
-    ChooseBoxSelection,
-    ChoiceSelected,
-    ChooseBoxAccept
-} from './../choose-box/choose-box.component';
 
 // Helper to choose WBSes for estimate
 export class WbsChooser {
