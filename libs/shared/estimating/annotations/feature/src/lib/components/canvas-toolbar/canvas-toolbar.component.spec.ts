@@ -76,6 +76,7 @@ describe('CanvasToolbarComponent', () => {
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
       takeoffEditingDisabled$: EMPTY,
+      drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);
 
