@@ -6,11 +6,11 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { take } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-select-project',
-  templateUrl: './send-to-project.component.html',
-  styleUrls: ['./send-to-project.component.scss'],
+  selector: 'mep-send-to-procurement',
+  templateUrl: './send-to-procurement.component.html',
+  styleUrls: ['./send-to-procurement.component.scss'],
 })
-export class SendToProjectComponent implements OnInit {
+export class SendToProcurementComponent implements OnInit {
   selectProjectForm: FormGroup;
   selectedProject: ProjectResponse;
   currentProject: ProjectResponse;

@@ -1,9 +1,9 @@
-<div id="modalContainer" *transloco="let t; read: 'projects'">
+<div id="modalContainer" *transloco="let t; read: 'summary.sendToProcurement'">
   <form autocomplete="off" id="modalForm" [formGroup]="selectProjectForm">
     <div id="modalHeaderContainer">
       <div id="modalHeader">
         <h2 id="modalTitle">{{ t('selectProject') }}</h2>
-        <h3 id="modalDescription">{{ 'summary.instructiveText'| transloco }}</h3>
+        <h3 id="modalDescription">{{ t('instructiveText') }}</h3>
       </div>
       <div id="closePanelContainer">
         <button id="closePanelBtn" class="btn close-icon-holder" (click)="onCancelForm()">
@@ -14,17 +14,17 @@
 
     <div id="modalBody">
       <div class="form-group">
-        <label id="selectProjectLabel" class="theme-input-label">{{ 'summary.currentProject'| transloco }}</label>
+        <label id="selectProjectLabel" class="theme-input-label">{{ t('currentProject') }}</label>
         <br />
         <b *ngIf="currentProject" data-test="current-project">{{ currentProject.name }}</b>
       </div>
 
       <div class="form-group">
-        <label id="alternativeProjectLabel" class="theme-input-label">{{ 'summary.alternativeProject'| transloco }}</label>
-        <mep-select-project-option
+        <label id="alternativeProjectLabel" class="theme-input-label">{{ t('alternativeProject') }}</label>
+        <mep-select-project
           [selectedProject]="selectedProject"
           (selectionChanged)="onSelectedProjectChanged($event)"
-        ></mep-select-project-option>
+        ></mep-select-project>
       </div>
     </div>
 

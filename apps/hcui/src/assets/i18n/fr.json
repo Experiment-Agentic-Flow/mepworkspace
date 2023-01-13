@@ -178,14 +178,19 @@
       "contacts": "Contacts",
       "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail"
     },
+    "sendToProcurement": {
+      "currentProject": "Projet actuel:",
+      "instructiveText": "Sélectionnez un projet dans lequel la liste de matériaux doit être créée",
+      "alternativeProject": "Projet alternatif:",
+      "selectProject": "Sélectionner un projet",
+      "send": "Envoyer",
+      "cancel": "Annuler"
+    },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
     "unableRequestVendorQuote": "L'offre du fournisseur ne peut être demandée",
     "loadSummary": "Erreur lors du chargement des articles avec prix",
-    "applyPricingUpdate": "Erreur lors de l'application des mises à jour des prix",
-    "currentProject": "Projet actuel:",
-    "instructiveText": "Sélectionnez un projet dans lequel la liste de matériaux doit être créée",
-    "alternativeProject": "Projet alternatif:"
+    "applyPricingUpdate": "Erreur lors de l'application des mises à jour des prix"
   },
   "newSummary": {
     "loadSummaryError": "Erreur lors du chargement des articles",
