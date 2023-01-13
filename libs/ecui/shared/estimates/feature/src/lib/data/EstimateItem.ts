@@ -1,7 +1,3 @@
-// import "../common/extensions/ArrayExtensions";
-// import "../common/extensions/StringExtensions";
-// import "../common/extensions/ObjectExtensions";
-
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
 import { Estimate } from "./Estimate";
 import { WbsHierarchy } from "./WbsHierarchy";
@@ -22,7 +18,6 @@ import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { isThisISOWeek } from "date-fns";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
 

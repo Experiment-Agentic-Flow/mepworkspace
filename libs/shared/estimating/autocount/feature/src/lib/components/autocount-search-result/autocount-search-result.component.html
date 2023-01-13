@@ -18,6 +18,7 @@
   </div>
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches
+      class="autocount-result-matches"
       [searchId]="searchId"
       [subSearchId]="subSearchId"
       [matches]="filteredMatches"
@@ -25,35 +26,36 @@
     ></mep-autocount-result-matches>
   </div>
   <div id="autoCountSearchResultUncountedResults">
-    <h4 class="uncounted-results">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+    <div class="uncounted-results">
+      <h4 class="uncounted-results-title">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+      <div id="autoCountSearchResultMatchesActions">
+        <div class="theme-checkbox-input">
+          <input
+            id="autoCountSelectAllResultsInput"
+            type="checkbox"
+            [(ngModel)]="allResultsSelected"
+            (change)="selectAll($event.target.checked)"
+          />
+          <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+        </div>
+
+        <div title="{{ t('deleteSelectedResults') }}">
+          <button
+            id="autoCountSearchResultDeleteSelectedResults"
+            class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
+            [disabled]="!isAnyMatchSelected"
+            (click)="deleteSelectedMatches()"
+          ></button>
+        </div>
+      </div>
+    </div>
     <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
       {{ t('reviewOnDrawingButton') }}
     </button>
   </div>
 
-  <div id="autoCountSearchResultMatchesActions">
-    <div class="theme-checkbox-input form-group">
-      <input
-        id="autoCountSelectAllResultsInput"
-        type="checkbox"
-        [(ngModel)]="allResultsSelected"
-        (change)="selectAll($event.target.checked)"
-      />
-      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
-    </div>
-
-    <div class="form-group" title="{{ t('deleteSelectedResults') }}">
-      <button
-        id="autoCountSearchResultDeleteSelectedResults"
-        class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
-        [disabled]="!isAnyMatchSelected"
-        (click)="deleteSelectedMatches()"
-      ></button>
-    </div>
-  </div>
-
-  <div id="autoCountOptions" class="row form-group">
-    <div id="searchConfidence" class="col-4">
+  <div id="autoCountOptions">
+    <div id="searchConfidence">
       <label id="confidenceLabel" class="theme-input-label">
         {{ t('confidenceLabel') }}
       </label>
@@ -69,7 +71,7 @@
       </dx-slider>
     </div>
 
-    <div id="autoCountStyle" class="col-3">
+    <div id="autoCountStyle">
       <label id="styleLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
       <mep-style-selector
         [selectedStyle]="selectedAutoCountStyleId"
