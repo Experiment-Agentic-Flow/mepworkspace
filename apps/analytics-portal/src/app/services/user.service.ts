@@ -90,4 +90,16 @@ export class UserService {
     return this.http.post<AuthorizationSession>(url, claims).
       pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
+
+    /**
+   *Custom claim for bearer token.
+   *
+   * @param claims
+   * @memberof UserService
+   */
+   public removeClaim(claims: CustomClaim[]): Observable<AuthorizationSession>{
+    const url = `${this.baseUrl}/RemoveClaim`;
+    return this.http.post<AuthorizationSession>(url, claims).
+      pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
 }

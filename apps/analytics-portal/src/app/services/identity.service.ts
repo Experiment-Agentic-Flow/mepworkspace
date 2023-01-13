@@ -12,6 +12,8 @@ import { catchError } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
 import { ClaimType } from '../models/claim-type';
+import { CustomerModel } from '../models/customer-model';
+import { CustomerRole } from '../models/customer-role';
 import { CustomClaim } from '../models/requests/custom-claim';
 import { AuthExchangeResponseModel } from '../models/responses/auth-exchange-response-model.model';
 import { AuthorizationSession } from '../models/responses/authorization-session';
@@ -70,7 +72,8 @@ export class IdentityService {
         this.stateService.setCurrentUser(user);
         this.incrementLoginCountAndDateForUser(user);
         this.licenseCheck();
-        this.addCustomerIdClaims();
+        this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+        this.stateService.effectiveChildCustomer);
       },
       async (error) => {
         switch (error.status) {
@@ -86,7 +89,63 @@ export class IdentityService {
     );
   }
 
-  public async addCustomerIdClaims(){
+  public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel){
+    const claims = [
+      {
+        type: ClaimType.parentCustomerId,
+        value: parentCustomer.id.toString()
+      },
+      {
+        type: ClaimType.childCustomerId,
+        value: childCustomer.id.toString()
+      }
+    ] as CustomClaim[];
+    this.subscriptions.push(
+      this.userService.addClaim(claims).subscribe(
+        (session: AuthorizationSession) => {
+          debugger
+          if(session !== null){
+            this.stateService.setAccessToken(session.accessToken);
+            //this.stateService.setIdToken(session.token);
+            //this.stateService.setTokenTimeout(moment(session.expires));
+           this.stateService.setSettingClaims(false);
+          //set effective child
+          this.stateService.setEffectiveChildCustomer(childCustomer);
+
+          const role = parentCustomer.role;
+          // Internal users
+           if (this.stateService.currentUser.customerRole.toLowerCase()
+            === CustomerRole.internal.toLowerCase()) {
+             this.stateService.setEffectiveRole(role);
+             // save external customer choices
+             this.stateService.setEffectiveParentCustomer(parentCustomer);
+             // Save role
+             this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
+          }
+
+          // We save parent for external users as well to validate
+          this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
+            this.stateService.effectiveParentCustomer.name);
+          this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
+            this.stateService.effectiveChildCustomer.name);
+          }
+          else{
+            debugger
+            //TODO add a counter
+            this.removeCustomerIdClaims().then(() =>
+            this.addCustomerIdClaims(parentCustomer, childCustomer));
+          }
+        },
+        error => {
+          //toast
+          //this.toastService.error('Error setting company.');
+          //this.close(true);
+        }
+      )
+    );
+  }
+
+  public async removeCustomerIdClaims(): Promise<boolean>{
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -98,12 +157,9 @@ export class IdentityService {
       }
     ] as CustomClaim[];
     this.subscriptions.push(
-      this.userService.addClaim(claims).subscribe(
+      this.userService.removeClaim(claims).subscribe(
         (session: AuthorizationSession) => {
-          this.stateService.setAccessToken(session.accessToken);
-          //this.stateService.setIdToken(session.token);
-          //this.stateService.setTokenTimeout(moment(session.expires));
-          this.stateService.setSettingClaims(false);
+
 
         },
         error => {
@@ -111,8 +167,9 @@ export class IdentityService {
         }
       )
     );
-  }
 
+    return false;
+  }
   public async initializeUser(res: AuthExchangeResponseModel) {
     // Check if User has set their Data Sharing Preference
     // const userRelationsList = await this.getUserRelationsList();
