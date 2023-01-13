@@ -1,28 +1,28 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take, map } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, skipWhile, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import cloneDeep from 'lodash/cloneDeep';
+import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -80,7 +80,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedTakeoffFacade: SharedTakeoffFacade
   ) {
     this.stateService.selectedDrawing$
-      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
   }
 
@@ -192,7 +192,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
     if (this.isAutomaticFittings && idsToDelete && idsToDelete.length > 0) {
       const annotationDetails = {
@@ -240,9 +239,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
-    if(isOpen){
+    if (isOpen) {
       this.closeBottomPanel();
-    }else{
+    } else {
       this.openBottomPanel();
     }
   }
@@ -309,20 +308,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: any) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
-        if (this.isNewTakeoffPanel){
+        if (this.isNewTakeoffPanel) {
           this.isNewTakeoffPanel = false;
           this.sharedTakeoffFacade.commitTakeoff();
-        }
-        else{
+        } else {
           this.takeoffAddItemPanelApi.commit();
         }
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        if (this.isNewTakeoffPanel){
+        if (this.isNewTakeoffPanel) {
           this.isNewTakeoffPanel = false;
           this.sharedTakeoffFacade.cancelTakeoff();
-        }
-        else{
+        } else {
           if (e.data.isExternal === false) {
             // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
             this.takeoffAddItemPanelApi.closeTakeoffPanel();
