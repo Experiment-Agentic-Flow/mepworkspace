@@ -24,6 +24,7 @@ apps/analytics-portal/          @@Analytics
 apps/contentbrowser/		    @@DaVinci
 apps/contentbrowser-e2e/	    @@DaVinci
 apps/construction-content-portal/    @@Clams
+apps/csui/		                @@Atom
 apps/ctui/                      @@Beethoven
 apps/ctui-e2e/                  @@EstimationQAGroup
 apps/ecui/                      @@Twine
