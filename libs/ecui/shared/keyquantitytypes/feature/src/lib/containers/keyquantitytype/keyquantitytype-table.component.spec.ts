@@ -219,4 +219,12 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.findState.textWasFound(0, 0);
     component.validateInputField.testChangedValue(row1, 'name', 'goodbye');
   });
+
+  it('should check create button status', () => {
+    component.disableTableCreateButton(true);
+    expect(component.disableCreateButton).toBe(true);
+
+    component.disableTableCreateButton(false);
+    expect(component.disableCreateButton).toBe(false);
+  })
 });
