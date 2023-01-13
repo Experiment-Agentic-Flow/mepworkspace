@@ -533,8 +533,7 @@ export class CanvasManager {
   }
 
   setView(viewport) {
-    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
-
+    ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -1729,6 +1728,10 @@ export class CanvasManager {
   setPolarMode(active: boolean) {
     this.activeCanvasService.setPolarMode(active);
     PolarUtils.polarMode = active;
+  }
+
+  setDrawingCompareMode(active: boolean) {
+    this.activeCanvasService.setDrawingCompareMode(active);
   }
 
   togglePointText(showPointText: boolean) {
