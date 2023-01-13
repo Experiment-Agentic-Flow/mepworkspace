@@ -399,6 +399,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             this.itemsContainerComponent.libraryLoaded(this.library);
           }
           this._chipWbsHierarchies = undefined;
+          this._chipCostCenters = undefined;
           this.busy = false;
 
           const wbsTypesForImport: WbsTypeVM[] = [];
@@ -1532,6 +1533,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   reloadItems() {
     this._chipWbsHierarchies = undefined;
+    this._chipCostCenters = undefined;
     this.itemsContainerComponent?.collapseRow();
     setTimeout(() => {
       this.loadLibrary();

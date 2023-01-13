@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 // Use this instead of HttpClientModule, or you may get Uncaught [object Object]
 // See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -1522,8 +1522,11 @@ describe(CostLibraryComponent.name, () => {
 
   it('on merge Confirm Clicked', () => {
     const spy = spyOn(component.mergeModal, 'hide');
+    const reloadItemsSpy = spyOn(component, 'reloadItems');
     component.onMergeConfirm();
     expect(spy).toHaveBeenCalled();
+    expect(reloadItemsSpy).toHaveBeenCalled();
+    expect(component.getChipCostCenters()).toBeUndefined();
   });
 
   it('should close the merge dialog popup while clicking on Cancel button', () => {
@@ -1533,7 +1536,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('on disable the Merge button', () => {
-    const spy = spyOn(component.mergeModal, 'hide');
+    const spy = spyOn(component.mergeModal, 'hide');   
     component.onMergeCancel();
     expect(spy).toHaveBeenCalled();
   });
