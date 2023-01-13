@@ -4,7 +4,6 @@ import { forkJoin, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CustomerRole } from '../../../../../src/app/models/customer-role';
 import { CustomerViewModel } from '../../../../../src/app/models/customer-view-model';
-import { ReportViewModel } from '../../../../../src/app/models/report-view-model';
 import { UserViewModel } from '../../../../../src/app/models/user-view-model';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
 import { ErrorService } from '../../../../../src/app/services/error.service';
@@ -13,9 +12,7 @@ import { StateService } from '../../../../../src/app/services/state.service';
 import { ChooseCompanyViewModel } from '../../../../../src/app/models/choose-company-view-model';
 import { CustomerModel } from '../../../models/customer-model';
 import { StorageService } from '../../../services/storage.service';
-import { Router } from '@angular/router';
 import { IdentityService } from '../../../services/identity.service';
-import { ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'app-choose-company',
@@ -50,8 +47,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     public storageService: StorageService,
     public errorService: ErrorService,
-    public identityService: IdentityService,
-    public toastService: ToastService) {
+    public identityService: IdentityService) {
   }
 
   public get isUserExternal(): boolean {
