@@ -63,7 +63,9 @@ const mockRouter = {
 
 const mockStorageService = {
   setRedirectUrl: () => { },
-  getRedirectUrl: () => 'http://localhost:4200/home'
+  getRedirectUrl: () => 'http://localhost:4200/home',
+  setParentCustomer: () => {},
+  setChildCustomer: () => {}
 };
 
 describe('IdentityService', () => {
