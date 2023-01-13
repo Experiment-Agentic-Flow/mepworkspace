@@ -51,11 +51,11 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
+  MatchSelection,
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -83,6 +83,7 @@ import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/an
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -400,6 +401,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(MepInfographicComponent),
         MockComponent(RenameDrawingComponent),
         MockComponent(AnnotationFlyoutComponent),
+        MockComponent(DrawingCompareSidePanelComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
@@ -704,7 +706,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderCanvasValue).toBe(47);
     });
 
-
     it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
       component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
@@ -715,7 +716,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
-
 
       component.ngOnInit();
 
@@ -962,8 +962,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
-        component.adderElevationMode = "Elevation";
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -972,8 +972,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
-        component.adderElevationMode = "Elevation";
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -982,8 +982,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
-        component.adderElevationMode = "Elevation";
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -992,8 +992,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
-        spyOn(component.adderElevationPane, 'enableCommitButton');       
-        component.adderElevationMode = "Adder";
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -1931,7 +1931,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
-    
+
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = false;
         fixture.detectChanges();
@@ -3528,36 +3528,40 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onFilterSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to annotation filters and set showViews to False
-    and set showFilters to true`, () => {
-      component.showViews = true;
-      component.showFilters = false;
+    and set the panel title to annotation filters and set showViewsPanel to False
+    and set showFiltersPanel to true`, () => {
+      component.showViewsPanel = true;
+      component.showDrawingsPanel = true;
+      component.showFiltersPanel = false;
       component.isFilterAndViewsPanelOpen = true;
       component.filterAndViewsPanelTitleText = '';
 
-      component.onFilterSelected(false);
+      component.onFilterSelected(true);
 
-      expect(component.isFilterAndViewsPanelOpen).toBe(false);
-      expect(component.showViews).toBe(false);
-      expect(component.showFilters).toBe(true);
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(false);
+      expect(component.showFiltersPanel).toBe(true);
       expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.filters.annotationFilters');
     });
   });
 
   describe('onViewsSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showFilters to False
-    and set showViews to true`, () => {
-      component.showViews = false;
-      component.showFilters = true;
+    and set the panel title to views and set showFiltersPanel to False
+    and set showViewsPanel to true`, () => {
+      component.showViewsPanel = false;
+      component.showFiltersPanel = true;
+      component.showDrawingsPanel = true;
       component.isFilterAndViewsPanelOpen = false;
       component.filterAndViewsPanelTitleText = '';
 
       component.onViewsSelected(true);
 
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
-      expect(component.showViews).toBe(true);
-      expect(component.showFilters).toBe(false);
+      expect(component.showViewsPanel).toBe(true);
+      expect(component.showFiltersPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(false);
       expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
     });
   });
@@ -3932,7 +3936,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         const setElevationSpy = spyOn(component, 'setElevation');
-        spyOn(stateService,'updateCurrentAdderOrElevationValue');
+        spyOn(stateService, 'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
@@ -5132,7 +5136,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onHoverPanelEvent(data);
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
     });
-    
+
     it('should call onNavigateToLinkedView with data', () => {
       const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
       const changeSpy = spyOn(component, 'onNavigateToLinkedView');

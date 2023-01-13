@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 
 describe('DrawingCompareSidePanelComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       declarations: [DrawingCompareSidePanelComponent, SliderPanelTestDoubleComponent],
-      providers: [],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
