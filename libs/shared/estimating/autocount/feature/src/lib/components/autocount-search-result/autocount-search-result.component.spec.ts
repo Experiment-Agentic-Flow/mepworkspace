@@ -401,7 +401,7 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ];
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100, 0);
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url,50, 0);
       }
       expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
     }));

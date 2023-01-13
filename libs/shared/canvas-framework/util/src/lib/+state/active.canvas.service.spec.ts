@@ -26,6 +26,18 @@ describe('ActiveCanvasService', () => {
     });
   });
 
+  describe('setDrawingCompareMode()', () => {
+    [true, false].forEach((value) => {
+      it(`should set the drawing compare mode state to ${value}`, () => {
+        activeCanvasService.setDrawingCompareMode(value);
+
+        activeCanvasService.drawingCompareMode$.subscribe((item) => {
+          expect(item).toBe(value);
+        });
+      });
+    });
+  });
+
   describe('setPointText()', () => {
     [true, false].forEach((value) => {
       it(`should set the setPointText state to ${value}`, () => {
