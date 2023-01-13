@@ -1769,45 +1769,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
   });
 
-  it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
-    const selectedEstimateId = 'estimate112';
-    stateService.selectedEstimateId$ = of(selectedEstimateId);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-    stateService.selectedEstimateId$ = of('estimate112');
-    stateService.userId$ = of('userId1');
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
-  });
-
   [true, false].forEach((testcase) => {
     it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
       const stateService = TestBed.inject(StateService);
@@ -1818,6 +1779,53 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(subject.featureDevBreadcrumbs).toEqual(testcase);
+    });
+  });
+
+  describe('onDestroy', () => {
+    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+      const selectedEstimateId = 'estimate112';
+      stateService.selectedEstimateId$ = of(selectedEstimateId);
+      const userId = 'userId1';
+      stateService.userId$ = of(userId);
+  
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+      spyOn(stateService, 'clearSelectedLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+  
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.unsubscribe$, 'next');
+      fixture.detectChanges();
+  
+      component.ngOnDestroy();
+  
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  
+    it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(false);
+      stateService.selectedEstimateId$ = of('estimate112');
+      stateService.userId$ = of('userId1');
+  
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+  
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      component.ngOnDestroy();
+  
+      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
     });
   });
 });

@@ -35,12 +35,12 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.toggleVisibilityOnOpenChange();
 
-    // ! Listen to command stream to commit takeoff
-    this.sharedTakeoffPanelFacade.commitTakeoff$.subscribe(() => {
+    //Listen to command stream to commit takeoff
+    this.sharedTakeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.formGroupRef.onSubmit({} as Event);
     });
 
-    this.sharedTakeoffPanelFacade.cancelTakeoff$.subscribe(() => {
+    this.sharedTakeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showBusy = false;
       this.isOpen = false;
     });
@@ -74,8 +74,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       });
   }
 
-  onFormSubmit(){
+  onFormSubmit() {
     //To be removed once submit code added
-    console.log("Form Submitted");
+    console.log('Form Submitted');
   }
 }
