@@ -197,6 +197,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       };
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
+      // we make sure that the results are deselected after drawing
+      this.selectAll(false);
     }
   }
 
