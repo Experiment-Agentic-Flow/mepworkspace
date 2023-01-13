@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TakeoffWbsBuilderService {
-  constructor() {}
+  constructor(private translocoService: TranslocoService) {}
 
   setWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (nodes == null || nodes.length <= 0) {
@@ -43,6 +44,7 @@ export class TakeoffWbsBuilderService {
       nodeId: node.id,
       forestId: node.forestId,
       treeId: node.treeId,
+      categoryNameDefaultTranslation: this.translocoService.translate(`breakdownFactoring.${wbsProperty}`, { }, 'en-US'),
     };
   }
 }
