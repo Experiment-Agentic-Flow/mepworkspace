@@ -6,9 +6,11 @@ import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AssembliesFeatureConfig, AssembliesGuard, StateService } from '../..';
+import { MockService } from 'ng-mocks';
 
 describe('AssembliesGuard  Guard', () => {
   let subject: AssembliesGuard;
+  let assembliesFeatureConfig:AssembliesFeatureConfig;
 
   beforeEach(() => {
     const routerStub: Router = <any>{
@@ -32,11 +34,14 @@ describe('AssembliesGuard  Guard', () => {
         AssembliesGuard,
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AssembliesFeatureConfig, useFactory: () => config },
+        { provide: AssembliesFeatureConfig, useValue: () => config },
       ],
     });
 
     subject = TestBed.inject(AssembliesGuard);
+    assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+    assembliesFeatureConfig.regionsIndustriesConfig = config.regionsIndustriesConfig;
+    
   });
 
   it('should inject the guard', inject([AssembliesGuard], (guard: AssembliesGuard) => {
@@ -63,8 +68,7 @@ describe('AssembliesGuard  Guard', () => {
         selectedIndustries: [testCase.industry],
       });
 
-      const config: AssembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-      config.regionsIndustriesConfig = {
+      assembliesFeatureConfig.regionsIndustriesConfig = {
         regions: [Discriminator.US, Discriminator.CA],
         industries: [DiscriminatorIndustry.Electrical],
       };
@@ -95,8 +99,7 @@ describe('AssembliesGuard  Guard', () => {
         selectedIndustries: [testCase.industry],
       });
 
-      const config: AssembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-      config.regionsIndustriesConfig = {
+      assembliesFeatureConfig.regionsIndustriesConfig = {
         regions: [Discriminator.US, Discriminator.CA],
         industries: [DiscriminatorIndustry.Electrical],
       };
