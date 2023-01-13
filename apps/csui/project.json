@@ -1,0 +1,199 @@
+{
+  "sourceRoot": "apps/csui/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/csui",
+        "index": "apps/csui/src/index/index.default.html",
+        "main": "apps/csui/src/main.ts",
+        "polyfills": "apps/csui/src/polyfills.ts",
+        "tsConfig": "apps/csui/tsconfig.app.json",
+        "assets": [
+          "apps/csui/src/favicon.ico",
+          "apps/csui/src/assets",
+          "apps/csui/src/index",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/csui/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/csui/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/csui/src/environments/environment.ts",
+              "with": "apps/csui/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/csui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/csui/src/environments/environment.ts",
+              "with": "apps/csui/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/csui/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/csui/src/environments/environment.ts",
+              "with": "apps/csui/src/environments/environment.prod.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/csui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/csui/src/environments/environment.ts",
+              "with": "apps/csui/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/csui/src/index/prod-eu/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "csui:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "csui:build:dev"
+        },
+        "stg": {
+          "browserTarget": "csui:build:stg"
+        },
+        "prod": {
+          "browserTarget": "csui:build:prod"
+        },
+        "prod-eu": {
+          "browserTarget": "csui:build:prod-eu"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "csui:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/csui/src/test.ts",
+        "polyfills": "apps/csui/src/polyfills.ts",
+        "tsConfig": "apps/csui/tsconfig.spec.json",
+        "karmaConfig": "apps/csui/karma.conf.js",
+        "styles": [],
+        "scripts": [],
+        "assets": ["apps/csui/src/favicon.ico", "apps/csui/src/assets"]
+      },
+      "outputs": ["testreports/csui"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/csui/**/*.ts", "apps/csui/**/*.html"]
+      }
+    }
+  },
+  "tags": []
+}

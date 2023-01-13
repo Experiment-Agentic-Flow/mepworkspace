@@ -1,4 +1,4 @@
-<div id="modalContainer" *transloco="let t; read: 'projects'">
+<div id="modalContainer" *transloco="let t; read: 'summary.sendToProcurement'">
   <form autocomplete="off" id="modalForm" [formGroup]="selectProjectForm">
     <div id="modalHeaderContainer">
       <div id="modalHeader">
@@ -21,10 +21,10 @@
 
       <div class="form-group">
         <label id="alternativeProjectLabel" class="theme-input-label">{{ t('alternativeProject') }}</label>
-        <mep-select-project-option
+        <mep-select-project
           [selectedProject]="selectedProject"
           (selectionChanged)="onSelectedProjectChanged($event)"
-        ></mep-select-project-option>
+        ></mep-select-project>
       </div>
     </div>
 

@@ -70,12 +70,13 @@ import {
   ViewPopupComponent,
   TextInputComponent,
   SelectDialogComponent,
+  ChooseBoxComponent,
   ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
 
 import { HostListener } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
+//import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
   BaseRateColumn,
@@ -101,8 +102,7 @@ import {
 } from './labeqratetable-viewrec-manager';
 import {
   TradePieceListCheckBox,
-  TradePieceListCheckBoxChange,
-  TradePieceListSidePanelComponent,
+  TradePieceListCheckBoxChange
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
@@ -295,7 +295,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     //public labeqRateTableFacade: LabEqRateTableFacade,
     public labEqDbsFacade: LabEqDbsFacade,
     public viewState: ViewState,
-    public changeHelper: EstimateChangeHelper,
+    //public changeHelper: EstimateChangeHelper,
     public translation: TranslocoService,
     public readonly snackbarService: SnackbarService,
     private changeDetectionRef: ChangeDetectorRef,
@@ -348,7 +348,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     );
     // Now that ECH is injectable, reset changes from previous estimate
     // TODO: Remove when change backend is stable forever
-    this.changeHelper.resetChanges();
+    //this.changeHelper.resetChanges();
 
     this.findCmdExecuter = new FindCommandExecuter(this.findState);
 
@@ -418,12 +418,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   // but for now I prefer to handle things locally until the history service is 100% stable and Signal R implemented.
   trackableChangeHappened(change: TrackableChange) {
     if (change) {
-      const cm = this.changeHelper.toChangeModel(
-        localStorage.getItem('userId'),
-        localStorage.getItem('userName'),
-        change
-      );
-      this.changeHelper.receiveChange(cm);
+      // const cm = this.changeHelper.toChangeModel(
+      //   localStorage.getItem('userId'),
+      //   localStorage.getItem('userName'),
+      //   change
+      // );
+      // this.changeHelper.receiveChange(cm);
     }
   }
 
@@ -440,7 +440,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let fieldName = '';
     let typeId = '';
 
-    if (!newSelection) newSelection = this.viewState.getSelection();
+    if (!newSelection) 
+      newSelection = this.viewState.getSelection();
 
     fieldName = FieldPath.nameof<LabEqTradeDto>('name');
 
@@ -458,7 +459,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
         : rows.map((row) => {
             return { id: row.dataItem?.id, label: undefined };
           });
-    this.changeHelper.selectItems(selectedItems, typeId);
+    //this.changeHelper.selectItems(selectedItems, typeId);
     // } else {
     //   this.changeHelper.selectItems([], "");
     // }
@@ -576,7 +577,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.updateToolbarButtonTooltips(undefined);
 
-    this.changeHelper.languageChanged();
+    //this.changeHelper.languageChanged();
   }
 
   defaultBaseRateColumnDisplayName(index: number) {
