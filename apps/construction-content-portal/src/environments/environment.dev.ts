@@ -23,7 +23,7 @@ export const environment: IEnvironment = {
   logRocketKey: '',
   productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
   production: false,
-  redirectUrl: 'https://dev-construction-content.trimbleplatform.ninja/login',
+  redirectUrl: 'https://dev-ccui.mepdevelopment.net/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
