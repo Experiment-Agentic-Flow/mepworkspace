@@ -5,11 +5,11 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { SelectProjectOptionComponent } from './select-project-option.component';
+import { SelectProjectComponent } from './select-project.component';
 
 describe('SelectProjectOptionComponent', () => {
-  let component: SelectProjectOptionComponent;
-  let fixture: ComponentFixture<SelectProjectOptionComponent>;
+  let component: SelectProjectComponent;
+  let fixture: ComponentFixture<SelectProjectComponent>;
 
   beforeEach(async () => {
     const projectsFacade = MockService(ProjectsFacade);
@@ -20,7 +20,7 @@ describe('SelectProjectOptionComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [SelectProjectOptionComponent, MockComponent(NgSelectComponent)],
+      declarations: [SelectProjectComponent, MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
@@ -29,7 +29,7 @@ describe('SelectProjectOptionComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SelectProjectOptionComponent);
+    fixture = TestBed.createComponent(SelectProjectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -44,7 +44,7 @@ describe('SelectProjectOptionComponent', () => {
       { id: 'id-1', name: 'Westminster Building' },
     ] as ProjectResponse[];
 
-    const fixture = TestBed.createComponent(SelectProjectOptionComponent);
+    const fixture = TestBed.createComponent(SelectProjectComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 

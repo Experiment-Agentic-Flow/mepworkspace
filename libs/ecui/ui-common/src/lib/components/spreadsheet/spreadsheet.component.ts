@@ -22,7 +22,7 @@ import { ChangeMethod } from '../../../../../utils-common/src/lib/components/cha
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
 import { KeyboardEventKey } from '../common/keyboard';
-import { IsChoosable } from '@hcworkspace/ecui/shared/estimates/feature';
+import { IsChoosable } from "../choosebox/choosebox.component";
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ViewSelection } from './view/view-selection';
 import { ViewColumn } from './view/view-column';

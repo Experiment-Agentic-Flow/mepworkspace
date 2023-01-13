@@ -207,11 +207,11 @@ describe('FiltersComponent', () => {
       // undefined disciplines
       [undefined, undefined, 0],
       // undefined initial discipline
-      [undefined, testDisciplines[0], 1],
+      [undefined, testDisciplines[0], 2],
       // the previous discipline is the same with the event discipline
       [testDisciplines[0], testDisciplines[0], 0],
       // the previous discipline is different than the event discipline
-      [testDisciplines[1], testDisciplines[0], 1]
+      [testDisciplines[1], testDisciplines[0], 2]
     )
     .it('selectDiscipline', (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
       // Because the component is created ngOnInit is called first by beforeEach.
@@ -308,11 +308,11 @@ describe('FiltersComponent', () => {
       // undefined shape
       [undefined, undefined, 0],
       // undefined initial shape
-      [undefined, testShapes[0], 1],
+      [undefined, testShapes[0], 2],
       // the previous shape is the same with the event shape
       [testShapes[0], testShapes[0], 0],
       // the previous shape is different than the event shape
-      [testShapes[1], testShapes[0], 1]
+      [testShapes[1], testShapes[0], 2]
     )
     .it('selectShape', (initialShape, expectedCurrentShape, expectedDispatchCalls) => {
       // Because the component is created ngOnInit is called first by beforeEach.
@@ -339,11 +339,11 @@ describe('FiltersComponent', () => {
       // undefined fitting
       [undefined, undefined, 0],
       // undefined initial fitting
-      [undefined, testCategories[0], 1],
+      [undefined, testCategories[0], 2],
       // the previous fitting is the same with the event fitting
       [testCategories[0], testCategories[0], 0],
       // the previous fitting is different than the event fitting
-      [testCategories[1], testCategories[0], 1]
+      [testCategories[1], testCategories[0], 2]
     )
     .it('selectFitting', (initialFitting, expectedCurrentFitting, expectedDispatchCalls) => {
       // Because the component is created ngOnInit is called first by beforeEach.
