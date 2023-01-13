@@ -19,9 +19,11 @@ export class CreateBomComponent implements OnInit {
   bomFormat: string;
   costCode: string;
   bomDescription: string;
+
+  //TODO: delete this when the dropdowns are populated with real data
   mockDropdownList = [
     "test1",
-    "test1"
+    "test2"
   ]
 
   constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {
