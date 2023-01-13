@@ -22,7 +22,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.DrawingsPageList
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickDownloadDrawingsButton();
-      Thread.Sleep(1000);
+      Thread.Sleep(2000);
     }
 
   }
