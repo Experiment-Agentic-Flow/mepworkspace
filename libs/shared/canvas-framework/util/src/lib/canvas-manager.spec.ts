@@ -1222,7 +1222,7 @@ describe('CanvasManager', () => {
       };
 
       canvasManager.setView(viewport);
-      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({scale: 80, x: 1000, y: 500});
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ scale: 80, x: 1000, y: 500 });
     });
   });
 
@@ -1434,9 +1434,9 @@ describe('CanvasManager', () => {
     });
 
     it('should call setView if nextView is not null', (done) => {
-      ActiveCanvas.drawingId = "firstDrawing";
-      const nextView = {a: 2.64, tx: 54, ty: 578};
-      canvasManager.setDrawingView("nextDrawing", nextView);
+      ActiveCanvas.drawingId = 'firstDrawing';
+      const nextView = { a: 2.64, tx: 54, ty: 578 };
+      canvasManager.setDrawingView('nextDrawing', nextView);
       spyOn(canvasManager, 'setView');
 
       ActiveCanvas.backgroundCanvas.backgroundImage = {
@@ -1755,6 +1755,7 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
+
     it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
@@ -1807,6 +1808,16 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setDrawingCompareMode', () => {
+    [true, false].forEach((value) => {
+      it(`should set the drawing compare mode state to ${value}`, () => {
+        canvasManager.setDrawingCompareMode(value);
+
+        expect(activeCanvasService.setDrawingCompareMode).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
   describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
@@ -1822,6 +1833,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
     });
+
     it('should not call bindObjectDecorations ', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
       canvasManager.togglePointText(true);
