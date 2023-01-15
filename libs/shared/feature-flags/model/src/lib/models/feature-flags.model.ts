@@ -75,6 +75,7 @@ export interface IFeatureToggle {
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   TruEst_AssembliesDrilldowns: boolean;
+  SX_DistributorPortal : boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -164,6 +165,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_SaveOverlays: boolean;
   TruEst_LC_RenderPdfOnCanvas: boolean;
   TruEst_AssembliesDrilldowns: boolean;
+  SX_DistributorPortal : boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -253,4 +255,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_SaveOverlays: false,
   TruEst_LC_RenderPdfOnCanvas: false,
   TruEst_AssembliesDrilldowns: false,
+  SX_DistributorPortal: false,
 };
