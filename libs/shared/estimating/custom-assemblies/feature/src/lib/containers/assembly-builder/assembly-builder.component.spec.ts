@@ -439,7 +439,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should not create another dialog if one already exists and put leaveDialog on null when stay or leave button of the dialog is clicked', fakeAsync((
+    it('should not create another dialog if one already exists', fakeAsync((
       done
     ) => {
       assetManagerService.assemblyIsSaved$ = of(false);
@@ -525,17 +525,18 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should NOT deactivate when assembly is saved but the name was changed', () => {
+    it('should NOT deactivate when assembly is saved but the name was changed', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(true);
 
       initComponent();
       component.onChangeAssemblyName('name');
 
       const result$ = component.canDeactivate() as Observable<boolean>;
-
+     
       result$.subscribe((result) => {
         expect(result).toBeFalse();
+        done();
       });
-    });
+    }));
   });
 });
