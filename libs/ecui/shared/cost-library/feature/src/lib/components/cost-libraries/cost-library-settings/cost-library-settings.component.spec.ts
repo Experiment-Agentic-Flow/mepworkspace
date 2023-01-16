@@ -6,7 +6,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import {
   LibraryData as LibraryDataVM,
   CostLibraryConfig,
-  LibraryDataDto,
+  LibraryDataDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibrarySettingsComponent } from './cost-library-settings.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,7 +16,7 @@ import { of, throwError } from 'rxjs';
 import {
   CostCenter as CostCenterVM,
   CostCenterDto,
-  CostLibraryService,
+  CostLibraryService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { SimpleChange } from '@angular/core';
@@ -29,7 +29,7 @@ import {
   BsConfirmModalComponent,
   CostCenterErrorCodes,
   TextInputLogic,
-  KeyboardEventKey,
+  KeyboardEventKey
 } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
@@ -43,14 +43,14 @@ describe(CostLibrarySettingsComponent.name, () => {
     },
     get() {
       return of([]);
-    },
+    }
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     const costCenterServiceStub = <any>{
       update(id, patch) {
         return of([]);
-      },
+      }
     };
 
     await TestBed.configureTestingModule({
@@ -60,15 +60,15 @@ describe(CostLibrarySettingsComponent.name, () => {
         RouterTestingModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init()
       ],
       // Don't declare UiCommonModule's components here
       declarations: [CostLibrarySettingsComponent, FormatDatePipe],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: CostCenterService, useFactory: () => costCenterServiceStub },
-      ],
+        { provide: CostCenterService, useFactory: () => costCenterServiceStub }
+      ]
     }).compileComponents();
   });
 
@@ -148,7 +148,7 @@ describe(CostLibrarySettingsComponent.name, () => {
       'edit-btn',
       `${component.library.id}-attribute-list`,
       'toggleOnlineSwitch',
-      'togglePricingSwitch',
+      'togglePricingSwitch'
     ]);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
@@ -458,7 +458,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(spyEmit).toHaveBeenCalled();
     expect(component.editingCenterId).toBe(undefined);
 
-    spy.and.returnValue(throwError('error'));
+    spy.and.returnValue(throwError("error"));
     component.applyChanges();
   });
 });

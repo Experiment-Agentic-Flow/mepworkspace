@@ -39,7 +39,7 @@ describe('CustomItemGridComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [CustomItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },

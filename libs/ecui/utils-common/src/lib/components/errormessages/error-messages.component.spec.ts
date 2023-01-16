@@ -10,10 +10,10 @@ describe(ErrorMessagesComponent.name, () => {
   let component: ErrorMessagesComponent;
   let fixture: ComponentFixture<ErrorMessagesComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [ErrorMessagesComponent],
+      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [ErrorMessagesComponent]
     }).compileComponents();
   });
 

@@ -13,7 +13,7 @@ import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shar
 import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaMetaData, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;
@@ -26,91 +26,48 @@ describe('EditFormulaComponent', () => {
   units.uom.push(unit);
   unit = new UnitDto();
   unit.code = 'meter';
-  const unitsFromUnitRepository = units.uom.map((dto) => new UnitWithCode(dto.code, undefined));
+  const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
 
-  //   units.uom.push(unit);
+//   units.uom.push(unit);
 
-  //   const unitsFacadeStub = <any>{
-  //     get allUnitOfMeasureAndMetadata$() {
-  //       return of(units);
-  //     },
-  //     loadAllUnitOfMeasureAndMetadata() {}
-  //   };
+//   const unitsFacadeStub = <any>{
+//     get allUnitOfMeasureAndMetadata$() {
+//       return of(units);
+//     },
+//     loadAllUnitOfMeasureAndMetadata() {}
+//   };
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
-    },
+    }
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     // const formulaServiceStub = <any>{
     const formulaRepositoryStub = <any>{
       getById(id) {
-        return of({
-          id: '1',
-          name: 'Area',
-          formulaMetaData: formulaMetaDataEmpty,
-          formulaDefinition: 'Length * Width',
-          unit: 'sqft',
-          variables: [{ name: 'Length' } as any, { name: 'Width' } as any],
-        });
+        return of({ id: '1', name: 'Area', formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [ {name: 'Length'} as any, {name: 'Width'} as any ] });
       },
       getFormulas() {
         return of([
-          {
-            id: '1',
-            name: 'Area',
-            formulaMetaData: formulaMetaDataEmpty,
-            formulaDefinition: 'Length * Width',
-            unit: 'sqft',
-            variables: [{ name: 'Length' } as any, { name: 'Width' } as any],
-          },
-          {
-            id: '2',
-            name: 'Formula 1',
-            formulaMetaData: formulaMetaDataEmpty,
-            formulaDefinition: 'Length * Width * Height',
-            unit: 'cuyd',
-            variables: [],
-          },
+          { id: '1', name: 'Area', formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [ {name: 'Length'} as any, {name: 'Width'} as any ] },
+          { id: '2', name: 'Formula 1', formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }
         ]);
       },
       update(patch) {
-        return of({
-          id: '1',
-          name: 'test',
-          formulaMetaData: formulaMetaDataEmpty,
-          formulaDefinition: 'Length * Width',
-          unit: 'sqft',
-          variables: [],
-        });
+        return of({ id: '1', name: 'test', formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] });
       },
       add(formula) {
-        return of({
-          id: '1',
-          name: 'test',
-          formulaMetaData: formulaMetaDataEmpty,
-          formulaDefinition: 'Length * Width',
-          unit: 'sqft',
-          variables: [],
-        });
-      },
+        return of({ id: '1', name: 'test', formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] });
+      }
     };
 
     const formulaEngineServiceStub = <any>{
-      evaluateFormula() {
-        return of([]);
-      },
-      evaluateFormulas() {
-        return of([]);
-      },
-      validateFormula() {
-        return of([]);
-      },
-      validateFormulas() {
-        return of([]);
-      },
+      evaluateFormula() { return of([]); },
+      evaluateFormulas() { return of([]); },
+      validateFormula() { return of([]); },
+      validateFormulas() { return of([]); }
     };
 
     await TestBed.configureTestingModule({
@@ -120,9 +77,11 @@ describe('EditFormulaComponent', () => {
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init()
       ],
-      declarations: [EditFormulaComponent],
+      declarations: [
+        EditFormulaComponent
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/formulas' } },
@@ -130,8 +89,8 @@ describe('EditFormulaComponent', () => {
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         //{ provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
-      ],
+        { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub }
+      ]
     }).compileComponents();
   });
 
@@ -139,27 +98,11 @@ describe('EditFormulaComponent', () => {
     fixture = TestBed.createComponent(EditFormulaComponent);
     component = fixture.componentInstance;
 
-    component.allFormulas = [
-      {
-        id: '1',
-        name: 'Area',
-        isDeleted: false,
-        formulaMetaData: formulaMetaDataEmpty,
-        formulaDefinition: 'Length * Width',
-        unit: 'sqft',
-        variables: [],
-      },
-      {
-        id: '2',
-        name: 'Formula 1',
-        isDeleted: false,
-        formulaMetaData: formulaMetaDataEmpty,
-        formulaDefinition: 'Length * Width * Height',
-        unit: 'cuyd',
-        variables: [],
-      },
-      //{ id: '3', name: 'Area 2', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [ {name: 'Length'} as any, {name: 'Width'} as any ] }
-    ];
+
+    component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
+                             { id: '2', name: 'Formula 1', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }
+                             //{ id: '3', name: 'Area 2', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [ {name: 'Length'} as any, {name: 'Width'} as any ] }
+                            ];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();
@@ -178,23 +121,23 @@ describe('EditFormulaComponent', () => {
   it('should init', () => {
     //init 1
     //delete globalThis.twine;
-    component.init('1');
+    component.init("1");
     fixture.detectChanges();
 
-    expect(component.formula.id).toBe('1');
+    expect(component.formula.id).toBe("1");
     expect(component.allFormulas).toBeTruthy();
 
     //init 2
     //delete globalThis.twine;
-    component.init('2');
+    component.init("2");
     fixture.detectChanges();
 
-    expect(component.formula.id).toBe('2');
+    expect(component.formula.id).toBe("2");
     expect(component.allFormulas).toBeTruthy();
 
     //init 3 (not a valid id)
     //delete globalThis.twine;
-    component.init('3');
+    component.init("3");
     fixture.detectChanges();
 
     expect(component.formula).toBeFalsy();
@@ -206,42 +149,46 @@ describe('EditFormulaComponent', () => {
     // globalThis.twine.allFormulas = component.allFormulas;
 
     //init 3 (not a valid id)
-    component.init('3');
+    component.init("3");
     fixture.detectChanges();
     expect(component.formula).toBeFalsy();
 
     //valid id
-    component.init('2');
+    component.init("2");
     fixture.detectChanges();
-    expect(component.formula.id).toBe('2');
+    expect(component.formula.id).toBe("2");
+
   });
 
   it('should change formula name', () => {
-    expect(component.formula.name).toBe('Area');
-    component.nameLogic.setValueDirect('test');
+
+    expect(component.formula.name).toBe("Area");
+    component.nameLogic.setValueDirect("test");
     component.onChangeFormulaName();
     component.onChangeFormulaName();
-    expect(component.formula.name).toBe('test');
+    expect(component.formula.name).toBe("test");
 
     //don't allow blank names
-    component.nameLogic.setValueDirect('');
+    component.nameLogic.setValueDirect("");
     component.onChangeFormulaName();
-    expect(component.formula.name).toBe('test');
+    expect(component.formula.name).toBe("test");
 
-    component.nameLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+    component.nameLogic.value = 'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
     component.onChangeFormulaName();
     expect(component.nameLogic.hasError).toBeTruthy();
   });
 
   it('should not change to duplicate formula name', () => {
-    expect(component.formula.name).toBe('Area');
-    component.nameLogic.setValueDirect('Formula 1');
+
+    expect(component.formula.name).toBe("Area");
+    component.nameLogic.setValueDirect("Formula 1");
     component.onChangeFormulaName();
-    expect(component.formula.name).toBe('Area');
+    expect(component.formula.name).toBe("Area");
+
   });
 
   it('should add new variable', () => {
+
     //add a new variable
     expect(component.formula.variables.length).toBe(0);
     //component.addNewVariable(AssemblyVariableType.Dimensional);
@@ -252,31 +199,31 @@ describe('EditFormulaComponent', () => {
     expect(component.formula.variables.length).toBe(2);
 
     //select variable1
-    component.onVariableRowClick({ row: component.formula.variables[0] });
+    component.onVariableRowClick({row: component.formula.variables[0]});
     expect(component.formula.variables[0] === component.selectedVariable).toBeTruthy();
 
     //change variable1 name
-    let event = { fieldName: 'name', oldValue: '', newValue: 'test' };
+    let event = { fieldName: 'name', oldValue: "", newValue: 'test' };
     component.onChangeVariable(event);
-    expect(component.formula.variables[0].name).toBe('test');
+    expect(component.formula.variables[0].name).toBe("test");
 
     //select variable2
-    component.onVariableRowClick({ row: component.formula.variables[1] });
+    component.onVariableRowClick({row: component.formula.variables[1]});
     expect(component.formula.variables[1] === component.selectedVariable).toBeTruthy();
 
     //change variable2 name
-    event = { fieldName: 'name', oldValue: '', newValue: 'test2' };
+    event = { fieldName: 'name', oldValue: "", newValue: 'test2' };
     component.onChangeVariable(event);
-    expect(component.formula.variables[1].name).toBe('test2');
+    expect(component.formula.variables[1].name).toBe("test2");
 
     //select variable1
-    component.onVariableRowClick({ row: component.formula.variables[0] });
+    component.onVariableRowClick({row: component.formula.variables[0]});
     expect(component.formula.variables[0] === component.selectedVariable).toBeTruthy();
 
     //change variable1 unit
-    event = { fieldName: 'unit', oldValue: '', newValue: 'each' };
+    event = { fieldName: 'unit', oldValue: "", newValue: 'each' };
     component.onChangeVariable(event);
-    expect(component.formula.variables[0].unit).toBe('each');
+    expect(component.formula.variables[0].unit).toBe("each");
 
     //change variable1 maximum
     const event2 = { fieldName: 'maximum', oldValue: 0, newValue: 24 };
@@ -292,7 +239,8 @@ describe('EditFormulaComponent', () => {
     expect(component.formula.variables.length).toBe(1);
   });
 
-  it('delete variable with detail', () => {
+
+  it('delete variable with detail',()=>{
     const variable = new Variable();
     variable.id = '1';
     variable.name = 'test';
@@ -310,10 +258,10 @@ describe('EditFormulaComponent', () => {
     expect(component.showEditVariablePanel).toBeFalsy();
   });
 
-  it('delete variable without detail', () => {
+  it('delete variable without detail',()=>{
     const variable = new Variable();
     variable.id = '1';
-    variable.name = 'test';
+    variable.name = "test";
 
     component.formula.variables = [variable];
     component.formulaVariableDeleteConfirmModal = new BsConfirmModalComponent();
@@ -328,7 +276,7 @@ describe('EditFormulaComponent', () => {
     component.onVariableCheckbox();
     expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.selectedVariable).toBeUndefined();
-  });
+  })
 
   // it('on Change Formula Expression', () => {
   //   component.formulaDefinition = "Length * Width + 1";
@@ -353,6 +301,7 @@ describe('EditFormulaComponent', () => {
 
   //   component.onUnitSelected(selection);
   //   expect(component.unitLogic.hasError).toBeFalsy();
+
 
   //   component.unitLogic.value = 'sqft';
   //   component.onUnitSelected(selection);
@@ -381,8 +330,7 @@ describe('EditFormulaComponent', () => {
     component.validateNameKey();
     expect(component.nameLogic.hasError).toBeFalsy();
 
-    component.nameLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+    component.nameLogic.value = 'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
     component.validateNameKey();
     expect(component.nameLogic.hasError).toBeTruthy();
   });
@@ -391,8 +339,8 @@ describe('EditFormulaComponent', () => {
     const changes = new FormulaDefinitionChanges('2');
 
     component.formula.id = '2';
-    component.formula.unit = 'acre';
-    component.formula.formulaDefinition = '10 * 2';
+    component.formula.unit = 'acre'
+    component.formula.formulaDefinition = "10 * 2";
     //component.formula.formulaMetaData = new FormulaMetaData();
 
     //component.formula.formulaMetaData.hasDefinitionError = true;
@@ -401,34 +349,36 @@ describe('EditFormulaComponent', () => {
     component.onFormulaChanged(changes);
 
     //expect(component.formula.formulaMetaData.hasDefinitionError).toBeFalsy(); // should change
-    expect(component.formula.formulaDefinition).toBe('10 * 2'); // should not change
-    expect(component.formula.unit).toBe('acre'); // should not change
+    expect(component.formula.formulaDefinition).toBe("10 * 2"); // should not change
+    expect(component.formula.unit).toBe("acre"); // should not change
 
-    changes.formulaDefinition = '5 * 5';
+    changes.formulaDefinition = "5 * 5";
     component.onFormulaChanged(changes);
 
-    expect(component.formula.formulaDefinition).toBe('5 * 5'); // should change
+    expect(component.formula.formulaDefinition).toBe("5 * 5"); // should change
     //expect(component.formula.formulaMetaData.hasDefinitionError).toBeFalsy(); // should not change
-    expect(component.formula.unit).toBe('acre'); // should not change
+    expect(component.formula.unit).toBe("acre"); // should not change
 
     // diff id
-    changes.id = '100';
-    changes.unit = 'test';
+    changes.id = "100";
+    changes.unit = "test";
     component.onFormulaChanged(changes);
 
-    expect(component.formula.unit).toBe('acre'); // should not change
+    expect(component.formula.unit).toBe("acre"); // should not change
 
-    changes.id = '2';
-    changes.formulaDefinition = '2 + 2';
+    changes.id = "2";
+    changes.formulaDefinition = "2 + 2";
     component.formula.id = '2';
-    component.formula.formulaDefinition = '2 + 2';
-    const spy = spyOn(component, 'saveFormula');
+    component.formula.formulaDefinition = "2 + 2";
+    const spy = spyOn(component,'saveFormula');
     component.onFormulaChanged(changes);
     expect(spy).toHaveBeenCalled();
+
   });
 
-  afterAll(() => {
+  afterAll(()=>{
     fixture.destroy();
     TestBed.resetTestingModule();
   });
+
 });

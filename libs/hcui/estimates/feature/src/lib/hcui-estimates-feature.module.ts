@@ -57,7 +57,7 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
     SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     NgSelectModule,
     DxDateBoxModule,
     SharedLegacyUiModule,
@@ -70,12 +70,7 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  providers: [
-    EstimatesResolverService,
-    UserResolverService,
-    BreadcrumbEstimatesRoutingResolverService,
-    EstimatesProjectGuard,
-  ],
+  providers: [EstimatesResolverService, UserResolverService, BreadcrumbEstimatesRoutingResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {
   public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {

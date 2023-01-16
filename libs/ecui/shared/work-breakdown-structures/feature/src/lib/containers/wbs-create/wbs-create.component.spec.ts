@@ -10,23 +10,8 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
-import {
-  WbsCreateHierarchyLevel,
-  WbsTypeClients,
-  WbsHierarchyDto,
-  WbsTypeDto,
-  WbsTypeService,
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import {
-  PrimaryButtonComponent,
-  TextInputComponent,
-  PlusMinusTextInputComponent,
-  InputLabelComponent,
-  TextInputErrorComponent,
-  SecondaryButtonComponent,
-  TextInputLogic,
-  KeyboardEventKey,
-} from '@hcworkspace/ecui/ui-common';
+import { WbsCreateHierarchyLevel, WbsTypeClients, WbsHierarchyDto, WbsTypeDto, WbsTypeService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { ErrorMessagesComponent, FormatParse } from '@hcworkspace/ecui/utils-common';
 import { WbsComponent } from '../wbs/wbs.component';
 
@@ -34,7 +19,7 @@ describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     /*
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -66,7 +51,7 @@ describe('WbsCreateComponent', () => {
       },
       getWbsTypes() {
         return of([]);
-      },
+      },      
     };
 
     await TestBed.configureTestingModule({
@@ -75,9 +60,11 @@ describe('WbsCreateComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({}),
-        RouterTestingModule.withRoutes([{ path: 'wbs/123', component: WbsComponent }]),
+        RouterTestingModule.withRoutes([
+          { path: 'wbs/123', component: WbsComponent }
+        ])
       ],
       declarations: [
         WbsCreateComponent,
@@ -87,7 +74,7 @@ describe('WbsCreateComponent', () => {
         InputLabelComponent,
         TextInputErrorComponent,
         ErrorMessagesComponent,
-        SecondaryButtonComponent,
+        SecondaryButtonComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -95,7 +82,7 @@ describe('WbsCreateComponent', () => {
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         //{ provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
         //{ provide: Router, useValue: { url: [{ path: 'WbsCreate' }] } }
-      ],
+      ]
     }).compileComponents();
   });
 
@@ -119,13 +106,13 @@ describe('WbsCreateComponent', () => {
     */
 
     it('should call createDefaultWbsHierarchyName, nextButtonDisabled, wbsTypesCreationError', () => {
-      component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, '', '');
+      component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, "","");
 
       //component.createDefaultWbsHierarchyName();
+      
+      component.nameLogic.value = "Work Breakdown Structure [1]";
 
-      component.nameLogic.value = 'Work Breakdown Structure [1]';
-
-      component.allWbsHierarchyNames = ['Work Breakdown Structure [1]'];
+      component.allWbsHierarchyNames = ["Work Breakdown Structure [1]"];
       //component.createDefaultWbsHierarchyName();
       //expect(component.nameLogic.value).toBe("Work Breakdown Structure [2]");
 
@@ -136,12 +123,12 @@ describe('WbsCreateComponent', () => {
       let enabled = component.nextButtonDisabled;
       expect(enabled).toBe(false);
 
-      component.nameLogic.errorCode = 'hello';
+      component.nameLogic.errorCode = "hello"
       component.wbsTypesCreationError(undefined);
-      expect(component.nameLogic.errorCode).toBe('hello');
+      expect(component.nameLogic.errorCode).toBe("hello");
 
-      component.wbsTypesCreationError({ status: 409 });
-      expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
+      component.wbsTypesCreationError({status: 409});
+      expect(component.nameLogic.errorCode).toBe("wbsAlreadyExists");
     });
 
     // it('should call ngOnInit()-allSystemWbses', () => {
@@ -177,13 +164,13 @@ describe('WbsCreateComponent', () => {
           wbsHierarchyId: 'wbs1',
           wbses: [],
           wbsTypeClient: WbsTypeClients.system,
-          clientId: undefined,
-        },
+          clientId: undefined
+        }
       ];
       // const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
       // const spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      spyOn(router, 'navigate')
       spyOnProperty(router, 'url').and.returnValue('/wbs/123');
       // spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
 
@@ -191,11 +178,11 @@ describe('WbsCreateComponent', () => {
       //expect(spy).toHaveBeenCalled();
 
       const wbsType = new WbsTypeDto();
-      (wbsType.id = '1'),
-        (wbsType.name = 'wbs@3'),
-        (wbsType.code = '001'),
-        (wbsType.wbsTypeClient = WbsTypeClients.estimate),
-        (wbsType.clientId = '2');
+          wbsType.id= '1',
+          wbsType.name= 'wbs@3',
+          wbsType.code= '001',
+          wbsType.wbsTypeClient = WbsTypeClients.estimate,
+          wbsType.clientId= '2'
 
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
       component.allEstimateHierarchyNames = [wbsType.name];
@@ -230,8 +217,8 @@ describe('WbsCreateComponent', () => {
           wbsHierarchyId: 'wbs2',
           wbses: [],
           wbsTypeClient: WbsTypeClients.system,
-          clientId: undefined,
-        },
+          clientId: undefined
+        }
       ];
       //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
       //const spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
@@ -241,7 +228,7 @@ describe('WbsCreateComponent', () => {
       selectedWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
       component.noRouting = true;
       component.ngOnInit();
-    });
+    })
 
     it('should assign wbses observables.', () => {
       // const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
@@ -280,12 +267,13 @@ describe('WbsCreateComponent', () => {
   it('should not create wbs with more than max chars length', () => {
     let maxLength = WbsHierarchyDto.constraints.name.maxLength;
     let maxText = 'A';
-    while (--maxLength) maxText += 'A';
+    while (--maxLength) 
+      maxText += 'A';
 
     // one more
     maxText += 'A';
     component.nameLogic.value = maxText;
-
+    
     component.validateNameBlur();
 
     expect(component.nameLogic.errorCode).toBeTruthy();
@@ -603,7 +591,7 @@ it("should be focused out", () => {
 
     const wbsType = new WbsTypeDto();
     wbsType.clientId = '2';
-    wbsType.name = 'test';
+    wbsType.name = 'test'
     component.nameLogic.value = 'test';
     component.allEstimateHierarchyNames = [wbsType.name];
     expect(component.validateNameBlur()).toBeTruthy();
@@ -747,5 +735,5 @@ it("should be focused out", () => {
     const spy = spyOn(component.cancelClicked, 'emit').and.callThrough();
     component.closePanelOnCancelClick();
     expect(spy).toHaveBeenCalled();
-  });
+  })
 });

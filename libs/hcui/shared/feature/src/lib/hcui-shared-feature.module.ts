@@ -13,7 +13,7 @@ import { SharedFeatureConfig } from './config/shared-feature.config';
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     NumericInputModule,
   ],
   declarations: [PriceAndLaborComponent],

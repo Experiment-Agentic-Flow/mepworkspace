@@ -8,15 +8,7 @@ import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-s
 import { AssemblyMemberItem, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
-import {
-  AutoCompleteComponent,
-  EditFormulaDefinitionComponent,
-  FormulaDefinitionChanges,
-  InputLabelComponent,
-  TabComponent,
-  TabsComponent,
-  TextInputComponent,
-} from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, EditFormulaDefinitionComponent, FormulaDefinitionChanges, InputLabelComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMember, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -34,18 +26,18 @@ describe('EditMemberComponent', () => {
   unit = new UnitDto();
   unit.code = 'meter';
   units.uom.push(unit);
-  const unitsFromUnitRepository = units.uom.map((dto) => new UnitWithCode(dto.code, undefined));
-  //   const unitsFacadeStub = <any>{
-  //     get allUnitOfMeasureAndMetadata$() {
-  //       return of(units);
-  //     },
-  //     loadAllUnitOfMeasureAndMetadata() {}
-  //   };
+  const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
+//   const unitsFacadeStub = <any>{
+//     get allUnitOfMeasureAndMetadata$() {
+//       return of(units);
+//     },
+//     loadAllUnitOfMeasureAndMetadata() {}
+//   };
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
-    },
+    }
   };
 
   /*const formulaEngineManagerStub = <any>{
@@ -54,25 +46,26 @@ describe('EditMemberComponent', () => {
     }
   };*/
 
-  beforeEach(async () => {
+
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        EditMemberComponent,
-        BsComponentModalComponent,
-        TabsComponent,
-        TextInputComponent,
-        TabComponent,
-        MockComponent(EditFormulaDefinitionComponent),
+        EditMemberComponent, 
+        BsComponentModalComponent, 
+        TabsComponent, 
+        TextInputComponent, 
+        TabComponent, 
+        MockComponent(EditFormulaDefinitionComponent), 
         InputLabelComponent,
         AutoCompleteComponent,
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
   });
 
@@ -84,6 +77,7 @@ describe('EditMemberComponent', () => {
     fixture.detectChanges();
   });
 
+
   it('should create', () => {
     const assemblyMember = new AssemblyMember();
     assemblyMember.code = '01';
@@ -93,7 +87,7 @@ describe('EditMemberComponent', () => {
     component.assemblyMember = assemblyMember;
     component.setAssemblyMember = assemblyMember;
     component.autoSelectGeneralTab = true;
-    component.setVariables = [];
+    component.setVariables= [];
     component.initializeFromAssemblyMember(assemblyMember);
     fixture.detectChanges();
 
@@ -120,7 +114,7 @@ describe('EditMemberComponent', () => {
     // expect(spy).toHaveBeenCalled();
 
     component.itemLogic.value = 'fromula';
-    expect(component.isDisabled).toBe(undefined);
+    expect(component.isDisabled).toBe(undefined)
 
     component.itemLogic.value = undefined;
     component.itemDescriptionLogic.value = undefined;
@@ -177,55 +171,55 @@ describe('EditMemberComponent', () => {
   // });
 
   it('onFormulaChanged definition', () => {
-    const changes = new FormulaDefinitionChanges('2');
+    const changes =  new FormulaDefinitionChanges('2');
 
     component.assemblyMember.id = '100';
-    component.assemblyMember.unit = 'acre';
-    component.assemblyMember.formulaDefinition = '10 * 2';
+    component.assemblyMember.unit = 'acre'
+    component.assemblyMember.formulaDefinition = "10 * 2";
     component.assemblyMember.items = [];
     const assemblyMemberItem = new AssemblyMemberItem();
-    assemblyMemberItem.itemId = '1';
+    assemblyMemberItem.itemId = "1";
     component.assemblyMember.items.push(assemblyMemberItem);
 
     component.library = new LibraryData();
     component.library.items = [];
 
     const item = new Item();
-    item.id = '1';
-    item.takeoffUnit = 'ft';
+    item.id = "1";
+    item.takeoffUnit = "ft";
     component.library.items.push(item);
 
     // diff id
-    changes.id = '100';
-    changes.formulaDefinition = '5 * 5';
+    changes.id = "100";
+    changes.formulaDefinition = "5 * 5";
     component.onFormulaChanged(changes, undefined);
 
-    changes.unit = 'cuyd';
-    const spy = spyOn(component.fieldChanged, 'emit');
+    changes.unit = "cuyd";
+    const spy = spyOn(component.fieldChanged,'emit');
     component.onFormulaChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(2);
-    expect(component.warningMessage).toBe('en.costLibrary.createAssembly.unitTypeMisMatchErrorMessage');
+    expect(component.warningMessage).toBe("en.costLibrary.createAssembly.unitTypeMisMatchErrorMessage");
 
-    changes.id = '2';
-    component.onFormulaChanged(changes, '1');
+    changes.id = "2";
+    component.onFormulaChanged(changes, "1");
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
   it('onFormulaChanged unit', () => {
-    const changes = new FormulaDefinitionChanges('2');
+    const changes =  new FormulaDefinitionChanges('2');
 
     component.assemblyMember.id = '2';
-    component.assemblyMember.unit = 'acre';
-    component.assemblyMember.formulaDefinition = '10 * 2';
+    component.assemblyMember.unit = 'acre'
+    component.assemblyMember.formulaDefinition = "10 * 2";
 
     // diff id
-    changes.id = '100';
-    changes.unit = 'test';
-    const spy = spyOn(component.fieldChanged, 'emit');
+    changes.id = "100";
+    changes.unit = "test";
+    const spy = spyOn(component.fieldChanged,'emit');
     component.onFormulaChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(0);
 
-    changes.id = '2';
+    changes.id = "2";
     component.onFormulaChanged(changes, undefined);
     expect(spy).toHaveBeenCalledTimes(1);
   });
@@ -243,8 +237,8 @@ describe('EditMemberComponent', () => {
     component.showAddItemPopup();
 
     component.library.wbsHierarchies = [];
-    component.library.wbsTypes = [new WbsType('1', '001', 'new')];
-    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test 1', 2);
+    component.library.wbsTypes = [new WbsType('1','001','new')];
+    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
 
     component.library.wbsHierarchies.push(wbsHierarchy);
     const spy1 = spyOn(component.estimateAddItemPopup, 'show');
@@ -290,8 +284,7 @@ describe('EditMemberComponent', () => {
     component.itemDescriptionLogic.validatorBlur();
     expect(component.itemDescriptionLogic.errorCode).toBe('');
 
-    component.itemDescriptionLogic.value =
-      'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+    component.itemDescriptionLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
     component.validateItemDescriptionBlur();
     expect(component.itemDescriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
     expect(component.itemDescriptionLogic.validateBlur()).toBeFalsy();
@@ -310,8 +303,7 @@ describe('EditMemberComponent', () => {
     component.validateItemDescriptionKey();
     expect(component.itemDescriptionLogic.errorCode).toBe('');
 
-    component.itemDescriptionLogic.value =
-      'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+    component.itemDescriptionLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
     component.validateItemDescriptionKey();
     component.ngOnDestroy();
     expect(component.itemDescriptionLogic.errorCode).toBe('fieldMustBeFewerChars');

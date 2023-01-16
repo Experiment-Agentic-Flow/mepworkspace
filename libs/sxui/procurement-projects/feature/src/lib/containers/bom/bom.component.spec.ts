@@ -34,7 +34,7 @@ describe('BomComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [BomComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomItemGridComponent)],
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },

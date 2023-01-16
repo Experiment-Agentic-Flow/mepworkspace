@@ -9,7 +9,7 @@ import { EMPTY, of } from 'rxjs';
 describe('ItemListGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         ItemListGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -138,6 +138,7 @@ describe('ItemListGridColumnDefinition', () => {
     let columnDefinition: ItemListGridColumnDefinition;
 
     beforeEach(() => {
+      
       columnDefinition = TestBed.inject(ItemListGridColumnDefinition);
     });
 

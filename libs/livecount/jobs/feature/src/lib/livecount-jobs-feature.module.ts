@@ -41,7 +41,7 @@ export const jobsRoutes: Route[] = [
     DxPopupModule,
     RouterModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     NgSelectModule,
     HcuiEstimatesFeatureModule,
     SharedLegacyUiModule,

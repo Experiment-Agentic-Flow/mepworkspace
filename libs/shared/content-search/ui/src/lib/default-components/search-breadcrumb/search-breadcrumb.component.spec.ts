@@ -10,13 +10,15 @@ describe('SearchBreadcrumbComponent', () => {
   let component: SearchBreadcrumbComponent;
   let fixture: ComponentFixture<SearchBreadcrumbComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [SearchBreadcrumbComponent, MockComponent(MepBreadcrumbComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [SearchBreadcrumbComponent, MockComponent(MepBreadcrumbComponent)],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchBreadcrumbComponent);

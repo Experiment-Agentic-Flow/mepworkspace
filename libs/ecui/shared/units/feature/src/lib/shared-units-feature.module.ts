@@ -18,8 +18,13 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init()
   ],
-  declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent],
+  declarations: [
+    UnitComponent,
+    UnitRowContainerComponent,
+    UnitRowExpandedComponent
+  ]
 })
+
 export class SharedUnitsFeatureModule {}

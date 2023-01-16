@@ -4,10 +4,7 @@ import { of, BehaviorSubject } from 'rxjs';
 import { PriceUpdateInformationBoxComponent } from './price-update-information-box.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import {
-  DevextremeTestDoublesModule,
-  DxButtonTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../../../../data-access/src/lib/models/price-update-status.enum';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -33,19 +30,20 @@ describe('PriceUpdateInformationBoxComponent', () => {
     luckinsDatePriceUpdateAvailable$: of(false),
     isLuckinsPriceUpdateAvailable$: of(false),
     isLuckinsPriceUpdateSuccess$: of(false),
-    isLuckinsPriceUpdateFailed$: of(false),
-  };
+    isLuckinsPriceUpdateFailed$: of(false)
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: SummaryFacade, useFactory: () => ({}) },
-      ],
-    }).compileComponents();
+        { provide: SummaryFacade, useFactory: () => ({}) }
+      ]
+    })
+      .compileComponents();
   }));
 
   describe('template', () => {
@@ -63,7 +61,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
       const infoBoxStub = fixture.debugElement
         .queryAll(By.directive(InfoBoxTestDoubleComponent))
-        .map((e) => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.boxType).toBe('info');
     });
@@ -82,7 +80,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
       let infoBoxStub = fixture.debugElement
         .queryAll(By.directive(InfoBoxTestDoubleComponent))
-        .map((e) => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
 
@@ -91,7 +89,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
       infoBoxStub = fixture.debugElement
         .queryAll(By.directive(InfoBoxTestDoubleComponent))
-        .map((e) => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
       expect(infoBoxStub.visible).toBeTruthy();
     });
 
@@ -109,7 +107,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
       const infoBoxStub = fixture.debugElement
         .queryAll(By.directive(InfoBoxTestDoubleComponent))
-        .map((e) => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -133,6 +131,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
     });
 
     it('should display the update available date in the correct format', () => {
+
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
@@ -302,7 +301,8 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
       const infoBoxStub = fixture.debugElement
         .queryAll(By.directive(InfoBoxTestDoubleComponent))
-        .map((e) => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+
 
       expect(infoBoxStub.boxType).toBe('error');
     });
@@ -323,7 +323,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
       const updatePricesButton = fixture.debugElement
         .queryAll(By.directive(DxButtonTestDoubleComponent))
-        .map((e) => e.injector.get(DxButtonTestDoubleComponent))[0];
+        .map(e => e.injector.get(DxButtonTestDoubleComponent))[0];
 
       expect(updatePricesButton.disabled).toBeTruthy();
     });
@@ -331,7 +331,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
     it('should return datePriceUpdateAvailable if it is a US license', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
-      const expectedDate = new Date('12/12/12');
+      const expectedDate = new Date("12/12/12");
       stateService.datePriceUpdateAvailable$ = of(expectedDate);
       stateService.luckinsDatePriceUpdateAvailable$ = of(null);
 
@@ -342,7 +342,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const component = fixture.componentInstance;
 
       let resultDate;
-      component.priceUpdateDate$.subscribe((result) => (resultDate = result));
+      component.priceUpdateDate$.subscribe(result => resultDate = result);
 
       fixture.detectChanges();
 
@@ -353,7 +353,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(null);
-      const expectedDate = new Date('12/12/12');
+      const expectedDate = new Date("12/12/12");
       stateService.luckinsDatePriceUpdateAvailable$ = of(expectedDate);
 
       const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
@@ -363,7 +363,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const component = fixture.componentInstance;
 
       let resultDate;
-      component.priceUpdateDate$.subscribe((result) => (resultDate = result));
+      component.priceUpdateDate$.subscribe(result => resultDate = result);
 
       fixture.detectChanges();
 
@@ -384,7 +384,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const component = fixture.componentInstance;
 
       let isPriceUpdateAvailable;
-      component.isPriceUpdateAvailable$.subscribe((result) => (isPriceUpdateAvailable = result));
+      component.isPriceUpdateAvailable$.subscribe(result => isPriceUpdateAvailable = result);
 
       fixture.detectChanges();
 
@@ -405,7 +405,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const component = fixture.componentInstance;
 
       let isPriceUpdateAvailable;
-      component.isPriceUpdateAvailable$.subscribe((result) => (isPriceUpdateAvailable = result));
+      component.isPriceUpdateAvailable$.subscribe(result => isPriceUpdateAvailable = result);
 
       fixture.detectChanges();
 
@@ -423,7 +423,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const component = fixture.componentInstance;
 
       let luckinsPriceUpdateSuccess;
-      component.luckinsPriceUpdateSuccess$.subscribe((result) => (luckinsPriceUpdateSuccess = result));
+      component.luckinsPriceUpdateSuccess$.subscribe(result => luckinsPriceUpdateSuccess = result);
 
       fixture.detectChanges();
 
@@ -441,7 +441,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const component = fixture.componentInstance;
 
       let luckinsPriceUpdateFailure;
-      component.luckinsPriceUpdateFailure$.subscribe((result) => (luckinsPriceUpdateFailure = result));
+      component.luckinsPriceUpdateFailure$.subscribe(result => luckinsPriceUpdateFailure = result);
 
       fixture.detectChanges();
 

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { FindCommandExecuter } from './find-command-executer';
-import { CommandState } from '../../ui-commands/services/command-router';
+import { FindCommandExecuter } from "./find-command-executer";
+import { CommandState } from "../../ui-commands/services/command-router";
 //import { SnackbarService } from "../../snackbar/snackbar.service";
-import { ViewState } from '../view/view-state';
-import { FindState, FindCommandNames, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { ViewState } from "../view/view-state";
+import { FindState, FindCommandNames, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 //import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 //import { TranslocoService } from '@ngneat/transloco';
 //import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 
 describe('FindCommandExecuter', () => {
   let findState: FindState;
@@ -18,42 +18,31 @@ describe('FindCommandExecuter', () => {
   beforeEach(() => {
     findState = new FindState(undefined);
     executer = new FindCommandExecuter(findState);
-    findState.getCellTextAt = (r: number, c: number) => {
-      return 'rowcol' + r + c;
-    };
-    findState.getRowCount = () => {
-      return 2;
-    };
-    findState.getColumnCount = () => {
-      return 2;
-    };
-    findState.getFindStartAt = () => {
-      return { rowIndex: currentRow, columnIndex: currentColumn };
-    };
-    findState.textWasFound = (r: number, c: number) => {
-      currentRow = r;
-      currentColumn = c;
-    };
+    findState.getCellTextAt = (r: number, c: number) => { return "rowcol" + r + c}
+    findState.getRowCount = () => { return 2};
+    findState.getColumnCount = () => { return 2};
+    findState.getFindStartAt = () => { return {rowIndex: currentRow, columnIndex: currentColumn}};
+    findState.textWasFound = (r: number, c: number) => { currentRow = r; currentColumn = c; };
 
     const snackBarServiceStub = <any>{
-      show() {},
-      clearEntry() {},
+       show() {},
+       clearEntry() {},
     };
 
     // const translocoServiceStub: TranslocoService = <any>{
     //   translate() { return ""},
     // };
 
-    TestBed.configureTestingModule({
-      imports: [
-        // TranslocoTestingModule,
-        // TranslocoLocaleModule.forRoot(),
-      ],
-      providers: [
-        // { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        // { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
-      ],
+   TestBed.configureTestingModule({
+    imports: [
+      // TranslocoTestingModule,
+      // TranslocoLocaleModule.init(), 
+    ],
+    providers: [
+    // { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+    // { provide: TranslocoService, useFactory: () => translocoServiceStub },
+    //     { provide: SnackbarService, useFactory: () => snackBarServiceStub }
+    ]
     }).compileComponents();
   });
 
@@ -68,13 +57,14 @@ describe('FindCommandExecuter', () => {
     executer.findState.textWasFound(0, 0);
     executer.findState.getCellTextAt(0, 0);
     executer.findState.getCellTextAt(0, 0);
-    executer.findState.executeCommand('');
+    executer.findState.executeCommand("");
     executer.findState.findTextInputEscaped();
     expect(rowCount).toBe(2);
+     
   });
 
   it('should toggle', () => {
-    const state = new CommandState();
+    const state =  new CommandState();
 
     executer.queryFindNext(undefined);
     executer.queryFindNext(state);
@@ -103,9 +93,9 @@ describe('FindCommandExecuter', () => {
     viewState.loadFindState(executer.findState);
     expect(executer.findState.getCellTextAt).toBeDefined();
   });
-
+    
   it('should findTextIn', () => {
-    let found = FieldUtils.findTextIn('hello', 'hell', false, false);
+    let found = FieldUtils.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
 
     // moved to FieldUtils spec file
@@ -123,27 +113,29 @@ describe('FindCommandExecuter', () => {
   });
 
   it('should findNext', () => {
-    executer.findState.findLogic.setValueDirect('rowcol10');
+    executer.findState.findLogic.setValueDirect("rowcol10")
     let found = executer.executeFindNext();
     expect(found).toBe(true);
     expect(currentRow).toBe(1);
     expect(currentColumn).toBe(0);
 
-    executer.findState.findLogic.setValueDirect('nope');
+    executer.findState.findLogic.setValueDirect("nope")
     found = executer.executeFindNext();
     expect(found).toBe(false);
-  });
+
+    });
 
   it('should findPrev', () => {
-    executer.findState.findLogic.setValueDirect('rowcol11');
+    executer.findState.findLogic.setValueDirect("rowcol11")
     let found = executer.executeFindPrevious();
     expect(found).toBe(true);
     expect(currentRow).toBe(1);
     expect(currentColumn).toBe(1);
 
-    executer.findState.findLogic.setValueDirect('nope');
+    executer.findState.findLogic.setValueDirect("nope")
     found = executer.executeFindPrevious();
     expect(found).toBe(false);
+
   });
 
   it('should loadFromViewState etc', () => {
@@ -165,12 +157,12 @@ describe('FindCommandExecuter', () => {
     executer.findState.executeFindCommand(FindCommandNames.FindPrevious);
 
     executer.findState.textWasFound(0, 0);
-    executer.findState.isRowVisible(0);
-    executer.findState.isColumnVisible(0);
-    executer.findState.getCellTextAt(0, 0);
+    executer.findState.isRowVisible (0);
+    executer.findState.isColumnVisible (0);
+    executer.findState.getCellTextAt (0, 0);
 
-    executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.F3 } as KeyboardEvent);
-    executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.Enter, shiftKey: true } as KeyboardEvent);
+    executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.F3} as KeyboardEvent);
+    executer.findState.findTextOnKeyDown({ key: KeyboardEventKey.Enter, shiftKey: true} as KeyboardEvent);
   });
 
   afterAll(() => {

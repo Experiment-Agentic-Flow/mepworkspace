@@ -7,13 +7,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TrimbleInfoBoxComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
+    })
+  );
 
   describe('template', () => {
     it('should only display the info box while being flagged to be visible', () => {

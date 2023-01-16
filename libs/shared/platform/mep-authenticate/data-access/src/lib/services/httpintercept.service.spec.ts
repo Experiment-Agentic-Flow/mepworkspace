@@ -10,14 +10,14 @@ import { HttpInterceptService } from './httpintercept.service';
 describe('HttpInterceptService', () => {
   beforeEach(() => {
     const logsFacade: LogsFacade = <any>{
-      saveLog: () => {},
+      saveLog: () => { },
     };
     const mepAuthenticateFacade: MepAuthenticateFacade = <any>{
       token$: of(),
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         HttpInterceptService,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -36,7 +36,7 @@ describe('HttpInterceptService', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
     const fakeRequest = <any>{
@@ -46,7 +46,7 @@ describe('HttpInterceptService', () => {
       url: 'testURI',
       headers: {
         has: (value) => value === 'skipIntercept',
-        delete() {},
+        delete() { },
       },
     };
 
@@ -59,8 +59,8 @@ describe('HttpInterceptService', () => {
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(hasSpy).toHaveBeenCalledWith('skipIntercept');
@@ -71,7 +71,7 @@ describe('HttpInterceptService', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
     const fakeRequest = {
@@ -87,8 +87,8 @@ describe('HttpInterceptService', () => {
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
@@ -105,7 +105,7 @@ describe('HttpInterceptService', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('test-token');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
     const fakeRequest = {
@@ -122,8 +122,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
@@ -175,7 +175,7 @@ describe('HttpInterceptService', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
@@ -189,8 +189,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(logSpy).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('HttpInterceptService', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 400 })));
@@ -214,8 +214,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(logSpy).not.toHaveBeenCalled();
@@ -225,7 +225,7 @@ describe('HttpInterceptService', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
@@ -239,8 +239,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(logSpy).toHaveBeenCalled();

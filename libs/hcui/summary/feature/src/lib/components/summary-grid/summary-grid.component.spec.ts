@@ -139,7 +139,7 @@ describe('SummaryGridComponent', () => {
     const procurementServiceStub = { publishItemsForContentProcurement() {} };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         SummaryGridComponent,
         MockDirective(SpinnerDirective),

@@ -4,23 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import {
-  AssembliesFacade,
-  Assembly,
-  LibraryData as LibraryDataVM,
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssembliesFacade, Assembly, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model'
 import { AssembliesContainerComponent } from './assemblies-container.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Wbs as WbsVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import {
-  UiCommonModule,
-  MoreKeys,
-  SnackbarEntryActionType,
-  SnackbarEntryMessageType,
-  KeyboardEventKey,
-} from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto, AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 
@@ -45,46 +35,49 @@ describe('AssembliesContainerComponent', () => {
       return of(assembly);
     },
     get createAssemblyError$() {
-      return of('error');
+      return of("error");
     },
     get error$() {
-      return of('error');
+      return of("error");
     },
     get deleteAssemblyError$() {
-      return of('error');
+      return of("error");
     },
     get loadAssembliesError$() {
-      return of('error');
+      return of("error")
     },
-    loadAllAssemblies() {},
-    loadAssembliesByLibraryId() {},
-    deleteAssembly() {},
-    clearDeletedAssembly() {},
-    addAssembly() {},
+    loadAllAssemblies() { },
+    loadAssembliesByLibraryId() { },
+    deleteAssembly() { },
+    clearDeletedAssembly() { },
+    addAssembly() { }
   };
 
   const routerStub = <any>{
     navigate: jasmine.createSpy('navigate'),
-    queryParams: { id: 'isNotFound' },
+    queryParams: { id: "isNotFound" }
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
         RouterTestingModule,
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        UiCommonModule,
+        TranslocoLocaleModule.init(),
+        UiCommonModule
       ],
-      declarations: [AssembliesContainerComponent],
+      declarations: [
+        AssembliesContainerComponent
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: Router, useFactory: () => routerStub },
-      ],
-    }).compileComponents();
+      ]
+    })
+    .compileComponents();
   });
 
   beforeEach(() => {
@@ -196,7 +189,7 @@ describe('AssembliesContainerComponent', () => {
 
     component.onKeyPress({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'stopPropagation');
     component.onKeyPress(event);
     expect(event.stopPropagation).toHaveBeenCalled();
@@ -247,7 +240,7 @@ describe('AssembliesContainerComponent', () => {
     const assemblies: AssemblyDto[] = [];
     const assembly = new AssemblyDto();
     assembly.id = '1';
-    assembly.description = 'test';
+    assembly.description = "test";
     assembly.code = '2';
     assembly.note = 'test';
     assemblies.push(assembly);
@@ -256,11 +249,11 @@ describe('AssembliesContainerComponent', () => {
     component.moreClicked(MoreKeys.Duplicate, assembly.id);
     expect(component.assemblies.length).toBeGreaterThan(0);
 
-    assembly.description = 'Copy of test';
+    assembly.description = "Copy of test";
     component.moreClicked(MoreKeys.Duplicate, assembly.id);
     expect(component.assemblies.length).toBeGreaterThan(0);
 
-    assembly.description = 'Copy 1 of test';
+    assembly.description = "Copy 1 of test";
     component.moreClicked(MoreKeys.Duplicate, assembly.id);
     expect(component.assemblies.length).toBeGreaterThan(0);
   });
@@ -268,7 +261,7 @@ describe('AssembliesContainerComponent', () => {
   it('current assembly need to be updated with created assembly', () => {
     const assembly = new AssemblyDto();
     assembly.id = '1';
-    assembly.description = 'test';
+    assembly.description = "test";
     assembly.code = '2';
     assembly.note = 'test';
 

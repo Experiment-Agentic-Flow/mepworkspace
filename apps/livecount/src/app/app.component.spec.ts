@@ -34,7 +34,7 @@ describe('AppComponent', () => {
     spyOnAllFunctions(aptrinsicService);
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },

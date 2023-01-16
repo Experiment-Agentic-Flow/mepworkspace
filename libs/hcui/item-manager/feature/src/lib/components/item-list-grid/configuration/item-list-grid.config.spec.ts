@@ -6,8 +6,9 @@ import { ItemListGridConfig } from './item-list-grid.config';
 
 describe('ItemListGridConfig', () => {
   beforeEach(() => {
+
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         ItemListGridConfig,
         ItemListGridColumnDefinition,

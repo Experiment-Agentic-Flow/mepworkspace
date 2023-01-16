@@ -21,8 +21,7 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
+  imports: [CommonModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedAnnotationsFeatureModule,
     SharedLayersFeatureModule,
@@ -30,9 +29,9 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     UiCommonModule,
-    TwineSharedComponentsModule,
+    TwineSharedComponentsModule
   ],
   declarations: [EcuiGraphicalTakeoffComponent, EcuiTakeoffCalculatorComponent],
   exports: [RouterModule],

@@ -22,7 +22,7 @@ import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-temp
     CommonModule,
     RouterModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     DxTooltipModule,
     HotkeyModule.forRoot(),
     FlexLayoutModule,

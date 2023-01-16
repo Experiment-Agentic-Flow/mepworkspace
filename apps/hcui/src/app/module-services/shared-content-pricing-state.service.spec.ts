@@ -10,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         SharedContentPricingStateService,
         {

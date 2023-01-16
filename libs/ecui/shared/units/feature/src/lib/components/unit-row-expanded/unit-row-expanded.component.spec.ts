@@ -7,35 +7,26 @@ import { HttpClientModule } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EditingUnitRow } from '@hcworkspace/ecui/shared/units/data-access';
-import {
-  BsComboBoxComponent,
-  MoreMenuComponent,
-  TextInputComponent,
-  TextInputErrorComponent,
-} from '@hcworkspace/ecui/ui-common';
+import { BsComboBoxComponent, MoreMenuComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 
 describe('UnitsRowExpandedComponent', () => {
   let component: UnitRowExpandedComponent;
   let fixture: ComponentFixture<UnitRowExpandedComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      declarations: [
-        UnitRowExpandedComponent,
-        MockComponent(MoreMenuComponent),
-        BsComboBoxComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
       ],
+      declarations: [UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent]
     }).compileComponents();
   });
 
@@ -73,7 +64,7 @@ describe('UnitsRowExpandedComponent', () => {
     const conversionUnitCode = 'ft';
     component.onSetConversionUnit(conversionUnitCode);
     expect(component.unitRow.defaultConversionUnitCode).toBe(conversionUnitCode);
-  });
+  })
 
   it('Should have right id for Target Unit', () => {
     component.unitRow.unit = new UnitVM();
@@ -83,5 +74,5 @@ describe('UnitsRowExpandedComponent', () => {
     component.onSetTargetUnit(targetUnitId);
     expect(component.unitRow.targetUnitID).toBe(targetUnitId);
     expect(component.fieldChanges.emit).toHaveBeenCalled();
-  });
+  })
 });

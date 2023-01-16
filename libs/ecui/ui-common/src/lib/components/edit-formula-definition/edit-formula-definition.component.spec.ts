@@ -50,7 +50,7 @@ describe('EditFormulaDefinitionComponent', () => {
   unit.unitTypeId = '2';
   units.uom.push(unit);
   const unitsFromUnitRepository = units.uom.map(
-    (dto) => new UnitWithCode(dto.code, UnitBase.createUnitBase(dto, units.unitType))
+    dto => new UnitWithCode(dto.code, UnitBase.createUnitBase(dto, units.unitType))
   );
 
   //   const unitsFacadeStub = <any>{
@@ -63,7 +63,7 @@ describe('EditFormulaDefinitionComponent', () => {
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
-    },
+    }
   };
 
   const assembliesFacadeStub = <any>{
@@ -74,33 +74,27 @@ describe('EditFormulaDefinitionComponent', () => {
     },
     get updatedAssembly$() {
       return of(undefined);
-    },
+    }
   };
 
   const formulaEngineManagerStub = <any>{
     validateFormula(formula: any) {
       return of([new CompiledFormulaResult()]);
-    },
+    }
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
-        EditFormulaDefinitionComponent,
-        AutoCompleteComponent,
-        InputLabelComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      declarations: [EditFormulaDefinitionComponent, AutoCompleteComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-      ],
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+      ]
     }).compileComponents();
   });
 
@@ -218,15 +212,15 @@ describe('EditFormulaDefinitionComponent', () => {
   it('onUnitSelected', () => {
     const u1 = new UnitDto();
     u1.name = 'sqft';
-    u1.code = 'sqft';
+    u1.code =  'sqft';
     const u2 = new UnitDto();
     u1.name = 'm2';
-    u2.code = 'm2';
+    u2.code =  'm2';
 
     const selection = new SuggestionSelection();
     const v = new UnitDto();
     v.name = 'sqft';
-    v.code = 'sqft';
+    v.code =  'sqft';
 
     selection.suggestion = new UnitSearchType(v, undefined);
     component.onUnitSelected(selection);
@@ -243,9 +237,9 @@ describe('EditFormulaDefinitionComponent', () => {
 
   it('onUnitEntered', () => {
     const u1 = new UnitDto();
-    u1.code = 'sqft';
+    u1.code =  'sqft';
     const u2 = new UnitDto();
-    u2.code = 'm2';
+    u2.code =  'm2';
     component.unitSearchProvider.setItems([u1, u2]);
     component.unitLogic.value = '';
     component.onUnitEntered();
@@ -403,40 +397,42 @@ describe('EditFormulaDefinitionComponent', () => {
     expect(component.variables.length).toEqual(1);
   });
 
-  it('on dropdown Focus', () => {
-    const spy = spyOn(component.onSelect, 'emit');
-    const reloadSuggestionsSpy = spyOn(component.unitSearchProvider, 'reloadSuggestions');
+  it('on dropdown Focus',()=>{
+    const spy = spyOn(component.onSelect,'emit');
+    const reloadSuggestionsSpy = spyOn(component.unitSearchProvider,'reloadSuggestions');
     component.onFocus();
     expect(spy).toHaveBeenCalled();
     expect(reloadSuggestionsSpy).toHaveBeenCalled();
   });
 
-  it('set Caret Position for the input', () => {
+  it('set Caret Position for the input',()=>{
     const input = document.createElement('input') as HTMLInputElement;
     input.selectionStart = undefined;
     input.selectionEnd = undefined;
 
-    expect(component.getCaretPosition(input)).toEqual({ start: 0, end: 0 });
-    component.setCaretPosition(input, 1, 2);
+    expect(component.getCaretPosition(input)).toEqual({start: 0, end: 0});
+    component.setCaretPosition(input,1,2);
     expect(input.selectionStart).toEqual(0);
   });
 
-  it('on Definition Key down', () => {
+  it('on Definition Key down',()=>{
     component.formulaDefinitionLogic.setInitialValue('test');
-    expect(component.onDefinitionKeydown({ key: 'A' } as KeyboardEvent)).toBeTruthy();
-    expect(component.onDefinitionKeydown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent)).toBeTruthy();
+    expect(component.onDefinitionKeydown({key: "A"} as KeyboardEvent)).toBeTruthy();
+    expect(component.onDefinitionKeydown({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent)).toBeTruthy();
+
   });
 
-  it('on unit Change', () => {
+  it('on unit Change',()=>{
+
     component.unit = 'unit';
     component.unitChanged('unit');
 
     component.unit = '';
-    const spy = spyOn(component.onChanges, 'emit');
+    const spy = spyOn(component.onChanges,'emit');
     component.unitChanged('test');
 
     expect(spy).toHaveBeenCalled();
-  });
+  })
 
   afterAll(() => {
     TestBed.resetTestingModule();

@@ -30,7 +30,7 @@ describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
   let fixture: ComponentFixture<CostLibrariesComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
         CostLibrariesComponent,
@@ -48,7 +48,7 @@ describe(CostLibrariesComponent.name, () => {
         FormsModule,
         BrowserModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({}),
       ],
       providers: [
@@ -111,15 +111,16 @@ describe(CostLibrariesComponent.name, () => {
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     const spy = spyOn(router, 'navigate');
-
+    
     let route = new ActivatedRoute();
     route.snapshot = new ActivatedRouteSnapshot();
-    route.snapshot.queryParams = { isNotFound: 'true', isTimeOut: 'true' };
+    route.snapshot.queryParams = {isNotFound : 'true', isTimeOut : 'true'};
     comp = new CostLibrariesComponent(router, translate, route);
 
     component.closeAlert();
     expect(spy).toHaveBeenCalledWith([buttonclick]);
     expect(component.isNotFound).toBeFalsy();
     expect(component.isTimeOut).toBeFalsy();
+
   });
 });

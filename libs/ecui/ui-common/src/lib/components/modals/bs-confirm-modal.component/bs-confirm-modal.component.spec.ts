@@ -23,7 +23,7 @@ describe(BsConfirmModalComponent.name, () => {
   let fixture: ComponentFixture<BsConfirmModalComponent>;
   const confirmText = 'remove';
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
         BsConfirmModalComponent,
@@ -32,9 +32,9 @@ describe(BsConfirmModalComponent.name, () => {
         TextInputComponent,
         TextInputErrorComponent,
         ErrorMessagesComponent,
-        PlusMinusTextInputComponent,
+        PlusMinusTextInputComponent
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
   });
 
@@ -69,7 +69,7 @@ describe(BsConfirmModalComponent.name, () => {
       `paragraphs-${component.id}`,
       `label-${component.id}`,
       `name-text-${component.id}`,
-      `buttons-${component.id}`,
+      `buttons-${component.id}`
     ]);
   });
 
@@ -175,14 +175,14 @@ describe(BsConfirmModalComponent.name, () => {
 
   it('create modalAdapter', () => {
     const data = createConfirmData(true);
-    const adapter = new ModalAdapter(component.id, component, { init: () => true });
+    const adapter = new ModalAdapter(component.id, component,{init: () => true});
     adapter.init(data);
     adapter.show();
 
     adapter.modal.init = undefined;
     adapter.init(data);
 
-    const adapter1 = new ModalAdapter(component.id, component, undefined);
+    const adapter1 = new ModalAdapter(component.id, component,undefined)
     adapter1.init(data);
     adapter1.hide();
 

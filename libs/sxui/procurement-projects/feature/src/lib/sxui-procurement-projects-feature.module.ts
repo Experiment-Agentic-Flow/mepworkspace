@@ -63,7 +63,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { data: BomDetailsResolverService },
+    resolve: { data: BomDetailsResolverService }
   },
   {
     path: ':projectId',
@@ -82,7 +82,7 @@ export const projectRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
     FlexLayoutModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -109,7 +109,7 @@ export const projectRoutes: Route[] = [
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrderNotificationCellTemplateComponent,
-    BomSupplierGroupingTemplateComponent,
+    BomSupplierGroupingTemplateComponent
   ],
   providers: [
     {
