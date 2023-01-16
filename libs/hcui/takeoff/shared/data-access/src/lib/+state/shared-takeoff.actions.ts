@@ -16,6 +16,9 @@ export const startTakeoff = createAction(
   }>()
 );
 
+export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');
+export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
+
 // Events
 
 export const takeoffPanelClosed = createAction('[Shared Takeoff] Takeoff Panel Closed');
