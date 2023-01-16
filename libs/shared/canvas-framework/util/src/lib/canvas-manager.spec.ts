@@ -1755,6 +1755,7 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
+
     it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
@@ -1807,6 +1808,16 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setDrawingCompareMode', () => {
+    [true, false].forEach((value) => {
+      it(`should set the drawing compare mode state to ${value}`, () => {
+        canvasManager.setDrawingCompareMode(value);
+
+        expect(activeCanvasService.setDrawingCompareMode).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
   describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
@@ -1822,6 +1833,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
     });
+
     it('should not call bindObjectDecorations ', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
       canvasManager.togglePointText(true);

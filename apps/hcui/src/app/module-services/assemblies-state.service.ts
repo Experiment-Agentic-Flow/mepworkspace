@@ -6,7 +6,6 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
 
 @Injectable({ providedIn: 'root' })

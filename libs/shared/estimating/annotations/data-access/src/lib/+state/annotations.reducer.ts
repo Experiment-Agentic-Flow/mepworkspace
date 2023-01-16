@@ -73,6 +73,7 @@ export interface AnnotationsState {
   selectedAnnotationIds: string[];
   annotationsSaved: {
     annotationGroupIds: string[];
+    replacedAnnotationGroups: AnnotationGroup[];
     correlationId: string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
@@ -98,6 +99,7 @@ export const initialState: AnnotationsState = {
   selectedAnnotationIds: [],
   annotationsSaved: {
     annotationGroupIds: [],
+    replacedAnnotationGroups: [],
     correlationId: '',
   },
   currentDrawingCompareMatrix: null,
@@ -108,7 +110,7 @@ export const initialState: AnnotationsState = {
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
-  currentAdderOrElevationValue: null
+  currentAdderOrElevationValue: null,
 };
 
 export interface AnnotationsPartialState {
@@ -165,14 +167,16 @@ export function annotationsReducer(
     case saveNonTakeoffAnnotationsSuccess.type: {
       const newState = { ...state };
       const oldIndex = newState.annotationGroups.findIndex((a) => a.id === action.payload.id);
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
       if (oldIndex > -1) {
-        newState.annotationGroups.splice(oldIndex, 1);
+        const replaced = newState.annotationGroups.splice(oldIndex, 1);
+        replacedAnnotationGroups.push(replaced[0]);
       }
       updateMultiPageGroups(newState.annotationGroups, action.payload);
       state = {
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
-        annotationsSaved: buildAnnotationsSaved([action.payload.id]),
+        annotationsSaved: buildAnnotationsSaved([action.payload.id], replacedAnnotationGroups),
         currentAnnotation: null,
       };
       break;
@@ -180,37 +184,41 @@ export function annotationsReducer(
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
-      const updatedGroups = [...state.annotationGroups];
+      const annotationGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
 
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
+
       action.payload.forEach((saveObject) => {
-        const existingIndex = updatedGroups.findIndex(
+        const existingIndex = annotationGroups.findIndex(
           (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
         );
 
         if (existingIndex > -1) {
           if (saveObject.crudOperation === CrudOperation.delete) {
-            updatedGroups.splice(existingIndex, 1);
+            annotationGroups.splice(existingIndex, 1);
           } else {
-            updatedGroups[existingIndex] = saveObject.annotationGroup;
+            const replaced = annotationGroups[existingIndex];
+            replacedAnnotationGroups.push(replaced);
             savedGroupIds.push(saveObject.annotationGroup.id);
+
+            annotationGroups[existingIndex] = saveObject.annotationGroup;
           }
         } else if (saveObject.crudOperation !== CrudOperation.delete) {
-          updatedGroups.push(saveObject.annotationGroup);
+          annotationGroups.push(saveObject.annotationGroup);
           savedGroupIds.push(saveObject.annotationGroup.id);
         }
       });
 
       state = {
         ...state,
-        annotationGroups: [...updatedGroups],
-        annotationsSaved: buildAnnotationsSaved(savedGroupIds),
+        annotationGroups,
+        annotationsSaved: buildAnnotationsSaved(savedGroupIds, replacedAnnotationGroups),
       };
       break;
     }
     case saveLinkedViewAnnotationsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-      const savedGroupIds: string[] = [];
 
       action.payload.forEach((saveObject) => {
         const existingIndex = updatedGroups.findIndex(
@@ -312,15 +320,20 @@ export function annotationsReducer(
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
       const updatedList = [...state.annotationGroups];
+
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
       const groupIndex = updatedList.findIndex((x) => x.id === group.id);
       if (groupIndex > -1) {
-        updatedList.splice(groupIndex, 1);
+        const replaced = updatedList.splice(groupIndex, 1);
+        replacedAnnotationGroups.push(replaced[0]);
       }
+
       updateMultiPageGroups(updatedList, action.payload);
+
       state = {
         ...state,
         annotationGroups: [...updatedList, action.payload],
-        annotationsSaved: buildAnnotationsSaved([group.id]),
+        annotationsSaved: buildAnnotationsSaved([group.id], replacedAnnotationGroups),
         isAnnotationGroupUpdated: true,
       };
       break;
@@ -668,9 +681,10 @@ export function annotationsReducer(
   return state;
 }
 
-function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotationsSaved'] {
+function buildAnnotationsSaved(groupIds: string[], replacedAnnotationGroups: AnnotationGroup[]): AnnotationsState['annotationsSaved'] {
   return {
     annotationGroupIds: groupIds,
+    replacedAnnotationGroups,
     correlationId: Guid.create().toString(),
   };
 }
