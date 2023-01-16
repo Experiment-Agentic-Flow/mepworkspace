@@ -48,13 +48,15 @@ describe('Search Filter Reducer', () => {
     it('should updated the selected filters with any loaded filters categories that are flagged as expanded', () => {
       const initialState: SearchFilterState = { ...initialFilterState };
       const action = SearchFilterActions.loadFilterCategoriesSuccess({
-        filters: <any>[{ id: 'expanded-filter', expanded: true}, { id: 'non-expanded-filter', expanded: false}],
+        filters: <any>[
+          { id: 'expanded-filter', expanded: true },
+          { id: 'non-expanded-filter', expanded: false },
+        ],
       });
       const newState: SearchFilterState = searchFilterReducer(initialState, action);
 
       expect(newState.selectedFilterKeys).toEqual(['expanded-filter']);
     });
-
   });
 
   describe('loadFilterCategoriesFailed', () => {
@@ -148,42 +150,46 @@ describe('Search Filter Reducer', () => {
   });
 
   describe('non filter actions', () => {
-    [
-      SearchActions.clearState(),
-      SearchProviderActions.searchProviderSelected({ providerId: 'provider-id' }),
-    ].forEach((action) => {
-      describe(`${action.type}`, () => {
-        it('should re-initialize the filter state', () => {
+    [SearchActions.clearState(), SearchProviderActions.searchProviderSelected({ providerId: 'provider-id' })].forEach(
+      (action) => {
+        describe(`${action.type}`, () => {
+          it('should re-initialize the filter state', () => {
+            const initialState: SearchFilterState = {
+              isLoadingFilters: true,
+              filterCategories: [<any>{}],
+              selectedFilterKeys: [''],
+            };
+            const newState = searchFilterReducer(initialState, action);
+
+            expect(newState).toEqual(initialFilterState);
+          });
+        });
+      }
+    );
+
+    describe('categorySearchCancelled / searchTermUpdated', () => {
+      [
+        SearchFilterActions.categorySearchCancelled(),
+        SearchActions.searchTermUpdated({ searchTerm: 'search-term' }),
+      ].forEach((action) => {
+        it('should update the searching flag as NOT in progress', () => {
           const initialState: SearchFilterState = {
+            ...initialFilterState,
             isLoadingFilters: true,
-            filterCategories: [<any>{}],
-            selectedFilterKeys: [''],
           };
           const newState = searchFilterReducer(initialState, action);
-  
-          expect(newState).toEqual(initialFilterState);
+          expect(newState.isLoadingFilters).toBeFalsy();
         });
-      });
-    });
 
-    describe('cancel search', () => {
-      it('should update the searching flag as NOT in progress', () => {
-        const initialState: SearchFilterState = {
-          ...initialFilterState,
-          isLoadingFilters: true,
-        };
-        const newState = searchFilterReducer(initialState, SearchActions.cancelSearch());
-        expect(newState.isLoadingFilters).toBeFalsy();
-      });
+        it('should reset the selected filter keys', () => {
+          const initialState: SearchFilterState = {
+            ...initialFilterState,
+            selectedFilterKeys: ['filter-key'],
+          };
+          const newState = searchFilterReducer(initialState, action);
 
-      it('should reset the selected filter keys', () => {
-        const initialState: SearchFilterState = {
-          ...initialFilterState,
-          selectedFilterKeys: ['filter-key'],
-        };
-        const newState = searchFilterReducer(initialState, SearchActions.cancelSearch());
-
-        expect(newState.selectedFilterKeys).toEqual([]);
+          expect(newState.selectedFilterKeys).toEqual([]);
+        });
       });
     });
   });
