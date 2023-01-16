@@ -113,8 +113,7 @@ test.describe('Element Selector advanced tests', () => {
     await fittingsFilter.click();
     await pageObject.selectFilterItemByName(pageObject.createExactMatch('Tee'));
 
-    const noOfProperties = await pageObject.getNoOfProperties();
-    for (let i = 0; i < noOfProperties; i++) {
+    for (let i = 0; i < noOfProps; i++) {
       const selectPropertyTextBox = await pageObject.getPropertyTextbox(i);
       await expect(selectPropertyTextBox).not.toHaveClass(ClassNames.redBorderClass);
 
