@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
+import { StateService } from '@hcworkspace/spdui/projects/feature';
 import { Observable } from 'rxjs';
 
 @Injectable({

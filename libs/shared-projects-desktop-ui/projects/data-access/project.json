@@ -1,25 +1,25 @@
 {
   "projectType": "library",
-  "sourceRoot": "libs/shared-projects-desktop-ui/projects/data-access/src",
+  "sourceRoot": "libs/spdui/projects/data-access/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared-projects-desktop-ui/projects/data-access/**/*.ts",
-          "libs/shared-projects-desktop-ui/projects/data-access/**/*.html"
+          "libs/spdui/projects/data-access/**/*.ts",
+          "libs/spdui/projects/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/shared-projects-desktop-ui/projects/data-access/src/test.ts",
-        "tsConfig": "libs/shared-projects-desktop-ui/projects/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared-projects-desktop-ui/projects/data-access/karma.conf.js"
+        "main": "libs/spdui/projects/data-access/src/test.ts",
+        "tsConfig": "libs/spdui/projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/spdui/projects/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-projects-desktop-ui-projects-data-access"]
+      "outputs": ["testreports/spdui-projects-data-access"]
     }
   },
   "generators": {
@@ -27,5 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared-projects-desktop-ui", "type:data-access"]
+  "tags": ["scope:spdui", "type:data-access"]
 }

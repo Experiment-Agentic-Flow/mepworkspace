@@ -10,7 +10,7 @@
       ],
       "parserOptions": {
         "project": [
-          "libs/shared-projects-desktop-ui/projects/model/tsconfig.*?.json"
+          "libs/spdui/projects/model/tsconfig.*?.json"
         ]
       },
       "extends": [

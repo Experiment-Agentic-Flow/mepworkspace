@@ -1,26 +1,26 @@
 {
   "projectType": "library",
-  "sourceRoot": "libs/shared-projects-desktop-ui/projects/feature/src",
+  "sourceRoot": "libs/spdui/projects/feature/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared-projects-desktop-ui/projects/feature/**/*.ts",
-          "libs/shared-projects-desktop-ui/projects/feature/**/*.html"
+          "libs/spdui/projects/feature/**/*.ts",
+          "libs/spdui/projects/feature/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/shared-projects-desktop-ui/projects/feature/src/test.ts",
-        "tsConfig": "libs/shared-projects-desktop-ui/projects/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared-projects-desktop-ui/projects/feature/karma.conf.js",
+        "main": "libs/spdui/projects/feature/src/test.ts",
+        "tsConfig": "libs/spdui/projects/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/spdui/projects/feature/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/shared-projects-desktop-ui-projects-feature"]
+      "outputs": ["testreports/spdui-projects-feature"]
     }
   },
   "generators": {
@@ -28,5 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared-projects-desktop-ui", "type:feature"]
+  "tags": ["scope:spdui", "type:feature"]
 }

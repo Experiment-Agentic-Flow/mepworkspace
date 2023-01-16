@@ -1,4 +1,4 @@
-import { SelectedProject } from "@hcworkspace/shared-projects-desktop-ui/projects/model";
+import { SelectedProject } from "@hcworkspace/spdui/projects/model";
 import { projectsQuery } from "./projects.selectors";
 
 describe('SharedProjectsDesktopUiProjects Selectors', () => {
