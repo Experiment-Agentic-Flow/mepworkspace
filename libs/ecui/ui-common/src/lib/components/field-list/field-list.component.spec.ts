@@ -12,15 +12,15 @@ describe('FieldListComponent', () => {
   let component: FieldListComponent;
   let fixture: ComponentFixture<FieldListComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         UiCommonModule
       ]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FieldListComponent);

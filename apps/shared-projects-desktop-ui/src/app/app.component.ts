@@ -8,10 +8,9 @@ import { Subject } from 'rxjs';
 })
 export class AppComponent implements OnDestroy {
   title = 'Projects Desktop';
-  private unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject();
 
-  constructor() 
-  {}
+  constructor(){}
 
   ngOnDestroy(): void {
     this.unsubscribe.next();

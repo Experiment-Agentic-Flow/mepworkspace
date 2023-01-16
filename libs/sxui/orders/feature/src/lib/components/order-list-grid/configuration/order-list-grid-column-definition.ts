@@ -1,3 +1,4 @@
+import { BomCellTemplateComponent } from './../templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './../templates/purchase-order-cell-template.component';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -60,7 +61,11 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
       dataField: 'bomName',
       name: 'bomName',
-      allowSearch: true
+      allowSearch: true,
+      customCellTemplate: {
+        templateName: 'bomTemplate',
+        component: BomCellTemplateComponent
+      }
     });
   }
 

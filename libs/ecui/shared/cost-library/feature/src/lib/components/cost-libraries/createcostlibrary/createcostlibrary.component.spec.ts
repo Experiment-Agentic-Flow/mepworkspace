@@ -16,7 +16,6 @@ import {
   CostLibraryService,
   CostLibraryDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
@@ -37,7 +36,7 @@ describe(CreateCostlibraryComponent.name, () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -59,10 +58,11 @@ describe(CreateCostlibraryComponent.name, () => {
       get loadError$() {
         return of("");
       },
-      loadAll() { }
+      loadAll() { },
+      clearCostLibraryError() { }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -92,7 +92,7 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateCostlibraryComponent);
@@ -130,6 +130,22 @@ describe(CreateCostlibraryComponent.name, () => {
       testFixture.detectChanges();
 
       expect(subject.costLibraries).toBeTruthy();
+
+      spyOnProperty(costLibrariesFacadestub, 'loadError$').and.returnValue(of(undefined));
+      testFixture.detectChanges();
+      expect(subject.showSnackbar).toBeTruthy();
+    });
+
+    it('should check loadError$ observables.', () => {
+      const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
+      spyOnProperty(costLibrariesFacadestub, 'loadError$').and.returnValue(of('error') as any);
+
+      const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
+      const subject = testFixture.componentInstance;
+      const spy= spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
+      testFixture.detectChanges();
+
+      expect(subject.showSnackbar).toBeTruthy();
     });
   });
 

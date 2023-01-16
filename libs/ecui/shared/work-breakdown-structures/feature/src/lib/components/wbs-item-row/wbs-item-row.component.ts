@@ -243,14 +243,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
           if (this.wbsRow.estimate)
             this.wbsItemWasAdded(this.wbsRow.estimate, this.wbsRow.wbs);
 
-          setTimeout(() => {
-            if (this.wbsRow.lastFocusElement && this.wbsRowItem.nativeElement.contains(this.wbsRow.lastFocusElement)) {
-              this.wbsRow.lastFocusElement.focus();
-            }
-          }, 0);
-
           this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'));
-          this.focusName();
         }
 
         this.wbsItemsFacade.clearCreatedWbsItem();
@@ -565,6 +558,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     const wbsTypeLevel = this.wbsTypes[this.wbsRow.levelNumber];
     const wbsVM = new WbsVM();
+    wbsVM.id = FieldUtils.createGuidString();
     wbsVM.wbsType = wbsTypeLevel;
     wbsVM.parentWorkBreakDownId = this.wbsRow.wbs.id;
     wbsVM.parent = this.wbsRow.wbs;
@@ -573,6 +567,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
     wbsRow.editingWbsRowParent = this.wbsRow;
     wbsRow.isRowSelected = true;
+    wbsRow.isNewWbsRow = true;
     wbsRow.levelNumber = this.wbsRow.levelNumber + 1;
     this.wbsRow.children.push(wbsRow);
     this.allWbses.push(wbsRow);

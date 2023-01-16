@@ -26,9 +26,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
 
     //Annotation Properties Data - Imperial
     AnnotationProperties annotationPropertiesImperialCancelUnlinkedAdders = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/VerticalTakeoff/Adders/Imperial.json"))[0];
+    AnnotationProperties updatedUnlinkedAdderValueImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/VerticalTakeoff/Adders/Imperial.json"))[1];
 
     //Annotation Properties Data - Metric
     AnnotationProperties annotationPropertiesMetricCancelUnlinkedAdders = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/VerticalTakeoff/Adders/Metric.json"))[0];
+    AnnotationProperties updatedUnlinkedAdderValueMetric = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/VerticalTakeoff/Adders/Metric.json"))[1];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -201,5 +203,31 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
           break;
       }
     }
+
+    [Then(@"the estimator validates the unlinked length with updated adder via the Annotation Properties Side Panel for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithUpdatedAdderViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+   
+          Assert.Equal(updatedUnlinkedAdderValueImperial.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(annotationPropertiesImperialCancelUnlinkedAdders.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(annotationPropertiesImperialCancelUnlinkedAdders.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(updatedUnlinkedAdderValueMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(annotationPropertiesMetricCancelUnlinkedAdders.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(annotationPropertiesMetricCancelUnlinkedAdders.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+
   }
 }

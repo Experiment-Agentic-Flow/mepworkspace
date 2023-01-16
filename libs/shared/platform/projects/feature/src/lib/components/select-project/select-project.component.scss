@@ -1,58 +1,75 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#modalContainer {
-  padding: 16px;
+:host :ng-deep .project-select.ng-dropdown-panel:not(.ignore-overrides) {
+  //due to a bug with the 'appendTo' functionality of the ng-select that ignores existing overrides
+  //the styles had to be added to the specific class
+
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+  z-index: 10100; /* in front of .dx-overlay-wrapper */
+
+  & .ng-option {
+    white-space: normal;
+
+    &.ng-option-selected {
+      background-color: $col_white;
+      color: $col_blue_dark;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
 }
 
-#modalHeaderContainer {
-  display: flex;
-  justify-content: space-between;
+:host ::ng-deep {
+  .project-select .ng-dropdown-panel .ng-dropdown-footer {
+    padding: 0;
+  }
+
+  /*Override the default behaviour and allow scrollbar*/
+  .project-select .ng-dropdown-panel-items.scroll-host::-webkit-scrollbar {
+    width: 0.4em;
+    display: block;
+    &-track {
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    }
+    &-thumb {
+      background-color: $col_gray_4;
+      outline: 1px solid $col_gray_9;
+    }
+  }
 }
 
-#modalHeader {
-  display: flex;
-  padding-bottom: 3px;
-}
-
-#modalTitle {
+#btnCreateNewProjectOption {
   width: 100%;
-  float: left;
-}
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: $font-weight-regular;
+  height: 40px;
+  color: $col_trimble_gray;
 
-#modalFooter {
-  float: right;
-  margin-top: 6px;
-  margin-bottom: 16px;
-}
+  &:hover {
+    font-weight: $font-weight-semi-bold;
+  }
 
-#cancelButton {
-  margin-right: 8px;
-}
+  & > i {
+    font-size: $font-size-16;
+    padding-right: 2px;
+  }
 
-.theme-radio-label {
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  margin: 0 !important;
-}
-
-.form-group {
-  position: relative;
-  padding-top: 0;
-  margin-top: 0 !important;
-  margin-bottom: 10px !important;
-}
-
-.close-icon-holder {
-  height: 21px;
-  font-size: 21px;
-  padding: 0;
-  color: $col_gray_8;
-  background-color: $col_white;
-  margin-top: 2px;
-}
-
-#projectList {
-  height: 200px;
-  width: 100%;
-  border: 1px solid $col_gray_1;
+  &:active {
+    border: none;
+  }
 }

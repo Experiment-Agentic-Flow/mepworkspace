@@ -19,8 +19,7 @@ export class ResultFilterComponent implements IResultFilterPanelComponent {
   applyResultFiltersClicked() {
     const filterCategories: Array<ResultFilterCategory> = [];
     this.filterCategories.forEach((filterCategory) => {
-      const filterItems = filterCategory.filterItems
-        .filter((filterItem) => filterItem.isSelected);
+      const filterItems = filterCategory.filterItems.filter((filterItem) => filterItem.isSelected);
       if (filterItems.length > 0) {
         filterCategories.push({
           filterKey: filterCategory.filterKey,
@@ -29,7 +28,7 @@ export class ResultFilterComponent implements IResultFilterPanelComponent {
         });
       }
     });
-    this.   resultFiltersApplied.emit(filterCategories);
+    this.resultFiltersApplied.emit(filterCategories);
   }
 
   onFilterItemSelectionChanged() {

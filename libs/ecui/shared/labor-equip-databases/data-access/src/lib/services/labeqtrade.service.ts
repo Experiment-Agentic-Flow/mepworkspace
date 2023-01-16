@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto, MockLabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { CrudServiceStub } from "libs/ecui/twine-persist/src/lib/CrudService";
@@ -66,4 +66,3 @@ export class LabEqTradeServiceStub extends CrudServiceStub {
   getExisitingLabEqTradeData(labEqTradeText: string, id?: string) { return of(undefined); } 
   hardDeleteLabEqTrade(id: string) { return of(undefined) } 
 }
-

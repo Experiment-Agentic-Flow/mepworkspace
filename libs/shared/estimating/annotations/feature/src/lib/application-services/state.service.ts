@@ -4,7 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Observable } from 'rxjs';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
@@ -27,6 +27,7 @@ export abstract class StateService {
   abstract featureAnnotationProperties$: Observable<boolean>;
   abstract featureLayers$: Observable<boolean>;
   abstract featureStyles$: Observable<boolean>;
+  abstract featureSaveOverlays$: Observable<boolean>;
   abstract activeStyleId$: Observable<string>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract activeLayerId$: Observable<string>;
@@ -44,6 +45,8 @@ export abstract class StateService {
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
+  abstract currentAdderOrElevationValue$: Observable<number>;
+  abstract drawingsListFilterText$: Observable<string>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
@@ -53,7 +56,7 @@ export abstract class StateService {
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);
-  abstract updateSelectedMatches(selectedMatches: SelectedMatch[]);
+  abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   abstract canDeleteLinkedAnnotations();
@@ -62,4 +65,6 @@ export abstract class StateService {
   abstract getDrawingsForEstimate(estimateId: string);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
+  abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
+  abstract setDrawingsListFilterText(filteredText: string);
 }

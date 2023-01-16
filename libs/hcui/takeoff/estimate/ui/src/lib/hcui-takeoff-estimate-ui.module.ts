@@ -8,7 +8,6 @@ import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-to
 import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
-import { PriceLaborUnitCellTemplateComponent } from './components/templates/price-labor-unit-cell-template.component';
 import { windowProvider, WindowToken } from './window';
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
 import { FormsModule } from '@angular/forms';
@@ -38,7 +37,6 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
   declarations: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
-    PriceLaborUnitCellTemplateComponent,
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
@@ -50,7 +48,6 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
   exports: [
     TakeoffToolbarComponent,
     DiscountMultiplierCellTemplateComponent,
-    PriceLaborUnitCellTemplateComponent,
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
     MeasureTypeCellTemplateComponent,

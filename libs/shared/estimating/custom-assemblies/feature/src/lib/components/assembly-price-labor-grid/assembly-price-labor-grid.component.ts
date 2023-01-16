@@ -49,17 +49,17 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
       rowRenderingMode: 'virtual',
     });
 
-    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$, this.stateService.isSplitPriceLaborEnabled$])
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([assemblyItems, topazItems, isSplitPriceLaborEnabled]) => {
-        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems, topazItems, isSplitPriceLaborEnabled);
+      .subscribe(([assemblyItems, topazItems]) => {
+        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems, topazItems);
       });
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point
   // so the individual values are used to calculate the totals
   // we have the calculation controller in the estimate item service, needs discussions if this should be used
-  calculatePriceAndLabor(assemblyItems: AssemblyItem[], topazItems: TopazItem[], isSplitPriceLaborEnabled: boolean) {
+  calculatePriceAndLabor(assemblyItems: AssemblyItem[], topazItems: TopazItem[]) {
     let assemblyUnitPrice = 0;
     let assemblyUnitLabor = 0;
 
@@ -69,8 +69,8 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
     }));
 
     for (const item of items) {
-      assemblyUnitPrice += (item.price / (isSplitPriceLaborEnabled? item.priceUnit: item.priceLaborUnit)) * item.quantity;
-      assemblyUnitLabor += (item.labor / (isSplitPriceLaborEnabled? item.laborUnit: item.priceLaborUnit)) * item.quantity;
+      assemblyUnitPrice += (item.price / (item.priceUnit)) * item.quantity;
+      assemblyUnitLabor += (item.labor / (item.laborUnit)) * item.quantity;
     }
 
     return [

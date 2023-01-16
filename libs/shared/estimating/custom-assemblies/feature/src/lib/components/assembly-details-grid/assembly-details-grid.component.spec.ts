@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { StateService } from '../../application-services/state.service';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -34,6 +35,10 @@ describe('AssemblyDetailsGridComponent', () => {
     }),
   } as any;
 
+  const stateServiceStub = MockService(StateService, {
+    access3DViewer$: EMPTY,
+  });
+
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
@@ -48,6 +53,7 @@ describe('AssemblyDetailsGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
@@ -173,7 +179,6 @@ describe('AssemblyDetailsGridComponent', () => {
           itemDescription: 'desc',
           labor: 1,
           price: 3,
-          priceLaborUnit: 23,
           size: '1/2',
           measureType: 'Count',
           hasMateria3DImage: true,
@@ -189,7 +194,6 @@ describe('AssemblyDetailsGridComponent', () => {
           size: '1/2',
           labor: 1,
           price: 3,
-          priceLaborUnit: 23,
           measureType: 'Count',
           hasMateria3DImage: true,
         } as TopazItem,

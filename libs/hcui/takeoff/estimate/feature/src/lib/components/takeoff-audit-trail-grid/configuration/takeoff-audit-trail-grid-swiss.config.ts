@@ -38,7 +38,6 @@ export class TakeoffAuditTrailGridSwissConfig {
       this.columnDefinitions.discountMultiplier,
       this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
-      this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.priceUnit,
       this.columnDefinitions.laborUnit,
       this.columnDefinitions.totalPrice,

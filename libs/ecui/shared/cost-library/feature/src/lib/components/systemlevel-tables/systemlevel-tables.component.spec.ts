@@ -18,7 +18,7 @@ import { UiCommonModule, BsConfirmModalComponent, ConfirmModalData, BaseModalDat
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { WbsComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
+import { WbsComponent } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export const systemWbsesFacadeStub = <any>{
@@ -168,8 +168,8 @@ describe('SystemlevelTablesComponent', () => {
     },
 
   ]
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
         MockComponent(BsDropdownComponent),
@@ -199,7 +199,7 @@ describe('SystemlevelTablesComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemlevelTablesComponent);

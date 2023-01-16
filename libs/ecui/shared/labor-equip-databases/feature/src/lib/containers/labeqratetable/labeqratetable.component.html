@@ -178,6 +178,7 @@
                           <twineworkspace-labeq-base-rate-column-row
                             [row]="baseRateColumnRow"
                             [allRows]="baseRateColumnRows"
+                            [isDisabled]="isDisabledBaseRateRow(indexOfRow)"
                             (rowUpdated)="updateBaseRateColumnRow($event)"
                             (rowDeleted)="deleteBaseRateColumnRow($event)"
                           ></twineworkspace-labeq-base-rate-column-row>                          
@@ -209,6 +210,7 @@
                           <twineworkspace-labeq-user-rate-column-row
                             [row]="userRateColumnRow"
                             [allRows]="userRateColumnRows"
+                            [isDisabled]="isDisabledUserRateRow(indexOfRow)"
                             (rowUpdated)="updateUserRateColumnRow($event)"
                             (rowDeleted)="deleteUserRateColumnRow($event)"
                           ></twineworkspace-labeq-user-rate-column-row>

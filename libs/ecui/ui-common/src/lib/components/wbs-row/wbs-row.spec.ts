@@ -1,7 +1,6 @@
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { WbsRowComponent } from './wbs-row';
 import {
   WbsType as WbsTypeVM,
@@ -41,18 +40,17 @@ describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [WbsRowComponent],
       imports: [FormsModule, HttpClientModule, UiCommonModule],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryItemService, useFactory: () => itemServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsRowComponent);

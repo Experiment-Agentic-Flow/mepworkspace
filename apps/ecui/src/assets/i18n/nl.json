@@ -60,7 +60,8 @@
     "signOutButton": "Afmelden",
     "help": "nl - Help",
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
-    "expandNav": "Het deelvenster Navigatie uitvouwen"
+    "expandNav": "Het deelvenster Navigatie uitvouwen",
+    "alertMessage": "nl - The Parent Tab has been closed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
@@ -98,9 +99,22 @@
   },
   "costItems": {
     "placeHolders": {
+      "labEqDatabase": "nl - Choose",
+      "labEqRateTable": "nl - Choose",
+      "labEqRateTableColumn": "nl - Choose",
       "labEqCrew": "nl - Choose",
-      "labEqPiece": "nl - Choose"
+      "labEqFleet": "nl - Choose"
     }
+  },
+  "labor": {
+    "chooseCrew": "nl - Choose Crew",
+    "crew": "nl - Labor Crew",
+    "database": "nl - Labor Database",
+    "rateTable": "nl - Labor Rate Table",
+    "rateTableColumn": "nl - Labor Rate Table Column",
+    "compositeRate": "nl - Composite Labor Rate",
+    "crewRate": "nl - Crew Labor Rate",
+    "clearAllFields": "nl - Clear All Fields"
   },
   "wbs": {
     "title": "WBS-systeemniveautabel",
@@ -841,7 +855,7 @@
         "Takeoff2D": "nl - 2D Takeoff",
         "pressToLink": "nl - Press to link",
         "linked": "nl - Linked",
-        "emptyStateInnerText":"nl - Select anywhere within an estimate item row to associate dimension variables."
+        "emptyStateInnerText":"nl - Dimension variables associated with selected estimate items will be shown here."
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
@@ -1168,9 +1182,6 @@
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
       "itemTotalsByWbs": "nl - Item Totals By WBS",
-      "numberOfEstimates": "nl - # of estimates in project:",
-      "returnToEstimate": "nl - Return To Project Estimates Page",
-      "changeEstimate": "nl - Change Estimate",
       "projectViews": "nl - Project Views",
       "companyViews": "nl - Enterprise Views"
     },
@@ -1264,10 +1275,15 @@
       "grossUnitCost": "nl - Gross Unit Cost",
       "grossTotal": "nl - Gross Total",
       "costItem_labor_code": "nl - [[costTypeName]] [[displayNameCode]]",
-      "costItem_labor_labeqDatabase": "nl - [[costTypeName]] [[displayNameLabEqDatabase]]",
-      "costItem_labor_labeqRateTable": "nl - [[costTypeName]] [[displayNameLabEqRateTable]]",
-      "costItem_labor_labeqRateTableColumn": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumn]]",
+      "costItem_labor_labEqCrewName": "nl - [[costTypeName]] [[displayNameCode]] Name",
+      "costItem_labor_labEqDatabaseName": "nl - [[costTypeName]] [[displayNameLabEqDatabaseName]]",
+      "costItem_labor_labEqRateTableName": "nl - [[costTypeName]] [[displayNameLabEqRateTableName]]",
+      "costItem_labor_labEqRateTableColumnName": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
       "costItem_equipment_code": "nl - [[costTypeName]] [[displayNameCode]]",
+      "costItem_equipment_labEqFleetName": "nl - [[costTypeName]] [[displayNameCode]] Name",
+      "costItem_equipment_labEqDatabaseName": "nl - [[costTypeName]] [[displayNameLabEqDatabaseName]]",
+      "costItem_equipment_labEqRateTableName": "nl - [[costTypeName]] [[displayNameLabEqRateTableName]]",
+      "costItem_equipment_labEqRateTableColumnName": "nl - [[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
       "costItem_material_conversion": "nl - [[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "nl - [[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "nl - [[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1914,6 +1930,33 @@
     "enterNamePlaceholder": "nl - Enter a Database name",      
     "toggleCards": "nl - Show Tables"    
   },
+  "labEqCrewFleet": {
+    "labor": {
+      "title": "nl - Crew",
+      "checkboxListLabel": "nl - Trades",
+      "membersLabel": "nl - Crew Members",
+      "emptyStateNoRowsTitle": "nl - No Crew Members to display",
+      "emptyStateNoRowsText": "nl - Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "nl - Trade Code",
+        "name": "nl - Trade Name",
+        "quantity": "nl - Quantity"
+      }
+    },
+    "equipment": {
+      "title": "nl - Fleet",
+      "checkboxListLabel": "nl - Pieces",
+      "membersLabel": "nl - Fleet Members",
+      "emptyStateNoRowsTitle": "nl - No Fleet Members to display",
+      "emptyStateNoRowsText": "nl - Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "nl - Piece Code",
+        "name": "nl - Piece Name",
+        "quantity": "nl - Quantity"
+      }
+    }
+  },
+
   "labeqratetable": {
     "panelToolbar": {
       "info": {
@@ -1955,6 +1998,18 @@
     "allEquipment": "nl - All Equipment",
     "title": "nl - Labor Rate Table"
   },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }   
+  },  
 
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",

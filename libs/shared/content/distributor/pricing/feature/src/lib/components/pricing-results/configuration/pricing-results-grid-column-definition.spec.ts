@@ -28,7 +28,7 @@ describe('PricingResultsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'priceLaborUnit',
+        propertyName: 'priceQuantity',
         expected: {
           dataField: 'uom',
           alignment: 'right',

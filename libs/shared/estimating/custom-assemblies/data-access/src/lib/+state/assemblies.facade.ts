@@ -27,6 +27,7 @@ export class AssembliesFacade {
   topazItems$ = this.store.select(assembliesQuery.getTopazItems);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
   isAssemblyMovedSuccessfully$ = this.store.select(assembliesQuery.getIsAssemblyMoved);
+  isCreatorInitialized$ = this.store.select(assembliesQuery.getIsCreatorInitialized);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -62,10 +63,6 @@ export class AssembliesFacade {
 
   loadAssemblyItems(selectedAssemblyId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
-  }
-
-  getAssembly(name: string) {
-    this.store.dispatch(AssembliesActions.getAssembly({ name }));
   }
 
   deleteFolder(folderId: string) {
@@ -118,5 +115,9 @@ export class AssembliesFacade {
 
   moveAssembly(assemblyId: string, destinationFolderId: string) {
     this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, destinationFolderId }));
+  }
+
+  clearInMemoryDatabase() {
+    this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
   }
 }

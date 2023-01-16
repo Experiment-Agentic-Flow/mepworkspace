@@ -10,11 +10,11 @@ import {
 } from '@hcworkspace/ecui/shared/projects/data-access';
 
 describe('SharedProjectsFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [SharedProjectsFeatureModule]
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(new SharedProjectsFeatureModule(new ModalUrlService())).toBeDefined();

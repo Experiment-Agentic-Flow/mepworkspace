@@ -91,6 +91,7 @@ describe('Shared annotations feature transloco scope', () => {
     ];
     const drawingCompare = [
       'title',
+      'savedOverlays',
       'compareButton',
       'cancelButton',
       'manualAlignButton',

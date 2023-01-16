@@ -27,8 +27,8 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { combineLatest, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -42,7 +42,7 @@ import { ToolsService } from '../../services/tools.service';
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
   private detachedWindowSelect = false;
-  private isAlive = true;
+  private unsubscribe$ = new Subject();
 
   foregroundCanvasVisible: boolean;
 
@@ -57,17 +57,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private toolsService: ToolsService
   ) {
     stateService.enableCopyPasteAnnotations$
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((enableCopyPasteAnnotations) => {
         this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
       });
     stateService.enableDetachedWindowSelect$
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((enableDetachedWindowSelect) => {
         this.detachedWindowSelect = enableDetachedWindowSelect;
       });
 
-    stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
+    stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
   }
@@ -109,14 +109,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     let showVerticalLength;
     let showPointText;
-    this.stateService.showSegmentLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedSegmentLength) => {
+    this.stateService.showSegmentLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSegmentLength) => {
       this.canvasManager.setShowSegmentLength(selectedSegmentLength);
     });
-    this.stateService.showVerticalLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedVerticalLength) => {
+    this.stateService.showVerticalLength$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedVerticalLength) => {
       showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
     });
 
-    this.stateService.showPointText$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedPointText) => {
+    this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
       showPointText = selectedPointText === PointTexts.showAlways;
       this.canvasManager.togglePointText(showPointText);
     });
@@ -148,7 +148,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     this.canvasManager.init(this.options);
 
-    this.annotationReverter.annotationsReverted$.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
+    this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.canvasManager.clearSelection();
       this.canvasManager.bindConnectedObjects();
       this.canvasManager.bindObjectDecorations();
@@ -156,16 +156,16 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     this.canvasManager.changeMode({ name: MODES.select });
 
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedStyle) => {
+    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
       this.canvasManager.changeToolProperties(selectedStyle);
     });
 
-    this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
+    this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
       this.isCrosshairEnabled = status;
     });
 
     combineLatest([this.activeCanvasService.nextTakeoff$, this.activeCanvasService.takeoffEditingDisabled$])
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([nextTakeOff, takeoffToolsDisabled]) => {
         if (this.detachedMode) {
           return;
@@ -203,7 +203,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
     this.canvasManager.teardown();
   }
 
@@ -241,7 +241,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         } else {
           const from = JSON.stringify(changedProp.previousValue);
           log.push(`${propName} changed from ${from} to ${to}`);
-          // console.log(log);
         }
         if (propName === 'canvasCommand') {
           if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
@@ -284,7 +283,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
     this.changeLog.push(log.join(', '));
-    // do something with the command log
   }
 
   // switch tool commands to activate the correct canvas behavior
@@ -310,6 +308,24 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           if (command.command === COMMAND.addToRun) {
             this.addToRun();
           }
+
+          if (command.command === COMMAND.drawingCompare) {
+            if (command.commandArgs !== undefined) {
+              this.isInDrawingCompareMode = command.commandArgs;
+            } else {
+              this.isInDrawingCompareMode = !command.state;
+            }
+            this.canvasManager.setDrawingCompareMode(this.isInDrawingCompareMode);
+            if (!this.isInDrawingCompareMode) {
+              const callbackEvent: CanvasCallback = {
+                name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
+                type: CANVAS_CALLBACK_TYPE.notify,
+                data: undefined,
+              };
+              this.notificationEvent.emit(callbackEvent);
+            }
+          }
+
           break;
         default:
           console.log('No handler for tool.type: ' + command.type);
@@ -318,7 +334,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleTool(canvasCommand: CanvasCommand) {
+  private toggleTool(canvasCommand: Pick<CanvasCommand, 'command' | 'state' | 'tool' | 'commandsCombo'>) {
+    if (canvasCommand.commandsCombo) {
+      canvasCommand.commandsCombo.forEach((command) => {
+        this.toggleTool({
+          command,
+          state: canvasCommand.state,
+          tool: canvasCommand.tool,
+        });
+      });
+      return;
+    }
+
     switch (canvasCommand.command) {
       case COMMAND.toggleAnnotations:
         this.toggleAnnotations(!canvasCommand.state);

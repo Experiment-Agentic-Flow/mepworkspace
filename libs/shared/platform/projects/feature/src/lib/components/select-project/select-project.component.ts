@@ -1,10 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import { Subject } from 'rxjs';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { DialogRef } from '@ngneat/dialog';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { take } from 'rxjs/operators';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import cloneDeep from 'lodash/cloneDeep';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-select-project',
@@ -12,36 +11,28 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
   styleUrls: ['./select-project.component.scss'],
 })
 export class SelectProjectComponent implements OnInit {
-  private unsubscribe$ = new Subject();
-  selectProjectForm: FormGroup;
-  activeAccountOptions: { key: string; value: any }[];
-  currentActiveAccountOption: string;
-  showBusy = false;
-  selectedProject: ProjectResponse = undefined;
+  @ViewChild('projectSelector') projectSelector: NgSelectComponent;
 
-  constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef, projectsFacade: ProjectsFacade) {
-    projectsFacade.selectedProject$.pipe(take(1)).subscribe((project) => (this.selectedProject = project));
-  }
+  @Input() selectedProject: ProjectResponse;
+  @Output() newProjectOptionClicked: EventEmitter<boolean> = new EventEmitter();
+  @Output() selectionChanged: EventEmitter<ProjectResponse> = new EventEmitter();
+  projects: ProjectResponse[];
 
-  ngOnInit() {
-    this.setupSelectProjectForm();
-  }
+  constructor(private projectsFacade: ProjectsFacade) {}
 
-  setupSelectProjectForm() {
-    this.selectProjectForm = this.formBuilder.group({
-      selectProjectInput: '',
+  ngOnInit(): void {
+    this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
+      const projectsCopy = cloneDeep(projects);
+      this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
     });
   }
 
-  onSubmitForm() {
-    this.dialogRef.close({ projectId: this.selectedProject?.id });
+  onSelectionChanged(event) {
+    this.selectionChanged.emit(event);
   }
 
-  onCancelForm() {
-    this.dialogRef.close(undefined);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
+  onCreateNewProjectOptionClicked() {
+    this.newProjectOptionClicked.emit();
+    this.projectSelector.close();
   }
 }

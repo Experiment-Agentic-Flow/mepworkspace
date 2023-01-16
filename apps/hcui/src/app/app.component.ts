@@ -3,7 +3,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,6 +16,7 @@ import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({
   selector: 'mep-app',
@@ -37,7 +38,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private assembliesFacade: AssembliesFacade
   ) {}
 
   ngOnInit(): void {
@@ -114,6 +116,17 @@ export class AppComponent implements OnInit, OnDestroy {
     this.licenseFacade.featureDevBreadcrumbs$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+
+    const license$ = this.licenseFacade.license$;
+    this.licenseFacade.featureFlagData$
+      .pipe(withLatestFrom(license$), takeUntil(this.unsubscribe$))
+      .subscribe(([featureData, license]) => {
+        if (featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1) {
+          //we have to call clearInMemoryDatabase to ensure isCreatorInitialized is one false and is not loaded from local storage
+          //on the case we duplicate the application tab
+          this.assembliesFacade.clearInMemoryDatabase();
+        }
+      });
   }
 
   ngOnDestroy(): void {

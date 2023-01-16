@@ -521,7 +521,7 @@ export class ToolsService implements OnDestroy {
   /**
    * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
    */
-   getTakeoffTools(detached = false) {
+  getTakeoffTools(detached = false) {
     const tools: CanvasCommand[] = [];
 
     if (this.enableAreaTool) {
@@ -605,14 +605,16 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.cancelRun);
     tools.push(this.toolsProvider.copy);
     tools.push(this.toolsProvider.paste);
-    tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.undo);
     tools.push(this.toolsProvider.disconnect);
-    !detached && tools.push(this.toolsProvider.autoCountSearchTool);
-    tools.push(this.toolsProvider.addToRun);
+    tools.push(this.toolsProvider.uncount);
+    tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.togglePolarOverride);
+      tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     }
+    !detached && tools.push(this.toolsProvider.autoCountSearchTool);
+    tools.push(this.toolsProvider.addToRun);
     !detached && tools.push(this.toolsProvider.nextDrawing);
     !detached && tools.push(this.toolsProvider.previousDrawing);
     !detached && tools.push(this.toolsProvider.previouslySelectedDrawing);
@@ -628,6 +630,7 @@ export class ToolsService implements OnDestroy {
 
   getDrawingTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
@@ -636,17 +639,20 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.measurementSummary);
     }
     tools.push(this.toolsProvider.downloadActiveDrawing);
+
     return tools;
   }
 
   getDebugTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
-    if(this.enableRenderPDFOnCanvas) {
-      tools.push(this.toolsProvider.renderPDFOnCanvas)
+    if (this.enableRenderPDFOnCanvas) {
+      tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
+
     return tools;
   }
 
