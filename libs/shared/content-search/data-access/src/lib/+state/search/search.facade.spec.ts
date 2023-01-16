@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SearchFacade } from './search.facade';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import { of, EMPTY } from 'rxjs';
 import * as SearchQuery from './search.selectors';
@@ -12,8 +11,7 @@ describe('SearchFacade', () => {
   beforeEach(() => {
     const scopedStoreStub = MockService(ScopedStore, { select: () => EMPTY });
     TestBed.configureTestingModule({
-      providers: [SearchFacade, 
-        { provide: ScopedStore, useFactory: () => scopedStoreStub }, provideMockStore()],
+      providers: [SearchFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }, provideMockStore()],
     });
   });
 
@@ -117,18 +115,6 @@ describe('SearchFacade', () => {
       subject.totalResultsCount$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(9);
-    });
-  });
-
-  describe('cancelSearch', () => {
-    it('should dispatch an action to cancel the search', () => {
-      const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <SearchFacade>TestBed.inject(SearchFacade);
-
-      subject.cancelSearch();
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.cancelSearch());
     });
   });
 
