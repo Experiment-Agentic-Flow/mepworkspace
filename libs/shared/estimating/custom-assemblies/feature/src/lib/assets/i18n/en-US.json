@@ -88,5 +88,7 @@
     "invalidFolderName": "You entered an invalid name",
     "uniqueFolderNameRequired": "Unique folder name is required"
   },
-  "noDataText": "There are no items to display."
+  "noDataText": "There are no items to display.",
+  "deleteConfirmButtonText": "Delete",
+  "deleteCancelButtonText": "Cancel"
 }

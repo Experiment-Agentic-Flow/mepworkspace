@@ -49,12 +49,11 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
-import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
+//import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
 
 import {
   ConditionCriteria,
   ConditionInfo,
-  DataEntryMode,
   DataType,
   DisplayCategory,
   FieldPath,
@@ -72,10 +71,14 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
+  ChooseBoxComponent,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
+  IsChoosable,
   PanelToolbarItem,
+  TitleBarMode,
+  TitleBarService,
   ViewGroupRow,
 } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
@@ -478,6 +481,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private wbsItemNotifier: WbsItemNotifier,
     private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
+    private titleBarService: TitleBarService,    
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     public readonly clipboard: SpreadsheetClipboard,
@@ -1081,7 +1085,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {
       if (estimates && estimates.length > 0 && this.estimate && this.estimate.projectId) {
         const projectEstimates = estimates.filter((item) => item.projectId === this.estimate.projectId);
+        /*
         this.sharedEstimateService.setMepEstimates(projectEstimates);
+        */
+        if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+          this.titleBarService.setAllTitleBarItems(projectEstimates);
+      }
+    });
+
+    this.titleBarService.selectedId$.subscribe((id) => {
+      if (id) {
+        if (this.sidePanel && this.sidePanel.isVisible) {
+          this.selectedEstimateLoading = true;
+          this.onCloseSidePanel();
+        }
+        this.getEstimateData();
       }
     });
 
@@ -1184,6 +1202,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   resetForEstimate() {
+    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+      this.titleBarService.setTitleBarItem(undefined);    
+
     this.sharedEstimateService.setEstimate(undefined);
     this.transition.setCostTypes(undefined);
     this.transition.setKeyQuantityTypes(undefined);
@@ -1351,6 +1372,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimateStatusBar.costTypes = costTypes;
 
     this.sharedEstimateService.setEstimate(this.estimate);
+    this.titleBarService.titleBarMode = TitleBarMode.Estimate;
+    this.titleBarService.setTitleBarItem(this.estimate);
     this.transition.setEstimates(this.estimate, this.mepEst);
     this.wbsChooser.estimate = this.estimate;
 
@@ -1721,6 +1744,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+      this.titleBarService.clear();
+
     this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
 
@@ -2337,6 +2363,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const view = this.viewState.getViewInfo();
 
     let pinned = {type: view.type, name: view.name};
+    let pinnedViews = [];
 
     switch (op) {
       case ViewInfoOperations.Save:
@@ -2347,19 +2374,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
       case MoreKeys.Pin:
         if (this.userAppData.value.settings.Views.PinnedViews) {
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned);
-        } else {
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey] = [];
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned)
-        }
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+        } 
+         pinnedViews.push(pinned);
+         this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       case MoreKeys.UnPin:
         if (this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
           let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type);
-          this.userAppData.value.settings.Views.PinnedViews.remove(pinnedView);
+          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+          pinnedViews.remove(pinnedView);
         }
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+        this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       default:
         this.viewPopup.init(op, view, this.views);
@@ -2834,6 +2860,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   updateEstimate(data: { fieldName: string; oldValue: any }) {
     if (data.fieldName === "name") {
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+        this.titleBarService.updateTitleBarItemName(this.estimate.id, this.estimate.name);    
+
       this.mepEst.name = this.estimate.name;
       this.sharedEstimateService.updateEstimateName(this.mepEst.id, this.mepEst.name);
       this.transition.updateEstimate();
@@ -3090,10 +3119,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.takeoffCalculator.takeoffCalculatorState.result.unit,
           this.takeoffCalculator.takeoffCalculatorState.result.value
         );
-        this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
-          pass.values.push(new PassValue(value.name, value.unit, value.value));
-        });
-
+        if (this.takeoffCalculator.takeoffCalculatorState.values) {
+          this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
+            pass.values.push(new PassValue(value.name, value.unit, value.value));
+          });
+        }
+        
         trackableChangeUpdate.fromValues["pass"] = pass;
 
         this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
@@ -3207,7 +3238,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const chooseBoxData = this.wbsChooser.getChooseBoxData(item, fieldName, value);
 
       //initialize the choose box
-      this.chooseBox.initialize(chooseBoxData, true);
+      if (this.chooseBox && this.chooseBox.initialize)
+        this.chooseBox.initialize(chooseBoxData, true);
+
       this.chooseModal.show();
     }
   }
@@ -3388,8 +3421,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     } else if (isLaborCrewField) {
       const labeqdb = cit.costItem.labEqDatabaseId ? this.chooseCrewComponent.state.allDatabases.find(db => db.id === cit.costItem.labEqDatabaseId) : undefined;
       const labeqDbName = labeqdb ? labeqdb.name : "";
-      this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
-      this.chooseCrewComponent.showSelectedValues();
+      if (this.chooseCrewComponent.state) {
+        this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
+        this.chooseCrewComponent.showSelectedValues();
+      }
       this.chooseCrewDialog.show();
     }
   }
