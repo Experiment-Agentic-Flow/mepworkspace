@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ModuleWithProviders, NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -29,6 +29,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 import { AssembliesGuard } from './services/assemblies.guard';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 @NgModule({
   imports: [
     CommonModule,
@@ -76,4 +77,11 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SharedAssembliesFeatureModule {}
+export class SharedAssembliesFeatureModule {
+  static forRoot(config: AssembliesFeatureConfig): ModuleWithProviders<SharedAssembliesFeatureModule> {
+    return {
+      ngModule: SharedAssembliesFeatureModule,
+      providers: [{ provide: AssembliesFeatureConfig, useValue: config }],
+    };
+  }
+}

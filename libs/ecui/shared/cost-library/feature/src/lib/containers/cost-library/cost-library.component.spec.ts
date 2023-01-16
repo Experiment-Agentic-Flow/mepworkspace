@@ -20,6 +20,7 @@ import {
   CostCenterService,
   CostLibraryConfig,
   CostLibrariesFacade,
+  AssemblyDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -82,6 +83,8 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { ElementRef } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
+import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -403,6 +406,7 @@ describe(CostLibraryComponent.name, () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+        KeyQuantityTypeServiceStub.provide(),
       ],
     }).compileComponents();
   });
@@ -436,6 +440,9 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.panelCostCentersEditor = new TextInputComponent(null);
     localStorage.setItem('selectedFeature', 'libraries');
+
+    let assembliesFacade = TestBed.inject(AssembliesFacade);
+    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, null, null, null);
     fixture.detectChanges();
   });
 
@@ -1547,7 +1554,30 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('on items Import Ok clicked ', () => {
+    let assembliesFacade = TestBed.inject(AssembliesFacade);
+    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, null, null, null);
+
     const spy = spyOn(component, 'reloadItems');
+    libraryDto.items = [];
+    libraryDto.items.push(itemDto);
+
+    const assembly = new AssemblyDto();
+    assembly.id = '1';
+    
+    const spy1 = spyOn(TestBed.inject(CostLibraryService), 'getLibraryForSpreadsheet').and.returnValue(
+      of(libraryDto) as any
+    );
+
+    spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos) as any);
+    spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos) as any);
+    spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      of(systemCostTypes) as any
+    );
+    spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([assembly]) as any);
+    spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
+    spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
+    
+    expect(component.assembliesContainerComponent).toBeDefined();
     component.itemsImportOk();
     expect(spy).toHaveBeenCalled();
   });
