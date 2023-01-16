@@ -795,7 +795,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
     for (const value of this.selectedItems) {
       const key = value.property;
-      if (key in this.commonProperties && value.selectedValue.value !== this.commonProperties[key]) {
+      if(!(key in this.commonProperties)){
+        return true;
+      }
+      if (value.selectedValue.value !== this.commonProperties[key]) {
         return true;
       }
     }
