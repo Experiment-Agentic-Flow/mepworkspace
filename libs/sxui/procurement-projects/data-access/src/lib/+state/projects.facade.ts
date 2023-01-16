@@ -15,6 +15,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
   boms$ = this.store.select(projectsQuery.getBoms);
+  bom$ = this.store.select(projectsQuery.getBom);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
 
   loadProjectDistributors(distributors: MyDistributor[]) {
@@ -23,6 +24,10 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   deleteProjectDistributor(relationshipId: string) {
     this.store.dispatch(SxuiProjectsActions.deleteProjectDistributor(relationshipId));
+  }
+
+  loadBom(bomId: string) {
+    this.store.dispatch(SxuiProjectsActions.loadBom({ bomId }));
   }
 
   loadBoms(projectId: string) {

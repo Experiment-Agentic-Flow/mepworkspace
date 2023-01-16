@@ -8,6 +8,7 @@ import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchRe
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { StateService } from '../application-services/state.service';
+import { Guid } from 'guid-typescript/dist/guid';
 @Injectable({
   providedIn: 'root',
 })
@@ -47,11 +48,29 @@ export class AssemblyLibrarySearchService {
     mappedData.assemblyId = file.id;
     mappedData.name = file.assetName;
     mappedData.assemblyType = file.assetType;
-    mappedData.path = file.path;
+    mappedData.path = this.pruneAssemblyFolderPath(file.path);
     mappedData.downloadUrl = file.downloadUrl;
     mappedData.components = [];
 
     return mappedData;
+  }
+
+  pruneAssemblyFolderPath(path: string): string {
+    const assembliesIndex = path.indexOf("assemblies/");
+    let prunedPath = path;
+
+    // Everything 'assemblies/' and before is information not useful to user and could confuse
+    if(assembliesIndex > -1) {
+      prunedPath = path.substring(assembliesIndex + 11);
+    }
+    
+    // Final element in path is Guid that means nothing to most users
+    const nameIndex = prunedPath.lastIndexOf("/");
+    if(nameIndex > -1) {
+      prunedPath = prunedPath.substring(0, nameIndex);
+    }
+    
+    return prunedPath;
   }
 
   getAssemblyDetails(assemblyId): Observable<any> {

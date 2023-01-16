@@ -1,4 +1,5 @@
 using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -16,15 +17,18 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
 
     public CopyPasteUnlinkedLengthAnnotationFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasContextMenuHelper canvasContextMenuHelper
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
     }
 
     [When(@"the estimator copy and pastes the annotation on the same drawing by context menu")]
@@ -35,6 +39,15 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
     }
 
+    [When(@"the estimator copy and pastes the unlinked length annotation on different drawing")]
+    public void WhenTheEstimatorCopyAndPastesTheUnlinkedLengthAnnotationOnDifferentDrawing()
+    {
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+    }
 
   }
 }
