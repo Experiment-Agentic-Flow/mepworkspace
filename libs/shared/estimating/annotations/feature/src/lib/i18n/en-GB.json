@@ -165,7 +165,10 @@
     "errorNotification": {
       "unsuccessful": "The drawing compare process was not successful. Please try again."
     },
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "noSavedOverlays": "No Saved Overlays",
+    "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
+    "compareDrawings": "Compare Drawings"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",

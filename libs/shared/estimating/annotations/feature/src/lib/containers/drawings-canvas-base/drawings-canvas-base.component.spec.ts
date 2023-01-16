@@ -69,6 +69,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -349,6 +350,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
         MockDirective(SpinnerDirective),
+        MockDirective(AutoSelectDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
@@ -929,7 +931,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = 'Elevation';
+        component.adderElevationMode = "Elevation";
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -939,7 +941,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = 'Elevation';
+        component.adderElevationMode = "Elevation";
         component.adderOrElevationValue = null;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -949,7 +951,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = 'Elevation';
+        component.adderElevationMode = "Elevation";
         component.adderOrElevationValue = 0;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -959,7 +961,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = 'Adder';
+        component.adderElevationMode = "Adder";
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -4073,6 +4075,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
     });
+
+    it('should set isAutoCountSearchPopupShown to false', () => {
+      component.onCloseAutoCountSearchPattern(undefined);
+
+      expect(component.isAutoCountSearchPopupShown).toEqual(false);
+    });
   });
 
   describe('onEditPrimarySearch', () => {
@@ -5281,6 +5289,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
+    });
+  });
+
+  describe('onShown', () => {
+    it('should set isAutoCountSearchPopupShown to true', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      popup.onShown.emit();
+
+      expect(component.isAutoCountSearchPopupShown).toEqual(true);
     });
   });
 });

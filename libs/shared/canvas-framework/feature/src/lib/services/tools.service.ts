@@ -630,6 +630,7 @@ export class ToolsService implements OnDestroy {
 
   getDrawingTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
@@ -638,17 +639,20 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.measurementSummary);
     }
     tools.push(this.toolsProvider.downloadActiveDrawing);
+
     return tools;
   }
 
   getDebugTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
     if (this.enableRenderPDFOnCanvas) {
       tools.push(this.toolsProvider.renderPDFOnCanvas);
     }
+
     return tools;
   }
 
