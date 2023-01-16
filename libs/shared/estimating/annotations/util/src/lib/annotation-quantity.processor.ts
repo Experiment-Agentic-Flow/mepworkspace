@@ -1,17 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
 import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
-import groupBy from 'lodash/groupBy';
 import { AnnotationsConstants } from './config/annotation-constants';
+
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
   constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false) {
+  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
     if (this.annotationObjectInfo.isMultiPageRun(annotationGroup)) {
       const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
 
@@ -29,7 +30,6 @@ export class AnnotationQuantityProcessor {
         countedSegments: multiPageQuantities.countedSegments + currentRunQuantities.countedSegments,
         totalLength: Number((multiPageQuantities.totalLength + currentRunQuantities.totalLength).toFixed(2)),
         countedLength: Number((multiPageQuantities.countedLength + currentRunQuantities.countedLength).toFixed(2)),
-        adderCounts: multiPageQuantities.adderCounts.concat(currentRunQuantities.adderCounts),
         totalArea: multiPageQuantities.totalArea + currentRunQuantities.totalArea,
       };
     } else {
@@ -38,16 +38,7 @@ export class AnnotationQuantityProcessor {
     }
   }
 
-  private getGroupQuantitiesFromAllCounts(annotationGroup: AnnotationGroup): {
-    totalCount: number;
-    countedCount: number;
-    totalSegments: number;
-    countedSegments: number;
-    totalLength: number;
-    countedLength: number;
-    adderCounts: number[];
-    totalArea: number;
-  } {
+  private getGroupQuantitiesFromAllCounts(annotationGroup: AnnotationGroup): Quantities {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -55,7 +46,6 @@ export class AnnotationQuantityProcessor {
     let totalSegments = 0;
     let totalArea = 0;
     let countedSegments = 0;
-    const adderCounts: number[] = [];
 
     const allCounts = annotationGroup.annotations.find((annotation) => annotation.multiDrawingLink).multiDrawingLink
       .allCounts;
@@ -81,12 +71,11 @@ export class AnnotationQuantityProcessor {
       countedSegments,
       totalLength,
       countedLength,
-      adderCounts,
       totalArea,
     };
   }
 
-  getQuantities(annotations: Annotation[]) {
+  getQuantities(annotations: Annotation[]): Quantities {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -94,18 +83,22 @@ export class AnnotationQuantityProcessor {
     let totalSegments = 0;
     let totalArea = 0;
     let countedSegments = 0;
-    let hasAdders = false;
-    const adderCounts: number[] = [];
-    let i = 0;
     annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
     annotations.forEach((thisObject, i) => {
       const hasLength = thisObject.length && thisObject.length > 0;
       let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
-      const isConnectedPoint =
-        thisObject.type === AnnotationsConstants.TYPE.circle &&
-        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
 
-      if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
+      const isCountGroup =
+        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup ||
+        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.searchResults;
+      const isConnectedLine = thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+      const isCircle = thisObject.type === AnnotationsConstants.TYPE.circle;
+      const isLine = thisObject.type === AnnotationsConstants.TYPE.line;
+
+      const isConnectedLinePoint = isCircle && isConnectedLine;
+
+      if (isConnectedLine && !thisObject.type.endsWith('line')) {
         addCountedLength = false;
       }
 
@@ -120,7 +113,7 @@ export class AnnotationQuantityProcessor {
 
       //only start counting elevation at the second circle
       if (i >= 2) {
-        if (isConnectedPoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
+        if (isConnectedLinePoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
           let delta = 0;
           if (annotations.length > 2) {
             delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
@@ -138,32 +131,25 @@ export class AnnotationQuantityProcessor {
         }
       }
 
-      if (isConnectedPoint && thisObject.adder && thisObject.adder > 0) {
-        hasAdders = true;
-        if (adderCounts[thisObject.adder]) {
-          adderCounts[thisObject.adder] += thisObject.adder;
-        } else {
-          adderCounts[thisObject.adder] = thisObject.adder;
-        }
-
+      if (isConnectedLinePoint && thisObject.adder && thisObject.adder > 0) {
         totalLength += thisObject.adder;
         countedLength += thisObject.adder;
       }
 
-      if (thisObject.type === 'circle') {
+      if (isCircle) {
         totalCount++;
         if (thisObject.counted) {
           countedCount++;
         }
       }
-      if (thisObject.type === 'line') {
+      if (isLine) {
         totalSegments++;
         if (thisObject.counted) {
           countedSegments++;
         }
       }
 
-      if (!isConnectedPoint && thisObject.area > 0) {
+      if (!isConnectedLinePoint && !isCountGroup && thisObject.area > 0) {
         totalArea += thisObject.area;
       }
     });
@@ -180,8 +166,29 @@ export class AnnotationQuantityProcessor {
       countedSegments,
       totalLength: Number(totalLength.toFixed(2)),
       countedLength: Number(countedLength.toFixed(2)),
-      adderCounts,
       totalArea: Number(totalArea.toFixed(2)),
     };
   }
+
+  areQuantitiesEqual(a: Quantities, b: Quantities) {
+    return (
+      a.totalCount === b.totalCount &&
+      a.countedCount === b.countedCount &&
+      a.totalSegments === b.totalSegments &&
+      a.countedSegments === b.countedSegments &&
+      a.totalLength === b.totalLength &&
+      a.countedLength === b.countedLength &&
+      a.totalArea === b.totalArea
+    );
+  }
+}
+
+interface Quantities {
+  totalCount: number;
+  countedCount: number;
+  totalSegments: number;
+  countedSegments: number;
+  totalLength: number;
+  countedLength: number;
+  totalArea: number;
 }

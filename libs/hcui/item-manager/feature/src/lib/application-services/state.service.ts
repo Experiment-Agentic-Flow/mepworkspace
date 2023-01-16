@@ -12,5 +12,4 @@ export abstract class StateService {
   abstract improveIndustrySelectionEnabled$: Observable<boolean>;
   abstract customerId$: Observable<string>;
   abstract accessCraftTableEnabled$: Observable<boolean>;
-
 }

@@ -11,7 +11,9 @@ import {
   TableValidateInputField,
   TableGetRowInfo,
   FindState,
-  FindCommandNames
+  FindCommandNames,
+  TitleBarService,
+  TitleBarMode
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 import { KeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
@@ -36,10 +38,12 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   keyQuantityTypesLoaded: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;
-
+  disableCreateButton: boolean;
+  
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
   showSpace = false;
+  showTitleInTitleBar = true;
 
   moreMenuItems: DropdownItem[] = [];  
   validateInputField: TableValidateInputField;
@@ -47,6 +51,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   constructor(
       public keyQuantityTypeService: KeyQuantityTypeService,
       private readonly snackbarService: SnackbarService,
+      private titleBarService: TitleBarService,
       private translation: TranslocoService
   ) {
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -59,6 +64,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.findState = new FindState(translation);
       this.initializeFindState(this.findState);
       this.initializeEmptyState();
+      this.setupTitleBarItem();
   }
 
   initializeFindState(findState: FindState) {
@@ -112,6 +118,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   ngOnDestroy(): void {
       this.translationLanguageChanged.destroy();
       this.snackbarService.clearEntry();
+      this.titleBarService.clear();
   }
 
   ngAfterViewChecked() {
@@ -122,11 +129,20 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       return this.translation.translate("keyQuantityTypes." + key);
   }
 
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("keyQuantityTypes.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
   languageChanged() {
       this.setBreadcrumbs();
       this.createColumnInfos(); 
       this.loadMemberMoreMenuItems();  
       this.initializeEmptyState();
+      this.setupTitleBarItem();
   }
 
   loadMemberMoreMenuItems() {
@@ -285,5 +301,13 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.breadcrumbItems.push(
           BreadcrumbItem.createLabelItem(this.translation.translate("keyQuantityTypes.breadcrumbTableName"))
       );
+  }
+
+  disableTableCreateButton(isErrorExists: boolean) {
+    if (isErrorExists) {
+      this.disableCreateButton = true;
+    } else if (!isErrorExists) {
+      this.disableCreateButton = false;
+    }
   }
 }
