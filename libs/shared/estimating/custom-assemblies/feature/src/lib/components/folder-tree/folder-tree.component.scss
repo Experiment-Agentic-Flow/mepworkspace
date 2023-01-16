@@ -59,21 +59,21 @@ input:placeholder-shown {
 }
 
 :host ::ng-deep span{
-   color: #959595;
+   color: $col_gray_6;
 }
 
 ::ng-deep .dx-sortable-clone.dx-sortable-dragging{
   .dx-treelist-rowsview .dx-row > td {
-    background-color: #e6e6e6;
-    color:#333;
+    background-color: $col_gray_1;
+    color:$col_trimble_gray;
     border: none;
   }
 
   .dx-treelist-rowsview.dx-treelist-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated.dx-fixed-columns{
-    background-color: #e6e6e6;
+    background-color: $col_gray_1;
   }
 
   span{
-    color: #959595;
+    color: $col_gray_6;
   }
 }

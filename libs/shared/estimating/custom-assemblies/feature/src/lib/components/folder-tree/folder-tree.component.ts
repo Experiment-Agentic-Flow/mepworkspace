@@ -134,8 +134,37 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowCollapsed(e) {
-    this.treeList.instance.deselectAll();
+    const selectedRowData = this.treeList.instance.getSelectedRowsData();
+    if (selectedRowData[0]) {
+      if (selectedRowData[0].id === e.key) {
+        return;
+      }
+      const isParent = this.isParentForNode(e.key, selectedRowData[0].parentId);
+      if (isParent) {
     this.treeList.instance.selectRows(e.key, true);
+        this.treeList.instance.deselectRows(selectedRowData[0].id);
+      }
+    }
+  }
+
+  isParentForNode(collapsedId, parentId) {
+    let found = false;
+    if (parentId === collapsedId) {
+      found = true;
+    }
+    while (!found) {
+      if (parentId) {
+        const parentNode = this.treeList.instance.getNodeByKey(parentId);
+        parentId = parentNode.data?.parentId;
+        if (parentNode.data?.id === collapsedId) {
+          found = true;
+          break;
+        }
+      } else {
+        break;
+      }
+    }
+    return found;
   }
 
   setToolbarItems() {
@@ -179,8 +208,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowExpanding(treeFolder) {
-    this.treeList.instance.deselectAll();
-    this.treeList.instance.selectRows(treeFolder.key, true);
     this.assembliesFacade.loadFolders(treeFolder.key);
   }
 
