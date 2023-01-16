@@ -37,7 +37,7 @@ describe(WbsItemsSpreadsheetRowCellCommandExecuter.name, () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+            imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         }).compileComponents();
     });
 

@@ -85,7 +85,7 @@ describe('AddTakeoffComponent', () => {
           FormsModule,
           DevextremeTestDoublesModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
           NgSelectModule,
         ],
         declarations: [AddTakeoffComponent],

@@ -99,7 +99,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     WjGridModule,
     WjInputModule,
     TwineSpreadsheetModule,

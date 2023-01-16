@@ -41,7 +41,7 @@ describe('ApplyDiscountComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective, FinallaborcalculatorMockComponent],
-      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ApplyDiscountComponent,

@@ -133,7 +133,7 @@ describe(LabEqRateTableComponent.name, () => {
         HttpClientModule,
         TwineSpreadsheetModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       providers: [
