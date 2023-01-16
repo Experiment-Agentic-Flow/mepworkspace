@@ -45,6 +45,12 @@
     "successDeleteItem": "Item was deleted from assembly",
     "failureDeleteItem": "Item was not deleted from assembly"
   },
+  "assembliesBuilder": {
+    "closeDialogTitle": "Leave?",
+    "closeDialogMessage": "Your work will not be saved",
+    "closeDialogLeaveButton": "Yes, Leave",
+    "closeDialogStayButton": "Stay"
+  },
   "assembliesContentSearch": {
     "library": "Library",
     "addButtonText": "Add",

@@ -121,6 +121,14 @@ export class TreeViewComponent implements OnInit {
         this.firstSelectablePropsLoad = false;
       }
     });
+
+    this.filtersStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
+      if (filter.selectedProductLine) {
+        this.selectedProductLine.name = filter.selectedProductLine;
+      } else {
+        this.selectedProductLine = this.emptyProductLine;
+      }
+    });
   }
 
   /**
