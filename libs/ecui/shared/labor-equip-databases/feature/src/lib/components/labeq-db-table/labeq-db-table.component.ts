@@ -415,6 +415,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   onTextEditChanged(event: { row: LabEqItemRow, fieldName: string, newValue: string }) {
+    if(event.row.hasCodeField && event.row.isNewItem && event.fieldName == FieldPath.nameof<LabEqItemRow>("name")) {
+      return;
+    }
     this.disableCreateButton = false;
     const row = event.row;
     const fieldName = event.fieldName;
@@ -422,6 +425,9 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const oldValue = row.labEqItem[fieldName];
     const newValue = event.newValue.trim();
 
+    if(row.isNewItem && event.fieldName == FieldPath.nameof<LabEqItemRow>("code") && row.nameLogic.hasValue) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("name")]= row.nameLogic.value;
+    }
     row.labEqItem[fieldName] = newValue;
 
     // catch the case where user entered a name but did not enter a code
