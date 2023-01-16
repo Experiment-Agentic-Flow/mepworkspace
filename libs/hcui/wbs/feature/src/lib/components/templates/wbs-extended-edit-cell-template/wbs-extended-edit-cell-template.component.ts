@@ -48,14 +48,13 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     };
 
     if (selectedNode) {
-
-      const translatedvalue = this.translocoService.translate(`breakdownFactoring.${cellInfo.column.dataField}`, { }, 'en-US');
+      const categoryNameDefaultTranslation = this.translocoService.translate(`breakdownFactoring.${cellInfo.column.dataField}`, { }, 'en-US');
 
       nodeMetadata.nodeId = selectedNode.id;
       nodeMetadata.value = selectedNode.nodeName;
       nodeMetadata.forestId = selectedNode.forestId;
       nodeMetadata.treeId = selectedNode.treeId;
-      nodeMetadata.categoryNameDefaultTranslation = translatedvalue;
+      nodeMetadata.categoryNameDefaultTranslation = categoryNameDefaultTranslation;
     }
 
     cellInfo.setValue(nodeMetadata);
