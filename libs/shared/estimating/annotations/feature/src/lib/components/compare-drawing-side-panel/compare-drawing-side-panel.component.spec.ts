@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -11,7 +10,6 @@ describe('DrawingCompareSidePanelComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         DrawingCompareSidePanelComponent,
-        SliderPanelTestDoubleComponent,
         MockComponent(MepInfographicComponent),
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],

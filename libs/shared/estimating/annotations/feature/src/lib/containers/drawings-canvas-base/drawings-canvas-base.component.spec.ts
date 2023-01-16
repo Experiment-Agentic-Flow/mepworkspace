@@ -66,6 +66,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
+  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -349,6 +350,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(DebugToolsPanelComponent),
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
+        DxoPositionTestDoubleComponent,
         MockDirective(SpinnerDirective),
         MockDirective(AutoSelectDirective),
         MockComponent(CreateWorkspacePopupComponent),
@@ -931,7 +933,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Elevation";
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -941,7 +943,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Elevation";
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -951,7 +953,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Elevation";
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -961,7 +963,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Adder";
+        component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
