@@ -1,4 +1,3 @@
-import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -59,13 +58,17 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DxPopupTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -80,6 +83,7 @@ import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject }
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
+import { AnnotationPropertiesComponent } from '../../components/annotation-properties/annotation-properties.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
@@ -87,8 +91,10 @@ import { DrawingCompareSidePanelComponent } from '../../components/compare-drawi
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+import { DebugToolsPanelComponent } from '../../components/debug-tools-panel/debug-tools-panel.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
+import { QuantityPopupComponent } from '../../components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
@@ -125,46 +131,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
-
-  @Directive({ selector: '[dxTemplate]' })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
-
-  @Component({ selector: 'mep-drawing-tab', template: '' })
-  class MockDrawingTabComponent {
-    @Input() selectedDrawing: any;
-    @Input() drawingsAndScales: [];
-    @Input() isDisabled;
-    @Input() isMultiPageRunPanelOpen;
-    public openDrawingSelector() {}
-    public closeDrawingSelector() {}
-  }
-
-  @Component({ selector: 'mep-annotation-properties', template: '' })
-  class MockAnnotationPropertiesComponent {
-    @Input() isOpen;
-    @Input() panelHeight: any;
-    @Input() panelTopPosition: any;
-    @Input() showBusy;
-    @Input() showPointText;
-    @Input() showAddersElevation;
-    @Input() isIsometric;
-    @Input() customPanel;
-  }
-
-  @Component({ selector: 'mep-quantity-popup', template: '' })
-  class MockQuantityPopupComponent {
-    @Input() showQuantityPopup;
-
-    @Output() onQuantitySubmitted: EventEmitter<boolean> = new EventEmitter<boolean>();
-    @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
-  }
-
-  @Component({ selector: 'mep-debug-tool-panel', template: '' })
-  class MockDebugToolsPanelComponent {
-    @Input() isDebugToolsPanelOpen;
-  }
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -375,13 +341,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       declarations: [
         DrawingsCanvasBaseComponent,
         MockComponent(CanvasComponent),
-        MockDrawingTabComponent,
+        MockComponent(DrawingTabComponent),
         MockComponent(CanvasToolbarComponent),
-        MockAnnotationPropertiesComponent,
-        MockQuantityPopupComponent,
-        MockDebugToolsPanelComponent,
+        MockComponent(AnnotationPropertiesComponent),
+        MockComponent(QuantityPopupComponent),
+        MockComponent(DebugToolsPanelComponent),
         DxPopupTestDoubleComponent,
-        DxTemplateStubDirective,
+        DxTemplateTestDoubleDirective,
         MockDirective(SpinnerDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
@@ -3528,8 +3494,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onFilterSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to annotation filters and set showViewsPanel to False
-    and set showFiltersPanel to true`, () => {
+    and set the panelTitle='Filters', showViewsPanel=false, showFiltersPanel=true, showDrawingsPanel=false`, () => {
       component.showViewsPanel = true;
       component.showDrawingsPanel = true;
       component.showFiltersPanel = false;
@@ -3548,8 +3513,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onViewsSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showFiltersPanel to False
-    and set showViewsPanel to true`, () => {
+    and set panelTitle='Views', showFiltersPanel=false, showViewsPanel=true, showDrawingsPanel=false`, () => {
       component.showViewsPanel = false;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = true;
@@ -3563,6 +3527,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.showFiltersPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(false);
       expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+    });
+  });
+
+  describe('onDrawingsSelected', () => {
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
+    and set panelTitle='Drawings', showFiltersPanel=false, showViewsPanel=false, showDrawingsPanel=true`, () => {
+      component.showViewsPanel = true;
+      component.showFiltersPanel = true;
+      component.showDrawingsPanel = false;
+      component.isFilterAndViewsPanelOpen = false;
+      component.filterAndViewsPanelTitleText = '';
+
+      component.onDrawingsSelected(true);
+
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showFiltersPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(true);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
     });
   });
 
