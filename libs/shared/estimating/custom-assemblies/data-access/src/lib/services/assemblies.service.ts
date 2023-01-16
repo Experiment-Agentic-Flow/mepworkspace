@@ -1,11 +1,14 @@
+import { AssembliesConfig } from '../config/assemblies.config';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { Assembly, AssemblyFolder, AssemblyFolderResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
-import { AssembliesConfig } from '../config/assemblies.config';
+import { Observable } from 'rxjs';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyFolderResponse,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable({
   providedIn: 'root',
@@ -48,7 +51,7 @@ export class AssembliesService {
     } as AssemblyFolder;
   }
 
-  getAssembliesGridDataSource(folderId: string) {
+  getAssemblies(folderId: string) {
     return this.httpClient.get<Assembly[]>(`${this.assembliesConfig.assetURI}/files/folder/${folderId}`);
   }
 
@@ -56,16 +59,16 @@ export class AssembliesService {
     return this.httpClient.delete<any>(`${this.assembliesConfig.assetURI}/files/${fileId}`);
   }
 
-
   duplicateAssembly(fileId: string) {
-    return this.httpClient.post<Assembly>(`${this.assembliesConfig.assetURI}/files/duplicate`,{
-      fileId :fileId
-    })
-    .pipe(
-      map((item) => {
-        return item;
+    return this.httpClient
+      .post<Assembly>(`${this.assembliesConfig.assetURI}/files/duplicate`, {
+        fileId: fileId,
       })
-    );
+      .pipe(
+        map((item) => {
+          return item;
+        })
+      );
   }
 
   deleteAssembliesFolder(folderId: string) {

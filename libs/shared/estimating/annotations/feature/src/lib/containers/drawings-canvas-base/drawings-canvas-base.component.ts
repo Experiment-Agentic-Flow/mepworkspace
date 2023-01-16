@@ -244,6 +244,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
+  isAutoCountSearchPopupShown: boolean;
+
   constructor(
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
@@ -553,7 +555,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
-
       if (
         this.activeTool == 'connectedLine' &&
         this.adderElevationMode === 'Elevation' &&
@@ -882,7 +883,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.processCommand(command);
 
-    if (command.id === 'canvasDrawingCompare') {
+    if (command.id === 'canvasDrawingCompare' && !command.state) {
       this.showDrawingCompare();
     }
   }
@@ -1188,6 +1189,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
         this.tryContinueMultiPageRun(this.activeDrawing);
         break;
+      case CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack:
+        this.onDrawingComparePanelCancelled(true);
+        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -1385,8 +1389,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  onDrawingComparePanelCancelled(): void {
+  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
+    if (!toolbarClicked) {
+      const command = { ...this.toolsProvider.drawingCompare };
+      command.commandArgs = false;
+      this.processCommand(command);
+    }
   }
 
   private toggleAutoCountPanel() {
@@ -1564,6 +1573,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onCloseAutoCountSearchPattern(searchId: string): void {
+    this.isAutoCountSearchPopupShown = false;
     this.isAutoCountSearchPatternVisibleSubject.next(false);
 
     if (searchId) {
@@ -1778,5 +1788,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
+  }
+
+  onShown() {
+    this.isAutoCountSearchPopupShown = true;
   }
 }
