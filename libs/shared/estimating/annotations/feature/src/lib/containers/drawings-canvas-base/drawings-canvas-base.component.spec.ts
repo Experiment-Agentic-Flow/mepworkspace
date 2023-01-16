@@ -55,7 +55,7 @@ import {
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -66,6 +66,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -149,6 +150,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
+    @Input() customPanel;
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
@@ -184,6 +186,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       enableAddersElevation$: of(true),
       userId$: of(),
       enableDetachedWindows$: of(true),
+      currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
         {
           id: 'mockDrawingId1',
@@ -265,6 +268,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
+      featureSaveOverlays$: of(false),
       selectedOrDefaultStyle$: of({}),
       canvasSettings$: of({
         verticalLength: 'Adder',
@@ -278,6 +282,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
       selectedEstimateMeasurementSystem$: of(),
+      updateCurrentAdderOrElevationValue(value) {},
+      drawingsListFilterText$: of(''),
+      setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
     } as StateService;
 
     canvasStateService = <any>{
@@ -344,7 +351,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     drawingsFacade.allDrawings$ = of([
       { id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true } as any,
     ]);
-
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of();
 
     estimatesFacade = MockService(EstimatesFacade);
@@ -377,6 +383,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateStubDirective,
         MockDirective(SpinnerDirective),
+        MockDirective(AutoSelectDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
@@ -669,12 +676,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderElevationMode).toEqual('Elevation');
     });
 
-    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode', () => {
+    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is null', () => {
       component.adderElevationMode = 'Elevation';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Adder',
         adderValue: 15,
       });
+      stateService.currentAdderOrElevationValue$ = of(null);
 
       component.ngOnInit();
 
@@ -683,21 +691,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderCanvasValue).toBe(15);
     });
 
-    it('should not set adder value using the user\'s canvas settings adder value if not in "Adder" mode', () => {
+    it('should set adder value using the estimates currentAdderOrElevationValue adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is not null', () => {
+      component.adderElevationMode = 'Elevation';
+      stateService.canvasSettings$ = of(<any>{
+        verticalLength: 'Adder',
+        adderValue: 15,
+      });
+      stateService.currentAdderOrElevationValue$ = of(47);
+
+      component.ngOnInit();
+
+      expect(component.canvasSettingsAdderValue).toBe(47);
+      expect(component.adderOrElevationValue).toBe(47);
+      expect(component.adderCanvasValue).toBe(47);
+    });
+
+
+    it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
       component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
         verticalLength: 'Elevation',
         adderValue: 999,
       });
+      stateService.currentAdderOrElevationValue$ = of(27.45);
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
 
+
       component.ngOnInit();
 
-      expect(component.canvasSettingsAdderValue).toBe(15);
-      expect(component.adderOrElevationValue).toBe(15);
-      expect(component.adderCanvasValue).toBe(15);
+      expect(component.canvasSettingsAdderValue).toBe(27.45);
+      expect(component.adderOrElevationValue).toBe(27.45);
+      expect(component.adderCanvasValue).toBe(27.45);
     });
   });
 
@@ -745,39 +771,160 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('created with defaults', () => {
-    it('onDrawingSearchChanged() should update the observable containing the search text', () => {
-      const expected = 'search123';
-      component.onDrawingSearchChanged(expected);
-      component.drawingSearchText$.subscribe((searchText) => {
-        expect(searchText).toEqual(expected);
+    it('should add old scale to drawing when its having ScaleId', (done) => {
+      stateService.allScales$ = of([{ id: '123', name: null, drawingUoM: {} }] as Scale[]);
+      stateService.allDrawings$ = of([
+        {
+          id: 'mockDrawingId1',
+          name: 'MockSVGDrawing',
+          order: 1,
+          isDigitalDrawing: true,
+          scaleId: '123',
+          scale: null,
+        },
+        {
+          id: 'mockDrawingId3',
+          name: 'MockSVGDrawing3',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: '123',
+          scale: null,
+        },
+        {
+          id: 'mockDrawingId2',
+          name: 'MockSVGDrawing2',
+          order: 2,
+          isDigitalDrawing: true,
+          scaleId: '111',
+          scale: null,
+        },
+        {
+          id: 'mockDrawingId4',
+          name: 'MockSVGDrawing4',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: '123',
+          scale: null,
+        },
+      ] as Drawing[]);
+
+      component.ngOnInit();
+
+      component.drawingAndScale$.subscribe((combined) => {
+        expect(combined).toEqual([
+          {
+            id: 'mockDrawingId1',
+            name: 'MockSVGDrawing',
+            order: 1,
+            isDigitalDrawing: true,
+            scaleId: '123',
+            scale: { id: '123', name: null, drawingUoM: {} },
+          },
+          {
+            id: 'mockDrawingId3',
+            name: 'MockSVGDrawing3',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: '123',
+            scale: { id: '123', name: null, drawingUoM: {} },
+          },
+          {
+            id: 'mockDrawingId2',
+            name: 'MockSVGDrawing2',
+            order: 2,
+            isDigitalDrawing: true,
+            scaleId: '111',
+            scale: undefined,
+          },
+          {
+            id: 'mockDrawingId4',
+            name: 'MockSVGDrawing4',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: '123',
+            scale: { id: '123', name: null, drawingUoM: {} },
+          },
+        ] as Drawing[]);
+        done();
       });
     });
 
-    it('should add old scale to drawing when its having ScaleId', () => {
-      stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.drawings$ = of(<any>[{ scaleId: '123', scale: null }]);
-      const emits = [];
-      component.drawingAndScale$.subscribe((combined) => {
-        emits.push(combined);
-      });
-      expect(emits.length).toEqual(1);
-    });
+    it('should return drawing when its having scale and scaleId ', (done) => {
+      stateService.allScales$ = of([{ id: 'allScalesId', name: 'old scale', drawingUoM: {} }] as Scale[]);
+      stateService.allDrawings$ = of([
+        {
+          id: 'drawing1',
+          name: 'MockSVGDrawing',
+          order: 1,
+          isDigitalDrawing: true,
+          scaleId: 'test1',
+          scale: { id: 'test1' },
+        },
+        {
+          id: 'mockDrawingId3',
+          name: 'MockSVGDrawing3',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: 'test3',
+          scale: { id: 'test3' },
+        },
+        {
+          id: 'mockDrawingId2',
+          name: 'MockSVGDrawing2',
+          order: 2,
+          isDigitalDrawing: true,
+          scaleId: 'test2',
+          scale: { id: 'test2' },
+        },
+        {
+          id: 'mockDrawingId4',
+          name: 'MockSVGDrawing4',
+          order: 3,
+          isDigitalDrawing: true,
+          scaleId: 'allScalesId',
+          scale: null,
+        },
+      ] as Drawing[]);
 
-    it('should return drawing when its having scale and scaleId ', () => {
-      stateService.allScales$ = of(<any>[{ id: '123', drawingUoM: {} }]);
-      stateService.allDrawings$ = of(<any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
-      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.drawings$ = of(<any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
-      const emits = [];
+      component.ngOnInit();
+
       component.drawingAndScale$.subscribe((combined) => {
-        emits.push(combined);
+        expect(combined).toEqual([
+          {
+            id: 'drawing1',
+            name: 'MockSVGDrawing',
+            order: 1,
+            isDigitalDrawing: true,
+            scaleId: 'test1',
+            scale: { id: 'test1' },
+          },
+          {
+            id: 'mockDrawingId3',
+            name: 'MockSVGDrawing3',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: 'test3',
+            scale: { id: 'test3' },
+          },
+          {
+            id: 'mockDrawingId2',
+            name: 'MockSVGDrawing2',
+            order: 2,
+            isDigitalDrawing: true,
+            scaleId: 'test2',
+            scale: { id: 'test2' },
+          },
+          {
+            id: 'mockDrawingId4',
+            name: 'MockSVGDrawing4',
+            order: 3,
+            isDigitalDrawing: true,
+            scaleId: 'allScalesId',
+            scale: { id: 'allScalesId', name: 'old scale', drawingUoM: {} },
+          },
+        ] as Drawing[]);
+        done();
       });
-      expect(emits[0]).toEqual([{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }]);
     });
 
     it('should not break if allDrawings$ emits null', () => {
@@ -814,6 +961,46 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
+      });
+
+      it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = 25;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = null;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = "Elevation";
+        component.adderOrElevationValue = 0;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
+      });
+
+      it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
+        spyOn(component.adderElevationPane, 'enableCommitButton');
+        component.adderElevationMode = "Adder";
+        component.adderOrElevationValue = 25;
+
+        activeCanvasService.activeTool$.next('connectedLine');
+
+        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
 
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
@@ -915,7 +1102,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.drawingSearchText.next('');
+      stateService.drawingsListFilterText$ = of('');
       fixture.detectChanges();
 
       component.drawings$.subscribe((drawings) => {
@@ -923,7 +1110,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    it('should contain only the drawings that match the search text', () => {
+    it('should contain only the drawings that match the search text', (done) => {
       stateService.allDrawings$ = of([
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
@@ -932,13 +1119,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.drawingSearchText.next('aBc');
+      stateService.drawingsListFilterText$ = of('aBc');
       fixture.detectChanges();
 
       component.drawings$.subscribe((drawings) => {
         expect(drawings.length).toEqual(2);
         expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
         expect(drawings.some((d) => d.name === 'def')).toEqual(false);
+        done();
       });
     });
 
@@ -951,7 +1139,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
-      component.drawingSearchText.next('');
+      stateService.drawingsListFilterText$ = of('');
       fixture.detectChanges();
 
       component.drawings$.subscribe((drawings) => {
@@ -1310,9 +1498,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
       simpleCommandNames.forEach((simpleCommandName) =>
         it(`should set given ${simpleCommandName} command as active`, () => {
-          component.onToolSelected(toolsProvider[simpleCommandName]);
+          component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
 
-          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
+          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
         })
       );
 
@@ -1342,7 +1530,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             fill: 'pink',
           };
 
-          component.onToolSelected(toolsProvider[toolCommandName]);
+          component.onToolSelected(toolsProvider[toolCommandName] as CanvasCommand);
 
           const command = (component.processCommand as jasmine.Spy).calls.mostRecent().args[0];
           expect(command.tool.style).toEqual({
@@ -1352,10 +1540,10 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
       });
 
-      it('should open the drawing compare dialog if command is canvasDrawingCompare', () => {
-        spyOn(component, 'showDrawingComparePopup');
+      it('should open the drawing compare if command is canvasDrawingCompare', () => {
+        spyOn(component, 'showDrawingCompare');
         component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.showDrawingComparePopup).toHaveBeenCalled();
+        expect(component.showDrawingCompare).toHaveBeenCalled();
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
@@ -1432,14 +1620,14 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'command-id',
           command: COMMAND.downloadActiveDrawing,
         };
-        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
         spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
         component.filteredAnnotationGroups = [];
         spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', [] );
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1448,13 +1636,13 @@ describe('DrawingsCanvasBaseComponent', () => {
           id: 'command-id',
           command: COMMAND.downloadActiveDrawing,
         };
-        component.activeDrawing = { id:'active-drawing-id'} as Drawing;
+        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
         spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
         spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined );
+        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1471,8 +1659,8 @@ describe('DrawingsCanvasBaseComponent', () => {
           { name: 'drawing 2', id: 'drId2' },
         ]);
         stateService.allLayers$ = of(<any>[
-          { id: 'layerId1', nodeName: 'Layer1', },
-          { id: 'layerId2', nodeName: 'Layer2', },
+          { id: 'layerId1', nodeName: 'Layer1' },
+          { id: 'layerId2', nodeName: 'Layer2' },
         ]);
         stateService.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
@@ -1483,9 +1671,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ["drId1"]:"drawing 1", ["drId2"]:"drawing 2"},
-          layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
-          measurementSystem: MeasurementSystem.UsScale
+          drawings: { ['drId1']: 'drawing 1', ['drId2']: 'drawing 2' },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
+          measurementSystem: MeasurementSystem.UsScale,
         };
 
         component.ngOnInit();
@@ -1516,12 +1704,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set allDrawingsIds from allDrawings$ on ngOnInit', () => {
-        stateService.allDrawings$ = of(<any>[{ name: 'drawing 1', id:'draw1'},{ name: 'drawing 2', id:'draw2'}]);
+        stateService.allDrawings$ = of(<any>[
+          { name: 'drawing 1', id: 'draw1' },
+          { name: 'drawing 2', id: 'draw2' },
+        ]);
 
         component.ngOnInit();
         fixture.detectChanges();
 
-        expect(component.allDrawingsIds).toEqual(['draw1','draw2']);
+        expect(component.allDrawingsIds).toEqual(['draw1', 'draw2']);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -1732,13 +1923,39 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    describe('showDrawingComparePopup()', () => {
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays on', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(true);
+      });
+
+      it('should open the drawing compare side panel', () => {
+        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+
+        component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
+        fixture.detectChanges();
+
+        component.showDrawingCompare();
+
+        expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(true);
+      });
+    });
+
+    describe('showDrawingCompare() with TruEst_LC_SaveOverlays off', () => {
+      beforeEach(() => {
+        stateService.featureSaveOverlays$ = of(false);
+      });
+
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
 
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
@@ -1753,12 +1970,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(2);
         expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
       });
@@ -1769,7 +1988,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.drawingCompareList.length).toBe(0);
@@ -1785,12 +2004,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
+        component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingComparePopup();
+        component.showDrawingCompare();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
+        expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(0);
       });
     });
@@ -2598,7 +2819,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2615,7 +2836,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup
+          groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -2632,7 +2853,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component, 'processCommand');
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id',
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine
+          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         });
         spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -3425,30 +3646,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isScaleSet).toBeTruthy();
     }));
 
-    it('should set adder value using the user\'s canvas adder value if in "Adder" mode', () => {
-      const selectedDrawing = {};
-      component.adderElevationMode = 'Adder';
-      component.canvasSettingsAdderValue = 42;
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.adderCanvasValue).toEqual(42);
-      expect(component.adderOrElevationValue).toEqual(42);
-    });
-
-    it('should not set adder value using the user\'s canvas adder value if not in "Adder" mode', () => {
-      const selectedDrawing = {};
-      component.adderElevationMode = 'Elevation';
-      component.canvasSettingsAdderValue = 0;
-      component.adderCanvasValue = 22;
-      component.adderOrElevationValue = 22;
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.adderCanvasValue).toEqual(22);
-      expect(component.adderOrElevationValue).toEqual(22);
-    });
-
     it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
@@ -3553,22 +3750,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('drawing changed', () => {
-      it('should reset adderOrElevationValue to null if in Elevation mode', () => {
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-
-        component.ngOnInit();
-        fixture.detectChanges();
-        component.adderOrElevationValue = 200;
-        component.adderElevationMode = 'Elevation';
-
-        //fixture.detectChanges();
-
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
-
-        expect(component.adderOrElevationValue).toEqual(null);
-      });
-
       it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
         spyOn(component, 'closeFilterAndViewsPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
@@ -3751,8 +3932,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.adderOrElevationValue).toEqual(10.25);
       });
 
-      it('should set adder value for the canvas if in "Adder" mode', () => {
+      it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         const setElevationSpy = spyOn(component, 'setElevation');
+        spyOn(stateService,'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
@@ -3760,6 +3942,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.adderCanvasValue).toBe(10.25);
         expect(setElevationSpy).not.toHaveBeenCalled();
+        expect(stateService.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
       });
 
       it('should call to set elevation value if in "Elevation" mode', () => {
@@ -3904,6 +4087,12 @@ describe('DrawingsCanvasBaseComponent', () => {
           done();
         });
       });
+    });
+
+    it('should set isAutoCountSearchPopupShown to false', () => {
+      component.onCloseAutoCountSearchPattern(undefined);
+
+      expect(component.isAutoCountSearchPopupShown).toEqual(false);
     });
   });
 
@@ -4572,7 +4761,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         className: 'match1',
         selected: false,
       };
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: 'search-Id1',
           className: 'match1',
@@ -4951,6 +5140,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onHoverPanelEvent(data);
       expect(changeSpy).toHaveBeenCalledWith(data.drawingId);
     });
+
+    it('should call onNavigateToLinkedView with data', () => {
+      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
+      const changeSpy = spyOn(component, 'onNavigateToLinkedView');
+      component.onHoverPanelEvent(data);
+      expect(changeSpy).toHaveBeenCalledWith(data);
+    });
   });
 
   describe('hasVisibleAnnotations', () => {
@@ -5106,6 +5302,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
+    });
+  });
+
+  describe('onShown', () => {
+    it('should set isAutoCountSearchPopupShown to true', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      popup.onShown.emit();
+
+      expect(component.isAutoCountSearchPopupShown).toEqual(true);
     });
   });
 });

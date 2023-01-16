@@ -60,7 +60,8 @@
     "signOutButton": "Sign Out",
     "help": "Help",
     "collapseNav": "Collapse the Navigation panel",
-    "expandNav": "Expand the Navigation panel"
+    "expandNav": "Expand the Navigation panel",
+    "alertMessage": "The Parent Tab has been closed. Please close and reopen from estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
@@ -98,9 +99,22 @@
     },
   "costItems": {
     "placeHolders": {
+      "labEqDatabase": "Choose",
+      "labEqRateTable": "Choose",
+      "labEqRateTableColumn": "Choose",
       "labEqCrew": "Choose",
-      "labEqPiece": "Choose"
+      "labEqFleet": "Choose"
     }
+  },
+  "labor": {
+    "chooseCrew": "Choose Crew",
+    "crew": "Labor Crew",
+    "database": "Labor Database",
+    "rateTable": "Labor Rate Table",
+    "rateTableColumn": "Labor Rate Table Column",
+    "compositeRate": "Composite Labor Rate",
+    "crewRate": "Crew Labor Rate",
+    "clearAllFields": "Clear All Fields"
   },
   "wbs": {
     "title": "WBS System-Level Table",
@@ -824,9 +838,9 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-      "takeoffCalculator": {
-        "calculating": "Calculating...",
-        "loading": "Loading...",
+    "takeoffCalculator": {
+    "calculating": "Calculating...",
+    "loading": "Loading...",
     "definitionErrorLabel": "Error",
     "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
@@ -840,7 +854,7 @@
         "Takeoff2D": "2D Takeoff",
         "pressToLink": "Press to link",
         "linked": "Linked",
-        "emptyStateInnerText":"Select anywhere within an estimate item row to associate dimension variables."
+        "emptyStateInnerText":"Dimension variables associated with selected estimate items will be shown here."
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1165,9 +1179,6 @@
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "itemTotalsByWbs": "Item Totals By WBS",
-      "numberOfEstimates": "# of estimates in project:",
-      "returnToEstimate": "Return To Project Estimates Page",
-      "changeEstimate": "Change Estimate",
       "projectViews": "Project Views",
       "companyViews": "Enterprise Views"
     },
@@ -1259,10 +1270,15 @@
       "grossUnitCost": "Gross Unit Cost",
       "grossTotal": "Gross Total",
       "costItem_labor_code": "[[costTypeName]] [[displayNameCode]]",
-      "costItem_labor_labeqDatabase": "[[costTypeName]] [[displayNameLabEqDatabase]]",
-      "costItem_labor_labeqRateTable": "[[costTypeName]] [[displayNameLabEqRateTable]]",
-      "costItem_labor_labeqRateTableColumn": "[[costTypeName]] [[displayNameLabEqRateTableColumn]]",
+      "costItem_labor_labEqCrewName": "[[costTypeName]] [[displayNameCode]] Name",
+      "costItem_labor_labEqDatabaseName": "[[costTypeName]] [[displayNameLabEqDatabaseName]]",
+      "costItem_labor_labEqRateTableName": "[[costTypeName]] [[displayNameLabEqRateTableName]]",
+      "costItem_labor_labEqRateTableColumnName": "[[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
       "costItem_equipment_code": "[[costTypeName]] [[displayNameCode]]",
+      "costItem_equipment_labEqCrewName": "[[costTypeName]] [[displayNameCode]] Name",
+      "costItem_equipment_labEqDatabaseName": "[[costTypeName]] [[displayNameLabEqDatabaseName]]",
+      "costItem_equipment_labEqRateTableName": "[[costTypeName]] [[displayNameLabEqRateTableName]]",
+      "costItem_equipment_labEqRateTableColumnName": "[[costTypeName]] [[displayNameLabEqRateTableColumnName]]",
       "costItem_material_conversion": "[[costTypeName]] [[displayNameConversion]]",
       "costItem_conversion": "[[costTypeName]] [[displayNameConversion]] (Time/Qty)",
       "costItem_conversionInverted": "[[costTypeName]] [[displayNameConversion]] (Qty/Time)",
@@ -1297,9 +1313,9 @@
     },
     "costType": {
       "laborCode": "Crew",
-      "laborLabEqDatabase": "Database",
-      "laborLabEqRateTable": "Rate Table",
-      "laborLabEqRateTableColumn": "Rate Table Column",
+      "laborLabEqDatabaseName": "Database",
+      "laborLabEqRateTableName": "Rate Table",
+      "laborLabEqRateTableColumnName": "Rate Table Column",
       "laborConversion": "Productivity",
       "laborQuantity": "Hours",
       "laborRate": "Rate",
@@ -1334,6 +1350,9 @@
       "materialTotalAdjusted": "Total - Adjusted",
 
       "equipmentCode": "Equipment",
+      "equipmentLabEqDatabaseName": "Database",
+      "equipmentLabEqRateTableName": "Rate Table",
+      "equipmentLabEqRateTableColumnName": "Rate Table Column",
       "equipmentConversion": "Productivity",
       "equipmentQuantity": "Hours",
       "equipmentRate": "Rate",
@@ -1861,12 +1880,23 @@
   },
   "labeq": {
     "databases": {
-      "emptyStateNoRowsTitle": "No Databases to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Database.",
-
       "title": "Databases",
-      "titleForCreate": "Create New Database",
-      "titleForEdit": "Edit Database"
+      "labor": {
+        "emptyStateNoRowsTitle": "No Labor Databases to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Labor Database.",
+  
+        "title": "Labor Databases",
+        "titleForCreate": "Create new Labor Database",
+        "titleForEdit": "Edit Labor Database"
+      },
+      "equipment": {
+        "emptyStateNoRowsTitle": "No Equipment Databases to display",
+        "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Equipment Database.",
+
+        "title": "Equipment Databases",
+        "titleForCreate": "Create new Equipment Database",
+        "titleForEdit": "Edit Equipment Database"
+      }
     },
     "rateTables": {
       "emptyStateNoRowsTitle": "No Rate Tables to display",
@@ -1913,7 +1943,37 @@
     "enterNamePlaceholder": "Enter a Database name",
     "toggleCards": "Show Tables"
   },
+  "labEqCrewFleet": {
+    "labor": {
+      "title": "Crew",
+      "checkboxListLabel": "Trades",
+      "membersLabel": "Crew Members",
+      "emptyStateNoRowsTitle": "No Crew Members to display",
+      "emptyStateNoRowsText": "Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "Trade Code",
+        "name": "Trade Name",
+        "quantity": "Quantity"
+      }
+    },
+    "equipment": {
+      "title": "Fleet",
+      "checkboxListLabel": "Pieces",
+      "membersLabel": "Fleet Members",
+      "emptyStateNoRowsTitle": "No Fleet Members to display",
+      "emptyStateNoRowsText": "Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "Piece Code",
+        "name": "Piece Name",
+        "quantity": "Quantity"
+      }
+    }
+  },
+
   "labeqratetable": {
+    "defaultUserRateColumnName": "Custom Rate",
+    "defaultLaborBaseRateColumnName": "Regular Time",
+    "defaultEquipmentBaseRateColumnName": "Daily Rate",
     "panelToolbar": {
       "info": {
         "itemCaption": "Rate Table Info",
@@ -1954,6 +2014,19 @@
     "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
   },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }   
+  },
+
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",

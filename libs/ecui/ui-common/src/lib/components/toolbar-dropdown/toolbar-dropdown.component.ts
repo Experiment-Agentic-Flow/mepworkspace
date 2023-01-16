@@ -1,107 +1,109 @@
-import { Component, Input, EventEmitter, Output, OnInit, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
-import { Router } from '@angular/router';
+// See TitleBarDropdownComponent
 
-import { BaseDropdown } from '../bs-dropdown/base-dropdown/base-dropdown';
+// import { Component, Input, EventEmitter, Output, OnInit, OnDestroy } from '@angular/core';
+// import { TranslocoService } from '@ngneat/transloco';
+// import { Subject } from 'rxjs';
+// import { Router } from '@angular/router';
 
-@Component({
-  // tslint:disable-next-line: component-selector
-  selector: 'toolbar-dropdown',
-  templateUrl: './toolbar-dropdown.component.html',
-  styleUrls: [
-    './toolbar-dropdown.component.scss',
-    './../bs-dropdown/base-dropdown/base-dropdown.css',
-    './../bs-combobox/bs-combobox.component.css'
-  ]
-})
-export class ToolBarDropdownComponent extends BaseDropdown implements OnInit, OnDestroy {
+// import { BaseDropdown } from '../bs-dropdown/base-dropdown/base-dropdown';
 
-  @Output() focusout = new EventEmitter();
-  @Output() focus = new EventEmitter();
-  @Output() estimateSelected = new EventEmitter<string>();
+// @Component({
+//   // tslint:disable-next-line: component-selector
+//   selector: 'toolbar-dropdown',
+//   templateUrl: './toolbar-dropdown.component.html',
+//   styleUrls: [
+//     './toolbar-dropdown.component.scss',
+//     './../bs-dropdown/base-dropdown/base-dropdown.css',
+//     './../bs-combobox/bs-combobox.component.css'
+//   ]
+// })
+// export class ToolBarDropdownComponent extends BaseDropdown implements OnInit, OnDestroy {
 
-  @Input() isHeader = false;
-  @Input() estimate: any;
-  @Input() estimateDtos: Array<{id: string;  name: string;}> = [];
+//   @Output() focusout = new EventEmitter();
+//   @Output() focus = new EventEmitter();
+//   @Output() estimateSelected = new EventEmitter<string>();
 
-  // Copied from combo-box
-  focused = false;
+//   @Input() isHeader = false;
+//   @Input() estimate: any;
+//   @Input() estimateDtos: Array<{id: string;  name: string;}> = [];
 
-  // May follow simple-text-input's
-  get borderBottom() {
-    return this.focused ? '2px solid #009AD9' : 'none';
-  }
+//   // Copied from combo-box
+//   focused = false;
 
-  private unsubscribe = new Subject<void>();
+//   // May follow simple-text-input's
+//   get borderBottom() {
+//     return this.focused ? '2px solid #009AD9' : 'none';
+//   }
 
-  constructor(private translation: TranslocoService, public router: Router) {
-    super();
-  }
+//   private unsubscribe = new Subject<void>();
 
-  ngOnInit() {
-    if(this.isHeader){
-      this.iconClass = 'header-icon';
-    }
-  }
+//   constructor(private translation: TranslocoService, public router: Router) {
+//     super();
+//   }
 
-  ngOnDestroy() {
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
-  }
+//   ngOnInit() {
+//     if(this.isHeader){
+//       this.iconClass = 'header-icon';
+//     }
+//   }
 
-  translate(key: string): string {
-    return this.translation.translate('estimates.viewManager.' + key);
-  }
+//   ngOnDestroy() {
+//     this.unsubscribe.next();
+//     this.unsubscribe.complete();
+//   }
 
-  onFocusOut(event: FocusEvent) {
-    if (
-      !event ||
-      event.relatedTarget === null ||
-      !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement)
-    ) {
-      this.focused = false;
-      this.focusout.emit();
-      if(this.isHeader){
-        const dropdownList = document.getElementById(this.id+'List');
-        if (dropdownList.classList.contains('show')) dropdownList.classList.remove('show');
-      }
-    } else {
-      this.focused = true;
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    }
-  }
+//   translate(key: string): string {
+//     return this.translation.translate('estimates.viewManager.' + key);
+//   }
 
-  onFocus() {
-    this.focused = true;
-    this.focus.emit();
-  }
+//   onFocusOut(event: FocusEvent) {
+//     if (
+//       !event ||
+//       event.relatedTarget === null ||
+//       !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement)
+//     ) {
+//       this.focused = false;
+//       this.focusout.emit();
+//       if(this.isHeader){
+//         const dropdownList = document.getElementById(this.id+'List');
+//         if (dropdownList.classList.contains('show')) dropdownList.classList.remove('show');
+//       }
+//     } else {
+//       this.focused = true;
+//       if (event) {
+//         event.preventDefault();
+//         event.stopPropagation();
+//       }
+//     }
+//   }
 
-  restrictDropDownClose(event: MouseEvent) {
-    event.stopPropagation();
-  }
+//   onFocus() {
+//     this.focused = true;
+//     this.focus.emit();
+//   }
 
-  navToEst(id: string) {
-    if (id === this.estimate.id) return;
-    const url = this.router.url.replace(this.estimate.id, id);
-    // This works (but must w/ then)
-    this.router.navigate([url]).then(()=>this.estimateSelected.emit(id));
-    // But this doesn't load
-    //this.router.navigate([url]);
-    // and this is clunky
-    //this.router.navigate([this.router.url.replace('/' + this.estimateDetails.id, '')])
-    //.then(() => this.router.navigate([url]));
-  }
+//   restrictDropDownClose(event: MouseEvent) {
+//     event.stopPropagation();
+//   }
 
-  navigateToEstimate() {
-    this.router.navigate([`/projects/${this.estimate.projectId}/estimates`]);
-  }
+//   navToEst(id: string) {
+//     if (id === this.estimate.id) return;
+//     const url = this.router.url.replace(this.estimate.id, id);
+//     // This works (but must w/ then)
+//     this.router.navigate([url]).then(()=>this.estimateSelected.emit(id));
+//     // But this doesn't load
+//     //this.router.navigate([url]);
+//     // and this is clunky
+//     //this.router.navigate([this.router.url.replace('/' + this.estimateDetails.id, '')])
+//     //.then(() => this.router.navigate([url]));
+//   }
 
-  toggleHeaderDropdown() {
-    const dropdownList = document.getElementById(this.id+'List');
-    dropdownList.classList.toggle('show');
-  }
-}
+//   navigateToEstimate() {
+//     this.router.navigate([`/projects/${this.estimate.projectId}/estimates`]);
+//   }
+
+//   toggleHeaderDropdown() {
+//     const dropdownList = document.getElementById(this.id+'List');
+//     dropdownList.classList.toggle('show');
+//   }
+// }

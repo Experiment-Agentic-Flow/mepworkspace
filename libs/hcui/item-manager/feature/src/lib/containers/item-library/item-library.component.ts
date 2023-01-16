@@ -403,19 +403,19 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     let title, message, confirmButtonLabel, cancelButtonLabel;
     switch (itemType) {
       case 'folder': {
-        title = this.translocoService.translate('itemManager.deleteFolderDialog.title');
-        message = this.translocoService.translate('itemManager.deleteFolderDialog.message', { folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.confirmButton');
+        title = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.title');
+        message = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.message', { folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.confirmButton');
         break;
       }
       case 'itemList': {
-        title = this.translocoService.translate('itemManager.deleteItemListDialog.title');
-        message = this.translocoService.translate('itemManager.deleteItemListDialog.message', {
+        title = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.title');
+        message = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.message', {
           itemListName: folderName,
         });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.confirmButton');
+        cancelButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.confirmButton');
         break;
       }
       default:

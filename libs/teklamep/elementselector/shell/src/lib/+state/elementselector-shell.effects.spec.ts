@@ -277,7 +277,7 @@ describe('ElementSelectorEffects', () => {
   using
     .cases(
       [null, undefined, undefined],
-      [{ attributes: { shape: 'Rectangular' } }, { id: 'Rectangular', name: 'Rectangular' }, undefined],
+      [{ attributes: { shape: 'Rectangular' },}, { id: 'Rectangular', name: 'Rectangular' }, undefined],
       [undefined, { id: 'Rectangular', name: 'Rectangular' }, { shape: 'Rectangular' }],
       [undefined, undefined, { shape: undefined }]
     )
@@ -569,7 +569,7 @@ describe('ElementSelectorEffects', () => {
     .cases(
       [null, null, 'Tee', undefined],
       [{ product: { class: 'Elbow', type: '-' }, attributes:{shape:"Rectangular"} }, null, 'elbow', "Rectangular"],
-      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround', undefined]
+      [null, { productType: 'SADDLEROUNDROUND' }, 'saddle', undefined]
     )
     .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting, shape) => {
       actions$ = hot('-a', {

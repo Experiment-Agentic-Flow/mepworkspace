@@ -1,20 +1,5 @@
 <div [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="folder-tree-container">
   <mep-toolbar id="assembliesFoldersActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
-  <ng-template #searchPanel>
-    <div class="dx-datagrid-search-panel dx-searchbox">
-      <div class="dx-texteditor-container">
-        <div class="dx-icon dx-icon-search"></div>
-        <input
-          type="text"
-          id="contentSearchIdInput"
-          class="t-input input-with-icon input-with-clear"
-          placeholder="{{ 'assemblies.folderTree.searchPlaceholder' | transloco }}"
-          autocomplete="off"
-          mepClearButton
-        />
-      </div>
-    </div>
-  </ng-template>
 
   <div class="separator"></div>
   <div id="createFolderControl">
@@ -41,7 +26,7 @@
     (onRowExpanding)="onRowExpanding($event)"
     (onContentReady)="onContentReady()"
     [expandedRowKeys]="folderIdsToExpand"
-    [selectedRowKeys]="selectedFolderId"
+    [selectedRowKeys]="selectedFolder?.id"
     (onCellClick)="onCellClick($event)"
     [rootValue] = "rootValue"
   >

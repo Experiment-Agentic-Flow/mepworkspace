@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
@@ -38,7 +38,7 @@ describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibraryServiceStub = <any>{
       delete: () => {},
       update(id, patch) {
@@ -57,7 +57,7 @@ describe(ItemsContainerComponent.name, () => {
       get queryParams() { return of({ costlibraries: undefined }) },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         ItemsContainerComponent,
         ItemRowContainerComponent,
@@ -80,7 +80,7 @@ describe(ItemsContainerComponent.name, () => {
       ]
     })
     .compileComponents();;
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemsContainerComponent);
@@ -217,7 +217,10 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, crews: null, formulas: null, units: null };
+    const collection: ItemRowCollections = {
+      wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqLaborRateTables: null, labEqEquipmentRateTables: null, formulas: null, units: null,
+      labEqFleets: []
+    };
     let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
 
     comp.itemRows = new Array();
@@ -386,7 +389,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], crews: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
 
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -529,9 +532,13 @@ describe(ItemsContainerComponent.name, () => {
       costCenters,
       systemCostTypes: null,
       keyQuantityTypes: null,
-      crews: null,
+      labEqDbs: null,
+      labEqCrews: null,
+      labEqLaborRateTables: null,
+      labEqEquipmentRateTables: null,
       formulas: null,
-      units: null
+      units: null,
+      labEqFleets: []
     };
 
     comp.itemRows = new Array();
@@ -592,7 +599,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsType.order = i;
       wbsTypes.push(wbsType);
     }
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], crews: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
     comp.itemRows = new Array<ItemRow>();
     const itemRow = new ItemRow(item, collection, jobCostCategoryWbsItems);
     comp.itemRows.push(itemRow);
@@ -654,7 +661,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], crews: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
     comp.itemRows = new Array();
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -706,7 +713,7 @@ describe(ItemsContainerComponent.name, () => {
     wbsType.parentId = 'P1';
     wbsType.order = 1;
     wbsTypes.push(wbsType);
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], crews: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
 
     comp.itemRows = new Array<ItemRow>();
     const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);

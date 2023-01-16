@@ -575,8 +575,8 @@ describe('ItemLibraryComponent', () => {
 
     component.showDeleteConfirmationDialog('itemList', 'listName');
 
-    expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.title');
-    expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.message', { itemListName: 'listName' });
+    expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.deleteItemListDialog.title');
+    expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.itemManager.deleteItemListDialog.message', { itemListName: 'listName' });
   });
 
   describe('setHasNewElement', () => {

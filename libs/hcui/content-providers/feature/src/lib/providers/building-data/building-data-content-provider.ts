@@ -21,7 +21,7 @@ import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class BuildingDataContentProvider implements ContentProvider {
-  providerKey = 'building-data';
+  providerKey = Catalog.BuildingData;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
@@ -73,7 +73,6 @@ export class BuildingDataContentProvider implements ContentProvider {
           measureType: this.mapMeasureType(itemDetails),
           priceQuantity: 1,
           laborQuantity: 1,
-          priceLaborUnit: 1,
           priceLaborUnitMeasure: this.mapPriceLaborUnitMeasure(itemDetails),
           size: this.mapSize(itemDetails),
           laborHours,

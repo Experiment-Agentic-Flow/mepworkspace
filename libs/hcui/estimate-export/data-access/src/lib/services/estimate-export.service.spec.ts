@@ -32,7 +32,6 @@ describe('EstimateExportService', () => {
       allDrawings$: of(),
       closeoutState$: of(),
       pricedItems$: of(),
-      isSplitPriceLabourUnitEnabled$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -351,7 +350,7 @@ describe('EstimateExportService', () => {
       expect(bomData.size.values[0]).toEqual(expectedBomData.size);
     });
 
-    it('should update BOM worksheet with BOM information when PriceLaborUnit is not enabled', () => {
+    it('should update BOM worksheet with BOM information', () => {
       const estimate = <any>{ region: 'US', id: '1' };
       const bomData: BomSheetTemplate = {
         itemType: {
@@ -396,10 +395,6 @@ describe('EstimateExportService', () => {
           values: ['test', 'netPriceTestValue'],
           translatedHeader: 'Net Price',
         },
-        priceLaborUnit: {
-          values: ['test', 'priceLaborUnitTestValue'],
-          translatedHeader: 'Price Labor Unit',
-        },
         priceUnit: {
           values: ['test', 'priceUnitTestValue'],
           translatedHeader: 'Price Unit',
@@ -433,7 +428,6 @@ describe('EstimateExportService', () => {
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
-          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
@@ -451,7 +445,6 @@ describe('EstimateExportService', () => {
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
-          pricePerUnit: 'test',
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
@@ -460,178 +453,6 @@ describe('EstimateExportService', () => {
         },
       ];
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isSplitPriceLabourUnitEnabled$ = of(false);
-
-      const workbook: Workbook = new Workbook();
-      const worksheet: Worksheet = workbook.addWorksheet('BOM');
-
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'getBomData').and.returnValue(bomData);
-
-      estimateExportService.exportBom(worksheet, bomList, estimate);
-      expect(worksheet).toBeTruthy();
-      expect(worksheet.getCell('A1').value).toEqual(bomData.itemType.translatedHeader);
-      expect(worksheet.getCell('B1').value).toEqual(bomData.catalogNumber.translatedHeader);
-      expect(worksheet.getCell('C1').value).toEqual(bomData.itemDescription.translatedHeader);
-      expect(worksheet.getCell('D1').value).toEqual(bomData.size.translatedHeader);
-      expect(worksheet.getCell('E1').value).toEqual(bomData.manufacturer.translatedHeader);
-      expect(worksheet.getCell('F1').value).toEqual(bomData.vendor.translatedHeader);
-      expect(worksheet.getCell('G1').value).toEqual(bomData.quantity.translatedHeader);
-      expect(worksheet.getCell('H1').value).toEqual(bomData.price.translatedHeader);
-      expect(worksheet.getCell('I1').value).toEqual(bomData.discountMultiplier.translatedHeader);
-      expect(worksheet.getCell('J1').value).toEqual(bomData.netPrice.translatedHeader);
-      expect(worksheet.getCell('K1').value).toEqual(bomData.labor.translatedHeader);
-      expect(worksheet.getCell('L1').value).toEqual(bomData.priceLaborUnit.translatedHeader);
-      expect(worksheet.getCell('M1').value).toEqual(bomData.totalPrice.translatedHeader);
-      expect(worksheet.getCell('N1').value).toEqual(bomData.totalLabor.translatedHeader);
-
-      let i = 0;
-      worksheet.eachRow((row, rowNumber) => {
-        const itemTypeCell = worksheet.getCell('A' + rowNumber);
-        const catalogNumberCell = worksheet.getCell('B' + rowNumber);
-        const itemDescriptionCell = worksheet.getCell('C' + rowNumber);
-        const sizeCell = worksheet.getCell('D' + rowNumber);
-        const manufacturerCell = worksheet.getCell('E' + rowNumber);
-        const vendorCell = worksheet.getCell('F' + rowNumber);
-        const quantityCell = worksheet.getCell('G' + rowNumber);
-        const priceCell = worksheet.getCell('H' + rowNumber);
-        const discountMultiplierCell = worksheet.getCell('I' + rowNumber);
-        const netPriceCell = worksheet.getCell('J' + rowNumber);
-        const laborCell = worksheet.getCell('K' + rowNumber);
-        const priceLaborUnitCell = worksheet.getCell('L' + rowNumber);
-        const totalPriceCell = worksheet.getCell('M' + rowNumber);
-        const totalLaborCell = worksheet.getCell('N' + rowNumber);
-        if (rowNumber > 1) {
-          expect(itemTypeCell.value).toEqual(bomData.itemType.values[i]);
-          expect(catalogNumberCell.value).toEqual(bomData.catalogNumber.values[i]);
-          expect(itemDescriptionCell.value).toEqual(bomData.itemDescription.values[i]);
-          expect(sizeCell.value).toEqual(bomData.size.values[i]);
-          expect(manufacturerCell.value).toEqual(bomData.manufacturer.values[i]);
-          expect(vendorCell.value).toEqual(bomData.vendor.values[i]);
-          expect(quantityCell.value).toEqual(bomData.quantity.values[i]);
-          expect(priceCell.value).toEqual(bomData.price.values[i]);
-          expect(discountMultiplierCell.value).toEqual(bomData.discountMultiplier.values[i]);
-          expect(netPriceCell.value).toEqual(bomData.netPrice.values[i]);
-          expect(laborCell.value).toEqual(bomData.labor.values[i]);
-          expect(priceLaborUnitCell.value).toEqual(bomData.priceLaborUnit.values[i]);
-          expect(totalPriceCell.value).toEqual(bomData.totalPrice.values[i]);
-          expect(totalLaborCell.value).toEqual(bomData.totalLabor.values[i]);
-
-          ++i;
-        }
-      });
-    });
-
-    it('should update BOM worksheet with BOM information when PriceLaborUnit is enabled', () => {
-      const estimate = <any>{ region: 'US', id: '1' };
-      const bomData: BomSheetTemplate = {
-        itemType: {
-          values: ['test', 'itemTypeTestValue'],
-          translatedHeader: 'Item type',
-          removableColumnForRegion: ['CH'],
-        },
-        catalogNumber: {
-          values: ['test', 'catalogNumberTestValue'],
-          translatedHeader: 'Catalog Number',
-        },
-        itemDescription: {
-          values: ['test', 'itemDescriptionTestValue'],
-          translatedHeader: 'Item Description',
-        },
-        size: {
-          values: ['test', 'sizeTestValue'],
-          translatedHeader: 'Size',
-          removableColumnForRegion: ['CH'],
-        },
-        manufacturer: {
-          values: ['test', 'manufacturerTestValue'],
-          translatedHeader: 'Manufacturer',
-        },
-        vendor: {
-          values: ['test', 'vendorTestValue'],
-          translatedHeader: 'Vendor',
-        },
-        quantity: {
-          values: ['test', 'quantityTestValue'],
-          translatedHeader: 'Quantity',
-        },
-        price: {
-          values: ['test', 'priceTestValue'],
-          translatedHeader: 'Price',
-        },
-        discountMultiplier: {
-          values: ['test', 'discountMultiplierTestValue'],
-          translatedHeader: 'Discount Multiplier',
-        },
-        netPrice: {
-          values: ['test', 'netPriceTestValue'],
-          translatedHeader: 'Net Price',
-        },
-        priceLaborUnit: {
-          values: ['test', 'priceLaborUnitTestValue'],
-          translatedHeader: 'Price Labor Unit',
-        },
-        priceUnit: {
-          values: ['test', 'priceUnitTestValue'],
-          translatedHeader: 'Price Unit',
-        },
-        laborUnit: {
-          values: ['test', 'priceLaborUnitTestValue'],
-          translatedHeader: 'Labor Unit',
-        },
-        labor: {
-          values: ['test', 'laborTestValue'],
-          translatedHeader: 'Labor',
-        },
-        totalPrice: {
-          values: ['test', 'totalPriceTestValue'],
-          translatedHeader: 'Total Price',
-        },
-        totalLabor: {
-          values: ['test', 'totalLaborTestValue'],
-          translatedHeader: 'Total Labor',
-        },
-      };
-      const bomList: Bom[] = [
-        {
-          itemType: 'testTestTesttestTestTesttestTestTest',
-          catalogNumber: 'testTestTesttestTestTesttestTestTest',
-          itemDescription: 'testTestTesttestTestTesttestTestTest',
-          size: 'testTestTesttestTestTesttestTestTest',
-          manufacturer: 'testTestTesttestTestTesttestTestTest',
-          supplier: 'testTestTesttestTestTesttestTestTest',
-          quantity: 1,
-          price: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
-          priceQuantity: 1,
-          laborQuantity: 1,
-          labor: 1,
-          totalPrice: 1,
-          totalLabor: 1,
-        },
-        {
-          itemType: 'test',
-          catalogNumber: 'test',
-          itemDescription: 'test',
-          size: 'test',
-          manufacturer: 'test',
-          supplier: 'test',
-          quantity: 1,
-          price: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          pricePerUnit: 'test',
-          priceQuantity: 1,
-          laborQuantity: 1,
-          labor: 1,
-          totalPrice: 1,
-          totalLabor: 1,
-        },
-      ];
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isSplitPriceLabourUnitEnabled$ = of(true);
 
       const workbook: Workbook = new Workbook();
       const worksheet: Worksheet = workbook.addWorksheet('BOM');
@@ -742,7 +563,6 @@ describe('EstimateExportService', () => {
           price: 0,
           discountMultiplier: null,
           netPrice: 0,
-          pricePerUnit: '0',
           priceQuantity: 0,
           laborQuantity: 0,
           labor: 1,
@@ -760,7 +580,6 @@ describe('EstimateExportService', () => {
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
-          pricePerUnit: 'test',
           priceQuantity: NaN,
           laborQuantity: NaN,
           labor: 1,
@@ -826,7 +645,6 @@ describe('EstimateExportService', () => {
           price: 0,
           discountMultiplier: null,
           netPrice: 0,
-          pricePerUnit: 'testTestTesttestTestTesttestTestTest',
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,
@@ -844,7 +662,6 @@ describe('EstimateExportService', () => {
           price: 1,
           discountMultiplier: 1,
           netPrice: 1,
-          pricePerUnit: 'test',
           priceQuantity: 1,
           laborQuantity: 1,
           labor: 1,

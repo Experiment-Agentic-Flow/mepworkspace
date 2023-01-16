@@ -1,7 +1,7 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -99,10 +99,9 @@ describe(ItemFormItemRowComponent.name, () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      crews: [],            
       formulas: formulas,
       units: units
-    };
+    } as ItemRowCollections;
 
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
@@ -722,4 +721,3 @@ describe(ItemFormItemRowComponent.name, () => {
   });
 
 });
-

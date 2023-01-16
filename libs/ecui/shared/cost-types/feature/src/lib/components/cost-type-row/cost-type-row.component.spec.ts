@@ -9,7 +9,6 @@ import { of, throwError } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
 import { CosttypeService, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -30,7 +29,7 @@ describe('CostTypeRowComponent', () => {
   let newCostType: EditingCostTypeRow;
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
@@ -63,7 +62,7 @@ describe('CostTypeRowComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [CostTypeRowComponent, CostTypeTableComponent, FormatDatePipe, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent],
       imports: [
         RouterTestingModule,
@@ -81,7 +80,7 @@ describe('CostTypeRowComponent', () => {
         { provide: CosttypeService, useFactory: () => costTypeServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostTypeRowComponent);

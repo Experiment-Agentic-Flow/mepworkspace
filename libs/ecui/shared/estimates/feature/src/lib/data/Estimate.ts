@@ -11,7 +11,7 @@ import { CostCenter } from './CostCenter'
 import { WbsLink } from './WbsLink'
 import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
 import { FieldInfo, RepositoryByCode, RepositoryByName, TwineException } from '@hcworkspace/ecui/utils-common';
-import { RepositoryById, RepositoryByKey } from  "@hcworkspace/ecui/utils-common";
+import { RepositoryById, RepositoryByKey, RepositoryByKeys } from  "@hcworkspace/ecui/utils-common";
 
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';
@@ -21,8 +21,9 @@ import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem";
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 // tslint:disable: member-ordering
 
 export class EstimateBase extends TwineRec {
@@ -78,11 +79,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public keyQuantityTypes: RepositoryById<KeyQuantityType>;
     public units: RepositoryByKey<UnitWithCode>;
     public totalsPageItems: RepositoryById<TotalsPageItem>;
-    public labEqCrews: RepositoryByCode<{code: string, name: string}>;
-    public labEqPieces: RepositoryByCode<{code: string, name: string}>;
-    public labEqRateTables: RepositoryByName<{name: string}>;
-    public labEqRateTableColumns: RepositoryByName<{name: string}>;
-    public labEqDatabases: RepositoryById<{id: string, name: string}>;
+    public labEqCrews: RepositoryByKeys<LabEqCrewOrFleet>;
+    public labEqFleets: RepositoryByKeys<LabEqCrewOrFleet>;
+    public labEqLaborRateTables: RepositoryByKeys<LabEqRateTable>;
+    public labEqEquipmentRateTables: RepositoryByKeys<LabEqRateTable>;
+    public labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>;
+    public labEqDatabases: RepositoryById<LabEqDatabase>;
     
     public formulaRepository: RepositoryById<Formula>;
     //private _nextNewRecordId: string;
@@ -180,22 +182,31 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._mapRepositories = new Map<string, RepositoryById<{ id: string }>>();
 
         this.estimateItems = new RepositoryById<EstimateItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeEstimateItem(entity));
-        this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity), undefined);
-        this.wbsHierarchies = new RepositoryById<WbsHierarchy>(undefined, undefined);
+        this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity));
+        this.wbsHierarchies = new RepositoryById<WbsHierarchy>();
 
         this.wbsItems = new RepositoryById<WbsItem>(entity => this.addWbsItem(this, entity), entity => this.removeWbsItem(entity));
-        this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity), undefined);
-        this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity), undefined);
-        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>(undefined, undefined);
+        this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity));
+        this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity));
+        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>();
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
         
-        this.labEqCrews = new RepositoryByCode<{code: string, name: string}>(undefined, undefined);
-        this.labEqPieces = new RepositoryByCode<{code: string, name: string}>(undefined, undefined);
-        this.labEqRateTables = new RepositoryByName<{name: string}>(undefined, undefined);
-        this.labEqRateTableColumns = new RepositoryByName<{name: string}>(undefined, undefined);
-        this.labEqDatabases = new RepositoryById<{id: string, name: string}>(undefined, undefined);
+        let crewCompoundKey = [FieldPath.nameof<LabEqCrewOrFleet>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
+        this.labEqCrews = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
+        this.labEqFleets = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
 
-        this.totalsPageItems = new RepositoryById<TotalsPageItem>(undefined, undefined);
+        let rtCompoundKey = [FieldPath.nameof<LabEqRateTable>("databaseId"), FieldPath.nameof<LabEqRateTable>("name")];
+        this.labEqLaborRateTables = new RepositoryByKeys<LabEqRateTable>(rtCompoundKey);
+        this.labEqEquipmentRateTables = new RepositoryByKeys<LabEqRateTable>(rtCompoundKey);
+
+        let rtmCompoundKey = [FieldPath.nameof<LabEqRateTableMember>("rateTableId"), FieldPath.nameof<LabEqRateTableMember>("tradeId")];
+        this.labEqRateTableMembers = new RepositoryByKeys<LabEqRateTableMember>(rtmCompoundKey);
+
+        this.labEqDatabases = new RepositoryById<LabEqDatabase>();
+
+        this.totalsPageItems = new RepositoryById<TotalsPageItem>();
+
+        this.formulaRepository = new RepositoryById<Formula>();
 
         this._mapRepositories.set(EstimateItem.typeId, this.estimateItems);
         this._mapRepositories.set(TypeId.WbsType, this.wbsTypes);
@@ -1150,3 +1161,49 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     //     return templates;
     // }
 }
+
+
+export interface LabEqTradeOrPiece {
+  id: string;
+  databaseId: string;
+  code: string;
+  name: string; 
+}
+
+export interface LabEqCrewOrFleet {
+  id: string;
+  databaseId: string;
+  code: string;
+  name: string; 
+  crewMembers: {
+    quantity: number, 
+    tradeId: string;
+  }[];
+}
+
+export interface LabEqRateTableBaseColumn {
+  name: string;
+}
+
+export interface LabEqRateTable {
+  id: string;
+  databaseId: string;
+  name: string; 
+  baseRateColumns: LabEqRateTableBaseColumn[];
+}
+
+export interface LabEqRateTableMember {
+  id: string;
+  rateTableId: string;
+  tradeId: string;
+  baseRates: {
+    totalRate: number;
+  }[];
+}
+
+export interface LabEqDatabase {
+  id: string;
+  name: string; 
+  type: LabEqType;
+}
+

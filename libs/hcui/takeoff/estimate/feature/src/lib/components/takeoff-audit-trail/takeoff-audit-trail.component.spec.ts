@@ -30,6 +30,7 @@ describe('TakeoffAuditTrailComponent', () => {
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
+    featureDevBreadcrumbs$: of(false)
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -216,10 +217,11 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.isOpen).toBeTruthy();
     });
 
-    it('should set the item for duplication on the duplicate takeoff item panel', () => {
+  it('should set the item for duplication on the duplicate takeoff item panel', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
+      const duplicatePanelOpenSpy = spyOn(component.duplicateItemPanelOpenChange, 'emit');
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -229,6 +231,9 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
 
+      duplicatePanel.isOpenChange.emit(true);
+
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledOnceWith(true);
       expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description' });
     });
 
@@ -236,6 +241,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
+      const duplicatePanelOpenSpy = spyOn(component.duplicateItemPanelOpenChange, 'emit');
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -247,6 +253,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
       duplicatePanel.isOpenChange.emit(false);
 
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledOnceWith(false);
       expect(component.duplicateItem).toBeUndefined();
     });
 
@@ -450,5 +457,17 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevBreadcrumbs$ = of(testcase);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.featureDevBreadcrumbs).toEqual(testcase);
+    });
   });
 });

@@ -90,16 +90,12 @@ export class BatchChangeConstants {
       width1Description: '170',
       height1: '70',
       height1Description: '70',
-      width2: '170',
-      width2Description: '170',
-      height2: '70',
-      height2Description: '70',
       width3: '170',
       width3Description: '170',
       height3: '70',
       height3Description: '70',
     },
-    expectedSelectedProperties: ['Rectangular - T-piece 45°', '70', '170', '70', '170', '70', '170'],
+    expectedSelectedProperties: ['Rectangular - T-piece 45°', '70 mm', '170 mm', '70 mm', '170 mm'],
     expectedFittingsInput: 'Tee',
   };
 
@@ -115,16 +111,12 @@ export class BatchChangeConstants {
       width1Description: '100',
       height1: '200',
       height1Description: '200',
-      width2: '100',
-      width2Description: '100',
-      height2: '200',
-      height2Description: '200',
       width3: '100',
       width3Description: '100',
       height3: '200',
       height3Description: '200',
     },
-    expectedSelectedProperties: ['T piece 45°', '200', '100', '200', '100', '200', '100'],
+    expectedSelectedProperties: ['T piece 45°', '200 mm', '100 mm', '200 mm', '100 mm'],
     expectedFittingsInput: 'Tee',
   };
 
@@ -141,7 +133,7 @@ export class BatchChangeConstants {
       height1: '70',
       height1Description: '70',
     },
-    expectedSelectedProperties: ['Rectangular - Bend 45°', '70', '170'],
+    expectedSelectedProperties: ['Rectangular - Bend 45°', '70 mm', '170 mm'],
     expectedFittingsInput: 'Bend',
   };
 
@@ -158,7 +150,20 @@ export class BatchChangeConstants {
       height1: '200',
       height1Description: '200',
     },
-    expectedSelectedProperties: ['15° sharp', '200', '100'],
+    expectedSelectedProperties: ['15° sharp', '200 mm', '100 mm'],
     expectedFittingsInput: 'Bend',
+  };
+
+  static readonly SaddleRectRound = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular - Take-off for fitting L=60',
+      productClass: 'saddle',
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+      type: 'Rectangular - Take-off for fitting L=60'
+    },
+    expectedSelectedProperties: ['Rectangular - Take-off for fitting L=60'],
+    expectedFittingsInput: 'Saddle',
   };
 }

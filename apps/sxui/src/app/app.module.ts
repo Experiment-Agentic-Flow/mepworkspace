@@ -8,6 +8,7 @@ import {
   BomConfig,
   SxuiProcurementProjectsDataAccessModule,
   ProcurementProjectsService,
+  DistributorIntegrationConfig,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   SxuiProcurementProjectsFeatureModule,
@@ -39,8 +40,11 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedApplicationShellDataAccessModule } from '@hcworkspace/shared/application/shell/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule,
+} from '@hcworkspace/shared/application/navigation/feature';
 import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   ManageProjectService,
@@ -67,6 +71,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
+import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -150,6 +155,10 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
       provide: BomConfig,
       useValue: bomConfig,
     },
+    {
+      provide: DistributorIntegrationConfig,
+      useValue: distributorIntegrationConfig,
+    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
@@ -195,8 +204,8 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedApplicationShellFeatureModule,
-    SharedApplicationShellDataAccessModule.forRoot(navigationConfig),
+    SharedApplicationNavigationFeatureModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
     SxuiProcurementProjectsDataAccessModule.forRoot(bomConfig),

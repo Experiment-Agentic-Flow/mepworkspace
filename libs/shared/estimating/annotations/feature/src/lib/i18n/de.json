@@ -135,6 +135,7 @@
   },
   "drawingCompare": {
     "title": "Zeichnung vergleichen",
+    "savedOverlays": "Gespeicherte Überlagerungen",
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
     "manualAlignButton": "Manuell ausrichten",
@@ -153,7 +154,7 @@
     "next": "Weiter",
     "old": "ALT",
     "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert",
-    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
+    "failedMsg": "Der Zeichnungsvergleich war nicht vollständig erfolgreich, die Anmerkungen wurden in die überarbeitete Zeichnung kopiert, aber von der ursprünglichen Zeichnung entfernt.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "Der Massstab der neuen Zeichnung unterscheidet sich vom Massstab der ursprünglichen Zeichnung und wurde aktualisiert, damit er dem Massstab der ursprünglichen Zeichnung entspricht. Überprüfen und aktualisieren Sie den Massstab in der neuen Zeichnung, nachdem die Anmerkungen in die Zeichnung kopiert wurden.",
       "okButton": "OK",
@@ -162,7 +163,10 @@
     "errorNotification": {
       "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     },
-    "drawing": "Zeichnung"
+    "drawing": "Zeichnung",
+    "noSavedOverlays": "Keine gespeicherten Überlagerungen",
+    "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
+    "compareDrawings": "Zeichnungen vergleichen"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

@@ -23,6 +23,7 @@ describe('Assemblies Reducer', () => {
       topazItems: [],
       isSpinnerVisible: false,
       isAssemblyMoved: false,
+      isCreatorInitialized: false,
     };
   });
 
@@ -241,11 +242,42 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('loadAssemblyItems - should set assemblyItems []', () => {
-    const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' });
+  describe('loadAssemblyItems', () => {
+    it('should reset assembliesItems, topazItems and make visible the spinner', () => {
+      initialState.isSpinnerVisible = false;
+      initialState.assemblyItems = [
+        {
+          id: '1',
+          topazId: '1topazId',
+          base: 'Count',
+          quantity: 4,
+        },
+      ];
+      initialState.topazItems = [{ id: 'topazItemId' } as TopazItem];
+      const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' });
 
-    const newState = reducer(initialState, loadAssemblyItemsAction);
-    expect(newState).toEqual({ ...initialState, assemblyItems: [] });
+      const newState = reducer(initialState, loadAssemblyItemsAction);
+      expect(newState).toEqual({ ...initialState, assemblyItems: [], topazItems: [], isSpinnerVisible: true });
+    });
+  });
+
+  describe('loadAssemblyItemsSuccess', () => {
+    it('should hide the spinner and set the initialization of creator on true', () => {
+      initialState.isSpinnerVisible = true;
+      initialState.isCreatorInitialized = false;
+
+      const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsSuccess);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false, isCreatorInitialized: true });
+    });
+  });
+
+  describe('loadAssemblyItemsFailure', () => {
+    it('should hide the spinner ', () => {
+      initialState.isSpinnerVisible = true;
+
+      const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsFailure);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
+    });
   });
 
   it('selectFolder - should set selectedFolder', () => {
@@ -304,29 +336,40 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null });
   });
 
-  it('createAssembly - should  set selectedAssembly null and empty assemblyItems', () => {
-    const createAssemblyAction = AssembliesActions.createAssembly();
-    initialState.selectedAssembly = {
-      id: '1',
-      assemblyDescription: 'name',
-      createdDate: new Date().toString(),
-      createdBy: 'somebody',
-      modifiedDate: new Date().toString(),
-      modifiedBy: 'somebody',
-      path: 'path',
-      assetName: 'name',
-    };
-    initialState.assemblyItems = [
-      {
+  describe('createAssembly', () => {
+    it('should set selectedAssembly null, clear assemblyItems and topaz items lists', () => {
+      const createAssemblyAction = AssembliesActions.createAssembly();
+      initialState.selectedAssembly = {
         id: '1',
-        topazId: '1topazId',
-        base: 'Count',
-        quantity: 4,
-      },
-    ];
+        createdDate: new Date().toString(),
+        createdBy: 'somebody',
+        modifiedDate: new Date().toString(),
+        modifiedBy: 'somebody',
+        path: 'path',
+        assetName: 'name',
+      };
+      initialState.assemblyItems = [
+        {
+          id: '1',
+          topazId: '1topazId',
+          base: 'Count',
+          quantity: 4,
+        },
+      ];
+      initialState.topazItems = [{ id: 'topazItemId' } as TopazItem];
 
-    const newState = reducer(initialState, createAssemblyAction);
-    expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [] });
+      const newState = reducer(initialState, createAssemblyAction);
+      expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [], topazItems: [] });
+    });
+  });
+
+  describe('createAssemblySuccess', () => {
+    it('should put creator initialization on true', () => {
+      initialState.isCreatorInitialized = false;
+
+      const newState = reducer(initialState, AssembliesActions.createAssemblySuccess);
+      expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
+    });
   });
 
   describe('deleteAssemblyItemSuccess', () => {
@@ -397,7 +440,6 @@ describe('Assemblies Reducer', () => {
         itemDescription: 'description',
         labor: 2,
         price: 1,
-        priceLaborUnit: 3,
         priceUnit: 1,
         laborUnit: 10,
         size: '2',
@@ -410,7 +452,6 @@ describe('Assemblies Reducer', () => {
           itemDescription: 'description2',
           labor: 2,
           price: 1,
-          priceLaborUnit: 3,
           priceUnit: 1,
           laborUnit: 10,
           size: '2',
@@ -429,7 +470,6 @@ describe('Assemblies Reducer', () => {
             itemDescription: 'description',
             labor: 2,
             price: 1,
-            priceLaborUnit: 3,
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
@@ -441,7 +481,6 @@ describe('Assemblies Reducer', () => {
             itemDescription: 'description2',
             labor: 2,
             price: 1,
-            priceLaborUnit: 3,
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
@@ -458,7 +497,6 @@ describe('Assemblies Reducer', () => {
         itemDescription: 'description',
         labor: 2,
         price: 1,
-        priceLaborUnit: 3,
         priceUnit: 1,
         laborUnit: 10,
         size: '2',
@@ -471,7 +509,6 @@ describe('Assemblies Reducer', () => {
           itemDescription: 'description',
           labor: 2,
           price: 1,
-          priceLaborUnit: 3,
           priceUnit: 1,
           laborUnit: 10,
           size: '2',
@@ -490,7 +527,6 @@ describe('Assemblies Reducer', () => {
             itemDescription: 'description',
             labor: 2,
             price: 1,
-            priceLaborUnit: 3,
             priceUnit: 1,
             laborUnit: 10,
             size: '2',
@@ -724,6 +760,13 @@ describe('Assemblies Reducer', () => {
           hasItems: true,
         },
         {
+          id: '3',
+          path: 'path/parent/name2/name2-1',
+          parentId: '2',
+          folderName: 'name2-1',
+          hasItems: true,
+        },
+        {
           id: '2',
           path: 'path/parent/name2',
           parentId: 'pId',
@@ -744,6 +787,13 @@ describe('Assemblies Reducer', () => {
           path: 'path/parent/name',
           parentId: 'pId',
           folderName: 'name',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent2/name2/name2-1',
+          parentId: '2',
+          folderName: 'name2-1',
           hasItems: true,
         },
         {
@@ -777,8 +827,162 @@ describe('Assemblies Reducer', () => {
       expect(newState.folders).toEqual(expectedFolders);
     });
 
-    it('should stop spinner when a folder is moved successfully', () => {
+    it('should update the paths of both the moved folder and its hierarchy of children', () => {
+      const folders: AssemblyFolder[] = [
+        {
+          id: '1',
+          path: 'path/parent/folder',
+          parentId: 'pId',
+          folderName: 'folder',
+          hasItems: true,
+        },
+        {
+          id: '11',
+          path: 'path/parent/folder/f2',
+          parentId: '1',
+          folderName: 'f2',
+          hasItems: true,
+        },
+        {
+          id: '111',
+          path: 'path/parent/folder/f2/level1',
+          parentId: '11',
+          folderName: 'level1',
+          hasItems: true,
+        },
+        {
+          id: '1111',
+          path: 'path/parent/folder/f2/level1/l1',
+          parentId: '111',
+          folderName: 'l1',
+          hasItems: true,
+        },
+        {
+          id: '1112',
+          path: 'path/parent/folder/f2/level1/l2',
+          parentId: '111',
+          folderName: 'l2',
+          hasItems: true,
+        },
+        {
+          id: '11121',
+          path: 'path/parent/folder/f2/level1/l2/l',
+          parentId: '1112',
+          folderName: 'l',
+          hasItems: true,
+        },
+        {
+          id: '112',
+          path: 'path/parent/folder/f2/level2',
+          parentId: '11',
+          folderName: 'level2',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          path: 'path/parent/folder2',
+          parentId: 'pId',
+          folderName: 'folder2',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent/folder2/destination',
+          parentId: '2',
+          folderName: 'destination',
+          hasItems: true,
+        },
+      ];
+      const expectedFolders: AssemblyFolder[] = [
+        {
+          id: '1',
+          path: 'path/parent/folder',
+          parentId: 'pId',
+          folderName: 'folder',
+          hasItems: true,
+        },
+        {
+          id: '11',
+          path: 'path/parent/folder2/destination/f2',
+          parentId: '3',
+          folderName: 'f2',
+          hasItems: true,
+        },
+        {
+          id: '111',
+          path: 'path/parent/folder2/destination/f2/level1',
+          parentId: '11',
+          folderName: 'level1',
+          hasItems: true,
+        },
+        {
+          id: '1111',
+          path: 'path/parent/folder2/destination/f2/level1/l1',
+          parentId: '111',
+          folderName: 'l1',
+          hasItems: true,
+        },
+        {
+          id: '1112',
+          path: 'path/parent/folder2/destination/f2/level1/l2',
+          parentId: '111',
+          folderName: 'l2',
+          hasItems: true,
+        },
+        {
+          id: '11121',
+          path: 'path/parent/folder2/destination/f2/level1/l2/l',
+          parentId: '1112',
+          folderName: 'l',
+          hasItems: true,
+        },
+        {
+          id: '112',
+          path: 'path/parent/folder2/destination/f2/level2',
+          parentId: '11',
+          folderName: 'level2',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          path: 'path/parent/folder2',
+          parentId: 'pId',
+          folderName: 'folder2',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          path: 'path/parent/folder2/destination',
+          parentId: '2',
+          folderName: 'destination',
+          hasItems: true,
+        },
+      ];
+      const movedFolder: AssemblyFolder = {
+        id: '11',
+        path: 'path/parent/folder2/destination/f2',
+        parentId: '3',
+        folderName: 'f2',
+        hasItems: true,
+      };
+      const moveFolderSuccessAction = AssembliesActions.moveFolderSuccess({
+        movedFolder: movedFolder,
+      });
+      initialState.folders = folders;
+
+      const newState = reducer(initialState, moveFolderSuccessAction);
+      expect(newState.folders).toEqual(expectedFolders);
+    });
+
+    it('should stop spinner when a folder is moved successfully and set selectedFolder to moved one', () => {
       initialState.isSpinnerVisible = true;
+      initialState.selectedFolder = {
+        id: '112',
+        path: 'path/parent2',
+        parentId: 'pId',
+        folderName: 'name',
+        hasItems: true,
+      };
       const movedFolder: AssemblyFolder = {
         id: '2',
         path: 'path/parent2/name2',
@@ -792,6 +996,7 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, moveFolderSuccessAction);
       expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.selectedFolder).toEqual(movedFolder);
     });
   });
 
@@ -822,4 +1027,14 @@ describe('Assemblies Reducer', () => {
       expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
+
+  describe('clearInMemoryDatabase', () => {
+    it('should put creator initialization on false', () => {
+      initialState.isCreatorInitialized = true;
+
+      const newState = reducer(initialState, AssembliesActions.clearInMemoryDatabase);
+      expect(newState).toEqual({ ...initialState, isCreatorInitialized: false });
+    });
+  });
+
 });

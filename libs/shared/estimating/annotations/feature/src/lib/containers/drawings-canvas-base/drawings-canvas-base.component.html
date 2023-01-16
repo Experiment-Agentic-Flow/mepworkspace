@@ -5,7 +5,6 @@
     [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
@@ -34,6 +33,7 @@
   </mep-canvas-toolbar>
 
   <mep-adder-elevation-pane
+    #adderElevationPane
     [paneOpen]="showAdderElevationPane"
     [adderElevationMode]="adderElevationMode"
     [adderOrElevationValue]="adderOrElevationValue"
@@ -112,8 +112,10 @@
     [showCloseButton]="false"
     [visible]="isAutoCountSearchPatternVisible$ | async"
     (onContentReady)="onContentReady($event)"
+    (onShown)="onShown()"
   >
     <mep-autocount-search-popup
+      [shouldSelectNameInput]="isAutoCountSearchPopupShown"
       (editSearchArea)="activateAutoCountTool($event)"
       (close)="onCloseAutoCountSearchPattern($event)"
     >
@@ -122,12 +124,14 @@
   <dx-popup
     id="{{ autoCountSearchResultPopupId }}"
     [visible]="isAutoCountSearchResultVisible$ | async"
-    [width]="'1088px'"
-    [height]="'600px'"
+    [width]="'calc(100% - 56px)'"
+    [height]="'calc(100% - 112px)'"
     [showTitle]="false"
     [closeOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
   >
+    <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
+    <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
@@ -149,7 +153,10 @@
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search *ngIf="isAutoCountRepeatSearchVisible" (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search
+      *ngIf="isAutoCountRepeatSearchVisible"
+      (close)="onCloseAutoCountRepeatSearch()"
+    ></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
@@ -195,6 +202,7 @@
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="canRotate"
+    [toolbarPosition]="drawingViewToolbarPosition"
     [disabled]="navigationToolsDisabled$ | async"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
@@ -289,6 +297,7 @@
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
+  [customPanel]="customAnnotationPropertiesPanel"
 >
 </mep-annotation-properties>
 
@@ -300,6 +309,12 @@
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
+
+<mep-drawing-compare-side-panel
+  [isOpen]="isDrawingComparePanelOpen"
+  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+>
+</mep-drawing-compare-side-panel>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

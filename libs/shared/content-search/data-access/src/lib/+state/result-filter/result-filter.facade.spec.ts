@@ -97,4 +97,30 @@ describe('ResultFilterFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.openResultFilterPanel());
     });
   });
+
+  describe('clearFiltersApplied', () => {
+    it('should dispatch an action to clear all the filters applied', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ResultFilterFacade);
+
+      subject.clearFiltersApplied();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ResultFilterActions.clearFiltersApplied());
+    });
+  });
+
+  describe('clearFiltersApplied', () => {
+    it('should dispatch an action to clear the selected filter', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ResultFilterFacade);
+
+      subject.clearSelectedFilter('selectedFilterText');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ResultFilterActions.clearSelectedFilter({ selectedFilter: 'selectedFilterText' })
+      );
+    });
+  });
 });

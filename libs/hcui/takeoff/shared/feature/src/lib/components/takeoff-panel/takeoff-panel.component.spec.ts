@@ -1,21 +1,37 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffPanelComponent } from './takeoff-panel.component';
-import { of } from 'rxjs';
-import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { EMPTY, of, Subject } from 'rxjs';
+import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffPanelComponent } from './takeoff-panel.component';
+import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
+import { Directive, Input } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('TakeoffPanelComponent', () => {
+  const commitTakeoffSubject = new Subject<any>();  
+  const cancelTakeoffSubject = new Subject<any>();  
   const sharedTakeoffPanelFacade = MockService(TakeoffPanelFacade, {
     isTakeoffPanelOpen$: of(true),
+    commitTakeoff$: commitTakeoffSubject.asObservable(),
+    cancelTakeoff$: cancelTakeoffSubject.asObservable()
   });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [TakeoffPanelComponent, SliderPanelTestDoubleComponent],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      declarations: [
+        TakeoffPanelComponent,
+        SliderPanelComponent,
+        MockComponent(TakeoffMeasureComponent),
+        MockDirective(CdkTrapFocus),
+        MockDirective(SpinnerDirective),
+        FormGroupDirective
+      ],
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => sharedTakeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -28,6 +44,8 @@ describe('TakeoffPanelComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffPanelComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -39,6 +57,31 @@ describe('TakeoffPanelComponent', () => {
       fixture.detectChanges();
 
       expect(component.isOpen).toEqual(true);
+    });
+
+    it('should subscribe to commit takeoff and submit the form when it emits', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.formGroupRef = <any>{onSubmit(){}}
+      const onSubmitSpy = spyOn(component.formGroupRef,"onSubmit");
+      
+      commitTakeoffSubject.next();
+
+      expect(onSubmitSpy).toHaveBeenCalled();
+    });
+
+    it('should subscribe to cancel takeoff close the slider and hide the busy indicator when it emits', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.showBusy = true;
+      component.isOpen = true;
+      fixture.detectChanges();      
+    
+      cancelTakeoffSubject.next();
+
+      expect(component.showBusy).toEqual(false);
+      expect(component.isOpen).toEqual(false);
     });
   });
 
@@ -80,22 +123,6 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
-  describe('Commit button pressed', () => {
-    it('should call onCommit', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      spyOn(component, 'onCommit');
-      fixture.detectChanges();
-      component.isOpen = true;
-      component.showBusy = false;
-      const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-
-      submitButton.click();
-
-      expect(component.onCommit).toHaveBeenCalled();
-    });
-  });
-
   describe('Cancel button pressed', () => {
     it('should call onCancelButtonClicked', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
@@ -109,6 +136,18 @@ describe('TakeoffPanelComponent', () => {
       cancelButton.click();
 
       expect(component.onCancelButtonClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFormSubmit', () => {
+    it('should log form submitted to the console ', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(console,"log");
+      
+      component.onFormSubmit();
+
+      expect(console.log).toHaveBeenCalledWith("Form Submitted");
     });
   });
 

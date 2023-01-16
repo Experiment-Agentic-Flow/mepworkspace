@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
+import * as cloneDeep from 'lodash/cloneDeep';
+import { Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
   defaultDeleteConfirmationDialog,
   defaultOkConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
-  MEPDialogOptions,
+  MEPDialogOptions
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
-import * as cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({
   providedIn: 'root',
@@ -42,7 +43,9 @@ export class MepDialogService {
     return this.showDialog(mepDialogOptions);
   }
 
-  private showDialog(dialogOptions: MEPDialogOptions): any {
+  private showDialog(dialogOptions: MEPDialogOptions): {
+    afterClosed$: Observable<boolean>;
+  } {
     const dialogRef = this.dialog.open(CustomDialogComponent, {
       enableClose: false,
       width: dialogOptions.dialogWidth,

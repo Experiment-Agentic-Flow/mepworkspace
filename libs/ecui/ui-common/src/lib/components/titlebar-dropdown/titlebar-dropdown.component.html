@@ -1,0 +1,89 @@
+<div class="row" >
+  <div class="col">
+    <div [id]="id" class="dropdown" [ngClass]="isHeader ? '' : 'dropdown-class'" (focusout)="onFocusOut($event)">
+      <div class="row dropdown-toggle bs-combo pl-3 pr-3 bs-combo-no-border" *ngIf="isHeader" (focus)="onFocus()">
+        <div id="{{ id }}Svg" class="col w-100">
+          <div class="row justify-content-center d-flex" style="flex-wrap:nowrap ;">
+            <div
+              id="title-header-text"
+              class="col-auto title-header-text useEllipses"
+              style="cursor: default;"
+              title="{{ selectedItemName }}"
+            >
+              {{ selectedItemName }}
+              <!-- {{ selectedItem?.name | uppercase }} -->
+            </div>
+            <div class="col-auto" *ngIf="listOfItems?.length" style="padding-top: 5px">
+              <svg-icon
+                tabindex="0"
+                src="assets/images/wizard-chevron-down.svg"
+                [svgStyle]="{ fill: '#005f9e' }"
+                style="margin-top: 10px; cursor: pointer;"
+                class="flexColumnStatic dropdown-toggle"
+                (click)="toggleHeaderDropdown()"
+                (focusout)="onFocusOut($event)"
+                click-on-enter-or-space
+              ></svg-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- For some reason, dropdown-list, or overflow-y:hidden, widens the menu to contain sub-menu! -->
+      <!-- Set text sizes to itemFontSize except a few places [style.height]="menuHeight" -->
+      <ul
+        id="{{ id }}List"
+        class="dropdown-menu"
+        role="menu"
+        [style.width]="menuWidth"
+        [style.font-size]="itemFontSize"
+        [ngClass]="{ 'header-dropdown': isHeader }"
+      >
+        <!-- Tall div w/ v-scroll to wrap others under above
+        <div class='dropdown-list-li'></div>-->
+
+        <div *ngIf="isHeader && labelSwitchItem" id="change-ite," class="row pl-3 pt-2 my-2" style="user-select: none;">
+          <h3 style="font-weight: 600;">{{ labelSwitchItem }}</h3>
+        </div>
+
+        <div
+          id="available-views"
+          class="row pl-3 pt-2 my-2"
+          style="user-select: none;"
+          [ngStyle]="{ 'border-top': !isHeader ? '1px solid #D8D8D8' : '' }"
+          (click)="restrictDropDownClose($event)"
+        >
+          <div *ngIf="isHeader && labelNumberOfItems" class="col" style="font-size: 12px; line-height: 17px; color: #6A6976">
+            {{ labelNumberOfItems }}&nbsp;{{ listOfItems?.length }}
+          </div>
+        </div>
+
+        <div *ngIf="listOfItems" class="pl-3 pr-3 pt-2 my-2">
+          <div *ngFor="let item of listOfItems" class="row centerVertical" 
+            style="font-size: 12px; line-height: 17px; color: #262533; padding-top: 8px; padding-bottom: 8px;"
+            [style.cursor]="selectedItem.id===item.id ? 'default' : 'pointer'" [tabindex]="selectedItem.id===item.id? -1 : 0"
+            (click)="navigateToItem(item.id)" click-on-enter-or-space>
+            {{item.name}}
+            <div *ngIf="selectedItem.id===item.id" style="font-size: 20px; padding-left: 8px">
+              <i class="ticons ticons-check"></i>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="navigate-back"
+          *ngIf="isHeader && this.backSelected && this.labelNavigateBack"
+        >
+          <a
+            id="navigateBack"
+            tabindex="0"
+            style="cursor: pointer;"
+            (click)="navigateBack()"
+            click-on-enter-or-space
+          >
+            &lt; {{ labelNavigateBack }}
+          </a>
+        </div>
+      </ul>
+    </div>
+  </div>
+</div>

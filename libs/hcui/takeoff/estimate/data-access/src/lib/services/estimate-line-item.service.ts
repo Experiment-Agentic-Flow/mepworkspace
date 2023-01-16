@@ -64,8 +64,7 @@ export class EstimateLineItemService {
 
   calculateLengthCountAssemblyPriceLabor(
     estimateLineItem: EstimateLineItem,
-    isDuplicate: boolean,
-    isPriceLaborSplitEnabled: boolean
+    isDuplicate: boolean
   ): Observable<AssemblyPriceLabor> {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
@@ -76,16 +75,14 @@ export class EstimateLineItemService {
         discountMultiplier: child.discountMultiplier,
         quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
         unitPrice: child.unitPrice,
-        priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
         labor: child.labor,
         measureType: child.measureType,
-        priceQuantity: isPriceLaborSplitEnabled ? child.priceQuantity : 0,
-        laborQuantity: isPriceLaborSplitEnabled ? child.laborQuantity : 0,
+        priceQuantity: child.priceQuantity,
+        laborQuantity: child.laborQuantity,
       })),
     };
 
-    const url = `${
-      isPriceLaborSplitEnabled ? this.takeoffConfig.estimateLineItemURIV2 : this.takeoffConfig.estimateLineItemURI
+    const url = `${this.takeoffConfig.estimateLineItemURIV2
     }/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
@@ -260,7 +257,6 @@ export class EstimateLineItemService {
 
   getContentItemDetails(
     estimateLineItemCreationConfig: EstimateLineItemCreationConfig,
-    isSplitPriceAndLaborUnitEnabled: boolean
   ) {
     return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
       map((contentItem) => {
@@ -268,8 +264,7 @@ export class EstimateLineItemService {
           estimateLineItemCreationConfig.estimateId,
           { ...contentItem, quantity: 1 },
           estimateLineItemCreationConfig.drawingId,
-          estimateLineItemCreationConfig.drawingName,
-          isSplitPriceAndLaborUnitEnabled
+          estimateLineItemCreationConfig.drawingName
         );
         return estimateLineItem;
       })
@@ -301,7 +296,6 @@ export class EstimateLineItemService {
     contentItem: ContentItem,
     drawingId = null,
     drawingName = null,
-    isPriceLaborSplitEnabled: boolean
   ) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
@@ -319,12 +313,8 @@ export class EstimateLineItemService {
       material: contentItem.materialName,
       measureType: contentItem.measureType,
       origin: Origin.Manual,
-      priceQuantity: isPriceLaborSplitEnabled ? contentItem.priceQuantity : 0,
-      laborQuantity: isPriceLaborSplitEnabled ? contentItem.laborQuantity : 0,
-      priceLaborUnit: isPriceLaborSplitEnabled ? 0 : contentItem.priceLaborUnit,
-      priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
-        ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
-        : '',
+      priceQuantity: contentItem.priceQuantity,
+      laborQuantity: contentItem.laborQuantity,
       quantity: contentItem.quantity ?? 0,
       sizeString: contentItem.size,
       sizes: [],

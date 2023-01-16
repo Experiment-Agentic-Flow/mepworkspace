@@ -15,7 +15,6 @@ describe('CustomItemGridSwissConfig', () => {
 
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
-      splitPriceAndLaborUnitEnabled$: EMPTY,
     });
 
     const estimateItemServiceStub = MockService(EstimateLineItemService);
@@ -46,7 +45,6 @@ describe('CustomItemGridSwissConfig', () => {
       'manufacturer',
       'unitPrice',
       'labor',
-      'priceLaborUnit',
       'priceQuantity',
       'laborQuantity',
     ];

@@ -44,7 +44,7 @@ describe('BomBreadcrumbsService', () => {
         id: 'project-id-1',
         name: 'project-name-1',
       } as ProjectResponse).asObservable();
-      projectsFacade.selectedBom$ = new BehaviorSubject({ name: 'bom-name-1' } as BomModel).asObservable();
+      projectsFacade.selectedBom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
 
       const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
       bomBreadcrumbsService.breadcrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
@@ -63,7 +63,7 @@ describe('BomBreadcrumbsService', () => {
     });
 
     it('should include selected bom details link in the breadcrumb', () => {
-      expect(emits[3]).toEqual({ name: 'bom-name-1', path: '/bom' });
+      expect(emits[3]).toEqual({ name: 'bom-name-1', path: '/bom/1' });
     });
   });
 });

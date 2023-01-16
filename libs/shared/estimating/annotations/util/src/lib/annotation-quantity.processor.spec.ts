@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Annotation, DrawingCount, MultiDrawingLink } from 'libs/shared/estimating/annotations/model/src/lib/annotation.model';
+import {
+  Annotation,
+  DrawingCount,
+  MultiDrawingLink,
+} from 'libs/shared/estimating/annotations/model/src/lib/annotation.model';
 import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
@@ -31,7 +35,6 @@ describe('AnnotationQuantityProcessor', () => {
         countedSegments: 4,
         totalLength: 5,
         countedLength: 6,
-        adderCounts: [],
         totalArea: 0,
       };
       spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue(mockQuantities);
@@ -54,7 +57,6 @@ describe('AnnotationQuantityProcessor', () => {
         countedSegments: 6,
         totalLength: 55,
         countedLength: 55,
-        adderCounts: [],
         totalArea: 0,
       };
 
@@ -173,13 +175,11 @@ describe('AnnotationQuantityProcessor', () => {
         countedSegments: 6,
         totalLength: 25,
         countedLength: 21,
-        adderCounts: [],
         totalArea: 0,
       });
 
       const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup, true);
       expect(result).toEqual({
-        adderCounts: [],
         countedCount: 9,
         countedLength: 51,
         countedSegments: 9,
@@ -250,6 +250,13 @@ describe('AnnotationQuantityProcessor', () => {
       expect(result.totalArea).toEqual(12.35);
     });
 
+    it('should not return area for point group', () => {
+      const result = annotationQuantityProcessor.getQuantities([
+        { type: TYPE.circle, groupType: GROUP_TYPE.pointGroup, area: 23 },
+      ] as Annotation[]);
+      expect(result.totalArea).toBe(0);
+    });
+
     it('countedLength should only include of counted lines', () => {
       const annotations = [
         { type: TYPE.line, length: 1, counted: true },
@@ -299,7 +306,6 @@ describe('AnnotationQuantityProcessor', () => {
         countedSegments: 0,
         totalLength: 0,
         countedLength: 0,
-        adderCounts: [],
         totalArea: 0,
       });
     });
@@ -363,6 +369,50 @@ describe('AnnotationQuantityProcessor', () => {
         ] as Annotation[];
         const result = annotationQuantityProcessor.getQuantities(annotations);
         expect(result.countedLength).toEqual(2);
+      });
+    });
+  });
+
+  describe('areQuantitiesEqual()', () => {
+    it('should return true if all quantities are equal', () => {
+      const qty = {
+        totalCount: 1,
+        countedCount: 2,
+        totalSegments: 3,
+        countedSegments: 4,
+        totalLength: 5,
+        countedLength: 6,
+        totalArea: 7,
+      };
+
+      const result = annotationQuantityProcessor.areQuantitiesEqual(qty, { ...qty });
+
+      expect(result).toBe(true);
+    });
+
+    [
+      'totalCount',
+      'countedCount',
+      'totalSegments',
+      'countedSegments',
+      'totalLength',
+      'countedLength',
+      'totalArea',
+    ].forEach((propName) => {
+      it(`should return false if ${propName} is different`, () => {
+        const qty = {
+          totalCount: 1,
+          countedCount: 2,
+          totalSegments: 3,
+          countedSegments: 4,
+          totalLength: 5,
+          countedLength: 6,
+          totalArea: 7,
+        };
+
+        const result = annotationQuantityProcessor.areQuantitiesEqual(qty, { ...qty, [propName]: 8 });
+
+        expect(result).toBe(false);
       });
     });
   });

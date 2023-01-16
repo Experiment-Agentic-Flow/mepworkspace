@@ -28,6 +28,7 @@ describe('AssembliesFacade', () => {
     topazItems: [],
     isSpinnerVisible: false,
     isAssemblyMoved: false,
+    isCreatorInitialized: false,
   };
 
   const router: Router = {
@@ -153,7 +154,6 @@ describe('AssembliesFacade', () => {
       size: '1/2',
       price: 250,
       labor: 12,
-      priceLaborUnit: 10,
       priceUnit: 1,
       laborUnit: 10,
       id: '11',
@@ -174,13 +174,6 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
-  it('getAssembly should dispatch getAssembly action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.getAssembly('name');
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getAssembly({ name: 'name' }));
-  });
 
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -259,7 +252,6 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
-      assemblyDescription: 'descr',
       assetName: 'name',
       createdBy: 'smb',
       createdDate: new Date().toString(),
@@ -306,7 +298,6 @@ describe('AssembliesFacade', () => {
         size: '12',
         price: 10,
         labor: 1,
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 10,
         measureType: 'Count',
@@ -435,6 +426,15 @@ describe('AssembliesFacade', () => {
           destinationFolderId: 'destinationFolderId',
         })
       );
+    });
+  });
+
+  describe('clearInMemoryDatabase', () => {
+    it(`should dispatch an action to clear in memory database`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.clearInMemoryDatabase();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
     });
   });
 });

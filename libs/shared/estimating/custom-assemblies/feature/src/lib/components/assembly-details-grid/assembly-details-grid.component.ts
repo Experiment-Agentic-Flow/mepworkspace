@@ -57,7 +57,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             quantity: { value: item.quantity, oldValue: item.quantity },
             price: item.price,
             labor: item.labor,
-            priceLaborUnit: item.priceLaborUnit,
             measureType: item.measureType,
             hasMateria3DImage: item.hasMateria3DImage,
           };
@@ -152,7 +151,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    console.log('onSelectionChanged');
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 
