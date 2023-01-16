@@ -1,0 +1,45 @@
+.fx-layout-column {
+  height: 100%;
+  flex-direction: column;
+  box-sizing: border-box;
+  display: flex;
+}
+.fx-layout-row {
+  flex-direction: row;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+}
+.fx-flex {
+  flex: 1 1 0%;
+  box-sizing: border-box;
+}
+
+.fx-layout-align-start-center {
+  justify-content: flex-start;
+  place-content: center flex-start;
+  align-items: center;
+  flex-direction: row;
+}
+
+.fx-flex-fill {
+  height: 100%;
+  width: 100%;
+}
+
+// .fx-flex-48 {
+//   max-height: 48px;
+//   min-height: 48px;
+//   flex: 1 1 48px;
+// }
+// .fx-flex-1 {
+//   max-height: 1px;
+//   min-height: 1px;
+//   flex: 1 1 1px;
+// }
+.fx-flex-40 {
+  max-height: 40px;
+  min-height: 40px;
+  flex: 1 1 40px;
+  display: flex;
+}
