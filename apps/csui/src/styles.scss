@@ -1,0 +1,12 @@
+@import './styles/theme.scss';
+
+html,
+body {
+  color: $col_trimble_gray;
+  background-color: $col_gray_0;
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}

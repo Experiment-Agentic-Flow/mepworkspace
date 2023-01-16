@@ -1,0 +1,18 @@
+import { Component, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
+
+@Component({
+  selector: 'mep-csui-home',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+})
+export class AppComponent implements OnDestroy {
+  title = 'CSUI';
+  private readonly unsubscribe = new Subject();
+
+  constructor(){}
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+}
