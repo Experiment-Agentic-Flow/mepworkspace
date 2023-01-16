@@ -85,9 +85,6 @@ export class AnnotationQuantityProcessor {
     let countedSegments = 0;
     annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
     annotations.forEach((thisObject, i) => {
-      const hasLength = thisObject.length && thisObject.length > 0;
-      let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
-
       const isCountGroup =
         thisObject.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup ||
         thisObject.groupType === AnnotationsConstants.GROUP_TYPE.searchResults;
@@ -98,6 +95,8 @@ export class AnnotationQuantityProcessor {
 
       const isConnectedLinePoint = isCircle && isConnectedLine;
 
+      const hasLength = thisObject.length && thisObject.length > 0;
+      let addCountedLength = hasLength && !isCountGroup;
       if (isConnectedLine && !thisObject.type.endsWith('line')) {
         addCountedLength = false;
       }
