@@ -84,7 +84,7 @@ describe('LaborComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         LaborComponent,
         DirectLaborMockComponent,

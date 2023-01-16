@@ -78,10 +78,10 @@ describe('SettingsManagementComponent', () => {
     get enableKeyboardShortcutsFeature$() {
       return of(true);
     },
-    get userSettings$() {
+    get userSettings$() { 
       return of(settingsData);
     },
-    saveUserSettings(any) {},
+    saveUserSettings(any){},
   };
   const locationStub = {
     back: jasmine.createSpy('back'),
@@ -90,12 +90,7 @@ describe('SettingsManagementComponent', () => {
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
     await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        DevextremeTestDoublesModule,
-      ],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), DevextremeTestDoublesModule],
       declarations: [
         SettingsManagementComponent,
         MockUserSettingsManagementComponent,

@@ -6,12 +6,12 @@ import { FormatParse } from './formatparse';
 describe('FormatParse', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
   });
 
   it('should be created', () => {
-    navigator['userLanguage'] = 'en-US';
+    navigator["userLanguage"] = 'en-US';
     expect(FormatParse.getInstance()).toBeTruthy();
   });
 
@@ -59,8 +59,8 @@ describe('FormatParse', () => {
 
     expect(FormatParse.getFormattedNumberText(123, 'A', undefined, undefined)).toEqual('123');
 
-    console.log('DW fit', FormatParse.getFormattedNumberText(123, 'C2:$$', undefined, undefined));
-    FormatParse.getFormattedNumberText(123, 'Nc', undefined, undefined); // 123.00
+    console.log("DW fit", FormatParse.getFormattedNumberText(123, 'C2:$$', undefined, undefined));
+    FormatParse.getFormattedNumberText(123, 'Nc', undefined, undefined);  // 123.00
   });
 
   it('should parse Float', () => {
@@ -104,7 +104,7 @@ describe('FormatParse', () => {
   });
 
   it('parse Date', () => {
-    const value = FormatParse.parseDate('2020-02-27T12:30:15Z', '');
+    const value = FormatParse.parseDate("2020-02-27T12:30:15Z", "");
     expect(value.getUTCFullYear()).toBe(2020);
     expect(value.getMonth()).toBe(1);
   });
@@ -115,7 +115,7 @@ describe('FormatParse', () => {
     expect(FormatParse.getFormattedDateText('6/1/2022', undefined)).toBeDefined();
     expect(FormatParse.getFormattedValueText('6/1/2022', undefined)).toBeDefined();
     expect(FormatParse.getFormattedValueText(new Date(), undefined)).toBeDefined();
-    expect(FormatParse.getFormattedValueText(new Date(), ':')).toBeDefined();
+    expect(FormatParse.getFormattedValueText(new Date(), ":")).toBeDefined();
   });
 
   it('currency Code From Locale', () => {
@@ -141,13 +141,13 @@ describe('FormatParse', () => {
   });
 
   it('parse and format Boolean', () => {
-    expect(FormatParse.parseBoolean('true', '')).toBeTruthy();
-    expect(FormatParse.parseBoolean('1', '')).toBeTruthy();
-    expect(FormatParse.parseBoolean('x', '')).toBeTruthy();
-    expect(FormatParse.parseBoolean('false', '')).toBeFalsy();
+    expect(FormatParse.parseBoolean("true", "")).toBeTruthy();
+    expect(FormatParse.parseBoolean("1", "")).toBeTruthy();
+    expect(FormatParse.parseBoolean("x", "")).toBeTruthy();
+    expect(FormatParse.parseBoolean("false", "")).toBeFalsy();
 
-    ['BT', 'BY', 'BX', 'B1'].forEach((fmt) => {
-      [true, false].forEach((value) => FormatParse.getFormattedBooleanText(value, fmt));
+    ['BT', 'BY', 'BX', 'B1'].forEach(fmt => {
+      [true, false].forEach(value => FormatParse.getFormattedBooleanText(value, fmt))
     });
   });
 });

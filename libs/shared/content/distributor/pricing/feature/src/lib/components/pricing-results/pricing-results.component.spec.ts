@@ -67,7 +67,7 @@ describe('PriceResultsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         RouterTestingModule.withRoutes(routes),
         MockModule(DxTooltipModule),
       ],

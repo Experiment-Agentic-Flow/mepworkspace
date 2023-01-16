@@ -25,7 +25,7 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FlexLayoutModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

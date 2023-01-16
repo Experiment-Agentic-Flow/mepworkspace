@@ -31,7 +31,7 @@ import { GroupItemSelectorComponent } from './components/grouping-selection/grou
     DxListModule,
     DxSelectBoxModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     SharedUserInterfaceMepToolbarModule,
     DxContextMenuModule,
     DxCheckBoxModule,

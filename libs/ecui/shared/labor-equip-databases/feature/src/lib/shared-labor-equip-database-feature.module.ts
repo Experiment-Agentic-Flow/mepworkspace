@@ -16,10 +16,10 @@ import { LabEqBaseRateColumnRowComponent } from './components/base-rate-column-r
 import { LabEqDbTableComponent } from './components/labeq-db-table/labeq-db-table.component';
 import { LabEqDatabasesContainer } from './containers/db-container/labeqdb.container';
 import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/db-tables-container';
-import { LabEqCrewContainerComponent } from './containers/crewfleet-container/labeq-crew-container.component';
-import { LabEqFleetContainerComponent } from './containers/crewfleet-container/labeq-fleet-container.component';
+import { LabEqCrewContainerComponent } from "./containers/crewfleet-container/labeq-crew-container.component";
+import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/labeq-fleet-container.component";
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
-import { LabEqCrewFleetComponent } from './components/labeq-crewfleet/labeq-crewfleet.component';
+import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewfleet.component";
 @NgModule({
   imports: [
     CommonModule,
@@ -27,13 +27,14 @@ import { LabEqCrewFleetComponent } from './components/labeq-crewfleet/labeq-crew
     FormsModule,
     UiCommonModule,
     UtilsCommonModule,
-    TwineSpreadsheetModule,
+    TwineSpreadsheetModule,    
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init()
   ],
   declarations: [
+    
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
@@ -44,8 +45,10 @@ import { LabEqCrewFleetComponent } from './components/labeq-crewfleet/labeq-crew
     LabEqCrewContainerComponent,
     LabEqFleetContainerComponent,
     LabEqCrewFleetComponent,
-    ChooseCrewComponent,
+    ChooseCrewComponent
   ],
-  exports: [ChooseCrewComponent],
+  exports: [
+    ChooseCrewComponent
+  ]
 })
 export class SharedLabEqDbFeatureModule {}

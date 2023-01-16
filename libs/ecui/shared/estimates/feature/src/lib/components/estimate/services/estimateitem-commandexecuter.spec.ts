@@ -1,13 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  BsComponentModalComponent,
-  CommandState,
-  ModalAdapter,
-  SnackbarService,
-  ViewColumnInfo,
-  ViewRow,
-  ViewState,
-} from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
@@ -15,16 +7,13 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_T
 import { CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { StateService } from '../../../application-services/state.service';
+import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { of, Subject } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
 import { RepriceMode } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/reprice-mode';
-import {
-  RepriceDetails,
-  RepriceEstimateItem,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
+import { RepriceDetails, RepriceEstimateItem } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateDataAccess } from '../../../services/EstimateDataAccess';
@@ -36,63 +25,49 @@ describe('EstimateItemCommandExecuter', () => {
   let viewState: ViewState;
   let adapter: ModalAdapter[];
   let undoRedoStack: UndoRedoStack;
-  let stateServiceStub: StateService;
+  let stateServiceStub : StateService;
   let viewStateSpy;
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
-  let costLibrariesFacadestub: CostLibrariesFacade;
-  let ctSvc: CosttypeService;
+  let costLibrariesFacadestub : CostLibrariesFacade;
+  let ctSvc : CosttypeService;
 
   const costLibraryItemServiceStub = <any>{
-    uploadImage(formData: FormData) {},
-    downloadImage(id: string) {},
-    update(id: string, patch: JsonPatch) {
-      return of(undefined);
-    },
-    updateItemsByIds() {
-      return of([new Item()]);
-    },
-    getItemsByIds() {
-      return of([new ItemDto()]);
-    },
+    uploadImage(formData: FormData) { },
+    downloadImage(id: string) { },
+    update(id: string, patch: JsonPatch) { return of(undefined) },
+    updateItemsByIds() { return of([new Item()]) },
+    getItemsByIds() { return of([new ItemDto()]) }
   };
 
   const costTypeServiceStub = <any>{
-    getAllCostTypes() {
-      return of([]);
-    },
+    getAllCostTypes() { return of([]) },
   };
 
   const costLibraryFacadeStub = <any>{
-    loadAll() {
-      return of([]);
-    },
+    loadAll() { return of([]) },
   };
 
   const stateServiceMockStub = <any>{
     get userSettings$() {
       return of({
-        addItemsToEstimateBrowser: {
-          selectedCostLibraryId: '1',
-          selectedCostCenterId: '1',
-          selectedWbsHierarchyId: '1',
-        },
-        settings: { dontAskClipboardFF: false, Views: {} },
-        itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+          settings: { dontAskClipboardFF: false, Views: {} },
+          itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       });
     },
-    saveUserSettings: (value: any) => {},
+    saveUserSettings: (value: any) => { }
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibraryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceMockStub },
-      ],
+      ]
     }).compileComponents();
   });
 
@@ -103,10 +78,8 @@ describe('EstimateItemCommandExecuter', () => {
     viewState.columns[0].hidden = true;
     viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
 
-    adapter = [
-      new ModalAdapter('estimateItemExplorer', new BsComponentModalComponent(), new SelectDialogComponent(null)),
-      new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null)),
-    ];
+    adapter = [new ModalAdapter('estimateItemExplorer', new BsComponentModalComponent(), new SelectDialogComponent(null)),
+    new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
     undoRedoStack = new UndoRedoStack();
     const snackbarService = TestBed.inject(SnackbarService);
     translation = TestBed.inject(TranslocoService);
@@ -115,33 +88,20 @@ describe('EstimateItemCommandExecuter', () => {
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
     stateServiceStub = TestBed.inject(StateService);
 
-    subject = new EstimateItemCommandExecuter(
-      viewState,
-      undoRedoStack,
-      snackbarService,
-      translation,
-      adapter,
-      itemService,
-      ctSvc,
-      costLibrariesFacadestub,
-      stateServiceStub
-    );
+    subject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
   });
 
-  it('should create', () => {
+  it("should create", () => {
     expect(subject).toBeDefined();
   });
 
-  it('should query and execute Estimate Item Explorer', () => {
+  it("should query and execute Estimate Item Explorer", () => {
     expect(subject.executeEstimateItemExplorer('test')).toBeFalsy();
 
     let row = new ViewRow();
     row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
     const spy = spyOn(subject.viewState, 'getActiveRow').and.returnValue(row);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
-      isSingleRowSelection: false,
-      isSingleCell: true,
-    } as any);
+    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
     let recs = [];
     const mepEst = new MEPEstimateDto();
@@ -150,7 +110,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined);
+    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;
@@ -176,41 +136,28 @@ describe('EstimateItemCommandExecuter', () => {
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     adapter = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject = new EstimateItemCommandExecuter(
-      viewState,
-      undoRedoStack,
-      snackbarService,
-      translation,
-      adapter,
-      itemService,
-      ctSvc,
-      costLibrariesFacadestub,
-      stateServiceStub
-    );
+    let newSubject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
-  it('should query and execute Reprice Estimate Item', () => {
+  it("should query and execute Reprice Estimate Item", () => {
     let row = new ViewRow();
     row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
     const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
-      isSingleRowSelection: true,
-      isRowSelection: true,
-    } as any);
+    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
     let recs = [];
     const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined);
-    vrm.calculateTotalsPage = () => {};
+    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;
     const repriceDetails = new RepriceDetails();
     repriceDetails.fieldNames = ['test'];
-    repriceDetails.repricedItemIds = ['1', '2'];
+    repriceDetails.repricedItemIds = ['1','2'];
     repriceDetails.toShowSnackBar = true;
     const estimateItem = new EstimateItem('1', '1');
     estimateItem.id = '1';
@@ -231,7 +178,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     applyRepricingSpy.and.returnValue(of(undefined));
     adapter[1].confirmClicked({ repriceDetails: repriceDetails });
-
+    
     adapter[1].cancelClicked();
     expect(hideSpy).toHaveBeenCalledTimes(4);
 
@@ -242,7 +189,7 @@ describe('EstimateItemCommandExecuter', () => {
     viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
     expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
     expect(viewStateSpy).toHaveBeenCalled();
-
+    
     row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
     selectedRowsSpy.and.returnValue([row]);
     expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
@@ -250,26 +197,23 @@ describe('EstimateItemCommandExecuter', () => {
     viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
     expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
 
-    spyOn(subject, 'queryRepriceEstimateItem').and.returnValue(false);
+    spyOn(subject,'queryRepriceEstimateItem').and.returnValue(false);
     expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
   });
 
-  it('should query and execute Reprice CL Item', () => {
+  it("should query and execute Reprice CL Item", () => {
     let row = new ViewRow();
     row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
     const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
-    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
-      isSingleRowSelection: true,
-      isRowSelection: true,
-    } as any);
+    viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
     let recs = [];
     const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined);
-    vrm.calculateTotalsPage = () => {};
+    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;
     const repriceDetails = new RepriceDetails();
@@ -283,7 +227,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapter[1], 'hide');
 
-    let spy = spyOn(RepriceCostLibraryItem.prototype, 'repriceCostLibraryItem').and.callFake(() => {
+    let spy = spyOn(RepriceCostLibraryItem.prototype, 'repriceCostLibraryItem').and.callFake(()=>{
       RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject = new Subject<any>();
       RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject.next(repriceDetails);
     });
@@ -311,8 +255,8 @@ describe('EstimateItemCommandExecuter', () => {
 
     viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
     expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
-
-    spyOn(subject, 'queryRepriceCostLibraryItem').and.returnValue(false);
+    
+    spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
     expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
   });
 
@@ -329,23 +273,19 @@ describe('EstimateItemCommandExecuter', () => {
     const spy = spyOnProperty(stateServiceStub, 'userSettings$').and.returnValue(
       of({
         value: {
-          addItemsToEstimateBrowser: {
-            selectedCostLibraryId: '1',
-            selectedCostCenterId: '1',
-            selectedWbsHierarchyId: '1',
-          },
+          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
           settings: { dontAskClipboardFF: false, Views: {} },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-          repriceEstimateItemsSelections: [],
-        },
+          repriceEstimateItemsSelections: []
+        }
       })
     );
-    const data = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: ['test'] };
+    const data = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: ["test"] }
     subject.getUserAppData(data);
 
     spy.and.returnValue(of(undefined));
     subject.getUserAppData(data);
 
     expect(spy).toHaveBeenCalled();
-  });
+  })
 });

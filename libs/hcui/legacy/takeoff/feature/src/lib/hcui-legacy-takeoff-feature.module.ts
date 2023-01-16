@@ -73,10 +73,10 @@ export const ticksheetRoutes: Route[] = [
     SharedContentSearchFeatureModule,
     TranslocoModule,
     FeatureToggleModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init(),
     HcuiContentProvidersFeatureModule,
     SharedDrawingsFeatureModule,
-    SharedLegacyUiModule,
+    SharedLegacyUiModule
   ],
   declarations: [
     ContentSearchDialogComponent,

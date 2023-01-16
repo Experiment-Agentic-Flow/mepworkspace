@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsComponent } from './containers/wbs/wbs.component';
@@ -22,7 +23,7 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     WbsComponent,
@@ -30,12 +31,12 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     WbsItemRowComponent,
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
-    WbsCreateComponent,
+    WbsCreateComponent
   ],
-  exports: [WbsCreateComponent, WbsComponent],
+  exports: [WbsCreateComponent, WbsComponent]
 })
 export class SharedWorkBreakdownStructuresFeatureModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(['wbs/create']);
+    modalUrlService.register(["wbs/create"]);
   }
 }

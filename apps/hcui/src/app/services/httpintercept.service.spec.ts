@@ -25,7 +25,7 @@ describe('HttpinterceptService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         HttpinterceptService,
         { provide: WbsConfig, useFactory: () => wbsConfig },
@@ -139,6 +139,7 @@ describe('HttpinterceptService', () => {
     );
 
     expect(nextHandlerStub.handle).toHaveBeenCalled();
+    
   });
 
   // See note on licence in ts file for why this has been disabled.

@@ -26,7 +26,7 @@ class WrapperComponent {
 describe('Assemblyquantitycelltemplate', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [WrapperComponent, AssemblyQuantityCellTemplateComponent],
     }).compileComponents();
   }));

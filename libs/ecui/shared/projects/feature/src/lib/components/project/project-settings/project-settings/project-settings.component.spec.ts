@@ -18,19 +18,12 @@ import {
   ProjectArchitectService,
   ProjectDto,
   ProjectConfig,
-  ProjectService,
+  ProjectService
 } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MockComponent } from 'ng-mocks';
-import {
-  TextInputComponent,
-  AttributeListPanelComponent,
-  AutoCompleteComponent,
-  PlusMinusTextInputComponent,
-  PrimaryButtonComponent,
-  SuggestionSelection,
-  UnitSearchType,
-  NameSearchType,
-  KeyboardEventKey,
+import { 
+  TextInputComponent, AttributeListPanelComponent, AutoCompleteComponent, PlusMinusTextInputComponent, PrimaryButtonComponent,
+  SuggestionSelection, UnitSearchType, NameSearchType, KeyboardEventKey
 } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -46,66 +39,44 @@ xdescribe('ProjectSettingsComponent', () => {
   let component: ProjectSettingsComponent;
   let fixture: ComponentFixture<ProjectSettingsComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     const projectsFacadeStub = <any>{
-      get allProjects$() {
-        return of([]);
-      },
-      get allProjectTypes$() {
-        return of([]);
-      },
-      get projectUpdated$() {
-        return of(null);
-      },
+      get allProjects$() { return of([]); },
+      get allProjectTypes$() { return of([]); },
+      get projectUpdated$() { return of(null); },
       loadAll() {},
       updateProject(id: string, patch: JsonPatch) {},
-      loadAllProjectTypes() {},
+      loadAllProjectTypes() {}
     };
 
     const unitRepositoryStub = <any>{ getUnits: () => of([]) };
 
     const projectClientServiceStub = <any>{
       // Setup or watch out for undefined
-      update(id, patch) {
-        return of(undefined);
-      },
-      get() {
-        return of([]);
-      },
-      add(client: ProjectClientDto) {
-        return of(client);
-      },
+      update(id, patch) { return of(undefined);  },
+      get() { return of([]); },
+      add(client: ProjectClientDto) { return of(client); }
     };
 
     const projectArchitectServiceStub = <any>{
-      update(id, patch) {
-        return of(undefined);
-      },
-      get() {
-        return of([]);
-      },
-      add(architect: ProjectArchitectDto) {
-        return of(architect);
-      },
+      update(id, patch) { return of(undefined); },
+      get() { return of([]); },
+      add(architect: ProjectArchitectDto) { return of(architect); }
     };
 
     const projectServiceStub = <any>{
-      getThumbnail(id: string) {
-        return of({ size: 0, type: 'image/png' });
-      },
-      setThumbnail(id: string, formData: FormData) {
-        return of(undefined);
-      },
+      getThumbnail(id: string) { return of({size: 0, type: 'image/png'}); },
+      setThumbnail(id: string, formData: FormData) { return of(undefined); }
     };
 
-    console.log('Compiling project-settings');
+    console.log("Compiling project-settings")
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
+        TranslocoLocaleModule.init(),
         WjInputModule,
         HttpClientTestingModule,
-        FormsModule,
+        FormsModule
       ],
       declarations: [
         FormatDatePipe,
@@ -115,24 +86,21 @@ xdescribe('ProjectSettingsComponent', () => {
         MockComponent(AttributeListPanelComponent),
         MockComponent(AutoCompleteComponent),
         MockComponent(PlusMinusTextInputComponent),
-        MockComponent(PrimaryButtonComponent),
+        MockComponent(PrimaryButtonComponent)
       ],
       providers: [
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        {
-          provide: ProjectConfig,
-          useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' },
-        },
+        { provide: ProjectConfig, useValue: { projectURI: 'https://dev-services.trimbleplatform.ninja/projects/project' }},
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ProjectClientService, useFactory: () => projectClientServiceStub },
         { provide: ProjectArchitectService, useFactory: () => projectArchitectServiceStub },
         { provide: ProjectService, useFactory: () => projectServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     })
-      // For strange reason, it may hang, disconnect and then reconnect
-      .compileComponents()
-      .then(() => console.log('Compiled project-settings'));
+    // For strange reason, it may hang, disconnect and then reconnect
+    .compileComponents()
+    .then(() => console.log("Compiled project-settings"));
   });
 
   beforeEach(() => {
@@ -226,7 +194,7 @@ xdescribe('ProjectSettingsComponent', () => {
     expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
     component.clientNameLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+    'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
     expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
     component.clientNameLogic.value = 'Te';
@@ -377,9 +345,9 @@ xdescribe('ProjectSettingsComponent', () => {
     expect(component.clientAddressLogic.value).toBeFalsy();
 
     const u1 = new UnitDto();
-    u1.code = 'sqft';
+    u1.code =  'sqft';
     const u2 = new UnitDto();
-    u2.code = 'm2';
+    u2.code =  'm2';
     component.unitSearchProvider.setItems([u1, u2]);
 
     component.unitLogic.value = 'sqft';
@@ -397,7 +365,7 @@ xdescribe('ProjectSettingsComponent', () => {
     component.unitLogic.value = null;
     const selected = new SuggestionSelection();
     const v = new UnitDto();
-    v.code = 'sqft';
+    v.code =  'sqft';
     selected.suggestion = new UnitSearchType(v, v.code);
 
     //const spy = spyOn(component, 'saveSettings');
@@ -436,7 +404,7 @@ xdescribe('ProjectSettingsComponent', () => {
 
   it('on client name selected', () => {
     component.oldValue = new ProjectDto();
-
+    
     component.clientNameLogic.value = null;
     const selected = new SuggestionSelection();
     const client = new ProjectClientDto();
@@ -485,7 +453,7 @@ xdescribe('ProjectSettingsComponent', () => {
     // spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
     component.ngOnInit();
     //component.onSuggestionEntered('units');
-    expect(component.unitLogic.errorCode).toBe('');
+     expect(component.unitLogic.errorCode).toBe('');
   });
 
   it('should check save settings', () => {
@@ -656,13 +624,13 @@ xdescribe('ProjectSettingsComponent', () => {
     expect(component).toBeDefined();
   });
 
-  it('isDroppedDown', () => {
+  it('isDroppedDown', ()=> {
     component.isDroppedDownChanging = true;
     component.isDroppedDown();
     expect(component.isDroppedDownChanging).toBeFalsy();
   });
 
-  it('lostFocus', () => {
+  it('lostFocus', ()=> {
     component.isDroppedDownChanging = true;
     component.lostFocus();
     expect(component.isDroppedDownChanging).toBeFalsy();
@@ -674,14 +642,14 @@ xdescribe('ProjectSettingsComponent', () => {
     component.onTabPencilIcon({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     //expect(spy).toHaveBeenCalled();
 
-    const eve = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const eve = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     const spy1 = spyOn(eve, 'preventDefault');
     component.onTabPencilIcon({ key: KeyboardEventKey.Tab } as KeyboardEvent);
     expect(spy1).not.toHaveBeenCalled();
 
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     const spy2 = spyOn(event, 'preventDefault');
     component.onKeyPressPencilIcon(event);
     expect(spy2).toHaveBeenCalled();
-  });
+  })
 });

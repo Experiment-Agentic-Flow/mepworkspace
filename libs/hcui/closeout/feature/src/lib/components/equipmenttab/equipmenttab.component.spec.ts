@@ -10,41 +10,43 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('EquipmenttabComponent', () => {
-  beforeEach(waitForAsync(() => {
-    const closeoutFacade = <any>{
-      equipment$: of(),
-    };
+  beforeEach(
+    waitForAsync(() => {
+      const closeoutFacade = <any>{
+        equipment$: of(),
+      };
 
-    const featureToggleData: any = {
-      TruEst_UKLicense: true,
-    };
+      const featureToggleData: any = {
+        TruEst_UKLicense: true,
+      };
 
-    const stateServiceStub = {
-      featureFlagData$: of(featureToggleData),
-    };
+      const stateServiceStub = {
+        featureFlagData$: of(featureToggleData),
+      };
 
-    const gridServiceStub = {
-      rowAdded$: of(),
-      rowUpdated$: of(),
-      rowDeleted$: of(),
-      initialize: () => {},
-      setDataSource: () => {},
-      deleteRow: null,
-      addRow: null,
-    };
+      const gridServiceStub = {
+        rowAdded$: of(),
+        rowUpdated$: of(),
+        rowDeleted$: of(),
+        initialize: () => {},
+        setDataSource: () => {},
+        deleteRow: null,
+        addRow: null,
+      };
 
-    TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub });
-    TestBed.configureTestingModule({
-      declarations: [EquipmenttabComponent],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-        { provide: GridRowManagerService, useFactory: () => gridServiceStub },
-      ],
-    }).compileComponents();
-  }));
+      TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub });
+      TestBed.configureTestingModule({
+        declarations: [EquipmenttabComponent],
+        imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+          { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+          { provide: GridRowManagerService, useFactory: () => gridServiceStub },
+        ],
+      }).compileComponents();
+    })
+  );
 
   it('should create', () => {
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -80,9 +82,7 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(
-      jasmine.objectContaining({ newRowPosition: 'top' })
-    );
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
@@ -97,8 +97,7 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(
-      jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
         newRowData: {
           equipment: null,
           quantity: 0,
@@ -259,7 +258,7 @@ describe('EquipmenttabComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('tax', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("tax", "visible", false);
     });
 
     it('should hide `overhead` column for UK license', () => {
@@ -273,7 +272,7 @@ describe('EquipmenttabComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('overhead', 'visible', false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {

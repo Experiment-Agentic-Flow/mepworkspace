@@ -13,15 +13,15 @@ describe('SelectedItemDataSourceComponent', () => {
   let component: SelectedItemDataSourceComponent;
   let fixture: ComponentFixture<SelectedItemDataSourceComponent>;
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
-        KeysDownDirective,
+        KeysDownDirective
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
   });
 
@@ -40,29 +40,30 @@ describe('SelectedItemDataSourceComponent', () => {
   it('should select the item', () => {
     const spy = spyOn(component.itemSelected, 'emit');
 
-    const items: any[] = ['test1', 'test2', 'test3'];
+    const items: any[] = ["test1", "test2", "test3"];
     component.items = items;
 
     //a predicate that selects the first item
     const predicate = (item: any): boolean => {
       return true;
-    };
+    }
     component.select(predicate);
 
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
 
     //because there is no way to write a predicate that selects anything but the first item, or a hardcoded item.
-    expect(component.selectedItem).toBe('test1');
+    expect(component.selectedItem).toBe("test1");
   });
 
   it('should blur', () => {
     const spy1 = spyOn(component.itemSelected, 'emit');
-    const spy2 = spyOn(component['_cdr'], 'markForCheck');
+    const spy2 = spyOn(component["_cdr"], 'markForCheck');
 
     component.onBlur();
 
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
   });
+
 });

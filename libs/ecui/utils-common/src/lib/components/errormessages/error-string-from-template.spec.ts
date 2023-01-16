@@ -1,31 +1,37 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ErrorStringFromTemplate } from './error-string-from-template';
 
 xdescribe(ErrorStringFromTemplate.name, () => {
-  let component: ErrorStringFromTemplate;
-  let fixture: ComponentFixture<ErrorStringFromTemplate>;
+    let component: ErrorStringFromTemplate;
+    let fixture: ComponentFixture<ErrorStringFromTemplate>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [ErrorStringFromTemplate],
-    }).compileComponents();
-  });
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+          declarations: [
+            ErrorStringFromTemplate
+            ]
+        })
+        .compileComponents();
+      });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ErrorStringFromTemplate);
-    component = fixture.componentInstance;
+    beforeEach(() => {
+        fixture = TestBed.createComponent(ErrorStringFromTemplate);
+        component = fixture.componentInstance;
 
-    fixture.detectChanges();
-  });
+        fixture.detectChanges();
+      });
 
-  it('should create', () => {
-    expect(component).toBeDefined();
-  });
+    it("should create", ()=>{
+        expect(component).toBeDefined()
 
-  // Auto test will cover user interaction
+    });
+
+
+
+    // Auto test will cover user interaction
 });

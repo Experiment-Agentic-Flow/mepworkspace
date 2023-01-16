@@ -21,24 +21,22 @@ describe('TableComponent', () => {
   const eventStub = <any>{
     stopPropagation: () => {},
     stopImmediatePropagation: () => {},
-    preventDefault: () => {},
+    preventDefault: () => {}
   };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {
-      return '';
-    },
+    translate() { return ""},
   };
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: Event, useFactory: () => eventStub },
-      ],
+        { provide: Event, useFactory: () => eventStub }
+      ]
     }).compileComponents();
   });
 
@@ -75,7 +73,7 @@ describe('TableComponent', () => {
   });
 
   it('should have inputs for column headers and row collections', () => {
-    const rowData = { id: '1', data: 'abc' };
+    const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
     component.setRowCollection = [rowData];
     component.setSelectedRow = rowData;
@@ -129,12 +127,9 @@ describe('TableComponent', () => {
     item = new AssemblyMember();
     item.id = '4';
     component.columnHeadersLogic.rows.push(item);
-    component.onRowKeyUp(
-      { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      item
-    );
+    component.onRowKeyUp({ key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent, item);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
-
+    
     // component.notDraggable = true;
     // const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {}  };
     // const eventSpy = spyOn(event, 'stopPropagation');
@@ -164,13 +159,13 @@ describe('TableComponent', () => {
   });
 
   it('should get moremenu visible', () => {
-    const item = { id: '' };
+    const item = {id: ""};
     expect(component.getMoremenuVisible(item)).toBeTruthy();
 
     const data: { hideToggle: boolean; disableToggle: boolean; toggleIsOn: boolean } = {
       hideToggle: false,
       disableToggle: false,
-      toggleIsOn: false,
+      toggleIsOn: false
     };
     component.getRowInfo = new TableGetRowInfo();
     component.getRowInfo.getToggleInfo = () => data;
@@ -257,7 +252,7 @@ describe('TableComponent', () => {
   });
 
   it('is row Draggable', () => {
-    const rowData = { id: '1', data: 'abc' };
+    const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
     component.setRowCollection = [rowData];
 
@@ -270,7 +265,7 @@ describe('TableComponent', () => {
   });
 
   it('get Cursor position to show grab icon', () => {
-    const rowData = { id: '1', data: 'abc' };
+    const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
     component.setRowCollection = [rowData];
 
@@ -321,7 +316,7 @@ describe('TableComponent', () => {
   });
 
   it('initializeSortHeader', () => {
-    const rowData = { id: '1', data: 'abc' };
+    const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
 
     component.initializeSortHeader();
@@ -331,12 +326,12 @@ describe('TableComponent', () => {
     component.initializeSortHeader();
     expect(component.rowCollection.length).toBe(1);
 
-    const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
     component.setColumnInfos = [];
 
     component.initializeSortHeader();
     expect(component.columnInfos.length).toBe(0);
-
+ 
     component.initializeSortHeader();
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
@@ -346,24 +341,24 @@ describe('TableComponent', () => {
   });
 
   it('initializeTextInputRows', () => {
-    const rowData = { id: '1', data: 'abc' };
+    const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
 
     component.initializeTextInputRows();
     expect(component.rowCollection.length).toBe(0);
 
     component.setRowCollection = [rowData];
-    component.textInputFieldNames = ['data'];
+    component.textInputFieldNames = ["data"];    
     component.initializeTextInputRows();
     expect(component.rowCollection.length).toBe(1);
 
-    const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
     component.setColumnInfos = [];
 
-    component.textInputFieldNames = ['data'];
+    component.textInputFieldNames = ["data"];   
     component.initializeTextInputRows();
     expect(component.columnInfos.length).toBe(0);
-
+ 
     component.initializeTextInputRows();
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
@@ -373,7 +368,7 @@ describe('TableComponent', () => {
   });
 
   it('textInputFieldNames', () => {
-    const rowData = { id: '1', data: 'abc' };
+    const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
 
     component.initializeTextInputRows();
@@ -381,18 +376,18 @@ describe('TableComponent', () => {
     expect(component.textColumnMaxLength(0)).toBe(undefined);
 
     component.setRowCollection = [rowData];
-    component.textInputFieldNames = ['data'];
+    component.textInputFieldNames = ["data"];   
     component.initializeTextInputRows();
     expect(component.rowCollection.length).toBe(1);
     expect(component.textColumnMaxLength(0)).toBe(undefined);
 
-    const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
     component.setColumnInfos = [];
 
-    component.textInputFieldNames = ['data'];
+    component.textInputFieldNames = ["data"];      
     component.initializeTextInputRows();
     expect(component.columnInfos.length).toBe(0);
-
+ 
     component.initializeTextInputRows();
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
@@ -403,95 +398,99 @@ describe('TableComponent', () => {
   });
 
   it('getTextInputId', () => {
-    const rowData = { id: 'xyz', data: 'abc' };
+    const rowData = { id: "xyz", data: 'abc' };
     component.setRowCollection = [rowData];
 
     let id = component.getTextInputId(0, 1);
-    expect(id).toBe('text-input-rowid-xyz-columnIndex-1');
+    expect(id).toBe("text-input-rowid-xyz-columnIndex-1");    
+
   });
 
   it('textInputEditComplete', () => {
-    const rowData = { id: 'xyz', data: 'abc', dataLogic: new TextInputLogic() };
-    const colData: ColumnInfo = new ViewColumnInfo('data', 'Data', DataType.String, 20);
+    const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
     component.setRowCollection = [rowData];
-    component.textInputFieldNames = ['data'];
+    component.textInputFieldNames = ["data"];     
     component.setColumnInfos = [colData];
     component.initializeTextInputRows();
 
     component.textInputEditComplete({} as Event, 0, 0);
     component.validateInputField = new TableValidateInputField();
 
-    let error = { errorCode: '', errorArgs: {} };
-    component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: 'def') => {
-      return error;
-    };
+    let error = { errorCode: "", errorArgs: {}};
+    component.validateInputField.testChangedValue = (item: object, fieldName: string, newValue: "def") => { return error;};
 
     component.textInputEditComplete({} as Event, 0, 0);
 
-    error = { errorCode: 'oops', errorArgs: {} };
+    error = { errorCode: "oops", errorArgs: {}};
     component.textInputEditComplete({} as Event, 0, 0);
+
   });
 
   it('isDisabledRow', () => {
-    const rowData = { id: 'xyz', data: 'abc', dataLogic: new TextInputLogic() };
-    const colData: ColumnInfo = new ViewColumnInfo('data', 'Data', DataType.String, 20);
+    const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
     component.setRowCollection = [rowData];
-    component.textInputFieldNames = ['data'];
+    component.textInputFieldNames = ["data"];   
     component.setColumnInfos = [colData];
     component.initializeTextInputRows();
 
     let result = component.isDisabledRow(0);
-    expect(result).toBe(false);
+    expect(result).toBe(false);    
   });
 
   it('focusOnTextInput', () => {
     component.focusOnTextInput = false;
     component.textInputFocus(0, 0);
-    expect(component.focusOnTextInput).toBeTruthy();
+    expect(component.focusOnTextInput).toBeTruthy();    
     component.textInputFocusOut(0, 0);
-    expect(component.focusOnTextInput).toBeFalsy();
+    expect(component.focusOnTextInput).toBeFalsy();    
   });
+
+  
 
   it('textColumnPlaceholder', () => {
     let result = component.textColumnPlaceholder(0);
-    if (component.translation && component.columnInfos) expect(result).toBeTruthy();
-    else expect(result).toBeFalsy();
+    if (component.translation  && component.columnInfos)
+    expect(result).toBeTruthy();    
+    else
+      expect(result).toBeFalsy();
   });
 
   it('isTextColumn', () => {
-    const colData: ColumnInfo = new ViewColumnInfo('data', 'A B C', DataType.String, 20);
+    const colData: ColumnInfo = new ViewColumnInfo("data", 'A B C', DataType.String, 20);
 
-    component.setColumnInfos = [colData];
+    component.setColumnInfos = [colData];    
     let result = component.isTextColumn(colData);
-    expect(result).toBeTruthy();
+    expect(result).toBeTruthy();    
 
-    component.setTextInputFieldNames = ['data'];
+    component.setTextInputFieldNames = ["data"];    
     result = component.isTextColumn(colData);
-    expect(result).toBeFalsy();
+    expect(result).toBeFalsy();    
   });
 
   it('onRowClick', () => {
-    const row = { id: '1' };
-    const event: Event = new MouseEvent('click');
+    const row = { id: "1"};
+    const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowClick, 'emit');
     component.onRowClick(event, row);
-    component.notDraggable = true;
+    component.notDraggable  = true;
     component.onRowClick(event, row);
     expect(spy).toHaveBeenCalled();
   });
-
+  
   it('onDoubleClick', () => {
-    const row = { id: '1' };
-    const event: Event = new MouseEvent('click');
+    const row = { id: "1"};
+    const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowDoubleClick, 'emit');
     component.onDoubleClick(event, row);
-    component.notDraggable = true;
+    component.notDraggable  = true;
     component.onDoubleClick(event, row);
     expect(spy).toHaveBeenCalled();
   });
 
   it('onClickTableDiv', () => {
-    const event: Event = new MouseEvent('click');
+    const event: Event = new MouseEvent("click");
     const spy = spyOn(component.nonRowClick, 'emit');
     component.onClickTableDiv(event);
     expect(spy).toHaveBeenCalled();
@@ -501,7 +500,7 @@ describe('TableComponent', () => {
 
   it('onRowKeyDown1', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true });
+    event = new KeyboardEvent("keydown", {key: "f", ctrlKey: true});
     component.findState = new FindState(undefined);
     const spy = spyOn(component.findState, 'setFocusToTextInput');
     component.onRowKeyDown(event);
@@ -510,7 +509,7 @@ describe('TableComponent', () => {
 
   it('onRowKeyDown2', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Enter });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
     const spy = spyOn(component.rowClick, 'emit');
     component.focusOnTextInput = true;
     component.onRowKeyDown(event);
@@ -519,73 +518,73 @@ describe('TableComponent', () => {
 
   it('onRowKeyDown3', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
     const spy = spyOn(component.rowClick, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
-  });
+  }); 
 
   it('onRowKeyDown4', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Enter });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
     const spy = spyOn(component.rowClick, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
-  });
+  }); 
 
   it('onRowKeyDown5', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Delete });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
     const spy = spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
-  });
+  }); 
 
   it('onRowKeyDown6', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.ArrowUp });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowUp});
     const spy = spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
-  });
+  }); 
 
   it('onRowKeyDown6', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.ArrowDown });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowDown});
     const spy = spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
-  });
+  }); 
 
   it('onKeyPress1', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
     const spy = spyOn(event, 'preventDefault');
     component.focusOnTextInput = false;
     component.onKeyPress(event);
     expect(spy).toHaveBeenCalled();
-  });
+  }); 
 
   it('onKeyPress2', () => {
     let event: KeyboardEvent;
-    event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
+    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
     const spy = spyOn(event, 'preventDefault');
     component.focusOnTextInput = true;
     component.onKeyPress(event);
     expect(spy).toHaveBeenCalledTimes(0);
-  });
+  }); 
 
   it('setInitialSortFieldName', () => {
-    component.setInitialSortFieldName = 'test';
+    component.setInitialSortFieldName = "test";
     component.setInitialSortFieldName = undefined;
-  });
+  }); 
 
   it('initializeSortHeader', () => {
-    component.columnInfos = [];
-    component.initialSortFieldName = '1';
+    component.columnInfos  = [];
+    component.initialSortFieldName  = "1";
     component.initializeSortHeader();
     component.initializeSortHeader(true);
-  });
+  }); 
 
   afterAll(() => {
     TestBed.resetTestingModule();

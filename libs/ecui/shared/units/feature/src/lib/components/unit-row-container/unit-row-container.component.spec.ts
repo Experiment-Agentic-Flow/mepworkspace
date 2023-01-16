@@ -15,18 +15,7 @@ import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import {
-  SnackbarService,
-  SnackbarEntry,
-  SnackbarEntryMessageType,
-  SnackbarEntryActionType,
-  MoreKeys,
-  KeyboardEventKey,
-  MoreMenuComponent,
-  BsComboBoxComponent,
-  TextInputComponent,
-  TextInputErrorComponent,
-} from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType, MoreKeys, KeyboardEventKey, MoreMenuComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 
@@ -38,7 +27,7 @@ describe('UnitsRowContainerComponent', () => {
   let allUnits: EditingUnitRow[] = [];
   const allUnitDtos: UnitDto[] = [];
   let newUnit: EditingUnitRow;
-
+  
   //Unit Systems
   let unitSystem = new UnitSystemVM();
   unitSystem.id = '1';
@@ -58,22 +47,22 @@ describe('UnitsRowContainerComponent', () => {
   //Unit Types
   let unitType = new UnitTypeVM();
   unitType.id = '1';
-  unitType.typeName = 'Length';
+  unitType.typeName = 'Length'
   unitTypes.push(unitType);
 
   unitType = new UnitTypeVM();
   unitType.id = '2';
-  unitType.typeName = 'Count';
+  unitType.typeName = 'Count'
   unitTypes.push(unitType);
 
   unitType = new UnitTypeVM();
   unitType.id = '3';
-  unitType.typeName = 'Area';
+  unitType.typeName = 'Area'
   unitTypes.push(unitType);
 
   unitType = new UnitTypeVM();
   unitType.id = '4';
-  unitType.typeName = 'Time';
+  unitType.typeName = 'Time'
   unitTypes.push(unitType);
 
   //All Units
@@ -81,7 +70,7 @@ describe('UnitsRowContainerComponent', () => {
   unit.id = '1';
   unit.code = 'm';
   unit.aliasCodes = 'meter';
-  unit.name = 'm';
+  unit.name = 'm'
   unit.unitTypeId = '1';
   unit.unitSystemId = '1';
   allUnitDtos.push(unit);
@@ -141,11 +130,11 @@ describe('UnitsRowContainerComponent', () => {
   unit.definition = '1*second/60';
   allUnitDtos.push(unit);
 
-  beforeEach(async () => {
+  beforeEach(async() => {
     const unitsFacadeStub = <any>{
-      createUnit: (unit: UnitDto) => {},
-      editUnit: () => {},
-      deleteUnit: (id: string) => {},
+      createUnit: (unit: UnitDto) => { },
+      editUnit: () => { },
+      deleteUnit: (id: string) => { }
     };
 
     // const unitServiceStub: UnitService = <any>{
@@ -160,35 +149,27 @@ describe('UnitsRowContainerComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        StoreModule.forRoot({}),
+        TranslocoLocaleModule.init(),
+        StoreModule.forRoot({})
       ],
-      declarations: [
-        UnitRowContainerComponent,
-        UnitRowExpandedComponent,
-        MockComponent(MoreMenuComponent),
-        BsComboBoxComponent,
-        TextInputComponent,
-        TextInputErrorComponent,
-      ],
+      declarations: [UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        SnackbarService,
-        { provide: Store },
-        //{ provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-      ],
+        SnackbarService, { provide: Store },
+        //{ provide: UnitService, useFactory: () => unitServiceStub },        
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
+      ]
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UnitRowContainerComponent);
     component = fixture.componentInstance;
-    allUnits = allUnitDtos.map((unitDto) => {
+    allUnits = allUnitDtos.map(unitDto => {
       const unitVM = new UnitVM();
       unitVM.loadFromDto(unitDto);
       return EditingUnitRow.fromUnitVM(unitVM, allUnitDtos);
-    });
+    })
     newUnit = new EditingUnitRow();
     newUnit.unit = new UnitVM();
     newUnit.unitTypeId = '2';
@@ -218,7 +199,7 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unitTypes).toBeDefined();
     expect(component.allUnits).toBeDefined();
     expect(component.unitRow.divUnitRow).toBeDefined();
-  });
+  })
 
   it('should check possible value of component property', () => {
     expect(component.toolTipUnitName).toBe('m');
@@ -238,31 +219,24 @@ describe('UnitsRowContainerComponent', () => {
     //Wrong Unit Type Id and Unit System Id
     component.unitRow.unitTypeId = '10';
     component.unitRow.unitSystemId = '10';
-    component.unitRow.unit.unitTypeId = '10';
-    component.unitRow.unit.unitSystemId = '10';
+    component.unitRow.unit.unitTypeId = '10'
+    component.unitRow.unit.unitSystemId = '10'
     component.setUnit = component.unitRow;
     expect(component.unitType).toBeUndefined();
     expect(component.unitSystemName).toBe('');
 
     //IsDisable with error
-    component.unitRow.codeLogic.errorCode = 'errorCode';
+    component.unitRow.codeLogic.errorCode = 'errorCode'
     expect(component.isDisabled).toBeFalsy();
 
     //IsDisable with snackbar
     const snackbarService = TestBed.inject(SnackbarService);
-    snackbarService.entry = new SnackbarEntry(
-      'units',
-      SnackbarEntryMessageType.Success,
-      'message',
-      SnackbarEntryActionType.Undo,
-      null,
-      null
-    );
+    snackbarService.entry = new SnackbarEntry('units', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.Undo, null, null);
     expect(component.isDisabled).toBeTruthy();
     snackbarService.entry = undefined;
 
     //IsDisable check
-    component.unitRow.codeLogic.errorCode = '';
+    component.unitRow.codeLogic.errorCode = ''
     component.unitRow.isCreateSave = true;
     expect(component.isDisabled).toBeTruthy();
 
@@ -271,14 +245,14 @@ describe('UnitsRowContainerComponent', () => {
     component.setUnitSystems = [];
     expect(component.noneUnitSystemId).toBeDefined();
     expect(component.noneUnitSystemId).toBe('9');
-  });
+  })
 
   it('should perform delete with associate unit check', () => {
     //new unit delete
     component.allUnits.push(newUnit);
     component.setUnit = newUnit;
     spyOn(component.newRowDelete, 'emit');
-    const hasErrorEmitSpy = spyOn(component.hasError, 'emit');
+    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
     component.onMoreMenuItem(MoreKeys.Duplicate);
     expect(component.newRowDelete.emit).not.toHaveBeenCalled();
     component.onMoreMenuItem(MoreKeys.Delete);
@@ -300,12 +274,12 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unitRow.showCantDeleteModal).toBeUndefined();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
 
-    component.unitRow.showCantDeleteModal = () => {};
-    spyOn(component.unitRow, 'showCantDeleteModal');
+    component.unitRow.showCantDeleteModal = () => { };
+    spyOn(component.unitRow, 'showCantDeleteModal')
     component.onMoreMenuItem(MoreKeys.Delete);
     expect(component.unitRow.showCantDeleteModal).toHaveBeenCalled();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
-  });
+  })
 
   it('should check onkeyup expand or collapse 1', () => {
     spyOn(component.unitRow.divUnitRow, 'scrollIntoView');
@@ -328,13 +302,13 @@ describe('UnitsRowContainerComponent', () => {
   });
 
   it('should check onkeypress expand or collapse', () => {
-    let event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeypressExpandOrCollapse(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
-    event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeypressExpandOrCollapse(event);
@@ -347,7 +321,7 @@ describe('UnitsRowContainerComponent', () => {
     component.setUnit = newUnit;
     const unitsFacade = TestBed.inject(UnitsFacade);
     spyOn(unitsFacade, 'createUnit');
-    const hasErrorEmitSpy = spyOn(component.hasError, 'emit');
+    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
     component.saveChanges();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
 
@@ -365,7 +339,7 @@ describe('UnitsRowContainerComponent', () => {
     spyOn(unitsFacade, 'createUnit');
     component.unitRow.isCreateSave = true;
     component.saveChanges();
-    expect(unitsFacade.createUnit).not.toHaveBeenCalled();
+    expect(unitsFacade.createUnit).not.toHaveBeenCalled()
   });
 
   it('should check save changes - update unit 1', () => {
@@ -392,7 +366,7 @@ describe('UnitsRowContainerComponent', () => {
     expect(unitsFacade.editUnit).toHaveBeenCalled();
     expect(component.unitRow.unitTypeId).toBe('3');
     expect(component.unitRow.unitSystemId).toBe('2');
-    expect(component.localUnitSystems.filter((lus) => lus.visible).length).toBe(2);
+    expect(component.localUnitSystems.filter(lus => lus.visible).length).toBe(2);
   });
 
   it('should check save changes - update unit 3', () => {
@@ -401,7 +375,7 @@ describe('UnitsRowContainerComponent', () => {
     component.onChangeSystem('1');
     expect(component.unitRow.unitSystemId).toBe('1');
   });
-  //*/
+//*/
   it('should validate unit key', () => {
     let valid = component.unitRow.codeLogic.validateKey();
     expect(valid).toBeFalsy();
@@ -549,12 +523,10 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should check row focus 2', () => {
     component.onUnitRowMouseDown({ pageX: 10, pageY: 10 } as MouseEvent);
-    spyOn(document, 'elementFromPoint')
-      .withArgs(component.unitRowPageX, component.unitRowPageY)
-      .and.returnValue(undefined);
+    spyOn(document, 'elementFromPoint').withArgs(component.unitRowPageX, component.unitRowPageY).and.returnValue(undefined);
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent, true);
     expect(component.unitRow.isRowSelected).toBeTruthy();
-  });
+  })
 
   it('should check row focusout', () => {
     component.unitRow.unit.id = undefined;
@@ -575,11 +547,11 @@ describe('UnitsRowContainerComponent', () => {
     component.setUnit = allUnits[1];
     component.onChangeType('2');
     expect(component.unitRow.unitSystemId).toBe('3');
-  });
+  })
 
   it('should check changing unit system to metric', () => {
     component.setUnit = allUnits[1];
     component.onChangeSystem('2');
     expect(component.unitRow.unitTypeId).toBe('1');
-  });
+  })
 });
