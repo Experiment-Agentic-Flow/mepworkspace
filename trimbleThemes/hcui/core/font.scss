@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:400,600,700');
-@import '../core/theme-variables.scss';
+@import './theme-variables.scss';
+@import './colors.scss';
 
 $sans-serif: 'Open Sans', Arial, sans-serif;
 $primary-font: $sans-serif;
