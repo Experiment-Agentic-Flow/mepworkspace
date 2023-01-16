@@ -31,7 +31,6 @@ describe('AnnotationFlyoutComponent', () => {
       totalLength: 0,
       countedLength: 0,
       totalArea: 0,
-      adderCounts: [],
     });
 
     stateService = MockService(StateService);
@@ -100,7 +99,6 @@ describe('AnnotationFlyoutComponent', () => {
           totalLength: 22.35,
           countedLength: 45.68,
           totalArea: 0,
-          adderCounts: [],
         });
 
         createComponent();
