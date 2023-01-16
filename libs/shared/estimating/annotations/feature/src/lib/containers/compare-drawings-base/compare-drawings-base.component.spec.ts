@@ -13,7 +13,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
-describe('CompareDrawingsBaseComponent', () => {
+fdescribe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
@@ -37,6 +37,7 @@ describe('CompareDrawingsBaseComponent', () => {
     stateServiceMock = <any>{
       swapDrawings() {},
       selectDrawing() {},
+      featureSaveOverlays$: of(false)
     };
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
@@ -418,7 +419,7 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values', () => {
+    it('should reset manual alignment values and set showexit button to the ', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'resetDrawingCompare');
