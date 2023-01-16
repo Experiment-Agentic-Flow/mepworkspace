@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
+    private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
@@ -35,6 +36,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public IWebElement AreaAnnotationButton => WebDriver.FindElement(_byAreaAnnotationButton);
     public IWebElement ArrowAnnotationButton => WebDriver.FindElement(_byArrowAnnotationButton);
     private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
+    private IWebElement DownloadActiveDrawingButton => WebDriver.FindElement(_byDownloadActiveDrawing);
     private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
     private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
     private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
@@ -114,5 +116,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(VerticalLengthTextField);
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextFieldEditable, verticalLengthValue);
+    public void ClickDrawingDownloadButton() => ActionsHelper.Click(DownloadActiveDrawingButton);
   }
 }
