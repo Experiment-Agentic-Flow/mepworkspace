@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
+import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import {
   defaultCreateToolbarItem,
@@ -13,7 +13,7 @@ import { combineLatest } from 'rxjs/operators';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
-  selector: 'mep-shared-projects-desktop-ui-projects',
+  selector: 'mep-spdui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })

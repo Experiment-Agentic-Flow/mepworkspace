@@ -6,7 +6,7 @@ import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/spdui/projects/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

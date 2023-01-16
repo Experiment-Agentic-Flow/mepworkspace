@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { SharedProjectsDesktopUiProjectsModelModule } from './shared-projects-desktop-ui-projects-model.module';
+import { SharedProjectsDesktopUiProjectsModelModule } from './spdui-projects-model.module';
 
 describe('SharedProjectsDesktopUiProjectsModelModule', () => {
   beforeEach(waitForAsync(() => {

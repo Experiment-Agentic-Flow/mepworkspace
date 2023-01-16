@@ -12,12 +12,12 @@ import {
 import {
   ProjectsService as DesktopProjectsService,
   SharedProjectsDesktopUiProjectsDataAccessModule,
-} from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
+} from '@hcworkspace/spdui/projects/data-access';
 import {
   ManageProcurementProjectService,
   SharedProjectsDesktopUiProjectsFeatureModule,
   StateService as ProjectFeatureStateServiceInterface,
-} from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
+} from '@hcworkspace/spdui/projects/feature';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';

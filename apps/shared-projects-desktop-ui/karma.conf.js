@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../testreports/shared-projects-desktop-ui',
-      outputFile: 'shared-projects-desktop-ui.xml',
+      outputDir: '../../testreports/spdui',
+      outputFile: 'spdui.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../testreports/shared-projects-desktop-ui/coverage'),
+      dir: join(__dirname, '../../testreports/spdui/coverage'),
       check: {
         emitWarning: false,
         global: {

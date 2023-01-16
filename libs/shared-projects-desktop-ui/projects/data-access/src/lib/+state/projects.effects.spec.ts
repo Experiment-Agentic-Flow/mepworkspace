@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SelectedProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
+import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';

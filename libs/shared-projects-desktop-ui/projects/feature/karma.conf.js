@@ -4,7 +4,7 @@
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('shared-projects-desktop-ui/projects/feature');
+  const baseConfig = getBaseKarmaConfig('spdui/projects/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {

@@ -1,25 +1,25 @@
 {
   "projectType": "library",
-  "sourceRoot": "libs/shared-projects-desktop-ui/projects/model/src",
+  "sourceRoot": "libs/spdui/projects/model/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared-projects-desktop-ui/projects/model/**/*.ts",
-          "libs/shared-projects-desktop-ui/projects/model/**/*.html"
+          "libs/spdui/projects/model/**/*.ts",
+          "libs/spdui/projects/model/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "libs/shared-projects-desktop-ui/projects/model/src/test.ts",
-        "tsConfig": "libs/shared-projects-desktop-ui/projects/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared-projects-desktop-ui/projects/model/karma.conf.js"
+        "main": "libs/spdui/projects/model/src/test.ts",
+        "tsConfig": "libs/spdui/projects/model/tsconfig.spec.json",
+        "karmaConfig": "libs/spdui/projects/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-projects-desktop-ui-projects-model"]
+      "outputs": ["testreports/spdui-projects-model"]
     }
   },
   "generators": {
@@ -27,5 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared-projects-desktop-ui", "type:model"]
+  "tags": ["scope:spdui", "type:model"]
 }

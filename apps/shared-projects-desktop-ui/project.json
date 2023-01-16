@@ -1,5 +1,5 @@
 {
-  "sourceRoot": "apps/shared-projects-desktop-ui/src",
+  "sourceRoot": "apps/spdui/src",
   "projectType": "application",
   "prefix": "mep",
   "generators": {
@@ -11,15 +11,15 @@
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
       "options": {
-        "outputPath": "dist/apps/shared-projects-desktop-ui",
-        "index": "apps/shared-projects-desktop-ui/src/index/index.default.html",
-        "main": "apps/shared-projects-desktop-ui/src/main.ts",
-        "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
-        "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.app.json",
+        "outputPath": "dist/apps/spdui",
+        "index": "apps/spdui/src/index/index.default.html",
+        "main": "apps/spdui/src/main.ts",
+        "polyfills": "apps/spdui/src/polyfills.ts",
+        "tsConfig": "apps/spdui/tsconfig.app.json",
         "assets": [
-          "apps/shared-projects-desktop-ui/src/favicon.ico",
-          "apps/shared-projects-desktop-ui/src/assets",
-          "apps/shared-projects-desktop-ui/src/index",
+          "apps/spdui/src/favicon.ico",
+          "apps/spdui/src/assets",
+          "apps/spdui/src/index",
           {
             "glob": "**/*",
             "input": "assets/estimation",
@@ -37,10 +37,10 @@
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "apps/shared-projects-desktop-ui/src/styles.scss"
+          "apps/spdui/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/shared-projects-desktop-ui/src/styles"]
+          "includePaths": ["apps/spdui/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -54,12 +54,12 @@
         "dev": {
           "fileReplacements": [
             {
-              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
-              "with": "apps/shared-projects-desktop-ui/src/environments/environment.dev.ts"
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.dev.ts"
             }
           ],
           "index": {
-            "input": "apps/shared-projects-desktop-ui/src/index/dev/index.dev.html",
+            "input": "apps/spdui/src/index/dev/index.dev.html",
             "output": "index.html"
           },
           "optimization": true,
@@ -79,12 +79,12 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
-              "with": "apps/shared-projects-desktop-ui/src/environments/environment.stg.ts"
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.stg.ts"
             }
           ],
           "index": {
-            "input": "apps/shared-projects-desktop-ui/src/index/stg/index.stg.html",
+            "input": "apps/spdui/src/index/stg/index.stg.html",
             "output": "index.html"
           },
           "optimization": true,
@@ -104,12 +104,12 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
-              "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod.ts"
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.prod.ts"
             }
           ],
           "index": {
-            "input": "apps/shared-projects-desktop-ui/src/index/prod/index.prod.html",
+            "input": "apps/spdui/src/index/prod/index.prod.html",
             "output": "index.html"
           },
           "optimization": true,
@@ -127,43 +127,43 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "shared-projects-desktop-ui:build"
+        "browserTarget": "spdui:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "shared-projects-desktop-ui:build:dev"
+          "browserTarget": "spdui:build:dev"
         },
         "stg": {
-          "browserTarget": "shared-projects-desktop-ui:build:stg"
+          "browserTarget": "spdui:build:stg"
         },
         "prod": {
-          "browserTarget": "shared-projects-desktop-ui:build:prod"
+          "browserTarget": "spdui:build:prod"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "shared-projects-desktop-ui:build"
+        "browserTarget": "spdui:build"
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "apps/shared-projects-desktop-ui/src/test.ts",
-        "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
-        "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.spec.json",
-        "karmaConfig": "apps/shared-projects-desktop-ui/karma.conf.js",
+        "main": "apps/spdui/src/test.ts",
+        "polyfills": "apps/spdui/src/polyfills.ts",
+        "tsConfig": "apps/spdui/tsconfig.spec.json",
+        "karmaConfig": "apps/spdui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": ["apps/shared-projects-desktop-ui/src/favicon.ico", "apps/shared-projects-desktop-ui/src/assets"]
+        "assets": ["apps/spdui/src/favicon.ico", "apps/spdui/src/assets"]
       },
-      "outputs": ["testreports/shared-projects-desktop-ui"]
+      "outputs": ["testreports/spdui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["apps/shared-projects-desktop-ui/**/*.ts", "apps/shared-projects-desktop-ui/**/*.html"]
+        "lintFilePatterns": ["apps/spdui/**/*.ts", "apps/spdui/**/*.html"]
       }
     }
   },
