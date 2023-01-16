@@ -12,11 +12,11 @@
   </div>
 
   <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
-    <button *ngIf="!showExitButton" class="t-button secondary-color cancel-button" (click)="onCancel()">
+    <button *ngIf="isInManualAlignMode || !saveOverlaysEnabled" class="t-button secondary-color cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
 
-    <button *ngIf="showExitButton" class="t-button secondary-color cancel-button" (click)="onExit()">
+    <button *ngIf="!isInManualAlignMode && saveOverlaysEnabled" class="t-button secondary-color cancel-button" (click)="onExit()">
       {{ t('exitButton') }}
     </button>
 
