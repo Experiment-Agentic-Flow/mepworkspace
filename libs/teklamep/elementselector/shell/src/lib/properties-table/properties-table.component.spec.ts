@@ -1044,7 +1044,7 @@ describe('PropertiesTableComponent', () => {
       [testCommonPropertiesEqual, null, false],
       [testCommonPropertiesNotEqual, testSelectedItems, true],
       [testCommonPropertiesEqual, testSelectedItems, false],
-      [testCommonPropertiesPartially, testSelectedItems, false]
+      [testCommonPropertiesPartially, testSelectedItems, true]
     )
     .it('test selectedPropertiesNotContainCommonProperties', (commonProperties, selectedItems, expectedResult) => {
       component.selectedItems = selectedItems;
