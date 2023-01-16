@@ -1,6 +1,7 @@
 import { initialResultFilterState, resultFilterReducer, ResultFilterState } from './result-filter.reducer';
 import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
+import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
 
 describe('Result Filter Reducer', () => {
@@ -308,6 +309,24 @@ describe('Result Filter Reducer', () => {
           selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
         const action = SearchProviderActions.searchProviderSelected({ providerId: 'provider-id-1' });
+        const newState = resultFilterReducer(initialState, action);
+
+        expect(newState).toEqual(initialResultFilterState);
+      });
+    });
+  });
+
+  describe('SearchFilterActions', () => {
+    describe('filterCategoriesSelected', () => {
+      it('should assign initial value if a category search has been started', () => {
+        const initialState: ResultFilterState = {
+          ...initialResultFilterState,
+          filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+          isResultFiltersLoading: true,
+          isPanelOpen: true,
+          selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+        };
+        const action = SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['1'] });
         const newState = resultFilterReducer(initialState, action);
 
         expect(newState).toEqual(initialResultFilterState);

@@ -2,6 +2,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { ResultFilterCategory } from '../../models/result-filter-category';
 import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
+import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
 
 export interface ResultFilterState {
@@ -78,11 +79,17 @@ const reducer = createReducer<ResultFilterState>(
       };
     }
   }),
-  on(SearchProviderActions.searchProviderSelected, SearchActions.searchCancelled, SearchActions.clearState, () => {
-    return {
-      ...initialResultFilterState,
-    };
-  }),
+  on(
+    SearchProviderActions.searchProviderSelected,
+    SearchActions.searchCancelled,
+    SearchActions.clearState,
+    SearchFilterActions.filterCategoriesSelected,
+    () => {
+      return {
+        ...initialResultFilterState,
+      };
+    }
+  ),
   on(ResultFilterActions.clearFiltersApplied, () => {
     return {
       ...initialResultFilterState,
