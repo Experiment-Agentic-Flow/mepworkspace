@@ -123,7 +123,7 @@ export class TreeViewComponent implements OnInit {
     });
   
     this.filtersStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
-     !filter.selectedProductLine ? this.selectedProductLine = this.emptyProductLine: this.selectedProductLine.name = filter.selectedProductLine;
+     filter.selectedProductLine ? this.selectedProductLine.name  = filter.selectedProductLine: this.selectedProductLine = this.emptyProductLine;
   });
   }
 
