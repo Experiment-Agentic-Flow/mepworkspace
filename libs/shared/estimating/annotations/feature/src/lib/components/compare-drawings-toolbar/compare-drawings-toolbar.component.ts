@@ -21,8 +21,8 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Output() activateManualAlignMode = new EventEmitter<void>();
   @Output() manualAlignCancel = new EventEmitter<void>();
   @Output() manualAlignNext = new EventEmitter<void>();
-
   @Output() copyAllAnnotations = new EventEmitter<void>();
+  @Output() saveOverlay = new EventEmitter<void>();
 
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
@@ -56,5 +56,9 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   onCopyAllAnnotations() {
     this.copyAllAnnotations.emit();
+  }
+
+  onSaveOverlay(){
+    this.saveOverlay.emit();
   }
 }
