@@ -536,6 +536,7 @@ describe('DrawingViewerComponent', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set the panel title to views and set showViewsPanel to true`, () => {
       createComponent();
+      component.showDrawingsPanel = true;
       component.showViewsPanel = false;
       component.isFilterAndViewsPanelOpen = false;
       component.filterAndViewsPanelTitleText = '';
@@ -544,7 +545,26 @@ describe('DrawingViewerComponent', () => {
 
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(true);
+      expect(component.showDrawingsPanel).toBe(false);
       expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+    });
+  });
+
+  describe('onDrawingsSelected', () => {
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
+    and set the panel title to views and set showDrawingsPanel to true`, () => {
+      createComponent();
+      component.showDrawingsPanel = false;
+      component.showViewsPanel = true;
+      component.isFilterAndViewsPanelOpen = false;
+      component.filterAndViewsPanelTitleText = '';
+
+      component.onDrawingsSelected(true);
+
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(true);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
     });
   });
 

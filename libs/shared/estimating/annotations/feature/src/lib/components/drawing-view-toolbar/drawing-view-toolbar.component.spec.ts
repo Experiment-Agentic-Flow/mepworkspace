@@ -253,11 +253,14 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.viewsSelected, 'emit');
+      
+      component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
 
       component.onViewsSelected();
 
+      expect(component.drawingsActive).toBe(false);
       expect(component.filterActive).toBe(false);
       expect(component.viewsActive).toBe(false);
       expect(emitSpy).toHaveBeenCalledWith(false);
@@ -269,11 +272,33 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.filterSelected, 'emit');
+      
+      component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
 
       component.onFilterSelected();
 
+      expect(component.drawingsActive).toBe(false);
+      expect(component.filterActive).toBe(false);
+      expect(component.viewsActive).toBe(false);
+      expect(emitSpy).toHaveBeenCalledWith(false);
+    });
+  });
+  
+  describe('onDrawingsSelected', () => {
+    it('should toggle the drawingsActive state and emit a drawingsSelected event and set drawingsActive to false', () => {
+      createComponent();
+
+      const emitSpy = spyOn(component.drawingsSelected, 'emit');
+      
+      component.drawingsActive = true;
+      component.filterActive = true;
+      component.viewsActive = true;
+
+      component.onDrawingsSelected();
+
+      expect(component.drawingsActive).toBe(false);
       expect(component.filterActive).toBe(false);
       expect(component.viewsActive).toBe(false);
       expect(emitSpy).toHaveBeenCalledWith(false);
@@ -284,11 +309,13 @@ describe('DrawingViewToolbarComponent', () => {
     it('should deselect both the filter and view button', () => {
       createComponent();
 
+      component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
 
       component.deselectFiltersAndViews();
 
+      expect(component.drawingsActive).toBe(false);
       expect(component.filterActive).toBe(false);
       expect(component.viewsActive).toBe(false);
     });
