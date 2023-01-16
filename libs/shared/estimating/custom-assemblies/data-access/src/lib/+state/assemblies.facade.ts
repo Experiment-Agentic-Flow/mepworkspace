@@ -19,6 +19,7 @@ export class AssembliesFacade {
   constructor(protected store: Store<AssembliesPartialState>) {}
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
+  rootFolders$ = this.store.select(assembliesQuery.getRootFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);

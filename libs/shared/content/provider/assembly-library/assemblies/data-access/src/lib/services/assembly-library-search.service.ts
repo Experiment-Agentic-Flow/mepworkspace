@@ -3,24 +3,32 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
+  private folderId: string;
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
-    private discoverySearchService: DiscoverySearchService
-  ) {}
+    private discoverySearchService: DiscoverySearchService,
+    private state: StateService
+  ) {
+  }
 
   getAssembliesByKeywordSearch(
     resultSetsize: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
+
+    this.state.rootFolderId$.pipe(take(1)).subscribe((item)=>{
+      this.folderId = item;
+    });
 
     return this.httpClient.get<any>(`${this.config.assetServiceURI}/files/search?searchString=${searchString}&size=${resultSetsize}&verbose=false`).pipe(
       map((response) => {

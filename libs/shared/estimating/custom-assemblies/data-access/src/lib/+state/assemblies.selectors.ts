@@ -4,6 +4,9 @@ import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
 const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEATURE_KEY);
 
 const getAllFolders = createSelector(getAssembliesState, (state) => state.folders);
+const getRootFolders = createSelector(getAssembliesState, (state) => {
+  return state.folders.filter((item) => !Boolean(item.parentId));
+});
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
 const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
@@ -16,6 +19,7 @@ const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => st
 
 export const assembliesQuery = {
   getAllFolders,
+  getRootFolders,
   getAssemblyItems,
   getSelectedFolder,
   getSelectedAssembly,

@@ -328,8 +328,10 @@ import {
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { StateService as SharedAssemblyLibrarySearchStateServiceInterface} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { AssembliesStateService } from './module-services/assemblies-state.service';
 import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
+import { AssemblyLibrarySearchStateService } from './module-services/assembly-library-search-state.service';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 
@@ -475,6 +477,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService},
     {
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
