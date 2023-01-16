@@ -24,4 +24,5 @@ export * from './lib/resolvers/ratetable-member.resolver.service';
 export * from './lib/components/base-rate-column-row/base-rate-column-row.component';
 export * from './lib/components/user-rate-column-row/user-rate-column-row.component';
 export * from './lib/containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+export * from './lib/containers/labeqratetable/labeqratetable-viewrec-manager';
 export * from './lib/resolvers/database.resolver';

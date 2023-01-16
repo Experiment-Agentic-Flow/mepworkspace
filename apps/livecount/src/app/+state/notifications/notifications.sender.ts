@@ -1,13 +1,13 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
-import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -32,16 +32,18 @@ export class NotificationsSender implements OnDestroy {
       return;
     }
 
-    this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
-      this.getTakeoffData(annotationGroupIds)
-        .pipe(filter((data) => Boolean(data)))
-        .subscribe((data) => {
-          sendMessageCallback({
-            action: NOTIFICATION_COMMANDS.updateTakeoffData,
-            actionParams: data,
+    this.annotationsFacade.annotationQtyOrLinkChanged$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(({ changedAnnotationGroupIds }) => {
+        this.getTakeoffData(changedAnnotationGroupIds)
+          .pipe(filter((data) => Boolean(data)))
+          .subscribe((data) => {
+            sendMessageCallback({
+              action: NOTIFICATION_COMMANDS.updateTakeoffData,
+              actionParams: data,
+            });
           });
-        });
-    });
+      });
 
     this.drawingsFacade.selectedId$
       .pipe(
