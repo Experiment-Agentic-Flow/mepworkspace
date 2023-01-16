@@ -1,4 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core'; 
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core'; 
+import { TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { TranslocoService } from "@ngneat/transloco";
 
 @Component({
   selector: 'twineworkspace-libraries',
@@ -6,13 +9,39 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
   styleUrls: ['./libraries.component.scss'],
   host: { class: "h-100" }
 })
-export class LibrariesComponent implements OnInit {
+export class LibrariesComponent implements OnInit, OnDestroy {
   showLoader: boolean = false;
+  showTitleInTitleBar = true;
+  private translationLanguageChanged: TranslationLanguageChanged;
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private titleBarService: TitleBarService,
+    private translation: TranslocoService
+    ) { 
+    this.setupTitleBarItem();
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("libraries.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
+  languageChanged() {
+    this.setupTitleBarItem();
+  }
 
   ngOnInit() {
     this.cdr.detectChanges();
     this.showLoader = true;
   }
+
+  ngOnDestroy() {
+    this.translationLanguageChanged.destroy();
+    this.titleBarService.clear();
+  }
+
 }
