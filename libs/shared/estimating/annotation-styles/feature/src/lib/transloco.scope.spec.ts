@@ -1,13 +1,13 @@
 import { SharedStylesFeatureModule } from './shared-styles-feature.module';
 import { scopeLoader } from './transloco.scope';
 
-//TODO: HON-19478
-xdescribe('Shared drawing feature transloco scope', () => {
+describe('Shared drawing feature transloco scope', () => {
   beforeEach(() => {
     SharedStylesFeatureModule.overrideTranslations({});
   });
 
-  describe('Each language translation strings', () => {
+  //TODO: HON-19478
+  xdescribe('Each language translation strings', () => {
     const styleListKeys = [
       'name',
       'pointStyle',
