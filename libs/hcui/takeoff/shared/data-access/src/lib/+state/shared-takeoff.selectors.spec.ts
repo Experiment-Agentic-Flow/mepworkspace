@@ -68,7 +68,7 @@ describe('Shared Takeoff Selectors', () => {
     });
 
     it('should return true if activeTakeoff is set', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY].activeTakeoff = {
+      state[SHARED_TAKEOFF_FEATURE_KEY].activeTakeoff = <any>{
         count: 1,
         length: 1,
         measureType: ItemMeasureType.Count,

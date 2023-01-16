@@ -533,8 +533,7 @@ export class CanvasManager {
   }
 
   setView(viewport) {
-    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
-
+    ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -759,6 +758,12 @@ export class CanvasManager {
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
+
+      enlivenedObjects.forEach((obj) => {
+        if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace || obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace) {
+          (obj as fabric.Object).sendToBack();
+        }
+      });
 
       this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
@@ -1729,6 +1734,10 @@ export class CanvasManager {
   setPolarMode(active: boolean) {
     this.activeCanvasService.setPolarMode(active);
     PolarUtils.polarMode = active;
+  }
+
+  setDrawingCompareMode(active: boolean) {
+    this.activeCanvasService.setDrawingCompareMode(active);
   }
 
   togglePointText(showPointText: boolean) {
