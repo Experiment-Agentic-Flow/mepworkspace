@@ -141,6 +141,7 @@
     "exitButton": "Exit",
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
+    "saveOverlay": "Save Overlay",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
     "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations.",
     "name": "Nom",

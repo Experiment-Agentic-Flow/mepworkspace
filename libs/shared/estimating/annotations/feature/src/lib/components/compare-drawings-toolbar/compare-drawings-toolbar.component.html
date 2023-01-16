@@ -32,7 +32,7 @@
 
     <button
       *ngIf="!isInManualAlignMode"
-      class="t-button secondary-color manual-align-button"
+      class="t-button tertiary-color"
       (click)="beginManualAlignment()"
     >
       <span *ngIf="drawingCompareMode === DrawingCompareMode.auto">{{ t('manualAlignButton') }}</span>
@@ -41,6 +41,14 @@
   </div>
 
   <div class="right-division">
+    <button
+      *ngIf="!isInManualAlignMode"
+      id="copyAllAnnotationsButton"
+      class="t-button secondary-color manual-align-button"
+      (click)="onCopyAllAnnotations()"
+    >
+    {{ t('saveOverlay') }}
+  </button>
     <button
       *ngIf="!isInManualAlignMode"
       id="copyAllAnnotationsButton"
