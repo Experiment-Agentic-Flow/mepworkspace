@@ -30,7 +30,7 @@ describe('AnnotationFiltersPanelComponent', () => {
     annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AnnotationFiltersPanelComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -30,7 +30,7 @@ describe('AppComponent', () => {
     spyOnAllFunctions(assembliesFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FlexLayoutModule, RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

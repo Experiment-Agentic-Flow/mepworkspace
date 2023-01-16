@@ -88,7 +88,7 @@ describe('AppComponent', () => {
         FeatureToggleModule,
         FlexLayoutModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [LayoutComponent],
       providers: [

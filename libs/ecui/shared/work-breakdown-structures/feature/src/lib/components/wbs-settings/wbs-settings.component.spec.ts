@@ -85,7 +85,7 @@ describe('WbsSettingsComponent', () => {
         HttpClientTestingModule,
         TranslocoModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       declarations: [

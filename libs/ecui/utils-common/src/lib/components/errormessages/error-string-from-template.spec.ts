@@ -11,7 +11,7 @@ xdescribe(ErrorStringFromTemplate.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
           declarations: [
             ErrorStringFromTemplate
             ]
