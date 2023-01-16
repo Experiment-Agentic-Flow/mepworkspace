@@ -473,20 +473,28 @@ describe('TableComponent', () => {
     const row = { id: "1"};
     const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowClick, 'emit');
-    component.onRowClick(event, row);
+    const index = 1;
+    component.onRowClick(event, row, index);
+    expect(component.isDisabledRow(index)).toBe(false);
     component.notDraggable  = true;
-    component.onRowClick(event, row);
+    component.disabled = true;
+    component.onRowClick(event, row, index);
     expect(spy).toHaveBeenCalled();
+    expect(component.isDisabledRow(index)).toBe(true);
   });
   
   it('onDoubleClick', () => {
     const row = { id: "1"};
     const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowDoubleClick, 'emit');
-    component.onDoubleClick(event, row);
+    const index = 1;
+    component.onDoubleClick(event, row, index);
+    expect(component.isDisabledRow(index)).toBe(false);
     component.notDraggable  = true;
-    component.onDoubleClick(event, row);
+    component.disabled = true;
+    component.onDoubleClick(event, row, index);
     expect(spy).toHaveBeenCalled();
+    expect(component.isDisabledRow(index)).toBe(true);
   });
 
   it('onClickTableDiv', () => {

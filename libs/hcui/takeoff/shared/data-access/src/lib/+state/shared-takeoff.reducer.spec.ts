@@ -1,5 +1,7 @@
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { stat } from 'fs';
 import {
+  cancelTakeoff,
   measureTypeSelected,
   startTakeoff,
   takeoffCountCleared,
@@ -38,22 +40,60 @@ describe('SharedTakeoffReducer', () => {
   });
 
   describe('startTakeoff', () => {
-    it('should set the panel to open', () => {
-      const result = sharedTakeoffReducer(state, startTakeoff(<any>{}));
+    it('should set the panel to open and set the activeTakeoff details', () => {
+      const action = <any>{
+        measureType: ItemMeasureType.Length,
+        catalog: Catalog.Topaz,
+        description: "New Takeoff",
+        itemType: "Takeoff Type",       
+        itemId: "ID_5678",
+        manufacturer: "Test Manufacturer",
+      }
+      const result = sharedTakeoffReducer(state, startTakeoff(action));
 
       expect(result.isTakeoffPanelOpen).toEqual(true);
+      expect(result.activeTakeoff).toEqual(jasmine.objectContaining({
+        count: null,
+        length: null,
+        measureType: ItemMeasureType.Length,
+        catalog: Catalog.Topaz,
+        description: "New Takeoff",
+        itemType: "Takeoff Type",
+        itemId: "ID_5678",
+        manufacturer: "Test Manufacturer",
+      }));
+      expect(result.activeTakeoff.id).toBeTruthy();
     });
   });
 
   describe('takeoffPanelClosed', () => {
-    it('should set isTakeoffPanelOpen to true', () => {
+    it('should set isTakeoffPanelOpen to false and clear active takeoff and set takeoff quantity read only to false', () => {
       state.isTakeoffPanelOpen = true;
+      state.isTakeoffQuantityReadOnly = true;
+      state.activeTakeoff = <any>{id: "1234"};
 
       const result = sharedTakeoffReducer(state, takeoffPanelClosed());
 
       expect(result.isTakeoffPanelOpen).toEqual(false);
+      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
+      expect(result.activeTakeoff).toBeUndefined();
     });
   });
+
+  describe('cancelTakeoff', () => {
+    it('should set isTakeoffPanelOpen to false and clear active takeoff and set takeoff quantity read only to false', () => {
+      state.isTakeoffPanelOpen = true;
+      state.isTakeoffQuantityReadOnly = true;
+      state.activeTakeoff = <any>{id: "1234"};
+
+      const result = sharedTakeoffReducer(state, cancelTakeoff());
+
+      expect(result.isTakeoffPanelOpen).toEqual(false);
+      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
+      expect(result.activeTakeoff).toBeUndefined();
+    });
+  });
+
 
   describe('takeoffCountCleared', () => {
     it('should clear the takeoff count', () => {
