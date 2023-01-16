@@ -6,7 +6,6 @@ import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/f
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 @Injectable({ providedIn: 'root' })

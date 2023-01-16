@@ -26,9 +26,9 @@ describe('Search Filter Effects', () => {
     const searchProviderFacade = MockService(SearchProviderFacade);
     const searchFilterFacade = MockService(SearchFilterFacade);
     const scopeService = MockService(ScopeService, {
-      registeredScope$: of(scopeKey)
+      registeredScope$: of(scopeKey),
     });
-    
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -36,7 +36,9 @@ describe('Search Filter Effects', () => {
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacade },
         { provide: ScopeService, useFactory: () => scopeService },
         SearchFilterEffects,
-        provideMockActions(() => actions$.asObservable().pipe(map((action) => createActionWithScope(scopeKey, action)))),
+        provideMockActions(() =>
+          actions$.asObservable().pipe(map((action) => createActionWithScope(scopeKey, action)))
+        ),
         provideMockStore({ initialState }),
       ],
     });
@@ -80,7 +82,7 @@ describe('Search Filter Effects', () => {
 
       expect(emits[0]).toEqual({
         scopeKey,
-        ...SearchFilterActions.filterCategoriesAutoSelected({ selectedFilterIds: ['filter-id', 'sub-category-id'] })
+        ...SearchFilterActions.filterCategoriesAutoSelected({ selectedFilterIds: ['filter-id', 'sub-category-id'] }),
       });
     });
 
@@ -119,7 +121,7 @@ describe('Search Filter Effects', () => {
         subject.beginFilterSearch$.subscribe((action) => emits.push(action));
         actions$.next(selectAction);
 
-        expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.filterSearch()});
+        expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.filterSearch() });
       });
 
       it('should NOT dispatch an action to start a filter search when a category is selected that has additional sub categories', () => {
@@ -195,7 +197,7 @@ describe('Search Filter Effects', () => {
       subject.loadFilterCategories$.subscribe((action) => emits.push(action));
       actions$.next(SearchProviderActions.searchProviderSelected(<any>{}));
 
-      expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.loadingFilterCategories({ loading: true })});
+      expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.loadingFilterCategories({ loading: true }) });
     });
 
     it('should dispatch a scoped success action with the loaded filter categories', () => {
@@ -210,7 +212,7 @@ describe('Search Filter Effects', () => {
       subject.loadFilterCategories$.subscribe((action) => emits.push(action));
       actions$.next(SearchProviderActions.searchProviderSelected(<any>{}));
 
-      expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.loadFilterCategoriesSuccess({ filters: [] })});
+      expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.loadFilterCategoriesSuccess({ filters: [] }) });
     });
 
     it('should dispatch a scoped failure action when the filter categories failed to load', () => {
@@ -225,7 +227,7 @@ describe('Search Filter Effects', () => {
       subject.loadFilterCategories$.subscribe((action) => emits.push(action));
       actions$.next(SearchProviderActions.searchProviderSelected(<any>{}));
 
-      expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.loadFilterCategoriesFailed()});
+      expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.loadFilterCategoriesFailed() });
     });
 
     it('should dispatch an action to cancel loading of filters when the search provider is changed to one that does not support filter categories', fakeAsync(() => {
@@ -247,7 +249,7 @@ describe('Search Filter Effects', () => {
       actions$.next(SearchProviderActions.searchProviderSelected({ providerId: 'mock-provider-b' }));
       tick(51);
 
-      expect(emits[1]).toEqual({ scopeKey, ...SearchActions.cancelSearch()});
+      expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.categorySearchCancelled() });
     }));
   });
 
@@ -261,7 +263,9 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: true },
+        ]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         subject.loadFilterSubcategories$.subscribe();
@@ -289,14 +293,16 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: true },
+        ]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
         subject.loadFilterSubcategories$.subscribe((action) => emits.push(action));
         actions$.next(selectAction);
 
-        expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.loadingFilterCategories({ loading: true })});
+        expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.loadingFilterCategories({ loading: true }) });
       });
 
       it('should dispatch a scoped success action for the loaded filter sub categories', () => {
@@ -304,7 +310,9 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([{ id: 'sub-category' }]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: true },
+        ]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
@@ -316,7 +324,7 @@ describe('Search Filter Effects', () => {
           ...SearchFilterActions.loadFilterSubCategoriesSuccess({
             parentFilterId: 'filter-id',
             filters: <any>[{ id: 'sub-category' }],
-          })
+          }),
         });
       });
 
@@ -325,22 +333,26 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(throwError('error'));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: true },
+        ]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
         subject.loadFilterSubcategories$.subscribe((action) => emits.push(action));
         actions$.next(selectAction);
 
-        expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.loadFilterSubCategoriesFailed()});
+        expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.loadFilterSubCategoriesFailed() });
       });
 
-      it('should dispatch a scoped action to cancel cancel the loading of sub category filters when the search provider is changed', fakeAsync(() => {
+      it('should dispatch a scoped action to cancel the loading of sub category filters when the search provider is changed', fakeAsync(() => {
         const { providerFacade, filterFacade } = getDependencies();
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]).pipe(delay(100)));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: true }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: true },
+        ]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
@@ -350,7 +362,27 @@ describe('Search Filter Effects', () => {
         actions$.next(SearchProviderActions.searchProviderSelected({ providerId: 'mock-provider' }));
         tick(51);
 
-        expect(emits[1]).toEqual({ scopeKey, ...SearchActions.cancelSearch()});
+        expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.categorySearchCancelled() });
+      }));
+
+      it('should dispatch an action to cancel loading of sub category filters when the search term is updated', fakeAsync(() => {
+        const { providerFacade, filterFacade } = getDependencies();
+        const mockProvider = getMockProvider();
+        mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]).pipe(delay(100)));
+        providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: true },
+        ]);
+
+        const subject = TestBed.inject(SearchFilterEffects);
+        const emits = [];
+        subject.loadFilterSubcategories$.subscribe((action) => emits.push(action));
+        actions$.next(selectAction);
+        tick(50);
+        actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
+        tick(51);
+
+        expect(emits[1]).toEqual({ scopeKey, ...SearchFilterActions.categorySearchCancelled() });
       }));
 
       it('should not emit anything if hasChildren of the filter is false', () => {
@@ -358,7 +390,9 @@ describe('Search Filter Effects', () => {
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([{ id: 'sub-category' }]));
         providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
-        filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', areChildrenLoaded: false, hasChildren: false }]);
+        filterFacade.selectedFilterCategories$ = of(<any>[
+          { id: 'filter-id', areChildrenLoaded: false, hasChildren: false },
+        ]);
 
         const subject = TestBed.inject(SearchFilterEffects);
         const emits = [];
