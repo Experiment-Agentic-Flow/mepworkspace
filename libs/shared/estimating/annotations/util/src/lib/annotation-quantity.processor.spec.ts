@@ -220,6 +220,15 @@ describe('AnnotationQuantityProcessor', () => {
       expect(groupCount.countedLength).toEqual(100);
     });
 
+    it('should not return length for search results', () => {
+      const result = annotationQuantityProcessor.getQuantities([
+        { groupType: GROUP_TYPE.searchResults, type: TYPE.circle, length: 3, counted: true },
+        { groupType: GROUP_TYPE.searchResults, type: TYPE.circle, length: 4, counted: true },
+      ] as Annotation[]);
+      expect(result.countedLength).toBe(0);
+      expect(result.totalLength).toBe(0);
+    });
+
     it('countedCount should include every counted circle', () => {
       const annotations = [
         { type: TYPE.circle, counted: true },
