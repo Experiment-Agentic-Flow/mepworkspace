@@ -32,6 +32,7 @@ export class BreadcrumbRoutingResolver implements Resolve<any>, OnDestroy {
         if (route.data.routeTranslationKey) {
           let lastBreadcrumb: BreadcrumbData = {
             routeTranslationKey: route.data.routeTranslationKey,
+            path: route.routeConfig.path
           };
 
           this.breadcrumbsData.push(lastBreadcrumb);

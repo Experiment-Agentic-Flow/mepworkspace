@@ -403,6 +403,9 @@ const appRoutes: Routes = [
         label: (breadcrumb, activatedRouteSnapshot) => {
           return activatedRouteSnapshot.data.breadcrumbData;
         },
+        routeInterceptor: (routeLink, breadcrumb) => {
+          return null;
+        },
       },
       routeTranslationKey: 'summary',
       estimatesGuard: { redirectTo: 'estimates' },
