@@ -7,9 +7,9 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 //import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature/src/lib/components/hvac-takeoff';
 import { createColumnOptions, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimateLineItem } from 'libs/hcui/takeoff/shared/model/src/lib/models/estimate-line-item';
 
 
 @Component({
@@ -17,28 +17,26 @@ import { createColumnOptions, MEPTemplateDirective } from '@hcworkspace/shared/u
   templateUrl: './takeoff-item-description.component.html',
   styleUrls: ['./takeoff-item-description.component.scss'],
 })
-export class TakeoffItemDescriptionComponent {
+export class TakeoffItemDescriptionComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() estimateLineItem: EstimateLineItem;
-  @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
 
   private unsubscribe$ = new Subject();
   readonly formControlName = 'takeoffItem';
 
-  // itemIs = createColumnOptions({
-  //   dataField: 'measureType',
-  //   caption: this.translocoService.translate('estimateTakeoff.grid.itemIs'),
-  //   customCellTemplate: {
-  //     templateName: 'measureTypeTemplate',
-  //     component: MeasureTypeCellTemplateComponent,
-  //   },
-  // });
+  readonly itemForm = this.formBuilder.group({
+  });
 
-  // readonly ItemForm = this.formBuilder.group({
-  //   measureType: ContentItem.,
-  // });
 
-  //readonly measureTypes: { displayName: string; value: ItemMeasureType }[];
-  //test: HvacTakeoffComponent;
-  
+  constructor(private formBuilder: FormBuilder) {
+  }
+
+  ngOnInit(): void {
+    this.takeoffForm.addControl(this.formControlName, this.itemForm, { emitEvent: false });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.takeoffForm.removeControl(this.formControlName);
+  }
 }
