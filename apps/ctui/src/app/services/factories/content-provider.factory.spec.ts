@@ -24,21 +24,19 @@ describe('ContentProviderFactory', () => {
       featureTopazDiscoveryUK$: of(false),
       featureTopazDiscovery$: of(false),
     } as LicenseFacade;
-    //MockService(LicenseFacade);
-    //spyOnAllFunctions(licenseFacade);
 
     applicationSettingsFacade = {
-      industry$: of({}),
+      selectedIndustries$: of({}),
     } as ApplicationSettingsFacade;
 
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: DiscoveryNAElectricalContentProvider, useValue: discoveryNAElectricalContentProviderStub },
         { provide: DiscoveryUKElectricalContentProvider, useValue: discoveryUKElectricalContentProviderStub },
         { provide: DiscoveryUKMechanicalContentProvider, useValue: discoveryUKMechanicalContentProviderStub },
-        { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
       ],
     });
   });
@@ -48,13 +46,13 @@ describe('ContentProviderFactory', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should return the UK Discovery Electrical provider for UK license and Electrical industry', () => {
+  it('should return the UK Discovery Electrical provider for UK license and Electrical industry when selected industries contain Electrical', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    applicationSettingsFacade.industry$ = of(DiscriminatorIndustry.Electrical);
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -64,13 +62,13 @@ describe('ContentProviderFactory', () => {
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
 
-  it('should return the UK Discovery Mechanical provider for UK license and Mechanical industry', () => {
+  it('should return the UK Discovery Mechanical provider for UK license and Mechanical industry when selected industries contain Mechanical', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    applicationSettingsFacade.industry$ = of(DiscriminatorIndustry.Mechanical);
+    applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -78,6 +76,27 @@ describe('ContentProviderFactory', () => {
     subject.contentProviders$.subscribe((p) => (provider = p));
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
+  });
+
+  it('should return the UK Discovery Mechanical and UK Discovery Electrical provider for UK license and both Electrical and Mechanical selected industries', () => {
+    const expectedDiscoveryElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
+    expectedDiscoveryElectricalContentProvider.providerKey = Catalog.TopazUK;
+    const expectedDiscoveryMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+    expectedDiscoveryMechanicalContentProvider.providerKey = Catalog.TopazUK;
+
+    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.featureTopazDiscoveryUK$ = of(true);
+    applicationSettingsFacade.selectedIndustries$ = of([
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ]);
+
+    const subject = TestBed.inject(ContentProviderFactory);
+
+    let provider;
+    subject.contentProviders$.subscribe((p) => (provider = p));
+
+    expect(provider).toEqual([expectedDiscoveryElectricalContentProvider, expectedDiscoveryMechanicalContentProvider]);
   });
 
   it('should return the NA Discovery Electrical provider when license is not UK and featureTopazDiscovery=true ', () => {
