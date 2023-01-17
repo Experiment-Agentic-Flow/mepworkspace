@@ -3761,10 +3761,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       newCanvasLink.variableName = newChange.variable.name;
 
       if (newCanvasLink.annotationId === null) {
+        //TODO Redux
         this.estimateItemsService.getByAnnotationId(this.estimate.id, oldCanvasLink.annotationId).subscribe((items) => {
           let unlinkTakeoffIds: UnlinkTakeoffId[] = [];
           if (items.length === 1) {
               if (Object.keys(items[0].canvasLinks).length >= 1) {
+                // One estimate item to Multiple annotations
                 Object.values(items[0].canvasLinks).forEach((value: CanvasLink) => {
                   if (oldCanvasLink.annotationId === value.annotationId) {
                     unlinkTakeoffIds.push({ takeoffId: estimateItem.takeoffId, groupId: oldCanvasLink.annotationId });
