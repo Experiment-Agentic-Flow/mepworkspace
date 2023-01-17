@@ -16,15 +16,27 @@ export class DatabaseTablesResolver implements Resolve<boolean> {
     private router: Router
   ) { }
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
+    // let's see which labeq database we really are trying to load
+    let databaseId = "";
+    if (route?.params)
+      databaseId = route.params["databaseId"];
 
     this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
-      if(selectedDbId){
-      this.labEqDbFacade.loadAllTrades(selectedDbId);
-      this.labEqDbFacade.loadAllCrews(selectedDbId);
-      this.labEqDbFacade.loadBlendedRateTable(selectedDbId);      
-      this.labEqDbFacade.loadAllRateTables(selectedDbId);
+      // usually we would expect the selectedDbId to be the same as the id in the route...
+      if ((selectedDbId && databaseId === selectedDbId) || ! databaseId){
+        this.labEqDbFacade.loadAllTrades(selectedDbId);
+        this.labEqDbFacade.loadAllCrews(selectedDbId);
+        this.labEqDbFacade.loadBlendedRateTable(selectedDbId);      
+        this.labEqDbFacade.loadAllRateTables(selectedDbId);
+      } else if (databaseId) {
+        // ...but not if user bookmarks a page and returns to the bookmark.
+        // OK, likely this is a bookmarked direct URL.
+        // So we can make this the selectedDbId and try again 
+        this.labEqDbFacade.setSelectedDbId(databaseId);
+        this.router.navigate(["labor/tables/" + databaseId]);        
       } else {
-        this.router.navigate(['labor/databases']);
+        // fallback
+        this.router.navigate(["labor/databases"]);
       }
     });
    

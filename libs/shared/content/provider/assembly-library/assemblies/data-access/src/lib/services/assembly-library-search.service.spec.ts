@@ -39,14 +39,14 @@ describe('AssemblyLibrarySearchService', () => {
             id: "1234",
             assetName: "assembly 1",
             assetType: "struct",
-            path: "root/folder1",
+            path: "root/folder1/abcd-1234-defa-5678",
             downloadUrl: "http://test"
           },
           {
             id: "5678",
             assetName: "assembly 2",
             assetType: "wire",
-            path: "root/folder3",
+            path: "root/folder3/abcd-1234-defa-5678",
             downloadUrl: "http://test2"
           },
         ],
@@ -435,5 +435,41 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedUrl);
     });
+  });
+
+  describe('pruneAssemblyFolderPath', () => {
+    it('should not trim anything if "assemblies/" or "/" does not exist in the string', () => {
+      const testPath = "testpath-path-to-test";
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const result = subject.pruneAssemblyFolderPath(testPath);
+
+      expect(result).toEqual(testPath);
+    });
+
+
+    it('should trim "assemblies/" and anything preceding if found', () => {
+      const testPath = "testpathstart/assemblies/expected-result";
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const result = subject.pruneAssemblyFolderPath(testPath);
+
+      expect(result).toEqual("expected-result");
+    });
+
+    it('should trim everything after and including the final backslash', () => {
+      const testPath = "testpathstart/expected-result/guid-guid-guid-guid";
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const result = subject.pruneAssemblyFolderPath(testPath);
+
+      expect(result).toEqual("testpathstart/expected-result");
+    });
+
+    it('should trim everything after and including the final backslash, in addition to removing "assemblies/" and before, if string has backslash after "assemblies/"', () => {
+      const testPath = "testpathstart/assemblies/expected-result/guid-guid-guid-guid";
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const result = subject.pruneAssemblyFolderPath(testPath);
+
+      expect(result).toEqual("expected-result");
+    });
+
   });
 });

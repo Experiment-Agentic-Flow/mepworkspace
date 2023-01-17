@@ -13,11 +13,14 @@ import {
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   BreadcrumbItem,
+  TitleBarService,
+  TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -34,6 +37,7 @@ class CostTypeQueueElement {
   styleUrls: ['./cost-type.component.scss'],
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
+  private translationLanguageChanged: TranslationLanguageChanged;
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
@@ -46,6 +50,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   showSettingsPanel = false;
   showSpace = false;
   costTypeIndex: number;
+  showTitleInTitleBar = true;
 
   duplicatedCostTypeId: string;
   loadDataOnlyForTheFirstTime: Subscription;
@@ -61,12 +66,23 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   constructor(
     public costTypeService: CosttypeService,
     public costtypefacade: CosttypesFacade,
+    public titleBarService: TitleBarService,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService
   ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
+    this.setupTitleBarItem();
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("costTypes.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
   }
 
   ngOnInit() {
@@ -190,16 +206,21 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
 
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.setBreadcrumbs();
-    });
+    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    //   this.setBreadcrumbs();
+    // });
 
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.setBreadcrumbs();
-      });
+    // this.translation.events$
+    //   .pipe(filter((e) => e.type === 'translationLoadSuccess'))
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   .subscribe(() => {
+    //     this.setBreadcrumbs();
+    //   });
+  }
+
+  languageChanged() {
+    this.setBreadcrumbs();
+    this.setupTitleBarItem();
   }
 
   ngOnDestroy(): void {
@@ -207,6 +228,8 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
     this.unsubscribe.complete();
     this._snackbarService.clearEntry();
+    this.titleBarService.clear();
+    this.translationLanguageChanged.destroy();
   }
 
   get hasCostTypeError(): boolean {
