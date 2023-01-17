@@ -1,0 +1,41 @@
+{
+  "welcome": "Welcome to",
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
+  },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    },
+    "companySettings": "Company Settings"
+  },
+  "leftNavigation": {
+    "projects": "Projects",
+    "myOrders": "My Orders",
+    "mySuppliers": "My Suppliers"
+  },
+  "yesDelete": "Yes, Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "cancelButton": "Cancel",
+  "calendar": {
+    "today": "Today"
+  },
+  "contacts": {
+    "oneOrMoreContactsHasInvalidEmail": "One or more email addresses are invalid"
+  },
+  "ordersGrid": {
+    "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
+  }
+}

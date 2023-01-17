@@ -1,6 +1,5 @@
 Feature: DeleteFolder
 
-@Ignore
 Scenario: Delete folder in the structure
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded
@@ -20,7 +19,6 @@ Scenario: Delete folder in the structure
 		| USElec         |
 #		| USMech         |
 
-@Ignore
 Scenario: Cancel delete folder in the structure
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded

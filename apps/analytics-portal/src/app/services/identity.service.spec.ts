@@ -52,7 +52,9 @@ const mockStateService = {
   currentUser: new UserViewModel(),
   dataSharingAccepted: null,
   effectiveParentCustomer: MockFactory.getParentCompany(),
-  effectiveChildCustomer: MockFactory.getChildCompany()
+  effectiveChildCustomer: MockFactory.getChildCompany(),
+  setEffectiveChildCustomer: () => {},
+  setEffectiveParentCustomer: () => {}
 };
 
 const mockRouter = {
@@ -61,7 +63,9 @@ const mockRouter = {
 
 const mockStorageService = {
   setRedirectUrl: () => { },
-  getRedirectUrl: () => 'http://localhost:4200/home'
+  getRedirectUrl: () => 'http://localhost:4200/home',
+  setParentCustomer: () => {},
+  setChildCustomer: () => {}
 };
 
 describe('IdentityService', () => {
