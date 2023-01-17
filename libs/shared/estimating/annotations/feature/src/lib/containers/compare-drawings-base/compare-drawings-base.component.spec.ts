@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -13,7 +13,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
-fdescribe('CompareDrawingsBaseComponent', () => {
+describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
@@ -37,7 +37,7 @@ fdescribe('CompareDrawingsBaseComponent', () => {
     stateServiceMock = <any>{
       swapDrawings() {},
       selectDrawing() {},
-      featureSaveOverlays$: of(false)
+      featureSaveOverlays$: of(false),
     };
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
@@ -841,7 +841,7 @@ fdescribe('CompareDrawingsBaseComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
-      const subSpy = spyOn(component.unsubscribe, 'next');
+      const subSpy = spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
     });

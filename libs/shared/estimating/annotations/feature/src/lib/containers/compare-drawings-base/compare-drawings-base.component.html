@@ -11,6 +11,7 @@
   (copyAllAnnotations)="onCopyAllAnnotations()"
   (manualAlignCancel)="onDeactivateManualAlignMode()"
   (manualAlignNext)="onManualAlignNextClick()"
+  (saveOverlay)="onSaveOverlay()"
 >
 </mep-compare-drawings-toolbar>
 
@@ -46,3 +47,20 @@
     (notificationEvent)="onNotifyUser($event)"
   ></mep-canvas>
 </div>
+
+<dx-popup
+  #saveOverlayModal
+  [width]="392"
+  [height]="192"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="true"
+  [closeOnOutsideClick]="false"
+  [visible]="modalParameters"
+  (onHidden)="onModalHidden($event)"
+  [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
+>
+  <div *dxTemplate="let data of 'content'">
+    <mep-save-overlay-modal [data]="modalParameters"></mep-save-overlay-modal>
+  </div>
+</dx-popup>

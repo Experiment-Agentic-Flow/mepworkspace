@@ -139,6 +139,7 @@
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
     "exitButton": "Quitter",
+    "saveButton": "Enregistrer",
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "saveOverlay": "Enregistrer une superposition",
