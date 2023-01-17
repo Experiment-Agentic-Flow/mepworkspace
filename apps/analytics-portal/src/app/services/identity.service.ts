@@ -109,7 +109,6 @@ export class IdentityService {
             this.stateService.setAccessToken(session.accessToken);
             //this.stateService.setIdToken(session.token);
             //this.stateService.setTokenTimeout(moment(session.expires));
-           this.stateService.setSettingClaims(false);
           //set effective child
           this.stateService.setEffectiveChildCustomer(childCustomer);
 
@@ -129,6 +128,7 @@ export class IdentityService {
             this.stateService.effectiveParentCustomer.name);
           this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
             this.stateService.effectiveChildCustomer.name);
+          this.stateService.setSettingClaims(false);
           }
           else{
             this.logout();
