@@ -18,16 +18,8 @@
   height: 16px;
 }
 
-#modalHeader {
-  width: 346px;
-  margin-bottom: 16px;
-  & h1 {
-    font-size: 18px;
-    margin: 0;
-  }
-}
-
 #modalBody {
+  margin-top: -15px;
   width: 346px;
   display: flex;
   margin-bottom: 24px;
@@ -38,16 +30,14 @@
 }
 
 #modalFooter {
-  width: 346px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
 }
 
 .modalButton {
-  width: 167px;
+  margin-left: 8px;
   height: 32px;
-  font-size: 12px;
-  padding: 0;
+  padding-top: 5px;
 }
 
 button.btn.btn-primary.modalButton:disabled {
@@ -60,7 +50,6 @@ button.btn.btn-primary.modalButton:disabled {
   padding: 0;
   & .dx-popup-content {
     padding: 24px;
-    // Want 48px total padding for top + bottom and parent dx-popup-normal gets 192px height but this dx-popup-content gets 142px height
-    height: 144px !important;
+    height: 131px !important;
   }
 }

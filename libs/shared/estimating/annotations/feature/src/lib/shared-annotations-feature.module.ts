@@ -56,7 +56,7 @@ import { ScaleChangeNotificationPopUpComponent } from './components/scale-change
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -137,15 +137,11 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
+        scope: featureScopeName,
+        loader: featureScopeLoader,
       },
       multi: true,
     },
   ],
 })
-export class SharedAnnotationsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedAnnotationsFeatureModule {}
