@@ -1,0 +1,45 @@
+<div id="modalContainer" *transloco="let t">
+  <form id="modalForm">
+    <div id="modalHeader">
+      <h1 id="modalTitle">
+        {{ data.title }}
+      </h1>
+    </div>
+    <div id="modalBody">
+      <div class="form-group">
+        <label id="modalSubTitle" class="modalLabel" for="saveOverlayInput">
+          {{ data.label }}
+        </label>
+        <input
+          #itemName="ngModel"
+          id="modalInput"
+          type="text"
+          class="t-input"
+          id="saveOverlayInput"
+          name="saveOverlayInput"
+          value="{{ data.input }}"
+          [(ngModel)]="data.input"
+        />
+      </div>
+    </div>
+    <div id="modalFooter">
+      <button
+        id="modalCancel"
+        type="button"
+        class="btn btn-secondary modalButton"
+        (click)="data.secondaryCallback(data)"
+      >
+        {{ data.cancel }}
+      </button>
+      <button
+        id="modalSubmit"
+        type="submit"
+        class="btn btn-primary modalButton"
+        (click)="data.primaryCallback(data)"
+        [disabled]="!data.submitButtonIsEnabled(data.input) || itemName.errors"
+      >
+        {{ data.submit }}
+      </button>
+    </div>
+  </form>
+</div>
