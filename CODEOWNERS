@@ -23,7 +23,8 @@ CODEOWNERS               @@OwnersGroup
 apps/analytics-portal/          @@Analytics
 apps/contentbrowser/		    @@DaVinci
 apps/contentbrowser-e2e/	    @@DaVinci
-apps/construction-content-portal    @@Clams
+apps/construction-content-portal/    @@Clams
+apps/csui/		                @@Atom
 apps/ctui/                      @@Beethoven
 apps/ctui-e2e/                  @@EstimationQAGroup
 apps/ecui/                      @@Twine
@@ -54,6 +55,8 @@ libs/ctui/                                                          @@Beethoven
 libs/hangers/        		                                        @@Pulsar
 libs/data-models/                                                   @@EstimationGroup
 libs/ecui/                                                          @@Twine
+
+libs/construction-content-portal/    @@Clams
 
 libs/hcui/	                                                        @@EstimationGroup
 libs/hcui/automatic-fittings                                        @@Quantum
