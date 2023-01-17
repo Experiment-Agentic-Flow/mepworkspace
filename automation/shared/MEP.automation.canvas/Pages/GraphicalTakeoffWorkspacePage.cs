@@ -25,7 +25,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.=concat('1/32\"',\" = 1'\")]");
     private By _byCustomWorkspaceMetricScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.='1 : 2500']");
     private By _bySetCalibratedScaleButton = By.Id("pane-button-primary");
+    private By _byUpdateWorkspaceImperialScale = By.CssSelector("div:nth-of-type(19) > span");
     private By _byUpdateWorkspaceScaleDropdown = By.Id("updateWorkspaceScaleInput");
+    private By _byUpdateWorkspaceMetricScale = By.CssSelector(".scroll-host div:nth-of-type(13) > span");
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> WorkspaceScalesCombobox => WebDriver.FindElements(_byCreateWorkspaceCombobox);
@@ -47,7 +49,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickCustomWorkspaceImperialScale() => ActionsHelper.Click(CustomWorkspaceImperialScale);
     public void ClickCustomWorkspaceMetricScale() => ActionsHelper.Click(CustomWorkspaceMetricScale);
     public void ClickSetCalibratedScaleButton() => ActionsHelper.Click(SetCalibratedScaleButton);
+    public void ClickUpdateWorkspaceImperialScale() => ActionsHelper.Click(_byUpdateWorkspaceImperialScale);
     public void ClickUpdateWorkspaceScaleDropdown() => ActionsHelper.Click(_byUpdateWorkspaceScaleDropdown);
+    public void ClickUpdateWorkspaceMetricScale() => ActionsHelper.Click(_byUpdateWorkspaceMetricScale);
     public void SendKeysCalibrateWorkspaceDistanceInputField(string distance) => ActionsHelper.ClearAndSendKeys(CalibrateWorkspaceDistanceInputField, distance);
     public void SendKeysCreateWorkspaceNameField(string name) => ActionsHelper.ClearAndSendKeys(CreateWorkspaceNameField, name);
     public void WaitForInvisibilityOfCalibrateWorkspaceScaleModal() => WaitHelper.WaitUntilElementIsInvisible(_byCalibrateWorkspaceScaleDialog);

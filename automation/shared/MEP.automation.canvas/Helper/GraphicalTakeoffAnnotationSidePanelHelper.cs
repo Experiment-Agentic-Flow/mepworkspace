@@ -21,11 +21,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
       if (unitOfMeasure == "Imperial (feet, inches)")
       {
-        _graphicalTakeoffWorkspacePage.ClickCustomWorkspaceImperialScale();
+        _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceImperialScale(); // 3/4"=1"
       }
       else
       {
-        _graphicalTakeoffWorkspacePage.ClickCustomWorkspaceMetricScale();
+        _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceMetricScale(); // 1:50
       }
 
     }
