@@ -1,4 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -120,6 +121,34 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.drawingSearchText).toEqual('name-3');
       expect(component.filteredDrawings).toEqual([allDrawings[2]]);
     });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should scroll to active drawing when "activeDrawing" input is changed with defined value', fakeAsync(() => {
+      const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
+      component.activeDrawing = { id: 'id:3' } as Drawing;
+      const changes: SimpleChanges = {
+        activeDrawing: new SimpleChange(null, { id: 'active-drawing-Id' }, false),
+      };
+
+      component.ngOnChanges(changes);
+
+      tick(101);
+
+      expect(scrollToIndexSpy).toHaveBeenCalledOnceWith(2, 'smooth');
+    }));
+
+    it('should not scroll to active drawing when "activeDrawing" input is changed with undefined value', fakeAsync(() => {
+      const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
+      component.activeDrawing = { id: 'id:3' } as Drawing;
+      const changes: SimpleChanges = {};
+
+      component.ngOnChanges(changes);
+
+      tick(101);
+
+      expect(scrollToIndexSpy).not.toHaveBeenCalled();
+    }));
   });
 
   describe('ngAfterViewInit', () => {
