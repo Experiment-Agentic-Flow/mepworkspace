@@ -1,0 +1,150 @@
+<dx-scroll-view height="calc(100vh - 90px)" direction="vertical" class="scroll-view-wrapper">
+  <div id="relationship-details-wrapper" *transloco="let t; read: translationBaseSelector">
+    <div>
+      <div fxLayout="column" style="margin: 16px">
+        <div fxLayout="row" fxLayoutGap="10px">
+          <div class="details-wrapper">
+            <label class="relationship-detail-label">{{ t('requestedDate') }}</label>
+            <div class="relationship-detail-value">{{ rowData?.requestedDate | translocoDate }}</div>
+          </div>
+        </div>
+        <div fxLayout="row" fxLayoutGap="10px">
+          <div fxFlex="50" fxLayoutAlign="start">
+            <div class="details-wrapper">
+              <label class="relationship-detail-label">{{ t('status') }}</label>
+              <div class="relationship-detail-value">
+                <mep-chip
+                  text="{{rowData?.status}}"
+                  [backgroundColor]="backgroundColor"
+                  [color]="color"
+                  [borderColor]="backgroundColor"
+                  [showClearButton]="false"
+                ></mep-chip>
+              </div>
+            </div>
+          </div>
+          <div fxFlex="50" fxLayoutAlign="start">
+            <div class="details-wrapper">
+              <label class="relationship-detail-label">{{ t('statusDate') }}</label>
+              <div class="relationship-detail-value">{{ rowData?.statusDate | translocoDate }}</div>
+            </div>
+          </div>
+        </div>
+        <div fxLayout="row" fxLayoutGap="10px">
+          <div class="details-wrapper">
+            <label class="relationship-detail-label">{{ t('priceColumn') }}</label>
+            <div class="relationship-detail-value">{{ rowData?.priceColumn }}</div>
+          </div>
+        </div>
+        <div fxLayout="row" fxLayoutGap="10px">
+          <div fxFlex="50" fxLayoutAlign="start">
+            <div class="details-wrapper">
+              <label class="relationship-detail-label">{{ t('companyCode') }}</label>
+              <div class="relationship-detail-value">{{ rowData?.companyCode }}</div>
+            </div>
+          </div>
+          <div fxFlex="50" fxLayoutAlign="start">
+            <div class="details-wrapper">
+              <label class="relationship-detail-label">{{ t('accountNumber') }}</label>
+              <div class="relationship-detail-value">{{ rowData?.accountNumber }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <dx-accordion
+        [dataSource]="relationshipSideModalData"
+        [collapsible]="true"
+        [multiple]="true"
+        [animationDuration]="450"
+        itemTemplate="item"
+        itemTitleTemplate="title"
+      >
+        <div class="details-header" *dxTemplate="let data of 'title'">
+          <div fxLayout="row" fxLayoutGap="10px">
+            <div fxFlex="15" fxLayoutAlign="center">
+              <span *ngIf="data.index === 0"> <img src="/assets/images/user.svg" /></span>
+              <span *ngIf="data.index === 1"> <img src="/assets/images/location.svg" /></span>
+              <span *ngIf="data.index === 2"> <img src="/assets/images/contact.svg" /></span>
+            </div>
+            <div fxFlex="85">
+              <span *ngIf="data.index === 0"> {{ t('contractorDetails') }} </span>
+              <span *ngIf="data.index === 1"> {{ t('branchDetails') }} </span>
+              <span *ngIf="data.index === 2"> {{ t('pointofContact') }} </span>
+            </div>
+          </div>
+        </div>
+        <div class="details-content" *dxTemplate="let data of 'item'">
+          <div fxLayout="column" *ngIf="data.index === 0">
+            <div fxLayout="row" fxLayoutGap="10px">
+              <div fxFlex="15" fxLayoutAlign="center"></div>
+              <div fxFlex="85">
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('company') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.companyName }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('contactPerson') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.contactPerson }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('email') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.contractorEmail }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('phone') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.contractorPhone }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('address') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.companyAddress }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div fxLayout="column" *ngIf="data.index === 1">
+            <div fxLayout="row" fxLayoutGap="10px">
+              <div fxFlex="15" fxLayoutAlign="center"></div>
+              <div fxFlex="85">
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('company') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.supplierCompanyName }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('branch') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.branch }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('phone') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.phone }}</div>
+                </div>
+                <div class="details-wrapper">
+                  <label class="relationship-detail-label">{{ t('address') }}</label>
+                  <div class="relationship-detail-value">{{ rowData?.address }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div fxLayout="column" *ngIf="data.index === 2">
+            <div fxLayout="row" fxLayoutGap="10px" *ngFor="let user of rowData?.users" style="margin-bottom: 10px;">
+              <div fxFlex="15" fxLayoutAlign="center"></div>
+              <div fxFlex="85" class="username-wrapper">
+                <div fxLayout="row">
+                  <div fxFlex="40px" fxLayoutAlign="start">
+                    <img src="/assets/images/profile.svg" style="width: 22px" />
+                  </div>
+                  <div fxFlex="calc(100% - 90px)" fxLayoutAlign="start">{{user?.userName}}</div>
+                  <div fxFlex="40px" fxLayoutAlign="space-between center">
+                    <img src="/assets/images/notification.svg" style="width: 12px" />
+                    <img src="/assets/images/attachment.svg" style="width: 14px" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dx-accordion>
+    </div>
+  </div>
+</dx-scroll-view>
