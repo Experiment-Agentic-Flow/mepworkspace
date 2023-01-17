@@ -301,11 +301,11 @@
 
           <div class="form-group" *ngIf="isProjectSelectionEnabled">
             <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
-            <mep-select-project-option
+            <mep-select-project
               [selectedProject]="selectedProject"
               (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
               (selectionChanged)="onSelectionChanged($event)"
-            ></mep-select-project-option>
+            ></mep-select-project>
           </div>
         </form>
       </ng-template>

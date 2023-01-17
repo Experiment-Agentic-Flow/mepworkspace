@@ -1,0 +1,44 @@
+{
+    "contractorsMockData": [
+        {
+            "branch": "TSC",
+            "address": "San Diego CA9",
+            "contractorName": "TSC IAN JOSLIN",
+            "user": "Kelly Test",
+            "companyAddress": "San Diego CA",
+            "status": "Approved",
+            "statusDate": "2012-04-30T02:15:12.356Z",
+            "priceColumn": "Price"
+        },
+        {
+            "branch": "Branch Name",
+            "address": "Address",
+            "contractorName": "Trade Service Contract",
+            "user": "Peter Smith",
+            "companyAddress": "Rancho Bernard",
+            "status": "Rejected",
+            "statusDate": "2012-04-30T02:15:12.356Z",
+            "priceColumn": "Test YE"
+        },
+        {
+            "branch": "TSC",
+            "address": "San Diego CA9",
+            "contractorName": "TSC IAN JOSLIN",
+            "user": "Kelly Test",
+            "companyAddress": "San Diego CA",
+            "status": "Need Price File",
+            "statusDate": "2012-04-30T02:15:12.356Z",
+            "priceColumn": "Price"
+        },
+        {
+            "branch": "Branch Name",
+            "address": "Address",
+            "contractorName": "Trade Service Contract",
+            "user": "Peter Smith",
+            "companyAddress": "Rancho Bernard",
+            "status": "Pending",
+            "statusDate": "2012-04-30T02:15:12.356Z",
+            "priceColumn": "Test YE"
+        }
+    ]
+}

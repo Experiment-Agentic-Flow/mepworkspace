@@ -1,7 +1,7 @@
 <div class="row d-flex flex-row h-100" *transloco="let tl; read: 'wbs'">
   <div class="col">
     <!--Title-->
-    <div id="wbs-title" class="row m-0">
+    <div *ngIf="!showTitleInTitleBar" id="wbs-title" class="row m-0">
       <combo-title [title]="title" isSearchIconVisible="true" style="width: 100%"> </combo-title>
     </div>
 
