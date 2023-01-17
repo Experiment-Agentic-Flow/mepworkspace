@@ -18,6 +18,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ContractorStatusDateCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-date-cell-template.component';
 import { RelationshipDetailsComponent } from './containers/relationship-details/relationship-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -41,13 +42,11 @@ export const manageContractorsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     SharedLegacyUiModule,
     DxDrawerModule,
-    // DxListModule,
-    // DxRadioGroupModule,
-    // DxToolbarModule,
     DxAccordionModule,
     FlexLayoutModule,
     DxScrollViewModule,
-    DxTemplateModule
+    DxTemplateModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     ContractorsListGridComponent,

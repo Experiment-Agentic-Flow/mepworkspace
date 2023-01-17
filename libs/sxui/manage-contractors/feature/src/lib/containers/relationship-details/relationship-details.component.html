@@ -64,19 +64,19 @@
         <div class="details-header" *dxTemplate="let data of 'title'">
           <div fxLayout="row" fxLayoutGap="10px">
             <div fxFlex="15" fxLayoutAlign="center">
-              <span *ngIf="data.index === 0"> <img src="/assets/images/user.svg" /></span>
-              <span *ngIf="data.index === 1"> <img src="/assets/images/location.svg" /></span>
-              <span *ngIf="data.index === 2"> <img src="/assets/images/contact.svg" /></span>
+              <span *ngIf="data === 0"> <img src="/assets/images/user.svg" /></span>
+              <span *ngIf="data === 1"> <img src="/assets/images/location.svg" /></span>
+              <span *ngIf="data === 2"> <img src="/assets/images/contact.svg" /></span>
             </div>
             <div fxFlex="85">
-              <span *ngIf="data.index === 0"> {{ t('contractorDetails') }} </span>
-              <span *ngIf="data.index === 1"> {{ t('branchDetails') }} </span>
-              <span *ngIf="data.index === 2"> {{ t('pointofContact') }} </span>
+              <span *ngIf="data === 0"> {{ t('contractorDetails') }} </span>
+              <span *ngIf="data === 1"> {{ t('branchDetails') }} </span>
+              <span *ngIf="data === 2"> {{ t('pointofContact') }} </span>
             </div>
           </div>
         </div>
         <div class="details-content" *dxTemplate="let data of 'item'">
-          <div fxLayout="column" *ngIf="data.index === 0">
+          <div fxLayout="column" *ngIf="data === 0">
             <div fxLayout="row" fxLayoutGap="10px">
               <div fxFlex="15" fxLayoutAlign="center"></div>
               <div fxFlex="85">
@@ -103,7 +103,7 @@
               </div>
             </div>
           </div>
-          <div fxLayout="column" *ngIf="data.index === 1">
+          <div fxLayout="column" *ngIf="data === 1">
             <div fxLayout="row" fxLayoutGap="10px">
               <div fxFlex="15" fxLayoutAlign="center"></div>
               <div fxFlex="85">
@@ -126,7 +126,7 @@
               </div>
             </div>
           </div>
-          <div fxLayout="column" *ngIf="data.index === 2">
+          <div fxLayout="column" *ngIf="data === 2">
             <div fxLayout="row" fxLayoutGap="10px" *ngFor="let user of rowData?.users" style="margin-bottom: 10px;">
               <div fxFlex="15" fxLayoutAlign="center"></div>
               <div fxFlex="85" class="username-wrapper">
