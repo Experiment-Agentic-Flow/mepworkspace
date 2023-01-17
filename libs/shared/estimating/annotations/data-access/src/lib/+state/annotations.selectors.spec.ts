@@ -16,6 +16,7 @@ describe('Annotations Selectors', () => {
         isAnnotationScaleUpdated: false,
         annotationsSaved: {
           annotationGroupIds: [],
+          replacedAnnotationGroups: [],
           correlationId: '',
         },
         isCloneAndUnlinkAnnotationsComplete: true,
@@ -32,8 +33,9 @@ describe('Annotations Selectors', () => {
 
   describe('Annotation Selectors', () => {
     it('getAnnotationsSaved should return annotationsSaved', () => {
-      const annotationsSaved = {
+      const annotationsSaved: AnnotationsState['annotationsSaved'] = {
         annotationGroupIds: ['group1-id', 'group2-id'],
+        replacedAnnotationGroups: [],
         correlationId: 'correlation-id',
       };
       storeState.annotations.annotationsSaved = annotationsSaved;

@@ -25,7 +25,9 @@
     "content": "Content",
     "projects": "Projects",
     "myOrders": "My Orders",
-    "mySuppliers": "My Suppliers"
+    "mySuppliers": "My Suppliers",
+    "jobManagement": "Job Management",
+    "schemaManagement": "Schema Management"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",

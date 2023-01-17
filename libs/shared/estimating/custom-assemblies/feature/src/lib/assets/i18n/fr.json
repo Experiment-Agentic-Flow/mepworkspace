@@ -45,6 +45,12 @@
     "successDeleteItem": "L'article a été supprimé de l'assemblage",
     "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage"
   },
+  "assembliesBuilder": {
+    "closeDialogTitle": "Quitter?",
+    "closeDialogMessage": "Votre travail ne sera pas enregistré",
+    "closeDialogLeaveButton": "Oui, quitter",
+    "closeDialogStayButton": "Rester"
+  },
   "assembliesContentSearch": {
     "library": "Bibliothèque",
     "addButtonText": "Ajouter",

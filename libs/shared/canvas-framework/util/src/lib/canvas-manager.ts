@@ -798,6 +798,12 @@ export class CanvasManager {
         this.disableAllTakeoff();
       }
 
+      enlivenedObjects.forEach((obj) => {
+        if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace || obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace) {
+          (obj as fabric.Object).sendToBack();
+        }
+      });
+
       this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
   }
@@ -1767,6 +1773,10 @@ export class CanvasManager {
   setPolarMode(active: boolean) {
     this.activeCanvasService.setPolarMode(active);
     PolarUtils.polarMode = active;
+  }
+
+  setDrawingCompareMode(active: boolean) {
+    this.activeCanvasService.setDrawingCompareMode(active);
   }
 
   togglePointText(showPointText: boolean) {
