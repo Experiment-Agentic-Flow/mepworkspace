@@ -23,7 +23,7 @@ export class BomBreadcrumbsService {
           name: this.translocoService.translateObject('procurementProjects.bomList'),
           path: '/bomlist',
         },
-        { name: selectedBom.name, path: '/bom' },
+        { name: selectedBom.name, path: `/bom/${selectedBom.id}` },
       ];
     })
   );

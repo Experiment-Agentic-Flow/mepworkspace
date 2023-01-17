@@ -1,0 +1,28 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/manage-contractors/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/manage-contractors/feature/**/*.ts", "libs/sxui/manage-contractors/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/manage-contractors/feature/src/test.ts",
+        "tsConfig": "libs/sxui/manage-contractors/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/manage-contractors/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/sxui-manage-contractors-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}

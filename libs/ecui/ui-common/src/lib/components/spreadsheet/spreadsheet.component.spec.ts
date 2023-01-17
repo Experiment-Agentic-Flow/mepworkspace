@@ -13,7 +13,7 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { ViewState } from './view/view-state';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
-import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
+import { FormulaDto, Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientModule } from '@angular/common/http';
 import {
   //UiCommonModule, ItemFormCostRowComponent, WbsRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent, KeyboardEventKey,
@@ -39,7 +39,9 @@ import { PrintOptionComponent } from './print-option/print-option.component';
 import {
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
-  ItemFormItemRowComponent
+  ItemFormItemRowComponent,
+  UserAppSettingManager,
+  UserDataModelValue
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -50,6 +52,8 @@ import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
+import { UserAppSettingsGridSettings } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+
 
 class TestItem {
   typeId: string;
@@ -94,6 +98,18 @@ describe(SpreadsheetComponent.name, () => {
     }
   };
 
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys(key) {
+      return of();
+    },
+
+    setSettingByKeys(value, key) {},
+
+    getSettings() {
+      return of({});
+    },
+  };
+
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
@@ -134,7 +150,8 @@ describe(SpreadsheetComponent.name, () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
-        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
+        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ]
     }).compileComponents();
   });
@@ -1106,7 +1123,21 @@ describe(SpreadsheetComponent.name, () => {
     component.editColumnFormat(1);
 
     expect(spy).toHaveBeenCalled();
-  })
+  });
+
+  it('should get userAppData Settings', ()=> {
+    const userDataModelValue = {} as UserDataModelValue;
+    let gridOptions = new GridOptions();
+    gridOptions.rowHeight = RowHeight.medium;    
+
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');  
+    userDataModelValue.gridSettings = { gridOptions };
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
+
+    component.ngOnInit();
+    expect(serviceSpyOn).toHaveBeenCalled();
+  }); 
 
   afterAll(() => {
     TestBed.resetTestingModule();

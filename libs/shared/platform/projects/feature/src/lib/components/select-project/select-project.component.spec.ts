@@ -1,35 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { DialogRef } from '@ngneat/dialog';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY } from 'rxjs';
-
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { SelectProjectComponent } from './select-project.component';
 
-describe('SelectProjectComponent', () => {
+describe('SelectProjectOptionComponent', () => {
   let component: SelectProjectComponent;
   let fixture: ComponentFixture<SelectProjectComponent>;
-  const formBuilder: FormBuilder = new FormBuilder();
-
-  const dialogRefStub = {
-    close() {},
-    data: { selectProjectInput: '' },
-  };
 
   beforeEach(async () => {
-    const projectsFacadeStub = <any>{
-      selectedProject$: EMPTY,
-    };
+    const projectsFacade = MockService(ProjectsFacade);
+    projectsFacade.allUserProjects$ = of([
+      { id: 'id-1', name: 'Westminster Building' },
+      { id: 'id-2', name: 'Project' },
+    ] as ProjectResponse[]);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule, FormsModule],
-      declarations: [SelectProjectComponent],
+      imports: [TranslocoTestingModule],
+      declarations: [SelectProjectComponent, MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: DialogRef, useFactory: () => dialogRefStub },
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: ProjectsFacade, useFactory: () => projectsFacade },
       ],
     }).compileComponents();
   });
@@ -44,69 +38,46 @@ describe('SelectProjectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should close request connection dialog when the user cancels form', () => {
-    const dialogRefSpy = spyOn(dialogRefStub, 'close');
-    const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLElement;
-
-    cancelButton.click();
-    fixture.detectChanges();
-
-    expect(dialogRefSpy).toHaveBeenCalled();
-  });
-
-  it('should close request connection dialog when the user submits the form', () => {
-    const dialogRefSpy = spyOn(dialogRefStub, 'close');
-
-    component.onSubmitForm();
-
-    expect(dialogRefSpy).toHaveBeenCalled();
-  });
-
-  it('should translate the title', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('projects.selectProject', undefined, 'en')
-      .and.returnValue('translated');
+  it('should sort projects alphabetically by name', () => {
+    const expectedProjects = [
+      { id: 'id-2', name: 'Project' },
+      { id: 'id-1', name: 'Westminster Building' },
+    ] as ProjectResponse[];
 
     const fixture = TestBed.createComponent(SelectProjectComponent);
+    const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const titleLabel = fixture.debugElement.nativeElement.querySelector('#modalTitle') as HTMLHeadingElement;
-
-    expect(titleLabel.innerText).toEqual('translated');
+    expect(component.projects).not.toBeNull();
+    expect(component.projects).toEqual(expectedProjects);
   });
 
-  xit('should translate the project input label', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('projects.selectProject', undefined, 'en')
-      .and.returnValue('translated');
+  describe('onSelectionChanged', () => {
+    it('should emit a selectionChanged event if the selection was changed', () => {
+      const event = { id: 'id', name: 'Project' };
+      const spy = spyOn(component.selectionChanged, 'emit');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
-    fixture.detectChanges();
+      component.onSelectionChanged(event);
 
-    const projectLabel = fixture.debugElement.nativeElement.querySelector('#selectProjectLabel') as HTMLLabelElement;
-
-    expect(projectLabel.innerText).toEqual('translated');
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should translate the cancel button', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('projects.cancel', undefined, 'en')
-      .and.returnValue('translated');
+  describe('onCreateNewProjectOptionClicked', () => {
+    it('should emit a newProjectOptionClicked event if the create new project button was clicked', () => {
+      const spy = spyOn(component.newProjectOptionClicked, 'emit');
 
-    const fixture = TestBed.createComponent(SelectProjectComponent);
-    fixture.detectChanges();
+      component.onCreateNewProjectOptionClicked();
 
-    const cancelButton = fixture.debugElement.nativeElement.querySelector('#cancelButton') as HTMLButtonElement;
+      expect(spy).toHaveBeenCalled();
+    });
 
-    expect(cancelButton.innerText).toEqual('translated');
+    it('should close the dropdown when create new project button was clicked', () => {
+      spyOn(component.projectSelector, 'close');
+
+      component.onCreateNewProjectOptionClicked();
+
+      expect(component.projectSelector.close).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -84,6 +84,44 @@ test.describe('Element Selector advanced tests', () => {
     expect(await filterItems.count()).toBeGreaterThan(0);
   });
 
+  test('Test if searching for a wrong property set the red borders and the correct placeholder text', async () => {
+    pageObject.selectFirstProductLineFromManufacturer('Trimble Generic');
+
+    const firstProductLine = await pageObject.getProductLine(0);
+    await firstProductLine.click();
+
+    const firstPropertyInput = await pageObject.getPropertyTextboxInput(0);
+    await firstPropertyInput.fill('Q');
+
+    await pageObject.pressKey('Enter');
+
+    const selectPropertyTextBox = await pageObject.getPropertyTextbox(0);
+    await expect(selectPropertyTextBox).toHaveClass(ClassNames.redBorderClass);
+
+    const placeholderMessage = await pageObject.getPlaceholderText(0);
+    expect(await placeholderMessage.textContent()).toEqual('No results');
+  });
+
+  test('Test if changing the fittings filter will reset the properties and will set the correct placeholder text', async ({page}) => {
+    const computedUrl = pageObject.computeUrl(accessToken, null, fittingsOpenMode, null, null, 'Sheet Metal');
+    page.goto(computedUrl);
+
+    const noOfProps = await pageObject.getNoOfProperties();
+    await pageObject.selectProperties(noOfProps);
+
+    const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
+    await fittingsFilter.click();
+    await pageObject.selectFilterItemByName(pageObject.createExactMatch('Tee'));
+
+    for (let i = 0; i < noOfProps; i++) {
+      const selectPropertyTextBox = await pageObject.getPropertyTextbox(i);
+      await expect(selectPropertyTextBox).not.toHaveClass(ClassNames.redBorderClass);
+
+      const placeholderMessage = await pageObject.getPlaceholderText(i);
+      expect(await placeholderMessage.textContent()).toEqual('No product line selected');
+    }
+  });
+
   test('Test if searching for a product line is working', async () => {
     const productLineInput = pageObject.getProductLineInput();
     await productLineInput.fill('copper');
@@ -135,9 +173,11 @@ test.describe('Element Selector advanced tests', () => {
     await pageObject.selectAndDeselect(firstProductLineSubcategory);
 
     const firstPropertyList = await pageObject.getPropertiesList(0);
+    const placeButton =  await pageObject.getPlaceButton();
 
     await expect(firstPropertyList).toHaveClass(ClassNames.emptyListClass);
     expect((await pageObject.getProductLineInputValue()).toLowerCase()).toEqual('');
+    await expect(placeButton).toBeDisabled();
   });
 
   test('Test if selecting and deselecting a product line keeps the properties columns populated', async () => {
@@ -176,10 +216,9 @@ test.describe('Element Selector advanced tests', () => {
   });
 
   test('Test if the soft selection is working', async () => {
-
     const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
     await fittingsFilter.click();
-    await pageObject.selectFilterItemByName(pageObject.createExactMatch("Connection piece"));
+    await pageObject.selectFilterItemByName(pageObject.createExactMatch('Connection piece'));
 
     const noOfProperties = await pageObject.getNoOfProperties();
     await pageObject.selectProperties(noOfProperties - 1);
@@ -220,11 +259,7 @@ test.describe('Element Selector advanced tests', () => {
 
     await expect(placeButton).toBeDisabled();
 
-    const firstProductLine = await pageObject.getProductLineByName(pageObject.createExactMatch('Trimble Generic'));
-    await firstProductLine.click();
-
-    const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
-    await firstProductLineSubcategory.click();
+    pageObject.selectFirstProductLineFromManufacturer('Trimble Generic');
 
     const noOfProps = await pageObject.getNoOfProperties();
     for (let i = 0; i < noOfProps; i++) {
@@ -253,11 +288,7 @@ test.describe('Element Selector advanced tests', () => {
       await fittingsFilter.click();
       await pageObject.selectFilterItemByName(pageObject.createExactMatch(args.fitting));
 
-      const firstProductLine = await pageObject.getProductLineByName(pageObject.createExactMatch('Air Spiralo'));
-      await firstProductLine.click();
-
-      const firstProductLineSubcategory = await pageObject.getProductLineSubcategory(0);
-      await firstProductLineSubcategory.click();
+      await pageObject.selectFirstProductLineFromManufacturer('Air Spiralo');
 
       const noOfProps = await pageObject.getNoOfProperties();
       expect(noOfProps).toBe(args.noOfProps);
