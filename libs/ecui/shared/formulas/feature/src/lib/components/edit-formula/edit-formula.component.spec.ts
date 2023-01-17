@@ -11,10 +11,9 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Component, Input } from '@angular/core';
+import { FormulaMetaData, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;
@@ -375,6 +374,11 @@ describe('EditFormulaComponent', () => {
     component.onFormulaChanged(changes);
     expect(spy).toHaveBeenCalled();
 
+  });
+
+  afterAll(()=>{
+    fixture.destroy();
+    TestBed.resetTestingModule();
   });
 
 });

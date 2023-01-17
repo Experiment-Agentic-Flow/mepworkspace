@@ -15,7 +15,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryUKElectricalContentProvider implements ContentProvider {
-  providerKey = 'discovery-uk-electrical';
+  providerKey = Catalog.TopazUK;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(

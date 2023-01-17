@@ -100,6 +100,10 @@ describe('BomListComponent', () => {
     });
 
     it('should navigate to the bom items page', () => {
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.bomSelected = jasmine.createSpy('bomSelected');
+
+      const selectedBom = { id: '1', name: 'bom-a' } as any;
       const router = TestBed.inject(Router);
       router.navigate = jasmine.createSpy('navigate');
 
@@ -109,9 +113,9 @@ describe('BomListComponent', () => {
         .query(By.directive(BomListGridComponent))
         .injector.get(BomListGridComponent);
 
-      bomListGrid.bomDblClick.emit({} as any);
+      bomListGrid.bomDblClick.emit(selectedBom);
 
-      expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+      expect(router.navigate).toHaveBeenCalledWith(['/bom/1']);
     });
   });
 });

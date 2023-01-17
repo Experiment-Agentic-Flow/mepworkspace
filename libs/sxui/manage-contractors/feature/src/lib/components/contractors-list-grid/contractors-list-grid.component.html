@@ -1,0 +1,10 @@
+<div class="list-count" *transloco="let t; read: 'manageContractors'">
+  {{ contractors.length }} {{ t('contractorsListGrid.contractorRelationship') }}
+</div>
+<div
+  id="contractos-list-container"
+  class="mep-grid mep-grid-list"
+  *transloco="'manageContractors'"
+>
+  <mep-grid id="contractos-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+</div>

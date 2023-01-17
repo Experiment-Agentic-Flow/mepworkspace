@@ -4,17 +4,20 @@ import { StateService } from '@hcworkspace/shared/content/distributor/management
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentDistributorManagementStateService extends StateService {
   companyName$: Observable<string>;
+
+  countryCode$: Observable<string>;
 
   requestSupplierFromAddress: string;
   requestSupplierFromName: string;
   requestSupplierToAddress: string;
   requestSupplierToName: string;
 
-  constructor(customerFacade: CustomerFacade) {
+  constructor(customerFacade: CustomerFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {
     super();
 
     this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
@@ -23,5 +26,7 @@ export class SharedContentDistributorManagementStateService extends StateService
     this.requestSupplierFromName = environment.requestSupplierFromName;
     this.requestSupplierToAddress = environment.requestSupplierToAddress;
     this.requestSupplierToName = environment.requestSupplierToName;
+
+    this.countryCode$ = this.applicationSettingsFacade.region$.pipe(map((region) => (region === 'UK' ? 'GB' : region)));
   }
 }

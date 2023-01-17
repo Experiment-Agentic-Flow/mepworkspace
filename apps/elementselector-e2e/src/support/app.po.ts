@@ -254,6 +254,20 @@ export class AppPage {
     await firstProperty.click();
   }
 
+  async selectFirstProductLineFromManufacturer(nameOfManufacturer: string) {
+    const firstProductLine = await this.getProductLineByName(this.createExactMatch(nameOfManufacturer));
+      await firstProductLine.click();
+
+      const firstProductLineSubcategory = await this.getProductLineSubcategory(0);
+      await firstProductLineSubcategory.click();
+  }
+
+  async selectFirstElementDimensionProperties(noOfProperties: number) {
+    for (let i = 0; i < noOfProperties; i++) {
+      await this.selectFirstPropertyOfColumn(i);
+    }
+  }
+
   async selectProperties(noOfProperties: number) {
     const firstProductLine = await this.getProductLine(0);
     await firstProductLine.click();
@@ -261,9 +275,7 @@ export class AppPage {
     const firstProductLineSubcategory = await this.getProductLineSubcategory(0);
     await firstProductLineSubcategory.click();
 
-    for (let i = 0; i < noOfProperties; i++) {
-      await this.selectFirstPropertyOfColumn(i);
-    }
+    await this.selectFirstElementDimensionProperties(noOfProperties);
   }
 
   async getPropertyTextbox(index: number) {
@@ -287,5 +299,10 @@ export class AppPage {
 
   async getError() {
     return await this.waitForLocator('.alert-dismissible.error');
+  }
+
+  // placeholder text
+  async getPlaceholderText(index:number) {
+    return (await this.waitForLocator('.properties-table .dx-empty-message')).nth(index);
   }
 }
