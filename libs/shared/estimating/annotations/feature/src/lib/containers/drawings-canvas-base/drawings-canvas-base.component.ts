@@ -175,22 +175,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   ]).pipe(
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
-      !selectedDrawing?.isDigitalDrawing ||
-      ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+        !selectedDrawing?.isDigitalDrawing ||
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl); //TODO: check PDF path to enable navigation tools - HON-19460
       return disabled;
     })
-    );
+  );
 
-    isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
-    isMultiPageRunDrawingChanged = false;
+  isMultiPageRunInProgress$ = this.activeCanvasService.multiPageRunInprogress$;
+  isMultiPageRunDrawingChanged = false;
 
-    private selectedSearchId: string;
-    private activeDrawingSearches: SearchResult[];
-    private selectedSubJob: SubJob;
-    public calculatedScale: any;
+  private selectedSearchId: string;
+  private activeDrawingSearches: SearchResult[];
+  private selectedSubJob: SubJob;
+  public calculatedScale: any;
 
-    @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
-    @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
+  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
@@ -344,15 +344,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   defineObservables() {
     // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([
-      this.stateService.allDrawings$,
-      this.stateService.drawingsListFilterText$,
-    ]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
       map(([allDrawings, filterText]) => {
         let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (filterText === '') {
+          if (!filterText) {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
@@ -1643,8 +1640,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(([_, allDrawings]) => {
         if (this.isSaveOverlaysFeatureEnabled) {
           this.isDrawingComparePanelOpen = true;
-        }
-        else {
+        } else {
           this.isDrawingCompareListDialogVisible = true;
         }
 
