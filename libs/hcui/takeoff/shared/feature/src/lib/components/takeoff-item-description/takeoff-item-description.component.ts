@@ -9,7 +9,7 @@ import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
 //import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature/src/lib/components/hvac-takeoff';
 import { createColumnOptions, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateLineItem } from 'libs/hcui/takeoff/shared/model/src/lib/models/estimate-line-item';
+//import { EstimateLineItem } from 'libs/hcui/takeoff/shared/model/src/lib/models/estimate-line-item';
 
 
 @Component({
@@ -19,7 +19,7 @@ import { EstimateLineItem } from 'libs/hcui/takeoff/shared/model/src/lib/models/
 })
 export class TakeoffItemDescriptionComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
-  @Input() estimateLineItem: EstimateLineItem;
+  //@Input() estimateLineItem: EstimateLineItem;
 
   private unsubscribe$ = new Subject();
   readonly formControlName = 'takeoffItem';
