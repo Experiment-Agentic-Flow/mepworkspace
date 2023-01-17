@@ -1,4 +1,4 @@
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -6,8 +6,11 @@ import { SharedTakeoffPartialState, SharedTakeoffState } from './shared-takeoff.
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
 import * as TakeoffActions from './shared-takeoff.actions';
 import { getIsTakeoffPanelOpen } from './shared-takeoff.selectors';
+import { Actions } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('SharedTakeoffPanelFacade', () => {
+  let actions$: ReplaySubject<any>;
   const initialState: SharedTakeoffState = {
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
@@ -17,6 +20,8 @@ describe('SharedTakeoffPanelFacade', () => {
   let store: MockStore<SharedTakeoffPartialState>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -24,12 +29,17 @@ describe('SharedTakeoffPanelFacade', () => {
         provideMockStore({
           initialState,
         }),
+        provideMockActions(() => actions$),
       ],
     });
-    store = TestBed.inject(Store) as MockStore<SharedTakeoffPartialState>;
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   it('isTakeoffPanelOpen$ should return true if contacts are loaded', () => {
+    const store = TestBed.inject(Store)
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === getIsTakeoffPanelOpen) {
         return of(true);
@@ -37,20 +47,52 @@ describe('SharedTakeoffPanelFacade', () => {
       return EMPTY;
     });
 
-    const sharedTakeoffPanelFacade = new TakeoffPanelFacade(store);
-
     let isTakeoffPanelOpenStatus;
-    sharedTakeoffPanelFacade.isTakeoffPanelOpen$.subscribe(
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    subject.isTakeoffPanelOpen$.subscribe(
       (receivedStatus) => (isTakeoffPanelOpenStatus = receivedStatus)
     );
     expect(isTakeoffPanelOpenStatus).toEqual(true);
   });
 
-  it('takeoffPanelClosed() should dispatch takeoff panel closed action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const sharedTakeoffFacade = new TakeoffPanelFacade(store);
+  describe('commitTakeoff$', () => {
+    it('should emit when takeoff is committed', () => {
+      const storeMock = TestBed.inject(MockStore);
+    
+      const subject = TestBed.inject(TakeoffPanelFacade);
+      const emits = [];
 
-    sharedTakeoffFacade.takeoffPanelClosed();
+      subject.commitTakeoff$.subscribe((action) => emits.push(action));
+
+      actions$.next(TakeoffActions.commitTakeoff());
+
+      expect(emits[0]).toEqual(TakeoffActions.commitTakeoff());
+    });
+  });
+
+  describe('cancelTakeoff$', () => {
+    it('should emit when takeoff is cancelled', () => {
+      const storeMock = TestBed.inject(MockStore);
+    
+      const subject = TestBed.inject(TakeoffPanelFacade);
+      const emits = [];
+
+      subject.cancelTakeoff$.subscribe((action) => emits.push(action));
+
+      actions$.next(TakeoffActions.cancelTakeoff());
+
+      expect(emits[0]).toEqual(TakeoffActions.cancelTakeoff());
+    });
+  });
+
+
+  it('takeoffPanelClosed() should dispatch takeoff panel closed action', () => {
+    const store = TestBed.inject(Store)
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    
+
+    subject.takeoffPanelClosed();
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(TakeoffActions.takeoffPanelClosed());
