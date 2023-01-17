@@ -28,22 +28,23 @@ export class ContentProviderFactory implements OnDestroy {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureTopazDiscovery$,
-      this.appSettingsFacade.industry$,
+      this.appSettingsFacade.selectedIndustries$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryEnabled, industry]: [
+        ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryEnabled, industries]: [
           boolean,
           boolean,
           boolean,
-          DiscriminatorIndustry
+          DiscriminatorIndustry[]
         ]) => {
           const contentProviders: ContentProvider[] = [];
           if (isUKLicense) {
             if (isTopazDiscoveryUKEnabled) {
-              if (industry === DiscriminatorIndustry.Electrical) {
+              if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical)) {
                 contentProviders.push(this.discoveryUKElectricalProvider);
-              } else if (industry === DiscriminatorIndustry.Mechanical) {
+              }
+              if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical)) {
                 contentProviders.push(this.discoveryUKMechanicalProvider);
               }
             }

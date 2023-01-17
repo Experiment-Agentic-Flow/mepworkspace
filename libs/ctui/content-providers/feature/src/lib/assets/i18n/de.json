@@ -1,8 +1,8 @@
 {
   "topaz": {
     "naProviderName": "Trade Service",
-    "ukElProviderName": "UK El Trade Service",
-    "ukMcProviderName": "UK Mech Trade Service",
+    "ukElProviderName": "Luckins",
+    "ukMcProviderName": "Luckins",
     "catalogNumber": "Katalognummer",
     "description": "Artikel Bezeichnung",
     "size": "Abmessung",
