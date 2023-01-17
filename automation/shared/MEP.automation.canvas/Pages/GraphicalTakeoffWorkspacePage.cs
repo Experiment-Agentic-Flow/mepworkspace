@@ -19,7 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCalibrateWorkspaceScaleDialog = By.Id("calibrationContainer");
     private By _byCreateWorkspaceModalDialog = By.Id("createWorkspaceForm");
     private By _byCreateWorkspaceNameInputField = By.Id("createWorkspaceNameInput");
-    private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton");
+    private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton"); 
     private By _byCreateWorkspaceScaleDropdown = By.Id("createWorkspaceScaleInput");
     private By _byCreateWorkspaceCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-scrollview-content']/div[@class='dx-item dx-list-item']/div[.=concat('1/32\"',\" = 1'\")]");
@@ -34,21 +34,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // IWebElement elements
     private IWebElement CalibrateWorkspaceDistanceInputField => WebDriver.FindElement(_byCalibrateWorkspaceDistanceInputField);
-    private IWebElement CalibrateWorkspaceScaleDialog => WebDriver.FindElement(_byCalibrateWorkspaceScaleDialog);
     private IWebElement CreateWorkspaceNameField => WebDriver.FindElement(_byCreateWorkspaceNameInputField);
-    private IWebElement CreateWorkspaceSaveButton => WebDriver.FindElement(_byCreateWorkspaceSaveButton);
-    private IWebElement CreateWorkspaceScaleDropdown => WebDriver.FindElement(_byCreateWorkspaceScaleDropdown);
-    private IWebElement CustomWorkspaceImperialScale => WebDriver.FindElement(_byCustomWorkspaceImperialScale);
-    private IWebElement CustomWorkspaceMetricScale => WebDriver.FindElement(_byCustomWorkspaceMetricScale);
-    private IWebElement SetCalibratedScaleButton => WebDriver.FindElement(_bySetCalibratedScaleButton);
 
     // Methods
     public void ClickCalibratedScaleInDropdown(string calibratedScale) => ActionsHelper.ClickOnMatchingText(WorkspaceScalesCombobox.Last(), calibratedScale, WorkspaceScalesCombobox);
-    public void ClickCreateWorkspaceSaveButton() => ActionsHelper.Click(CreateWorkspaceSaveButton);
-    public void ClickCreateWorkspaceScaleDropdown() => ActionsHelper.Click(CreateWorkspaceScaleDropdown);
-    public void ClickCustomWorkspaceImperialScale() => ActionsHelper.Click(CustomWorkspaceImperialScale);
-    public void ClickCustomWorkspaceMetricScale() => ActionsHelper.Click(CustomWorkspaceMetricScale);
-    public void ClickSetCalibratedScaleButton() => ActionsHelper.Click(SetCalibratedScaleButton);
+    public void ClickCreateWorkspaceSaveButton() => ActionsHelper.Click(_byCreateWorkspaceSaveButton);
+    public void ClickCreateWorkspaceScaleDropdown() => ActionsHelper.Click(_byCreateWorkspaceScaleDropdown);
+    public void ClickCustomWorkspaceImperialScale() => ActionsHelper.Click(_byCustomWorkspaceImperialScale);
+    public void ClickCustomWorkspaceMetricScale() => ActionsHelper.Click(_byCustomWorkspaceMetricScale);
+    public void ClickSetCalibratedScaleButton() => ActionsHelper.Click(_bySetCalibratedScaleButton);
     public void ClickUpdateWorkspaceImperialScale() => ActionsHelper.Click(_byUpdateWorkspaceImperialScale);
     public void ClickUpdateWorkspaceScaleDropdown() => ActionsHelper.Click(_byUpdateWorkspaceScaleDropdown);
     public void ClickUpdateWorkspaceMetricScale() => ActionsHelper.Click(_byUpdateWorkspaceMetricScale);
