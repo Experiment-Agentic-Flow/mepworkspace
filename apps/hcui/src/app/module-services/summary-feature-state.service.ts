@@ -80,6 +80,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private wbsFacade: WbsFacade
   ) {
     super();
+    const featureFlagData$ = licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.userId$ = mepAuthenticateFacade.userId$;
     this.currency$ = hcuiEstimatesFacade.currency$;
@@ -134,7 +136,9 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
           : false;
       })
     );
-    this.featureDevBreadcrumbs$ = licenseFacade.featureDevBreadcrumbs$;
+    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
+    );
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
