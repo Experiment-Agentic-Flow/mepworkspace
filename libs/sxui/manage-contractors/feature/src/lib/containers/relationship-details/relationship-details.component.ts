@@ -32,16 +32,16 @@ export class RelationshipDetailsComponent implements OnInit {
     this.getStatusColorCodes(this.rowData?.status);
   }
 
-  relationshipSideModalData: any[] = [{index:0},{index:1},{index:2}];
+  relationshipSideModalData: number[] = [0,1,2];
 
   getStatusColorCodes(status: string) {
-    if (status == 'Approved') {
+    if (status === 'Approved') {
       this.backgroundColor = BorderColor.Approved;
       this.color = TextColor.Approved;
-    } else if (status == 'Pending') {
+    } else if (status === 'Pending') {
       this.backgroundColor = BorderColor.Pending;
       this.color = TextColor.Pending;
-    } else if (status == 'Need Price File') {
+    } else if (status === 'Need Price File') {
       this.backgroundColor = BorderColor.NeedPriceFile;
       this.color = TextColor.NeedPriceFile;
     } else {
