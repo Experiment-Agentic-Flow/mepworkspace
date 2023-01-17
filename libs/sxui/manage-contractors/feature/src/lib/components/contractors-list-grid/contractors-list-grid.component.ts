@@ -49,7 +49,7 @@ export class ContractorsListGridComponent implements OnInit {
   }
 
   onCellClick = (e: CellClickEvent) => {
-    if(e.columnIndex == 5 || e.columnIndex == 8) {
+    if(e.columnIndex === 5 || e.columnIndex === 8) {
       return;
     }
     this.isDrawerOpen = true;
