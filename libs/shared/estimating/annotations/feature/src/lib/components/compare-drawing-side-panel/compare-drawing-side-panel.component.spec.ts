@@ -34,4 +34,15 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     expect(component.drawingComparePanelCancelled.emit).toHaveBeenCalled();
   });
+
+  it('should emit compareDrawingClicked when compare drawings is clicked', () => {
+    const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.compareDrawingClicked, 'emit');
+    component.onCompareDrawingsButtonClicked();
+
+    expect(component.compareDrawingClicked.emit).toHaveBeenCalled();
+  });
 });
