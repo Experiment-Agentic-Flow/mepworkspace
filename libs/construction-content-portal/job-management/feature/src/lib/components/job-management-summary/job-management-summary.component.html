@@ -1,0 +1,85 @@
+<div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
+    <form #jmsForm="ngForm" novalidate>
+      <div class="container">
+        <div class="job-management-header d-flex">
+            <h3 class="job-management-header__name">{{t('title')}}</h3>
+            <div class="job-management-header__search-filter">
+                <div class="form-group">
+                    <input class="form-control" id="Input1" placeholder="Search...">
+                </div>
+            </div>
+            <div class="job-management-header__btns ml-auto">
+                <button type="button" [disabled]="!jmsForm.form.dirty" class="btn btn-primary">{{t('save')}}</button>
+                <button type="submit" class="btn btn-primary">{{t('createJob')}}</button>
+            </div>
+        </div>
+        <table class="table table-bordered">
+          <thead class="bg-gray-light">
+            <tr>
+              <th *ngFor="let header of JMSGridHeaders" scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{header.name}}</div>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody *ngFor="let job of jobMangement$ | async; let i = index">
+            <tr>
+              <td class="td1">
+                <div class="d-flex">
+                  <div class="job-title">
+                    {{job.name}}
+                </div>
+                <div class="ml-auto">
+                  <i class="modus-icons" (click)="subJobDropdown(job)">chevron_down_thick</i>
+                </div>
+                </div>
+              </td>
+              <td class="td2">{{job.mfrName}}</td>
+              <td class="td3">{{job.status}}</td>
+              <td class="td4">
+                <ng-select
+                  class="form-group"
+                  id="priority"
+                  [items]="prioritiesList"
+                  [(ngModel)]="job.priority"
+                  #priority="ngModel"
+                  name="priority-{{i}}"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                  >
+                </ng-select>
+              </td>
+              <td class="td5">
+                <ng-select
+                  class="form-group"
+                  id="assignee"
+                  bindLabel="name"
+                  [items]="assigneeList"
+                  [(ngModel)]="job.assignee"
+                  #assignee="ngModel"
+                  name="assignee-{{i}}"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                >
+                </ng-select>
+              </td>
+              <td class="td6">{{job.lastUpdated | date: 'M/d/yy'}}</td>
+            </tr>
+            <ng-container *ngIf="job.hasSubJobs">
+              <tr class="expandable__rows" *ngFor="let subJob of job.subJob">
+                <td class="td1"><a>{{subJob.name}}</a>
+                <td class="td2">{{subJob.mfr}}</td>
+                <td class="td3">{{subJob.status}}</td>
+                <td class="td4">{{subJob.priority}}</td>
+                <td class="td5">{{subJob.assignee}}</td>
+                <td class="td6">{{subJob.lastUpdated | date: 'M/d/yy'}}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </form>
+</div>
