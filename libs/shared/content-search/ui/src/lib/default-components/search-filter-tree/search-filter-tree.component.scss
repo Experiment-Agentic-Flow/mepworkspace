@@ -1,37 +1,36 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 ::ng-deep #categoryTreeList {
-  .dx-row.dx-selection > .dx-treelist-cell-expandable {
-    background-color: $col_gray_light;
-    border-color: $col_gray_light;
+  .dx-treelist-rowsview {
+    .dx-treelist-content {
+      background-color: $col_gray_neutral_light;
+    }
+
+    .dx-row {
+      cursor: pointer;
+
+      & > td {
+        border: none;
+        display: flex;
+        align-items: center;
+      }
+    }
 
     .dx-treelist-text-content {
-      color: $col_blue;
-      background-color: $col_gray_light;
+      width: fit-content;
+      color: $col_trimble_gray;
     }
-  }
 
-  .dx-treelist-rowsview .dx-row > td {
-    border: none;
-  }
+    .dx-treelist-expanded span {
+      &:before {
+        color: $col_trimble_gray;
+      }
+    }
 
-  .dx-treelist-rowsview .dx-selection.dx-row > td {
-    border: none;
-    background-color: $col_gray_light;
-  }
-
-  .ticons.ticons-check {
-    color: $col_blue_dark;
-    position: absolute;
-    right: $spacing-02;
-    margin-top: 2px;
-    font-weight: $font-weight-semi-bold;
-    font-size: $font-size-16;
-  }
-  .dx-treelist-search-panel {
-    margin: 0;
-  }
-  .dx-toolbar-after {
-    left: 0;
+    .dx-treelist-collapsed span {
+      &:before {
+        color: $col_trimble_gray;
+      }
+    }
   }
 }
