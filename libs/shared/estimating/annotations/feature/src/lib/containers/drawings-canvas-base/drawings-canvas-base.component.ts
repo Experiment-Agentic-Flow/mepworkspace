@@ -236,7 +236,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
-  selectedEstimateMeasurementSystem: MeasurementSystem;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -688,10 +687,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
-    });
-
-    this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
-      this.selectedEstimateMeasurementSystem = measurementSystem;
     });
   }
 
@@ -1779,13 +1774,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private buildMeasurementReportRequestObject() {
     let layersIdsNames = Object.assign({}, ...this.layers.map((x) => ({ [x.id]: x.nodeName })));
-    let drawingsIdsNames = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: x.name })));
+    let drawingsInfo = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } })));
 
     const measurementReportRequestObject: MeasurementReportRequest = {
       estimateId: this.selectedEstimateId,
-      drawings: drawingsIdsNames,
+      drawings: drawingsInfo,
       layers: layersIdsNames,
-      measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
   }
