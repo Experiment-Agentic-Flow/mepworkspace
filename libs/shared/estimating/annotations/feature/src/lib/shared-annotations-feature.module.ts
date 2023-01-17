@@ -1,3 +1,4 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -47,6 +48,7 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
@@ -65,6 +67,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
+    ScrollingModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     TranslocoModule,
@@ -118,6 +121,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationFlyoutComponent,
     DrawingCompareSidePanelComponent,
     SaveOverlayModalComponent,
+    DrawingsListPanelComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,

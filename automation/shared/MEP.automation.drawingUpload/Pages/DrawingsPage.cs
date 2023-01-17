@@ -59,8 +59,9 @@ namespace MEP.automation.drawingUpload.Pages
       waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
       var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
       var extractPath = Regex.Split(path, "app");
-      var mainPath = extractPath[0].TrimEnd('\\');
-      UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
+      var s = Path.DirectorySeparatorChar;
+      var mainPath = extractPath[0].TrimEnd(s);
+      UploadDrawingInputField.SendKeys($"{mainPath}{s}shared{s}MEP.automation.drawingUpload{s}DrawingFiles{s}{drawing}" + ".pdf");
     }
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnMatchingText(ScalesCombobox.Last(), drawingScale, ScalesCombobox);
     public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));    

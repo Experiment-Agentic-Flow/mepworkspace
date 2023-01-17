@@ -5,14 +5,10 @@ Scenario: Edit labor - custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
-  And the estimator creates and commits custom items with following data:
-    | itemDescription | catalogueNumber | itemIs      | quantity | sizeOne | sizeTwo | sizeThree | itemType  | manufacturer  | price | priceLaborUnit | labor |
-    | CustomItem1     | Cat123          | LengthBased | 3.33     | 1       | 2       | 3         | Cable     | Manufacturer1 | 9.99  | 10             | 2.250 |
-    | CustomItem2     | Cat456          | CountBased  | 100      | 1/4     | 2/3     |           | Connector | Manufacturer2 | 4.44  | 20             | 9.999 |
+  And the estimator creates a custom item
   And the estimator navigates to Summary
-  When the estimator edits labor for the item
-  Then the total labor for the custom item is correct
-  And the total labor on the footer of custom item page is correct
+  When the estimator edits labor for the custom item
+  Then the total labor on grid and total labor on the footer for the custom item is correct
 
   Examples:
     | regionIndustry |
@@ -25,9 +21,8 @@ Scenario: Edit labor - DB content Trade Service, Luckins, IGH
   And the estimator searches for content
   And the estimator takes off the content
   And the estimator navigates to Summary
-  When the estimator edits labor for the item
-  Then the total labor for the item is correct
-  And the total labor on the footer of the page is correct
+  When the estimator edits labor for the content search item
+  Then the total labor on grid and total labor on the footer for the content search item is correct
 
   Examples:
     | regionIndustry |
@@ -40,9 +35,8 @@ Scenario: Edit labor - Assembly
   And the estimator searches for assembly
   And the estimator takes off the assembly content
   And the estimator navigates to Summary
-  When the estimator edits labor for the item
-  Then the total labor for the assembly item is correct
-  And the total labor on the footer of the assembly page is correct
+  When the estimator edits labor for the assembly item
+  Then the total labor on grid and total labor on the footer for the assembly item is correct
 
   Examples:
     | regionIndustry |

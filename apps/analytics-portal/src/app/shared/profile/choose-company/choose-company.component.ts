@@ -4,7 +4,6 @@ import { forkJoin, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CustomerRole } from '../../../../../src/app/models/customer-role';
 import { CustomerViewModel } from '../../../../../src/app/models/customer-view-model';
-import { ReportViewModel } from '../../../../../src/app/models/report-view-model';
 import { UserViewModel } from '../../../../../src/app/models/user-view-model';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
 import { ErrorService } from '../../../../../src/app/services/error.service';
@@ -13,7 +12,6 @@ import { StateService } from '../../../../../src/app/services/state.service';
 import { ChooseCompanyViewModel } from '../../../../../src/app/models/choose-company-view-model';
 import { CustomerModel } from '../../../models/customer-model';
 import { StorageService } from '../../../services/storage.service';
-import { Router } from '@angular/router';
 import { IdentityService } from '../../../services/identity.service';
 
 @Component({
@@ -355,27 +353,8 @@ public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childC
       name: childView.name,
       role: roleFriendlyName as CustomerRole
     } as CustomerModel;
-
-    //set effective child
-    this.stateService.setEffectiveChildCustomer(newChildCustomer);
-
-    const role = this.customerService.getCustomerRoleFromString(roleFriendlyName);
-    // Internal users
-    if (!this.isUserExternal) {
-      this.stateService.setEffectiveRole(role);
-      // save external customer choices
-      this.stateService.setEffectiveParentCustomer(newParentCustomer);
-      // Save role
-      this.storageService.setReportRoleChoice(this.stateService.effectiveRole);
-    }
-
-    // We save parent for external users as well to validate
-    this.storageService.setParentCustomer(this.stateService.effectiveParentCustomer.id.toString(),
-      this.stateService.effectiveParentCustomer.name);
-    this.storageService.setChildCustomer(this.stateService.effectiveChildCustomer.id.toString(),
-      this.stateService.effectiveChildCustomer.name);
-    // Get Customer Id Claims for the selected customer
-    this.identityService.addCustomerIdClaims();
+  // Get Customer Id Claims for the selected customer
+    this.identityService.addCustomerIdClaims(newParentCustomer, newChildCustomer);
   };
 
   public close(goBack: boolean): void {
