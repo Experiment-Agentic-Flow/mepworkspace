@@ -11,6 +11,7 @@ import {
   DxDataGridModule,
   DxSelectBoxModule,
   DxTextBoxModule,
+  DxListModule,
 } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
@@ -56,6 +57,7 @@ import { RenameDrawingComponent } from './components/rename-drawing/rename-drawi
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
+import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 
 @NgModule({
   imports: [
@@ -83,6 +85,7 @@ import { DrawingCompareSidePanelComponent } from './components/compare-drawing-s
     DxDataGridModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    DxListModule,
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
@@ -116,6 +119,7 @@ import { DrawingCompareSidePanelComponent } from './components/compare-drawing-s
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
     DrawingCompareSidePanelComponent,
+    SavedOverlaysComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
