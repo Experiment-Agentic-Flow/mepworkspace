@@ -116,13 +116,13 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         hasChildren: true,
       },
       //Disabled until Topaz supports >5 filters
-      {
-        filterKey: ProductClassification.manufacturerName,
-        filterHeading: 'Manufacturer',
-        filterValue: undefined,
-        id: Guid.create().toString(),
-        hasChildren: true,
-      },
+      // {
+      //   filterKey: ProductClassification.manufacturerName,
+      //   filterHeading: 'Manufacturer',
+      //   filterValue: undefined,
+      //   id: Guid.create().toString(),
+      //   hasChildren: true,
+      // },
     ];
     return of(drilldownFilters);
   }

@@ -4,6 +4,7 @@ import DataSource from 'devextreme/data/data_source';
 import { DxTreeListComponent } from 'devextreme-angular';
 import { ISearchFilterPanelComponent } from '../../models/filter-panel-component';
 import { FilterCategory } from '../../models/filter-category';
+import { Node } from 'devextreme/ui/tree_list';
 
 @Component({
   selector: 'mep-content-search-filter-tree',
@@ -19,12 +20,8 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   }
 
   @Input() set selectedFilterIds(value: string[]) {
-    this.expandedRowKeys = value;
-    //console.log(value);
-    // const lastFilter = this.treeList?.instance.getNodeByKey(this.expandedRowKeys[this.expandedRowKeys.length - 1]);
-    // if (!lastFilter?.hasChildren) {
-    //   this.expandedRowKeys.pop();
-    // }
+    this.expandedNodeKeys = value;
+    this.removeLeafNode(value);
   }
 
   @Output() selectionChanged = new EventEmitter<string[]>();
@@ -32,49 +29,48 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   @Output() itemCollapsed = new EventEmitter<string>();
   @Output() itemSelected = new EventEmitter<string>();
 
-  dataSource: any;
-  expandedRowKeys: any[] = [];
-  rootValue = 'root';
+  dataSource: DataSource;
+  expandedNodeKeys: string[] = [];
 
   constructor() {}
 
-  onRowCollapsed(e) {
-    this.updateFilters(e);
-    this.selectionChanged.emit([...this.expandedRowKeys]);
+  onRowCollapsed(e: Node) {
+    this.updateExpandedNodeKeys(e);
+    this.selectionChanged.emit([...this.expandedNodeKeys]);
   }
 
-  onRowExpanded(e) {
-    this.updateFilters(e);
-    this.expandedRowKeys.push(e.key);
-    //this.selectionChanged.emit([...this.expandedRowKeys]);
-    //first time the children are not loaded thats why the auto-search
-    //now I traverse every category and update correctly
+  onRowExpanded(e: Node) {
+    this.updateExpandedNodeKeys(e);
+    this.expandedNodeKeys.push(e.key);
     let currentNode = this.treeList.instance.getNodeByKey(e.key);
     while (currentNode.hasChildren && currentNode.children?.length === 1) {
       currentNode = currentNode.children[0];
-      this.expandedRowKeys.push(currentNode.key);
+      this.expandedNodeKeys.push(currentNode.key);
     }
-
-    console.log('on row expanded', this.expandedRowKeys);
-    this.selectionChanged.emit([...this.expandedRowKeys]);
+    this.selectionChanged.emit([...this.expandedNodeKeys]);
   }
 
-  onCellClick(e: { data: FilterCategory; key: string }) {
+  onCellClick(e: Node) {
     const currentNode = this.treeList.instance.getNodeByKey(e.key);
-    const lastNode = this.treeList?.instance.getNodeByKey(this.expandedRowKeys[this.expandedRowKeys.length - 1]);
-    if (!currentNode.hasChildren) {
-      if (!lastNode?.hasChildren) {
-        this.expandedRowKeys.pop();
-      }
-      console.log('cell click selection changed', [...this.expandedRowKeys, e.key]);
-      this.selectionChanged.emit([...this.expandedRowKeys, e.key]);
+    this.expandedNodeKeys.includes(currentNode.key)
+      ? this.treeList.instance.collapseRow(currentNode.key)
+      : this.treeList.instance.expandRow(currentNode.key);
+
+    if (!currentNode?.hasChildren) {
+      this.selectionChanged.emit([...this.expandedNodeKeys, e.key]);
     }
   }
 
-  private updateFilters(e) {
+  private updateExpandedNodeKeys(e: Node) {
     const currentNode = this.treeList.instance.getNodeByKey(e.key);
-    const currentNodeParentIndex = this.expandedRowKeys.findIndex((key) => key === currentNode.parent.key);
-    this.expandedRowKeys.splice(currentNodeParentIndex + 1, this.expandedRowKeys.length);
+    const currentNodeParentIndex = this.expandedNodeKeys.findIndex((key) => key === currentNode.parent.key);
+    this.expandedNodeKeys.splice(currentNodeParentIndex + 1, this.expandedNodeKeys.length);
+  }
+
+  private removeLeafNode(nodeKeys: string[]) {
+    if (nodeKeys.length > 0 && !this.treeList.instance.getNodeByKey(nodeKeys[nodeKeys.length - 1])?.hasChildren) {
+      this.expandedNodeKeys.pop();
+    }
   }
 
   private buildStore() {

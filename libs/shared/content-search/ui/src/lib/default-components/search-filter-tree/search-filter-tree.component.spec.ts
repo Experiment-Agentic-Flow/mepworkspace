@@ -1,365 +1,337 @@
-// import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-// import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-// import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-// import { FormsModule } from '@angular/forms';
-// import { SearchFilterComponent } from './search-filter-tree.component';
-// import { MockComponent } from 'ng-mocks';
-// import { By } from '@angular/platform-browser';
-// import { CategorySelectorComponent } from '../../custom-components/category-selector/category-selector.component';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SearchFilterTreeComponent } from './search-filter-tree.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { FilterCategory } from '../../models/filter-category';
+import { Node } from 'devextreme/ui/tree_list';
 
-// describe('SearchFilterComponent', () => {
-//   let component: SearchFilterComponent;
-//   let fixture: ComponentFixture<SearchFilterComponent>;
+describe('SearchFilterTreeComponent', () => {
+  let component: SearchFilterTreeComponent;
+  let fixture: ComponentFixture<SearchFilterTreeComponent>;
 
-//   beforeEach(waitForAsync(() => {
-//     TestBed.configureTestingModule({
-//       declarations: [SearchFilterComponent, MockComponent(CategorySelectorComponent)],
-//       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule],
-//       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-//     }).compileComponents();
-//   }));
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [SearchFilterTreeComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DevextremeTestDoublesModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
-//   beforeEach(() => { });
+  it('should create', () => {
+    fixture = TestBed.createComponent(SearchFilterTreeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
 
-//   it('should create', () => {
-//     fixture = TestBed.createComponent(SearchFilterComponent);
-//     component = fixture.componentInstance;
-//     fixture.detectChanges();
-//     expect(component).toBeTruthy();
-//   });
+  describe('Filters Data source', () => {
+    it('should show the entire list of filters when there are no currently selected categories', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      const filters: FilterCategory[] = [
+        { filterKey: 'parent-filter-id-a', filterHeading: 'category-heading-a', hasChildren: false },
+        { filterKey: 'parent-filter-id-b', filterHeading: 'category-heading-b', hasChildren: false },
+      ];
+      component = fixture.componentInstance;
+      component.filters = filters;
+      fixture.detectChanges();
 
-//   it('should display a list of filter categories', () => {
-//     fixture = TestBed.createComponent(SearchFilterComponent);
-//     component = fixture.componentInstance;
-//     component.filters = <any>[
-//       { filterHeading: 'category-heading-a' },
-//       { filterHeading: 'category-heading-b' }
-//     ];
-//     fixture.detectChanges();
+      const items = [];
+      component.dataSource
+        .store()
+        .load()
+        .then((rows) => items.push(...rows));
 
-//     const categories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(x => x.componentInstance as CategorySelectorComponent)
+      expect(component.dataSource.store().key()).toEqual('id');
+      expect(items).toEqual(filters);
+      expect(component.expandedNodeKeys.length).toEqual(0);
+    });
 
-//     expect(categories.length).toEqual(2);
-//   });
+    it('should update the selected node keys list with the receiving selectedFilterIds', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key, hasChildren: true };
+          },
+        },
+      };
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: [] }],
+        },
+      ];
+      component.selectedFilterIds = ['parent-filter-id', 'child-filter-id'];
+      fixture.detectChanges();
 
-//   it('should display category dividers', () => {
-//     fixture = TestBed.createComponent(SearchFilterComponent);
-//     component = fixture.componentInstance;
-//     component.filters = <any>[
-//       { filterHeading: 'category-heading-a' },
-//       { filterHeading: 'category-heading-b' }
-//     ];
-//     fixture.detectChanges();
+      expect(component.expandedNodeKeys.length).toEqual(2);
+      expect(component.expandedNodeKeys[0]).toEqual('parent-filter-id');
+      expect(component.expandedNodeKeys[1]).toEqual('child-filter-id');
+    });
 
-//     const categoryDividers = fixture.debugElement.queryAll(By.css('.category-divider'));
+    it('should remove the last element from the selected node keys list if the receiving selectedFilterIds has its last item a leaf node (has no children)', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key, hasChildren: false };
+          },
+        },
+      };
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            { filterKey: 'child-filter-id-a', filterHeading: 'child-heading-a', hasChildren: false },
+            { filterKey: 'child-filter-id-b', filterHeading: 'child-heading-b', hasChildren: false },
+          ],
+        },
+      ];
+      component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-a'];
+      fixture.detectChanges();
 
-//     expect(categoryDividers.length).toEqual(2);
-//   });
+      expect(component.expandedNodeKeys.length).toEqual(1);
+      expect(component.expandedNodeKeys[0]).toEqual('parent-filter-id');
+    });
+  });
 
-//   it('should NOT display a category divider when there is only a single category', () => {
-//     fixture = TestBed.createComponent(SearchFilterComponent);
-//     component = fixture.componentInstance;
-//     component.filters = <any>[
-//       { filterHeading: 'category-heading-a' },
-//     ];
-//     fixture.detectChanges();
+  describe('On Cell Click', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, hasChildren: false };
+          },
+          collapseRow: () => {},
+          expandRow: () => {},
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: [] }],
+        },
+      ];
+    });
 
-//     const categoryDividers = fixture.debugElement.queryAll(By.css('.category-divider'));
+    it('should expand the current row on click if is currently collapsed', () => {
+      const expandRowSpy = spyOn(component.treeList.instance, 'expandRow');
+      component.onCellClick({ key: 'child-filter-id' } as Node);
+      fixture.detectChanges();
 
-//     expect(categoryDividers.length).toEqual(0);
-//   });
+      expect(expandRowSpy).toHaveBeenCalledOnceWith('child-filter-id');
+    });
 
-//   describe('Filters Datasource', () => {
-//     it('should show the entire list of filters when there are no currently selected categories', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       component.filters = <any>[
-//         {
-//           id: 'filter-id-a',
-//           filterHeading: 'category-heading-a',
-//         },
-//         {
-//           id: 'filter-id-b',
-//           filterHeading: 'category-heading-b',
-//         }];
-//       fixture.detectChanges();
+    it('should collapse the current row on click if is currently expanded', () => {
+      const collapseRowSpy = spyOn(component.treeList.instance, 'collapseRow');
+      component.onCellClick({ key: 'parent-filter-id' } as Node);
+      fixture.detectChanges();
 
-//       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
+      expect(collapseRowSpy).toHaveBeenCalledOnceWith('parent-filter-id');
+    });
 
-//       expect(filterCategories.length).toEqual(2);
-//     });
+    it('should emit the expanded node keys list plus current node key if current clicked node has no children', () => {
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }],
+        },
+      ];
 
-//     it('should show the last selected category that has children as the top most category', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       component.selectedFilterIds = ['parent-filter', 'child-filter-id'];
-//       component.filters = <any>[
-//         {
-//           id: 'parent-filter-id-a',
-//           filterHeading: 'parent-category-heading-a',
-//           children: [
-//             { id: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: [] }
-//           ]
-//         },
-//         {
-//           id: 'parent-filter-id-b',
-//           filterHeading: 'parent-category-heading-b',
-//         }];
-//       fixture.detectChanges();
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onCellClick({ key: 'child-filter-id' } as Node);
+      fixture.detectChanges();
 
-//       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
+      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id']);
+    });
+  });
 
-//       expect(filterCategories.length).toEqual(1);
-//       expect(filterCategories[0].category.id).toEqual('child-filter-id');
-//     });
+  describe('On Row Collapsed', () => {
+    it('should update and emit the expanded node keys list by removing the current node and its descendant nodes', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, parent: { key: 'parent-filter-id' } };
+          },
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-b'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [
+                { filterKey: 'child-filter-id-b', filterHeading: 'child-heading-b', hasChildren: true, children: [] },
+              ],
+            },
+          ],
+        },
+      ];
 
-//     it('should NOT show the last selected category as the top most category when the category has no further children', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       component.selectedFilterIds = ['parent-filter', 'child-filter-id'];
-//       component.filters = <any>[
-//         {
-//           id: 'parent-filter-id-a',
-//           filterHeading: 'parent-category-heading-a',
-//           children: [
-//             { id: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }
-//           ]
-//         },
-//         {
-//           id: 'parent-filter-id-b',
-//           filterHeading: 'parent-category-heading-b',
-//         }];
-//       fixture.detectChanges();
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onRowCollapsed({ key: 'child-filter-id-a' } as Node);
+      fixture.detectChanges();
 
-//       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id']);
+      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id']);
+    });
+  });
 
-//       expect(filterCategories.length).toEqual(1);
-//       expect(filterCategories[0].category.id).toEqual('parent-filter-id-a');
-//     });
+  describe('On row Expanded', () => {
+    it('should update the expanded node keys list by finding its ancestor and removing the descendant nodes of it', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, parent: { key: 'parent-filter-id' } };
+          },
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: false,
+            },
+          ],
+        },
+      ];
 
-//     it('should set filterCategories to the root item if the selectedFilter id is already in the filterCategories list, this is to allow for root items that have no children', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       component.selectedFilterIds = ['root-filter'];
-//       component.filters = <any>[
-//         {
-//           id: 'root-filter',
-//           filterHeading: 'root-filter',
-         
-//         }];
-//       fixture.detectChanges();
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
 
-//       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b']);
+    });
 
-//       expect(filterCategories.length).toEqual(1);
-//       expect(filterCategories[0].category.id).toEqual('root-filter');
-//     });
-//   });
+    it('should auto expand single children rows', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return {
+              key: key,
+              parent: { key: 'parent-filter-id' },
+              hasChildren: true,
+              children: [
+                {
+                  key: 'child-filter-id-b1',
+                  parent: { key: key },
+                  hasChildren: false,
+                },
+              ],
+            };
+          },
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a', 'child-filter-id-a1'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: true,
+              children: [{ filterKey: 'child-filter-id-a1', filterHeading: 'child-heading-a1', hasChildren: true }],
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: true,
+              children: [
+                {
+                  filterKey: 'child-filter-id-b1',
+                  filterHeading: 'child-heading-b1',
+                  hasChildren: false,
+                },
+              ],
+            },
+          ],
+        },
+      ];
 
-//   describe('Filter Selected', () => {
-//     it('should add the selected filter id to the collection of selected filter keys', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = { id: 'filter-id', filterHeading: 'category-heading' };
-//       component.filters = <any>[mockFilter]
-//       fixture.detectChanges();
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
 
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
+      expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b', 'child-filter-id-b1']);
+    });
 
-//       expect(component.selectedFilterIds).toContain('filter-id');
-//     });
+    it('should emit the updated expanded node keys list', () => {
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key: key, parent: { key: 'parent-filter-id' } };
+          },
+        },
+      };
+      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id-a'];
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            {
+              filterKey: 'child-filter-id-a',
+              filterHeading: 'child-heading-a',
+              hasChildren: false,
+            },
+            {
+              filterKey: 'child-filter-id-b',
+              filterHeading: 'child-heading-b',
+              hasChildren: false,
+            },
+          ],
+        },
+      ];
 
-//     it('should replace the last selected filter id in the collection with selected id if both are in the same filter category list', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       component.filters = <any>[
-//         {
-//           id: 'filter-1', filterHeading: 'category-heading-1', hasChildren: true, children: [
-//             { id: 'child-1', filterHeading: 'child-heading-1' },
-//             { id: 'child-2', filterHeading: 'child-heading-2' }
-//           ]
-//         }
-//       ];
-//       component.selectedFilterIds = ['child-1'];
-//       fixture.detectChanges();
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      fixture.detectChanges();
 
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       const mockFilter = { id: 'child-2', filterHeading: 'child-heading-2' };
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(component.selectedFilterIds).toEqual(['child-2']);
-//     });
-
-//     it('should not replace the last selected filter id in the collection with selected id if both are not in the same filter category list', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       component.filters = <any>[
-//         {
-//           id: 'filter-1', filterHeading: 'category-heading-1', hasChildren: false, children: [
-//             { id: 'child-1', filterHeading: 'child-heading-1' }
-//           ]
-//         },
-//         {
-//           id: 'filter-2', filterHeading: 'category-heading-2', hasChildren: true, children: [
-//             { id: 'child-2', filterHeading: 'child-heading-2' },
-//             { id: 'child-3', filterHeading: 'child-heading-3' }
-//           ]
-//         }
-//       ];
-//       component.selectedFilterIds = ['child-1'];
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       const mockFilter = { id: 'child-2', filterHeading: 'child-heading-2' };
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(component.selectedFilterIds).toEqual(['child-1', 'child-2']);
-//     });
-
-//     it('should emit the currently selected filter keys when the filter selection changes', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = { id: 'filter-id', filterHeading: 'category-heading' };
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.selectionChanged.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual(['filter-id']);
-//     });
-
-//     it('should auto-select single child when the filter selection changes', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = {
-//         id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: [
-//           { id: 'child-1', filterHeading: 'child-heading-1' }
-//         ]
-//       }
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.selectionChanged.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual(['filter-id', 'child-1']);
-//     });
-
-//     it('should auto-select single children when the filter selection changes', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = {
-//         id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: [
-//           {
-//             id: 'child-1', filterHeading: 'child-heading-1', hasChildren: true, children: [
-//               { id: 'child-2', filterHeading: 'child-heading-2' }
-//             ]
-//           }
-//         ]
-//       }
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.selectionChanged.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual(['filter-id', 'child-1', 'child-2']);
-//     });
-
-//     it('should NOT auto-select any child that has siblings when the filter selection changes', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = {
-//         id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: [
-//           { id: 'child-1', filterHeading: 'child-heading-1' },
-//           { id: 'child-2', filterHeading: 'child-heading-2' }
-//         ]
-//       }
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.selectionChanged.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual(['filter-id']);
-//     });
-
-//     it('should NOT auto-select any child when the selected filter does not have chilren', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = {
-//         id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: false
-//       }
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.selectionChanged.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual(['filter-id']);
-//     });
-
-//     it('should NOT auto-select any child when the selected filter has no previously loaded children', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = {
-//         id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: undefined
-//       }
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.selectionChanged.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.subCategorySelected.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual(['filter-id']);
-//     });
-//   });
-
-//   describe('Filter Expanded', () => {
-//     it('should emit that the id of the filter that was expanded', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = { id: 'filter-id', filterHeading: 'category-heading' };
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.itemExpanded.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.categoryExpanded.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual('filter-id');
-//     });
-//   });
-
-//   describe('Filter Collapsed', () => {
-//     it('should emit that the id of the filter that was collapsed', () => {
-//       fixture = TestBed.createComponent(SearchFilterComponent);
-//       component = fixture.componentInstance;
-//       const mockFilter = { id: 'filter-id', filterHeading: 'category-heading' };
-//       component.filters = <any>[mockFilter];
-//       const emits = [];
-//       component.itemCollapsed.subscribe(value => emits.push(value));
-//       fixture.detectChanges();
-
-//       const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
-//       filterCategory.categoryCollapsed.emit(<any>mockFilter);
-
-//       expect(emits[0]).toEqual('filter-id');
-//     });
-//   });
-// });
+      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id-b']);
+    });
+  });
+});
