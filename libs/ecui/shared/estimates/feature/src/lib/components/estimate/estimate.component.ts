@@ -3760,24 +3760,28 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       newCanvasLink.variableId = newChange.variable.id;
       newCanvasLink.variableName = newChange.variable.name;
 
-      if(newCanvasLink.annotationId === null) {
-        let unlinkTakeoffIds: UnlinkTakeoffId[] = [];
-        this.estimate.estimateItems.forEach((estimateItem) => {
-          if (Object.keys(estimateItem.canvasLinks).length >= 1) {
-            Object.values(estimateItem.canvasLinks).forEach((value) => {
-              if (oldCanvasLink.annotationId === value.annotationId) {
-                unlinkTakeoffIds.push({takeoffId: estimateItem.takeoffId, groupId: oldCanvasLink.annotationId});
+      if (newCanvasLink.annotationId === null) {
+        this.estimateItemsService.getByAnnotationId(this.estimate.id, oldCanvasLink.annotationId).subscribe((items) => {
+          let unlinkTakeoffIds: UnlinkTakeoffId[] = [];
+          if (items.length === 1) {
+              if (Object.keys(items[0].canvasLinks).length >= 1) {
+                Object.values(items[0].canvasLinks).forEach((value: CanvasLink) => {
+                  if (oldCanvasLink.annotationId === value.annotationId) {
+                    unlinkTakeoffIds.push({ takeoffId: estimateItem.takeoffId, groupId: oldCanvasLink.annotationId });
+                  }
+                });
               }
-            });
           }
-        })
 
-        if (unlinkTakeoffIds.length === 1) {
-          this.stateService.unlinkTakeoffs(unlinkTakeoffIds);
-        }
+          if (unlinkTakeoffIds.length === 1) {
+            this.stateService.unlinkTakeoffs(unlinkTakeoffIds);
+          }
+
+          this.updateSelectedItem(newCanvasLink, estimateItem, oldValue);
+        });
+      } else {
+        this.updateSelectedItem(newCanvasLink, estimateItem, oldValue);
       }
-
-      this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
 
       if (estimateItem.takeoffId !== changedValue.takeoffId) {
         let trackableChangeUpdate = new TrackableChangeUpdate(
@@ -3796,10 +3800,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItem.setFieldValue(EstimateItem.nameof('takeoffId'), changedValue.takeoffId);
       }
 
-      this.estimateItemFacade.selectEstimateItem(estimateItem);
-
-      this.sendMessage('estimateItemSelected', estimateItem);
     }
+  }
+
+  private updateSelectedItem(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string) {
+    this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
+
+    this.estimateItemFacade.selectEstimateItem(estimateItem);
+
+    this.sendMessage('estimateItemSelected', estimateItem);
   }
 
   private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string, isLinkedAnnotationDeleted: boolean = false) {
