@@ -1970,7 +1970,8 @@
     }
   },
 
-  "labeqratetable": {
+  "labEqRateTable": {
+    "loadFailed": "Unable to load a Rate Table with this ID",
     "defaultUserRateColumnName": "Custom Rate",
     "defaultLaborBaseRateColumnName": "Regular Time",
     "defaultEquipmentBaseRateColumnName": "Daily Rate",
