@@ -12,30 +12,26 @@ export class MenuHomeConfig implements OnDestroy {
   menuOptions$: Observable<MenuOptions>;
   private readonly unsubscribe$ = new Subject<void>();
   isDistributorPortalEnabled: boolean;
+  menuTopItems: Menu[] = [];
 
-  constructor(
-    private menuDefinition: MenuDefinition,
-    private stateService: StateService) {
+  constructor(private menuDefinition: MenuDefinition, private stateService: StateService) {
+    this.getMenuItems();
     this.stateService.isDistributorPortalEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
-        this.isDistributorPortalEnabled = enabled;
-        this.getMenuItems();
+      if (enabled) {
+        this.menuTopItems.push(this.menuDefinition.contractorManagement());
+      }
     });
   }
 
   private getMenuItems() {
-    const menuTopItems: Menu[] = [];
-    menuTopItems.push(this.menuDefinition.projects());
-    menuTopItems.push(this.menuDefinition.myOrders());
-
-    if(this.isDistributorPortalEnabled) {
-      menuTopItems.push(this.menuDefinition.contractorManagement());
-    }
+    this.menuTopItems.push(this.menuDefinition.projects());
+    this.menuTopItems.push(this.menuDefinition.myOrders());
 
     const menuBottomItems: Menu[] = [];
     menuBottomItems.push(this.menuDefinition.myDistributors());
 
     const menuOptions: MenuOptions = {
-      menuTop: menuTopItems,
+      menuTop: this.menuTopItems,
       menuBottom: menuBottomItems,
     };
 
