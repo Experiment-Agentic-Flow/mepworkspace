@@ -1,15 +1,19 @@
+import { CreateBomComponent } from './../create-bom/create-bom.component';
+import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { Subject } from 'rxjs';
+import { Subject, Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { DialogService } from '@ngneat/dialog';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -20,18 +24,29 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 export class BomListGridComponent implements OnInit, OnDestroy {
   @Output() bomDblClick = new EventEmitter<BomModel>();
 
+  private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
+  private isCreateBomEnabled: boolean;
 
   constructor(
     private gridConfig: BomListGridConfig,
     private translocoService: TranslocoService,
-    private sxuiProjectsFacade: SxuiProjectsFacade
-  ) {}
+    private sxuiProjectsFacade: SxuiProjectsFacade,
+    private dialog: DialogService,
+    private stateService: StateService
+  ) {
+    this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
+      this.isCreateBomEnabled = enabled;
+    });
+  }
 
   ngOnInit(): void {
     this.setupGridOptions();
     this.setupDatasource();
+    if(this.isCreateBomEnabled){
+      this.setupToolbarOptions();
+    }
   }
 
   setupGridOptions(): void {
@@ -50,6 +65,26 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((boms) => {
       this.gridOptions.dataSource = boms;
     });
+  }
+
+  setupToolbarOptions(): void{
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'create-new-bom',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
+        itemClicked: () => {
+          this.onCreateNewBomClicked();
+        }
+      }
+
+    ]
+  }
+
+  onCreateNewBomClicked(): void{
+    const dialog = this.dialog.open(CreateBomComponent);
   }
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {

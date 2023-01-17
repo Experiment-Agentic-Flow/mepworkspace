@@ -66,44 +66,22 @@ export class FavoritesTakeoffComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$
-      .pipe(withLatestFrom(this.stateService.contentProviders$))
-      .subscribe(([addedItem, contentProviders]) => {
-        let itemId;
-        let itemProviderKey;
+      .subscribe((addedItem) => {
+        let itemId: string;
+        let catalog: Catalog;
         if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-          itemId = (addedItem.data as any).sourceId;
-          itemProviderKey = this.getContentProviderKey(addedItem, contentProviders);
+          const { source, sourceId } = addedItem.data as any;
+          itemId = sourceId
+          catalog = source as Catalog;
         } else {
           itemId = addedItem.data.id;
-          itemProviderKey = addedItem.providerKey;
+          catalog = addedItem.providerKey as Catalog;
         }
 
-        this.takeoffContentService.prepareContentForTakeoff(itemId, itemProviderKey);
+        this.takeoffContentService.prepareContentForTakeoff(itemId, catalog);
         this.showAddTakeoffPanel$.next(true);
         this.takeoffPanelOpenChange.emit(true);
       });
-  }
-
-  private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
-    switch (addedItem.data.source) {
-      case Catalog.Assemblies:
-        return 'assemblies';
-      case Catalog.BuildingData:
-        return 'building-data';
-      case Catalog.ItemLibrary:
-        return 'item-library';
-      case Catalog.Luckins:
-        return 'luckins-uk';
-      case Catalog.LuckinsIGH:
-        return 'luckins-igh';
-      case Catalog.TopazNaElectrical:
-        return contentProviders.find(
-          (provider) =>
-            provider.providerKey === 'topaz-electrical-us' ||
-            provider.providerKey === 'topaz-electrical-ca' ||
-            provider.providerKey === 'discovery-na-electrical'
-        ).providerKey;
-    }
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {

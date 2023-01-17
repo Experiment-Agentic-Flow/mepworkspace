@@ -20,6 +20,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     // By Elements
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
+    private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     public  By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -41,6 +42,7 @@ namespace MEP.automation.drawingUpload.Pages
     private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(_byUploadedDate);
 
     // IWebElement elements
+    private IWebElement DownloadDrawingsButton => WebDriver.FindElement(_byDownloadDrawingsButton);
     private IWebElement SelectAllDrawingsCheckBox => WebDriver.FindElements(_bySelectAllDrawingsCheckBox).ElementAt(0);
     private IWebElement SetMultipleDrawingScaleButton => WebDriver.FindElement(_bySetMultipleDrawingScaleButton);
     private IWebElement SetScaleButtonDisabled => WebDriver.FindElement(_bySetScaleButtonDisabled);
@@ -57,8 +59,9 @@ namespace MEP.automation.drawingUpload.Pages
       waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
       var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
       var extractPath = Regex.Split(path, "app");
-      var mainPath = extractPath[0].TrimEnd('\\');
-      UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
+      var s = Path.DirectorySeparatorChar;
+      var mainPath = extractPath[0].TrimEnd(s);
+      UploadDrawingInputField.SendKeys($"{mainPath}{s}shared{s}MEP.automation.drawingUpload{s}DrawingFiles{s}{drawing}" + ".pdf");
     }
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnMatchingText(ScalesCombobox.Last(), drawingScale, ScalesCombobox);
     public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));    
@@ -78,6 +81,7 @@ namespace MEP.automation.drawingUpload.Pages
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
     public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(NonActivatedScalesComboBox);
     public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScalesCombobox.Last(), _byScalesCombobox);
+    public void ClickDownloadDrawingsButton() => ActionsHelper.Click(DownloadDrawingsButton);
   }
 }
 

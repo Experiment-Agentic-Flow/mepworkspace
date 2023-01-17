@@ -23,7 +23,7 @@
     "saveFavoriteListItemError": "Erreur lors de l'ajout de l'article dans la liste ",
     "saveFavoriteListItemSuccess": "Ajouté(s) avec succès dans la liste",
     "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée.",
-    "noFavoriteItemsMessage": "Il n'y a pas d'articles ici! Cliquez sur «Ajouter un article» pour ajouter votre premier article à cette liste."
+    "noFavoriteItemsMessage": "Il n'y a pas d'articles ici! Cliquez sur «Ajouter des articles» pour ajouter votre premier article à cette liste."
   },
   "itemList": {
     "description": "Description de l'article",

@@ -17,6 +17,7 @@ export interface LabEqItem {
 export class LabEqItemRow {
   public labEqItem: LabEqItem;
   public isNewItem = false;
+  public hasCodeField = false;
   public maxLengthName = 0;
   public maxLengthCode = 0;
   public numberOfTradesOrPieces = 0;
@@ -28,8 +29,9 @@ export class LabEqItemRow {
   nameLogic: TextInputLogic = new TextInputLogic();
   codeLogic: TextInputLogic = new TextInputLogic();
 
-  constructor(public tableType: TableType, labeqItem: LabEqItem, isNewItem = false) {
+  constructor(public tableType: TableType, labeqItem: LabEqItem, isNewItem = false, hasCodeField = false) {
     this.isNewItem = isNewItem;
+    this.hasCodeField = hasCodeField;
     
     if (this.isNewItem && ! labeqItem.id)
       labeqItem.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
@@ -54,15 +56,27 @@ export class LabEqItemRow {
     }
 
     this.codeLogic.validatorKey = () => this.validateCodeKey();
+    this.codeLogic.validatorBlur = () => this.validateCodeBlur();
     this.nameLogic.validatorKey = () => this.validateNameKey();
+    if(!this.hasCodeField) {
+      this.nameLogic.validatorBlur = () => this.validateNameBlur();
+    }
   }
 
   validateCodeKey(): boolean {
     return TextInputValidator.validateMaxLength(this.codeLogic, this.maxLengthCode);
   }
 
+  validateCodeBlur(): boolean {
+    return TextInputValidator.validateRequired(this.codeLogic);
+  }
+
   validateNameKey(): boolean {
       return TextInputValidator.validateMaxLength(this.nameLogic, this.maxLengthName);
+  }
+
+  validateNameBlur(): boolean {
+    return TextInputValidator.validateRequired(this.nameLogic);
   }
 
   // getters and setters of the fields the UI needs access to.  This makes code much more readable and allows seamless use of

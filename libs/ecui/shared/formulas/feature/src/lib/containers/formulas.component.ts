@@ -1,13 +1,13 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { Formula, FormulaDto, Variable } from '@hcworkspace/ecui/twine-persist';
+import { Formula, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
-import { DataType, FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldPath, FieldUtils, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { Guid } from 'guid-typescript';
 
@@ -16,7 +16,7 @@ import { Guid } from 'guid-typescript';
   templateUrl: './formulas.component.html',
   styleUrls: ['./formulas.component.scss']
 })
-export class FormulasComponent implements OnInit /*, OnDestroy*/ {
+export class FormulasComponent implements OnInit, OnDestroy {
   @ViewChild('formulaCantDeleteModal') formulaCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   allFormulas: Formula[] = [];
@@ -25,14 +25,20 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
   getElementText = this.translation.translate;
   customTypeString = 'custom';
   columnHeadersLogic: SortingColumnHeadersLogic<Formula>;
+  showTitleInTitleBar = true;
+  private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(
     //private formulaService: FormulaService,
     private formulaRepository: FormulaRepository,
     private readonly _snackbarService: SnackbarService,
+    private titleBarService: TitleBarService,
     private translation: TranslocoService,
     private readonly router: Router
   ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.languageChanged();
+    
     this.columnHeadersLogic = new SortingColumnHeadersLogic<Formula>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<Formula>('name'), DataType.String);
   }
@@ -54,12 +60,30 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
 
     this.formulasLoaded = true;
 
-    this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
-      });
+    // this.translation.events$
+    //   .pipe(filter(e => e.type === 'translationLoadSuccess'))
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   .subscribe(() => {
+    //     this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
+    //   });
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("formulas.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
+  languageChanged() {
+    this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
+    this.setupTitleBarItem();
+  }
+
+  ngOnDestroy(): void {
+    this.titleBarService.clear();
+    this.translationLanguageChanged.destroy();
   }
 
   resortedRows(fieldName: string) {
