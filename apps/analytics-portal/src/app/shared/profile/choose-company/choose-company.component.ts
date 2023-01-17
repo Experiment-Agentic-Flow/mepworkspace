@@ -354,6 +354,7 @@ public changeCustomer(roleFriendlyName: string, parentCustomerId: number, childC
       role: roleFriendlyName as CustomerRole
     } as CustomerModel;
   // Get Customer Id Claims for the selected customer
+    this.stateService.setSettingClaims(true);
     this.identityService.addCustomerIdClaims(newParentCustomer, newChildCustomer);
   };
 
