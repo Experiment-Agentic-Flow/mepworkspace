@@ -11,7 +11,6 @@ import { MenuDefinition } from './menu-definition';
 export class MenuHomeConfig implements OnDestroy {
   menuOptions$: Observable<MenuOptions>;
   private readonly unsubscribe$ = new Subject<void>();
-  isDistributorPortalEnabled: boolean;
   menuTopItems: Menu[] = [];
 
   constructor(private menuDefinition: MenuDefinition, private stateService: StateService) {
