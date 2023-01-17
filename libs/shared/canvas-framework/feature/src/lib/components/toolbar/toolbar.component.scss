@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme';
 
 .glow {
-  text-shadow: 0px 0px 5px $col_white;
+  text-shadow: 0 0 5px $col_white;
 }
 
 button.btn.btn-light {
@@ -50,4 +50,3 @@ button.btn.btn-light {
 .btn-light:focus {
   box-shadow: none;
 }
-

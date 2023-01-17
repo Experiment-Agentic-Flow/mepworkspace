@@ -9,7 +9,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffAddItemComponent } from '../takeoff-add-item/takeoff-add-item.component';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
@@ -34,8 +34,8 @@ describe('TakeoffSearchComponent', () => {
 
   const takeoffContentServiceStub = MockService(TakeoffContentService);
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
       declarations: [
         TakeoffSearchComponent,
@@ -50,7 +50,7 @@ describe('TakeoffSearchComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -189,10 +189,10 @@ describe('TakeoffSearchComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: { id: 'item-id' }, providerKey: 'provider-key' });
+      addItemSubject.next({ data: { id: 'item-id' }, providerKey: Catalog.Custom  });
       fixture.detectChanges();
 
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', 'provider-key');
+      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom );
     });
 
     it('should update the panel open status when the panel closes', () => {

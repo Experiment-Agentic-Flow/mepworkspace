@@ -5,8 +5,11 @@ import { MenuHomeConfig } from './menu-home-config';
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
-    content() {
-      return <any>{ id: 'menuContent' };
+    jobManagement() {
+      return <any>{ id: 'menuJobManagement' };
+    },
+    schemaManagement() {
+      return <any>{ id: 'menuSchemaManagement' };
     },
   };
   beforeEach(() => {
@@ -22,7 +25,7 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the home menu with Content', () => {
+  it('should get the home menu with Job Management', () => {
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
@@ -30,7 +33,19 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(1);
-    expect(emissions[0].menuTop[0].id).toEqual('menuContent');
+    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobManagement');
+  });
+
+  it('should get the home menu with Schema Management', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop[1].id).toEqual('menuSchemaManagement');
   });
 });

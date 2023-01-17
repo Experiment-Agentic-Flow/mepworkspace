@@ -24,7 +24,9 @@ import {
   SnackbarEntryActionType,
   ImportOptions,
   ImportPopupComponent,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  TitleBarService,
+  TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
@@ -67,7 +69,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   addRowButtonTooltip: string;
   addLevel1RowButtonTooltip: string;
   addWbsItemRowButtonTooltip: string;
-  
+  showTitleInTitleBar = true;
+  private translationLanguageChanged: TranslationLanguageChanged;
+
   @Output() close = new EventEmitter<WbsType[]>();
 
   @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
@@ -93,6 +97,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     private systemWbsesFacade: SystemwbsesFacade,
     private wbsTypeService: WbsTypeService,
     private keyQuantityTypeService: KeyQuantityTypeService,
+    private titleBarService: TitleBarService,
     private unitRepository: UnitRepository,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
@@ -103,10 +108,10 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.loadTranslations();
+    this.setupTitleBarItem();
     this.focusHelper = new FocusHelper();
   }
 
-  private translationLanguageChanged: TranslationLanguageChanged;
 
   loadTranslations() {
     this.addWbsItemRowButtonTooltip = this.translation.translate("wbs.addWbsItemButtonToolTip");
@@ -118,8 +123,17 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.wbsImportOptions.availableListLabel = this.translation.translate("wbs.import.fieldLabelOptions");
   }
 
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("wbs.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
   languageChanged() {
     this.loadTranslations();
+    this.setupTitleBarItem();
     if (this.wbsHierarchy)
       this.setBreadcrumbs(this.wbsHierarchy.name);
   }
@@ -265,6 +279,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.unsubscribe.complete();
     this.translationLanguageChanged.destroy();
     this._snackbarService.clearEntry();
+    this.titleBarService.clear();
   }
 
   ngAfterViewChecked() {
