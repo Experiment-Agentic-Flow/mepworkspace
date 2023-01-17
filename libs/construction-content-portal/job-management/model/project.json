@@ -10,7 +10,7 @@
         "tsConfig": "libs/construction-content-portal/job-management/model/tsconfig.spec.json",
         "karmaConfig": "libs/construction-content-portal/job-management/model/karma.conf.js"
       },
-      "outputs": ["testreports/construction-content-portal-job-management-feature"]
+      "outputs": ["testreports/construction-content-portal-job-management-model"]
     }
   },
   "generators": {
