@@ -1,6 +1,8 @@
 {
   "topaz": {
-    "providerName": "Trade Service",
+    "naProviderName": "Trade Service",
+    "ukElProviderName": "UK El Trade Service",
+    "ukMcProviderName": "UK Mech Trade Service",
     "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",

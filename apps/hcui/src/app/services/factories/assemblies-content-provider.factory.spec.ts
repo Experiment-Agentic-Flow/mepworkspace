@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscoveryElectricalContentProvider } from '@hcworkspace/ctui/content-providers/feature';
+import { DiscoveryNAElectricalContentProvider } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';
 
@@ -10,8 +10,8 @@ describe('AssembliesContentProviderFactory', () => {
     TestBed.configureTestingModule({
       providers: [
         AssembliesContentProviderFactory,
-        { provide: DiscoveryElectricalContentProvider, useFactory: () => discoveryElectricalContentProviderStub },
-      ]
+        { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryElectricalContentProviderStub },
+      ],
     });
   });
 
@@ -21,8 +21,7 @@ describe('AssembliesContentProviderFactory', () => {
   });
 
   it('should return the Discovery Electrical provider', () => {
-
-    const discoveryContentProvider = TestBed.inject(DiscoveryElectricalContentProvider);
+    const discoveryContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
     discoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);

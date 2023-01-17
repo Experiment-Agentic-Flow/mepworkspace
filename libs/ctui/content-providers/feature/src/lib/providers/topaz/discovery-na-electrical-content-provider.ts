@@ -1,23 +1,22 @@
 import { Inject, Injectable } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { map } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import {
-  DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { combineLatest } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
-export class DiscoveryElectricalContentProvider implements ContentProvider {
-  providerKey = 'discovery-electrical';
+export class DiscoveryNAElectricalContentProvider implements ContentProvider {
+  providerKey = Catalog.TopazNaElectrical;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
@@ -26,19 +25,20 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-
-    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([{
-      property: 'ContinentCode',
-      values: ['NA'],
-    },
-    {
-      property: 'TradeDisciplines',
-      values: ['Electrical'],
-    }]);
+    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([
+      {
+        property: 'ContinentCode',
+        values: ['NA'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['Electrical'],
+      },
+    ]);
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = [
-      'providerName',
+      'naProviderName',
       'catalogNumber',
       'description',
       'size',
@@ -58,7 +58,7 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
       )
       .subscribe((translation) => {
         this.contentSearchConfig = {
-          providerName: translation.providerName,
+          providerName: translation.naProviderName,
           providerKey: this.providerKey,
           searchAdapter: discoverySearchAdapter,
           components: {
@@ -104,8 +104,8 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
         width: 48,
         customCellTemplate: {
           templateName: 'modelSourcesCell',
-          component: ModelSourcesTemplateComponent
-        }
+          component: ModelSourcesTemplateComponent,
+        },
       },
       {
         dataField: 'catalogNumber',
