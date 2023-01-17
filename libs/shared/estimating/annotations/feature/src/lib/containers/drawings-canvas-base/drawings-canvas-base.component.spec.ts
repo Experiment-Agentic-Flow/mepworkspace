@@ -142,6 +142,10 @@ describe('DrawingsCanvasBaseComponent', () => {
     public closeDrawingSelector() {}
   }
 
+  @Component({ selector: 'dxo-position', template: '' })
+  class MockDxoPosition {    
+  }
+
   @Component({ selector: 'mep-annotation-properties', template: '' })
   class MockAnnotationPropertiesComponent {
     @Input() isOpen;
@@ -403,7 +407,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(MepInfographicComponent),
         MockComponent(RenameDrawingComponent),
         MockComponent(AnnotationFlyoutComponent),
-        MockComponent(DrawingCompareSidePanelComponent)
+        MockComponent(DrawingCompareSidePanelComponent),
+        MockDxoPosition
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
@@ -744,6 +749,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.startSubscriptions();
 
       expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onCompareDrawingClicked', () => {
+    it('Should call showDrawingCompareDrawingListDialog', () => {
+      spyOn(component,"showDrawingCompareDrawingListDialog");
+      component.onCompareDrawingClicked();
+
+      expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
     });
   });
 

@@ -13,7 +13,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsBaseComponent } from './compare-drawings-base.component';
 
-fdescribe('CompareDrawingsBaseComponent', () => {
+describe('CompareDrawingsBaseComponent', () => {
   let component: CompareDrawingsBaseComponent;
   let fixture: ComponentFixture<CompareDrawingsBaseComponent>;
   let canvasManager: CanvasManager;
@@ -510,6 +510,19 @@ fdescribe('CompareDrawingsBaseComponent', () => {
         component.onNotifyUser(mockNotifyEvent);
 
         expect(spinnerSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('featureSaveOverlays$', () => {
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureSaveOverlays$ = of(true);
+      });
+  
+      it('should set the value saveOverlays to the value emitted', () => {
+       const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+       const component = fixture.componentInstance;
+       expect(component.saveOverlaysEnabled).toBe(true);
       });
     });
 
