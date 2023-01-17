@@ -134,50 +134,6 @@ describe('DrawingsCanvasBaseComponent', () => {
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
 
-  @Directive({ selector: '[dxTemplate]' })
-  class DxTemplateStubDirective {
-    @Input() dxTemplateOf: any;
-  }
-
-  @Component({ selector: 'mep-drawing-tab', template: '' })
-  class MockDrawingTabComponent {
-    @Input() selectedDrawing: any;
-    @Input() drawingsAndScales: [];
-    @Input() isDisabled;
-    @Input() isMultiPageRunPanelOpen;
-    public openDrawingSelector() {}
-    public closeDrawingSelector() {}
-  }
-
-  @Component({ selector: 'dxo-position', template: '' })
-  class MockDxoPosition {    
-  }
-
-  @Component({ selector: 'mep-annotation-properties', template: '' })
-  class MockAnnotationPropertiesComponent {
-    @Input() isOpen;
-    @Input() panelHeight: any;
-    @Input() panelTopPosition: any;
-    @Input() showBusy;
-    @Input() showPointText;
-    @Input() showAddersElevation;
-    @Input() isIsometric;
-    @Input() customPanel;
-  }
-
-  @Component({ selector: 'mep-quantity-popup', template: '' })
-  class MockQuantityPopupComponent {
-    @Input() showQuantityPopup;
-
-    @Output() onQuantitySubmitted: EventEmitter<boolean> = new EventEmitter<boolean>();
-    @Output() onQuantityCanceled: EventEmitter<any> = new EventEmitter<any>();
-  }
-
-  @Component({ selector: 'mep-debug-tool-panel', template: '' })
-  class MockDebugToolsPanelComponent {
-    @Input() isDebugToolsPanelOpen;
-  }
-
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
@@ -415,7 +371,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(RenameDrawingComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(DrawingCompareSidePanelComponent),
-        MockDxoPosition
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
