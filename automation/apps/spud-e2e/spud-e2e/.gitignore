@@ -1,0 +1,6 @@
+# Allow the file for the moment, to get the configuration into source control, so the tests will run on the agents
+# Will be removed in a follow-up commit
+!AppExecutionEnv.json
+# Allow the file for the moment, to get the example into source control
+# Will be removed in a follow-up commit
+!appsettings.localhost.json

@@ -127,6 +127,16 @@ describe('PropertiesTableComponent', () => {
     width1Description: '100',
   };
 
+  const testCommonPropertiesPartially = {
+    height1Description: '90',
+    manufacturerName: 'Trimble Generic',
+    productClass: 'duct',
+    productLine: 'Unspecified Ventilation Ducts',
+    productType: 'Rectandular Duct',
+    shape: 'Rectangular',
+    type: 'Aluminium'
+  };
+
   const testCommonPropertiesEqual = {
     height1Description: '90',
     manufacturerName: 'Trimble Generic',
@@ -1033,7 +1043,8 @@ describe('PropertiesTableComponent', () => {
       [testCommonPropertiesNotEqual, null, false],
       [testCommonPropertiesEqual, null, false],
       [testCommonPropertiesNotEqual, testSelectedItems, true],
-      [testCommonPropertiesEqual, testSelectedItems, false]
+      [testCommonPropertiesEqual, testSelectedItems, false],
+      [testCommonPropertiesPartially, testSelectedItems, true]
     )
     .it('test selectedPropertiesNotContainCommonProperties', (commonProperties, selectedItems, expectedResult) => {
       component.selectedItems = selectedItems;

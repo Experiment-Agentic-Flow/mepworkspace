@@ -281,7 +281,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       isCountedUpdated$: of(),
       activeDrawingSearches$: of([]),
       selectedEstimate$: of(),
-      selectedEstimateMeasurementSystem$: of(),
       updateCurrentAdderOrElevationValue(value) {},
       drawingsListFilterText$: of(''),
       setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
@@ -1655,14 +1654,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         stateService.selectedEstimate$ = of(estimate);
         stateService.selectedEstimateId$ = of(estimate.id);
         stateService.allDrawings$ = of(<any>[
-          { name: 'drawing 1', id: 'drId1' },
-          { name: 'drawing 2', id: 'drId2' },
+          { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
+          { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
         ]);
         stateService.allLayers$ = of(<any>[
           { id: 'layerId1', nodeName: 'Layer1' },
           { id: 'layerId2', nodeName: 'Layer2' },
         ]);
-        stateService.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
         const dummyCanvasCommand = <CanvasCommand>{
           id: 'command-id',
@@ -1671,9 +1669,8 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ['drId1']: 'drawing 1', ['drId2']: 'drawing 2' },
-          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-          measurementSystem: MeasurementSystem.UsScale,
+          drawings: { ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' }, ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' } },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' }
         };
 
         component.ngOnInit();
