@@ -255,7 +255,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
         if (propName === 'activeDrawing') {
           this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
-            this.canvasManager.loadDrawing({ ...this.activeDrawing });
+            this.canvasManager.loadDrawing({ ...this.activeDrawing }, false);
           });
         }
 
@@ -361,6 +361,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.toggleLegend:
         this.toggleLegend();
         break;
+      case COMMAND.renderPDFOnCanvas:
+        this.renderPDFOnConvas();
+        break;
       case COMMAND.toggleAddersAndElevations: // Handled by DrawingsCanvasBaseComponent onToolSelected()
         break;
       default:
@@ -389,6 +392,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   private saveLegendPosition(legendPosition: LegendPosition) {
     this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
+  }
+
+  private renderPDFOnConvas() {
+    this.canvasManager.loadDrawing(this.activeDrawing, true);
   }
 
   processStateChange(change) {

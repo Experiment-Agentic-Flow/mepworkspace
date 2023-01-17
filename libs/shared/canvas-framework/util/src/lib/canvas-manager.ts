@@ -90,6 +90,8 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import * as pdfjsLib from 'pdfjs-dist';
+import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 
 @Injectable({
   providedIn: 'root',
@@ -101,6 +103,7 @@ export class CanvasManager {
   private pasteInProgress = false;
   private copyInProgress = false;
   private nextView;
+  private renderPdf = false;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -533,8 +536,7 @@ export class CanvasManager {
   }
 
   setView(viewport) {
-    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
-
+    ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -553,22 +555,128 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  loadDrawing(drawing: Drawing) {
+  private readonly cachedPdfPage = {
+    url: '',
+    document: null as PDFDocumentProxy,
+    pageNumber: -1,
+    pagePromise: Promise.resolve(null) as Promise<PDFPageProxy>,
+  };
+
+  private getPdfjsLib() {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
+    return pdfjsLib;
+  }
+
+  private async getPdfDocument(url: string) {
+    if (this.cachedPdfPage.url === url) {
+      return this.cachedPdfPage.document;
+    }
+
+    this.cachedPdfPage.document?.destroy();
+
+    const pdfjsLib = this.getPdfjsLib();
+    const documentPromise = pdfjsLib.getDocument(url).promise;
+    return documentPromise;
+  }
+
+  private async getPdfPage(url: string, pageNumber: number) {
+    if (this.cachedPdfPage.url === url && this.cachedPdfPage.pageNumber === pageNumber) {
+      return this.cachedPdfPage.pagePromise;
+    }
+
+    const document = await this.getPdfDocument(url);
+    const page = document.getPage(pageNumber);
+
+    this.cachedPdfPage.url = url;
+    this.cachedPdfPage.document = document;
+    this.cachedPdfPage.pageNumber = pageNumber;
+    this.cachedPdfPage.pagePromise = page;
+
+    return page;
+  }
+
+  private async loadPdf(pdfFilePath: string, pageNumber: number, timeLabel: string, transforMatrix: TransformMatrix, angle: number, loadedDrawingUrl: string) {
+    ActiveCanvas.backgroundCanvas.clear();
+
+    const page = await this.getPdfPage(pdfFilePath, pageNumber);
+
+    const MAX_ZOOM_LEVEL = 5; // 5 is max zoom level;
+    // TODO: higher zoom levels may result in images too large to be displayed on the canvas
+
+    const DEFAULT_PDF_DPI = 72; // https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
+    const DPI_SCALE = Config.PNG_IMAGE_DPI / DEFAULT_PDF_DPI; // attempting to use same DPI as PNG conversions
+
+    const viewport = page.getViewport({ scale: MAX_ZOOM_LEVEL });
+    // TODO: we may wish to have a lower resolution (scale) image that displays better when zoomed out
+
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+
+    const canvasContext = canvas.getContext('2d');
+    canvasContext.imageSmoothingEnabled = true;
+
+    viewport.width /= 2;
+    viewport.height /= 2;
+    const renderContext = {
+      canvasContext,
+      viewport,
+    };
+    await page.render(renderContext).promise;
+
+    const image = new fabric.Image(canvas as any);
+    const fabricImageScale = (1 / MAX_ZOOM_LEVEL) * DPI_SCALE;
+    image.scale(fabricImageScale); // TODO: AutoCount coords calculations are affected by this!
+
+    const backgroundImage = await this.setBackgroundImageAsync(image);
+
+    this.applyBackgroundImage(backgroundImage, transforMatrix, angle, timeLabel, loadedDrawingUrl)
+  }
+
+  private timeLabel = 0;
+
+  loadDrawing(drawing: Drawing, switchRender: boolean) {
+    this.setActualSize();
+
     if (!drawing) {
       return;
     }
 
+    if (switchRender) {
+      this.renderPdf = !this.renderPdf;
+    }
+
+    const timeLabel = this.renderPdf ? 'loadPdf' + this.timeLabel++ : 'loadImage' + this.timeLabel++;
+    console.time(timeLabel);
+
     drawing.rotation ||= 0;
 
-    let backgroundUrl: string;
-    if (drawing.imagePath) {
-      backgroundUrl = drawing.imagePath;
-      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+    if (this.renderPdf) {
+      const path = drawing.pngPath.substring(0, 91);
+      // TODO: get actual pdf path and page index - HON-19460
+
+      const pageNumber = (() => {
+        const pageString = drawing.name.split(' Page ')[1];
+        try {
+          return parseInt(pageString, 10) || 1;
+        } catch {
+          return 1;
+        }
+      })();
+
+      const loadedDrawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
+      this.loadPdf(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation, loadedDrawingUrl);
     } else {
-      backgroundUrl = drawing.pngPath;
-      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      let backgroundUrl: string;
+      if (drawing.imagePath) {
+        backgroundUrl = drawing.imagePath;
+        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      } else {
+        backgroundUrl = drawing.pngPath;
+        this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      }
+      this.setBackgroundImage(backgroundUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
-    this.setBackgroundImage(backgroundUrl, drawing.rotation, drawing.transformMatrix);
 
     this.setActiveRevisionId(drawing.id);
     this.setActiveRevisionName(drawing.name);
@@ -1902,48 +2010,67 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
+  async setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix, timeLabel: string) {
+    ActiveCanvas.backgroundCanvas.clear();
+    const image = await this.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
+    this.applyBackgroundImage(image, transformMatrix, rotation, timeLabel, imageUrl);
+  }
+
+  private applyBackgroundImage(
+    image: fabric.Image,
+    transformMatrix: TransformMatrix,
+    angle: number,
+    timeLabel: string,
+    imageUrl: string,
+  ) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
-      angle: rotation,
+      angle,
     };
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(
-      imageUrl,
-      () => {
-        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-        //Set here because the values are required when calculating the translations in applyTransfrom
-        image.top = Config.DEFAULT_CENTER_TOP;
-        image.left = Config.DEFAULT_CENTER_LEFT;
+    //Set here because the values are required when calculating the translations in applyTransfrom
+    image.top = Config.DEFAULT_CENTER_TOP;
+    image.left = Config.DEFAULT_CENTER_LEFT;
 
-        if (transformMatrix) {
-          this.applyTransform(image, transformMatrix);
-          delete imageOptions.angle;
-          delete imageOptions.top;
-          delete imageOptions.left;
-        }
+    if (transformMatrix) {
+      this.applyTransform(image, transformMatrix);
+      delete imageOptions.angle;
+      delete imageOptions.top;
+      delete imageOptions.left;
+    }
 
-        image.setOptions(imageOptions);
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+    image.setOptions(imageOptions);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+    console.timeEnd(timeLabel);
 
-        if (this.nextView) {
-          this.setView(this.nextView);
-          this.nextView = null;
-        } else {
-          const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
-          if (shouldChangeZoom) {
-            this.fitToViewport();
-          }
-        }
+    if (this.nextView) {
+      this.setView(this.nextView);
+      this.nextView = null;
+    } else {
+      const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
+      if (shouldChangeZoom) {
+        this.fitToViewport();
+      }
+    }
 
-        this.loadedDrawingUrl.next(imageUrl);
-      },
-      { crossOrigin: 'anonymous' }
-    );
+    this.loadedDrawingUrl.next(imageUrl);
+  }
+
+  private setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<fabric.Image>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundImage(
+        imageOrImageUrl,
+        () => {
+          const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+          resolve(backgroundImage);
+        },
+        options
+      );
+    });
   }
 
   drawPaths(paths: any) {
