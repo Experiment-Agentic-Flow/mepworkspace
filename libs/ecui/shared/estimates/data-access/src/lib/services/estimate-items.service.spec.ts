@@ -127,6 +127,23 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
   });
+
+  it('should call getByAnnotationId', () => {
+    const service: EstimateItemService = TestBed.inject(EstimateItemService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const results = [];
+    const estimateItems = [new EstimateItem('1','1'), new EstimateItem('1','2')];
+    service.getByAnnotationId('1', 'a-1').subscribe(result => {
+      results.push(result);
+    })
+    const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/EstimateItem/EstimateItems/1/a-1`);
+    testRequest.flush(estimateItems);
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/EstimateItem/EstimateItems/1/a-1`);
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+  });
 });
 
 export class EstimateItemServiceStub extends CurdServiceStub {
@@ -145,4 +162,5 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   //batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
   addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
+  getByAnnotationId(estimateId: string, annotationId: string) { return of([]) }
 }

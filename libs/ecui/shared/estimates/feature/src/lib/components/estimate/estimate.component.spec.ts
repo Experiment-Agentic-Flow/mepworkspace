@@ -192,6 +192,7 @@ export async function estCompBeforeEachAsync() {
     },
     saveUserSettings: () => {},
     clearSelectedAnnotationGroup: () => {},
+    unlinkTakeoffs: (unlinkTakeoffIds) => {}
   };
 
   const estimateItemFacadeStub = <any>{
@@ -1726,6 +1727,54 @@ describe('EstimateComponent', () => {
     // expect(item.costItemsByCode["Labor"].labEqDatabaseId).toBeTruthy();
     // expect(item.costItemsByCode["Labor"].labEqRateTableName).toBeTruthy();
     // expect(item.costItemsByCode["Labor"].labEqRateTableColumnName).toBeTruthy();
+  });
+  
+  it('should unlink annotation if it has been linked with only one estimate item', () => {
+    const variable = new Variable();
+    variable.id = 'v-123';
+    variable.name = 'X';
+    variable.initialValue = 1;
+
+    const takeoffVariable = new TakeoffVariable(variable);
+    takeoffVariable.annotationId = null;
+    takeoffVariable.drawingId = 'd-123';
+
+    let canvasLink = new CanvasLink();
+    canvasLink.annotationId = 'a-123';
+    canvasLink.drawingId = 'd-123';
+    canvasLink.variableId = 'v-123';
+    canvasLink.variableName = 'X';
+
+    const estimate = new Estimate('', '');
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.estimate.units = repositoryByKeyForUnits;
+    estimateItem.canvasLinks = { [canvasLink.variableName]: canvasLink };
+
+    const value = { value: JSON.stringify({ variable: takeoffVariable }) };
+
+    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+    spyOn(estimateItemsFacade, 'selectEstimateItem');
+    spyOn(component, 'sendMessage');
+    const fieldWasChangedTrackableChangeSpy = spyOn(
+      component.transition.estimateViewRecManager,
+      'fieldWasChangedTrackableChange'
+    );
+    getActiveViewRecSpy.and.returnValue(estimateItem);
+
+    const stateService = TestBed.inject(StateService);
+    const unlinkTakeoffsSpy = spyOn(stateService, 'unlinkTakeoffs');
+    const expectedResult = { takeoffId: estimateItem.takeoffId, groupId: canvasLink.annotationId };
+
+    let result: EstimateItem[] = [];
+    result = new Array<EstimateItem>();
+    result[0] = new EstimateItem(estimate, '1');
+    result[0].canvasLinks = { [canvasLink.variableName]: canvasLink };
+    const eiSvc = TestBed.inject(EstimateItemService);
+    spyOn(eiSvc, 'getByAnnotationId').and.returnValue(of(result) as any);
+
+    component.onLinkingAnnotationToVariable(value);
+
+    expect(unlinkTakeoffsSpy).toHaveBeenCalledOnceWith([expectedResult]);
   });
 
   afterEach(() => {
