@@ -16,9 +16,34 @@
         <table class="table table-bordered">
           <thead class="bg-gray-light">
             <tr>
-              <th *ngFor="let header of JMSGridHeaders" scope="col">
+              <th scope="col">
                 <div class="d-flex flex-row">
-                  <div>{{header.name}}</div>
+                  <div>{{t('jobName')}}</div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('mfrName')}}</div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('status')}}</div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('priority')}}</div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('assignee')}}</div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('uploadedDate')}}</div>
                 </div>
               </th>
             </tr>
