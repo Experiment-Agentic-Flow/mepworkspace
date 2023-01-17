@@ -122,6 +122,7 @@ export const environment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
   },
 };
 
