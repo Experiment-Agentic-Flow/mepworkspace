@@ -212,7 +212,7 @@ const secondBranchDiameter = {
 
 const connectingDiameter = {
   propertyName: connectingElemDiameterDescription,
-  translationKey: diameterTranslateKey,
+  translationKey: branchTranslateKey,
   sortingPropertyName: connectingElemDiameter,
 };
 /**
@@ -336,6 +336,7 @@ export const unspecifiedCategoriesMap: Map<string, Map<string, string>> = new Ma
   [RectangularShape, ductRectStabiCategories],
   [RectangularRoundShape, ductRectRoundCommonStabiCategories],
   [RoundRectangularShape, ductRoundRectStabiCategories],
+  [RoundShape, ductRoundStabiCategories],
 ]);
 
 export const shapesStabiCatgoeriesDucts: Map<string, Map<string, string>> = new Map([
