@@ -1,5 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -160,6 +162,7 @@ export const environment: IEnvironment = {
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
+  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',

@@ -20,7 +20,7 @@ export const loadPagedSearchResultsSuccess = createAction(
 );
 export const loadPagedSearchResultsFailed = createAction('[Content Search] LOAD_PAGED_SEARCH_RESULTS_FAILED');
 
-export const cancelSearch = createAction('[Content Search] CANCEL_SEARCH');
+export const searchCancelled = createAction('[Content Search] SEARCH_CANCELLED');
 
 export const clearState = createAction('[Content Search] CLEAR_STATE');
 
