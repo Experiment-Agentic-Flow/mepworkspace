@@ -8,7 +8,7 @@ import {
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
-  ToolStyle,
+  ToolStyle
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
@@ -19,14 +19,14 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -90,8 +90,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import * as pdfjsLib from 'pdfjs-dist';
-import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { PdfLoader } from './utils/pdf-loader';
 
 @Injectable({
   providedIn: 'root',
@@ -104,6 +103,7 @@ export class CanvasManager {
   private copyInProgress = false;
   private nextView;
   private renderPdf = false;
+  private loadDrawingTimeLabel = 0;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -130,7 +130,8 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils
+    private patternUtils: PatternUtils,
+    private pdfLoader: PdfLoader
   ) {
     fabricExtensionsService.initialize();
 
@@ -555,85 +556,14 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  private readonly cachedPdfPage = {
-    url: '',
-    document: null as PDFDocumentProxy,
-    pageNumber: -1,
-    pagePromise: Promise.resolve(null) as Promise<PDFPageProxy>,
-  };
-
-  private getPdfjsLib() {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
-    return pdfjsLib;
-  }
-
-  private async getPdfDocument(url: string) {
-    if (this.cachedPdfPage.url === url) {
-      return this.cachedPdfPage.document;
-    }
-
-    this.cachedPdfPage.document?.destroy();
-
-    const pdfjsLib = this.getPdfjsLib();
-    const documentPromise = pdfjsLib.getDocument(url).promise;
-    return documentPromise;
-  }
-
-  private async getPdfPage(url: string, pageNumber: number) {
-    if (this.cachedPdfPage.url === url && this.cachedPdfPage.pageNumber === pageNumber) {
-      return this.cachedPdfPage.pagePromise;
-    }
-
-    const document = await this.getPdfDocument(url);
-    const page = document.getPage(pageNumber);
-
-    this.cachedPdfPage.url = url;
-    this.cachedPdfPage.document = document;
-    this.cachedPdfPage.pageNumber = pageNumber;
-    this.cachedPdfPage.pagePromise = page;
-
-    return page;
-  }
-
-  private async loadPdf(pdfFilePath: string, pageNumber: number, timeLabel: string, transforMatrix: TransformMatrix, angle: number, loadedDrawingUrl: string) {
+  private async loadPdfOnCanvas(pdfFilePath: string, pageNumber: number, timeLabel: string, transforMatrix: TransformMatrix, angle: number, loadedDrawingUrl: string) {
     ActiveCanvas.backgroundCanvas.clear();
 
-    const page = await this.getPdfPage(pdfFilePath, pageNumber);
-
-    const MAX_ZOOM_LEVEL = 5; // 5 is max zoom level;
-    // TODO: higher zoom levels may result in images too large to be displayed on the canvas
-
-    const DEFAULT_PDF_DPI = 72; // https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
-    const DPI_SCALE = Config.PNG_IMAGE_DPI / DEFAULT_PDF_DPI; // attempting to use same DPI as PNG conversions
-
-    const viewport = page.getViewport({ scale: MAX_ZOOM_LEVEL });
-    // TODO: we may wish to have a lower resolution (scale) image that displays better when zoomed out
-
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-
-    const canvasContext = canvas.getContext('2d');
-    canvasContext.imageSmoothingEnabled = true;
-
-    viewport.width /= 2;
-    viewport.height /= 2;
-    const renderContext = {
-      canvasContext,
-      viewport,
-    };
-    await page.render(renderContext).promise;
-
-    const image = new fabric.Image(canvas as any);
-    const fabricImageScale = (1 / MAX_ZOOM_LEVEL) * DPI_SCALE;
-    image.scale(fabricImageScale); // TODO: AutoCount coords calculations are affected by this!
-
+    const image = await this.pdfLoader.loadPdf(pdfFilePath, pageNumber);
     const backgroundImage = await this.setBackgroundImageAsync(image);
 
     this.applyBackgroundImage(backgroundImage, transforMatrix, angle, timeLabel, loadedDrawingUrl)
   }
-
-  private timeLabel = 0;
 
   loadDrawing(drawing: Drawing, switchRender: boolean) {
     this.setActualSize();
@@ -646,7 +576,7 @@ export class CanvasManager {
       this.renderPdf = !this.renderPdf;
     }
 
-    const timeLabel = this.renderPdf ? 'loadPdf' + this.timeLabel++ : 'loadImage' + this.timeLabel++;
+    const timeLabel = this.renderPdf ? 'loadPdf' + this.loadDrawingTimeLabel++ : 'loadImage' + this.loadDrawingTimeLabel++;
     console.time(timeLabel);
 
     drawing.rotation ||= 0;
@@ -665,7 +595,7 @@ export class CanvasManager {
       })();
 
       const loadedDrawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
-      this.loadPdf(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation, loadedDrawingUrl);
+      this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation, loadedDrawingUrl);
     } else {
       let backgroundUrl: string;
       if (drawing.imagePath) {
