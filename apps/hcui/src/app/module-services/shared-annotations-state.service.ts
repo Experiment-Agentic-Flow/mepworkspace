@@ -63,7 +63,6 @@ export class SharedAnnotationStateService extends StateService {
   enableDetachedWindows$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
-  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
 
@@ -124,7 +123,6 @@ export class SharedAnnotationStateService extends StateService {
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-    this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
     const environmentFeatures = environment.features;
