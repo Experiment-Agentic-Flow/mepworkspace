@@ -300,4 +300,9 @@ export class AppPage {
   async getError() {
     return await this.waitForLocator('.alert-dismissible.error');
   }
+
+  // placeholder text
+  async getPlaceholderText(index:number) {
+    return (await this.waitForLocator('.properties-table .dx-empty-message')).nth(index);
+  }
 }

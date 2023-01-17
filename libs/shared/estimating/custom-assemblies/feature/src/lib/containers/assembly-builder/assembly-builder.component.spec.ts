@@ -1,25 +1,22 @@
-import {
-  Assembly,
-  AssemblyFolder,
-  AssemblyItem,
-  TopazItem,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { Web3DViewer } from '@technology/web3d';
+import { Item } from '@trimble-creator/creator-craft-table';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
+
+import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { EMPTY, of, Subject } from 'rxjs';
-import { Item } from '@trimble-creator/creator-craft-table';
-import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { Router } from '@angular/router';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Web3DViewer } from '@technology/web3d';
+import { AssemblyBuilderComponent } from './assembly-builder.component';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -27,6 +24,7 @@ describe('AssemblyBuilderComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let assetManagerService: AssetManagerService;
   let stateService: StateService;
+  let mepDialogService: MepDialogService;
 
   const router: Router = <any>{
     navigate() {},
@@ -51,6 +49,10 @@ describe('AssemblyBuilderComponent', () => {
     assetManagerService.updatedItems$ = of([]);
     assetManagerService.assemblyIsSaved$ = EMPTY;
 
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -67,6 +69,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: StateService, useFactory: () => stateService },
         { provide: Router, useFactory: () => router },
+        { provide: MepDialogService, useValue: mepDialogService },
       ],
     }).compileComponents();
   });
@@ -436,25 +439,82 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should NOT deactivate when assembly is NOT saved and NO confirmation', () => {
+    it('should not create another dialog if one already exists', fakeAsync((
+      done
+    ) => {
       assetManagerService.assemblyIsSaved$ = of(false);
-      spyOn(window, 'confirm').and.returnValue(false);
-
+      const dialogSpy = spyOn(mepDialogService, 'customDialog');
       initComponent();
 
-      const canDeactivate = component.canDeactivate();
-      expect(canDeactivate).toBeFalse();
-    });
+      component.leaveDialog = {
+        afterClosed$: of(false),
+      };
+      fixture.detectChanges();
 
-    it('should deactivate when assembly is NOT saved and action is confirmed', () => {
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).not.toHaveBeenCalled();
+      expect(component.leaveDialog).toBeNull();
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+    }));
+
+    it('should NOT deactivate when assembly is NOT saved and NO confirmation', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
-      spyOn(window, 'confirm').and.returnValue(true);
-
+      const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
       initComponent();
 
-      const canDeactivate = component.canDeactivate();
-      expect(canDeactivate).toBeTrue();
-    });
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).toHaveBeenCalledOnceWith({
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+      expect(component.leaveDialog).toBeNull();
+    }));
+
+    it('should deactivate when assembly is NOT saved and action is confirmed', fakeAsync((done) => {
+      assetManagerService.assemblyIsSaved$ = of(false);
+      const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      initComponent();
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).toHaveBeenCalledOnceWith({
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
+      result$.subscribe((result) => {
+        expect(result).toBeTrue();
+        done();
+      });
+      expect(component.leaveDialog).toBeNull();
+    }));
 
     it('should deactivate when assembly is saved', () => {
       assetManagerService.assemblyIsSaved$ = of(true);
@@ -465,14 +525,18 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should NOT deactivate when assembly is saved but the name was changed', () => {
+    it('should NOT deactivate when assembly is saved but the name was changed', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(true);
 
       initComponent();
       component.onChangeAssemblyName('name');
 
-      const canDeactivate = component.canDeactivate();
-      expect(canDeactivate).toBeFalse();
-    });
+      const result$ = component.canDeactivate() as Observable<boolean>;
+     
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+    }));
   });
 });

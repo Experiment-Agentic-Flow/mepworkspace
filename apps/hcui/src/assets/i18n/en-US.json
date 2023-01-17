@@ -178,6 +178,14 @@
       "contacts": "Contacts",
       "typeToFilterOrEnter": "Type to filter or enter an email address"
     },
+    "sendToProcurement": {
+      "currentProject": "Current project:",
+      "instructiveText": "Select a project for the bill of materials to be created within",
+      "alternativeProject": "Alternative project:",
+      "selectProject": "Select Project",
+      "send": "Send",
+      "cancel": "Cancel"
+    },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
     "unableRequestVendorQuote": "Unable to request vendor quote",
@@ -951,9 +959,9 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
-    "renameDrawing":"Rename Drawing",
-    "measurementSummary":"Measurement Summary",
-    "downloadActiveDrawing":"Download Active Drawing",
+    "renameDrawing": "Rename Drawing",
+    "measurementSummary": "Measurement Summary",
+    "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1195,8 +1203,8 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
-      "addTagFail":"Failed to add tag",
-      "deleteTagFail":"Failed to delete tag"
+      "addTagFail": "Failed to add tag",
+      "deleteTagFail": "Failed to delete tag"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",

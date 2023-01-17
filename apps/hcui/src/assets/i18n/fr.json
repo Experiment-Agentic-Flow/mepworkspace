@@ -178,6 +178,14 @@
       "contacts": "Contacts",
       "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail"
     },
+    "sendToProcurement": {
+      "currentProject": "Projet actuel:",
+      "instructiveText": "Sélectionnez un projet dans lequel la liste de matériaux doit être créée",
+      "alternativeProject": "Projet alternatif:",
+      "selectProject": "Sélectionner un projet",
+      "send": "Envoyer",
+      "cancel": "Annuler"
+    },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
     "unableRequestVendorQuote": "L'offre du fournisseur ne peut être demandée",
@@ -952,8 +960,8 @@
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
-    "measurementSummary":"Aperçu des mesures",
-    "downloadActiveDrawing":"Télécharger le dessin actif",
+    "measurementSummary": "Aperçu des mesures",
+    "downloadActiveDrawing": "Télécharger le dessin actif",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
@@ -1195,8 +1203,8 @@
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
-      "addTagFail":"Erreur lors de l'ajout d'une étiquette",
-      "deleteTagFail":"Erreur lors de la suppression d'une étiquette"
+      "addTagFail": "Erreur lors de l'ajout d'une étiquette",
+      "deleteTagFail": "Erreur lors de la suppression d'une étiquette"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",

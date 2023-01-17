@@ -927,7 +927,7 @@ describe('CostItem', () => {
       name = subject.labEqCrewName;
       expect(name).toBeTruthy();
  
-      subject.labEqDatabaseName = "Labor Db 2";
+      subject.labEqDatabaseName = laborDatabases.firstOrDefault(db => db.id == "db2").name;
       expect(subject.labEqDatabaseId).toBe("db2");
 
       subject.rate = 88;

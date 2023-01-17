@@ -330,18 +330,22 @@ export class TableComponent implements OnInit {
     this.onRowOrderChange.emit(orderEvent);
   }
 
-  onRowClick(event: Event, row: {id: string}) {
+  onRowClick(event: Event, row: {id: string}, rowIndex:number) {
     if (this.notDraggable) {
        event.stopPropagation();
     }
-    this.rowClick.emit({row: row});
+    if (!this.isDisabledRow(rowIndex)) {
+       this.rowClick.emit({row: row});
+    }
   }
 
-  onDoubleClick(event: Event, row: {id: string}) {
+  onDoubleClick(event: Event, row: {id: string}, rowIndex:number) {
     if (this.notDraggable) {
        event.stopPropagation();
     }
-    this.rowDoubleClick.emit({row: row});
+    if (!this.isDisabledRow(rowIndex)) {
+       this.rowDoubleClick.emit({row: row});
+    }
   }
 
   onClickTableDiv(event: Event) {
@@ -383,7 +387,7 @@ export class TableComponent implements OnInit {
       // close more menu if focus shifted to duplicated new row
       const dropdownListElements = document.getElementsByClassName('dropdown-list show');
       const dropdownElements = document.getElementsByClassName('dropdown show');
-      if (dropdownListElements && dropdownListElements.length > 0) {
+      if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.item && dropdownElements.item.length > 0) {
         const dropdownElement = dropdownElements.item(0) as HTMLElement;
         const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 
@@ -407,7 +411,7 @@ export class TableComponent implements OnInit {
   }
 
 
-  onRowKeyDown(event: KeyboardEvent, row?: { id: string }) {
+  onRowKeyDown(event: KeyboardEvent, row?: { id: string }, rowIndex?:number) {
 
     if (event.ctrlKey && event.key === "f") {
       this.findState.setFocusToTextInput(this.id + "-");
@@ -419,8 +423,8 @@ export class TableComponent implements OnInit {
       return;
 
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.onRowClick(event, row);
-      this.onDoubleClick(event, row);
+      this.onRowClick(event, row, rowIndex);
+      this.onDoubleClick(event, row, rowIndex);
     } else if (event.key === KeyboardEventKey.Delete) {
       const menuItem = MoreKeys.Delete;
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
@@ -632,7 +636,7 @@ export class TableComponent implements OnInit {
       if (this.disabled)
         return true;
 
-    for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
+    for (let columnIndex = 0; columnIndex < this.textInputFieldNames?.length; ++columnIndex) {
       let logic = this.getTextLogic(rowIndex, columnIndex);
       if ( ! logic) 
       return false;
@@ -644,7 +648,7 @@ export class TableComponent implements OnInit {
 
     const anyRowErrors = this._rowCollection.any(elem => {
       let rowIndex = this._rowCollection.indexOf(elem);
-      for (let columnIndex = 0; columnIndex < this.textInputFieldNames.length; ++columnIndex) {
+      for (let columnIndex = 0; columnIndex < this.textInputFieldNames?.length; ++columnIndex) {
         let logic = this.getTextLogic(rowIndex, columnIndex);
         let thisCellHasAnError = logic ? !!logic.errorCode : false;
         if (thisCellHasAnError) {
