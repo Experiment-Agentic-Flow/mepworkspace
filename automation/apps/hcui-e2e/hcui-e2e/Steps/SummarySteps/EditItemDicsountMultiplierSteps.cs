@@ -11,6 +11,11 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
+using hcui_e2e.Helpers.Summary;
+using hcui_e2e.TestData.CustomItems;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using hcui_e2e.TestData.Summary;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -24,11 +29,16 @@ namespace hcui_e2e.Steps.SummarySteps
     private ContentSearchHelper _contentSearchHelper;
     private SummaryPage _summaryPage;
     private string _scenarioRegionIndustry;
+    private SummaryHelper _summaryHelper;
 
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
-    string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
+    SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[0];
+    SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[1];
+    SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[5];
 
-       public EditItemDicsountMultiplierSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage)
+
+
+    public EditItemDicsountMultiplierSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage, SummaryHelper summaryHelper)
        {
          _auditTrailPage = auditTrailPage;
          _scenarioContext = scenarioContext;
@@ -36,71 +46,44 @@ namespace hcui_e2e.Steps.SummarySteps
          _contentSearchHelper = contentSearchHelper;
          _summaryPage = summaryPage;
          _navigationMenuPage = navigationMenuPage;
+         _summaryHelper = summaryHelper;
          _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
        }
 
-    [When(@"the estimator edits discount multiplier for the item")]
-    public void WhenTheEstimatorEditsDiscountMultiplierForTheItem()
+    [When(@"the estimator edits discount multiplier for the custom item")]
+    public void WhenTheEstimatorEditsDiscountMultiplierForTheCustomItem()
     {
-      _summaryPage.EnterNewValueInGridCell(_scenarioRegionIndustry, summaryData, 0, SummaryGridColumns.discountMultiplier);
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForCustomItems, 0, SummaryGridColumns.discountMultiplier);
     }
 
-    [Then(@"the net price for the item is correct")]
-    public void ThenTheNetPriceForTheItemIsCorrect()
+    [Then(@"the net price,total price on grid and total price on the footer for the custom item is correct")]
+    public void ThenTheNetPriceTotalPriceOnGridAndTotalPriceOnTheFooterForTheCustomItemIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedNP), _summaryPage.GetGridCellValue(0, SummaryGridColumns.netPrice));
+      _summaryHelper.AssertionHelperEditDM(_scenarioRegionIndustry, _summaryDataForCustomItems, 0);
     }
 
-    [Then(@"the net price for the custom item is correct")]
-    public void ThenTheNetPriceForTheCustomItemIsCorrect()
+    [When(@"the estimator edits discount multiplier for the content search item")]
+    public void WhenTheEstimatorEditsDiscountMultiplierForTheContentSearchItem()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedNPCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.netPrice));
-
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0, SummaryGridColumns.discountMultiplier);
     }
 
-    [Then(@"the total price after editing dm for the custom item is correct")]
-    public void ThenTheTotalPriceAfterEditingDmForTheCustomItemIsCorrect()
+    [Then(@"the net price,total price on grid and total price on the footer for the content search item is correct")]
+    public void ThenTheNetPriceTotalPriceOnGridAndTotalPriceOnTheFooterForTheContentSearchItemIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceNPCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
+      _summaryHelper.AssertionHelperEditDM(_scenarioRegionIndustry, _summaryDataForContentSearchItems,0);
     }
 
-    [Then(@"the total price after editing dm for the item is correct")]
-    public void ThenTheTotalPriceAfterEditingDmForTheItemIsCorrect()
+    [When(@"the estimator edits discount multiplier for the assembly item")]
+    public void WhenTheEstimatorEditsDiscountMultiplierForTheAssemblyItem()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceNP), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
-    }
-     
-   [Then(@"the net price for the assembly item is correct")]
-    public void ThenTheNetPriceForTheAssemblyItemIsCorrect()
-    {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedANP), _summaryPage.GetGridCellValue(0, SummaryGridColumns.netPrice));
+      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0, SummaryGridColumns.discountMultiplier);
     }
 
-   
-   [Then(@"the total price after editing dm on the footer of the page is correct")]
-    public void ThenTheTotalPriceAfterEditingDmOnTheFooterOfThePageIsCorrect()
+    [Then(@"the net price,total price on grid and total price on the footer for the assembly item is correct")]
+    public void ThenTheNetPriceTotalPriceOnGridAndTotalPriceOnTheFooterForTheAssemblyItemIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooterNP), _summaryPage.TotalPriceOnFooter());
+      _summaryHelper.AssertionHelperEditDM(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0);
     }
-
-    [Then(@"the total price after editing dm on the footer for the custom item of the summary page is correct")]
-    public void ThenTheTotalPriceAfterEditingDmOnTheFooterForTheCustomItemOfTheSummaryPageIsCorrect()
-    {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooterNPCI), _summaryPage.TotalPriceOnFooter());
-    }
-
-    [Then(@"the total price for the assembly item is correct")]
-    public void ThenTheTotalPriceForTheAssemblyItemIsCorrect()
-    {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceANP), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
-    }
-
-    [Then(@"the total price on the assembly footer of the page is correct")]
-    public void ThenTheTotalPriceOnTheAssemblyFooterOfThePageIsCorrect()
-    {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooterANP), _summaryPage.TotalPriceOnFooter());
-    }
-
-
   }
 }

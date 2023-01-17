@@ -1,4 +1,3 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -9,13 +8,14 @@ import {
   CanvasCommand,
   CanvasStyle,
   CANVAS_CALLBACK_NAME,
-  TOOL_CATEGORY
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -27,6 +27,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
@@ -56,8 +57,8 @@ describe('DrawingViewerComponent', () => {
     stateService.allScales$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
     stateService.enableDetachedWindowSelect$ = of(true);
-    stateService.selectedOrDefaultStyle$ = EMPTY;
     stateService.allDrawings$ = EMPTY;
+    stateService.drawingsListFilterText$ = EMPTY;
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
@@ -98,6 +99,8 @@ describe('DrawingViewerComponent', () => {
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(DrawingViewCanvasToolbarComponent),
+        MockComponent(FiltersAndViewsPanelComponent),
+        MockComponent(DrawingTabComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -110,7 +113,6 @@ describe('DrawingViewerComponent', () => {
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   }));
 
@@ -532,17 +534,37 @@ describe('DrawingViewerComponent', () => {
 
   describe('onViewsSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showViews to true`, () => {
+    and set the panel title to views and set showViewsPanel to true`, () => {
       createComponent();
-      component.showViews = false;
+      component.showDrawingsPanel = true;
+      component.showViewsPanel = false;
       component.isFilterAndViewsPanelOpen = false;
       component.filterAndViewsPanelTitleText = '';
 
       component.onViewsSelected(true);
 
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
-      expect(component.showViews).toBe(true);
+      expect(component.showViewsPanel).toBe(true);
+      expect(component.showDrawingsPanel).toBe(false);
       expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+    });
+  });
+
+  describe('onDrawingsSelected', () => {
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
+    and set the panel title to views and set showDrawingsPanel to true`, () => {
+      createComponent();
+      component.showDrawingsPanel = false;
+      component.showViewsPanel = true;
+      component.isFilterAndViewsPanelOpen = false;
+      component.filterAndViewsPanelTitleText = '';
+
+      component.onDrawingsSelected(true);
+
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(true);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
     });
   });
 
