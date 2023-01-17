@@ -66,11 +66,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     });
   }
 
-  invalidProjectName() {
-    const nameControl = this.projectForm.get('projectName');
-    return nameControl.invalid && this.isFormSubmitted;
-  }
-
   onSubmit(event) {
     this.isFormSubmitted = true;
     if (this.projectForm.invalid) {
