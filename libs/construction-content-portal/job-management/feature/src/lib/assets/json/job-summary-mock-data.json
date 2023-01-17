@@ -1,5 +1,6 @@
 [
   {
+    "id": "1",
     "name": "ajob1",
     "mfrName": "Signify",
     "status": "Header mapping",
@@ -8,40 +9,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -50,6 +56,7 @@
     ]
   },
   {
+    "id": "2",
     "name": "bjob2",
     "mfrName": "Spotify",
     "status": "ELT in progress",
@@ -58,40 +65,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -100,6 +112,7 @@
     ]
   },
   {
+    "id": "3",
     "name": "cjob3",
     "mfrName": "Spiro Tech",
     "status": "Approved",
@@ -108,40 +121,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -150,6 +168,7 @@
     ]
   },
   {
+    "id": "4",
     "name": "ejob4",
     "mfrName": "Trade Service",
     "status": "Rules configuration",
@@ -158,40 +177,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -200,6 +224,7 @@
     ]
   },
   {
+    "id": "5",
     "name": "djob5",
     "mfrName": "Eaton",
     "status": "Final Approval",
@@ -208,40 +233,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -250,6 +280,7 @@
     ]
   },
   {
+    "id": "6",
     "name": "ajob6",
     "mfrName": "Eaton",
     "status": "Header mapping",
@@ -258,40 +289,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -300,6 +336,7 @@
     ]
   },
   {
+    "id": "7",
     "name": "bjob7",
     "mfrName": "Eaton",
     "status": "ELT in progress",
@@ -308,40 +345,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -350,6 +392,7 @@
     ]
   },
   {
+    "id": "8",
     "name": "cjob8",
     "mfrName": "Eaton",
     "status": "Approved",
@@ -358,40 +401,45 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "4",
         "name": "ejob4",
-        "mfr": "12131415",
+        "mfrName": "12131415",
         "status": "Attribution",
         "priority": "Medium",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "5",
         "name": "djob5",
-        "mfr": "16171819",
+        "mfrName": "16171819",
         "status": "Specifications",
         "priority": "High",
         "assignee": "John Doe",
@@ -400,6 +448,7 @@
     ]
   },
   {
+    "id": "9",
     "name": "ejob9",
     "mfrName": "Eaton",
     "status": "Rules configuration",
@@ -408,24 +457,27 @@
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
+        "id": "1",
         "name": "Reference IDs",
-        "mfr": "720197",
+        "mfrName": "720197",
         "status": "Header mapping",
         "priority": "Low",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "2",
         "name": "Core Properties",
-        "mfr": "123456",
+        "mfrName": "123456",
         "status": "ELT in progress",
         "priority": "High",
         "assignee": "John Doe",
         "lastUpdated": "01/01/2023"
       },
       {
+        "id": "3",
         "name": "cjob3",
-        "mfr": "7891011",
+        "mfrName": "7891011",
         "status": "Pricing",
         "priority": "Medium",
         "assignee": "John Doe",
