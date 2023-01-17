@@ -1,0 +1,22 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/construction-content-portal/job-management/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/construction-content-portal/job-management/model/src/test.ts",
+        "tsConfig": "libs/construction-content-portal/job-management/model/tsconfig.spec.json",
+        "karmaConfig": "libs/construction-content-portal/job-management/model/karma.conf.js"
+      },
+      "outputs": ["testreports/construction-content-portal-job-management-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:construction-content-portal", "type:model"]
+}
