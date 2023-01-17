@@ -3,6 +3,9 @@
   "version": 2,
   "projects": {
     "analytics-portal": "apps/analytics-portal",
+    "construction-content-portal": "apps/construction-content-portal",
+    "construction-content-portal-job-management-feature": "libs/construction-content-portal/job-management/feature",
+    "construction-content-portal-job-management-model": "libs/construction-content-portal/job-management/model",
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
     "construction-content-portal": "apps/construction-content-portal",
