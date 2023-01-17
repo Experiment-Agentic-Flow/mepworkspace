@@ -7,6 +7,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -41,7 +42,7 @@ describe('SharedContentPricingStateService', () => {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureDevBreadcrumbs$: EMPTY,
+              featureFlagData$: EMPTY
             }),
         },
       ],
@@ -76,9 +77,9 @@ describe('SharedContentPricingStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs with licenseFacade.featureDevBreadcrumbs$', () => {
+    it('should set featureDevBreadcrumbs', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
       const subject = TestBed.inject(SharedContentPricingStateService);
 
       const emits = [];

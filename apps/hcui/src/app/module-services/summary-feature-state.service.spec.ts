@@ -17,6 +17,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
@@ -26,6 +27,7 @@ describe('SummaryFeatureStateService', () => {
       isCHLicenseFlag$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
       featureTruEstCXSupplierPricingUK$: EMPTY,
+      featureFlagData$: EMPTY
     };
 
     const hideSystemsServiceStub = <any>{
@@ -538,9 +540,9 @@ describe('SummaryFeatureStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+    it('should set featureDevBreadcrumbs$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
       const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
 
       const emits = [];
