@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { DiscoveryElectricalContentProvider } from '@hcworkspace/ctui/content-providers/feature';
+import { DiscoveryNAElectricalContentProvider } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -9,9 +9,7 @@ import { Observable, of, Subject } from 'rxjs';
 export class AssembliesContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
 
-  constructor(
-    private discoveryElectricalProvider: DiscoveryElectricalContentProvider,
-  ) {
+  constructor(private discoveryElectricalProvider: DiscoveryNAElectricalContentProvider) {
     this.contentProviders$ = of([this.discoveryElectricalProvider]);
   }
 }

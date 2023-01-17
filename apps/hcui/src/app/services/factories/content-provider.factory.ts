@@ -1,5 +1,5 @@
 import { map, filter, takeUntil } from 'rxjs/operators';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, combineLatest, of, Subject } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
@@ -33,7 +33,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 @Injectable({
   providedIn: 'root',
 })
-export class ContentProviderFactory {
+export class ContentProviderFactory implements OnDestroy {
   readonly unsubscribe$ = new Subject();
 
   contentProviders$: Observable<ContentProvider[]>;
@@ -131,14 +131,14 @@ export class ContentProviderFactory {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([
-          isUKLicense,
-          isTopazDiscoveryUKEnabled,
-          isCHLicense,
-          selectedEstimate,
-          region,
-          isTopazDiscoveryEnabled
-        ]: [boolean, boolean, boolean, Estimate, Region, boolean]) => {
+        ([isUKLicense, isTopazDiscoveryUKEnabled, isCHLicense, selectedEstimate, region, isTopazDiscoveryEnabled]: [
+          boolean,
+          boolean,
+          boolean,
+          Estimate,
+          Region,
+          boolean
+        ]) => {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryUKEnabled,
@@ -199,8 +199,8 @@ export class ContentProviderFactory {
   ) {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
-      if(isTopazDiscoveryUKEnabled) {
-        contentProviders.push(this.dicoveryUKElectricalProvider)
+      if (isTopazDiscoveryUKEnabled) {
+        contentProviders.push(this.dicoveryUKElectricalProvider);
       } else {
         contentProviders.push(this.luckinsProvider);
       }
