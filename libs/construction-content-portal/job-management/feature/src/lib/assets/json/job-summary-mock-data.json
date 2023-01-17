@@ -1,0 +1,436 @@
+[
+  {
+    "name": "ajob1",
+    "mfrName": "Signify",
+    "status": "Header mapping",
+    "priority": "Low",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "bjob2",
+    "mfrName": "Spotify",
+    "status": "ELT in progress",
+    "priority": "High",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "cjob3",
+    "mfrName": "Spiro Tech",
+    "status": "Approved",
+    "priority": "Medium",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "ejob4",
+    "mfrName": "Trade Service",
+    "status": "Rules configuration",
+    "priority": "Medium",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "djob5",
+    "mfrName": "Eaton",
+    "status": "Final Approval",
+    "priority": "High",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "ajob6",
+    "mfrName": "Eaton",
+    "status": "Header mapping",
+    "priority": "Low",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "bjob7",
+    "mfrName": "Eaton",
+    "status": "ELT in progress",
+    "priority": "High",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "cjob8",
+    "mfrName": "Eaton",
+    "status": "Approved",
+    "priority": "Medium",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "ejob4",
+        "mfr": "12131415",
+        "status": "Attribution",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "djob5",
+        "mfr": "16171819",
+        "status": "Specifications",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  },
+  {
+    "name": "ejob9",
+    "mfrName": "Eaton",
+    "status": "Rules configuration",
+    "priority": "Medium",
+    "assignee": "John Doe",
+    "lastUpdated": "01/01/2023",
+    "subJob": [
+      {
+        "name": "Reference IDs",
+        "mfr": "720197",
+        "status": "Header mapping",
+        "priority": "Low",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "Core Properties",
+        "mfr": "123456",
+        "status": "ELT in progress",
+        "priority": "High",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      },
+      {
+        "name": "cjob3",
+        "mfr": "7891011",
+        "status": "Pricing",
+        "priority": "Medium",
+        "assignee": "John Doe",
+        "lastUpdated": "01/01/2023"
+      }
+    ]
+  }
+]
