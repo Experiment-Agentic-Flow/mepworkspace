@@ -12,6 +12,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-measure.component';
 import { TakeoffItemDescriptionComponent } from './components/takeoff-item-description/takeoff-item-description.component';
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
+import { MEPFormTemplateDirective } from './directives/mep-form-template.directive';
 
 @NgModule({
   imports: [
@@ -25,7 +26,7 @@ import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.
     TranslocoModule,
     TranslocoLocaleModule.init(),
   ],
-  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent],
+  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent, MEPFormTemplateDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -36,6 +37,6 @@ import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.
       multi: true,
     },
   ],
-  exports: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent],
+  exports: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent, MEPFormTemplateDirective],
 })
 export class HcuiTakeoffSharedFeatureModule {}

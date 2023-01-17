@@ -1,12 +1,8 @@
-<div class="takeoff-item-description" id="itemDescription" *transloco="let t; read: 'sharedTakeoffFeature.takeoffPanel'">
-  <div class="takeoff-item-description-title">
-    {{ t('itemDescription') }}
+<form autocomplete="off" [formGroup]="itemForm">
+  <div class="takeoff-item-description" id="itemDescription" *transloco="let t; read: 'sharedTakeoffFeature.takeoffPanel'">
+    <div class="takeoff-item-description-title">
+      {{ t('itemDescription') }}
+    </div>
+    <div class="takeoff-item-description-content">{{ 'estimateLineItem?.itemDescription' }}</div>
   </div>
-  <div class="takeoff-item-description-content">{{ estimateLineItem?.itemDescription }}</div>
-</div>
-
-<!-- <ng-container *ngFor="let template of mepTemplateDirectives">
-  <div *dxTemplate="let data of template.templateName" data-test="test">
-    <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: data }"></ng-container>
-  </div>
-</ng-container> -->
+</form>
