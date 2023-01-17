@@ -1,0 +1,11 @@
+{
+  "ExecutionEnvironment": "appsettings.dev.json",
+  "UseAzureAppConfig": true,
+  "AzureAppConfigEnvironment": "dev",
+  "AzureAppConfigDomains": [
+    "Estimating"
+  ],
+  "AzureAppConfigNamespaces": [
+    "SharedProjectsDesktopUi"
+  ]
+}
