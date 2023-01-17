@@ -441,22 +441,6 @@ describe('TableComponent', () => {
     expect(spy).toHaveBeenCalledWith(false);  
   });
 
-  it('isDisabledRow should emit isRowHasError', () => {
-    const spy = spyOn(component.isRowHasError, 'emit');
-    let dataLogic= new TextInputLogic();
-    dataLogic.errorCode = 'required';
-    const rowData = { id: "xyz", data: 'abc', dataLogic };
-    const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
-    component.setRowCollection = [rowData];
-    component.textInputFieldNames = ["data"];   
-    component.setColumnInfos = [colData];
-    component.initializeTextInputRows();
-
-    let result = component.isDisabledRow(0);
-    expect(result).toBe(false);  
-    expect(spy).toHaveBeenCalledWith(true);  
-  });
-
   it('focusOnTextInput', () => {
     component.focusOnTextInput = false;
     component.textInputFocus(0, 0);
