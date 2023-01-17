@@ -12,6 +12,7 @@ export class FiltersAndViewsPanelComponent {
   @Input() isFilterAndViewsPanelOpen = false;
   @Input() selectedEstimateId = null;
   @Input() showViews = false;
+  @Input() showDrawings = false
 
   @Output() cancelTakeoff: EventEmitter<any> = new EventEmitter<{ id: string }>();
   @Output() onFilterAndViewsPanelClose: EventEmitter<any> = new EventEmitter<any>();
