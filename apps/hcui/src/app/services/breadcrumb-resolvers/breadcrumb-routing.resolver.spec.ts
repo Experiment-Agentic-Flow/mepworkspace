@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ProjectNameBreadcrumbResolver  } from './project-name-breadcrumb.resolver';
+import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
 import { BreadcrumbRoutingResolver } from './breadcrumb-routing.resolver';
@@ -23,9 +23,9 @@ describe('BreadcrumbRoutingResolver', () => {
         BreadcrumbRoutingResolver,
         provideMockStore({}),
         {
-          provide: ProjectNameBreadcrumbResolver ,
+          provide: ProjectNameBreadcrumbResolver,
           useFactory: () =>
-            MockService(ProjectNameBreadcrumbResolver , <any>{
+            MockService(ProjectNameBreadcrumbResolver, <any>{
               resolve() {
                 return EMPTY;
               },
@@ -76,6 +76,7 @@ describe('BreadcrumbRoutingResolver', () => {
         },
         {
           routeTranslationKey: 'takeoff',
+          path: ':projectId/estimates',
         },
       ],
     },
@@ -84,7 +85,6 @@ describe('BreadcrumbRoutingResolver', () => {
         name: 'My estimate',
         path: 'estimate-takeoff/audit-trail',
       },
-
       routeTranslationKey: undefined,
       expectedBreadcrumb: [
         {
@@ -122,6 +122,7 @@ describe('BreadcrumbRoutingResolver', () => {
         },
         {
           routeTranslationKey: 'takeoff',
+          path: ':projectId/estimates',
         },
       ],
     },
@@ -143,7 +144,7 @@ describe('BreadcrumbRoutingResolver', () => {
         path: 'myProjectId/estimates',
       };
 
-      const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver  = TestBed.inject(ProjectNameBreadcrumbResolver );
+      const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
       spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
       const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
