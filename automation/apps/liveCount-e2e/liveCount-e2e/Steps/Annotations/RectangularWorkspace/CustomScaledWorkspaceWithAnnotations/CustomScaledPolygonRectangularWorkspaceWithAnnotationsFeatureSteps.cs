@@ -14,7 +14,7 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorkspaceWithAnnotations
 {
   [Binding]
-  class CustomScaledRectangularWorkspaceWithAnnotationsFeatureSteps
+  class CustomScaledPolygonRectangularWorkspaceWithAnnotationsFeatureSteps
   {
     //Coordinate Data
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
@@ -28,10 +28,12 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     //Annotation Properties Data - Imperial
     Imperial imperialCustomScaledWorkspace = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Imperial.json"))[0];
     Metric imperialCalibratedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Imperial.json"))[1];
+    Metric imperialUpdatedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Imperial.json"))[2];
 
     //Annotation Properties Data - Metric
     Metric metricCustomScaledWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[0];
     Metric metricCalibratedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[1];
+    Metric metricUpdatedScaleWorkspace = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/RectangularWorkspace/CustomScaledWorkspaceWithAnnotations/Metric.json"))[2];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
@@ -42,7 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     private WaitHelper _waitHelper;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
 
-    public CustomScaledRectangularWorkspaceWithAnnotationsFeatureSteps
+    public CustomScaledPolygonRectangularWorkspaceWithAnnotationsFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -182,37 +184,59 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     }
 
     [When(@"the estimator draws a dimension annotation within the placed polygon workspace")]
+    [When(@"the estimator draws a dimension annotation within the placed rectangular workspace")]
     public void WhenTheEstimatorDrawsADimensionAnnotationWithinThePlacedPolygonWorkspace()
     {
-
       int[] xyCoords = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy350CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
     }
 
+    [When(@"the estimator draws an unlinked length annotation within the placed polygon workspace")]
+    [When(@"the estimator draws an unlinked length annotation within the placed rectangular workspace")]
+    public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationWithinThePlacedPolygonWorkspace()
+    {
+      int[] xyCoords = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy350CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator draws a linked length annotation within the placed polygon workspace")]
+    [When(@"the estimator draws a linked length annotation within the placed rectangular workspace")]
+    public void WhenTheEstimatorDrawsALinkedLengthAnnotationWithinThePlacedPolygonWorkspace()
+    {
+      int[] xyCoords = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy350CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
     [When(@"the estimator selects the existing polygon workspace and applies a custom (.*) scale")]
+    [When(@"the estimator selects the existing rectangular workspace and applies a custom (.*) scale")]
     public void WhenTheEstimatorSelectsTheExistingPolygonWorkspaceAndAppliesACustomScale(string unitOfMeasure)
     {
-      int[] xyCoords = { xy450CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      int[] xyCoords = { xy350CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel(unitOfMeasure);
     }
 
     [Then(@"the estimator selects and validates the existing dimension annotation properties after custom (.*) scale applied")]
+    [Then(@"the estimator selects and validates the existing unlinked length annotation properties after custom (.*) scale applied")]
+    [Then(@"the estimator selects and validates the existing linked length annotation properties after custom (.*) scale applied")]
     public void ThenTheEstimatorSelectsAndValidatesTheExistingDimensionAnnotationPropertiesAfterCustomScaleApplied(string unitOfMeasure)
     {
-      int[] xyCoords = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      int[] xyCoordsClickOutsideAnnotation = { xy450CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsClickOutsideAnnotation);
+
+      int[] xyCoordsSelectAnnotation = { xy350CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
 
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-
-          Assert.Equal(imperialCalibratedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperialUpdatedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricCalibratedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricUpdatedScaleWorkspace.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           break;
 
         default:
