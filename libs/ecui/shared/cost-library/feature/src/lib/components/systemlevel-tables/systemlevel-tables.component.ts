@@ -47,12 +47,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   @ViewChild('wbsTypeCantDeleteModal') wbsTypeCantDeleteModal: BsSimpleModalComponent;
   @ViewChild('wbsTypeCantChangeOnlineModal') wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
   @Output() wbsTypeDeleted = new EventEmitter<{ showLoader: boolean }>();
-  /*
-  nomenclature = {
-    title: 'SYSTEM-LEVEL TABLES',
-    systemWbses: null
-  };
-  */
+
   //@Input() NomenTitle: string;
   menuItems: DropdownItem[] = [];
   wbsType: WbsTypeDto;

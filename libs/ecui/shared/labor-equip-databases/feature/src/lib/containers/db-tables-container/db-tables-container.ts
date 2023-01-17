@@ -20,19 +20,23 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
 
-  trades$ = this.labEqDbsFacade.allTrades$;
+  //trades$ = this.labEqDbsFacade.allTrades$;
+  trades: LabEqTradeDto[] = [];
   tradesTable: LabEqDbTableDefinition;
   tradeTableType = TableType.trades;
 
-  crews$ = this.labEqDbsFacade.allCrews$;
+  //crews$ = this.labEqDbsFacade.allCrews$;
+  crews: LabEqCrewDto[] = [];
   crewsTable: LabEqDbTableDefinition;
   crewTableType = TableType.crews;
 
-  rateTables$ = this.labEqDbsFacade.allRateTables$;
+  //rateTables$ = this.labEqDbsFacade.allRateTables$;
+  rateTables: LabEqRateTableDto[] = [];
   rateTablesTable: LabEqDbTableDefinition;
   rateTableTableType = TableType.rateTables;
 
-  blends$ = this.labEqDbsFacade.allBlendedRateTables$;
+  //blends$ = this.labEqDbsFacade.allBlendedRateTables$;
+  blendedRateTables: LabEqBlendedRateTableDto[] = [];
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableType.blends;
 
@@ -75,20 +79,21 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       }
     });
 
-    // this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
-    //   if (databases) {
-    //     let idAndType = this.parseDatabaseFromUrl(this.router.url);
-    //     let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
-    //     this.setDatabase(database);
-    //   }
-    // });
+    this.labEqDbsFacade.allTrades$.subscribe(dtos => {
+      this.trades = dtos;
+    });
+
+    this.labEqDbsFacade.allCrews$.subscribe(dtos => {
+      this.crews = dtos;
+    });
+
+    this.labEqDbsFacade.allRateTables$.subscribe(dtos => {
+      this.rateTables = dtos;
+    });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.languageChanged();
-
-    //let idAndType = this.parseDatabaseFromUrl(this.router.url);
-    //this.isEquipment = idAndType.labEqType === LabEqType.Equipment;
   }
 
   get databaseId(): string {
