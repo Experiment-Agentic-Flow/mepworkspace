@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryComponent } from './job-management-summary.component';
@@ -8,8 +8,8 @@ describe('JobManagementSummaryComponent', () => {
   let component: JobManagementSummaryComponent;
   let fixture: ComponentFixture<JobManagementSummaryComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(waitForAsync(() => {
+     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -26,7 +26,7 @@ describe('JobManagementSummaryComponent', () => {
     fixture = TestBed.createComponent(JobManagementSummaryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
