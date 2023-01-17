@@ -1574,13 +1574,5 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
-  },
-  "breadcrumb": {
-    "estimates": "Estimates",
-    "takeoff": "Takeoff",
-    "summary": "Summary",
-    "projects": "Projects",
-    "pickSuppliers": "Pick Suppliers",
-    "priceResults": "Pricing Results"
   }
 }

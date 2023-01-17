@@ -1574,13 +1574,5 @@
       "nextButton": "Suivant ",
       "cancelButton": "Annuler"
     }
-  },
-  "breadcrumb": {
-    "estimates": "Offres",
-    "takeoff": "Saisie",
-    "summary": "Aperçu",
-    "projects": "Projets",
-    "pickSuppliers": "Sélectionner les fournisseurs",
-    "priceResults": "Résultats de tarification"
   }
 }
