@@ -711,9 +711,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
        // this.doCheckUnlinkedVariables();
 
-        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
-          this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;
-        }
+        // if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
+        //   this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;
+        // }
         this.quantityResult.setValueDirect(0);
         this.onLinkingVariable.emit(true);
       }

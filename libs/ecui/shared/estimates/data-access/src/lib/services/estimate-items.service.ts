@@ -46,6 +46,10 @@ export class EstimateItemService {
     return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}`, { headers: this.getHeaders })
   }
 
+  getByAnnotationId(estimateId: string, annotationId: string):Observable<any[]>{
+    return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}/${annotationId}`, { headers: this.getHeaders })
+  }
+
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
     this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
