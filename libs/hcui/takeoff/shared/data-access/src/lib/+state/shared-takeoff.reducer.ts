@@ -9,7 +9,9 @@ import {
   takeoffPanelClosed,
   takeoffCountUpdated,
   takeoffLengthUpdated,
+  cancelTakeoff,
 } from './shared-takeoff.actions';
+import { Guid } from 'guid-typescript';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
 
@@ -35,7 +37,7 @@ export const sharedTakeoffReducer = createReducer(
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
   })),
-  on(takeoffPanelClosed, (state) => ({
+  on(takeoffPanelClosed, cancelTakeoff, (state) => ({
     ...state,
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
@@ -47,6 +49,12 @@ export const sharedTakeoffReducer = createReducer(
       count: null,
       length: null,
       measureType: action.measureType,
+      catalog: action.catalog,
+      description: action.description,
+      itemType: action.itemType,
+      id: Guid.create().toString(),
+      itemId: action.itemId,
+      manufacturer: action.manufacturer,
     },
     isTakeoffPanelOpen: true,
   })),

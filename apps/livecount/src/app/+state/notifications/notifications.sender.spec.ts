@@ -29,7 +29,7 @@ describe('NotificationsSender', () => {
     spyOnAllFunctions(annotationQuantityProcessor);
 
     annotationsFacade = MockService(AnnotationsFacade);
-    annotationsFacade.annotationsSaved$ = NEVER;
+    annotationsFacade.annotationQtyOrLinkChanged$ = NEVER;
     annotationsFacade.selectedAnnotationGroup$ = NEVER;
     spyOnAllFunctions(annotationsFacade);
 
@@ -136,10 +136,9 @@ describe('NotificationsSender', () => {
     describe('updateTakeoffData', () => {
       it('should be sent when a linked group is saved', () => {
         const annotationsSavedSubject = new Subject<{
-          annotationGroupIds: string[];
-          correlationId: string;
+          changedAnnotationGroupIds: string[];
         }>();
-        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -164,8 +163,7 @@ describe('NotificationsSender', () => {
         } as Scale);
 
         annotationsSavedSubject.next({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+          changedAnnotationGroupIds: ['test-group-id'],
         });
 
         expect(sendMessage).toHaveBeenCalledWith({
@@ -190,10 +188,9 @@ describe('NotificationsSender', () => {
 
       it('should be sent when a multi page linked group is saved using multi page id ', () => {
         const annotationsSavedSubject = new Subject<{
-          annotationGroupIds: string[];
-          correlationId: string;
+          changedAnnotationGroupIds: string[];
         }>();
-        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -231,8 +228,7 @@ describe('NotificationsSender', () => {
         } as Scale);
 
         annotationsSavedSubject.next({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+          changedAnnotationGroupIds: ['test-group-id'],
         });
 
         expect(sendMessage).toHaveBeenCalledWith({
@@ -256,9 +252,8 @@ describe('NotificationsSender', () => {
       });
 
       it('should clear next takeoff id if it is saved', () => {
-        annotationsFacade.annotationsSaved$ = of({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+        annotationsFacade.annotationQtyOrLinkChanged$ = of({
+          changedAnnotationGroupIds: ['test-group-id'],
         });
         (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
         annotationsFacade.annotationGroups$ = of([
@@ -284,10 +279,9 @@ describe('NotificationsSender', () => {
 
       it('should not be sent when an unlinked group is saved', () => {
         const annotationsSavedSubject = new Subject<{
-          annotationGroupIds: string[];
-          correlationId: string;
+          changedAnnotationGroupIds: string[];
         }>();
-        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -311,8 +305,7 @@ describe('NotificationsSender', () => {
         } as Scale);
 
         annotationsSavedSubject.next({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+          changedAnnotationGroupIds: ['test-group-id'],
         });
 
         expect(sendMessage).not.toHaveBeenCalled();
@@ -320,10 +313,9 @@ describe('NotificationsSender', () => {
 
       it('should not be sent when a linked group is saved and there is a new multi page info', () => {
         const annotationsSavedSubject = new Subject<{
-          annotationGroupIds: string[];
-          correlationId: string;
+          changedAnnotationGroupIds: string[];
         }>();
-        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -361,8 +353,7 @@ describe('NotificationsSender', () => {
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
 
         annotationsSavedSubject.next({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+          changedAnnotationGroupIds: ['test-group-id'],
         });
 
         expect(sendMessage).not.toHaveBeenCalled();
@@ -370,10 +361,9 @@ describe('NotificationsSender', () => {
 
       it('should be sent when a linked group is saved and there is a multi page info not new', () => {
         const annotationsSavedSubject = new Subject<{
-          annotationGroupIds: string[];
-          correlationId: string;
+          changedAnnotationGroupIds: string[];
         }>();
-        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -409,8 +399,7 @@ describe('NotificationsSender', () => {
         spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
 
         annotationsSavedSubject.next({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+          changedAnnotationGroupIds: ['test-group-id'],
         });
 
         expect(sendMessage).toHaveBeenCalledWith({
@@ -435,10 +424,9 @@ describe('NotificationsSender', () => {
 
       it('should be sent when a linked group is saved that has a completed multilink annotation', () => {
         const annotationsSavedSubject = new Subject<{
-          annotationGroupIds: string[];
-          correlationId: string;
+          changedAnnotationGroupIds: string[];
         }>();
-        annotationsFacade.annotationsSaved$ = annotationsSavedSubject;
+        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -470,8 +458,7 @@ describe('NotificationsSender', () => {
         } as Scale);
 
         annotationsSavedSubject.next({
-          annotationGroupIds: ['test-group-id'],
-          correlationId: 'id',
+          changedAnnotationGroupIds: ['test-group-id'],
         });
 
         expect(sendMessage).toHaveBeenCalledWith({

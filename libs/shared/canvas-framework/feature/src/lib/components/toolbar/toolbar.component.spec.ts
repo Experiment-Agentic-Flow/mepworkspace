@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -31,7 +31,7 @@ describe('ToolbarComponent', () => {
   let renameDrawingTool;
   let toggleAnnotationsTool;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
     activeCanvasService.activeTool$ = new BehaviorSubject('');
@@ -55,7 +55,7 @@ describe('ToolbarComponent', () => {
     toolHotkeyService = MockService(ToolHotkeyService);
     spyOnAllFunctions(toolHotkeyService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ToolbarComponent],
       imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
       providers: [
@@ -67,7 +67,7 @@ describe('ToolbarComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ToolbarComponent);

@@ -12,9 +12,11 @@ import {
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   BaseModalData,
-  BreadcrumbItem
+  BreadcrumbItem,
+  TitleBarService,
+  TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 @Component({
   selector: 'twineworkspace-units',
@@ -33,14 +35,28 @@ export class UnitComponent implements OnInit, OnDestroy {
   getElementText = this.translation.translate;
   customTypeString = 'custom';
   showSpace = false;
-
+  showTitleInTitleBar = true;
+  private translationLanguageChanged: TranslationLanguageChanged;
+  
   constructor(
     public unitsFacade: UnitsFacade,
-    //public unitService: UnitService,
     private unitRepository: UnitRepository,
+    private titleBarService: TitleBarService,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) {}
+  ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.languageChanged();
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("units.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
 
   ngOnInit() {
     //tslint:disable-next-line: deprecation
@@ -204,24 +220,35 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
     //tslint:disable-next-line: deprecation
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-      if (this.unitsLoaded) {
-        this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
-      }
-    });
+    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    //   this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+    //   if (this.unitsLoaded) {
+    //     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
+    //   }
+    // });
 
-    this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      //tslint:disable-next-line: deprecation
-      .subscribe(() => {
-        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-      });
+    // this.translation.events$
+    //   .pipe(filter(e => e.type === 'translationLoadSuccess'))
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   //tslint:disable-next-line: deprecation
+    //   .subscribe(() => {
+    //     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+    //   });
+  }
+
+  languageChanged() {
+    this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+    if (this.unitsLoaded) {
+      this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
+    }
+  
+    this.setupTitleBarItem();
   }
 
   ngOnDestroy() {
     this._snackbarService.clearEntry();
+    this.translationLanguageChanged.destroy();
+    this.titleBarService.clear();    
     this.unitsFacade.clearUnits();
     this.unitRepository.reset();
     this.unsubscribe.next();

@@ -35,7 +35,6 @@ describe('SharedAnnotationStateService', () => {
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of(),
     isMetric$: of(),
     selectedSubJob$: of(),
   };
@@ -717,18 +716,6 @@ describe('SharedAnnotationStateService', () => {
     subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(estimate);
-  });
-
-  it('should set selectedEstimateMeasurementSystem$ with the selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emit = [];
-    subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(MeasurementSystem.UsScale);
   });
 
   it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {

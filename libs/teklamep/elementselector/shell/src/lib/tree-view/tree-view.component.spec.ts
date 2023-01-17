@@ -120,7 +120,7 @@ describe('TreeViewComponent', () => {
         },
       ],
       fitting: 'test_fitting',
-      selectedProductLine: 'test_selectedProductLine',
+      selectedProductLine: '',
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
