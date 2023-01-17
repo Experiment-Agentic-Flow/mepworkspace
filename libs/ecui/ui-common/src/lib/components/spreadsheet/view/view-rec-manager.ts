@@ -27,6 +27,7 @@ export class CssStyleOverride {
     fontStyle: string;
     fontWeight: string;    
     textIndent: string;
+    borderLeftWidth: string;
 
     static initialValues(): CssStyleOverride {
         const values = new CssStyleOverride();
@@ -36,6 +37,7 @@ export class CssStyleOverride {
         values.fontStyle = "";
         values.fontWeight = "";
         values.textIndent = "0px";
+        values.borderLeftWidth = "";
 
         return values;        
     }

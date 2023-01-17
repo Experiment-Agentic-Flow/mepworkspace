@@ -1,5 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -91,6 +92,7 @@ export interface IEnvironment {
   readonly trimbleEcom: string;
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
+  readonly workbenchRegionsIndustriesConfig: RegionsIndustriesConfig;
   readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -154,6 +156,7 @@ export class IEnvironmentTest implements IEnvironment {
   trialproductSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
+  workbenchRegionsIndustriesConfig = null;
   features = null;
 
   ampURI = null;

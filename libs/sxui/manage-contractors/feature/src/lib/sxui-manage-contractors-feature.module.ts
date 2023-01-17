@@ -1,0 +1,58 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ContractorsListGridComponent } from './components/contractors-list-grid/contractors-list-grid.component';
+import { Route, RouterModule } from '@angular/router';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DxCheckBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { ContractorBranchCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-branch-cell-template.component';
+import { ContractorNameCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-name-cell-template.component';
+import { ContractorStatusCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-cell-template.component';
+import { ContractorActionsCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-actions-cell-template.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { ContractorStatusDateCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-date-cell-template.component';
+
+export const manageContractorsFeatureRoutes: Route[] = [
+  {
+    path: '',
+    component: ContractorsListGridComponent,
+  },
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule.forChild(manageContractorsFeatureRoutes),
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    DxTooltipModule,
+    TooltipModule,
+    NgSelectModule,
+    DxCheckBoxModule,
+    SharedUserInterfaceMepGridModule,
+    SharedLegacyUiModule,
+  ],
+  declarations: [
+    ContractorsListGridComponent,
+    ContractorBranchCellTemplateComponent,
+    ContractorNameCellTemplateComponent,
+    ContractorStatusCellTemplateComponent,
+    ContractorActionsCellTemplateComponent,
+    ContractorStatusDateCellTemplateComponent
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
+})
+export class SxuiManageContractorsFeatureModule {}

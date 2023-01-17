@@ -30,6 +30,7 @@ export class ProcurementProjectsStateService extends StateService {
   isCreateOrdersFailure$: Observable<any>;
   isDigitalOrdersEnabled$: Observable<boolean>;
   orderSummaries$: Observable<Paginated<OrderSummary>>;
+  isCreateBomEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -51,6 +52,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
+    this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBom));
   }
 
   loadOrderSummariesByProjectId(projectId: string) {
