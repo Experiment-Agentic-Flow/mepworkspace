@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { AfterViewInit, Component, Input, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -12,7 +12,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './drawings-list-panel.component.html',
   styleUrls: ['./drawings-list-panel.component.scss'],
 })
-export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy {
+export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnChanges {
   @Input() detachedMode: boolean = false;
   @Input() activeDrawing: Drawing = null;
 
@@ -58,6 +58,12 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy {
 
         this.scrollToActiveDrawing();
       });
+  }
+  
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.activeDrawing) {
+      this.scrollToActiveDrawing();
+    }
   }
 
   ngOnDestroy(): void {
