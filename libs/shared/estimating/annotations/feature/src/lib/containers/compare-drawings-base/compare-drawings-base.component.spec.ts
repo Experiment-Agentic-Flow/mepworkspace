@@ -839,6 +839,91 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
+  describe('Save Overlay Popup Dialog', () => {
+    describe('onSaveOverlay', () => {
+      it('should set the modal parameters', () => {
+        component.onSaveOverlay();
+
+        expect(component.modalParameters).toBeTruthy();
+      });
+    });
+
+    describe('onModalHidden', () => {
+      it('should null the modalParameters.input', () => {
+        component.modalParameters = {
+          input: 'NOT NULL',
+        };
+
+        expect(component.modalParameters.input).not.toBeNull();
+        component.onModalHidden({});
+        expect(component.modalParameters.input).toBeNull();
+      });
+    });
+
+    describe('modalHide', () => {
+      it('should call modal.instance.hide', () => {
+        component.modal = <any>{
+          instance: {
+            hide() {},
+          },
+        };
+        const hideSpy = spyOn(component.modal.instance, 'hide');
+
+        component.modalHide(null);
+
+        expect(hideSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('modalCallback', () => {
+      it('should call modal.instance.hide', () => {
+        component.modal = <any>{
+          instance: {
+            hide() {},
+          },
+        };
+        const hideSpy = spyOn(component.modal.instance, 'hide');
+        const dataSub = {
+          type: 'test type',
+          input: 'test Input',
+          action: 'not edit',
+        };
+
+        component.modalCallback(dataSub);
+
+        expect(hideSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('saveOverlaySubmitButtonIsEnabled', () => {
+      it('should return false if input is null or only empty/whitespace', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const component = fixture.componentInstance;
+        var test1 = component.saveOverlaySubmitButtonIsEnabled(null);
+        var test2 = component.saveOverlaySubmitButtonIsEnabled('');
+        var test3 = component.saveOverlaySubmitButtonIsEnabled('            ');
+
+        expect(test1).toEqual(false);
+        expect(test2).toEqual(false);
+        expect(test3).toEqual(false);
+      });
+
+      it('should return true if input is not null or not only empty/whitespace', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const component = fixture.componentInstance;
+        var test1 = component.saveOverlaySubmitButtonIsEnabled('null');
+        var test2 = component.saveOverlaySubmitButtonIsEnabled('____');
+        var test3 = component.saveOverlaySubmitButtonIsEnabled(' name trim front');
+        var test4 = component.saveOverlaySubmitButtonIsEnabled('name trim end     ');
+
+        expect(test1).toEqual(true);
+        expect(test2).toEqual(true);
+        expect(test3).toEqual(true);
+        expect(test4).toEqual(true);
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
       const subSpy = spyOn(component.unsubscribe$, 'next');
