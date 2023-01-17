@@ -640,16 +640,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     }
   }
 
-  cancelRun() {
-    const command = COMMAND.cancelRun;
-    this.clearPendingRunValues();
-    this.takeoffTicksheetCanvasEvent.emit({
-      command: command,
-      commandArgs: null,
-      message: null,
-    });
-  }
-
   checkRowIsValid(idx) {
     if (!idx) {
       idx = 0;
