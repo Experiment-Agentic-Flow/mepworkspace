@@ -1,7 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -68,7 +66,6 @@ describe('WbsItemsEffects', () => {
         DataPersistence,
         provideMockActions(() => actions),
         { provide: WbsService, useFactory: () => wbsServiceStub },
-        { provide: TwinePersistConfigService, useValue: {} },
       ],
     });
 

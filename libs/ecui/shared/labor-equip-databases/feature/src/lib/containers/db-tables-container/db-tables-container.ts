@@ -1,12 +1,12 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { BreadcrumbItem, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 
@@ -36,13 +36,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableType.blends;
 
+  database: LabEqDbDto;
   isEquipment = false;
-  selectedDb:LabEqDbDto;
 
   private translationLanguageChanged: TranslationLanguageChanged;  
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
+    private titleBarService: TitleBarService,
     private licenseFacade: LicenseFacade,
     private router: Router,
     private _snackbarService: SnackbarService,
@@ -58,24 +59,64 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       });
     }
 
-    this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
-      this.selectedDb = currentDb;
+    // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
+    this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
+      let idAndType = this.parseDatabaseFromUrl(this.router.url);
+
+      if (currentDb && idAndType.databaseId == currentDb.id)
+        this.setDatabase(currentDb);
+      else {
+        this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
+          if (databases) {
+            let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
+            this.setDatabase(database);
+          }
+        });
+      }
     });
+
+    // this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
+    //   if (databases) {
+    //     let idAndType = this.parseDatabaseFromUrl(this.router.url);
+    //     let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
+    //     this.setDatabase(database);
+    //   }
+    // });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.languageChanged();
 
-    this.isEquipment = this.parseLabEqType(this.router.url) === LabEqType.Equipment;
+    //let idAndType = this.parseDatabaseFromUrl(this.router.url);
+    //this.isEquipment = idAndType.labEqType === LabEqType.Equipment;
   }
 
-  // come up with a better way?
-  parseLabEqType(url: string): LabEqType {
-    if (url && url.includes("/equipment/"))
-      return LabEqType.Equipment;
-
-    return LabEqType.Labor;
+  get databaseId(): string {
+    return this.database?.id;
   }
+
+  setDatabase(database: LabEqDbDto) {
+    this.database = database;
+    if (this.database) {
+      this.isEquipment = this.database.type === LabEqType.Equipment;      
+      this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
+      this.titleBarService.setTitleBarItem(this.database);
+    }    
+  }
+
+  parseDatabaseFromUrl(url: string): { databaseId: string; labEqType: LabEqType } {
+    let databaseId: string;
+    const parts = url.substring(1).split('/');
+    let labEqType: LabEqType;
+    if (parts[0].startsWith('labor')) 
+      labEqType = LabEqType.Labor;
+    else if (parts[0].startsWith('equip')) 
+      labEqType = LabEqType.Equipment;
+
+    databaseId = parts[2];
+    return { databaseId: databaseId, labEqType: labEqType };
+  }
+
   ngOnInit(): void {
     this.initTables();
     this.setBreadcrumbs();
@@ -97,12 +138,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.selectedDb.name))
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.database?.name))
     );
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+    if (this.titleBarService.titleBarMode === TitleBarMode.LabEqDatabase)
+      this.titleBarService.clear();
     this.translationLanguageChanged.destroy();
   }
 
@@ -121,7 +164,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onTradeCreateItem(item: LabEqItem) {
     const dto = item as LabEqTradeDto;
-    dto.databaseId = this.selectedDb.id;
+    dto.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createTrade(dto);
     this.updateLastModifiedDate();
@@ -148,7 +191,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onCrewCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqCrewDto;
-    updatedItem.databaseId = this.selectedDb.id;
+    updatedItem.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createCrew(updatedItem);
     this.updateLastModifiedDate();
@@ -180,7 +223,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onRateTableCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqRateTableDto;
-    updatedItem.databaseId = this.selectedDb.id;
+    updatedItem.databaseId = this.databaseId;
 
     this.labEqDbsFacade.createRateTable(updatedItem);
     this.updateLastModifiedDate();
@@ -210,7 +253,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   onBlendedRateTableCreate(item: LabEqItem) {
     const blendedRateTable = item as LabEqBlendedRateTableDto;
-    blendedRateTable.databaseId = this.selectedDb.id;
+    blendedRateTable.databaseId = this.database?.id;
 
     this.labEqDbsFacade.createBlendedRateTable(blendedRateTable);
     this.updateLastModifiedDate();
@@ -227,9 +270,24 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   updateLastModifiedDate() {    
-    if(this.selectedDb) {
-      this.selectedDb.lastModified = new Date();
-      this.labEqDbsFacade.updateLabEqDb(this.selectedDb);
+    if(this.database) {
+      this.database.lastModified = new Date();
+      this.labEqDbsFacade.updateLabEqDb(this.database);
+    }
+  }
+
+  selectedTableRow(table: LabEqDbTableDefinition) {
+    if(table.tableType != this.crewsTable.tableType) {
+      this.crewsTable.selectedRow = undefined;
+    } 
+    if(table.tableType != this.blendTable.tableType) {
+      this.blendTable.selectedRow = undefined
+    }  
+    if(table.tableType != this.rateTablesTable.tableType) {
+      this.rateTablesTable.selectedRow = undefined
+    }  
+    if(table.tableType != this.tradesTable.tableType) {
+      this.tradesTable.selectedRow = undefined
     }
   }
 }

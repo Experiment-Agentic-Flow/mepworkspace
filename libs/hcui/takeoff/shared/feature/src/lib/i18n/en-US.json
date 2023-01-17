@@ -1,5 +1,6 @@
 {
   "takeoffPanel": {
+    "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
     "commit": "Commit"
   },

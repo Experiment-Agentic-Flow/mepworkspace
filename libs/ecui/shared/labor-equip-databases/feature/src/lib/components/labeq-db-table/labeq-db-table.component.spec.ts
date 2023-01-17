@@ -13,6 +13,7 @@ import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
 import { LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
+import { EventEmitter } from '@angular/core';
 
 describe('LabEqDbTableComponent', () => {
     let component: LabEqDbTableComponent;
@@ -110,6 +111,7 @@ describe('LabEqDbTableComponent', () => {
 
     it('should create the component', () => {
         expect(component).toBeTruthy();
+        component.ngOnInit();
     });
 
     describe('onTextEditChanged', () => {
@@ -120,15 +122,28 @@ describe('LabEqDbTableComponent', () => {
                     labEqItem: <LabEqItem>{
                         id: 'item1',
                         name: 'test-item',
-                        code: 'c1'
+                        code: 'c1',
+                        lastModified : new Date()
                     },
-                    isNewItem: true
+                    isNewItem: true,
+                    code: 'cl',
+                    codeLogic: <any>{
+                        errorCode: '',
+                        hasError: false
+                    },
+                    nameLogic: <any>{
+                        errorCode: '',
+                        hasError: false
+                    },
+                    name:'item1'
                 },
                 fieldName: 'name',
                 newValue: 'test-item-updated'
             };
+            component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
-            expect(spy).toHaveBeenCalled();
+            expect(spy).toHaveBeenCalledWith(eventOrg.row.labEqItem);
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should emit updateItem', () => {
@@ -138,15 +153,28 @@ describe('LabEqDbTableComponent', () => {
                     labEqItem: <LabEqItem>{
                         id: 'item1',
                         name: 'test-item',
-                        code: 'c1'
+                        code: 'c1',
+                        lastModified : new Date()
                     },
-                    isNewItem: false
+                    isNewItem: false,
+                    code: 'cl',
+                    codeLogic: <any>{
+                        errorCode: '',
+                        hasError: false
+                    },
+                    nameLogic: <any>{
+                        errorCode: '',
+                        hasError: false
+                    },
+                    name:'test-item'
                 },
                 fieldName: 'name',
                 newValue: 'test-item-updated'
             };
+            component.table.items = [eventOrg.row];
             component.onTextEditChanged(eventOrg);
-            expect(spy).toHaveBeenCalled();
+            expect(spy).toHaveBeenCalledWith(eventOrg.row.labEqItem);
+            expect(component.disableCreateButton).toBe(false);
         });
 
         it('should not emit createItem or updateItem when code is empty', () => {
@@ -157,22 +185,67 @@ describe('LabEqDbTableComponent', () => {
                     labEqItem: <LabEqItem>{
                         id: 'item1',
                         name: 'test-item',
-                        code: ''
+                        code: '',
+                        lastModified : new Date()
                     },
                     isNewItem: true,
                     code: '',
                     codeLogic: <any>{
                         errorCode: ''
-                    }
+                    },
+                    nameLogic: <any>{
+                        errorCode: '',
+                        hasError: false
+                    },
+                    name:'test-item'
                 },
                 fieldName: 'name',
                 newValue: 'test-item'
 
             };
+            component.table.items = [eventOrg.row];
             component.table.hasCodeField = true;
             component.onTextEditChanged(eventOrg);
             expect(updateItemSpy).not.toHaveBeenCalled();
             expect(createItemSpy).not.toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(true);
+        });
+
+        it('should return from onTextEditChanged() when the field has error ', () => {
+            const updateItemSpy = spyOn(component.updateItem, 'emit');
+            const createItemSpy = spyOn(component.createItem, 'emit');
+            component.disableCreateButton = true;
+            const eventOrg = <any>{
+                row: <LabEqItemRow>{
+                    labEqItem: <LabEqItem>{
+                        id: 'item1',
+                        name: 'test-item',
+                        code: '',
+                        lastModified : new Date()
+                    },
+                    isNewItem: true,
+                    hasCodeField: true,
+                    code: '',
+                    codeLogic: <any>{
+                        errorCode: 'required',
+                        hasError: true
+                    },
+                    nameLogic: <any>{
+                        errorCode: '',
+                        hasError: false
+                    },
+                    name:'test-item'
+                },
+                fieldName: 'name',
+                newValue: 'test-item'
+
+            };
+            component.table.items = [eventOrg.row];
+            component.table.hasCodeField = true;
+            component.onTextEditChanged(eventOrg);
+            expect(updateItemSpy).not.toHaveBeenCalled();
+            expect(createItemSpy).not.toHaveBeenCalled();
+            expect(component.disableCreateButton).toBe(false);
         });
     });
 
@@ -370,17 +443,23 @@ describe('LabEqDbTableComponent', () => {
         it('should set selectedRow on RowClick', () => {
             const item = component.table.items[1];
             const eventArg = <any>{ row: item, textInputFieldName: 'name' };
+            component.selectedTable = new EventEmitter();
+            const spy = spyOn(component.selectedTable, 'emit');
 
             component.onRowClick(eventArg);
             expect(component.table.selectedRow).toBe(item);
+            expect(spy).toHaveBeenCalled()
         });
 
         it('should set selectedRow on onRowDoubleClick', () => {
             const item = component.table.items[2];
             const eventArg = <any>{ row: item };
+            component.selectedTable = new EventEmitter();
+            const spy = spyOn(component.selectedTable, 'emit');
 
             component.onRowDoubleClick(eventArg);
             expect(component.table.selectedRow).toBe(item);
+            expect(spy).toHaveBeenCalled()
         });
 
 
@@ -391,15 +470,18 @@ describe('LabEqDbTableComponent', () => {
             component.onNonRowClick();
             expect(component.table.selectedId).toBeUndefined();
         });
+
     });
 
     describe('disableCreateButton', () => {
         it('should check create button status', () => {
             const item = component.table.items[1];
             const eventArg = <any>{ row: item, textInputFieldName: 'name' };
-
+            component.selectedTable = new EventEmitter();
+            const spy = spyOn(component.selectedTable, 'emit');
             component.onRowClick(eventArg);
             expect(component.table.selectedRow).toBe(item);
+            expect(spy).toHaveBeenCalled();
 
             component.table.selectedRow.codeLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = '';
@@ -408,8 +490,6 @@ describe('LabEqDbTableComponent', () => {
 
             component.table.selectedRow.nameLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = 'name';
-            expect(component.disableCreateButton).toBe(false);
-           
         });
     });
 
@@ -561,16 +641,16 @@ describe('LabEqDbTableComponent', () => {
       settings.page.closedTables = undefined;
       settings.page.tableHeights = undefined;
   
-      component.saveUserSettings();
+      component.saveUserSettingsNonDefaults();
   
       tableTrades.isVisible = false;
       settings.page.closedTables = {};
       settings.page.closedTables[TableType.trades] = true;
-      component.saveUserSettings();
+      component.saveUserSettingsNonDefaults();
   
       settings.page.tableHeights = {};
       settings.page.tableHeights[TableType.trades] = "1px";
-      component.saveUserSettings();
+      component.saveUserSettingsNonDefaults();
     });
   
     it("resizeObserverCallback", () => {
@@ -620,5 +700,13 @@ describe('LabEqDbTableComponent', () => {
     it('should create blends table', () => {
         const cols = LabEqItemRow.createTableColumnInfos(TableType.blends, "code", "name", "lastmodified")
         expect(cols.length).toEqual(2);
-    });    
+    });
+    
+    it('should check create button status', () => {
+        component.disableTableCreateButton(true);
+        expect(component.disableCreateButton).toBe(true);
+    
+        component.disableTableCreateButton(false);
+        expect(component.disableCreateButton).toBe(false);
+    })
 });

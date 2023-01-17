@@ -838,9 +838,9 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-      "takeoffCalculator": {
-        "calculating": "Calculating...",
-        "loading": "Loading...",
+    "takeoffCalculator": {
+    "calculating": "Calculating...",
+    "loading": "Loading...",
     "definitionErrorLabel": "Error",
     "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
@@ -854,7 +854,7 @@
         "Takeoff2D": "2D Takeoff",
         "pressToLink": "Press to link",
         "linked": "Linked",
-        "emptyStateInnerText":"Select anywhere within an estimate item row to associate dimension variables."
+        "emptyStateInnerText":"Dimension variables associated with selected estimate items will be shown here."
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1179,9 +1179,6 @@
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "itemTotalsByWbs": "Item Totals By WBS",
-      "numberOfEstimates": "# of estimates in project:",
-      "returnToEstimate": "Return To Project Estimates Page",
-      "changeEstimate": "Change Estimate",
       "projectViews": "Project Views",
       "companyViews": "Enterprise Views"
     },
@@ -1946,7 +1943,37 @@
     "enterNamePlaceholder": "Enter a Database name",
     "toggleCards": "Show Tables"
   },
+  "labEqCrewFleet": {
+    "labor": {
+      "title": "Crew",
+      "checkboxListLabel": "Trades",
+      "membersLabel": "Crew Members",
+      "emptyStateNoRowsTitle": "No Crew Members to display",
+      "emptyStateNoRowsText": "Click one or more Trades in the right panel to add or remove Crew Members.",
+      "fieldNames": {
+        "code": "Trade Code",
+        "name": "Trade Name",
+        "quantity": "Quantity"
+      }
+    },
+    "equipment": {
+      "title": "Fleet",
+      "checkboxListLabel": "Pieces",
+      "membersLabel": "Fleet Members",
+      "emptyStateNoRowsTitle": "No Fleet Members to display",
+      "emptyStateNoRowsText": "Click one or more Pieces in the right panel to add or remove Fleet Members.",
+      "fieldNames": {
+        "code": "Piece Code",
+        "name": "Piece Name",
+        "quantity": "Quantity"
+      }
+    }
+  },
+
   "labeqratetable": {
+    "defaultUserRateColumnName": "Custom Rate",
+    "defaultLaborBaseRateColumnName": "Regular Time",
+    "defaultEquipmentBaseRateColumnName": "Daily Rate",
     "panelToolbar": {
       "info": {
         "itemCaption": "Rate Table Info",
@@ -1987,6 +2014,19 @@
     "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
   },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }   
+  },
+
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",

@@ -8,7 +8,6 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WbsSettingsComponent } from '../wbs-settings.component';
 import { WbsItemRowComponent } from '../../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-container.component';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
@@ -60,7 +59,6 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]

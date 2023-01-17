@@ -33,6 +33,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   @Output() deleteItem = new EventEmitter<string>();
   @Output() editItem = new EventEmitter<LabEqItem>();
   @Output() duplicateItem = new EventEmitter<LabEqItem>();
+  @Output() selectedTable = new EventEmitter<LabEqDbTableDefinition>();
 
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
@@ -77,7 +78,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
         items.forEach(labEqDbDto => {
           if ( ! labEqDbDto.isDeleted) {
-            let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto);
+            let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto, false, this.table.hasCodeField);
             this.table.items.push(newLabEqItem);
           }
         });
@@ -176,11 +177,13 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   onRowClick(event: { row: LabEqItemRow, textInputFieldName: string }) {
+    this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
     this.table.refreshMoreMenuItems(); 
   }
 
   onRowDoubleClick(event: { row: LabEqItemRow }) {
+    this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
     if(event.row.nameLogic.hasValue && event.row.lastModified) {
     this.editLabEqItemRow(event.row);
@@ -221,6 +224,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 
   createLabEqItemRow(duplicateFromRow?: LabEqItemRow): LabEqItemRow {
+    const isNewItem =   this.table.items.find(i=> i.isNewItem)
+    if(!duplicateFromRow && isNewItem) return;
+    
+    this.selectedTable.emit(this.table);
     const tableType = this.table.tableType;
     // if (tableType !== tableType.databases && this.isNewLabEqDb && this.showHeaderCard) {
     //   const message = this.translation.translate("labeqdbs.nameRequiredMessage");
@@ -232,7 +239,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const table = this.table;
     let dto = LabEqItemRow.createLabEqItemDto(tableType);
 
-    let newLabEqItemRow = new LabEqItemRow(tableType, dto, true);
+    let newLabEqItemRow = new LabEqItemRow(tableType, dto, true, this.table.hasCodeField);
 
     if (duplicateFromRow)
       this.copyFromItemRow(newLabEqItemRow, duplicateFromRow);
@@ -253,6 +260,10 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
     if (duplicateFromRow && this.duplicateItem)
       this.duplicateItem.emit(newLabEqItemRow.labEqItem);
+
+      if(!duplicateFromRow) {
+        this.disableCreateButton = true;
+      }
 
     return newLabEqItemRow;
   }
@@ -315,25 +326,27 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   saveUserSettings() {
     let anyNonDefaults = (!this.table.isVisible || (this.table.isResizable && this.table.containerDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault));
+    if (anyNonDefaults)
+      this.saveUserSettingsNonDefaults()
+  }
 
-    if (anyNonDefaults) {
-      if (!this.userSettings.page)
-        this.userSettings.page = { tableHeights: {}, closedTables: {} };
-      else {
-        if (!this.userSettings.page.tableHeights)
-          this.userSettings.page.tableHeights = {};
+  saveUserSettingsNonDefaults() {
+    if (!this.userSettings.page)
+      this.userSettings.page = { tableHeights: {}, closedTables: {} };
+    else {
+      if (!this.userSettings.page.tableHeights)
+        this.userSettings.page.tableHeights = {};
 
-        if (!this.userSettings.page.closedTables)
-          this.userSettings.page.closedTables = {};
-      }
-
-      if (this.table.isResizable) {
-        this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
-        this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
-      }
-
-      this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
+      if (!this.userSettings.page.closedTables)
+        this.userSettings.page.closedTables = {};
     }
+
+    if (this.table.isResizable) {
+      this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
+      this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
+    }
+
+    this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
   }
 
 
@@ -365,11 +378,12 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     if (row.isNewItem) {
       // wait, it's a new item (never created in service) so nothing to do, actually
       this.removeItemRow(row);
+      this.disableCreateButton = false;
     } else {
       if (this.deleteItem)
         this.deleteItem.emit(row.labEqItem.id);
 
-      this.removeItemRow(row);
+        this.removeItemRow(row);
     }
   }
 
@@ -408,6 +422,15 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const oldValue = row.labEqItem[fieldName];
     const newValue = event.newValue.trim();
 
+    if((row.hasCodeField && row.codeLogic.hasError) || row.nameLogic.hasError) {
+      return;
+    }
+
+    if(event.fieldName == FieldPath.nameof<LabEqItemRow>("code") && row.nameLogic.hasValue) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("name")]= row.nameLogic.value;
+    } else if((event.fieldName == FieldPath.nameof<LabEqItemRow>("name") && row.codeLogic.hasValue)) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("code")]= row.codeLogic.value;
+    }
     row.labEqItem[fieldName] = newValue;
 
     // catch the case where user entered a name but did not enter a code
@@ -434,6 +457,12 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
           this.createItem.emit(row.labEqItem);
       }
     }
+    let isNewItem = table.items.find(i => i.isNewItem)
+    if (isNewItem) {
+      this.disableCreateButton = true;
+    } else {
+      this.disableCreateButton = false;
+    }
   }
 /*
   updateFieldToService(row: LabEqItemRow) {
@@ -453,10 +482,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   }
 */
 
-  get isCreateDisableButton(): boolean {
-    if(this.table.selectedRow && (this.table.selectedRow.codeLogic.hasValue || (this.table.tableType === TableType.databases && this.table.selectedRow.nameLogic.hasValue)) && this.disableCreateButton){
+  disableTableCreateButton(isErrorExists: boolean) {
+    if (isErrorExists) {
+      this.disableCreateButton = true;
+    } else if (!isErrorExists) {
       this.disableCreateButton = false;
     }
-    return this.disableCreateButton;
   }
 }
