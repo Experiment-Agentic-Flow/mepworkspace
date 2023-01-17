@@ -40,6 +40,7 @@ describe('JobManagementSummaryComponent', () => {
 
   it('should opens subjobs dropdown', () => {
     let job = {
+      id: "1",
       name: "ajob1",
       mfr: "720197",
       status: "Header mapping",
