@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import {
   ActivatedRoute,
   ActivationStart,
@@ -18,13 +18,14 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
 import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
+import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
 })
 export class LayoutComponent implements OnInit, OnDestroy {
-  @Input() featureDevBreadcrumbs = false;
   private readonly unsubscribe$ = new Subject<void>();
 
   showBusy$: Observable<boolean>;
@@ -45,7 +46,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
     private router: Router,
     private translation: TranslocoService,
     private activatedRoute: ActivatedRoute,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService
   ) {
     this.router.events
       .pipe(
