@@ -58,6 +58,7 @@ describe('DrawingViewerComponent', () => {
     stateService.enableDetachedWindowSelect$ = of(true);
     stateService.selectedOrDefaultStyle$ = EMPTY;
     stateService.allDrawings$ = EMPTY;
+    stateService.drawingsListFilterText$ = EMPTY;
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
