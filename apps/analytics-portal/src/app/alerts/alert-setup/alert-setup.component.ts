@@ -17,6 +17,8 @@ import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
 import { Subscription } from 'rxjs';
 import { LifeCycleService } from '../../services/life-cycle.service';
+import { RegionalViewModel } from '../../models/regional-view-model';
+import { DeleteUserRelationResponseModel } from '../../../../../../libs/shared/data-sharing/util/src/lib/models/delete-user-relation-response-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -43,6 +45,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   bsInlineRangeValue: Date[];
   maxDate = new Date();
   public companySelect = [];
+  public regionSelect: RegionalViewModel[] = [];
+  public selectedStates: RegionalViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
   public hideCatalogs: CatalogViewModel[] = [];
@@ -55,7 +59,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public largeSelectAll = false;
   public filtersLoaded = false;
   public subscriptions: Subscription[] = [];
-  public noAds: boolean = false;
+  public noAds = false;
 
 
   constructor(
@@ -218,7 +222,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       else if(monitor === AlertMonitor[AlertMonitor.SEARCH]){
         if(!this.filtersLoaded){
           this.stateService.showModalProgress('Getting Filters...');
-
+          // Commodities, catalogs
           this.subscriptions.push(this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
             //this.companySelect = response.data.companies;
             this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
@@ -249,6 +253,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
         }));
+
+        // Regions
+        this.regionSelect = this.filtersService.getRegions();
         }
       }
     };
@@ -599,6 +606,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.catalogNumberBuffer = filteredArray;
   }
 
+  searchStates(term: string, item: RegionalViewModel){
+    term = term.toLowerCase();
+    const code = item.stateCode.toLowerCase();
+    const name = item.stateName.toLowerCase();
+    return code.indexOf(term) > - 1 ||
+      name.indexOf(term) > -1;
+  }
   searchFn(term: string, item: CatalogViewModel){
     // This only applies to the filtered array but is needed for ng-select
     term = term.toLowerCase();
@@ -688,6 +702,19 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.alertForm.patchValue({
       companies: this.companySelect
     });
+  }
+
+  selectState(selection) {
+    console.log(selection);
+    this.selectedStates = [...this.selectedStates, selection];
+   console.log(this.selectedStates);
+  }
+
+  removeState(selection){
+    this.selectedStates = this.selectedStates.filter(
+      s => s.stateCode !== selection.value.stateCode
+    );
+    console.log(this.selectedStates);
   }
 
   onScrollToEnd(){
