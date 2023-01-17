@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep #categoryTreeList {
+:host ::ng-deep #categoryTreeList {
   .dx-treelist-rowsview {
     .dx-treelist-content {
       background-color: $col_gray_neutral_light;
