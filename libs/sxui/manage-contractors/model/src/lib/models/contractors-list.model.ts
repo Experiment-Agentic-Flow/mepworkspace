@@ -1,3 +1,5 @@
+import { username } from "./contractors-list-username.model";
+
 export class ContractorList {
   branch!: string;
   address!: string;
@@ -17,10 +19,4 @@ export class ContractorList {
   contactPerson?: string;
   supplierCompanyName? : string;
   users?: username[];
-}
-
-export class username {
-  userName!: string;
-  notificationFlag!: boolean;
-  attachmentFlag!: boolean;
 }
