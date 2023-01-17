@@ -193,5 +193,13 @@
       "completeMsg": "Die Zusammenfassung der Messung wurde erfolgreich heruntergeladen",
       "errorNotification": "Fehler beim Herunterladen der Messungszusammenfassung"
     }
+  },
+  "drawingsPanel": {
+    "findPlaceholder": "Finden",
+    "drawings": "Zeichnungen",
+    "scale": "Massstab",
+    "status": "Status",
+    "noScale": "Kein Masstab",
+    "detachedWindowTooltip": "In neuem Tab öffnen"
   }
 }
