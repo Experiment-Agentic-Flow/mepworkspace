@@ -20,8 +20,6 @@ export abstract class StateService {
 
   abstract enableHighlighterTool$: Observable<boolean>;
 
-  abstract enableRectangularWorkspaceTool$: Observable<boolean>;
-
   abstract enablePolygonWorkspaceTool$: Observable<boolean>;
 
   abstract enableManualCountTool$: Observable<boolean>;
