@@ -341,7 +341,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     if (wbs.keyQuantityTypeLogic.dirty) {
-      // convert to ID
+      // convert selected value to Id
       let kqt = wbs.keyQuantityType;
       if(kqt) {
         let keyQuantityType = this.keyQuantityTypes.find(f => f.name === kqt);
