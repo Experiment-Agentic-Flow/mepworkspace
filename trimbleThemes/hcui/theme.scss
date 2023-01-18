@@ -1,10 +1,3 @@
-// !! THESE SHOULD BE REMOVED
-@import '../../trimbleStyles/colors.scss';
-@import '../../trimbleStyles/inputs.scss';
-@import '../../trimbleStyles/font.scss';
-@import '../../trimbleStyles/ngselect-overrides/ng-select-filterable.scss';
-// !! THESE SHOULD BE REMOVED
-
 // ONLY IMPORT FROM WITHIN TRIMBLE THEMES
 
 @import './core/theme-variables.scss';
@@ -16,6 +9,10 @@
 @import './core/buttons.scss';
 
 @import './core/table.scss';
+
+// !! THESE SHOULD BE REMOVED
+@import '../../trimbleStyles/ngselect-overrides/ng-select-filterable.scss';
+// !! THESE SHOULD BE REMOVED
 
 @import './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
 @import './libraries/devextreme-overrides/dx-common-grid-overrides.scss';
@@ -30,8 +27,10 @@
 @import './libraries/devextreme-overrides/dx-toolbar-overrides.scss';
 @import './libraries/devextreme-overrides/dx-checkbox-overrides.scss';
 @import './libraries/devextreme-overrides/dx-toast-overrides.scss';
+@import './libraries/devextreme-overrides/dx-drag-and-drop-overrides.scss';
 
 @import './libraries/bootstrap-overrides/buttons.scss';
 @import './libraries/directives/mep-spinner.scss';
 
 @import '../../assets/shared/icons/trimble-icons.scss';
+@import './libraries/flex-layout.scss';

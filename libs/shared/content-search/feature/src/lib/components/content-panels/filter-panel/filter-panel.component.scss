@@ -1,12 +1,19 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 #filter-panel-view {
   display: flex;
   height: 100%;
   font-family: "Open Sans", Arial, sans-serif;
+  max-width: 100%;
+  background-color: $col_gray_neutral_light;
+  width: 100%;
 }
 
 .panel-content {
   flex: 1;
   width: 100%;
+  max-width: 100%;
+  overflow: auto;
   position: relative;
 }
 

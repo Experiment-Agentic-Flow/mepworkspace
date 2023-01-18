@@ -9,7 +9,6 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -584,6 +583,7 @@ describe('PointGroupTool', () => {
         expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
       });
     });
+
     it('should do nothing when panMode is active', () => {
       event = new MouseEvent('test', { button: 2 });
       ActiveMode.mode.name = MODES.pan;
@@ -1074,10 +1074,23 @@ describe('PointGroupTool', () => {
     });
   });
 
-  describe('undo', () => {
+  describe('undoInRun', () => {
+    const event = new MouseEvent('test', { button: 0 });
+
+    it('should handle reverting the last point', () => {
+      (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
+
+      pointGroupTool.undoInRun();
+
+      expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+    });
+
     it('should remove the point from canvas', () => {
-      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
-      pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+      pointGroupTool.onMouseUp({ e: event });
+      pointGroupTool.onMouseUp({ e: event });
 
       (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
 
@@ -1097,19 +1110,21 @@ describe('PointGroupTool', () => {
       });
     });
 
-    describe('isAddition', () => {
-      beforeEach(() => {
-        ActiveTool.tool.isAddition = true;
-      });
+    it('should not cancel if last added point is reverted while not adding to run', () => {
+      ActiveTool.tool.isAddition = false;
+      pointGroupTool.onMouseUp({ e: event });
 
-      it('should call cancel if all added points were reverted', () => {
-        pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
+      pointGroupTool.undoInRun();
 
-        pointGroupTool.undoInRun();
-        pointGroupTool.undoInRun();
+      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalled();
+    });
 
-        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
-      });
+    it('should cancel if last added point is reverted while adding to run', () => {
+      ActiveTool.tool.isAddition = true;
+
+      pointGroupTool.undoInRun();
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalled();
     });
   });
 });

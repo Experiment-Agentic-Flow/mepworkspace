@@ -633,18 +633,22 @@ export class TableComponent implements OnInit {
   }
 
   isDisabledRow(rowIndex: number) {
-      if (this.disabled)
-        return true;
+    if (this.disabled)
+      return true;
 
     for (let columnIndex = 0; columnIndex < this.textInputFieldNames?.length; ++columnIndex) {
       let logic = this.getTextLogic(rowIndex, columnIndex);
-      if ( ! logic) 
-      return false;
-
-      let thisCellHasAnError = !!logic.errorCode;
-      if (thisCellHasAnError)
+      if (!logic) {
+        this.isRowHasError.emit(true);
         return false;
       }
+
+      let thisCellHasAnError = !!logic.errorCode;
+      if (thisCellHasAnError) {
+        this.isRowHasError.emit(true);
+        return false;
+      }
+    }
 
     const anyRowErrors = this._rowCollection.any(elem => {
       let rowIndex = this._rowCollection.indexOf(elem);

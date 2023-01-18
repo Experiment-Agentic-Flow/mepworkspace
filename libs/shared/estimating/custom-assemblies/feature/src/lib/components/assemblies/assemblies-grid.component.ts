@@ -218,6 +218,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultDeleteToolbarItem,
+        id: 'deleteAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>

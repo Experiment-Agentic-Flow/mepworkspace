@@ -24,10 +24,12 @@ export class DrawingViewToolbarComponent implements OnInit, OnDestroy {
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() viewsSelected: EventEmitter<any> = new EventEmitter<any>();
+  @Output() drawingsSelected: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   navigationTools: CanvasCommand[];
   filterActive = false;
   viewsActive = false;
+  drawingsActive = false;
   featureFlagData$ = this.stateService.featureFlagData$;
 
   private readonly unsubscribe$ = new Subject();
@@ -80,17 +82,27 @@ export class DrawingViewToolbarComponent implements OnInit, OnDestroy {
   deselectFiltersAndViews() {
     this.viewsActive = false;
     this.filterActive = false;
+    this.drawingsActive = false;
   }
 
   onFilterSelected() {
     this.viewsActive = false;
+    this.drawingsActive = false;
     this.filterActive = !this.filterActive;
     this.filterSelected.emit(this.filterActive);
   }
 
   onViewsSelected() {
     this.filterActive = false;
+    this.drawingsActive = false;
     this.viewsActive = !this.viewsActive;
     this.viewsSelected.emit(this.viewsActive);
+  }
+
+  onDrawingsSelected() {
+    this.filterActive = false;
+    this.viewsActive = false;
+    this.drawingsActive = !this.drawingsActive;
+    this.drawingsSelected.emit(this.drawingsActive);
   }
 }
