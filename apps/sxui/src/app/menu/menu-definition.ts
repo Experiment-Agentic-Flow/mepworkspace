@@ -38,4 +38,14 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  contractorManagement(): Menu {
+    return {
+      id: 'menuContractorManagement',
+      text: this.translocoService.translate('leftNavigation.contractorManagement'),
+      link: '/managecontractors',
+      icon: 'icon-contractor.svg',
+      items: [],
+    };
+  }
 }
