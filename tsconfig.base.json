@@ -49,7 +49,6 @@
       "@hcworkspace/ecui/shared/work-breakdown-structures/feature": [
         "libs/ecui/shared/work-breakdown-structures/feature/src/index.ts"
       ],
-      "@hcworkspace/ecui/twine-persist": ["libs/ecui/twine-persist/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
