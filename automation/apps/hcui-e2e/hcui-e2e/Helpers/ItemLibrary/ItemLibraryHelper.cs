@@ -72,11 +72,18 @@ namespace hcui_e2e.Helpers.ItemLibrary
       {
         _itemLibraryPage.ClickFirstFolderName();
         _itemLibraryPage.ClickDeleteButton();
-        //_itemLibraryPage.YesDeleteButtonIsClickable();
+        _itemLibraryPage.YesDeleteButtonIsClickable();
         //_itemLibraryPage.WaitForDeleteButtonToBeInvisible();
         //Thread.Sleep(5000);
-        _itemLibraryPage.WaitForYesDeleteButtonToBeEnabled();
-        _itemLibraryPage.ClickYesDeleteButton();
+        //  _itemLibraryPage.WaitForYesDeleteButtonToBeEnabled();
+        //  _itemLibraryPage.ClickYesDeleteButton();
+        WaitForAllThreeSpinnersToBeInvisible();
+        //_itemLibraryPage.HitTabKey();
+        _itemLibraryPage.HitTabKey();
+        _itemLibraryPage.HitEnterKey();
+        //_itemLibraryPage.ClickYesDeleteButton();
+        //_itemLibraryPage.HitTabKey();
+        //_itemLibraryPage.HitEnterKey();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
     }
