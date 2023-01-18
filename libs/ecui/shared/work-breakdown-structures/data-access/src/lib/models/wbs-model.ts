@@ -6,6 +6,7 @@ import { Estimate } from "@hcworkspace/ecui/shared/estimates/feature";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputComponent } from "libs/ecui/ui-common/src/lib/components/textinput/textinput.component";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 export class EditingWbsRow {
   static errorId = '';
@@ -29,6 +30,7 @@ export class EditingWbsRow {
   isUpdateSaving: boolean = false;
   lastFocusElement: HTMLElement;
   isNewWbsRow: boolean = false;
+  keyQuantityTypes: KeyQuantityType[];
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -66,6 +68,20 @@ export class EditingWbsRow {
     return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
   }
 
+  
+  // get keyQuantityTypeId(): string {
+  //   if (this.wbs.keyQuantityType) {
+  //     return this.wbs.keyQuantityType;
+  //   }
+  //   return '';
+  // }
+
+  // To get key quantity name from id
+  keyQuantityTypeName(id: string): string {
+    let keyQuantityType = this.keyQuantityTypes?.find(kqt => kqt.id === id);
+    return keyQuantityType ? keyQuantityType.name : '';
+  }
+
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {
     let editingWbsRow: EditingWbsRow;
     if (wbs) {
@@ -74,12 +90,16 @@ export class EditingWbsRow {
       editingWbsRow.codeLogic.setInitialValue(wbs.code);
       editingWbsRow.nameLogic.setInitialValue(wbs.name);
       editingWbsRow.unitLogic.setInitialValue(wbs.unit);
-      editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
-    }
+
+      if(wbs.keyQuantityType) {
+        let kqt = editingWbsRow.keyQuantityTypeName(wbs.keyQuantityType);
+        editingWbsRow.keyQuantityTypeLogic.setInitialValue(kqt);
+      }
 
     return editingWbsRow;
   }
-
+  }
+  
   toWbsVM(): WbsVM {
     let wbs = this.wbs;
     wbs.code = this.code;
