@@ -419,7 +419,7 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values and set showexit button to the ', () => {
+    it('should reset manual alignment values', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'resetDrawingCompare');
