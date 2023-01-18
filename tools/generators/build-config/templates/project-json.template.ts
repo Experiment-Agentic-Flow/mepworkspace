@@ -1,4 +1,4 @@
-export const getProjectConf = (projectName: string, projectPath: string, projectTags: string[]) => {
+export const getProjectJson = (projectName: string, projectPath: string, projectTags: string[]) => {
   return {
     projectType: 'library',
     sourceRoot: `${projectPath}/src`,
