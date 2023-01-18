@@ -48,7 +48,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     };
 
     if (selectedNode) {
-      const categoryName = this.translocoService.translate(`breakdownFactoring.${cellInfo.column.dataField}`, { }, 'en-US');
+      const categoryName = this.translocoService.translate(`${cellInfo.column.dataField}`, { }, 'en-US');
 
       nodeMetadata.nodeId = selectedNode.id;
       nodeMetadata.value = selectedNode.nodeName;
