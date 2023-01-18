@@ -880,8 +880,36 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
-      this.showDrawingCompare();
+      if (this.isSaveOverlaysFeatureEnabled) {
+        this.isDrawingComparePanelOpen = true;
+      }
+      else{
+        this.showDrawingCompareDrawingListDialog();
+      }
+     
     }
+  }
+
+  showDrawingCompareDrawingListDialog(){
+    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+
+    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
+      .pipe(
+        filter((isSuccess) => isSuccess),
+        withLatestFrom(this.drawingsFacade.allDrawings$),
+        take(1)
+      )
+      .subscribe(([_, allDrawings]) => {
+        this.drawingCompareList =
+          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
+
+        this.isDrawingComparePanelOpen = false;
+        this.isDrawingCompareListDialogVisible = true;
+      });
+  }
+
+  onCompareDrawingClicked(){
+    this.showDrawingCompareDrawingListDialog();
   }
 
   onFilterSelected(event) {
@@ -1633,27 +1661,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.activeDrawing?.pngPath,
       this.canvasManager.getExistingCounts(countableAnnotations)
     );
-  }
-
-  showDrawingCompare() {
-    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
-
-    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
-      .pipe(
-        filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
-        take(1)
-      )
-      .subscribe(([_, allDrawings]) => {
-        if (this.isSaveOverlaysFeatureEnabled) {
-          this.isDrawingComparePanelOpen = true;
-        } else {
-          this.isDrawingCompareListDialogVisible = true;
-        }
-
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-      });
   }
 
   onDrawingSelectedToCompare(e: Drawing) {
