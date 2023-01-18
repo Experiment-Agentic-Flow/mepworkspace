@@ -13,7 +13,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   TakeoffAddItemComponentReadyEventArgs,
-  TakeoffCommittedEventArgs,
+  TakeoffCommittedEventArgs
 } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -119,7 +119,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.hvacIndustryEnabled$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{industry: DiscriminatorIndustry.HVAC})
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -205,7 +205,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should return true if the assemblies takeoff flag is enabled and the selected estimate is not of type HVAC ', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.selectedEstimate$ = of(<any>{industry: DiscriminatorIndustry.Electrical})
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -656,6 +656,57 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
     });
   });
+
+  describe('closeBottomPanel', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let splitComponent: SplitComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isBottomPanelOpen = false;
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+    });
+    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy ', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.isSplitDisabled = false
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(true);
+    });
+
+    it('should not set isSplitDisabled if the split area is falsy', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.splitArea = undefined;
+      component.isSplitDisabled = false;
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(false);
+      expect(component.splitComponent).toBeTruthy();
+    });
+
+    it('should not set isSplitDisabled if the split component is falsy', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.splitComponent = undefined;
+      component.isSplitDisabled = false;
+
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(false);
+      expect(component.splitArea).toBeTruthy();
+    });
+  });
+   
 
   describe('setActiveBottomPanel', () => {
     let takeoffToolbarComponent: TakeoffToolbarComponent;
