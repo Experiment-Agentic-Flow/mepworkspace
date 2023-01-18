@@ -137,7 +137,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         key: 'workBreakdown2',
-        categoryNameDefaultTranslation: 'breakdownFactoring.workBreakdown2'
+        categoryName: 'breakdownFactoring.workBreakdown2'
       },
     },
   ].forEach((testData) => {

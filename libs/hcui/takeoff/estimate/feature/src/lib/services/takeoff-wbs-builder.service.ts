@@ -44,7 +44,7 @@ export class TakeoffWbsBuilderService {
       nodeId: node.id,
       forestId: node.forestId,
       treeId: node.treeId,
-      categoryNameDefaultTranslation: this.translocoService.translate(`breakdownFactoring.${wbsProperty}`, { }, 'en-US'),
+      categoryName: this.translocoService.translate(`breakdownFactoring.${wbsProperty}`, { }, 'en-US'),
     };
   }
 }
