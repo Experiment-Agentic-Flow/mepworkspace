@@ -6,6 +6,7 @@ import {
   AssemblyFolder,
   AssemblyFolderResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -86,7 +87,7 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('getAssembliesGridDataSource', () => {
+  describe('getAssemblies', () => {
     it('should get assemblies list by folder id', () => {
       const assemblies: Assembly[] = [
         { id: '123', path: 'Folder1' } as Assembly,
@@ -100,7 +101,7 @@ describe('AssembliesService', () => {
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getAssembliesGridDataSource('folderId').subscribe((res) => result.push(res));
+      assembliesService.getAssemblies('folderId').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://asset.service/files/folder/folderId');
       request.flush(assemblies);
@@ -280,6 +281,53 @@ describe('AssembliesService', () => {
 
       expect(request.request.method).toEqual('PUT');
       expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('duplicateAssembly', () => {
+    it('should call post method when duplicate a file', () => {
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://customassemblies.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.duplicateAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://customassemblies.service/files/duplicate');
+      request.flush('');
+
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('moveFolder', () => {
+    it('should move the folder', () => {
+      const movedFolder = {
+        id: '123-tt894-sjjf-3756',
+        path: 'path',
+        name: 'name',
+        parentId: 'id',
+      };
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://asset.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.moveFolder('123-tt894-sjjf-3756', 'name', 'id').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://asset.service/folders/move');
+      request.flush(movedFolder);
+
+      expect(request.request.method).toEqual('PUT');
+      expect(result.length).toEqual(1);
+      expect(result[0].id).toEqual(movedFolder.id);
+      expect(result[0].folderName).toEqual(movedFolder.name);
+      expect(result[0].parentId).toEqual(movedFolder.parentId);
     });
   });
 });

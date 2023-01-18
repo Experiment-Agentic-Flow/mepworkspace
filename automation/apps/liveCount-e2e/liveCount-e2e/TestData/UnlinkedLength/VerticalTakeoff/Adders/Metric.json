@@ -2,7 +2,7 @@
   {
     // Scenario : Draw unlinked 3 segment run with adders - Metric
     "adders": "33.33",
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -10,5 +10,8 @@
     "totalLength": "95.1 m",
     "totalSegments": "3 of 3",
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    "totalLength": "229.54 m"
   }
 ]

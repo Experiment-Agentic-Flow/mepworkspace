@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared-projects-desktop-ui/projects/feature",
   "sourceRoot": "libs/shared-projects-desktop-ui/projects/feature/src",
   "prefix": "mep",
   "targets": {
@@ -19,14 +18,9 @@
         "main": "libs/shared-projects-desktop-ui/projects/feature/src/test.ts",
         "tsConfig": "libs/shared-projects-desktop-ui/projects/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared-projects-desktop-ui/projects/feature/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/shared-projects-desktop-ui-projects-feature"
-      ]
+      "outputs": ["testreports/shared-projects-desktop-ui-projects-feature"]
     }
   },
   "generators": {
@@ -34,8 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared-projects-desktop-ui",
-    "type:feature"
-  ]
+  "tags": ["scope:shared-projects-desktop-ui", "type:feature"]
 }

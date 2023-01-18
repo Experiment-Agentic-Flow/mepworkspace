@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/content-providers/feature",
   "sourceRoot": "libs/hcui/content-providers/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/hcui/content-providers/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-providers/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-content-providers-feature"
-      ]
+      "outputs": ["testreports/hcui-content-providers-feature"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:feature"
-  ]
+  "tags": ["scope:hcui", "type:feature"]
 }

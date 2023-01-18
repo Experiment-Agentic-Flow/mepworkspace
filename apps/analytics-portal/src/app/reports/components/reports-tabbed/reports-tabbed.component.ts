@@ -23,14 +23,14 @@ import { ReportViewModel } from '../../../models/report-view-model';
 import { UserViewModel } from '../../../models/user-view-model';
 import { CustomerService } from '../../../services/customer.service';
 import { ErrorService } from '../../../services/error.service';
+import { InternalNotificationService } from '../../../services/internal-notification.service';
 import { LogService } from '../../../services/log.service';
 import { ModalService, ModalSize } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
 import { StorageService } from '../../../services/storage.service';
 import { UserService } from '../../../services/user.service';
-import { ChooseCompanyViewModel } from '../../models/choose-company-view-model';
-import { ChooseCompanyComponent } from '../choose-company/choose-company.component';
+
 
 @Component({
   selector: 'app-reports-tabbed',
@@ -83,26 +83,22 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     public userService: UserService,
     public modalService: ModalService,
     public errorService: ErrorService,
+    public internalNotificationService: InternalNotificationService,
     private router: Router,
     private route: ActivatedRoute
   ) { }
 
   public get isChildCustomerSelected(): boolean {
-    return this.stateService.effectiveChildCustomerId !== this.stateService.effectiveParentCustomerId;
-  }
-
-  public get isUserParent(): boolean {
-    return (this.user.customerId.toString() === this.stateService.effectiveParentCustomerId);
+    return this.stateService.effectiveChildCustomer.id !== this.stateService.effectiveParentCustomer.id;
   }
 
   public get role(): string {
-    return this.customerService.getCustomerRoleFromString(
-      this.stateService.effectiveRole
-    );
+    return this.stateService.effectiveParentCustomer.role;
+
   }
 
   public get isInternalRoleSelected(): boolean {
-    return this.role === CustomerRole.internal;
+    return this.role.toLowerCase() === CustomerRole.internal.toLowerCase();
   }
 
   public get isUserInternal(): boolean {
@@ -324,53 +320,12 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public initReportAndChildData(): void {
     // Get Reports List and Child Customer List
-    const reportsObservable = this.reportsService.getAllReports(this.user.customerRole, this.user.customerIsPremium);
-    const childObservable = this.customerService.getAllChildrenForCustomer(+this.stateService.effectiveParentCustomerId);
-    const joinObservable = forkJoin([reportsObservable, childObservable])
-      .pipe(catchError(ErrorService.handleHttpErrorResponse));
-
-    this.subscriptions.push(
-      joinObservable.subscribe(result => {
-        this.initReportDisplay(result[0], result[1]);
-      },
-        async () => {
-          this.errorService.navigateToErrorPage('An error was encountered while fetching the report list');
-        })
-    );
   }
 
   public initReportDisplay(reports: ReportViewModel[], childCustomers: CustomerViewModel[]): void {
-    this.reports = reports;
-    this.childCustomers = childCustomers;
-    this.showChooseCompanyButton = this.isUserParent && (this.childCustomers.length > 1 || this.isChildCustomerSelected);
     this.displayReport();
   }
 
-  public showChooseCompany(): void {
-    this.bsModalRef = this.modalService.show(ChooseCompanyComponent, ModalSize.medium);
-    this.bsModalRef.content.initForm(this.user, this.reports, this.childCustomers);
-
-    this.subscriptions.push(
-      this.bsModalRef.content.closeEvent.subscribe(() => {
-        this.modalService.hide(this.bsModalRef);
-      })
-    );
-
-    this.subscriptions.push(
-      this.bsModalRef.content.saveEvent.subscribe((viewModel: ChooseCompanyViewModel) => {
-        this.changeCustomer(viewModel.childCustomerId);
-        this.modalService.hide(this.bsModalRef);
-      })
-    );
-  }
-
-  public changeCustomer(childCustomerId: number) {
-    this.stateService.setEffectiveChildCustomerId(childCustomerId.toString());
-    const currentLocation = this.router.url;
-    this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
-        this.router.navigate([currentLocation]);
-    });
-  };
 
   public handleWindowResize(): void {
     const newLayoutType = this.getReportLayoutType(window.innerWidth);
@@ -391,14 +346,21 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.loading = true;
       this.stateService.showModalProgress('Loading data...');
     }
-    if (this.isUserInternal) {
-      this.embedPowerBIReportInternal();
-    }
-    else if (this.isChildCustomerSelected) {
-      this.embedPowerBIReportChild();
-    } else {
-      this.embedPowerBIReport();
-    }
+    this.subscriptions.push(this.stateService.settingClaims.subscribe(
+      setting => {
+        if(!setting){
+          if (this.isUserInternal) {
+            this.embedPowerBIReportInternal();
+          }
+          else if (this.isChildCustomerSelected) {
+            this.embedPowerBIReportChild();
+          } else {
+            this.embedPowerBIReport();
+          }
+        }
+      }
+    ));
+
 
     if (callback) {
       callback();
@@ -439,10 +401,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   public embedPowerBIReportInternal(): void {
-    const customerId = this.isInternalRoleSelected ? '' :
-      this.isChildCustomerSelected ?
-        this.stateService.effectiveChildCustomerId :
-        this.stateService.effectiveParentCustomerId;
+    const customerId = this.isInternalRoleSelected? '' : this.stateService.effectiveChildCustomer.id.toString();
     this.subscriptions.push(this.reportsService
       .getInternalEmbedReport(customerId, this.reportIdForTab, this.role)
       .pipe(take(1))
@@ -456,6 +415,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
+          console.log(customerId);
           this.showError = true;
           console.error('Get Embed Report Error:', error);
         }
@@ -464,7 +424,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
 
   public embedPowerBIReportChild(): void {
     this.subscriptions.push(this.reportsService
-      .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomerId, this.reportIdForTab)
+      .getChildEmbedReport(this.user.customerCTidv1, this.stateService.effectiveChildCustomer.id.toString(), this.reportIdForTab)
       .pipe(take(1))
       .subscribe(
         (embedReport: EmbedReportViewModel) => {
@@ -542,6 +502,14 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         this.setTokenExpirationListener(-1);
       }, timeout));
     }
+  }
+
+  public sendMarketingEmail(tabName: string){
+    this.subscriptions.push(this.internalNotificationService.sendRequestPremium(tabName).subscribe(() => {
+    },
+    (error) => {
+      this.errorService.navigateToErrorPage('Error sending premium account request');
+    }));
   }
 
   public async routeChange(tabName: string): Promise<any> {

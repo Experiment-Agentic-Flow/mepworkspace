@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/estimate/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/estimate/data-access/**/*.ts",
+          "libs/hcui/takeoff/estimate/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/estimate/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/estimate/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/estimate/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-takeoff-estimate-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

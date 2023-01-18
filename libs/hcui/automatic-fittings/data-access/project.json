@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/automatic-fittings/data-access",
   "sourceRoot": "libs/hcui/automatic-fittings/data-access/src",
   "prefix": "mep",
   "targets": {

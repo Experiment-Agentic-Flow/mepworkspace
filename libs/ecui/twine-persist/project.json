@@ -1,5 +1,4 @@
 {
-  "root": "libs/ecui/twine-persist",
   "sourceRoot": "libs/ecui/twine-persist/src",
   "projectType": "library",
   "prefix": "mep",

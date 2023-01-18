@@ -26,16 +26,16 @@ describe(ItemFormGrandRowComponent.name, () => {
   let fixture: ComponentFixture<ItemFormGrandRowComponent>;
   const testUnitCost = 12345;
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const createComponentStub = <any>{};
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ItemFormGrandRowComponent],
       imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemFormGrandRowComponent);

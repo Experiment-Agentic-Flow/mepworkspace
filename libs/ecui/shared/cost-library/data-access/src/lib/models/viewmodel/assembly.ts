@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { Wbs as WbsVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../assemblyMember';
 import { AssemblyDto } from '../assembly';
@@ -111,7 +111,8 @@ export class Assembly {
     if(this.wbses) {
       Object.keys(this.wbses).forEach(key => {
         const wbsItem = this.wbses[key];
-        dto.workBreakDownIds[key] = wbsItem.id;
+        if (wbsItem)
+          dto.workBreakDownIds[key] = wbsItem.id;
       });
       return dto;
     }

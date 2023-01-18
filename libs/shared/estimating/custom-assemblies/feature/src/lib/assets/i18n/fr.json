@@ -24,7 +24,13 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
-    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\""
+    "folderMovedSuccess": "Le dossier a bien été déplacé.",
+    "folderMovedFailure": "Le dossier n'a pas été déplacé. Deux dossiers racine et deux dossiers enfants sous le même dossier parent ne sont pas autorisés à porter le même nom.",
+    "viewAssemblyInFolder": "Affichage des assemblages dans le dossier \"{{folder}}\"",
+    "duplicateButtonTooltip": "Dupliquer l'assemblage",
+    "duplicateButtonDisabledTooltip": "Sélectionner l'assemblage à dupliquer",
+    "editButtonDisabledTooltip": "Sélectionner un assemblage à modifier",
+    "editButtonTooltip": "Modifier un assemblage"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Description de l'élément",
@@ -33,10 +39,17 @@
     "qty": "Qté",
     "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
     "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+    "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
     "deleteButtonTooltip": "Supprimer l'article",
     "deleteButtonDisabledTooltip": "Sélectionner l'article à supprimer",
     "successDeleteItem": "L'article a été supprimé de l'assemblage",
     "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage"
+  },
+  "assembliesBuilder": {
+    "closeDialogTitle": "Quitter?",
+    "closeDialogMessage": "Votre travail ne sera pas enregistré",
+    "closeDialogLeaveButton": "Oui, quitter",
+    "closeDialogStayButton": "Rester"
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",
@@ -81,8 +94,7 @@
     "invalidFolderName": "Vous avez saisi un nom invalide",
     "uniqueFolderNameRequired": "Un nom de dossier unique est requis"
   },
-  "folderTree": {
-    "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
-  },
-  "noDataText": "Il n'y a pas d'articles à afficher."
+  "noDataText": "Il n'y a pas d'articles à afficher.",
+  "deleteConfirmButtonText": "Supprimer",
+  "deleteCancelButtonText": "Annuler"
 }

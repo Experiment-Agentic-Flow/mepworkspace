@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/application-settings/feature",
   "sourceRoot": "libs/shared/application-settings/feature/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application-settings/feature/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-application-settings-feature"
-      ]
+      "outputs": ["testreports/shared-application-settings-feature"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:feature"
-  ]
+  "tags": ["scope:shared", "type:feature"]
 }

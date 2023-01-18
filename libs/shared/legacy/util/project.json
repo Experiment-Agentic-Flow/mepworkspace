@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/legacy/util",
   "sourceRoot": "libs/shared/legacy/util/src",
   "prefix": "mep",
   "targets": {

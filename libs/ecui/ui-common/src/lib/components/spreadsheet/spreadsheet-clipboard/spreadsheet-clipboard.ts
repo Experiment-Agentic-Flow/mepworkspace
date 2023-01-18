@@ -223,9 +223,9 @@ export class SpreadsheetClipboard {
           this.clipboardAsText = data;
         }
       }
-    }).catch(() => { 
+    }).catch((e) => { 
       // Uncomment when you need it
-      //console.log(e);
+      console.log(e);
     });
   }
 }

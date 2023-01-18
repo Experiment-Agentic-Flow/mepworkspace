@@ -10,7 +10,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { of } from 'rxjs';
 import { ViewCostLibrariesComponent } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
 import { SystemlevelTablesComponent } from '../../components/systemlevel-tables/systemlevel-tables.component';
@@ -56,8 +55,8 @@ describe(LibrariesComponent.name, () => {
     updateWbsType() { }
   };
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         LibrariesComponent,
         CostLibrariesComponent,
@@ -91,7 +90,7 @@ describe(LibrariesComponent.name, () => {
         { provide: CostLibraryConfig, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(LibrariesComponent);

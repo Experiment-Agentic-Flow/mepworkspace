@@ -16,6 +16,7 @@ describe('Annotations Selectors', () => {
         isAnnotationScaleUpdated: false,
         annotationsSaved: {
           annotationGroupIds: [],
+          replacedAnnotationGroups: [],
           correlationId: '',
         },
         isCloneAndUnlinkAnnotationsComplete: true,
@@ -24,14 +25,17 @@ describe('Annotations Selectors', () => {
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
+        isMeasurementReportInProgress: false,
+        currentAdderOrElevationValue: 37.25
       } as AnnotationsState,
     };
   });
 
   describe('Annotation Selectors', () => {
     it('getAnnotationsSaved should return annotationsSaved', () => {
-      const annotationsSaved = {
+      const annotationsSaved: AnnotationsState['annotationsSaved'] = {
         annotationGroupIds: ['group1-id', 'group2-id'],
+        replacedAnnotationGroups: [],
         correlationId: 'correlation-id',
       };
       storeState.annotations.annotationsSaved = annotationsSaved;
@@ -42,6 +46,11 @@ describe('Annotations Selectors', () => {
     it('getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value', () => {
       const result = annotationsQuery.getIsAnnotationGroupUpdated(storeState);
       expect(result).toBe(true);
+    });
+
+    it('getcurrentAdderOrElevationValue() should return the current adder or elevation value', () => {
+      const result = annotationsQuery.getcurrentAdderOrElevationValue(storeState);
+      expect(result).toBe(37.25);
     });
 
     it('getIsAnnotationGroupDeletedSuccess() should return isAnnotationGroupDeleted value', () => {
@@ -125,8 +134,13 @@ describe('Annotations Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it('getIsEstimationFilteringToggled() should return isEstimationFilteringToggled value', () => {
+    it('getIsEstimatingFilteringEnabled() should return isEstimationFilteringToggled value', () => {
       const result = annotationsQuery.getIsEstimatingFilteringEnabled(storeState);
+      expect(result).toBe(false);
+    });
+
+    it('getIsMeasurementReportInProgress() should return isMeasurementReportInProgress value', () => {
+      const result = annotationsQuery.getIsMeasurementReportInProgress(storeState);
       expect(result).toBe(false);
     });
   });

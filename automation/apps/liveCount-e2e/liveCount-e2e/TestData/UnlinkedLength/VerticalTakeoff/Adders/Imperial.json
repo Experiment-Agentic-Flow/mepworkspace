@@ -2,7 +2,7 @@
   {
     // Scenario : Draw unlinked 3 segment run with adders - Imperial
     "adders": "10.5",
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -10,5 +10,8 @@
     "totalLength": "38.92 ft",
     "totalSegments": "3 of 3",
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com"
+  },
+  {
+    "totalLength": "138.92 ft"
   }
 ]

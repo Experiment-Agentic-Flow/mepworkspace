@@ -30,7 +30,7 @@ export class OrchestrationEffects {
         ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
         tap((action: any) => {
             let selectedNavMenu: string;
-            this.userAppSettingManager?.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
+            this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue) => {
               selectedNavMenu = userDataModelValue.selectedNavMenu;
             });
             if(selectedNavMenu && selectedNavMenu !== ROUTE_PATHS.DRAWINGS) {

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/estimating/estimates/data-access",
   "sourceRoot": "libs/shared/estimating/estimates/data-access/src",
   "prefix": "mep",
   "targets": {

@@ -44,7 +44,8 @@
 
 /* When the checkbox is disabled, add a gray background */
 .cb-div input:disabled ~ .checkmark {
-    background-color: $col_gray_light;
+    opacity: 0.3333;
+    background-color: #375D9A;
     cursor: default;
 }
 

@@ -43,6 +43,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void GivenTheEstimatorCreatedAProject()
     {
       _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
     }
 
     [When(@"the estimator click create estimate,enter valid data and click on create button")]
@@ -97,6 +98,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void GivenTheEstimatorHasCreatedAnEstimateInAProject()
     {
       _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
     [When(@"the estimator click on the estimate in the grid and click on edit icon")]
@@ -116,7 +118,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Updated estimate details are displayed in estimate overview page grid")]
     public void ThenUpdatedEstimateDetailsAreDisplayedInEstimateOverviewPageGrid()
     {
-      bool value = _estimatesPage.IsEstimateDisplayedInGrid(createEstimateName);
+      _estimatesPage.IsEstimatesPageVisible();
+      bool value = _estimatesPage.IsEstimateDisplayedInGrid(editEstimateName);
       Assert.True(value);
       _projectHelper.DeleteAllProjects();
     }

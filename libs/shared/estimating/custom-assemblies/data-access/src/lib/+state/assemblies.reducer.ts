@@ -21,6 +21,7 @@ export interface AssembliesState {
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isAssemblyMoved: boolean;
+  isCreatorInitialized: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -37,7 +38,26 @@ export const initialState: AssembliesState = {
   topazItems: [],
   isSpinnerVisible: false,
   isAssemblyMoved: false,
+  isCreatorInitialized: false,
 };
+
+function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
+  const children = folders.filter((obj) => {
+    return obj.parentId === folderId;
+  });
+  return children;
+}
+
+function updateFolderPathChildren(movedFolder: AssemblyFolder, folders: AssemblyFolder[]) {
+  const childrenFolders = getChildren(movedFolder.id, folders);
+  childrenFolders.forEach((childFolder) => {
+    let updatedChildFolder = { ...childFolder };
+    let index = folders.findIndex((item) => item.id === childFolder.id);
+    updatedChildFolder.path = movedFolder.path + '/' + childFolder.folderName;
+    folders.splice(index, 1, updatedChildFolder);
+    return updateFolderPathChildren(updatedChildFolder, folders);
+  });
+}
 
 const assembliesReducer = createReducer(
   initialState,
@@ -47,6 +67,7 @@ const assembliesReducer = createReducer(
       folders: action.folders,
     };
   }),
+
   on(AssembliesActions.loadFoldersSuccess, (state, action) => {
     //Take latest folders information from the service
     //Concat new data to existing state data
@@ -98,26 +119,56 @@ const assembliesReducer = createReducer(
     saveFolderStatus: FolderStatusMode.Pending,
     isSpinnerVisible: false,
   })),
+  on(AssembliesActions.moveFolder, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.moveFolderSuccess, (state, action) => {
+    const updatedFolders = state.folders.map((folder) =>
+      folder.id === action.movedFolder.id
+        ? { ...folder, parentId: action.movedFolder.parentId, path: action.movedFolder.path }
+        : folder
+    );
+    updateFolderPathChildren(action.movedFolder, updatedFolders);
+    return {
+      ...state,
+      folders: updatedFolders,
+      selectedFolder: action.movedFolder,
+      isSpinnerVisible: false,
+    };
+  }),
+  on(AssembliesActions.moveFolderFailure, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
-  })),
-  on(AssembliesActions.unloadFolders, (state, action) => ({
-    ...state,
-    folders: state.folders.filter((obj) => {
-      return obj.parentId !== action.parentFolderId;
-    }),
   })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
     topazItems: [],
+    isSpinnerVisible: true,
+  })),
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+    isCreatorInitialized: true,
+  })),
+  on(AssembliesActions.loadAssemblyItemsFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
     topazItems: [],
     selectedAssembly: null,
+  })),
+  on(AssembliesActions.createAssemblySuccess, (state) => ({
+    ...state,
+    isCreatorInitialized: true,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
     let deletedFolders = new Array<string>();
@@ -147,6 +198,7 @@ const assembliesReducer = createReducer(
       ...state,
       folders: [...stateFolders],
       selectedFolder: null,
+      selectedAssembly: null,
     };
   }),
   on(AssembliesActions.selectFolder, (state, action) => ({
@@ -215,11 +267,17 @@ const assembliesReducer = createReducer(
     ...state,
     isAssemblyMoved: true,
     isSpinnerVisible: false,
+    //destination folder for the selected dragged assembly will not be opened, selection is cancelled
+    selectedAssembly: null,
   })),
   on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
     ...state,
     isAssemblyMoved: false,
     isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.clearInMemoryDatabase, (state) => ({
+    ...state,
+    isCreatorInitialized: false,
   }))
 );
 

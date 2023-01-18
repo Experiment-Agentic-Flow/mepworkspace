@@ -18,9 +18,13 @@ import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
+  const aptrinsicStub = <any>{
+    aptrinsicTrack(e, o) {},
+  };
 
   beforeEach(() => {
     const estimatesFacade = MockService(EstimatesFacade);
@@ -59,6 +63,7 @@ describe('EstimatesEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
         {
@@ -263,6 +268,19 @@ describe('EstimatesEffects', () => {
         hot('-a', { a: EstimateActions.createEstimateFailure({ error: 'error' }) })
       );
       expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
+    });
+
+    it('should call aptrinsicTrack()', () => {
+      const serviceStub = TestBed.inject(EstimateDataService);
+      const subject = TestBed.inject(EstimatesEffects);
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const createdEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
+      spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
+
+      actions$ = of(EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' } }));
+      subject.createEstimate$.subscribe();
+
+      expect(aptrinsicSpy).toHaveBeenCalled();
     });
   });
 

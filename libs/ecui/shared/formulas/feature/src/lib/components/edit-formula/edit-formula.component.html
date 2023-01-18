@@ -1,6 +1,6 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl">
 
-  <div id="libraries-title" class="row w-100 m-0">
+  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
     <combo-title title="{{tl('editFormula.title')}}" isVisibleSearchIcon="true" style="width: 100%">
     </combo-title>
   </div>
@@ -111,10 +111,7 @@
             [moreMenuItems]= "moreVariableMenuItems"
             (onMoreMenuItem)="moreMenuSelectedOnVariable($event)"
             (onRowOrderChange) ="onVariablesRowOrderChange()"
-            leftIcon= "empty-variable-member.svg"
-            emptyTableTitle= "{{ tl('editFormula.emptyCard.noVariable1') }}"
-            emptyTableMessage= "{{ tl('editFormula.emptyCard.noVariable2') }}"
-            [iconSize]="'120px'"
+            [emptyStateData]="emptyStateData"            
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
             [notSortable]="true"            

@@ -29,7 +29,7 @@ export class AppPage {
   computeUrl(
     accessToken: string,
     page?: string,
-    productType?: string,
+    openMode?: string,
     trimbleId?: string,
     editMode?: string,
     discipline?:string,
@@ -39,7 +39,7 @@ export class AppPage {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
     url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
-    url += productType ? 'openmode=' + productType + '&' : this.stringEmpty;
+    url += openMode ? 'openmode=' + openMode + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId + '&' : this.stringEmpty;
     url += editMode ? 'editmode=' + editMode + '&' : this.stringEmpty;   
     url += discipline ? 'discipline=' + discipline + '&' : this.stringEmpty;
@@ -182,6 +182,13 @@ export class AppPage {
     return (await this.getProductLines()).nth(index).locator('.dx-item').first();
   }
 
+  async getProductLineByName(name: any) {
+  return  (await this.getProductLines())
+      .locator('.dx-item', {
+        has: this.page.locator('.dx-item-content').locator('span', {hasText:name}),
+      });
+  }
+
   async getSelectedProductLine() {
     return await this.waitForLocator('.selected-tree-item');
   }
@@ -247,6 +254,20 @@ export class AppPage {
     await firstProperty.click();
   }
 
+  async selectFirstProductLineFromManufacturer(nameOfManufacturer: string) {
+    const firstProductLine = await this.getProductLineByName(this.createExactMatch(nameOfManufacturer));
+      await firstProductLine.click();
+
+      const firstProductLineSubcategory = await this.getProductLineSubcategory(0);
+      await firstProductLineSubcategory.click();
+  }
+
+  async selectFirstElementDimensionProperties(noOfProperties: number) {
+    for (let i = 0; i < noOfProperties; i++) {
+      await this.selectFirstPropertyOfColumn(i);
+    }
+  }
+
   async selectProperties(noOfProperties: number) {
     const firstProductLine = await this.getProductLine(0);
     await firstProductLine.click();
@@ -254,9 +275,7 @@ export class AppPage {
     const firstProductLineSubcategory = await this.getProductLineSubcategory(0);
     await firstProductLineSubcategory.click();
 
-    for (let i = 0; i < noOfProperties; i++) {
-      await this.selectFirstPropertyOfColumn(i);
-    }
+    await this.selectFirstElementDimensionProperties(noOfProperties);
   }
 
   async getPropertyTextbox(index: number) {
@@ -280,5 +299,10 @@ export class AppPage {
 
   async getError() {
     return await this.waitForLocator('.alert-dismissible.error');
+  }
+
+  // placeholder text
+  async getPlaceholderText(index:number) {
+    return (await this.waitForLocator('.properties-table .dx-empty-message')).nth(index);
   }
 }

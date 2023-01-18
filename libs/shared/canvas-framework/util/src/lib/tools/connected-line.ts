@@ -3,7 +3,7 @@ import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
@@ -466,9 +466,14 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   undoInRun() {
     if (this.lines.length < 2) {
-      const isExternal = !Boolean(ActiveTool.tool.takeoffId);
-      // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
-      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+      if (this.additionStarts > 0 || (this.additionStarts === 0 && this.lines.length === 0)) {
+        // Cancel on last undo when adding to run
+        const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+        this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+      } else {
+        // Restart the run
+        this.resetRun();
+      }
       return;
     }
 
@@ -478,21 +483,48 @@ export default class ConnectedLineTool extends AnnotationTool {
     ObjectUtils.destroy(lastCircle);
 
     this.lineInProgress = this.objectsToSave.pop();
+    if (this.lineInProgress) {
+      this.options.ordinal = this.options.ordinal - 2;
 
-    this.options.ordinal = this.options.ordinal - 2;
+      ActiveRun.run = this.objectsToSave;
 
-    ActiveRun.run = this.objectsToSave;
+      CallbackInvoker.invoke({
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+      });
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-      type: 'notify',
-      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+      const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
+      this.options.elevation = newLastCircle.elevation;
+
+      this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
+    }
+  }
+
+  resetRun() {
+    this.objectsToSave.forEach((obj, index) => {
+      if (ActiveTool.tool.isAddition) {
+        if (index === this.additionStarts - 1) {
+          const endConnection = obj.connections.find((c) => c.attach === 'start');
+          obj.removeConnection(endConnection.line.id);
+        } else if (index > this.additionStarts - 1) {
+          ObjectUtils.destroy(obj);
+        }
+      } else {
+        ObjectUtils.destroy(obj);
+      }
     });
 
-    const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
-    this.options.elevation = newLastCircle.elevation;
+    this.removeLineInProgress();
+    this.canvas.requestRenderAll();
 
-    this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
+    this.additionStarts = 0;
+    this.checkedDetailScale = false;
+    this.isoLengthEntries.length = 0;
+    this.lines.length = 0;
+    this.lineInProgress = null;
+    this.objectsToSave.length = 0;
+    this.runStarted = false;
   }
 
   resetToolState() {

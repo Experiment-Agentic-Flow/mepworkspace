@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/legacy/picklist/feature",
   "sourceRoot": "libs/hcui/legacy/picklist/feature/src",
   "prefix": "mep",
   "targets": {

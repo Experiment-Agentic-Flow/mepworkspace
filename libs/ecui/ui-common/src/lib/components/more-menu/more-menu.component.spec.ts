@@ -10,14 +10,14 @@ describe(MoreMenuComponent.name, () => {
   let component: MoreMenuComponent;
   let fixture: ComponentFixture<MoreMenuComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, HttpClientModule, TranslocoTestingModule],
       declarations: [MoreMenuComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MoreMenuComponent);

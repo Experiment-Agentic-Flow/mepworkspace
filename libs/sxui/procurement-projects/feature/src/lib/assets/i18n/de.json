@@ -67,6 +67,9 @@
           "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
           "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
         }
+      },
+      "grouping": {
+        "noSupplier": "Kein Lieferant"
       }
     }
   },
@@ -78,5 +81,16 @@
   "accountProjectId": "Buchhaltung Projekt-ID",
   "editProjectTooltip": "Projekt bearbeiten",
   "orders":"Bestellungen",
-  "order":"Bestellung"
+  "order":"Bestellung",
+  "createBomDialog": {
+    "assignToPoject": "Assign to Project",
+    "bomFormat": "BOM Format",
+    "costCode": "Cost Code",
+    "enteringPlaceholder": "Entering...",
+    "typeToFilterPlaceholder": "Type to filter...",
+    "dragFileText": "Drag files or browse to upload.",
+    "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
+    "createBom": "Create BOM",
+    "cancel": "Cancel"
+  }
 }

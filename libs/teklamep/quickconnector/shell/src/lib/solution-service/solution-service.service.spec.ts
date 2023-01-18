@@ -75,6 +75,14 @@ describe('SolutionService', () => {
     });
   });
 
+  it('getSolutions saddle - throw errow', () => {
+    spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(SolutionServiceMocks.inputMultipleNodesSaddle);
+    spyOn(httpClient, 'post').and.returnValue(throwError({ error: 'Dummy-Error' }))
+    service.getSolutions().subscribe(solutions => {
+      expect(solutions.length).toBe(0)
+    });
+  });
+
   it('getSolutions', () => {
     spyOnProperty(UserConfig, 'GetDtoNodeJson').and.returnValue(SolutionServiceMocks.inputSingleNode);
     spyOn(httpClient, 'post').and.returnValue(

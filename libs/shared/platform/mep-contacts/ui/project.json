@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-contacts/ui",
   "sourceRoot": "libs/shared/platform/mep-contacts/ui/src",
   "prefix": "mep",
   "targets": {

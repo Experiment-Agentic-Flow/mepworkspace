@@ -1,12 +1,12 @@
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
 import { takeWhile, filter, take, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ItemManagerFeatureConfig } from '../../config/item-manager-feature.config';
 
 @Component({
   selector: 'mep-item-manager',
@@ -39,7 +39,8 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    @Inject(ItemManagerFeatureConfig) private itemManagerFeatureConfig: ItemManagerFeatureConfig,
   ) {
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(filter((breadcrumbs) => !!breadcrumbs));
@@ -54,14 +55,14 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.navDataItems = [
       {
         path: '/mycontent',
-        name: this.translocoService.translate('sidebar.itemLibrary'),
+        name: this.translocoService.translate('itemManagerFeature.sidebar.itemLibrary'),
         area: AreaType.ItemLibrary,
         childElements: [],
         identifier: 'item-library',
       },
       {
         path: 'favorites',
-        name: this.translocoService.translate('sidebar.favoriteLists'),
+        name: this.translocoService.translate('itemManagerFeature.sidebar.favoriteLists'),
         area: AreaType.FavoriteLists,
         childElements: [],
       },
@@ -73,14 +74,16 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(([companySettings, accessCraftTableEnabled]) => {
-        if (
-          accessCraftTableEnabled  &&
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.selectedIndustries.some(x => x === DiscriminatorIndustry.Electrical)
-        ) {
+        const regions =  this.itemManagerFeatureConfig.regionsIndustriesConfig.regions;
+        const industries =  this.itemManagerFeatureConfig.regionsIndustriesConfig.industries;
+        const allIndustries = [industries, companySettings.selectedIndustries];
+         //checked if selectedIndustries contains the industries accepted by the application
+        const industriesResult = allIndustries.reduce((a, b) => a.filter(c => b.includes(c)));
+
+        if (accessCraftTableEnabled && regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
           this.navDataItems.push({
             path: '/assemblies',
-            name: this.translocoService.translate('sidebar.assemblyLibrary'),
+            name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),
             area: AreaType.FavoriteLists,
             childElements: [],
           });

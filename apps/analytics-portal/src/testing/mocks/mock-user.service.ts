@@ -21,6 +21,8 @@ import { Observable, of } from 'rxjs';
 import { UserInformationModel } from '../../../src/app/models/user-information-model';
 import { UserInformationWrapper } from '../../../src/app/models/user-information-wrapper';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
+import { CustomClaim } from '../../app/models/requests/custom-claim';
+import { AuthorizationSession } from '../../app/models/responses/authorization-session';
 import { MockFactory } from '../mock-factory';
 
 @Injectable({
@@ -64,5 +66,10 @@ export class MockUserService {
 
   public postUpdateTerms(appId: string, tosAccepted: boolean, tosVersion: string): Observable<string> {
     return of('');
+  }
+
+  public addClaim(claims: CustomClaim[]): Observable<AuthorizationSession>{
+    const ret = {} as AuthorizationSession;
+    return of(ret);
   }
 }

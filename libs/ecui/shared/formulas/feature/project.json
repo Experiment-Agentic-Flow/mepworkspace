@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/formulas/feature",
   "sourceRoot": "libs/ecui/shared/formulas/feature/src",
   "prefix": "twineworkspace",
   "targets": {

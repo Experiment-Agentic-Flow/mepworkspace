@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/twineui/formula-engine/feature",
   "sourceRoot": "libs/ecui/twineui/formula-engine/feature/src",
   "prefix": "twineworkspace",
   "targets": {

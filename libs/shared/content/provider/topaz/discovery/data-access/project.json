@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/content/provider/topaz/discovery/data-access",
   "sourceRoot": "libs/shared/content/provider/topaz/discovery/data-access/src",
   "prefix": "mep",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/content/provider/topaz/discovery/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/provider/topaz/discovery/data-access/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-provider-topaz-discovery-data-access"
-      ]
+      "outputs": ["testreports/shared-content-provider-topaz-discovery-data-access"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:data-access"
-  ]
+  "tags": ["scope:shared", "type:data-access"]
 }

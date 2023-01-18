@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, AfterViewChecked, AfterViewInit, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Variable, JsonPatch, Formula, FormulaDto, FormulaMetaData, FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
@@ -8,7 +7,7 @@ import { ColumnInfo, DataType, FieldUtils, TranslationLanguageChanged, ValueToTe
 import { Guid } from 'guid-typescript';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
+import { AutoCompleteComponent, EmptyStateData, TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 //import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
@@ -22,6 +21,8 @@ import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-acc
 import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaDto, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({
   selector: 'twineworkspace-edit-formula',
@@ -54,7 +55,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   selectedVariable: Variable;
   selectedVariableIsNew = false;
   editVariableId = "variable";
-
+  emptyStateData: EmptyStateData;
   isVariableAddDisabled = false;
   nameMax = FormulaDto.constraints.name.maxLength;
   deleteDefinedVariable: Variable;
@@ -62,21 +63,29 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   units: UnitWithCode[];
   private translationLanguageChanged: TranslationLanguageChanged;
   private variableUtilities: VariableUtilities;
-
+  showTitleInTitleBar = true;
+  
   constructor(
-    //private readonly unitsFacade: UnitsFacade,
     private readonly unitRepository: UnitRepository,
     private readonly formulaRepository: FormulaRepository,
     private readonly formulaEngineManager: FormulaEngineManager,
     private translation: TranslocoService,
-    //private formulaService: FormulaService,
+    private titleBarService: TitleBarService,
     private route: ActivatedRoute)
   {
-    //this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
-
     this.variableUtilities = new VariableUtilities(translation);
-      this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-      this.focusHelper = new FocusHelper()
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.focusHelper = new FocusHelper();
+    this.initializeEmptyState();
+    this.setupTitleBarItem();
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("editFormula.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
   }
 
   onVariableCheckbox() {
@@ -133,7 +142,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.createColumnInfos();
     this.loadVariableMoreMenuItems();
     this.setBreadcrumbs();
-  }
+    this.initializeEmptyState();
+    this.setupTitleBarItem();
+    }
 
   loadVariableMoreMenuItems() {
     this.moreVariableMenuItems.clear();
@@ -231,9 +242,18 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
+    this.titleBarService.clear();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
+
+  initializeEmptyState() {
+    this.emptyStateData = new EmptyStateData();
+    this.emptyStateData.icon = "empty-variable-member.svg";
+    this.emptyStateData.title = this.translation.translate("editFormula.emptyCard.noVariable1");
+    this.emptyStateData.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+  }  
+
 
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
@@ -480,10 +500,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
         this.translation.translate('costLibrary.deleteVariableModalPopup.' + messageKey)
       ];
 
-      data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText)
-      });
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', { keywordToType: keywordToType });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');

@@ -1,0 +1,8 @@
+<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews">
+  <twineworkspace-labeq-creworfleet 
+  [crewOrFleet]="crew"
+  [labEqType]="labEqType"
+  [tradesOrPieces]="trades"
+  (updateCrewFleet)="onUpdateCrew($event)"
+  ></twineworkspace-labeq-creworfleet>
+</div>
