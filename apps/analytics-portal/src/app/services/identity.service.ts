@@ -141,6 +141,7 @@ export class IdentityService {
           this.stateService.setEffectiveRole(null);
           this.stateService.setEffectiveParentCustomer(null);
           this.stateService.setEffectiveChildCustomer(null);
+          this.stateService.setSettingClaims(false);
           this.toastService.error('Error setting company.');
         }
       )
