@@ -1,0 +1,53 @@
+@import 'theme.scss';
+
+::ng-deep .replace-size-select .dx-overlay-wrapper {
+  z-index: 12365;
+  line-height: 21px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+::ng-deep div.dx-overlay-wrapper {
+  z-index: 1600 !important;
+}
+
+.dx-selectbox {
+  & div.dx-overlay-wrapper {
+    white-space: normal;
+
+    & .dx-list-item-selected {
+      background-color: $col_white;
+      color: $col_blue;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    & .dx-list-item.dx-state-hover:not(.dx-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
+}
+
+.dx-selectbox.dx-selectbox-focused:not(.dx-selectbox-opened):not(.ignore-overrides) > .dx-selectbox-container {
+  box-shadow: none;
+}
+
+.dx-selectbox .dx-selectbox-container {
+  border-radius: 0px;
+}
+
+::ng-deep .dx-placeholder {
+  color: #999 !important;
+  font-family: 'Open Sans', Arial, sans-serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 14px !important;
+}

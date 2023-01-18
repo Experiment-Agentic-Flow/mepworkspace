@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
@@ -16,6 +16,7 @@ import { ScalesService } from '../../services/scales.service';
   styleUrls: ['./create-workspace-popup.component.scss'],
 })
 export class CreateWorkspacePopupComponent implements OnInit {
+  @ViewChild('createWorkspaceNameInput') createWorkspaceNameInput: ElementRef;
   workspace: any;
   scales$: Observable<Scale[]>;
   scalesData$: Observable<Scale[]>;
@@ -151,5 +152,9 @@ export class CreateWorkspacePopupComponent implements OnInit {
         })
       );
     }
+  }
+
+  onShown() {
+    this.createWorkspaceNameInput.nativeElement.select();
   }
 }

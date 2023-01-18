@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/platform/mep-contacts/data-access",
   "sourceRoot": "libs/shared/platform/mep-contacts/data-access/src",
   "prefix": "mep",
   "targets": {

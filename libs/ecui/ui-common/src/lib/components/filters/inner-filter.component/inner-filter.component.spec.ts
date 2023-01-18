@@ -22,8 +22,8 @@ describe(InnerFilterComponent.name, () => {
     let component: InnerFilterComponent;
     let fixture: ComponentFixture<InnerFilterComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
           imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
           declarations: [
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
@@ -31,7 +31,7 @@ describe(InnerFilterComponent.name, () => {
             ]
         })
         .compileComponents();
-      }));
+      });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(InnerFilterComponent);
@@ -190,8 +190,8 @@ describe(InnerFilterComponent.name + ' - condition', () => {
   let component: InnerFilterComponent;
   let fixture: ComponentFixture<InnerFilterComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
           CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
@@ -199,7 +199,7 @@ describe(InnerFilterComponent.name + ' - condition', () => {
         ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(InnerFilterComponent);

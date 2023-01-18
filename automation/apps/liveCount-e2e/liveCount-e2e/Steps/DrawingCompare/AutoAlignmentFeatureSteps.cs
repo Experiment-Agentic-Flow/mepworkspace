@@ -1,0 +1,97 @@
+using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData.DrawingCompare.Common;
+using MEP.automation.core.Helpers;
+using MEP.automation.drawingCompare.Helper;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace liveCount_e2e.Steps.DrawingCompare
+{
+  [Binding]
+  internal class AutoAlignmentFeatureSteps
+  {
+    //Coordinate Data
+    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+
+    //Annotation Properties Data - Common
+    DrawingCompareCommon drawingCompareCommon = JsonConvert.DeserializeObject<List<DrawingCompareCommon>>(File.ReadAllText(@"TestData/DrawingCompare/Common/Common.json"))[0];
+
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private DrawingCompareHelper _drawingCompareHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private WaitHelper _waitHelper;
+
+    public AutoAlignmentFeatureSteps
+  (
+    CanvasAnnotationHelper canvasAnnotationHelper,
+    CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+    CanvasDrawingDropdownHelper canvasDrawingDropdownHelper,
+    CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    DrawingCompareHelper drawingCompareHelper,
+    LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+    WaitHelper waitHelper
+  )
+    {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _drawingCompareHelper = drawingCompareHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _waitHelper = waitHelper;
+    }
+
+    [When(@"the estimator performs a drawing compare with auto alignment")]
+    public void WhenTheEstimatorPerformsADrawingCompareWithAutoAlignment()
+    {
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
+    }
+
+    [Then(@"the estimator validates the first drawing used in compare obtains _old prefix")]
+    public void ThenTheEstimatorValidatesTheFirstDrawingUsedInCompareObtains_OldPrefix()
+    {
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
+      Assert.Equal(drawingCompareCommon.oldDrawingName, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
+    }
+
+    [Then(@"the estimator switches to the first drawing used in compare")]
+    public void ThenTheEstimatorSwitchesToTheFirstDrawingUsedInCompare()
+    {
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
+    }
+
+    [When(@"the estimator selects the annotation on resulting compare to drawing")]
+    public void WhenTheEstimatorSelectsTheAnnotationOnResultingCompareToDrawing()
+    {
+      int[] xyCoords = {
+        208,240
+      };
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator selects the annotation on old drawing revision")]
+    public void ThenTheEstimatorSelectsTheAnnotationOnOldDrawingRevision()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+
+  }
+}

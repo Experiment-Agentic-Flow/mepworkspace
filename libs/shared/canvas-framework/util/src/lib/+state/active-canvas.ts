@@ -150,7 +150,6 @@ export default class ActiveCanvas {
 
   static manualAlignStep: ManualAlignStep = null;
 
-  static groupMode = true;
   static nextLinkedView: any = null;
   static activeSelectionGroupId: string;
 

@@ -51,8 +51,8 @@ describe(ChangeHelper.name, () => {
         events$: of()
     };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [
               TranslocoTestingModule
             ],
@@ -61,7 +61,7 @@ describe(ChangeHelper.name, () => {
               { provide: TranslocoService, useFactory: () => translocoServiceStub }
             ]
           }).compileComponents();
-    }));
+    });
 
     it('should work', () => {
         const subject = new MyChangeHelper(TestBed.inject(TranslocoService));

@@ -1,4 +1,5 @@
 
+using System.Threading;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
@@ -30,7 +31,7 @@ namespace MEP.automation.project.Helper
 
     public void CreateProject(string projectName, string urlName = "estimates", ProjectFields projectFields = null)
     {      
-      _projectsPage.WaitUntilSpinnerIsNotVisible();
+      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
 
       _createProjectPopUpPage.EnterProjectName(projectName);
@@ -42,9 +43,15 @@ namespace MEP.automation.project.Helper
       if (_projectFields.Estimator != null) _createProjectPopUpPage.EnterEstimator(projectFields.Estimator);
       if (_projectFields.ProjectManager != null) _createProjectPopUpPage.EnterManager(projectFields.ProjectManager);
       if (_projectFields.InternalId != null) _createProjectPopUpPage.EnterInternalId(projectFields.InternalId);
-      if (_projectFields.AccountId != null) _createProjectPopUpPage.EnterAccountId(projectFields.AccountId);                         
+      if (_projectFields.AccountId != null) _createProjectPopUpPage.EnterAccountId(projectFields.AccountId);
 
-    _createProjectPopUpPage.ClickCreateButton();
+      // Please do not remove this Thread.Sleep, it is necessary and approved to leave
+      Thread.Sleep(100);
+
+      _createProjectPopUpPage.ClickCreateButton();
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();      
+      _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilUrlContains(urlName);
     }
     public void CancelCreateProject(string projectName)
@@ -56,7 +63,8 @@ namespace MEP.automation.project.Helper
     public void EditProject(string projectName, string newProjectName, ProjectFields projectFields = null)
     {
       _projectsPage.WaitUntilProjectNameVisible();
-      _editProjectPopUpPage.WaitForDelay();
+      // Please do not remove this Thread.Sleep, it is necessary and approved to leave
+      Thread.Sleep(200);
       _projectsPage.ClickOnProjectName(projectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilSaveButtonVisible();
@@ -64,11 +72,14 @@ namespace MEP.automation.project.Helper
 
       if (_projectFields.InviteEmail != null)
       {
-        _editProjectPopUpPage.WaitForDelay();
+        // Please do not remove this Thread.Sleep, it is necessary and approved to leave
+        Thread.Sleep(200);
         _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
-        _editProjectPopUpPage.WaitForDelay();
+        // Please do not remove this Thread.Sleep, it is necessary and approved to leave
+        Thread.Sleep(200);
         _editProjectPopUpPage.ClickInviteEmailClear();
-        _editProjectPopUpPage.WaitForDelay();
+        // Please do not remove this Thread.Sleep, it is necessary and approved to leave
+        Thread.Sleep(200);
         _editProjectPopUpPage.EditInviteEmail(projectFields.InviteEmail);
       }     
       WaitAndEditName(newProjectName);
@@ -97,7 +108,7 @@ namespace MEP.automation.project.Helper
     public void DeleteAllProjects()
     {  
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-      _projectsPage.WaitUntilSpinnerIsNotVisible();
+      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
       _projectsPage.WaitUntilProjectNameVisible();
 
@@ -131,13 +142,14 @@ namespace MEP.automation.project.Helper
 
     public void NavigateToProjects()
     {
+      // Please do not remove this Thread.Sleep, it is necessary and approved to leave
+      Thread.Sleep(200);
       _projectsPage.ClickProjectsLink();
       _projectsPage.IsProjectsPageVisible();
     }
 
     private void WaitAndEditName(string newProjectName)
     {
-      _editProjectPopUpPage.ClickName();
       _editProjectPopUpPage.WaitUntilNameExists();
       _editProjectPopUpPage.EditProjectName(newProjectName);
     }

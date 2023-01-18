@@ -11,8 +11,8 @@ describe(ChangeHistoryRowComponent.name, () => {
     let component: ChangeHistoryRowComponent; 
     let fixture: ComponentFixture<ChangeHistoryRowComponent>; 
  
-    beforeEach(waitForAsync(() => { 
-        TestBed.configureTestingModule({ 
+    beforeEach(async() => { 
+      await TestBed.configureTestingModule({ 
             imports: [ 
               FormsModule, 
               RouterTestingModule, 
@@ -24,7 +24,7 @@ describe(ChangeHistoryRowComponent.name, () => {
               { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } } 
             ] 
           }).compileComponents(); 
-    })); 
+    }); 
  
     beforeEach(() => { 
         fixture = TestBed.createComponent(ChangeHistoryRowComponent); 

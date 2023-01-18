@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Draw rectangle annotation using default layer and style - Imperial
-    "annotationType": "CountLinked",
+    "annotationType": "Count",
     "linkedState": "Linked"
   }
 ]

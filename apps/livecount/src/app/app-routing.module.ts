@@ -14,7 +14,7 @@ import {
   InvalidLicenseComponent,
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
@@ -122,7 +122,18 @@ const routes: Routes = [
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'home/login2', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    // this route is used for Classic/CM
+    path: 'home/login',
+    component: MepLoginAuthenticateGuard,
+    canActivate: [MepLoginAuthenticateGuard],
+  },
+  {
+    // this route is used for Anywhere
+    path: 'home/login2',
+    component: MepLoginAuthenticateGuard,
+    canActivate: [MepLoginAuthenticateGuard],
+  },
   {
     path: ROUTE_PATHS.REGION,
     component: RegionSelectionComponent,

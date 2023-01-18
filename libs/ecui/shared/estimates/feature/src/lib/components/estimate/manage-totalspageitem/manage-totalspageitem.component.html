@@ -38,16 +38,12 @@
             (rowClick)="onRowClick($event)"
             (onMoreMenuItem)="invokeCommandOnRow($event)"
             (onRowOrderChange)="rowOrderChange($event)"
-            emptyTableTitle="{{ tl('emptyCard.noMembers1') }}"
-            emptyTableMessage="{{ tl('emptyCard.noMembers2') }}"
-            iconSize="120px"
             [moreMenuItems]= "moreMenuItems"
             [showRowToggleColumn]="true"
             [rowToggleColumnName]="tl('columns.active')"
             [showRowNumberColumn]="true"
             [getRowInfo]="tableGetRowInfo" 
             [showDragVertIcon]="true"          
-            leftIcon="empty-variable-member.svg"
             [notSortable]="true"
           ></twineworkspace-table>
         </div>

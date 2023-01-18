@@ -5,6 +5,7 @@ import {
   RepeatSearchSource,
   SearchResult,
   SearchTemplate,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -221,7 +222,28 @@ describe('AutocountEffects', () => {
     });
   });
 
-  describe('deleteMatches$', () => {
+  describe('deletePatternSearchMatchesFailure$', () => {
+    it('should dispatch loadSearches', () => {
+      actions$ = hot('-a', {
+        a: AutocountActions.deletePatternSearchMatchesFailure({
+          searchId: 'searchId',
+          matches: [],
+          error: 'error',
+        }),
+      });
+
+      autocountFacade.activeDrawingUrl$ = hot('a', { a: 'drawingUrl' });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deletePatternSearchMatchesFailure$).toBeObservable(
+        hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.action.deleteSearchFailed');
+    });
+  });
+
+  describe('deletePatternSearchMatches$', () => {
     it('should dispatch deletePatternSearchMatchesSuccess on success', () => {
       (autocountService.deletePatternMatchResult as jasmine.Spy).and.callFake(() => {
         return of(true);
@@ -230,10 +252,10 @@ describe('AutocountEffects', () => {
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
-      expect(autocountEffects.deleteMatches$).toBeObservable(
+      expect(autocountEffects.deletePatternSearchMatches$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSearchMatchesSuccess('searchId', ['match23']) })
       );
-      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.deleteMatchSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.action.oneOrMoreResultsDeleted');
     });
 
     it('should dispatch deletePatternSearchMatchesFailure on error', () => {
@@ -242,7 +264,7 @@ describe('AutocountEffects', () => {
 
       autocountEffects = TestBed.inject(AutocountEffects);
 
-      expect(autocountEffects.deleteMatches$).toBeObservable(
+      expect(autocountEffects.deletePatternSearchMatches$).toBeObservable(
         hot('-a', {
           a: AutocountActions.deletePatternSearchMatchesFailure({
             searchId: 'searchId',
@@ -250,6 +272,54 @@ describe('AutocountEffects', () => {
             error: 'error',
           }),
         })
+      );
+    });
+  });
+
+  describe('deleteSelectedMatches$', () => {
+    it('should dispatch deletePatternSearchMatches, if there are any selected matches', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: true },
+        { searchId: 's1', className: 'c2', selected: false },
+        { searchId: 's1', className: 'c3', selected: true },
+        { searchId: 's1', className: 'c4', selected: false },
+      ];
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('s1', ['c1', 'c3']) })
+      );
+    });
+
+    it('should dispatch noSelectedMatchesToDelete, if there are no selected matches', () => {
+      const selectedMatches: MatchSelection[] = [
+        { searchId: 's1', className: 'c1', selected: false },
+        { searchId: 's1', className: 'c2', selected: false },
+        { searchId: 's1', className: 'c3', selected: false },
+        { searchId: 's1', className: 'c4', selected: false },
+      ];
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.noSelectedMatchesToDelete() })
+      );
+    });
+
+    it('should dispatch noSelectedMatchesToDelete, if there is no selected search', () => {
+      const selectedMatches: MatchSelection[] = [];
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+      actions$ = hot('-a-|', { a: AutocountActions.deleteSelectedMatches() });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSelectedMatches$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.noSelectedMatchesToDelete() })
       );
     });
   });
@@ -361,12 +431,12 @@ describe('AutocountEffects', () => {
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
-        useExistingSubRegion: true,        
+        useExistingSubRegion: true,
       };
       const repeatSearchSource: RepeatSearchSource = {
         searchId: 'searchId1',
-        name: '_rename_'
-      }
+        name: '_rename_',
+      };
 
       actions$ = hot('-a-|', {
         a: AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options),
@@ -383,17 +453,17 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch rerunSearchFailure on error', () => {
-      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));      
+      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
       const fileUrl = 'fileUrl1';
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
         minimumConfidence: 20,
-        useExistingSubRegion: true,        
+        useExistingSubRegion: true,
       };
       const repeatSearchSource: RepeatSearchSource = {
         searchId: 'searchId1',
-        name: '_rename_'
-      }
+        name: '_rename_',
+      };
 
       actions$ = hot('-a', {
         a: AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options),

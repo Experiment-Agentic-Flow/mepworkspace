@@ -66,11 +66,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     });
   }
 
-  invalidProjectName() {
-    const nameControl = this.projectForm.get('projectName');
-    return nameControl.invalid && this.isFormSubmitted;
-  }
-
   onSubmit(event) {
     this.isFormSubmitted = true;
     if (this.projectForm.invalid) {
@@ -155,7 +150,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   getUsersToAdd(isNewProject: boolean) {
     const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
-    const formUserList = formEmailList.map((email) => ({ email: email, role: ProjectUserRole.ADMIN }));
+    const formUserList = formEmailList.map((email) => ({ email: email, role: ProjectUserRole.USER }));
     if (isNewProject) {
       return formUserList;
     }

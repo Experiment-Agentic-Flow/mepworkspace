@@ -20,23 +20,11 @@ export const initialSearchState: SearchState = {
   searchResults: [],
   selectedSearchResultsKeys: [],
   totalResultsCount: 0,
-  pageNumber: 1
-};
-
-export const defaultSearchResultsState = {
   pageNumber: 1,
-  searchResults: [],
-  selectedSearchResultsKeys: [],
-  totalResultsCount: 0,
-}
+};
 
 const reducer = createReducer<SearchState>(
   initialSearchState,
-  on(SearchActions.clearState, (state, action) => {
-    return {
-      ...initialSearchState,
-    };
-  }),
   on(SearchActions.searchTermUpdated, (state, action) => {
     return {
       ...state,
@@ -68,19 +56,11 @@ const reducer = createReducer<SearchState>(
       isSearching: false,
     };
   }),
-  on(SearchActions.cancelSearch, (state, action) => {
-    return {
-      ...state,
-      ...defaultSearchResultsState,
-      isSearching: false,
-      searchTerm: '',
-    };
-  }),
   on(SearchActions.searchResultsPageChanged, (state, action) => {
     return {
       ...state,
       isSearching: true,
-      pageNumber: action.pageNumber
+      pageNumber: action.pageNumber,
     };
   }),
   on(SearchActions.loadPagedSearchResultsSuccess, (state, action) => {
@@ -112,40 +92,28 @@ const reducer = createReducer<SearchState>(
       selectedSearchResultsKeys: [],
     };
   }),
-  on(SearchActions.cancelSearch, (state, action) => {
-    return {
-      ...state,
-      ...defaultSearchResultsState,
-      isSearching: false,
-      searchTerm: '',
-    };
-  }),
 
-  // Non search actions
-  on(SearchFilterActions.filterCategoriesSelected, SearchFilterActions.filterCategoriesAutoSelected, (state, action) => {
-    return {
-      ...state,
-      ...defaultSearchResultsState,
-      isSearching: false
-    };
-  }),
+  // Combined search & Non search actions
+  on(
+    SearchActions.clearState,
+    SearchActions.searchCancelled,
+    SearchProviderActions.searchProviderSelected,
+    SearchFilterActions.filterCategoriesSelected,
+    (state, action) => {
+      return {
+        ...initialSearchState,
+      };
+    }
+  ),
   on(SearchFilterActions.filterSearch, (state, action) => {
     return {
       ...state,
-      ...defaultSearchResultsState,
-      isSearching: true
-    };
-  }),
-  on(SearchProviderActions.searchProviderSelected, (state, action) => {
-    return {
       ...initialSearchState,
+      isSearching: true,
     };
-  }),
+  })
 );
 
 export function searchReducer(state: SearchState | undefined, action: Action) {
-  return reducer(state, action) ;
+  return reducer(state, action);
 }
-
-
-

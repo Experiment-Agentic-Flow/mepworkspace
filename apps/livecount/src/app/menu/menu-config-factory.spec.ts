@@ -2,7 +2,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuHomeConfig } from './menu-home-config';
-import { MenuOptions } from '@hcworkspace/shared/application/shell/model';
+import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { MenuJobsConfig } from './menu-jobs-config';
 import { menuType } from './menu-type';
 

@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/cost-types/feature",
   "sourceRoot": "libs/ecui/shared/cost-types/feature/src",
   "prefix": "twineworkspace",
   "targets": {

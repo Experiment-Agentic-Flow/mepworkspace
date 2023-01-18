@@ -15,12 +15,12 @@ describe('GetSuggestionsDataSourceComponent', () => {
   let component: GetSuggestionsDataSourceComponent;
   let fixture: ComponentFixture<GetSuggestionsDataSourceComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [SimpleTextInputWithAutoSuggestOptionsComponent,GetSuggestionsDataSourceComponent,SelectedItemDataSourceComponent,KeysDownDirective],
       imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GetSuggestionsDataSourceComponent);

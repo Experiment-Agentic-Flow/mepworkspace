@@ -1222,7 +1222,7 @@ describe('CanvasManager', () => {
       };
 
       canvasManager.setView(viewport);
-      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({scale: 80, x: 1000, y: 500});
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ scale: 80, x: 1000, y: 500 });
     });
   });
 
@@ -1434,9 +1434,9 @@ describe('CanvasManager', () => {
     });
 
     it('should call setView if nextView is not null', (done) => {
-      ActiveCanvas.drawingId = "firstDrawing";
-      const nextView = {a: 2.64, tx: 54, ty: 578};
-      canvasManager.setDrawingView("nextDrawing", nextView);
+      ActiveCanvas.drawingId = 'firstDrawing';
+      const nextView = { a: 2.64, tx: 54, ty: 578 };
+      canvasManager.setDrawingView('nextDrawing', nextView);
       spyOn(canvasManager, 'setView');
 
       ActiveCanvas.backgroundCanvas.backgroundImage = {
@@ -1755,6 +1755,7 @@ describe('CanvasManager', () => {
         expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith(Config.getDefaultScale());
       });
     });
+
     it('should call setIsoMode with false in setDrawingScale', () => {
       const newScale = Config.getDefaultScale();
       newScale.scaleType = ScaleType.NoScale;
@@ -1807,6 +1808,16 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('setDrawingCompareMode', () => {
+    [true, false].forEach((value) => {
+      it(`should set the drawing compare mode state to ${value}`, () => {
+        canvasManager.setDrawingCompareMode(value);
+
+        expect(activeCanvasService.setDrawingCompareMode).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
   describe('togglePointText', () => {
     it('should activate/inactivate pointText mode', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
@@ -1822,6 +1833,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(activeCanvasService.setPointText).toHaveBeenCalledWith(true);
     });
+
     it('should not call bindObjectDecorations ', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => undefined);
       canvasManager.togglePointText(true);
@@ -2778,6 +2790,51 @@ describe('CanvasManager', () => {
         baseStroke: 'black',
         strokeWidth: 1,
         styleId: 'new-style-id',
+        dirty: true,
+      });
+    });
+
+    it(`should not update properties of circles for ${CANVAS_OBJECT_GROUP_TYPE.highlighterLine}`, () => {
+      const circle1 = {
+        id: 'id_1',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: false,
+      };
+      const line = {
+        id: 'id_2',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.line,
+        dirty: false,
+      };
+      const circle2 = {
+        id: 'id_3',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: false,
+      };
+
+      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
+
+      const properties = {
+        groupId: 'test-group-id',
+        radius: 7,
+        strokeWidth: 3,
+        selectedAnnotationIds: [circle1.id, circle2.id],
+      };
+
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circle1).toEqual({
+        id: 'id_1',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
+        dirty: true,
+      });
+      expect(circle2).toEqual({
+        id: 'id_3',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        type: CANVAS_OBJECT_TYPE.circle,
         dirty: true,
       });
     });
@@ -4093,8 +4150,8 @@ describe('CanvasManager', () => {
       expect(getImageSpy).toHaveBeenCalledWith(ImageName.original);
       expect(mockImage.top).toEqual(0);
       expect(mockImage.left).toEqual(0);
-      expect(mockImage.originX).toEqual('left');
-      expect(mockImage.originY).toEqual('top');
+      expect(mockImage.originX).toEqual('center');
+      expect(mockImage.originY).toEqual('center');
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(mockImage);
     });
   });
@@ -4119,8 +4176,8 @@ describe('CanvasManager', () => {
       expect(addImageSpy).toHaveBeenCalledWith(mockImage);
       expect(mockImage.top).toEqual(0);
       expect(mockImage.left).toEqual(0);
-      expect(mockImage.originX).toEqual('left');
-      expect(mockImage.originY).toEqual('top');
+      expect(mockImage.originX).toEqual('center');
+      expect(mockImage.originY).toEqual('center');
     });
   });
 
@@ -4489,6 +4546,48 @@ describe('CanvasManager', () => {
       expect(canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
       expect(canvasManager.disableByGroupType).not.toHaveBeenCalled();
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it(`should set the workspaces position to 'Send To Back'`, () => {
+      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'tid1',
+      });
+      const annotations = {
+        objects: [
+          {
+            id: 'workspaceObjectId1',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+            type: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+            sendToBack: jasmine.createSpy() as any,
+          },
+          {
+            id: 'someObjectId',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+            type: CANVAS_OBJECT_TYPE.line,
+            sendToBack: jasmine.createSpy() as any,
+          },
+          {
+            id: 'workspaceObjectId2',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+            type: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+            sendToBack: jasmine.createSpy() as any,
+          },
+        ] as (Annotation & fabric.Object)[],
+      };
+
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
+      spyOn(canvasManager, 'updateAnnotationVersion');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'toggleShadows');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+
+      canvasManager.loadAnnotations(annotations);
+
+      expect(annotations.objects[0].sendToBack).toHaveBeenCalled();
+      expect(annotations.objects[1].sendToBack).not.toHaveBeenCalled();
+      expect(annotations.objects[2].sendToBack).toHaveBeenCalled();
     });
   });
 

@@ -1,30 +1,31 @@
-import {
-  AfterContentInit,
-  AfterViewChecked,
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnDestroy,
-  OnInit,
-  ViewChild,
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import {
+  ASSEMBLIES_HIDDEN_ROOT_FOLDER,
+  AssembliesFacade,
+  AssetManagerService,
+  ROUTE_PATHS,
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+
 import { StateService } from '../../application-services/state.service';
 
-export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
+export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = DiscriminatorIndustry.Electrical;
 
 @Component({
   selector: 'mep-assembly-builder',
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
 })
-export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -36,12 +37,19 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assemblyName: string;
   assemblyItems: AssemblyItem[];
   isSpinnerVisible$: Observable<boolean>;
+  access3DViewer: boolean;
+  private hasUnsavedChanges = false;
+  leaveDialog: {
+    afterClosed$: Observable<boolean>;
+  };
 
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
     private stateService: StateService,
-    private router: Router
+    private router: Router,
+    private mepDialogService: MepDialogService,
+    private translocoService: TranslocoService
   ) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -49,8 +57,36 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
+    this.stateService.access3DViewer$
+      .pipe(take(1))
+      .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
 
     this.breadCrumbs = this.setupBreadCrumb();
+  }
+
+  canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
+    if (!this.hasUnsavedChanges) {
+      return true;
+    }
+
+    const navigateAway$: Subject<boolean> = new Subject<boolean>();
+
+    if (!this.leaveDialog) {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogTitle'),
+        message: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogMessage'),
+        primaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogLeaveButton'),
+        secondaryButtonText: this.translocoService.translate('assemblies.assembliesBuilder.closeDialogStayButton'),
+      });
+      this.leaveDialog = this.mepDialogService.customDialog(dialogOptions);
+    }
+
+    this.leaveDialog.afterClosed$.subscribe((dialogResult) => {
+      this.leaveDialog = null;
+      navigateAway$.next(dialogResult);
+    });
+
+    return navigateAway$;
   }
 
   ngAfterViewInit(): void {
@@ -72,6 +108,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.viewer = this.assetManager.getViewer();
 
     this.assetManager.assemblyItemsUpdated();
+
+    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
+      this.hasUnsavedChanges = !assemblySaved;
+    });
 
     this.assetManager.updatedItems$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
@@ -103,8 +143,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-      //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
-        this.assemblyName = ((this.assemblyName !== undefined && this.assemblyName !== null) ? this.assemblyName : assembly?.assetName);
+        //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
+        this.assemblyName =
+          this.assemblyName !== undefined && this.assemblyName !== null ? this.assemblyName : assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
 
@@ -118,6 +159,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   onChangeAssemblyName(e) {
     this.assemblyName = e;
     this.isAssemblyValid = this.isValidAssembly();
+    this.hasUnsavedChanges = true;
   }
 
   private isValidAssembly(): boolean {
@@ -139,7 +181,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   filterOutNotVisibleFolders() {
-    let pathToFilterOut = this.currentCustomerId.concat('/', ASSEMBLIES_HIDDEN_ROOT_FOLDER);
+    let pathToFilterOut = this.currentCustomerId.concat(
+      '/',
+      ASSEMBLIES_HIDDEN_ROOT_FOLDER,
+      '/',
+      ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER
+    );
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 
     return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
@@ -150,11 +197,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onCloseAssembly() {
-    this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
+    this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
+  //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser
+  //https://wesleygrimes.com/angular/2019/03/29/making-upgrades-to-angular-ngondestroy.html
+  @HostListener('window:beforeunload')
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.assetManager.clearInMemoryDatabase();
+    this.assembliesFacade.clearInMemoryDatabase();
   }
 }

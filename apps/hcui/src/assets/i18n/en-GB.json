@@ -38,6 +38,10 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "allText": "All",
+  "workBreakdown1": "Work Breakdown",
+  "workBreakdown2": "System",
+  "workBreakdown3": "Phase",
+  "workBreakdown4": "Area",
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -177,6 +181,14 @@
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments",
       "contacts": "Contacts",
       "typeToFilterOrEnter": "Type to filter or enter an email address"
+    },
+    "sendToProcurement": {
+      "currentProject": "Current project:",
+      "instructiveText": "Select a project for the bill of materials to be created within",
+      "alternativeProject": "Alternative project:",
+      "selectProject": "Select Project",
+      "send": "Send",
+      "cancel": "Cancel"
     },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
@@ -923,71 +935,6 @@
     "industriesResetSuccessfully": "Selected industries updated successfully",
     "industryResetError": "An error occurred, please try again."
   },
-  "itemManager": {
-    "contentLanguage": "Content language",
-    "select": "Select...",
-    "namePlaceholder": "Enter name",
-    "industry": "Industry",
-    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
-    "editCustomItemError": "An error occured while editing a custom item. Please try again.",
-    "getPartListError": "An error occured while fetching the list. Please try again.",
-    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
-    "loadError": "Managed items could not be loaded",
-    "saveError": "Managed item could not be saved",
-    "editError": "Managed item could not be edited",
-    "addNew": "Add New",
-    "addNewFolder": "Add New Folder",
-    "addNewItemList": "Add New Item List",
-    "createItem": "Create Item",
-    "editFolder": "Edit Folder",
-    "editItemList": "Edit Item List",
-    "editFolderName": "Edit Folder Name",
-    "editItemListName": "Edit Item List Name",
-    "editName": "Edit Name",
-    "edit": "Edit",
-    "delete": "Delete",
-    "folder": "Folder",
-    "itemList": "Item List",
-    "folderName": "Folder Name",
-    "itemListName": "Item List Name",
-    "addFolder": "Add Folder",
-    "addItemList": "Add Item List",
-    "folders": "Folders",
-    "itemLists": "Item Lists",
-    "backToEstimates": "Back to Estimates",
-    "description": "Description",
-    "material": "Material",
-    "installType": "Install Type",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer",
-    "startTypingToFilter": "Start typing to filter",
-    "loadItemListError": "loadItemListError",
-    "itemListDuplicateNameMessage": "Please enter a unique item list name.",
-    "folderDuplicateNameMessage": "Please enter a unique folder name.",
-    "createFolder": "Create Folder",
-    "createItemList": "Create Item List",
-    "deleteFolderDialog": {
-      "title": "Delete Folder?",
-      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
-      "confirmButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteFolderErrorMessage": "Error with folder deletion"
-    },
-    "deleteItemListDialog": {
-      "title": "Delete Item List?",
-      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from \"My Content\", and any custom items will not be able to be taken off in future estimates.",
-      "confirmButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteItemListErrorMessage": "Error with item list deletion"
-    },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
-  },
-  "sidebar": {
-    "itemLibrary": "Item Library",
-    "assemblyLibrary": "Assembly Library",
-    "favoriteLists": "Favourites Lists",
-    "assemblyLibrary": "Assembly Library"
-  },
   "eula": {
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
@@ -1016,9 +963,9 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
-    "renameDrawing":"Rename Drawing",
-    "measurementSummary":"Measurement Summary",
-    "downloadActiveDrawing":"Download Active Drawing",
+    "renameDrawing": "Rename Drawing",
+    "measurementSummary": "Measurement Summary",
+    "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1260,8 +1207,8 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
-      "addTagFail":"Failed to add tag",
-      "deleteTagFail":"Failed to delete tag"
+      "addTagFail": "Failed to add tag",
+      "deleteTagFail": "Failed to delete tag"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",

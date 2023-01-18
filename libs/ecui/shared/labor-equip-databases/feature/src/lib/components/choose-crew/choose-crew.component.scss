@@ -1,0 +1,43 @@
+@import "../../../../../../../../../trimbleStyles/colors.scss";
+
+.title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #363545;
+}
+
+.label {
+    color: #6A6976;
+    padding: 3px;
+}
+
+.heading {
+    padding: 3px;
+    background-color: #eeeeee;
+}
+
+.cell {
+    padding: 3px;
+    background-color: white;
+}
+
+.topfirst {
+    border:1px solid lightgrey;
+}
+
+.top {
+    border-top:1px solid lightgrey;
+    border-right:1px solid lightgrey;
+    border-bottom:1px solid lightgrey;
+}
+
+.bottom {
+    border-left:1px solid lightgrey;
+    border-bottom:1px solid lightgrey;
+}
+
+.bottomlast {
+    border-left:1px solid lightgrey;
+    border-bottom:1px solid lightgrey;
+    border-right:1px solid lightgrey;
+}

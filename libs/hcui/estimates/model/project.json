@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/estimates/model",
   "sourceRoot": "libs/hcui/estimates/model/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/estimates/model/**/*.ts",
-          "libs/hcui/estimates/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/estimates/model/**/*.ts", "libs/hcui/estimates/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/hcui/estimates/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimates/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-estimates-model"
-      ]
+      "outputs": ["testreports/hcui-estimates-model"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:model"
-  ]
+  "tags": ["scope:hcui", "type:model"]
 }
