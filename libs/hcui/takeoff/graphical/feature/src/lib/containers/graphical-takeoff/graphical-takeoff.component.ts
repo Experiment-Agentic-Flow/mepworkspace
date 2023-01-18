@@ -504,7 +504,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private collapseBottomPanel() {
-    if (this.splitArea) {
+    if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
       this.splitArea.last.size = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
@@ -512,7 +512,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private expandBottomPanel() {
-    if (this.splitArea) {
+    if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'percent';
       this.splitArea.first.size = this.defaultCanvasSplit;
       this.splitArea.last.size = this.defaultBottomPanelSplit;

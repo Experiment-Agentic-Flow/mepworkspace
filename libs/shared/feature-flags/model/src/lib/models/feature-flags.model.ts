@@ -76,6 +76,7 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBom: boolean;
   TruEst_AssembliesDrilldowns: boolean;
+  SX_DistributorPortal : boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -166,6 +167,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_RenderPdfOnCanvas: boolean;
   SX_DEV_CreateBom: boolean;
   TruEst_AssembliesDrilldowns: boolean;
+  SX_DistributorPortal : boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -256,4 +258,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_RenderPdfOnCanvas: false,
   SX_DEV_CreateBom: false,
   TruEst_AssembliesDrilldowns: false,
+  SX_DistributorPortal: false,
 };
