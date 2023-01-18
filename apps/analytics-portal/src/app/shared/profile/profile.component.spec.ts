@@ -122,12 +122,14 @@ describe('ProfileComponent', () => {
   });
 
   it('should call userService.putUserViewModel when calling profileSave', () => {
+    const spy = spyOn(component.stateService, 'isDirty').and.returnValue(true);
     spyOn(component.userService, 'updateUserInformation').and.returnValue(of());
     component.profileSave();
     expect(component.userService.updateUserInformation).toHaveBeenCalled();
   });
 
   it('should update user.jobTitle to match the FormControl when calling profileSave', () => {
+    const spy = spyOn(component.stateService, 'isDirty').and.returnValue(true);
     const value = 'mockJobTitle';
     component.profileForm.patchValue({ jobTitle: value });
     component.profileSave();
@@ -135,6 +137,7 @@ describe('ProfileComponent', () => {
   });
 
   it('should update user.phoneNumber to match the FormControl when calling profileSave', () => {
+    const spy = spyOn(component.stateService, 'isDirty').and.returnValue(true);
     const value = 'mockPhoneNumber';
     component.profileForm.patchValue({ phoneNumber: value });
     component.profileSave();

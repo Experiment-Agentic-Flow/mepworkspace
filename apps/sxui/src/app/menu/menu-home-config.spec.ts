@@ -2,6 +2,8 @@ import { inject, TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
+import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
+import { of } from 'rxjs';
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
@@ -9,16 +11,25 @@ describe('MenuHomeConfig', () => {
       return <any>{ id: 'menuProjects' };
     },
     myOrders() {
-      return <any>{ id: "menuMyOrders" };
+      return <any>{ id: 'menuMyOrders' };
     },
     myDistributors() {
       return <any>{ id: 'menuMyDistributors' };
     },
+    contractorManagement() {
+      return <any>{ id: 'menuContractorManagement' };
+    },
   };
+
+  const StateServiceStub: any = <any>{
+    isDistributorPortalEnabled$: of(true),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         MenuHomeConfig,
+        { provide: StateService, useFactory: () => StateServiceStub },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
@@ -36,7 +47,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
 
@@ -48,7 +59,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
   });
 
@@ -62,5 +73,18 @@ describe('MenuHomeConfig', () => {
 
     expect(emissions[0].menuBottom.length).toEqual(1);
     expect(emissions[0].menuBottom[0].id).toEqual('menuMyDistributors');
+  });
+
+  it('should get the home menu with Contractor Management', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
+    
   });
 });
