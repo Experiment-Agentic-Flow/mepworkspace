@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { MockCrudService } from '@hcworkspace/ecui/twine-persist';
+import { MockCrudService } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
