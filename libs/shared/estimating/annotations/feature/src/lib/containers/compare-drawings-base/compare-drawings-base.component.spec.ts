@@ -37,6 +37,7 @@ describe('CompareDrawingsBaseComponent', () => {
     stateServiceMock = <any>{
       swapDrawings() {},
       selectDrawing() {},
+      featureSaveOverlays$: of(false)
     };
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
@@ -418,7 +419,7 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values', () => {
+    it('should reset manual alignment values and set showexit button to the ', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'resetDrawingCompare');
@@ -509,6 +510,19 @@ describe('CompareDrawingsBaseComponent', () => {
         component.onNotifyUser(mockNotifyEvent);
 
         expect(spinnerSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('featureSaveOverlays$', () => {
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureSaveOverlays$ = of(true);
+      });
+  
+      it('should set the value saveOverlays to the value emitted', () => {
+       const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+       const component = fixture.componentInstance;
+       expect(component.saveOverlaysEnabled).toBe(true);
       });
     });
 
