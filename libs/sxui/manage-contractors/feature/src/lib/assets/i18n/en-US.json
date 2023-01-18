@@ -11,6 +11,7 @@
         "actions": "Actions",
         "noData": "No data",
         "contractorRelationship": "Contractor Relationship",
+        "contractorRelationships": "Contractor Relationships",
         "supplier": "Supplier",
         "contractor": "Contractor",
         "relationship": "Relationship",
@@ -24,6 +25,11 @@
         "company":"Company",
         "contactPerson":"Contact Person",
         "email":"Email",
-        "phone":"Phone"
+        "phone":"Phone",
+        "approved":"Approved",
+        "pending":"Pending",
+        "needPriceFile":"Need Price File",
+        "rejected":"Rejected",
+        "unknown":"unknown"
     }
 }

@@ -5,43 +5,11 @@ import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { ContractorList, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('ContractorsListGridComponent', () => {
   let component: RelationshipDetailsComponent;
   let fixture: ComponentFixture<RelationshipDetailsComponent>;
-
-  const mockContractorData = {
-    branch: 'Branch Name',
-    address: 'Address',
-    contractorName: 'Trade Service Contract',
-    user: 'Peter Smith',
-    companyAddress: 'Rancho Bernard',
-    status: 'Pending',
-    statusDate: '2012-04-30T02:15:12.356Z',
-    priceColumn: 'Test YE',
-    requestedDate: '2012-04-30T02:15:12.356Z',
-    companyCode: 5535,
-    accountNumber: 83473873334,
-    contractorEmail: 'hwagnertsc@mail.com',
-    contractorPhone: '9843843344',
-    phone: '(608) 698-9077',
-    companyName: 'Trade Service',
-    contactPerson: 'Hunter Wagner',
-    supplierCompanyName: 'Innominds Distributor 1',
-    users: [
-      {
-        userName: 'User Name 1',
-        notificationFlag: true,
-        attachmentFlag: true,
-      },
-      {
-        userName: 'User Name 2',
-        notificationFlag: true,
-        attachmentFlag: true,
-      },
-    ],
-  } as ContractorList;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -54,45 +22,186 @@ describe('ContractorsListGridComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));
+  
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-
-  describe('get colors', () => {
+  describe('getTranslation', () => {
     const cases = [
       {
         status: ContractorStatusEnum.Approved,
-        expectedColor: '#006638',
-        expectedBackgroundColor: '#e0eccf'
+        expectedTranslation: 'approved'
       },
       {
         status: ContractorStatusEnum.Pending,
-        expectedColor: '#e49325',
-        expectedBackgroundColor: '#fff5e4'
+        expectedTranslation: 'pending'
       },
       {
         status: ContractorStatusEnum.NeedPriceFile,
-        expectedColor: '#252a2e',
-        expectedBackgroundColor: '#cbcdd6'
+        expectedTranslation: 'needPriceFile'
       },
       {
         status: ContractorStatusEnum.Rejected,
-        expectedColor: '#ab1f26',
-        expectedBackgroundColor: '#fbd4d7'
+        expectedTranslation: 'rejected'
+      },
+      {
+        status: 'Unknown',
+        expectedTranslation: 'unknown',
+      }
+    ];
 
+    cases.forEach((testData) => {
+      it(`should display the correct translation key for status : ${testData.status}`, () => {
+        const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'getTranslation').and.callThrough();
+        const result = component.getTranslation(testData.status);
+        expect(result).toEqual(testData.expectedTranslation);
+      });
+    });
+  });
+
+  describe('getAccordianHeaderTranslation', () => {
+    const cases = [
+      {
+        index: 0,
+        expectedTranslation: 'contractorDetails'
+      },
+      {
+        index: 1,
+        expectedTranslation: 'branchDetails'
+      },
+      {
+        index: 2,
+        expectedTranslation: 'pointofContact'
+      },
+      {
+        index: 12,
+        expectedTranslation: 'unknown',
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct translation key for index ${testData.index}`, () => {
+        const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'getAccordianHeaderTranslation').and.callThrough();
+        const result = component.getAccordianHeaderTranslation(testData.index);
+
+        expect(result).toEqual(testData.expectedTranslation);
+      });
+    });
+  });
+
+  describe('getImageUrl', () => {
+    const cases = [
+      {
+        index: 0,
+        expectedUrl: '/assets/images/user.svg'
+      },
+      {
+        index: 1,
+        expectedUrl: '/assets/images/location.svg'
+      },
+      {
+        index: 2,
+        expectedUrl: '/assets/images/contact.svg'
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should get the correct image url for index ${testData.index}`, () => {
+        const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'getImageUrl').and.callThrough();
+        const result = component.getImageUrl(testData.index);
+
+        expect(result).toEqual(testData.expectedUrl);
+      });
+    });
+  });
+
+  describe('getTextColor', () => {
+   const cases = [
+      {
+        status: ContractorStatusEnum.Approved,
+        expectedTextColor: '#006638'
+      },
+      {
+        status: ContractorStatusEnum.Pending,
+        expectedTextColor: '#e49325'
+      },
+      {
+        status: ContractorStatusEnum.NeedPriceFile,
+        expectedTextColor: '#252a2e'
+      },
+      {
+        status: ContractorStatusEnum.Rejected,
+        expectedTextColor: '#ab1f26'
       },
     ];
 
     cases.forEach((testData) => {
-      it(`should provide the background color and color for status ${testData.status}`, () => {
+      it(`should display the correct text color for status ${testData.status}`, () => {
         const fixture = TestBed.createComponent(RelationshipDetailsComponent);
         const component = fixture.componentInstance;
-        component.rowData = mockContractorData;
-        component.getStatusColorCodes(testData.status);
-        expect(component.color).toEqual(testData.expectedColor);
-        expect(component.backgroundColor).toEqual(testData.expectedBackgroundColor);
+        spyOn(component, 'getTextColor').and.callThrough();
+        const result = component.getTextColor(testData.status);
+
+        expect(result).toEqual(testData.expectedTextColor);
       });
     });
+  });
+
+  describe('getColor', () => {
+   const cases = [
+          {
+            status: ContractorStatusEnum.Approved,
+            expectedColor: '#e0eccf'
+          },
+          {
+            status: ContractorStatusEnum.Pending,
+            expectedColor: '#fff5e4'
+          },
+          {
+            status: ContractorStatusEnum.NeedPriceFile,
+            expectedColor: '#cbcdd6'
+          },
+          {
+            status: ContractorStatusEnum.Rejected,
+            expectedColor: '#fbd4d7'
+    
+          },
+        ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct border color for status ${testData.status}`, () => {
+        const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'getColor').and.callThrough();
+        const result = component.getColor(testData.status);
+
+        expect(result).toEqual(testData.expectedColor);
+      });
+    });
+  });
+
+  it('invalid status should display as Unknown', () => {
+    const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'getTranslation').and.callThrough();
+    const result = component.getTranslation('None');
+
+    expect(result).toEqual('unknown');
+  });
+
+  it('invalid index should return empty url', () => {
+    const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'getImageUrl').and.callThrough();
+    const result = component.getImageUrl(null);
+
+    expect(result).toEqual('');
   });
 });

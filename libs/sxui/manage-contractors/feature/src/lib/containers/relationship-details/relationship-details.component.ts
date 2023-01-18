@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 
 enum TextColor {
   Approved = '#006638',
@@ -23,30 +24,93 @@ enum BorderColor {
 export class RelationshipDetailsComponent implements OnInit {
   readonly translationBaseSelector = 'manageContractors.contractorsListGrid';
   @Input() rowData: ContractorList;
-  backgroundColor: string;
-  color: string;
 
   constructor() {}
 
-  ngOnInit() {
-    this.getStatusColorCodes(this.rowData?.status);
-  }
+  ngOnInit() {}
 
   relationshipSideModalData: number[] = [0,1,2];
 
-  getStatusColorCodes(status: string) {
-    if (status === 'Approved') {
-      this.backgroundColor = BorderColor.Approved;
-      this.color = TextColor.Approved;
-    } else if (status === 'Pending') {
-      this.backgroundColor = BorderColor.Pending;
-      this.color = TextColor.Pending;
-    } else if (status === 'Need Price File') {
-      this.backgroundColor = BorderColor.NeedPriceFile;
-      this.color = TextColor.NeedPriceFile;
-    } else {
-      this.backgroundColor = BorderColor.Rejected;
-      this.color = TextColor.Rejected;
-    }
-  }
+  public getImageUrl = (index: number) => {
+    switch(index) {
+      case 0:
+        return '/assets/images/user.svg';
+
+      case 1:
+        return '/assets/images/location.svg';
+
+      case 2:
+        return '/assets/images/contact.svg';
+
+      default:
+        return '';
+    };
+  };
+
+  public getAccordianHeaderTranslation = (index: number) => {
+    switch(index) {
+      case 0:
+        return 'contractorDetails';
+
+      case 1:
+        return 'branchDetails';
+
+      case 2:
+        return 'pointofContact';
+
+      default:
+        return 'unknown';
+    };
+  };
+
+  public getTranslation = (status: string) => {
+    switch(status && status.toLocaleLowerCase()) {
+      case ContractorStatusEnum.Approved.toLocaleLowerCase():
+        return 'approved';
+
+      case ContractorStatusEnum.Pending.toLocaleLowerCase():
+        return 'pending';
+
+      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
+        return 'needPriceFile';
+
+      case ContractorStatusEnum.Rejected.toLocaleLowerCase():
+        return 'rejected';
+
+      default:
+        return 'unknown';
+    };
+  };
+
+  public getTextColor = (status: string) => {
+    switch(status && status.toLocaleLowerCase()) {
+      case ContractorStatusEnum.Approved.toLocaleLowerCase():
+        return TextColor.Approved;
+
+      case ContractorStatusEnum.Pending.toLocaleLowerCase():
+        return TextColor.Pending;
+
+      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
+        return TextColor.NeedPriceFile;
+
+      case ContractorStatusEnum.Rejected.toLocaleLowerCase():
+        return TextColor.Rejected;
+    };
+  };
+
+  public getColor = (status: string) => {
+    switch(status && status.toLocaleLowerCase()) {
+      case ContractorStatusEnum.Approved.toLocaleLowerCase():
+        return BorderColor.Approved;
+
+      case ContractorStatusEnum.Pending.toLocaleLowerCase():
+        return BorderColor.Pending;
+
+      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
+        return BorderColor.NeedPriceFile;
+
+      case ContractorStatusEnum.Rejected.toLocaleLowerCase():
+        return BorderColor.Rejected;
+    };
+  };
 }
