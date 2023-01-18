@@ -41,21 +41,18 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(
-    discipline: string,
-    fitting: string | string[],
-    shape: string
-  ): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(discipline: string, fittings: string[], shape: string): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
 
-    const fittingsFilter: ViewBodyFilter =
-    discipline.toLocaleLowerCase() !== this.pipingDiscipline && UserConfig.OpenMode === OpenMode.ForFlowpaths && shape.toLocaleLowerCase()=== 'round'
-        ? this.getFittingsFilter(fitting as string[])
-        : this.getFittingFilter(fitting as string, discipline);
-    let manufacturersList = [];
+    let fittingsFilter: ViewBodyFilter = undefined;
+    if (fittings !== undefined) {
+      fittingsFilter =
+        fittings.length > 1 ? this.getFittingsFilter(fittings) : this.getFittingFilter(fittings[0], discipline);
+    }
+      let manufacturersList = [];
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
       disciplineFilter,
       fittingsFilter,
@@ -234,14 +231,12 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getComponentClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
-   // alert(bodyFilters[1].values)
     const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
     return this.getView(bodyFilters).pipe(
       mergeMap((result) => {
         if (!result) {
           return of([]);
         }
-      //alert(bodyParameters);
         ContentService.viewId = result.viewId;
         return this.helpers.httpPost(
           this.helpers.getComponentClassificationUrl(result.viewId, classifyBy),
@@ -296,7 +291,6 @@ export class ContentService implements IContentService {
     viewBodyFilters.push(this.providerBodyFilter);
     const viewBodyParameters = this.helpers.createViewBodyParameters(viewBodyFilters);
     const viewName = `view${this.helpers.composeViewName(viewBodyFilters)}`;
-   // alert(viewBodyParameters)
     return this.helpers.httpPost<any>(this.helpers.getViewCreationUrl(viewName), viewBodyParameters);
   }
 

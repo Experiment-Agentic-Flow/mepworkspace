@@ -172,7 +172,7 @@ export class ElementSelectorEffects {
           return of(noContentAction);
         }
 
-        let fittings = storeFilters.fitting;
+        let fittings = [storeFilters.fitting];
         if (
           storeFilters.discipline.toLocaleLowerCase() !== Discipline.Piping.toLocaleLowerCase() &&
           UserConfig.OpenMode === OpenMode.ForFlowpaths &&
