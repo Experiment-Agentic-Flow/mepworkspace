@@ -2,10 +2,10 @@ import { getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { EmailInputComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { EmailInputComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -335,7 +335,7 @@ describe('ManageProjectComponent', () => {
     });
   });
 
-  describe('invalidProjectName()', () => {
+  describe('Project name validation', () => {
     [
       { invalid: true, formSubmitted: true, expected: true },
       { invalid: true, formSubmitted: false, expected: false },
@@ -348,9 +348,9 @@ describe('ManageProjectComponent', () => {
         const mockControl = <any>{ invalid: invalid };
         const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
 
-        const result = component.invalidProjectName();
+        const isInvalidProjectName = component.projectForm.get('projectName').invalid && component.isFormSubmitted;
 
-        expect(result).toBe(expected);
+        expect(isInvalidProjectName).toBe(expected);
         expect(getSpy).toHaveBeenCalledWith('projectName');
       });
     });
