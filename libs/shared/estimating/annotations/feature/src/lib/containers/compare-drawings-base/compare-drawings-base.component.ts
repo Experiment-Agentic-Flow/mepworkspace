@@ -243,7 +243,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.modal.instance.hide();
   }
 
-  onModalHidden(event) {
+  onModalShown() {
+    setTimeout(() => {
+      const elem = document.getElementById('overlayName') as HTMLElement;
+      (elem as any).select();
+    });
+  }
+
+  onModalHidden() {
     this.modalParameters.input = null;
   }
 

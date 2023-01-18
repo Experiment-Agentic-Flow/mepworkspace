@@ -50,6 +50,7 @@
 
 <dx-popup
   #saveOverlayModal
+  id="saveOverlayModal"
   [width]="392"
   [height]="177"
   [showTitle]="true"
@@ -59,6 +60,7 @@
   [closeOnOutsideClick]="false"
   [visible]="modalParameters"
   (onHidden)="onModalHidden($event)"
+  (onShown)="onModalShown($event)"
   [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
 >
   <div *dxTemplate="let data of 'content'">
