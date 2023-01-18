@@ -1,19 +1,21 @@
+<div class="header-row">
+  <div id="nameHeader" class="list-header">Name</div>
+  <div id="useAsBackgroundHeader" class="list-header">Use As Background</div>
+</div>
+
 <div class="list-container">
   <dx-list [dataSource]="savedOverlays">
     <div *dxTemplate="let item of 'item'">
-      <div class="saved-overlay">        
+      <div class="saved-overlay">
         <div>{{ item.name }}</div>
         <mep-toggle-button
           id="showOutlineToggle"
           class="toggle-button"
           [value]="item.useAsBackground"
           (toggleClicked)="useAsBackgroundClicked($event)"
-          >
-      </mep-toggle-button>
+        >
+        </mep-toggle-button>
       </div>
     </div>
   </dx-list>
 </div>
-
-
-
