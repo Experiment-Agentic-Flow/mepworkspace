@@ -5,7 +5,7 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('construction-content-portal/job-managemnt/model');
+  const baseConfig = getBaseKarmaConfig('construction-content-portal/job-management/model');
   config.set({
     ...baseConfig,
     coverageReporter: {
