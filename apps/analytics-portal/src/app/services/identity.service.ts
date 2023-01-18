@@ -137,7 +137,10 @@ export class IdentityService {
           }
         },
         error => {
-          //toast
+          //clear everything then toast
+          this.storageService.clearReportRoleChoice();
+          this.storageService.clearParentCustomer();
+          this.storageService.clearChildCustomer();
           this.stateService.setEffectiveRole(null);
           this.stateService.setEffectiveParentCustomer(null);
           this.stateService.setEffectiveChildCustomer(null);
