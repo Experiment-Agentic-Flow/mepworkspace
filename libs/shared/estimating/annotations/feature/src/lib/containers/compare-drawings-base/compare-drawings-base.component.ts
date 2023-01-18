@@ -38,6 +38,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject();
   transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
+  saveOverlaysEnabled = false;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -50,6 +51,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
+
+    this.stateService.featureSaveOverlays$.pipe(takeUntil(this.unsubscribe)).subscribe((saveOverlays: boolean) => {
+      this.saveOverlaysEnabled = saveOverlays;
+    });
   }
 
   ngOnInit(): void {

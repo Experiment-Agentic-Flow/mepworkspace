@@ -115,7 +115,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
         id: Guid.create().toString(),
         hasChildren: true,
       },
-      // Disabled until Topaz supports >5 filters
+      //Disabled until Topaz supports >5 filters
       // {
       //   filterKey: ProductClassification.manufacturerName,
       //   filterHeading: 'Manufacturer',

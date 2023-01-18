@@ -657,6 +657,57 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('closeBottomPanel', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let splitComponent: SplitComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isBottomPanelOpen = false;
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+    });
+    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy ', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.isSplitDisabled = false
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(true);
+    });
+
+    it('should not set isSplitDisabled if the split area is falsy', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.splitArea = undefined;
+      component.isSplitDisabled = false;
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(false);
+      expect(component.splitComponent).toBeTruthy();
+    });
+
+    it('should not set isSplitDisabled if the split component is falsy', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.splitComponent = undefined;
+      component.isSplitDisabled = false;
+
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(false);
+      expect(component.splitArea).toBeTruthy();
+    });
+  });
+   
+
   describe('setActiveBottomPanel', () => {
     let takeoffToolbarComponent: TakeoffToolbarComponent;
     let splitComponent: SplitComponent;
