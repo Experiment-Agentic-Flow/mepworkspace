@@ -104,11 +104,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     public void WhenTheDrawsALinkedLengthAnnotationInTheCustomScaledRectangularWorkspace()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings");
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -118,11 +114,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     public void WhenTheDrawsALinkedLengthAnnotationInTheCalibratedRectangularWorkspace()
     {
       int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings");
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -196,6 +188,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationWithinThePlacedPolygonWorkspace()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -205,11 +198,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     public void WhenTheEstimatorDrawsALinkedLengthAnnotationWithinThePlacedPolygonWorkspace()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings");
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
