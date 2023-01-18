@@ -87,7 +87,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   @Input("keyQuantityTypes") set setkeyQuantityTypes(value: KeyQuantityType[]) {
     this.keyQuantityTypes = value ?? [];
-    //this.wbsRow.keyQuantityTypes =  this.keyQuantityTypes;
     this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
   }  
 
@@ -342,12 +341,12 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     if (wbs.keyQuantityTypeLogic.dirty) {
       // convert selected value to Id
-      let kqt = wbs.keyQuantityType;
-      if(kqt) {
-        let keyQuantityType = this.keyQuantityTypes.find(f => f.name === kqt);
-        kqt = keyQuantityType ? keyQuantityType.id : '';
+      let keyQuantityTypeId = '';
+      if(wbs.keyQuantityType) {
+        let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt => kqt.name === wbs.keyQuantityType);
+        keyQuantityTypeId = assignedKeyQuantityType ? assignedKeyQuantityType.id : '';
       }
-      patch.replace('keyQuantityType', kqt);
+      patch.replace('keyQuantityType', keyQuantityTypeId);
     }
 
     if (patch.items.length > 0) {

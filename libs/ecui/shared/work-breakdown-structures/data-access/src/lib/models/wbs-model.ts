@@ -6,7 +6,6 @@ import { Estimate } from "@hcworkspace/ecui/shared/estimates/feature";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputComponent } from "libs/ecui/ui-common/src/lib/components/textinput/textinput.component";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 export class EditingWbsRow {
   static errorId = '';
@@ -30,7 +29,6 @@ export class EditingWbsRow {
   isUpdateSaving: boolean = false;
   lastFocusElement: HTMLElement;
   isNewWbsRow: boolean = false;
-  keyQuantityTypes: KeyQuantityType[];
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -77,8 +75,8 @@ export class EditingWbsRow {
       editingWbsRow.nameLogic.setInitialValue(wbs.name);
       editingWbsRow.unitLogic.setInitialValue(wbs.unit);
       editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
-      return editingWbsRow;
     }
+    return editingWbsRow;
   }
   
   toWbsVM(): WbsVM {
