@@ -1,7 +1,6 @@
 import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -26,7 +25,6 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     TranslocoLocaleModule.init(),
     DxTooltipModule,
     HotkeyModule.forRoot(),
-    FlexLayoutModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
     SharedUserInterfaceXngBreadcrumbModule,
