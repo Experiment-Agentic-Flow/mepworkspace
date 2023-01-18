@@ -145,12 +145,6 @@ const assembliesReducer = createReducer(
     ...state,
     error: null,
   })),
-  on(AssembliesActions.unloadFolders, (state, action) => ({
-    ...state,
-    folders: state.folders.filter((obj) => {
-      return obj.parentId !== action.parentFolderId;
-    }),
-  })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],

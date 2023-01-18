@@ -189,26 +189,6 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('unloadFolders - should unload folders from state', () => {
-    const initialFolders = [
-      { id: '123', path: 'Folder1', parentId: '25' },
-      { id: '1234', path: 'Folder2', parentId: '85' },
-      { id: '12345', path: 'Folder3', parentId: '45' },
-    ] as AssemblyFolder[];
-    const expectedFolders = [
-      { id: '123', path: 'Folder1', parentId: '25' },
-      { id: '1234', path: 'Folder2', parentId: '85' },
-    ] as AssemblyFolder[];
-    initialState.folders = initialFolders;
-
-    const unloadFoldersAction = AssembliesActions.unloadFolders({
-      parentFolderId: '45',
-    });
-
-    const newState = reducer(initialState, unloadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
-  });
-
   it('deleteFolderSuccess - should unload deleted folder and all children from state and set selectedFolder to null', () => {
     const initialFolders = [
       { id: '123', path: 'ParentFolder1', parentId: '0' },

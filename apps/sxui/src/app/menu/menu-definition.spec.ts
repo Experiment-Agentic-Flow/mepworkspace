@@ -56,4 +56,18 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuMyDistributors');
   });
+
+  it(`should provide the Manage contractors menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.contractorManagement();
+    expect(data.link).toEqual('/managecontractors');
+    expect(data.icon).toEqual('icon-contractor.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuContractorManagement');
+  });
 });
