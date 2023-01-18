@@ -70,13 +70,13 @@ describe('TakeoffWbsBuilderService', () => {
           nodeId: '9999',
           forestId: 'forestId',
           treeId: 'treeId',
-          categoryName: 'breakdownFactoring.workBreakdown2'
+          categoryName: 'workBreakdown2'
         },
         workBreakdown3: {
           nodeId: '2',
           forestId: 'forestId',
           treeId: 'treeId2',
-          categoryName: 'breakdownFactoring.workBreakdown3'
+          categoryName: 'workBreakdown3'
         },
       },
       workBreakdown2: 'node1',
@@ -162,13 +162,13 @@ describe('TakeoffWbsBuilderService', () => {
               nodeId: '9999',
               forestId: 'forestId',
               treeId: 'treeId',
-              categoryName: 'breakdownFactoring.workBreakdown2'
+              categoryName: 'workBreakdown2'
             },
             workBreakdown3: {
               nodeId: '2',
               forestId: 'forestId',
               treeId: 'treeId2',
-              categoryName: 'breakdownFactoring.workBreakdown3'
+              categoryName: 'workBreakdown3'
             },
           },
           workBreakdown2: 'node1',
@@ -185,13 +185,13 @@ describe('TakeoffWbsBuilderService', () => {
               nodeId: '9999',
               forestId: 'forestId',
               treeId: 'treeId',
-              categoryName: 'breakdownFactoring.workBreakdown2'
+              categoryName: 'workBreakdown2'
             },
             workBreakdown3: {
               nodeId: '2',
               forestId: 'forestId',
               treeId: 'treeId2',
-              categoryName: 'breakdownFactoring.workBreakdown3'
+              categoryName: 'workBreakdown3'
             },
           },
           workBreakdown2: 'node1',
@@ -204,13 +204,13 @@ describe('TakeoffWbsBuilderService', () => {
           nodeId: '9999',
           forestId: 'forestId',
           treeId: 'treeId',
-          categoryName: 'breakdownFactoring.workBreakdown2'
+          categoryName: 'workBreakdown2'
         },
         workBreakdown3: {
           nodeId: '2',
           forestId: 'forestId',
           treeId: 'treeId2',
-          categoryName: 'breakdownFactoring.workBreakdown3'
+          categoryName: 'workBreakdown3'
         },
       },
       workBreakdown2: 'node1',
