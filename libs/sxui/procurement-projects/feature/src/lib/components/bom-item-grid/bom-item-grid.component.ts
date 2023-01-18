@@ -317,7 +317,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   getIsDigitalOrder() {
     let isDigital: boolean
     let items: CreateOrderLineViewModel[] = [];
-    let isOnCache: boolean;
+    let isOnCache = true;
 
     this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
       let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
@@ -325,9 +325,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       if(erpRegistration?.supplierId === row.supplierId) {
         isDigital = erpRegistration.isDigital;
         items.push(this.createItem(row, isDigital));
-        if(isOnCache !== false) {
-          isOnCache = true;
-        }
       } else {
         isOnCache = false;
         this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
