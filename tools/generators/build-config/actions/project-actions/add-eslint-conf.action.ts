@@ -1,7 +1,7 @@
 import { generateFiles, Tree } from '@nrwl/devkit';
 
 export const addEslintConf = (tree: Tree, projectPath: string) => {
-  const templatePath = 'tools/generators/add-build-config/templates/eslintrc';
+  const templatePath = 'tools/generators/build-config/templates/eslintrc';
   const substitutions = {
     tmpl: '',
     projectPath,
