@@ -1,8 +1,14 @@
 {
   "projectType": "library",
   "sourceRoot": "libs/construction-content-portal/job-management/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/construction-content-portal/job-management/feature/**/*.ts", "libs/construction-content-portal/job-management/feature/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
