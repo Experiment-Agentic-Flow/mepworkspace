@@ -6,9 +6,9 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
+import { Component, Directive, Input, ViewChild } from '@angular/core';
 import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
-import { Directive, Input } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
