@@ -95,6 +95,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
         breakdown.drawingBreakdowns = newDrawingBreakdowns;
         this.updatedBreakdownPayload = cloneDeep(breakdown);
       });
+      this.closeoutFacade.updateBreakdownState(this.updatedBreakdownPayload);
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
