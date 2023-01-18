@@ -35,7 +35,7 @@ There is also a parameterized SCSS <code>@mixin</code> used to style the icons t
 The **theme.scss** file is used to encapsulate the general theme described above, so that the other applications can use it by importing this theme file in a theme file defined at the application level. These are the imports in the global theme file: 
 
 <code>
-@import '../../trimbleStyles/colors.scss';</br>
+@import './core/colors.scss';</br>
 @import './core/trimble-icons.scss';
 </code>
 

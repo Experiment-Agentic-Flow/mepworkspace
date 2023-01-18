@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyMember, AssemblyDto, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { FormulaTools, Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { BsComponentModalComponent, FormulaDefinitionChanges, SuggestionSelection, TextInputLogic, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';

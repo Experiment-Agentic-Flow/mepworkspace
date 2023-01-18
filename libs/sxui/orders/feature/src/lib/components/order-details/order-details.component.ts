@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { combineLatest, merge, Observable, Subject } from 'rxjs';
+import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -21,8 +21,6 @@ export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
   @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
-  @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
-  @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
 
@@ -64,6 +62,9 @@ export class OrderDetailsComponent implements OnInit {
   }
   get billingAddressControl() {
     return this.orderForm?.get('billingAddress');
+  }
+  get statusControl() {
+    return this.orderForm?.get('status');
   }
 
   isSubmitted = false;
@@ -114,17 +115,47 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
-        this.isOrderReadonly = this.order.isDigital && (this.order.status === OrderStatusEnum.Submitted || this.order.status === OrderStatusEnum.Resubmitted);
+        this.isOrderReadonly =
+          this.order.isDigital &&
+          (this.order.status === OrderStatusEnum.Submitted || this.order.status === OrderStatusEnum.Resubmitted);
         this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
-        this.resetForm();
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
+        this.contactSelectComponent?.clearSelectedContacts();
+        this.orderForm.patchValue(
+          {
+            status: this.order.status,
+            isEmailToSupplier: this.order.isEmailToSupplier,
+            contactEmails: this.order.contactEmails,
+            requiredByDate: this.order.requiredByDate,
+            shippingAddress: this.order.shippingAddress,
+            billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
+            internalNotes: this.order.internalNotes,
+            glCode: this.order.glCode,
+            vendorCode: this.order.vendorCode,
+            erpJobCode: this.order.erpJobCode,
+          },
+          { emitEvent: false }
+        );
+      });
+
+    const changeOrder$ = this.ordersFacade.order$.pipe(
+      pairwise(),
+      filter(([previousOrder, currentOrder]) => previousOrder?.id != currentOrder?.id)
+    );
+    const saveOrderSuccess$ = this.ordersFacade.isSaveOrderSuccess$;
+    const sendOrderSuccess$ = this.ordersFacade.isSendOrderSuccess$;
+    merge(changeOrder$, saveOrderSuccess$, sendOrderSuccess$)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isSubmitted = false;
+        this.orderForm.markAsPristine();
       });
   }
 
   onStatusChanged(_: any) {
+    this.isSubmitted = false;
     this.isSyncSubmitted = false;
     this.isOrderDraft = this.order.status === OrderStatusEnum.Draft;
-    this.statusChanged.emit(this.order.status);
     this.syncOrderValidationChnaged.emit(false);
     this.validateERPFields();
     this.validate();
@@ -139,16 +170,26 @@ export class OrderDetailsComponent implements OnInit {
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.isSubmitted = false;
-    this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
   }
 
   contactEmailsValidator(control: AbstractControl) {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
-    if (isEmpty && this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
+
+    if (
+      this.isSubmitted &&
+      isEmpty &&
+      this.isEmailToSupplierControl?.value &&
+      !this.contactSelectComponent?.validateSelectedContacts()
+    ) {
       return { required: true };
     }
+
+    if (this.contactSelectComponent) {
+      this.contactSelectComponent.showRequiredValidatorError = false;
+    }
+
     return null;
   }
 
@@ -218,6 +259,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpJobCode = this.erpJobCodeControl.value;
         this.order.glCode = this.glCodeControl.value;
         this.order.vendorCode = this.vendorCodeControl.value;
+        this.order.status = this.statusControl.value;
 
         this.detailsChanged.emit(this.order);
       });
@@ -225,27 +267,6 @@ export class OrderDetailsComponent implements OnInit {
     this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.validationChanged.emit({ isFormValid: this.orderForm.valid });
     });
-  }
-
-  private resetForm() {
-    this.isSubmitted = false;
-    this.contactSelectComponent?.clearSelectedContacts();
-    this.orderForm.markAsPristine();
-    this.orderForm.reset(
-      {
-        status: this.order.status,
-        isEmailToSupplier: this.order.isEmailToSupplier,
-        contactEmails: this.order.contactEmails,
-        requiredByDate: this.order.requiredByDate,
-        shippingAddress: this.order.shippingAddress,
-        billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
-        internalNotes: this.order.internalNotes,
-        glCode: this.order.glCode,
-        vendorCode: this.order.vendorCode,
-        erpJobCode: this.order.erpJobCode,
-      },
-      { emitEvent: false }
-    );
   }
 
   private validateERPFields() {

@@ -9,7 +9,7 @@ import { Item as ItemVM } from './item';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { ItemDto } from '../dto/costlibraries/item';
@@ -23,7 +23,9 @@ export class LibraryData {
   keyQuantityTypes: KeyQuantityType[];
   labEqDbs: LabEqDbDto[];
   labEqCrews: LabEqCrewDto[];
-  labEqRateTables: LabEqRateTableDto[];
+  labEqFleets: LabEqCrewDto[];
+  labEqLaborRateTables: LabEqRateTableDto[];
+  labEqEquipmentRateTables: LabEqRateTableDto[];
 
   // These are the available wbsTypes for this cost library, and do not include 
   // any isJobCostCategory wbsTypes (so we can stop filtering them everywhere).  Note that these
@@ -69,7 +71,8 @@ export class LibraryData {
     keyQuantityTypes: KeyQuantityType[],
     labEqDbs: LabEqDbDto[],
     labEqCrews: LabEqCrewDto[],
-    labEqRateTables: LabEqRateTableDto[],
+    labEqLaborRateTables: LabEqRateTableDto[],
+    labEqEquipmentRateTables: LabEqRateTableDto[],
     formulas: Formula[],
     units: UnitWithCode[]
   ): LibraryData {
@@ -137,7 +140,8 @@ export class LibraryData {
     vm.labEqCrews = labEqCrews ?? [];
     vm.labEqDbs = labEqDbs ?? [];
     vm.labEqCrews = labEqCrews ?? [];
-    vm.labEqRateTables = labEqRateTables ?? [];
+    vm.labEqLaborRateTables = labEqLaborRateTables ?? [];
+    vm.labEqEquipmentRateTables = labEqEquipmentRateTables ?? [];
 
     // TODO: remove this temp code when we have displayNameConversionUnit established
     vm.systemCostTypes.forEach(ct => {

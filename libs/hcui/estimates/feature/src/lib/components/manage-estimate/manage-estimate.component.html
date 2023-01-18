@@ -12,7 +12,7 @@
     (onHidden)="closePopUp()"
     (onShowing)="onShowing()"
     (onShown)="onShown()"
-    (onContentReady)="onContentReady($event)" 
+    (onContentReady)="onContentReady($event)"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -142,6 +142,7 @@
                   [class.invalid]="showWarningForInvalidMeasurementUnits"
                   formControlName="measurementUnits"
                   [checked]="currentMeasuringUnit == choice"
+                  [attr.disabled]="isNewEstimate ? null : true"
                 />
                 <label class="theme-radio-label" [for]="choice">{{
                   t('mepEstimates.estimates.measurementUnitTypes.' + choice)
@@ -154,7 +155,6 @@
           </div>
 
           <div *ngIf="selectIndustryEnabled">
-
             <div class="form-group">
               <label class="theme-input-label">{{ t('mepEstimates.estimates.industry') }}</label>
               <ng-select
@@ -220,7 +220,9 @@
                   [class.invalid]="showWarningForInvalidMeasurementUnits"
                   formControlName="measurementUnits"
                   [checked]="currentMeasuringUnit == choice"
+                  [attr.disabled]="isNewEstimate ? null : true"
                 />
+
                 <label class="theme-radio-label" [for]="choice">{{
                   t('mepEstimates.estimates.measurementUnitTypes.' + choice)
                 }}</label>
@@ -229,7 +231,6 @@
                 {{ t('mepEstimates.estimates.unitsRequired') }}
               </label>
             </div>
-
 
             <div class="form-group">
               <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
@@ -300,30 +301,11 @@
 
           <div class="form-group" *ngIf="isProjectSelectionEnabled">
             <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
-            <ng-select
-              #estimateProjectSelector
-              id="estimateProjects"
-              class="estimate-project-select"
-              [items]="projects"
-              formControlName="projectSelector"
-              [placeholder]="t('mepEstimates.projectPlaceholder')"
-              bindLabel="name"
-              [multiple]="false"
-              [clearable]="false"
-              [searchable]="true"
-              (change)="onSelectionChanged($event)"
-              [class.ng-invalid]="showWarningForInvalidProject"
-            >
-            <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onCreateNewProjectOptionClicked()">
-                <i class="ticons ticons-add small-icon"></i>
-                <span>{{ t('mepEstimates.createNewProject') }}</span>
-              </button>
-            </ng-template>
-            </ng-select>
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidProject">
-              {{ t('mepEstimates.requiredProject') }}
-            </label>
+            <mep-select-project
+              [selectedProject]="selectedProject"
+              (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
+              (selectionChanged)="onSelectionChanged($event)"
+            ></mep-select-project>
           </div>
         </form>
       </ng-template>
@@ -361,6 +343,7 @@
                 [class.invalid]="showWarningForInvalidMeasurementUnits"
                 formControlName="measurementUnits"
                 [checked]="currentMeasuringUnit == choice"
+                [attr.disabled]="isNewEstimate ? null : true"
               />
               <label class="theme-radio-label" [for]="choice">{{
                 t('mepEstimates.estimates.measurementUnitTypes.' + choice)

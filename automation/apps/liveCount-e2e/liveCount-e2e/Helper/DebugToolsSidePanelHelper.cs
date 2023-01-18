@@ -34,6 +34,7 @@ namespace liveCount_e2e.Helper
     public void LaunchDebugToolsAndSetDrawMode(string takeoffMode)
     {
       _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _debugToolsSidePanelPage.ClearTakeoffIdField();
       _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
       _debugToolsSidePanelPage.ClickTakeoffModeDropdown();
       _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
@@ -76,5 +77,12 @@ namespace liveCount_e2e.Helper
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
+    public void LinkAnnotationToEstimating(string takeoffMode, int[] xyCoords)
+    {
+      LaunchDebugToolsAndSetDrawMode(takeoffMode);
+      _debugToolsSidePanelPage.ClickLinkExistingTakeoffAnnotationButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _debugToolsSidePanelPage.ClickLinkExistingTakeoffAnnotationButton();
+    }
   }
 }

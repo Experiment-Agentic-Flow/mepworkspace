@@ -295,4 +295,17 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(true);
   });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
 });

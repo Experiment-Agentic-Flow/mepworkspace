@@ -9,7 +9,6 @@ import {
   DiscoverySearchRoundAdapter,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { StateService } from '../../application-services/state.service';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('HvacRoundContentProvider', () => {
@@ -36,10 +35,6 @@ describe('HvacRoundContentProvider', () => {
       },
     });
 
-    const stateServiceStub = MockService(StateService, {
-      isSplitPriceLaborEnabled$: of(false),
-    });
-
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
@@ -54,7 +49,6 @@ describe('HvacRoundContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: DiscoverySearchRoundAdapter, useFactory: () => MockService(DiscoverySearchRoundAdapter) },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {

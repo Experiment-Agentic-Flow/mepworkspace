@@ -1,6 +1,7 @@
 import { initialResultFilterState, resultFilterReducer, ResultFilterState } from './result-filter.reducer';
 import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
+import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
 
 describe('Result Filter Reducer', () => {
@@ -51,6 +52,54 @@ describe('Result Filter Reducer', () => {
       const newState = resultFilterReducer(initialState, action);
 
       expect(newState.isPanelOpen).toBeTruthy();
+    });
+  });
+
+  describe('clearFiltersApplied', () => {
+    it('should clear all the filters applied', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        selectedFilterCategories: [
+          { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['Burndy', 'ERICO'] },
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['Miscellaneous Hangers', 'Tape'] },
+        ],
+      };
+      const action = ResultFilterActions.clearFiltersApplied();
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toBeTruthy();
+    });
+  });
+
+  describe('clearSelectedFilter', () => {
+    it('should clear the selected filter when there are multiple filters applied', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        selectedFilterCategories: [
+          { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['Burndy', 'ERICO'] },
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['Miscellaneous Hangers', 'Tape'] },
+        ],
+      };
+      const action = ResultFilterActions.clearSelectedFilter({ selectedFilter: 'Burndy' });
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toEqual([
+        { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['ERICO'] },
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['Miscellaneous Hangers', 'Tape'] },
+      ]);
+    });
+
+    it('should clear the selected filter when there is a single filter applied', () => {
+      const initialState: ResultFilterState = {
+        ...initialResultFilterState,
+        selectedFilterCategories: [
+          { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['Burndy'] },
+        ],
+      };
+      const action = ResultFilterActions.clearSelectedFilter({ selectedFilter: 'Burndy' });
+      const newState = resultFilterReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toBeTruthy();
     });
   });
 
@@ -210,7 +259,7 @@ describe('Result Filter Reducer', () => {
           };
           const action = SearchActions.searchTermUpdated({ searchTerm: '' });
           const newState = resultFilterReducer(initialState, action);
-  
+
           expect(newState).toEqual(initialResultFilterState);
         });
       });
@@ -241,7 +290,7 @@ describe('Result Filter Reducer', () => {
           isPanelOpen: true,
           selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
-        const action = SearchActions.cancelSearch();
+        const action = SearchActions.searchCancelled();
         const newState = resultFilterReducer(initialState, action);
 
         expect(newState).toEqual(initialResultFilterState);
@@ -260,6 +309,24 @@ describe('Result Filter Reducer', () => {
           selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         };
         const action = SearchProviderActions.searchProviderSelected({ providerId: 'provider-id-1' });
+        const newState = resultFilterReducer(initialState, action);
+
+        expect(newState).toEqual(initialResultFilterState);
+      });
+    });
+  });
+
+  describe('SearchFilterActions', () => {
+    describe('filterCategoriesSelected', () => {
+      it('should assign initial value if a category search has been started', () => {
+        const initialState: ResultFilterState = {
+          ...initialResultFilterState,
+          filterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+          isResultFiltersLoading: true,
+          isPanelOpen: true,
+          selectedFilterCategories: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
+        };
+        const action = SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['1'] });
         const newState = resultFilterReducer(initialState, action);
 
         expect(newState).toEqual(initialResultFilterState);

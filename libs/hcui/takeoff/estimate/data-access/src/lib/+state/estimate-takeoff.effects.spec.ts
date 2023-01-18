@@ -43,9 +43,7 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      isPriceLaborSplitEnabled$: EMPTY,
     });
-
     const toastServiceStub: ToastService = <any>{
       success(): any {},
       error(message: string) {},
@@ -190,8 +188,6 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteEstimateLineItems$', () => {
     it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
 
@@ -206,8 +202,6 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
@@ -230,8 +224,6 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('updateEstimateLineItemQuantity$', () => {
     it('should call updateEstimateLineItemQuantity() method and dispatch updateLineItemQuantitySuccess() action when service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItem: EstimateLineItem = <any>{ id: '1' };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'updateEstimateLineItemQuantity').and.returnValue(of(true));
@@ -253,8 +245,6 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemQuantity()', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
@@ -319,8 +309,8 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toastServiceStub = TestBed.inject(ToastService);
+       const stateService: StateService = TestBed.inject(StateService);
+       const toastServiceStub = TestBed.inject(ToastService);
       stateService.selectedEstimateId$ = of('id3');
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);

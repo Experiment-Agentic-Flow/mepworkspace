@@ -1,41 +1,36 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import {
-  AssembliesFacade,
-  AssembliesService,
-  AssetManagerConfig,
-  AssetManagerService,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  Assembly,
-  AssemblyFolder,
-  AssemblyItem,
-  TopazItem,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
-import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Item } from '@trimble-creator/creator-craft-table';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { NEVER, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
+
 import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
+  let assetManagerService: AssetManagerService;
+  let stateService: StateService;
+  let mepDialogService: MepDialogService;
 
   const router: Router = <any>{
     navigate() {},
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
@@ -44,66 +39,21 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
 
-    const stateServiceStub = {
-      selectedCustomerId$: of(''),
-      access3DViewer$: of(true),
-    } as StateService;
+    stateService = MockService(StateService, {
+      selectedCustomerId$: EMPTY,
+      access3DViewer$: EMPTY,
+    });
 
-    const assetManager: AssetManagerService = {
-      addItem() {
-        return of();
-      },
-      getAssembly() {
-        return of();
-      },
-      getItems() {
-        return of([]);
-      },
-      updateItem() {
-        return of();
-      },
-      deleteItem() {
-        return of();
-      },
-      clearInMemoryDatabase() {},
-      createAssembly() {
-        return of();
-      },
-      getViewer() {
-        return '<div>viewer<div/>' as any;
-      },
-      fitGridToView() {
-        return Promise.resolve();
-      },
-      initWeb3d() {
-        return null;
-      },
-      assemblyItemsUpdated() {},
-      saveAssembly() {
-        return of();
-      },
-      openAssembly() {
-        return of();
-      },
-      addedItem$: NEVER,
-      updatedItems$: [
-        {
-          id: '1',
-          base: 'Count',
-          quantity: 40,
-          topazId: '1topazId',
-        },
-        {
-          id: '2',
-          base: 'Count',
-          quantity: 50,
-          topazId: '2topazId',
-        },
-      ],
-      deletedItem$: NEVER,
-    } as any;
+    assetManagerService = MockService(AssetManagerService);
+    spyOnAllFunctions(assetManagerService);
+    assetManagerService.updatedItems$ = of([]);
+    assetManagerService.assemblyIsSaved$ = EMPTY;
 
-    TestBed.configureTestingModule({
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({ afterClosed$: EMPTY }),
+    });
+
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [
@@ -115,11 +65,11 @@ describe('AssemblyBuilderComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
-        { provide: AssetManagerConfig, useFactory: () => assetManager },
+        { provide: StateService, useFactory: () => stateService },
         { provide: Router, useFactory: () => router },
+        { provide: MepDialogService, useValue: mepDialogService },
       ],
     }).compileComponents();
   });
@@ -182,7 +132,6 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('ngOnInit', () => {
     it('selectedCustomerId$ subscription', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -196,7 +145,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('selectedFolder$ subscription', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -210,7 +158,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should set breadCrumbs to null when selectedFolderPath is null', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedFolder$ = of(null);
 
       initComponent();
@@ -220,8 +167,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('setupBreadCrumb() should set up the folder breadcrumb for current selectedFolderPath', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const stateService = TestBed.inject(StateService);
       stateService.selectedCustomerId$ = of('1589441609285550');
 
       const expectedAssemblyFolder = {
@@ -236,8 +181,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('setupBreadCrumb() empty filtered out folder', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const stateService = TestBed.inject(StateService);
       stateService.selectedCustomerId$ = of('1589441609285550');
 
       const expectedAssemblyFolder = {
@@ -253,18 +196,13 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should initiate viewer', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      spyOn(assetManagerService, 'getViewer');
-
       initComponent();
 
       expect(component.viewer).not.toBeNull();
     });
 
     it('should make isAssemblyValid true when assembly has items and name', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
-        assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
         assetName: 'name',
@@ -285,9 +223,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should set assemblyName if an assembly is selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
-        assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
         assetName: 'name',
@@ -309,9 +245,7 @@ describe('AssemblyBuilderComponent', () => {
 
     [null, undefined].forEach((name) => {
       it(`should set assemblyName from selectedAssembly if assemblyName is ${JSON.stringify(name)}`, () => {
-        const assembliesFacade = TestBed.inject(AssembliesFacade);
         const expectedSelectedAssembly = {
-          assemblyDescription: 'name',
           id: '123456',
           path: 'assemblies/Sewerage_0/Pipe_0',
           assetName: 'assetName',
@@ -337,9 +271,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it(`should keep assemblyName when the assemblyName is not null or undefined`, () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedSelectedAssembly = {
-        assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
         assetName: 'assetName',
@@ -364,7 +296,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should not set assemblyName if no assembly is selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
 
       initComponent();
@@ -391,7 +322,6 @@ describe('AssemblyBuilderComponent', () => {
         },
       ] as TopazItem[];
 
-      const assetManagerService = TestBed.inject(AssetManagerService);
       assetManagerService.updatedItems$ = new Subject<Item[]>();
 
       initComponent();
@@ -403,7 +333,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should have 3DViewer when have access to it', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.access3DViewer$ = of(true);
 
       initComponent();
@@ -411,7 +340,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should NOT have 3DViewer when NOT have access to it', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.access3DViewer$ = of(false);
 
       initComponent();
@@ -421,14 +349,11 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call clearInMemoryDatabase', () => {
-      const assetManagerService = TestBed.inject(AssetManagerService);
-      const spy = spyOn(assetManagerService, 'clearInMemoryDatabase');
-
       initComponent();
 
       component.ngOnDestroy();
 
-      expect(spy).toHaveBeenCalled();
+      expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
     });
   });
 
@@ -503,5 +428,115 @@ describe('AssemblyBuilderComponent', () => {
       result.push(isSpinnerVisible);
     });
     expect(result[0]).toEqual(true);
+  });
+
+  describe('canDeactivate', () => {
+    it('should deactivate if the component was just created', () => {
+      initComponent();
+
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBeTrue();
+    });
+
+    it('should not create another dialog if one already exists', fakeAsync((
+      done
+    ) => {
+      assetManagerService.assemblyIsSaved$ = of(false);
+      const dialogSpy = spyOn(mepDialogService, 'customDialog');
+      initComponent();
+
+      component.leaveDialog = {
+        afterClosed$: of(false),
+      };
+      fixture.detectChanges();
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).not.toHaveBeenCalled();
+      expect(component.leaveDialog).toBeNull();
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+    }));
+
+    it('should NOT deactivate when assembly is NOT saved and NO confirmation', fakeAsync((done) => {
+      assetManagerService.assemblyIsSaved$ = of(false);
+      const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
+      initComponent();
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).toHaveBeenCalledOnceWith({
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+      expect(component.leaveDialog).toBeNull();
+    }));
+
+    it('should deactivate when assembly is NOT saved and action is confirmed', fakeAsync((done) => {
+      assetManagerService.assemblyIsSaved$ = of(false);
+      const dialogSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      initComponent();
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+
+      expect(dialogSpy).toHaveBeenCalledOnceWith({
+        title: 'en.assemblies.assembliesBuilder.closeDialogTitle',
+        message: 'en.assemblies.assembliesBuilder.closeDialogMessage',
+        primaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogLeaveButton',
+        secondaryButtonText: 'en.assemblies.assembliesBuilder.closeDialogStayButton',
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: defaultDialogOptions.dialogWidth,
+      } as MEPDialogOptions);
+      result$.subscribe((result) => {
+        expect(result).toBeTrue();
+        done();
+      });
+      expect(component.leaveDialog).toBeNull();
+    }));
+
+    it('should deactivate when assembly is saved', () => {
+      assetManagerService.assemblyIsSaved$ = of(true);
+
+      initComponent();
+
+      const canDeactivate = component.canDeactivate();
+      expect(canDeactivate).toBeTrue();
+    });
+
+    it('should NOT deactivate when assembly is saved but the name was changed', fakeAsync((done) => {
+      assetManagerService.assemblyIsSaved$ = of(true);
+
+      initComponent();
+      component.onChangeAssemblyName('name');
+
+      const result$ = component.canDeactivate() as Observable<boolean>;
+     
+      result$.subscribe((result) => {
+        expect(result).toBeFalse();
+        done();
+      });
+    }));
   });
 });

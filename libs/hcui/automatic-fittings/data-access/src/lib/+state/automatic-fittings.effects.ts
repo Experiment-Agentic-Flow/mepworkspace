@@ -75,8 +75,8 @@ export class AutomaticFittingsEffects {
   getCurrentAnnotationSolution$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.getCurrentAnnotationSolution),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.splitPriceAndLaborUnitEnabled$),
-      map(([action, currentAnnotation, isSplitPriceAndLaborUnitEnabled]) => {
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
         const lineItemsBends: EstimateLineItem[] = [];
         action.annotationDetails.forEach((detail) => {
           const response = { connectorId: detail.connectorId, bendAngle: detail.bendAngle };
@@ -86,7 +86,6 @@ export class AutomaticFittingsEffects {
             currentAnnotation.id,
             response.connectorId,
             action.estimateLineItem,
-            isSplitPriceAndLaborUnitEnabled
           );
 
           lineItemsBends.push(lineItemBendSolution);
@@ -103,8 +102,8 @@ export class AutomaticFittingsEffects {
   getNodeSolverSolution$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.getNodeSolverSolution),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.splitPriceAndLaborUnitEnabled$),
-      switchMap(([action, currentAnnotation, isSplitPriceAndLaborUnitEnabled]) => {
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      switchMap(([action, currentAnnotation]) => {
         let nodeResponse: Observable<any>[] = [];
 
         action.annotationDetails.forEach((detail) => {
@@ -128,8 +127,7 @@ export class AutomaticFittingsEffects {
                 angle ?? nodeResult.bendAngle,
                 currentAnnotation.id,
                 nodeResult.connectorId,
-                action.estimateLineItem,
-                isSplitPriceAndLaborUnitEnabled
+                action.estimateLineItem
               );
 
               lineItemsBends.push(lineItemBendSolution);

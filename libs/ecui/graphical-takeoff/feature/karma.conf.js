@@ -5,26 +5,20 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('ecui/graphical-takeoff/feature');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/ecui-graphical-takeoff-feature',
-      outputFile: 'ecui-graphical-takeoff-feature.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/ecui-graphical-takeoff-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
           statements: 100,
           branches: 100,
           functions: 100,
-          lines: 100
-        }
-      }
-    }
+          lines: 100,
+        },
+      },
+    },
   });
 };

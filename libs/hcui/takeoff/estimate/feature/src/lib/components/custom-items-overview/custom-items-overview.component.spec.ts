@@ -33,6 +33,7 @@ describe('CustomItemsOverviewComponent', () => {
       isSwissRegion$: EMPTY,
       featureServerSideCalculations$: EMPTY,
       selectedDrawing$: EMPTY,
+      featureDevBreadcrumbs$: of(false),
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -743,5 +744,29 @@ describe('CustomItemsOverviewComponent', () => {
 
       expect(refreshCustomItemSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should change panelHeight if featureDevBreadcrumbs is true and panelHeight is not already setted', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.panelHeight = undefined;
+    fixture.detectChanges();
+
+    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
+  });
+
+  it('should NOT change panelHeight if featureDevBreadcrumbs is true and panelHeight is already setted', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+    const component = fixture.componentInstance;
+    component.panelHeight = '100%';
+    fixture.detectChanges();
+
+    expect(component.panelHeight).toEqual('100%');
   });
 });

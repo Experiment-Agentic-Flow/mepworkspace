@@ -5,7 +5,7 @@ import {
   RepeatSearchOptions,
   RepeatSearchSource,
   SearchTemplate,
-  SelectedMatch,
+  MatchSelection,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
@@ -41,8 +41,12 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.deletePatternSubSearch(searchId, subSearchId));
   }
 
-  deletePatternSearchMatches(searchId: string, matches: string[]) {
-    this.store.dispatch(AutocountActions.deletePatternSearchMatches(searchId, matches));
+  deletePatternSearchMatches(searchId: string, matchClassNames: string[]) {
+    this.store.dispatch(AutocountActions.deletePatternSearchMatches(searchId, matchClassNames));
+  }
+
+  deleteSelectedMatches() {
+    this.store.dispatch(AutocountActions.deleteSelectedMatches());
   }
 
   setSelectedSearchId(searchId: string) {
@@ -53,7 +57,7 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.setTranslationLoaded(isTranslationLoaded));
   }
 
-  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
+  updateSelectedMatches(selectedMatches: MatchSelection[]) {
     this.store.dispatch(AutocountActions.updateSelectedMatches({ selectedMatches }));
   }
 

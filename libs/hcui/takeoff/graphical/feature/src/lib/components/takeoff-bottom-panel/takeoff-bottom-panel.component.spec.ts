@@ -501,6 +501,14 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(component.removeRowFromAuditTrail.emit).toHaveBeenCalled();
     });
 
+    it('should emit an event when duplicate item panel open status is changed from audit trail', () => {
+      spyOn(component.duplicateItemPanelOpenChangeFromAuditTrail, 'emit');
+
+      takeoffAuditTrailComponent.duplicateItemPanelOpenChange.emit();
+
+      expect(component.duplicateItemPanelOpenChangeFromAuditTrail.emit).toHaveBeenCalled();
+    });
+
     it('should set duplicate top position on audit trail grid', () => {
       expect(takeoffAuditTrailComponent.duplicatePanelTopPosition).toEqual('40px');
     });

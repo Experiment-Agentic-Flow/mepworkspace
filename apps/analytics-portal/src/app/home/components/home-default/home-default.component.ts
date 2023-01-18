@@ -23,7 +23,7 @@ import { ModalService, ModalSize } from '../../../services/modal.service';
 import { StateService } from '../../../services/state.service';
 import { TermsOfServiceComponent } from '../../../shared/terms-of-service/terms-of-service.component';
 import { AboutComponent } from '../../components/about/about.component';
-import { ProfileComponent } from '../../components/profile/profile.component';
+import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { SubscriptionsComponent } from '../../components/subscriptions/subscriptions.component';
 import { environment } from '../../../../environments/environment';
 import { CustomerRole } from '../../../models/customer-role';

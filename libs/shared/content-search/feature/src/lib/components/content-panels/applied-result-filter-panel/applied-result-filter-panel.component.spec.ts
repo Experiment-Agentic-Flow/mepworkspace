@@ -1,5 +1,10 @@
+import { EventEmitter } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { ResultFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import {
+  ResultFilterCategory,
+  ResultFilterFacade,
+  SearchProviderFacade,
+} from '@hcworkspace/shared/content-search/data-access';
 import { IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -13,6 +18,8 @@ describe('AppliedResultFilterPanelComponent', () => {
   beforeEach(waitForAsync(() => {
     appliedResultFilterComponentMock = {
       appliedResultFilters: [],
+      filterSelected: new EventEmitter<string>(),
+      clearAllFilters: new EventEmitter<void>(),
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -26,7 +33,7 @@ describe('AppliedResultFilterPanelComponent', () => {
     });
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
-      selectedFilterCategories$: EMPTY,
+      selectedFilterCategories$: EMPTY
     });
 
     TestBed.configureTestingModule({
@@ -95,6 +102,54 @@ describe('AppliedResultFilterPanelComponent', () => {
           filterText: 'manufacturer1',
         },
       ]);
+    });
+  });
+
+  describe('Applied Result Filter Panel Component Outputs', () => {
+    it('should clear the selected filter', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(appliedResultFilterComponentMock);
+
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
+      ] as ResultFilterCategory[]);
+
+      const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
+
+      const spyFilters = spyOn(resultFilterFacade, 'clearSelectedFilter');
+
+      fixture.detectChanges();
+
+      appliedResultFilterComponentMock.filterSelected.emit('1');
+
+      expect(spyFilters).toHaveBeenCalled;
+    });
+
+    it('should clear all the filters', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(appliedResultFilterComponentMock);
+
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
+      ]);
+
+      const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
+
+      const spy = spyOn(resultFilterFacade, 'clearFiltersApplied');
+
+      fixture.detectChanges();
+
+      appliedResultFilterComponentMock.clearAllFilters.emit();
+
+      expect(spy).toHaveBeenCalled;
     });
   });
 });

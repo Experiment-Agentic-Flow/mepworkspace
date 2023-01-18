@@ -71,21 +71,7 @@
             </div>
           </div>
         </div>
-        <div class="row" *ngIf="!isPriceAndLaborUnitFeatureEnabled">
-          <div class="form-group col-md-6">
-            <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
-            <input
-              id="txtPricePer"
-              class="theme-input"
-              name="pricePer"
-              type="number"
-              formControlName="pricePer"
-              [placeholder]="t('pricePerPlaceholder')"
-              (change)="formatPricePer()"
-            />
-          </div>
-        </div>
-        <div class="row" *ngIf="isPriceAndLaborUnitFeatureEnabled">
+        <div class="row">
           <div class="form-group col-md-6">
             <label for="txtPriceQuanity">{{ t('priceUnit') }}</label>
             <input

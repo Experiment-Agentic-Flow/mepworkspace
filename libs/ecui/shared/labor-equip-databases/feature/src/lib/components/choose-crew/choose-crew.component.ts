@@ -65,8 +65,9 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.okButtonText = translation.translate("ok");
     this.cancelButtonText = translation.translate("cancel");
 
-    //TODO: replace these with code that sets the state properties with data from the inputs of this component
+    //TODO: change loadMockData to loadData
     this.state.loadMockData();
+
     this.crewCode = this.state.selectedCrew ? this.state.selectedCrew.code : "";
     this.databaseName = this.state.selectedDatabase ? this.state.selectedDatabase.name : "";
     this.rateTableName = this.state.selectedRateTable ? this.state.selectedRateTable.name : "";
@@ -76,8 +77,8 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.crewSearchProvider.suggestions = this.state.crews;
     this.crewTextInputLogic.value = this.crewCode ?? "";
 
-    this.databaseSearchProvider.allItems = this.state.databases;
-    this.databaseSearchProvider.suggestions = this.state.databases;
+    this.databaseSearchProvider.allItems = this.state.allDatabases;
+    this.databaseSearchProvider.suggestions = this.state.allDatabases;
     this.databaseTextInputLogic.value = this.databaseName ?? "";
 
     this.rateTableSearchProvider.allItems = this.state.rateTables;

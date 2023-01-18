@@ -25,6 +25,7 @@ export class TakeoffBottomPanelComponent {
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
+  @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
   //Align add takeoff item
   @Input() annotationGroupId: string;
@@ -50,6 +51,11 @@ export class TakeoffBottomPanelComponent {
 
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
+  }
+
+
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean){
+    this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
   }
 
   //Align takeoff item

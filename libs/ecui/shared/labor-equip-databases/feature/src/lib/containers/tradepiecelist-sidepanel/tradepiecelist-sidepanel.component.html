@@ -1,7 +1,7 @@
 <div style="padding: 0 8px">
   <div class="row m-0" style="padding-top: 20px;">
     <div class="col">
-      <div class="col">
+      <div *ngIf="includeAllCheck" class="col">
         <custom-checkbox
           id="checkbox-input-all"
           [value]="'all'"
@@ -21,9 +21,13 @@
           {{ allCheckBoxLabel }}
         </span>
   
+        <div style="padding-top: 20px;"></div>
       </div>
 
+      <div *ngIf="includeSearchFilter" class="col">
+        <!-- TODO: put search-filter here -->
       <div style="padding-top: 20px;"></div>
+      </div>
 
       <div *ngFor="let item of tradePieceList" class="col">
         <custom-checkbox

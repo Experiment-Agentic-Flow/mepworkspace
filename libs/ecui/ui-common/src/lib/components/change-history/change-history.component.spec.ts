@@ -13,15 +13,15 @@ describe(ChangeHistoryComponent.name, () => {
     let component: ChangeHistoryComponent;
     let fixture: ComponentFixture<ChangeHistoryComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [
               FormsModule,
               RouterTestingModule,
             ],
             declarations: [ChangeHistoryComponent, ChangeFilterComponent, ChangeHistoryRowComponent, TabsComponent, TabComponent]
           }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ChangeHistoryComponent);

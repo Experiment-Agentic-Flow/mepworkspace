@@ -9,12 +9,30 @@
     font-size: 10px;
     color: $col_gray_dark_2;
     font-weight: 600;
+    justify-content: flex-start;
+    align-items: center;
+    flex-grow: 0 !important;
   }
 
   .content {
     display: flex;
-    flex: 1;
     flex-wrap: wrap;
     gap: 8px;
+    font-weight: 400 !important;
+    font-size: 14px !important;
+  }
+
+  .clearAll {
+    color: $col_trimble_blue;
+    text-decoration-line: underline;
+    width: auto;
+    height: 15px;
+    font-weight: 600;
+    font-size: 10px;
+    line-height: 15px;
+    padding-top: 5px;
+    &:hover {
+      cursor: pointer;
+    }
   }
 }
