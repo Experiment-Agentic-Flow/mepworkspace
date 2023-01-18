@@ -1,7 +1,33 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep .saved-overlay {
-  
+.header-row {
+  margin: 0 16px 8px;
+  height: 30px;
+  position: relative;
+}
+
+#nameHeader {
+  float: left; 
+  position: absolute;
+  bottom: 0;
+}
+
+.list-container {
+  margin: 0 16px
+}
+
+.list-header {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 15px;
+}
+
+#useAsBackgroundHeader {
+  float: right;
+  width: 59px;
+  text-align: center;
 }
 
 ::ng-deep .saved-overlay > div {  
@@ -25,9 +51,41 @@
 }
 
 ::ng-deep .dx-list-item-content {
-  padding: 7px 16px;
+  padding: 6px 16px;
 }
 
 ::ng-deep .toggle-label {
   display: none;
+}
+
+::ng-deep #toggle {
+  margin-bottom: 0px !important;
+}
+
+::ng-deep .dx-switch-container {
+  width: 26.67px !important;
+  height: 13.33px !important;
+  border-radius: 9px;
+  background-color: $col_gray_5;
+  border: 0;
+}
+
+::ng-deep .dx-switch-handle:before {
+  background-color: $col_white;
+  width: 9px !important;
+  height: 9px !important;
+}
+
+::ng-deep .dx-switch-handle {
+  background-color: $col_white;
+  width: 9px !important;
+  height: 9px !important;
+  flex-basis: 9px;
+  margin-top: 0;
+}
+
+::ng-deep .dx-switch {
+  height: 100% !important;
+  width: 26px !important;
+
 }
