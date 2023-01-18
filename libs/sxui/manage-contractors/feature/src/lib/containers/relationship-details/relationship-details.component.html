@@ -14,10 +14,9 @@
               <label class="relationship-detail-label">{{ t('status') }}</label>
               <div class="relationship-detail-value">
                 <mep-chip
-                  text="{{rowData?.status}}"
-                  [backgroundColor]="backgroundColor"
-                  [color]="color"
-                  [borderColor]="backgroundColor"
+                  text="{{ t(getTranslation(rowData?.status)) }}"
+                  [backgroundColor]="getColor(rowData?.status)"
+                  [color]="getTextColor(rowData?.status)"
                   [showClearButton]="false"
                 ></mep-chip>
               </div>
@@ -64,14 +63,10 @@
         <div class="details-header" *dxTemplate="let data of 'title'">
           <div fxLayout="row" fxLayoutGap="10px">
             <div fxFlex="15" fxLayoutAlign="center">
-              <span *ngIf="data === 0"> <img src="/assets/images/user.svg" /></span>
-              <span *ngIf="data === 1"> <img src="/assets/images/location.svg" /></span>
-              <span *ngIf="data === 2"> <img src="/assets/images/contact.svg" /></span>
+              <span> <img [src]="getImageUrl(data)" /></span>
             </div>
             <div fxFlex="85">
-              <span *ngIf="data === 0"> {{ t('contractorDetails') }} </span>
-              <span *ngIf="data === 1"> {{ t('branchDetails') }} </span>
-              <span *ngIf="data === 2"> {{ t('pointofContact') }} </span>
+              <span>{{ t(getAccordianHeaderTranslation(data)) }}</span>
             </div>
           </div>
         </div>
