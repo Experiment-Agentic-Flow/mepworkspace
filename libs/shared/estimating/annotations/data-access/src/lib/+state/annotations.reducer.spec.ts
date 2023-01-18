@@ -519,7 +519,39 @@ describe('Annotations Reducer', () => {
       expect(found.annotations[1].height).toEqual(4242);
     });
 
-    it('should update annotationsSaved', () => {
+    it('should update annotationsSaved with replaced group', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess({
+        id: 'test-groupId',
+        estimateLineItemId: 'test-takeoffId',
+      } as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(
+        {
+          ...initialState,
+          annotationGroups: [
+            {
+              id: 'test-groupId',
+              estimateLineItemId: null,
+            } as AnnotationGroup,
+          ],
+        },
+        action
+      );
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId'],
+        replacedAnnotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: null,
+          } as AnnotationGroup,
+        ],
+        correlationId: 'new-guid',
+      });
+    });
+
+    it('should update annotationsSaved without replaced group', () => {
       spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const mockNewAnnotationGroup = {
         id: 'test-groupId',
@@ -530,6 +562,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -874,6 +907,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'deleted-group-id',
+            estimateLineItemId: 'deleted-takeoff-id',
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -881,6 +915,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group1-id',
+            estimateLineItemId: 'saved-takeoff1-id',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -888,6 +923,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group2-id',
+            estimateLineItemId: 'saved-takeoff2-id',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -895,10 +931,31 @@ describe('Annotations Reducer', () => {
       ] as AnnotationGroupSaveObject[];
 
       const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const result: AnnotationsState = annotationsReducer(
+        {
+          ...initialState,
+          annotationGroups: [
+            {
+              id: 'deleted-takeoff-id',
+              estimateLineItemId: null,
+            },
+            {
+              id: 'saved-group1-id',
+              estimateLineItemId: null,
+            },
+          ] as AnnotationGroup[],
+        },
+        action
+      );
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        replacedAnnotationGroups: [
+          {
+            id: 'saved-group1-id',
+            estimateLineItemId: null,
+          },
+        ] as AnnotationGroup[],
         correlationId: 'new-guid',
       });
     });
@@ -1117,6 +1174,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -1335,6 +1393,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -1386,6 +1445,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -2256,9 +2316,8 @@ describe('Annotations Reducer', () => {
   it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
     const measurementReportRequestObject: MeasurementReportRequest = {
       estimateId: '1234',
-      drawings: { ["drawingId1"]:"Drawing1", ["drawingId2"]:"Drawing2"},
-      layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"},
-      measurementSystem: MeasurementSystem.MetricScale
+      drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
+      layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"}
     };
 
     const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');

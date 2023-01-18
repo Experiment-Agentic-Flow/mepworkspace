@@ -14,7 +14,8 @@ import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRat
 LabEqDbsFacade,
 LabEqType,
 BaseRateColumn,
-UserRateColumn} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+UserRateColumn,
+MockLabEqDbDto} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -85,6 +86,7 @@ describe(LabEqRateTableComponent.name, () => {
         return of([]);
       },
 
+      loadAllRateTableMembers(rateTableId: string) {},
       updateRateTableMember(member: LabEqRateTableMemberDto) {}
 
     };    
@@ -173,7 +175,7 @@ describe(LabEqRateTableComponent.name, () => {
     // component.matchcase = false;
     // component.matchwholeword = false;
 
-    component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0]);
+    component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0], "", LabEqType.Labor);
     component.viewInfo = new ViewInfo('', '', '', undefined, []);
     fixture.detectChanges();
   });
@@ -216,10 +218,11 @@ describe(LabEqRateTableComponent.name, () => {
 
 
   it('should loadRateTableData', () => {
+    const dbs = MockLabEqDbDto.getMockDbs();
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
     const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    component.loadRateTableData("rt1", tbls, mem, trades);
+    component.loadRateTableData("rt1", dbs, tbls, mem, trades);
   });
 
   it("should ngOnDestroy", () => {
@@ -244,7 +247,7 @@ describe(LabEqRateTableComponent.name, () => {
   it("should gridCommandKeyPressed, onToolbarButton", () => {
     // spreadsheet might not exist yet due to angular setup delays
     if ( ! component.spreadsheet)
-      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
+      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined, undefined);
 
     component.queryClipboardCut();
     const kbo = {key: "X", preventDefault: () => {}};
@@ -293,7 +296,7 @@ describe(LabEqRateTableComponent.name, () => {
 
     labEqRateTableMemberRow.getUserRate("test");
 
-    const labEqRateTable  = new LabEqRateTable (new LabEqRateTableDto());
+    const labEqRateTable  = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
     count = labEqRateTable.memberCount;
 
     labEqRateTableMemberRow.fieldChangeAllowed("name", ChangeMethod.Edit);

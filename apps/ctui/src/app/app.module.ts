@@ -53,6 +53,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
+import  {assembliesFeatureConfig} from './module-configs/assemblies-feature.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
@@ -115,7 +116,7 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    SharedAssembliesFeatureModule,
+    SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),

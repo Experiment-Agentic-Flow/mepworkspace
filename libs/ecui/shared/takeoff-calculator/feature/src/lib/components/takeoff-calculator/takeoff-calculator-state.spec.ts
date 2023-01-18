@@ -1,7 +1,7 @@
 import { Observable, of, throwError } from 'rxjs';
 import { TakeoffCalculatorState } from "./takeoff-calculator-state";
 import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
-import { Formula, FormulaResult, Variable, VariableValue } from "@hcworkspace/ecui/twine-persist";
+import { Formula, FormulaResult, Variable, VariableValue } from "@hcworkspace/ecui/shared/formulas/model";
 import {
     FormulaEngineVariableValue,
     EvaluatedFormulaResult,
