@@ -19,7 +19,6 @@ export interface IFeatureToggle {
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_Dimension: boolean;
   TruEst_LC_ArrowAnnotation: boolean;
-  TruEst_LC_Highlighter: boolean;
   TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
@@ -103,7 +102,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_Dimension: boolean;
   TruEst_LC_ArrowAnnotation: boolean;
-  TruEst_LC_Highlighter: boolean;
   TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
@@ -194,7 +192,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LineItemAttachments: false,
   TruEst_LC_Dimension: false,
   TruEst_LC_ArrowAnnotation: false,
-  TruEst_LC_Highlighter: false,
   TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
