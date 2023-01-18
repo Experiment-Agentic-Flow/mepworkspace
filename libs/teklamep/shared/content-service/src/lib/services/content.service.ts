@@ -3,6 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
@@ -40,13 +41,20 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fitting: string, shape: string): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(
+    discipline: string,
+    fitting: string | string[],
+    shape: string
+  ): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
-    const fittingsFilter: ViewBodyFilter = this.getFittingFilter(fitting,discipline);
 
+    const fittingsFilter: ViewBodyFilter =
+    discipline.toLocaleLowerCase() !== this.pipingDiscipline && UserConfig.OpenMode === OpenMode.ForFlowpaths && shape.toLocaleLowerCase()=== 'round'
+        ? this.getFittingsFilter(fitting as string[])
+        : this.getFittingFilter(fitting as string, discipline);
     let manufacturersList = [];
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
       disciplineFilter,
@@ -128,7 +136,7 @@ export class ContentService implements IContentService {
               (item) =>
                 item.product.type.toLocaleLowerCase().includes(this.saddleFitting) &&
                 this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+                  stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
             );
           default:
             return data.filter(
@@ -226,12 +234,14 @@ export class ContentService implements IContentService {
    * @param bodyFilters additional filters
    */
   getComponentClassifications(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Observable<any> {
+   // alert(bodyFilters[1].values)
     const bodyParameters = this.helpers.createViewBodyParameters([...bodyFilters, this.providerBodyFilter]);
     return this.getView(bodyFilters).pipe(
       mergeMap((result) => {
         if (!result) {
           return of([]);
         }
+      //alert(bodyParameters);
         ContentService.viewId = result.viewId;
         return this.helpers.httpPost(
           this.helpers.getComponentClassificationUrl(result.viewId, classifyBy),
@@ -286,6 +296,7 @@ export class ContentService implements IContentService {
     viewBodyFilters.push(this.providerBodyFilter);
     const viewBodyParameters = this.helpers.createViewBodyParameters(viewBodyFilters);
     const viewName = `view${this.helpers.composeViewName(viewBodyFilters)}`;
+   // alert(viewBodyParameters)
     return this.helpers.httpPost<any>(this.helpers.getViewCreationUrl(viewName), viewBodyParameters);
   }
 
@@ -367,21 +378,27 @@ export class ContentService implements IContentService {
   }
 
   /*Return a fitting view body filter based on fitting and Discipline
-  */
-  private getFittingFilter(fitting:string, discipline:string):ViewBodyFilter{
-
+   */
+  private getFittingFilter(fitting: string, discipline: string): ViewBodyFilter {
     return {
       property:
-        discipline.toLocaleLowerCase() === this.pipingDiscipline &&
-        fitting.toLocaleLowerCase() === this.saddleFitting
+        discipline.toLocaleLowerCase() === this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [
-        discipline.toLocaleLowerCase() !== this.pipingDiscipline &&
-        fitting.toLocaleLowerCase() === this.saddleFitting
+        discipline.toLocaleLowerCase() !== this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
           ? this.teeFitting
           : fitting,
       ],
+    };
+  }
+
+  /*Return a fitting view body filter based on fitting and Discipline
+   */
+  private getFittingsFilter(fittings: string[]): ViewBodyFilter {
+    return {
+      property: PropertyConstants.ProductClass,
+      values: fittings,
     };
   }
 }
