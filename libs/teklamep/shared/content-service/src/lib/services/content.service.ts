@@ -3,7 +3,6 @@
  */
 
 import { Injectable } from '@angular/core';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
@@ -42,17 +41,14 @@ export class ContentService implements IContentService {
    * @returns manufacturers
    */
   getManufacturersAndProductLines(discipline: string, fittings: string[], shape: string): Observable<Manufacturer[]> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
+    const disciplineFilter: ViewBodyFilter = this.getBodyFilter(PropertyConstants.TradeDisciplines, [discipline]);
 
-    let fittingsFilter: ViewBodyFilter = undefined;
-    if (fittings !== undefined) {
-      fittingsFilter =
-        fittings.length > 1 ? this.getFittingsFilter(fittings) : this.getFittingFilter(fittings[0], discipline);
-    }
-      let manufacturersList = [];
+    const fittingsFilter: ViewBodyFilter =
+      fittings !== undefined && fittings.length === 1
+        ? this.getFittingFilter(fittings[0], discipline)
+        : this.getBodyFilter(PropertyConstants.ProductClass, fittings);
+
+    let manufacturersList = [];
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
       disciplineFilter,
       fittingsFilter,
@@ -106,14 +102,9 @@ export class ContentService implements IContentService {
    * @param productLine
    */
   getCollectionList(fitting: string, discipline: string, stabiCatgeory: string, productLine: string): Observable<any> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
-    const productLineFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductLine,
-      values: [productLine],
-    };
+    const disciplineFilter: ViewBodyFilter = this.getBodyFilter(PropertyConstants.TradeDisciplines, [discipline] )
+
+    const productLineFilter: ViewBodyFilter =  this.getBodyFilter(PropertyConstants.ProductLine, [productLine] )
 
     const fittingsFilter: ViewBodyFilter = this.getFittingFilter(fitting, discipline);
 
@@ -374,25 +365,25 @@ export class ContentService implements IContentService {
   /*Return a fitting view body filter based on fitting and Discipline
    */
   private getFittingFilter(fitting: string, discipline: string): ViewBodyFilter {
-    return {
-      property:
-        discipline.toLocaleLowerCase() === this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
-          ? PropertyConstants.ProductType
-          : PropertyConstants.ProductClass,
-      values: [
-        discipline.toLocaleLowerCase() !== this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
-          ? this.teeFitting
-          : fitting,
-      ],
-    };
+
+  const property =
+    discipline.toLocaleLowerCase() === this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
+      ? PropertyConstants.ProductType
+      : PropertyConstants.ProductClass;
+  const values = [
+    discipline.toLocaleLowerCase() !== this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
+      ? this.teeFitting
+      : fitting,
+  ];
+    return this.getBodyFilter(property, values);
   }
 
-  /*Return a fitting view body filter based on fitting and Discipline
+  /*Return a  view filter 
    */
-  private getFittingsFilter(fittings: string[]): ViewBodyFilter {
+  private getBodyFilter( property: string, values: string[]): ViewBodyFilter {
     return {
-      property: PropertyConstants.ProductClass,
-      values: fittings,
+      property,
+      values,
     };
   }
 }
