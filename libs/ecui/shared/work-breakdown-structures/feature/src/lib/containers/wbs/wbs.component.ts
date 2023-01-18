@@ -534,8 +534,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
           if(this.keyQuantityTypes) {
-            let k = this.keyQuantityTypes.find(kqt=>kqt.id === wbsVM.keyQuantityType);
-            wbsRow.keyQuantityTypeLogic.value = k ?  k.name : '';
+            let assignedKeyQuantityType  = this.keyQuantityTypes.find(kqt=>kqt.id === wbsVM.keyQuantityType);
+            wbsRow.keyQuantityTypeLogic.value = assignedKeyQuantityType ?  assignedKeyQuantityType.name : '';
           } 
           wbsRow.levelNumber = 1;
           result.push(wbsRow);
@@ -561,8 +561,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
           if(this.keyQuantityTypes) {
-            let k = this.keyQuantityTypes.find(kqt=>kqt.id === wbsVM.keyQuantityType);
-            wbsRow.keyQuantityTypeLogic.value = k ?  k.name : '';
+            let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt=>kqt.id === wbsVM.keyQuantityType);
+            wbsRow.keyQuantityTypeLogic.value = assignedKeyQuantityType ?  assignedKeyQuantityType.name : '';
           } 
           wbsRow.levelNumber = parentWbs.levelNumber + 1;
           wbsRow.editingWbsRowParent = parentWbs;

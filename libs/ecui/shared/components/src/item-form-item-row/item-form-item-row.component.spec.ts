@@ -560,11 +560,22 @@ describe(ItemFormItemRowComponent.name, () => {
       align: 'left',
       width: '19%',
       dataEntryMode: DataEntryMode.ComboBox,
+      required: true,
+      nonEditable: false
+    };
+
+    const columnInfo4 = {
+      fieldDisplayName: 'keyQuantityType',
+      fieldName: 'keyQuantityType',
+      dataType: DataType.String,
+      format: '',
+      align: 'left',
+      width: '19%',
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true,
       nonEditable: true
     };
-    component.columnInfos.push(columnInfo3);
+    component.columnInfos.push(columnInfo4);
 
     component.itemRow.collections.formulas = undefined;
     component.initFromInputs();
