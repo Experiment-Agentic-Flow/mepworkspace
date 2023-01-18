@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
+import * as fromESActions from '../+state/elementselector-shell.actions';
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 
 import { Manufacturer, ProductLine } from '@hcworkspace/teklamep/shared/content-service';
 import * as fromESShellAction from './../+state/elementselector-shell.actions';
@@ -117,6 +119,14 @@ export class TreeViewComponent implements OnInit {
       // when selectablePropsLoadingState is true first time we should set firstLaodOfComponents on false
       if (selectablePropsLoadingState && this.firstSelectablePropsLoad) {
         this.firstSelectablePropsLoad = false;
+      }
+    });
+
+    this.filtersStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
+      if (filter.selectedProductLine) {
+        this.selectedProductLine.name = filter.selectedProductLine;
+      } else {
+        this.selectedProductLine = this.emptyProductLine;
       }
     });
   }
@@ -452,6 +462,7 @@ export class TreeViewComponent implements OnInit {
       }
     }
     this.selectedRowElement = undefined;
+    this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
   }
 
   /**

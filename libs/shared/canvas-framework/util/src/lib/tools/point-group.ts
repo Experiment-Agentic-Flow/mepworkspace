@@ -3,7 +3,7 @@ import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
@@ -31,7 +31,7 @@ export default class PointGroupTool extends AnnotationTool {
   protected readonly objectsToSave: any[] = [];
   private isDraggedPoint = false;
   private additionStarted = false;
-  private additionStarts: number = 0;
+  private additionStarts = 0;
   private runStarted = false;
 
   constructor(
@@ -327,27 +327,28 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   undoInRun() {
-    if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 2) {
+    if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 1) {
+      // Cancel on last undo when adding to run
       const isExternal = !Boolean(ActiveTool.tool.takeoffId);
-      // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
       this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
-
       return;
     }
 
     const lastPoint = this.objectsToSave.pop();
-    this.canvas.remove(lastPoint);
-    ObjectUtils.destroy(lastPoint);
-    this.options.ordinal = this.options.ordinal - 1;
+    if (lastPoint) {
+      this.canvas.remove(lastPoint);
+      ObjectUtils.destroy(lastPoint);
+      this.options.ordinal = this.options.ordinal - 1;
 
-    this.canvas.requestRenderAll();
-    ActiveRun.run = this.objectsToSave;
+      this.canvas.requestRenderAll();
+      ActiveRun.run = this.objectsToSave;
 
-    CallbackInvoker.invoke({
-      name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-      type: 'notify',
-      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
-    });
+      CallbackInvoker.invoke({
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+        type: 'notify',
+        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+      });
+    }
   }
 
   protected getDefaultOptions() {

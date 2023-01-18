@@ -20,7 +20,7 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class ItemLibraryContentProvider implements ContentProvider {
-  providerKey = 'item-library';
+  providerKey = Catalog.ItemLibrary;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(

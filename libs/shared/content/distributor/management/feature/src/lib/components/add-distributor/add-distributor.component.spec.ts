@@ -34,42 +34,45 @@ describe('AddDistributorComponent', () => {
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const mockGridOptions = <MEPGridOptions>{
-        columns: [{ dataField: 'distributorId' }],
-        editing: {},
-      };
+  beforeEach(waitForAsync(() => {
+    const mockGridOptions = <MEPGridOptions>{
+      columns: [{ dataField: 'distributorId' }],
+      editing: {},
+    };
 
-      const gridConfigStub = MockService(AddDistributorGridConfig, {
-        getGridOptions: () => {
-          return mockGridOptions;
-        },
-      });
+    const gridConfigStub = MockService(AddDistributorGridConfig, {
+      getGridOptions: () => {
+        return mockGridOptions;
+      },
+    });
 
-      const distributorManagementServiceStub = MockService(DistributorManagementService, <any>{
-        searchDistributors: () => EMPTY,
-      });
+    const distributorManagementServiceStub = MockService(DistributorManagementService, <any>{
+      searchDistributors: () => EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
-        declarations: [
-          FormGroupStubDirective,
-          AddDistributorComponent,
-          MockComponent(MEPGridComponent),
-          MockDirective(SpinnerDirective),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: FormBuilder, useFactory: () => formBuilder },
-          { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
-          { provide: DialogService, useFactory: () => dialogServiceStub },
-          { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
-          { provide: Router, useFactory: () => MockService(Router) },
-        ],
-      }).compileComponents();
-    })
-  );
+    const stateServiceStub = MockService(StateService, {
+      countryCode$: EMPTY,
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
+      declarations: [
+        FormGroupStubDirective,
+        AddDistributorComponent,
+        MockComponent(MEPGridComponent),
+        MockDirective(SpinnerDirective),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
+        { provide: DialogService, useFactory: () => dialogServiceStub },
+        { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+        { provide: Router, useFactory: () => MockService(Router) },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AddDistributorComponent);
@@ -353,6 +356,8 @@ describe('AddDistributorComponent', () => {
 
   describe('loadDistributors', () => {
     it('should call the searchDistributors with zip code, distance, industry and pagination', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.countryCode$ = of('US');
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -373,7 +378,7 @@ describe('AddDistributorComponent', () => {
       } as any);
       fixture.detectChanges();
 
-      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, ['E'], 1, 20);
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('US', '12345', 5, ['E'], 1, 20);
     });
 
     it('should return data with status as available and total count', () => {
@@ -429,6 +434,8 @@ describe('AddDistributorComponent', () => {
     });
 
     it('should call the searchDistributors with proper page number and page size', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.countryCode$ = of('GB');
       const fixture = TestBed.createComponent(AddDistributorComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -449,7 +456,7 @@ describe('AddDistributorComponent', () => {
       } as any);
       fixture.detectChanges();
 
-      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, ['E'], 3, 20);
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('GB', '12345', 5, ['E'], 3, 20);
     });
 
     it('should empty list and set total count to 0 on error', () => {

@@ -6,7 +6,7 @@ import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqTradeDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -18,7 +18,7 @@ import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { LabEqDbTableDefinition, TableType } from "../../models/tables";
 
-describe('LabEqDatabaseTablesContainer', () => {
+describe(LabEqDatabaseTablesContainer.name, () => {
     let component: LabEqDatabaseTablesContainer;
     let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 
@@ -114,7 +114,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.selectedDb = selectedDb;
+        component.database = selectedDb;
         component.onTradeCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
     });
@@ -294,16 +294,22 @@ describe('LabEqDatabaseTablesContainer', () => {
     });
 
     it('selectedTableRow', () => {
-        component.blendTable = new LabEqDbTableDefinition(TableType.blends, undefined, undefined);
-        component.blendTable.selectedRow = new LabEqItemRow(TableType.blends, undefined);
-        component.selectedTableRow(new LabEqDbTableDefinition(TableType.crews, undefined, undefined));
+        const translocoServiceStub = TestBed.inject(TranslocoService);
+        const item = <LabEqItem>{
+            id: 'test-1',
+            name: 'test-item-name',
+            code: 'item-code'
+        }
+        component.blendTable = new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, undefined);
+        component.blendTable.selectedRow = new LabEqItemRow(TableType.blends, item);
+        component.selectedTableRow(new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, undefined));
         expect(component.blendTable.selectedRow).toBe(undefined);
 
-        component.tradesTable= new LabEqDbTableDefinition(TableType.trades, undefined, undefined);
-        component.crewsTable= new LabEqDbTableDefinition(TableType.crews, undefined, undefined);
-        component.rateTablesTable= new LabEqDbTableDefinition(TableType.rateTables, undefined, undefined);
-        component.blendTable= new LabEqDbTableDefinition(TableType.blends, undefined, undefined);
-        component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, undefined, undefined));
+        component.tradesTable= new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, undefined);
+        component.crewsTable= new LabEqDbTableDefinition(TableType.crews, translocoServiceStub, undefined);
+        component.rateTablesTable= new LabEqDbTableDefinition(TableType.rateTables, translocoServiceStub, undefined);
+        component.blendTable= new LabEqDbTableDefinition(TableType.blends, translocoServiceStub, undefined);
+        component.selectedTableRow(new LabEqDbTableDefinition(TableType.trades, translocoServiceStub, undefined));
         expect(component.crewsTable.selectedRow).toBe(undefined);
         expect(component.rateTablesTable.selectedRow).toBe(undefined);
         expect(component.blendTable.selectedRow).toBe(undefined);

@@ -419,6 +419,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
     }
   }
+
   countRun(currentRun: any) {
     let count = 0;
     let length = 0;

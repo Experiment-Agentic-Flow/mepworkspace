@@ -1,11 +1,9 @@
-using hcui_e2e.TestData.CustomItems;
-using hcui_e2e.TestData.Summary;
-using MEP.automation.core;
-using MEP.automation.core.Helpers;
-using Newtonsoft.Json;
-using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
+using hcui_e2e.TestData.CustomItems;
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Pages.CustomItem
@@ -124,39 +122,48 @@ namespace hcui_e2e.Pages.CustomItem
       ActionsHelper.Click(_getByForRequiredColumn(column), this._getRequiredField(rowNumber, column));
       if (column == CustomItemGridColumns.catalogNumber)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.catalogueNumber + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.catalogueNumber + Keys.Enter);       
       }
       else if (column == CustomItemGridColumns.itemDescription)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.itemDescription + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.itemDescription + Keys.Enter);        
       }
       else if (column == CustomItemGridColumns.sizes)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.sizes + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.sizes + Keys.Enter);        
       }
       else if (column == CustomItemGridColumns.itemType)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.itemType + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.itemType + Keys.Enter);        
       }
       else if (column == CustomItemGridColumns.manufacturer)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.manufacturer + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.manufacturer + Keys.Enter);       
       }
       else if (column == CustomItemGridColumns.unitPrice)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.price + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.price + Keys.Enter);        
       }
       else if (column == CustomItemGridColumns.labor)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.labor + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.labor + Keys.Enter);        
       }
       else if (column == CustomItemGridColumns.priceQuantity)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.priceUnit + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.priceUnit + Keys.Enter);        
       }
       else if (column == CustomItemGridColumns.laborQuantity)
       {
-        ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, customItemColumns.laborUnit + Keys.Enter);
+        ActionsHelper.Clear(_byGridCellInputBox);
+        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.laborUnit + Keys.Enter);       
       }
       WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
     }

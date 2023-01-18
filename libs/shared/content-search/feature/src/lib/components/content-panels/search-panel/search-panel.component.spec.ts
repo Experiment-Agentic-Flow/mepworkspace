@@ -37,7 +37,6 @@ describe('SearchPanelComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       updateSearchTerm() {},
-      cancelSearch() {},
       searchTerm$: EMPTY,
       searchResults$: EMPTY,
     });
