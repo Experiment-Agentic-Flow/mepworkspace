@@ -1,7 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, NgZone } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -75,7 +74,6 @@ describe('LayoutComponent', () => {
         RouterTestingModule.withRoutes(routes),
         HttpClientModule,
         FeatureToggleModule,
-        FlexLayoutModule,
         TranslocoTestingModule,
       ],
       declarations: [
