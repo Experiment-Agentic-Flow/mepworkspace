@@ -73,7 +73,7 @@ export class AnnotationObjectStyler {
         CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
         CANVAS_OBJECT_GROUP_TYPE.areaAnnotation,
       ].includes(obj.groupType) ||
-      [CANVAS_OBJECT_TYPE.amorphousVertex, CANVAS_OBJECT_TYPE.circle].includes(obj.type)||
+      [CANVAS_OBJECT_TYPE.amorphousVertex, CANVAS_OBJECT_TYPE.circle].includes(obj.type) ||
       (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.arrowLine && obj.type === 'triangle')
     ) {
       objectStyles.stroke = objectStyles.vertexStroke;
@@ -110,6 +110,12 @@ export class AnnotationObjectStyler {
       fill: objectStyles.fill,
       strokeDashArray: objectStyles.strokeDashArray,
     });
+
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote) {
+      obj.set({
+        backgroundColor: objectStyles.fill,
+      });
+    }
   }
 
   private readObjectStyles(obj) {

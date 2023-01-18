@@ -9,7 +9,6 @@ describe(ModalUrlService.name, () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-     // providers: [{ provide: TwinePersistConfigService, useValue: { unitURI: 'http://localhost:49791/units' } }]
     })
   );
 

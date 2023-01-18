@@ -68,25 +68,31 @@
 
   <button id="btnSearch" class="btn btn-primary" (click)="onSearch()">{{ t('search') }}</button>
 
-  <button
-    *ngIf="isFilterIconVisible"
-    id="filterSearch"
-    type="button"
-    class="btn btn-light"
-    [class.filter-panel-open]="isResultFilteringActive"
-    (click)="onFilterIconClick()"
+  <div
+    id="filterSearchContainer"
+    (mouseenter)="toggleFilterTooltipVisibility()"
+    (mouseleave)="toggleFilterTooltipVisibility()"
   >
-    <i class="ticons ticons-filter"></i>
-  </button>
+    <button
+      *ngIf="isFilterIconVisible || isResultFilterApplied"
+      id="filterSearch"
+      type="button"
+      class="btn btn-light"
+      [class.filter-panel-open]="isResultFilteringActive"
+      [class.result-filter-applied]="isResultFilterApplied"
+      [disabled]="!isResultFilteringEnabled"
+      (click)="onFilterIconClick()"
+    >
+      <i class="ticons ticons-filter"></i>
+    </button>
+  </div>
   <dx-tooltip
-    target="#filterSearch"
+    [visible]="isFilterTooltipVisible"
+    target="#filterSearchContainer"
     position="bottom"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
   >
     <div *dxTemplate="let data of 'content'">
-      <p>{{ t('filterIconTooltip') }}</p>
+      <p>{{ isResultFilteringEnabled ? t('filterIconTooltip') : t('filterIconDisabledTooltip') }}</p>
     </div>
   </dx-tooltip>
 </div>

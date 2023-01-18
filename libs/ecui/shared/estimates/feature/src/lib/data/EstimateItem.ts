@@ -1,7 +1,3 @@
-// import "../common/extensions/ArrayExtensions";
-// import "../common/extensions/StringExtensions";
-// import "../common/extensions/ObjectExtensions";
-
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
 import { Estimate } from "./Estimate";
 import { WbsHierarchy } from "./WbsHierarchy";
@@ -18,11 +14,10 @@ import { FieldInfo, FieldValueRec } from "@hcworkspace/ecui/utils-common";
 import { TypeId } from "./TypeId";
 import { Undefined } from "@hcworkspace/ecui/utils-common";;
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { Formula } from "@hcworkspace/ecui/twine-persist";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { isThisISOWeek } from "date-fns";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
 
@@ -97,7 +92,7 @@ export class EstimateItemBase extends EstimatingEntity {
     assemblyHeaderId: string;
     assemblyMemberId: string;
    // typeId: string;
-
+    takeoffId: string;
 }
 
 export class CostHistoryItem {
@@ -359,6 +354,7 @@ export class EstimateItem extends EstimateItemBase {
 
     constructor(estimateOrEstimateId: string | Estimate, id: string) {
         super(estimateOrEstimateId, id);
+        this.isNormalItem = true;
         this.initialize();
     }
 
@@ -483,6 +479,7 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("lastModifiedOn")] = new Date(0);
         defaultObject[EstimateItem.nameof("createdBy")] = "";
         defaultObject[EstimateItem.nameof("canvasLinks")] = { };
+        defaultObject[EstimateItem.nameof("takeoffId")] = "";
 
         Object.assign(defaultRec, defaultObject);
         EstimateItem.defaultEstimateItem = defaultRec;
@@ -612,7 +609,7 @@ export class EstimateItem extends EstimateItemBase {
         const defaultEstimateItem = EstimateItem.defaultRecord();
         const defaultEstimateItemKeys = this.defaultObjectKeys();
         const dtoCostsKey = FieldPath.nameof<EstimateItemBase>("costs");
-        const takeoffUnitKeyWrong = "takeoffUnit";
+        const takeoffUnitKeyWrong = "takeOffUnit";
         const dtoWorkBreakDownIdKey = FieldPath.nameof<EstimateItemBase>("workBreakDownIds");
 
         defaultEstimateItemKeys.forEach(key => {
@@ -647,6 +644,13 @@ export class EstimateItem extends EstimateItemBase {
             this.workBreakDownIds = workBreakDownIds;
         else
             this.workBreakDownIds = {};
+
+        this.afterIdsLoaded();
+    }
+
+    afterIdsLoaded() {
+      this.isAssemblyHeader = this.getIsAssemblyHeader();
+      this.isAssemblyMember = this.getIsAssemblyMember();
     }
 
     static initializeCalculationValues(estimateItem: EstimateItem) {
@@ -786,13 +790,9 @@ export class EstimateItem extends EstimateItemBase {
       return false;
     }
 
-    public isNormalItem: boolean = this._isNormalItem;
-
     // not a group row or assembly header or footer.  
-    // I am not perfectly happy with this name.  This returns true for regular items and assembly mmember items
-    private get _isNormalItem(): boolean {
-      return ! (this instanceof EstimateItemParentHeader || this instanceof EstimateItemParentFooter || this instanceof EstimateItemGroupRow);
-    }
+    // I am not perfectly happy with this name.  This should be true for regular items and assembly mmember items
+    public isNormalItem: boolean = true;
 
     getChildItems(): ViewRec[] {
         return this.childItems;
@@ -802,9 +802,9 @@ export class EstimateItem extends EstimateItemBase {
         return this.childItems !== undefined ? this.childItems.length > 0 : false;
     }
 
-    public isAssemblyHeader: boolean = this._isAssemblyHeader;
+    public isAssemblyHeader: boolean = false;
 
-    private get _isAssemblyHeader(): boolean {
+    private getIsAssemblyHeader(): boolean {
       if (!this.assemblyHeaderId) 
             return false;
 
@@ -824,9 +824,9 @@ export class EstimateItem extends EstimateItemBase {
         return this instanceof EstimateItemParentFooter;
     }
 
-    public isAssemblyMember: boolean = this._isAssemblyMember;
+    public isAssemblyMember: boolean = false;
 
-    private get _isAssemblyMember(): boolean {
+    private getIsAssemblyMember(): boolean {
         if (!this.assemblyHeaderId) 
                 return false;
                 
@@ -1733,7 +1733,7 @@ export class EstimateItem extends EstimateItemBase {
             }
 
         } catch (error) {
-            console.log("exception in recalcOnTotalChange:", error);
+            console.log("exception in recalcOnTotalChange, '" + fieldNameChanged + "' :", error);
         }
 
         this.grossUnitCost = this.totalUnitCost;
@@ -2387,6 +2387,7 @@ export class EstimateItem extends EstimateItemBase {
             });
         }
   
+        copyTo.afterIdsLoaded();
         return copyTo;
     }
 
@@ -3008,6 +3009,8 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         super(estimateOrEstimateId, id);
         this._takeoffQuantity = 0;
         this._takeoffUnit = "";
+        this.isNormalItem = false;
+
     }
 
     static factory(forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType): EstimateItemGroupRow | ViewGroupRec {
@@ -3346,6 +3349,7 @@ export class EstimateItemParentHeader extends EstimateItem implements Estimating
         super(estimateOrEstimateId, id);
         this._takeoffQuantity = 0;
         this._takeoffUnit = "";
+        this.isNormalItem = false;
     }
     /* Uncomment if needed
     static factory(params: any, template: object): EstimateItemParentHeader {
@@ -3491,6 +3495,7 @@ export class EstimateItemParentHeader extends EstimateItem implements Estimating
         copyTo = new EstimateItemParentHeader(copyFrom.estimate, copyFrom.id);
 
         ei.clone(copyTo);
+        this.afterIdsLoaded();
         return copyTo;
     }
 }
@@ -3506,7 +3511,7 @@ export class EstimateItemParentFooter extends EstimateItem implements Estimating
 
     constructor(estimateOrEstimateId: string | Estimate, id: string) {
         super(estimateOrEstimateId, id);
-
+        this.isNormalItem = false;
     }
 
     estimateItemParentHeader: EstimateItemParentHeader;
@@ -3574,6 +3579,7 @@ export class EstimateItemParentFooter extends EstimateItem implements Estimating
             copyTo = new EstimateItemParentFooter(copyFrom.estimate, copyFrom.id);
   
         ei.clone(copyTo);
+        this.afterIdsLoaded();
         return copyTo;
     }
 }

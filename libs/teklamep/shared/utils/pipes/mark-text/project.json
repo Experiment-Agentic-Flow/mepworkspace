@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/shared/utils/pipes/mark-text",
   "sourceRoot": "libs/teklamep/shared/utils/pipes/mark-text/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/utils/pipes/mark-text/karma.conf.js"
       },
-      "outputs": [
-        "testreports/teklamep-shared-utils-pipes-mark-text"
-      ]
+      "outputs": ["testreports/teklamep-shared-utils-pipes-mark-text"]
     }
   },
   "generators": {

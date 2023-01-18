@@ -18,7 +18,7 @@
   </ng-container>
 
   <ng-template #selectedFolder>
-    <ng-container *ngIf="selectedFolderValue; else noSelectedFolder">
+    <ng-container *ngIf="selectedFolderId; else noSelectedFolder">
       <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
     </ng-container>
   </ng-template>
@@ -37,7 +37,7 @@
 
   <ng-template #noAssemblies>
     <mep-toolbar [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
-    <div id="noAssembliesContainer">
+    <div *ngIf="assembliesLoaded" id="noAssembliesContainer">
       <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
         <div class="no-assemblies-content">
           <div id="noAssembliesMessage">

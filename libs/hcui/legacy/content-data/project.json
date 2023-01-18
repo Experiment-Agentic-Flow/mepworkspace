@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/legacy/content-data",
   "sourceRoot": "libs/hcui/legacy/content-data/src",
   "prefix": "hcworkspace",
   "targets": {

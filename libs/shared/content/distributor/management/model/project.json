@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/shared/content/distributor/management/model",
   "sourceRoot": "libs/shared/content/distributor/management/model/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -20,9 +19,7 @@
         "tsConfig": "libs/shared/content/distributor/management/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/distributor/management/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-content-distributor-management-model"
-      ]
+      "outputs": ["testreports/shared-content-distributor-management-model"]
     }
   },
   "generators": {
@@ -30,8 +27,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

@@ -4,6 +4,15 @@
   "sourceRoot": "libs/shared/user-interface/mep-dialog/src",
   "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-dialog/**/*.ts",
+          "libs/shared/user-interface/mep-dialog/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {

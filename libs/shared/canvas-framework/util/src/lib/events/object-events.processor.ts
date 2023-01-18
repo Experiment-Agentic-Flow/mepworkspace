@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -244,10 +244,7 @@ export class ObjectEventsProcessor {
 
   private selObjectNotify(selObject: any, clickPoint, isExternal: boolean) {
     let group = null;
-    if (
-      ActiveCanvas.groupMode === true &&
-      !(selObject.groupType === GROUP_TYPE.highlighterLine && selObject.type === 'circle')
-    ) {
+    if (!(selObject.groupType === GROUP_TYPE.highlighterLine && selObject.type === 'circle')) {
       let groupId = '';
       if (selObject.groupId === undefined) {
         if (selObject._objects && selObject._objects.length > 0) {

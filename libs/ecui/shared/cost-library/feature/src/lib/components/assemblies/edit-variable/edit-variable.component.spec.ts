@@ -7,7 +7,7 @@ import {
   UnitRepository
 } from '@hcworkspace/ecui/shared/units/data-access';
 import { of } from 'rxjs';
-import { Variable } from '@hcworkspace/ecui/twine-persist';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { SimpleChange } from '@angular/core';
 //import { UnitSearchType, SuggestionSelection } from 'libs/ui-common/src/lib/components/autoComplete/SearchProviders';
 //import { TextInputLogic } from 'libs/ui-common/src/lib/components/textinput/logic/TextInputLogic';
@@ -41,8 +41,8 @@ describe('EditVariableComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         EditVariableComponent, 
         MockComponent(MoreComponent), 
@@ -60,7 +60,7 @@ describe('EditVariableComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditVariableComponent);

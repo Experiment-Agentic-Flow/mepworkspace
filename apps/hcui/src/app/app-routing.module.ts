@@ -15,7 +15,7 @@ import {
   estimateTakeoffRoutes,
   EstimateV2Guard,
   WbsNodesResolverService,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+} from '@hcworkspace/takeoff/estimate/feature';
 import {
   BreadcrumbEstimatesRoutingResolverService,
   EstimatesComponent,
@@ -59,21 +59,24 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { DistributorsGuard } from './services/guards/distributors.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import {
   AssembliesComponent,
   AssembliesGuard,
   AssemblyBuilderComponent,
-  AssemblyItemsResolverService,
+  AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -255,10 +258,13 @@ const appRoutes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
+      distributorGuard: {
+        redirectTo: '',
+        useDefaultRedirect: true,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
@@ -273,41 +279,39 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'assemblies',
+    path: ROUTE_PATHS.ASSEMBLIES,
     component: AssembliesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
     },
   },
   {
-    path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER,
+    canActivate: [
+      MepAuthenticateGuard,
+      AccessGuard,
+      AssembliesGuard,
+      AssemblyBuilderGuard,
+      FeatureFlagGuard,
+      FeatureGuard,
+    ],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
-  },
-  {
-    path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard],
-    component: AssemblyBuilderComponent,
-    data: {
-      breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: '', useDefaultRedirect: true },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
-      assembliesGuard: { redirectTo: '' },
-    },
-    resolve: { AssemblyItemsResolverService },
   },
   {
     path: 'takeoff',
@@ -362,7 +366,7 @@ const appRoutes: Routes = [
   {
     path: 'graphical-takeoff',
     loadChildren: () =>
-      import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
+      import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {

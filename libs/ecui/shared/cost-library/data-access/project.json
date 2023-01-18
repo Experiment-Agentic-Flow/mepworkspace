@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/cost-library/data-access",
   "sourceRoot": "libs/ecui/shared/cost-library/data-access/src",
   "prefix": "twineworkspace",
   "targets": {

@@ -57,6 +57,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
+  enableRenderPDFOnCanvas$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -175,6 +176,10 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.featureMeasurementSummary$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
+    );
+
+    this.enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_RenderPdfOnCanvas || environmentFeatures.renderPDFOnCanvas)
     );
   }
 

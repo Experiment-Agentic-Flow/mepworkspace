@@ -1,6 +1,5 @@
 {
   "projectType": "library",
-  "root": "libs/teklamep/elementselector/util",
   "sourceRoot": "libs/teklamep/elementselector/util/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -19,14 +18,9 @@
         "main": "libs/teklamep/elementselector/util/src/test.ts",
         "tsConfig": "libs/teklamep/elementselector/util/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/teklamep-elementselector-util"
-      ]
+      "outputs": ["testreports/teklamep-elementselector-util"]
     }
   },
   "generators": {

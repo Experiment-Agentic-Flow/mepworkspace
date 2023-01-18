@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/ecui/shared/projects/feature",
   "sourceRoot": "libs/ecui/shared/projects/feature/src",
   "prefix": "twineworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/shared/projects/feature/**/*.ts",
-          "libs/ecui/shared/projects/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/shared/projects/feature/**/*.ts", "libs/ecui/shared/projects/feature/**/*.html"]
       }
     },
     "test": {

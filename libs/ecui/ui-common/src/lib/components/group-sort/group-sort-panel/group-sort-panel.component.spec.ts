@@ -13,15 +13,15 @@ describe('GroupSortPanelComponent', () => {
   let component: GroupSortPanelComponent;
   let fixture: ComponentFixture<GroupSortPanelComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, UiCommonModule],
       declarations: [GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GroupSortPanelComponent);

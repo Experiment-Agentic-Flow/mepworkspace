@@ -55,6 +55,7 @@
   },
   "topaz": {
     "providerName": "Trade Service",
+    "ukProviderName": "Luckins",
     "catalogNumber": "Katalognummer",
     "description": "Artikel Bezeichnung",
     "size": "Abmessung",

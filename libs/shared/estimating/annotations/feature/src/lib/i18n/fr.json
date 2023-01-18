@@ -135,10 +135,14 @@
   },
   "drawingCompare": {
     "title": "Comparaison de dessins",
+    "savedOverlays": "Superpositions enregistrées",
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
+    "exitButton": "Quitter",
+    "saveButton": "Enregistrer",
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
+    "saveOverlay": "Enregistrer une superposition",
     "copyAllAnnotationsButton": "Copier toutes les annotations",
     "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif. Le dessin sélectionné ne doit pas contenir d'annotations.",
     "name": "Nom",
@@ -153,7 +157,7 @@
     "next": "Suivant",
     "old": "ANCIEN",
     "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
-    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
+    "failedMsg": "La comparaison des dessins n'a pas été complètement réussie. Les annotations ont été copiées sur le dessin révisé mais elles ont été supprimées du dessin original.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
       "okButton": "OK",
@@ -162,7 +166,10 @@
     "errorNotification": {
       "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     },
-    "drawing": "Dessin"
+    "drawing": "Dessin",
+    "noSavedOverlays": "Aucune superposition enregistrée",
+    "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
+    "compareDrawings": "Comparer les dessins"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
@@ -185,7 +192,15 @@
   "measurementSummary": {
     "toast": {
       "completeMsg": "L'aperçu des mesures a été téléchargé avec succès",
-      "errorNotification": "[Failed to download the measurement summary]"
+      "errorNotification": "Erreur lors du téléchargement du récapitulatif des mesures"
     }
+  },
+  "drawingsPanel": {
+    "findPlaceholder": "Trouver",
+    "drawings": "Dessins",
+    "scale": "Échelle",
+    "status": "Statut",
+    "noScale": "Aucune échelle",
+    "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
   }
 }

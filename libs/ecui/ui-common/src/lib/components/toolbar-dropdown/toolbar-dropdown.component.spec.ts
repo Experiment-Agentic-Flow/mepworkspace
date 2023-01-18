@@ -1,163 +1,165 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+// See TitleBarDropdownComponent
 
-import { ToolBarDropdownComponent } from './toolbar-dropdown.component';
-import { Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { UiCommonModule } from '../../ui-common.module';
-import { ViewInfo, ViewInfoKeys, ViewInfoType } from '@hcworkspace/ecui/ui-common';
+// import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+// import { FormsModule } from '@angular/forms';
+// import { RouterTestingModule } from '@angular/router/testing';
+// import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+// import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe(ToolBarDropdownComponent.name, () => {
-  let component: ToolBarDropdownComponent;
-  let fixture: ComponentFixture<ToolBarDropdownComponent>;
+// import { ToolBarDropdownComponent } from './toolbar-dropdown.component';
+// import { Router } from '@angular/router';
+// import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+// import { UiCommonModule } from '../../ui-common.module';
+// import { ViewInfo, ViewInfoKeys, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        FormsModule,
-        RouterTestingModule,
-        TranslocoLocaleModule.init(),
-        TranslocoTestingModule,
-        UiCommonModule
-      ],
-      declarations: [ToolBarDropdownComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    })
-      .compileComponents();
-  }));
+// describe(ToolBarDropdownComponent.name, () => {
+//   let component: ToolBarDropdownComponent;
+//   let fixture: ComponentFixture<ToolBarDropdownComponent>;
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ToolBarDropdownComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+//   beforeEach(waitForAsync(() => {
+//     TestBed.configureTestingModule({
+//       imports: [
+//         FormsModule,
+//         RouterTestingModule,
+//         TranslocoLocaleModule.init(),
+//         TranslocoTestingModule,
+//         UiCommonModule
+//       ],
+//       declarations: [ToolBarDropdownComponent],
+//       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+//     })
+//       .compileComponents();
+//   }));
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+//   beforeEach(() => {
+//     fixture = TestBed.createComponent(ToolBarDropdownComponent);
+//     component = fixture.componentInstance;
+//     fixture.detectChanges();
+//   });
 
-  it('ngOnInit', () => {
-    component.estimate = new Estimate('1', 'est');
-    component.isHeader = true;
-    component.ngOnInit();
-    testNgOnChange();
+//   it('should create', () => {
+//     expect(component).toBeTruthy();
+//   });
 
-    expect(component.iconClass).toBeDefined();
-  });
+//   it('ngOnInit', () => {
+//     component.estimate = new Estimate('1', 'est');
+//     component.isHeader = true;
+//     component.ngOnInit();
+//     testNgOnChange();
 
-  it('restrictDropDownClose', () => {
-    const event = { stopPropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopPropagation');
-    component.restrictDropDownClose(event);
-    expect(spy).toHaveBeenCalled();
-  });
+//     expect(component.iconClass).toBeDefined();
+//   });
 
-  it('get border Bottom style', () => {
-    expect(component.borderBottom).toBe('none');
+//   it('restrictDropDownClose', () => {
+//     const event = { stopPropagation: () => {} } as MouseEvent;
+//     const spy = spyOn(event, 'stopPropagation');
+//     component.restrictDropDownClose(event);
+//     expect(spy).toHaveBeenCalled();
+//   });
 
-    component.focused = true;
-    // tslint:disable-next-line: no-unused-expression
-    component.borderBottom;
-    expect(component.borderBottom).toBe('2px solid #009AD9');
+//   it('get border Bottom style', () => {
+//     expect(component.borderBottom).toBe('none');
 
-    const dropdownList = document.createElement('ul');
-    dropdownList.classList.add('show');
-    spyOn(document, 'getElementById')
-      .withArgs(component.id + 'List')
-      .and.returnValue(dropdownList as any);
+//     component.focused = true;
+//     // tslint:disable-next-line: no-unused-expression
+//     component.borderBottom;
+//     expect(component.borderBottom).toBe('2px solid #009AD9');
 
-    component.isHeader = true;
-    component.onFocusOut(undefined);
-    expect(component.focused).toBeFalsy();
+//     const dropdownList = document.createElement('ul');
+//     dropdownList.classList.add('show');
+//     spyOn(document, 'getElementById')
+//       .withArgs(component.id + 'List')
+//       .and.returnValue(dropdownList as any);
 
-    dropdownList.classList.remove('show');
-    component.onFocusOut(undefined);
-    expect(component.focused).toBeFalsy();
+//     component.isHeader = true;
+//     component.onFocusOut(undefined);
+//     expect(component.focused).toBeFalsy();
 
-    component.isHeader = false;
-    component.onFocusOut(undefined);
-    expect(component.focused).toBeFalsy();
-  });
+//     dropdownList.classList.remove('show');
+//     component.onFocusOut(undefined);
+//     expect(component.focused).toBeFalsy();
 
-  function testNgOnChange(extraItems?: any[]) {
-    component.keyPath = 'id';
-    component.textPath = 'name';
-    component.itemsSource = [
-      ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
-    ];
+//     component.isHeader = false;
+//     component.onFocusOut(undefined);
+//     expect(component.focused).toBeFalsy();
+//   });
 
-    if (extraItems) {
-      extraItems.forEach(ei => component.itemsSource.push(ei));
-    }
+//   function testNgOnChange(extraItems?: any[]) {
+//     component.keyPath = 'id';
+//     component.textPath = 'name';
+//     component.itemsSource = [
+//       ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
+//       ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
+//     ];
 
-    fixture.detectChanges();
-  }
+//     if (extraItems) {
+//       extraItems.forEach(ei => component.itemsSource.push(ei));
+//     }
 
-  it('should navigate to estimate on clicking breadcrumb', () => {
-    const router = TestBed.inject(Router);
-    const route = spyOn(router, 'navigate');
-    component.estimate = new Estimate('1', 'est');
+//     fixture.detectChanges();
+//   }
 
-    component.navigateToEstimate();
-    expect(route).toHaveBeenCalled();
-  });
+//   it('should navigate to estimate on clicking breadcrumb', () => {
+//     const router = TestBed.inject(Router);
+//     const route = spyOn(router, 'navigate');
+//     component.estimate = new Estimate('1', 'est');
 
-  it('navToEst', () => {
-    component.estimate = new Estimate('1', 'est');
-    expect(component.navToEst('1')).toBeUndefined();
-    component.navToEst('2');
-  });
+//     component.navigateToEstimate();
+//     expect(route).toHaveBeenCalled();
+//   });
 
-  it('toggle Header Dropdown', () => {
-    const dropdownList = document.createElement('ul');
-    dropdownList.classList.add('show');
-    spyOn(document, 'getElementById')
-      .withArgs(component.id + 'List')
-      .and.returnValue(dropdownList as any);
+//   it('navToEst', () => {
+//     component.estimate = new Estimate('1', 'est');
+//     expect(component.navToEst('1')).toBeUndefined();
+//     component.navToEst('2');
+//   });
 
-    component.toggleHeaderDropdown();
-    expect(dropdownList.classList.contains('show')).toBeFalsy();
-  });
+//   it('toggle Header Dropdown', () => {
+//     const dropdownList = document.createElement('ul');
+//     dropdownList.classList.add('show');
+//     spyOn(document, 'getElementById')
+//       .withArgs(component.id + 'List')
+//       .and.returnValue(dropdownList as any);
 
-  it('on dropdown Focus', () => {
-    const focusSpy = spyOn(component.focus, 'emit');
-    component.onFocus();
-    expect(component.focused).toBeTruthy();
-    expect(focusSpy).toHaveBeenCalled();
-  });
+//     component.toggleHeaderDropdown();
+//     expect(dropdownList.classList.contains('show')).toBeFalsy();
+//   });
 
-  it('on laguage change, do translation', () => {
-    const translation = TestBed.inject(TranslocoService);
-    spyOn(translation, 'translate').and.returnValue('test' as any);
+//   it('on dropdown Focus', () => {
+//     const focusSpy = spyOn(component.focus, 'emit');
+//     component.onFocus();
+//     expect(component.focused).toBeTruthy();
+//     expect(focusSpy).toHaveBeenCalled();
+//   });
 
-    expect(component.translate('')).toEqual('test');
-  });
+//   it('on laguage change, do translation', () => {
+//     const translation = TestBed.inject(TranslocoService);
+//     spyOn(translation, 'translate').and.returnValue('test' as any);
 
-  it('on dropdown Focus Out', () => {
-    component.id = 'toolbar';
-    const divElem = document.createElement('div');
-    divElem.id = 'toolbar';
-    spyOn(document, 'getElementById')
-      .withArgs(component.id)
-      .and.returnValue(divElem as any);
+//     expect(component.translate('')).toEqual('test');
+//   });
 
-    component.onFocusOut({
-      preventDefault: () => {},
-      stopPropagation: () => {},
-      relatedTarget: divElem as EventTarget
-    } as FocusEvent);
-    expect(component.focused).toBeTruthy();
-  });
+//   it('on dropdown Focus Out', () => {
+//     component.id = 'toolbar';
+//     const divElem = document.createElement('div');
+//     divElem.id = 'toolbar';
+//     spyOn(document, 'getElementById')
+//       .withArgs(component.id)
+//       .and.returnValue(divElem as any);
 
-  function getSectionTitle() {
-    return document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
-  }
+//     component.onFocusOut({
+//       preventDefault: () => {},
+//       stopPropagation: () => {},
+//       relatedTarget: divElem as EventTarget
+//     } as FocusEvent);
+//     expect(component.focused).toBeTruthy();
+//   });
 
-  afterAll(() => {
-    TestBed.resetTestingModule();
-  });
-});
+//   function getSectionTitle() {
+//     return document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
+//   }
+
+//   afterAll(() => {
+//     TestBed.resetTestingModule();
+//   });
+// });

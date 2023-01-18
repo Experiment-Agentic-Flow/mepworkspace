@@ -1,16 +1,12 @@
 {
   "projectType": "library",
-  "root": "libs/hcui/item-manager/model",
   "sourceRoot": "libs/hcui/item-manager/model/src",
   "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/item-manager/model/**/*.ts",
-          "libs/hcui/item-manager/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/item-manager/model/**/*.ts", "libs/hcui/item-manager/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +16,7 @@
         "tsConfig": "libs/hcui/item-manager/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/item-manager/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/hcui-item-manager-model"
-      ]
+      "outputs": ["testreports/hcui-item-manager-model"]
     }
   },
   "generators": {
@@ -30,8 +24,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:hcui",
-    "type:model"
-  ]
+  "tags": ["scope:hcui", "type:model"]
 }

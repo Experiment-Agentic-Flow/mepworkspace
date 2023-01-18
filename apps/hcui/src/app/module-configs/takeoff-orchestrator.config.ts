@@ -1,4 +1,4 @@
-import { TakeoffOrchestratorConfig } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { TakeoffOrchestratorConfig } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { environment } from '../../environments/environment';
 
 export const takeoffOrchestratorConfig: TakeoffOrchestratorConfig = {

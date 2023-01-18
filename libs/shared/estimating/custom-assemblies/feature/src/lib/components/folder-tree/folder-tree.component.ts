@@ -1,12 +1,11 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
-  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
@@ -16,8 +15,8 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -36,21 +35,22 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
   isManageFolderPopUpVisible = false;
-  //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
-  selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
   noDataText = '';
   folderIdsToExpand: string[] = [];
-  selectedFolderId: string;
+  selectedFolder: AssemblyFolder;
   isEditFolder = false;
   rootValue = '';
+  selectedAssemblyId: string;
 
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private confirmationDialog: ConfirmationDialog
+    private mepDialog: MepDialogService,
   ) {
     this.onAdd = this.onAdd.bind(this);
+    this.onDragChange = this.onDragChange.bind(this);
+    this.onDragEnd = this.onDragEnd.bind(this);
   }
 
   ngOnInit() {
@@ -80,30 +80,22 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.assembliesFacade.selectedFolder$
       .pipe(
-        withLatestFrom(this.assembliesFacade.folders$),
         takeUntil(this.unsubscribe$),
-        filter(([selectedFolder, folders]) => Boolean(folders) && Boolean(selectedFolder))
+        filter((selectedFolder) => Boolean(selectedFolder))
       )
-      .subscribe(([selectedFolder, folders]) => {
-        if (this.selectedFolder.value?.id !== selectedFolder.id) {
-          this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
-        }
-        this.selectedFolderId = selectedFolder.id;
+      .subscribe((selectedFolder) => {
+        this.selectedFolder = selectedFolder;
       });
+    this.assembliesFacade.selectedAssembly$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedAssembly) => Boolean(selectedAssembly))
+      )
+      .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
   }
 
   ngAfterViewInit() {
     this.configureTree();
-  }
-
-  private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
-    const result: string[] = [];
-    let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
-    while (parentFolder) {
-      result.splice(0, 0, parentFolder.id);
-      parentFolder = folders.find((folder) => folder.id === parentFolder.parentId);
-    }
-    return result;
   }
 
   onContentReady() {
@@ -114,8 +106,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.treeList.rowDragging = {
       group: this.dragAndDropGroup,
       onAdd: this.onAdd,
-      onDragStart: this.onDragStart,
       onDragChange: this.onDragChange,
+      onDragEnd: this.onDragEnd,
     };
   }
 
@@ -134,8 +126,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
     if (selectedRowData.length === 1) {
-      this.selectedFolder.next(selectedRowData[0]);
-      this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
+      this.assembliesFacade.selectedFolderChanged(selectedRowData[0]);
       //this is needed when the page is reached from a redirect, from assembly-builder with "Close" for ex.
       //because the selected folder might be outside the view (somwhere down in the list)
       e.component.navigateToRow(e.selectedRowKeys[0]);
@@ -143,7 +134,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowCollapsed(e) {
-    this.assembliesFacade.unloadFolders(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {
@@ -151,7 +141,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       const isParent = this.isParentForNode(e.key, selectedRowData[0].parentId);
       if (isParent) {
-        this.treeList.instance.selectRows(e.key, true);
+    this.treeList.instance.selectRows(e.key, true);
         this.treeList.instance.deselectRows(selectedRowData[0].id);
       }
     }
@@ -165,8 +155,8 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     while (!found) {
       if (parentId) {
         const parentNode = this.treeList.instance.getNodeByKey(parentId);
-        parentId = parentNode.data.parentId;
-        if (parentNode.data.id === collapsedId) {
+        parentId = parentNode.data?.parentId;
+        if (parentNode.data?.id === collapsedId) {
           found = true;
           break;
         }
@@ -181,18 +171,17 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedFolder.asObservable().pipe(map((val) => !val)),
-        tooltipText$: this.selectedFolder
-          .asObservable()
-          .pipe(
-            map((folder) =>
-              folder
-                ? this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonTooltip')
-                : this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip')
-            )
-          ),
+        id: 'deleteFolderButton',
+        disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
+        tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
+          map((folder) =>
+            folder
+              ? this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesFoldersTree.deleteButtonDisabledTooltip')
+          )
+        ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedFolder(this.selectedFolder.value);
+          this.deleteSelectedFolder(this.selectedFolder);
         },
       }),
       createToolbarItem({
@@ -204,28 +193,18 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
-        disableItem$: this.selectedFolder.asObservable().pipe(map((val) => !val)),
-        tooltipText$: this.selectedFolder
-          .asObservable()
-          .pipe(
-            map((folder) =>
-              folder
-                ? this.translocoService.translate('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip')
-                : this.translocoService.translate(
-                    'assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip'
-                  )
-            )
-          ),
+        disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
+        tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
+          map((folder) =>
+            folder
+              ? this.translocoService.translate('assemblies.assembliesFoldersTree.editAssembliesFolderTooltip')
+              : this.translocoService.translate('assemblies.assembliesFoldersTree.selectAssembliesFolderToEditTooltip')
+          )
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.editFolder();
         },
       }),
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'searchPanel-toolbar-item',
-        location: 'before',
-        htmlTemplateRef: this.searchPanel,
-      },
     ] as MEPToolbarItem[];
   }
 
@@ -234,40 +213,68 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFolderAdded(newFolderData) {
-    let addToState: boolean;
-    if (this.selectedFolder.value) {
-      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.value.id);
+    let addToState = false;
+    if (newFolderData.topLevelFolder) {
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue);
+    } else {
+      addToState = this.treeList.instance.isRowExpanded(this.selectedFolder.id);
+      this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.id, addToState);
     }
-    newFolderData.topLevelFolder
-      ? this.assembliesFacade.createFolder(newFolderData.folderName, this.rootValue)
-      : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
   }
 
   onDragChange(e) {
-    if (!e.dropInsideItem) {
+    if (!e.dropInsideItem && e.itemData.id === this.selectedAssemblyId) {
       e.cancel = true;
     }
   }
 
-  onDragStart(e) {
-    e.cancel = true;
+  onDragEnd(e) {
+    //dragged folder not selected in the UI on failure
+    this.treeList.instance.refresh();
+
+    if ((e.itemData as AssemblyFolder).id !== this.selectedFolder?.id) {
+      this.assembliesFacade.selectedFolderChanged(e.itemData);
+    }
   }
 
   onAdd(e) {
-    const destinationComponent = e.toComponent;
-    const destinationFolder = destinationComponent.getNodeByKey(destinationComponent.getKeyByRowIndex(e.toIndex))
-      ?.data as AssemblyFolder;
-    const assemblyItem = e.itemData as Assembly;
+    const visibleRows = e.toComponent.getVisibleRows();
+    const destinationFolder = visibleRows[e.toIndex]?.data as AssemblyFolder;
 
-    if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolderId || !Boolean(assemblyItem)) {
-      e.cancel = true;
-      return;
+    if (e.itemData.id === this.selectedAssemblyId) {
+      if (!Boolean(destinationFolder) || destinationFolder.id === this.selectedFolder.id) {
+        e.cancel = true;
+        return;
+      }
+      this.assembliesFacade.moveAssembly(e.itemData.id, destinationFolder.id);
+    } else if (e.itemData.id === this.selectedFolder.id) {
+      let destinationFolderId: string;
+
+      if (e.dropInsideItem) {
+        destinationFolderId = destinationFolder?.id;
+      } else {
+        destinationFolderId = e.toIndex >= visibleRows.length ? this.rootValue : destinationFolder?.parentId;
+      }
+
+      if (
+        !Boolean(destinationFolderId) ||
+        //cancel drop when destination folder is itself or its parent
+        destinationFolderId === e.itemData.id ||
+        destinationFolderId === e.itemData.parentId
+      ) {
+        e.cancel = true;
+        return;
+      }
+
+      this.assembliesFacade.moveFolder(e.itemData.id, e.itemData.folderName, destinationFolderId);
+      this.treeList.instance.expandRow(destinationFolderId);
+    } else {
+      console.log('error on drop-onAdd: unknown dragged item type!');
     }
-    this.assembliesFacade.moveAssembly(assemblyItem.id, destinationFolder.id);
   }
 
   onFolderEdited(newFolderName) {
-    this.assembliesFacade.editFolder(this.selectedFolder.value, newFolderName);
+    this.assembliesFacade.editFolder(this.selectedFolder, newFolderName);
   }
 
   editFolder() {
@@ -276,9 +283,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(
-      this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
-    );
+    const dialogOptions = createDialogOptions({
+      message: this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder'),
+      primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
+      secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
+    });
+    const deleteDialog = this.mepDialog.customDialog(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
@@ -289,7 +299,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   deleteSelectedFolderAction(assemblyFolderToDelete: AssemblyFolder) {
     this.treeList.instance.deselectAll();
-    this.selectedFolder.next(null);
     this.assembliesFacade.deleteFolder(assemblyFolderToDelete.id);
   }
 

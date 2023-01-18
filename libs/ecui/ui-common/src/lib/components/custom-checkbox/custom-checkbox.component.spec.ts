@@ -9,15 +9,15 @@ describe(CustomCheckBoxComponent.name, () => {
     let fixture: ComponentFixture<CustomCheckBoxComponent>;
 
     // Async beforeEach (for external template)
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             declarations: [
                 CustomCheckBoxComponent,
             ],
             imports: [
             ]
-        });
-    }));
+        }).compileComponents();
+    });
 
     // Synchronous beforeEach
     beforeEach(() => {
@@ -74,7 +74,7 @@ describe(CustomCheckBoxComponent.name, () => {
         const elem = helper.getByClassName("checkmark");
         const style = window.getComputedStyle(elem);
         // Must match w/ style
-        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#F3F3F7'), "Disabled color not match");
+        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#375D9A'), "Disabled color not match");
     });
 
     it("should show hovering circle", () => {

@@ -33,10 +33,23 @@ describe('result filter selectors', () => {
 
   describe('getResultFilterCategories', () => {
     it('should return result filter categories', () => {
-      contentSearchState.resultFilter.filterCategories = [{ filterTitle: 'Item Type', filterItems: ['cable'] }];
+      contentSearchState.resultFilter.filterCategories = [
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+      ];
 
       const result = ResultFilterQuery.getResultFilterCategories(contentSearchState);
-      expect(result).toEqual([{ filterTitle: 'Item Type', filterItems: ['cable'] }]);
+      expect(result).toEqual([{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]);
+    });
+  });
+
+  describe('getSelectedResultFilterCategories', () => {
+    it('should return selected result filter categories', () => {
+      contentSearchState.resultFilter.selectedFilterCategories = [
+        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+      ];
+
+      const result = ResultFilterQuery.getSelectedResultFilterCategories(contentSearchState);
+      expect(result).toEqual([{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }]);
     });
   });
 });

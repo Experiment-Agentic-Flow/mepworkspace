@@ -1,10 +1,14 @@
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -1454,9 +1458,11 @@ describe('ConnectedLineTool', () => {
   });
 
   describe('undoInRun', () => {
+    const event = new MouseEvent('test', { button: 0 });
+
     it('should remove last line and circle', () => {
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
 
       const addCanvasArgs = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const lastCircle = addCanvasArgs[2];
@@ -1480,15 +1486,16 @@ describe('ConnectedLineTool', () => {
     });
 
     it('should remove last line and circle and set the latest saved line as line in progress', () => {
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
 
       const addCanvasArgs = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       const latestSavedLine = addCanvasArgs[3];
       const lastCircle = addCanvasArgs[4];
       const lineInProgress = addCanvasArgs[5];
 
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
       connectedLineTool.undoInRun();
 
       const removeArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
@@ -1500,16 +1507,76 @@ describe('ConnectedLineTool', () => {
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
+
+      expect(resetRunSpy).not.toHaveBeenCalled();
     });
 
-    it('should cancel if is draw less than 1 line', () => {
-      connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+    it('should not cancel if last added point is reverted while not adding to run', () => {
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
+      ActiveTool.tool.isAddition = false;
+      connectedLineTool.onMouseMove({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
 
       connectedLineTool.undoInRun();
 
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: true });
-      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-      expect(cursorEventsProcessor.getMostRecentPointer).not.toHaveBeenCalled();
+      expect(canvas.fire).not.toHaveBeenCalled();
+      expect(resetRunSpy).toHaveBeenCalled();
+    });
+
+    it('should cancel if undo is used when no points have been added while not adding to run', () => {
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
+      ActiveTool.tool.isAddition = false;
+      connectedLineTool.onMouseMove({ e: event });
+
+      connectedLineTool.undoInRun();
+
+      expect(canvas.fire).toHaveBeenCalled();
+      expect(resetRunSpy).not.toHaveBeenCalled();
+    });
+
+
+    it('should cancel if last added point is reverted while adding to run', () => {
+      const resetRunSpy = spyOn(connectedLineTool, 'resetRun');
+      ActiveTool.tool.isAddition = true;
+      connectedLineTool.onMouseMove({ e: event });
+
+      connectedLineTool.undoInRun();
+
+      expect(canvas.fire).toHaveBeenCalled();
+      expect(resetRunSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resetRun', () => {
+    let event: MouseEvent;
+    beforeEach(() => {
+      event = new MouseEvent('test');
+    });
+
+    it('should remove connections for the point with start addition on Addition = true', () => {
+      ActiveTool.tool.isAddition = true;
+
+      connectedLineTool.onMouseMove({ e: event });
+      connectedLineTool.onMouseUp({ e: event });
+
+      const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      connectedLineTool.resetRun();
+
+      expect(spyResults.Selector.getObjectGroup[2].removeConnection).toHaveBeenCalled();
+      const destroyArgs = (ObjectUtils.destroy as jasmine.Spy).calls.all().map((call) => call.args[0]);
+
+      for (let i = 0; i < destroyArgs.length; i++) {
+        expect(destroyArgs[i]).toEqual(addedObjects[i]);
+      }
+    });
+
+    it('should not reset adderElevationMode', () => {
+      ActiveCanvas.isInAdderMode = true;
+
+      connectedLineTool.resetRun();
+
+      expect(ActiveCanvas.isInAdderMode).toBeTruthy();
     });
   });
 

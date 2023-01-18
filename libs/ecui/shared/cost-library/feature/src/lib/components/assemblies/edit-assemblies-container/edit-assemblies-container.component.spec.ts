@@ -5,7 +5,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
 import {
   Variable
-} from '@hcworkspace/ecui/twine-persist';
+} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   Assembly,
   LibraryData as LibraryDataVM,
@@ -107,8 +107,8 @@ describe(EditAssembliesContainerComponent.name, () => {
     get queryParams() { return of({ isNotFound: false }) },
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
         HttpClientModule,
@@ -131,7 +131,7 @@ describe(EditAssembliesContainerComponent.name, () => {
         { provide: Router, useFactory: () => routerStub },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditAssembliesContainerComponent);
