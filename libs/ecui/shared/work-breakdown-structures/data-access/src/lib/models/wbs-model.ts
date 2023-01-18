@@ -68,20 +68,6 @@ export class EditingWbsRow {
     return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
   }
 
-  
-  // get keyQuantityTypeId(): string {
-  //   if (this.wbs.keyQuantityType) {
-  //     return this.wbs.keyQuantityType;
-  //   }
-  //   return '';
-  // }
-
-  // To get key quantity name from id
-  keyQuantityTypeName(id: string): string {
-    let keyQuantityType = this.keyQuantityTypes?.find(kqt => kqt.id === id);
-    return keyQuantityType ? keyQuantityType.name : '';
-  }
-
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {
     let editingWbsRow: EditingWbsRow;
     if (wbs) {
@@ -91,13 +77,8 @@ export class EditingWbsRow {
       editingWbsRow.nameLogic.setInitialValue(wbs.name);
       editingWbsRow.unitLogic.setInitialValue(wbs.unit);
       editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
-      // if(wbs.keyQuantityType) {
-      //   let kqt = editingWbsRow.keyQuantityTypeName(wbs.keyQuantityType);
-      //   editingWbsRow.keyQuantityTypeLogic.setInitialValue(kqt);
-      // }
-
-    return editingWbsRow;
-  }
+      return editingWbsRow;
+    }
   }
   
   toWbsVM(): WbsVM {
