@@ -90,11 +90,11 @@ export class EditingWbsRow {
       editingWbsRow.codeLogic.setInitialValue(wbs.code);
       editingWbsRow.nameLogic.setInitialValue(wbs.name);
       editingWbsRow.unitLogic.setInitialValue(wbs.unit);
-
-      if(wbs.keyQuantityType) {
-        let kqt = editingWbsRow.keyQuantityTypeName(wbs.keyQuantityType);
-        editingWbsRow.keyQuantityTypeLogic.setInitialValue(kqt);
-      }
+      editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
+      // if(wbs.keyQuantityType) {
+      //   let kqt = editingWbsRow.keyQuantityTypeName(wbs.keyQuantityType);
+      //   editingWbsRow.keyQuantityTypeLogic.setInitialValue(kqt);
+      // }
 
     return editingWbsRow;
   }
