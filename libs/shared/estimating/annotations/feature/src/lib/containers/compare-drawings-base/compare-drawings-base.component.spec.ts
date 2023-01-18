@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -518,11 +518,11 @@ describe('CompareDrawingsBaseComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.featureSaveOverlays$ = of(true);
       });
-  
+
       it('should set the value saveOverlays to the value emitted', () => {
-       const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
-       const component = fixture.componentInstance;
-       expect(component.saveOverlaysEnabled).toBe(true);
+        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const component = fixture.componentInstance;
+        expect(component.saveOverlaysEnabled).toBe(true);
       });
     });
 
@@ -861,6 +861,20 @@ describe('CompareDrawingsBaseComponent', () => {
       });
     });
 
+    describe('onModalShown', () => {
+      it('should select the overlay name input', fakeAsync(() => {
+        const input = document.createElement('input');
+        input.select = jasmine.createSpy();
+        spyOn(document, 'getElementById').and.returnValue(input);
+    
+        component.onModalShown();
+        tick();
+
+        expect(document.getElementById).toHaveBeenCalledWith('overlayName');
+        expect(input.select).toHaveBeenCalled();
+      }));
+    });
+
     describe('onModalHidden', () => {
       it('should null the modalParameters.input', () => {
         component.modalParameters = {
@@ -868,7 +882,7 @@ describe('CompareDrawingsBaseComponent', () => {
         };
 
         expect(component.modalParameters.input).not.toBeNull();
-        component.onModalHidden({});
+        component.onModalHidden();
         expect(component.modalParameters.input).toBeNull();
       });
     });
