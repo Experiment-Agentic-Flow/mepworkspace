@@ -346,14 +346,21 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.loading = true;
       this.stateService.showModalProgress('Loading data...');
     }
-    if (this.isUserInternal) {
-      this.embedPowerBIReportInternal();
-    }
-    else if (this.isChildCustomerSelected) {
-      this.embedPowerBIReportChild();
-    } else {
-      this.embedPowerBIReport();
-    }
+    this.subscriptions.push(this.stateService.settingClaims.subscribe(
+      setting => {
+        if(!setting){
+          if (this.isUserInternal) {
+            this.embedPowerBIReportInternal();
+          }
+          else if (this.isChildCustomerSelected) {
+            this.embedPowerBIReportChild();
+          } else {
+            this.embedPowerBIReport();
+          }
+        }
+      }
+    ));
+
 
     if (callback) {
       callback();
