@@ -215,7 +215,6 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onSaveOverlay() {
-    this.modalParameters = null;
     this.modalParameters = {
       title: this.translocoService.translate('sharedAnnotations.drawingCompare.saveOverlay'),
       label: this.translocoService.translate('sharedAnnotations.drawingCompare.name'),
