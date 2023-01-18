@@ -13,18 +13,19 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() isInManualAlignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
+  @Input() saveOverlaysEnabled = false;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
 
   @Output() activateManualAlignMode = new EventEmitter<void>();
   @Output() manualAlignCancel = new EventEmitter<void>();
   @Output() manualAlignNext = new EventEmitter<void>();
-
   @Output() copyAllAnnotations = new EventEmitter<void>();
+  @Output() saveOverlay = new EventEmitter<void>();
 
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
-
+  
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
       this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
@@ -40,6 +41,10 @@ export class CompareDrawingsToolbarComponent implements OnInit {
     }
   }
 
+  onExit(): void {
+    this.cancelDrawingCompareMode.emit();
+  }
+
   onManualAlignNext(): void {
     this.manualAlignNext.emit();
   }
@@ -50,5 +55,9 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   onCopyAllAnnotations() {
     this.copyAllAnnotations.emit();
+  }
+
+  onSaveOverlay(){
+    this.saveOverlay.emit();
   }
 }

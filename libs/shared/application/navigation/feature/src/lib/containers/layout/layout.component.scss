@@ -2,6 +2,18 @@
 
 #centralContainer {
   max-height: calc(100% - 40px);
+  .sidebar-collapsed{
+    flex: 1 1 56px;
+    box-sizing: border-box;
+    max-width: 56px;
+    min-width: 56px;
+  }
+  .sidebar-expanded{
+    flex: 1 1 229px;
+    box-sizing: border-box;
+    max-width: 229px;
+    min-width: 229px;
+  }
 
   .sidebar-collapsed ::ng-deep .menu-text {
     display: none;
