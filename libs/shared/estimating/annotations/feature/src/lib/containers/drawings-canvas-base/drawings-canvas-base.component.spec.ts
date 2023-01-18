@@ -712,6 +712,15 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+  describe('onCompareDrawingClicked', () => {
+    it('Should call showDrawingCompareDrawingListDialog', () => {
+      spyOn(component,"showDrawingCompareDrawingListDialog");
+      component.onCompareDrawingClicked();
+
+      expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
+    });
+  });
+
   describe('onLinkedViewNextBtnClicked', () => {
     it('Should resume the linked view process ', () => {
       component.onLinkedViewNextBtnClicked();

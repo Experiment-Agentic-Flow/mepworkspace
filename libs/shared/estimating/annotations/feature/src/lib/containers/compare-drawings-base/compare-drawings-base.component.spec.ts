@@ -513,6 +513,19 @@ describe('CompareDrawingsBaseComponent', () => {
       });
     });
 
+    describe('featureSaveOverlays$', () => {
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureSaveOverlays$ = of(true);
+      });
+  
+      it('should set the value saveOverlays to the value emitted', () => {
+       const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+       const component = fixture.componentInstance;
+       expect(component.saveOverlaysEnabled).toBe(true);
+      });
+    });
+
     describe('when in manual align step 1', () => {
       it('should store the reference point annotations from step 1', () => {
         mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
