@@ -7,6 +7,8 @@ import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -18,13 +20,17 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
     private menuConfigFactory: MenuConfigFactory,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private licenseFacade: LicenseFacade
   ) {
+    const featureFlagData$ = this.licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -35,6 +41,9 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of();
+    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
+    );
   }
 
   logout() {

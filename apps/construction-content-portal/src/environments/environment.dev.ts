@@ -32,4 +32,7 @@ export const environment: IEnvironment = {
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
   type: 'dev',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+  features: {
+   showBreadcrumbs: false,
+ }
 };
