@@ -55,13 +55,15 @@ namespace MEP.automation.drawingUpload.Pages
     //Methods
     public void UploadPdfDrawing(string drawing)
     {
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-      var extractPath = Regex.Split(path, "app");
-      var mainPath = extractPath[0].TrimEnd('\\');
-      UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
+      WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+
+      var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      var s = Path.DirectorySeparatorChar;
+      var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawing}.pdf";
+
+      UploadDrawingInputField.SendKeys(drawingPath);
     }
+
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnMatchingText(ScalesCombobox.Last(), drawingScale, ScalesCombobox);
     public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));    
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName);
