@@ -54,6 +54,13 @@ const stylesReducer = createReducer(
     );
     const allStyles = !existingDefaultStyle ? [defaultStyle, ...action.payload] : [...action.payload];
 
+    allStyles.map((style) => {
+      style.opacity = transparencyToOpacity(style.transparency);
+      return style;
+    });
+
+    allStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+
     return {
       ...state,
       styles: allStyles,
@@ -201,3 +208,6 @@ const stylesReducer = createReducer(
 export function reducer(state: StylesState | undefined, action: Action) {
   return stylesReducer(state, action);
 }
+
+const transparencyToOpacity = (transparency: number) =>
+  transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;

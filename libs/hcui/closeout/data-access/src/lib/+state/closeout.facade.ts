@@ -340,4 +340,8 @@ export class CloseoutFacade {
   updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string ) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
   }
+
+  updateBreakdownState(breakdown: BreakdownPayloadModel) {
+    this.store.dispatch(CloseoutActions.updateBreakdownState({ breakdown }));
+  }
 }

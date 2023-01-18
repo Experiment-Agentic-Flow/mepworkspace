@@ -190,8 +190,8 @@ import {
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import {
-  StateService as LicenseStateServiceInterface,  
-} from '@hcworkspace/shared/application/guard/data-access';   
+  StateService as LicenseStateServiceInterface,
+} from '@hcworkspace/shared/application/guard/data-access';
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -356,8 +356,8 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: EstimateTakeoffDataAccessStateServiceInterface, useExisting: EstimateTakeoffDataAccessStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
-    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },  
-    { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },  
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
     { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: GraphicalTakeoffDataAccessStateService },
@@ -516,7 +516,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: true,
+        strictStateImmutability: env.environment.type === 'dev',
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
