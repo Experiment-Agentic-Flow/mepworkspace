@@ -14,12 +14,12 @@ describe('CreationWizardComponent', () => {
   let component: CreationWizardComponent;
   let fixture: ComponentFixture<CreationWizardComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [CreationWizardComponent],
       imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreationWizardComponent);

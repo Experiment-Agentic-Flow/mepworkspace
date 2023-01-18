@@ -60,7 +60,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   private customCellTemplateComponents = [];
   private renderedGridHeight;
-  private readonly toolbarHeightOffset = 40;
+  private readonly toolbarHeightOffset = 45;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
 
@@ -253,6 +253,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       showPopupOnClick: true,
       popupTemplateRef: this.columnPickerTemplate,
       itemClicked: () => {
+        this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
         this.setupGridColumnPickerItems();
       },
     } as MEPToolbarItem);

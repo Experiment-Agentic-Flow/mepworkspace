@@ -46,7 +46,7 @@ describe('WbsItemsRowComponent', () => {
       return of([]);
     }
   };
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
         return of(undefined);
@@ -78,7 +78,7 @@ describe('WbsItemsRowComponent', () => {
     const estimateTotalsServiceStub = <any>{
 
     }
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -109,7 +109,7 @@ describe('WbsItemsRowComponent', () => {
         { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub}
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemRowComponent);
@@ -297,6 +297,26 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRow.isExpanded = false;
 
     expect(component.addChildLevels).toBeTruthy();
+  });
+
+  it('should set id and isNewWbsRow as true when adding child levels', () => {
+    const wbsType = new WbsType("1", "001", "wbs");
+    wbsType.wbsHierarchyId = 'wbs1';
+    wbsType.order = 1;
+    component.wbsTypes = [ wbsType ];
+
+    component.wbsRow.wbs = new WbsVM();
+    component.wbsRow.wbs.id = '1';
+    component.wbsRow.levelNumber = 0;
+    component.wbsRow.codeLogic.setInitialValue('001');
+    component.wbsRow.children = [];
+    component.allWbses = [];
+
+    component.addChildLevels();
+
+    expect(component.wbsRow.children.length).toBeGreaterThan(0);
+    expect(component.wbsRow.children[0].isNewWbsRow).toBeTruthy();
+    expect(component.wbsRow.children[0].wbs.id).toBeDefined();
   });
 
   it(' should validate name blur', () => {

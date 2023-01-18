@@ -26,7 +26,7 @@ import { ImportEstimateComponent } from './components/import-estimate/import-est
 import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
-import { SharedApplicationShellFeatureModule } from '@hcworkspace/shared/application/shell/feature';
+import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
@@ -36,14 +36,7 @@ import { ManageTotalsPageItemComponent } from './components/estimate/manage-tota
 import { EditSubtotalComponent } from './components/estimate/manage-totalspageitem/edit-subtotal/edit-subtotal.component';
 import { EditMarkupComponent } from './components/estimate/manage-totalspageitem/edit-markup/edit-markup.component';
 import { EditSpacerComponent } from './components/estimate/manage-totalspageitem/edit-spacer/edit-spacer.component';
-// DEV TODO: Uncomment when needed
-//import { AutoCompareComponent } from './components/auto-compare/auto-compare.component';
-import { ChooseBoxComponent } from './components/estimate/choose-box/choose-box.component';
-//import { DefaultViewRecManager } from '../../../../../shared/views/DefaultViewRecManager';
 import { Route } from '@angular/router';
-//import { MepAuthGuard } from "@hcworkspace/ecui/mepauthenticate";
-//import { CustomerGuard, LicenseGuard } from "@hcworkspace/ecui/meplicense";
-//import { TwineFeatureGuard } from "@hcworkspace/ecui/twine-persist";
 import { SystemWbsesResolverService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { ItemExplorerComponent } from './components/item-explorer/item-explorer.component';
@@ -52,7 +45,6 @@ import { AlternateComponent } from './components/estimate/alternate/alternate.co
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -113,10 +105,10 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     TwineSpreadsheetModule,
     SharedWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
-    SharedApplicationShellFeatureModule,
+    SharedApplicationNavigationFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedLabEqDbDataAccessModule,
-    SharedLabEqDbFeatureModule
+    //SharedLabEqDbFeatureModule
   ],
   declarations: [
     EstimatesComponent,
@@ -126,12 +118,10 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     EstimateWbsComponent,
     ImportEstimateComponent,
     DuplicateEstimateComponent,
-    ChooseBoxComponent,
     ManageTotalsPageItemComponent,
     EditSubtotalComponent,
     EditMarkupComponent,
     EditSpacerComponent,
-    //AutoCompareComponent,
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,

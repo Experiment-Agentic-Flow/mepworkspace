@@ -25,6 +25,7 @@ describe('SummaryFeatureStateService', () => {
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
+      featureTruEstCXSupplierPricingUK$: EMPTY,
     };
 
     const hideSystemsServiceStub = <any>{
@@ -480,6 +481,17 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(true);
   });
 
+  it('should set "isSupplierPricingUKEnabled$" to value of "featureTruEstCXSupplierPricingUK$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTruEstCXSupplierPricingUK$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isSupplierPricingUKEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
   it('should publish items for getting distributor pricing', () => {
     const pricingItems = [<PricingItem>{ identifier: '1' }, <PricingItem>{ identifier: '2' }];
     const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
@@ -501,17 +513,6 @@ describe('SummaryFeatureStateService', () => {
     subject.getWorkBreakdownTreeIdColors(treeIds);
 
     expect(exportSpy).toHaveBeenCalledWith(treeIds);
-  });
-
-  it('should set "isSplitPriceLabourUnitEnabled$" to value of "featureDevPriceLabourUnit$" in the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevPriceLabourUnit$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isSplitPriceLabourUnitEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "isTrialCustomer$" to false when the selected customer sku is not trial', () => {

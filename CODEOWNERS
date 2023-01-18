@@ -16,12 +16,15 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Analytics              nolan_brown@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com sivakumar_seenivasan@trimble.com sabarish_dhandapani@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com scott_maness@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com
+@@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
 apps/analytics-portal/          @@Analytics
 apps/contentbrowser/		    @@DaVinci
 apps/contentbrowser-e2e/	    @@DaVinci
+apps/construction-content-portal/    @@Clams
+apps/csui/		                @@Atom
 apps/ctui/                      @@Beethoven
 apps/ctui-e2e/                  @@EstimationQAGroup
 apps/ecui/                      @@Twine
@@ -52,6 +55,8 @@ libs/ctui/                                                          @@Beethoven
 libs/hangers/        		                                        @@Pulsar
 libs/data-models/                                                   @@EstimationGroup
 libs/ecui/                                                          @@Twine
+
+libs/construction-content-portal/    @@Clams
 
 libs/hcui/	                                                        @@EstimationGroup
 libs/hcui/automatic-fittings                                        @@Quantum
@@ -107,7 +112,7 @@ libs/shared/platform/mep-sites/	                                    @@Estimation
 libs/shared/platform/terms-of-service/	                            @@Quantum
 libs/shared/user-interface/                     	                @@EstimationGroup
 libs/shared/utilities/                                              @@EstimationGroup
-libs/shared/application/shell                                       @@Beethoven
+libs/shared/application/navigation                                  @@Beethoven
 libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
 libs/shared/estimating/annotation-layers/	                        @@Panthers @@Phoenix @@Galaxy
 libs/shared-projects-desktop-ui/                                    @@Atom

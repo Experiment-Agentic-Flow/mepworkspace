@@ -36,7 +36,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   unsubscribe$ = new Subject();
   isFormDisabled = false;
   selectedItems: WbsNode[];
-  isSplitPriceAndLaborUnitEnabled: boolean;
 
   get quantity() {
     return this.duplicateAuditTrailForm.get('quantity');
@@ -108,9 +107,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       }
     });
 
-    this.stateService.splitPriceAndLaborUnitEnabled$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
+    this.notifyDuplicateItemPanelOpened();
   }
 
   onCancelButtonClicked() {
@@ -144,6 +141,10 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
     });
   }
 
+  private notifyDuplicateItemPanelOpened() {
+    this.isOpenChange.emit(true);
+  }
+
   private closePanel() {
     this.isOpen = false;
     this.isOpenChange.emit(this.isOpen);
@@ -158,7 +159,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   }
 
   private mapItemPriceLabor(item: EstimateLineItem) {
-    item.priceLaborUnit = item.priceLaborUnit || 1;
     item.quantity = item.quantity || 0;
     return {
       price: {
@@ -172,8 +172,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       quantity: item.quantity,
       priceUnit: item.priceQuantity,
       laborUnit: item.laborQuantity,
-      priceLaborUnit: item.priceLaborUnit,
-      priceLaborUnitDisplayValue: item.priceLaborUnitDisplayValue,
     };
   }
 

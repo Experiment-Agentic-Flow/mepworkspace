@@ -1,5 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+#autoCountSearchResult {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+}
+
 #autoCountSearchResultHeader {
   display: flex;
   align-items: center;
@@ -10,14 +17,18 @@
   flex-grow: 1;
 }
 
+#autoCountSearchResults {
+  flex: 1 1 auto;
+  .autocount-result-matches {
+    height: 100%;
+    display: flex;
+  }
+}
+
 #autoCountSearchResultButtons {
-  margin-top: $spacing-05;
   gap: $spacing-02;
   display: flex;
   justify-content: flex-end;
-  position: absolute;
-  bottom: $spacing-03;
-  right: $spacing-03;
 }
 
 #autoCountSearchResultName,
@@ -32,12 +43,37 @@
 
 #autoCountSearchResultUncountedResults {
   display: flex;
-  padding: $spacing-03 0 0 0;
 
   .uncounted-results {
     justify-content: flex-start;
     flex-grow: 1;
+    display: flex;
+    gap: 52px;
+    .uncounted-results-title {
+      margin-bottom: 0;
+      align-self: center;
+    }
   }
+}
+
+#autoCountSearchResultMatchesActions {
+  display: flex;
+  gap: $spacing-03;
+  align-items: center;
+}
+
+.action-icon {
+  @include trimble-toolbar-icon-wrapper;
+  cursor: pointer;
+  position: inherit;
+
+  &:disabled, &:disabled:hover {
+    color: $col_gray_2;
+  }
+}
+
+#searchConfidence {
+  flex: 0 0 20%;
 }
 
 #searchConfidenceSlider {
@@ -45,11 +81,16 @@
 }
 
 #autoCountOptions {
+  display: flex;
   font-size: 14px;
 }
 
 #styleLabel {
   padding-left: 7px;
+}
+
+#autoCountStyle {
+  flex: 0 0  15%;
 }
 
 :host ::ng-deep #autoCountStyle {

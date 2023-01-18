@@ -86,6 +86,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     }
 
     [When(@"the estimator draws one segment linked length annotation on default layer with default style")]
+    [Given(@"the estimator draws one segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
@@ -104,6 +105,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     }
 
     [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)

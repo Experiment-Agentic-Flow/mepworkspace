@@ -1,4 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
@@ -13,7 +15,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '9eb2b003-271e-4a33-a81e-38ace55de9ae',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
@@ -22,6 +24,7 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://stg-ctui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionsIndustriesConfig:  <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',

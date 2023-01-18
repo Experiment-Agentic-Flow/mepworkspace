@@ -1,3 +1,6 @@
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { StateService } from '../../application-services/state.service';
+import { DialogService } from '@ngneat/dialog';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,6 +16,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
   let fixture: ComponentFixture<BomListGridComponent>;
+  let createBomToolbarItem: MEPToolbarItem;
 
   beforeEach(async () => {
     const mockGridOptions = <MEPGridOptions>{
@@ -30,6 +34,22 @@ describe('BomListGridComponent', () => {
       loadBoms() {},
     };
 
+    const dialogServiceStub = <any>{ open() {} };
+
+    const stateServiceStub = MockService(StateService, {
+      applicationName: 'app-name',
+      isCreateOrdersFailure$: EMPTY,
+      isCreateOrdersSuccess$: EMPTY,
+      isPublishItemsForDistributorPricingFailure$: EMPTY,
+      isPublishItemsForDistributorPricingSuccess$: EMPTY,
+      sessionToken$: EMPTY,
+      userId$: EMPTY,
+      isDigitalOrdersEnabled$: of(false),
+      isCreateBomEnabled$: of(true),
+      createOrders: () => {},
+      publishItemsForDistributorPricing: () => {}
+    })
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [BomListGridComponent, MockComponent(MEPGridComponent)],
@@ -37,6 +57,8 @@ describe('BomListGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
+        { provide: DialogService, useFactory: () => dialogServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     }).compileComponents();
   });
@@ -45,6 +67,10 @@ describe('BomListGridComponent', () => {
     fixture = TestBed.createComponent(BomListGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    createBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+      (i) => i.id === "create-new-bom"
+    )
   });
 
   it('should create', () => {
@@ -59,7 +85,6 @@ describe('BomListGridComponent', () => {
       sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
       const fixture = TestBed.createComponent(BomListGridComponent);
       fixture.detectChanges();
-
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.dataSource).toEqual(boms);
     });
@@ -78,5 +103,14 @@ describe('BomListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
     });
+
+    it('should handle create new bom click from the toolbar', () => {
+      spyOn(component, 'onCreateNewBomClicked')
+      createBomToolbarItem.itemClicked({});
+
+      fixture.detectChanges();
+
+      expect(component.onCreateNewBomClicked).toHaveBeenCalled();
+    })
   });
 });

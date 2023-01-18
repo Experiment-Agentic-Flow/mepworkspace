@@ -32,11 +32,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
     Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
     ElevationImperial imperial3SegmentElevation = JsonConvert.DeserializeObject<List<ElevationImperial>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Imperial.json"))[0];
+    ElevationImperial imperialUpdatedElevation = JsonConvert.DeserializeObject<List<ElevationImperial>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Imperial.json"))[1];
 
     //Annotation Properties Data - Metric
     Metric metricCommonTestValues = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[0];
     Metric metricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[1];
     ElevationMetric metric3SegmentElevation = JsonConvert.DeserializeObject<List<ElevationMetric>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Metric.json"))[0];
+    ElevationMetric metricUpdatedElevation = JsonConvert.DeserializeObject<List<ElevationMetric>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Metric.json"))[1];
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -179,5 +181,30 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           break;
       }
     }
+
+    [Then(@"the estimator validates the linked length with updated elevation via the Annotation Properties Side Panel for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheLinkedLengthWithUpdatedElevationViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(imperialUpdatedElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperial3SegmentElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperial3SegmentElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments()); ;
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(metricUpdatedElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metric3SegmentElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metric3SegmentElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments()); ;
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+
   }
 }

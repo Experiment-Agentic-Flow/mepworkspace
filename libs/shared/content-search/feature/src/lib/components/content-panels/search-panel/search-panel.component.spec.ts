@@ -37,7 +37,6 @@ describe('SearchPanelComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       updateSearchTerm() {},
-      cancelSearch() {},
       searchTerm$: EMPTY,
       searchResults$: EMPTY,
     });
@@ -83,7 +82,7 @@ describe('SearchPanelComponent', () => {
   });
 
   describe('Search Bar Component Inputs', () => {
-    it('should update the search text', () => {
+    it('should enable result filtering when updated search text is valid', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
@@ -96,6 +95,23 @@ describe('SearchPanelComponent', () => {
       component.ngOnInit();
 
       expect(mockComponent.searchText).toEqual('Search Text');
+      expect(mockComponent.isResultFilteringEnabled).toEqual(true);
+    });
+
+    it('should disable result filtering when updated search text is invalid', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+      searchFacade.searchTerm$ = of('');
+
+      const mockComponent = getMockSearchComponent();
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.searchText).toEqual('');
+      expect(mockComponent.isResultFilteringEnabled).toEqual(false);
     });
 
     it('should load multiple providers to support search multiple providers content', () => {

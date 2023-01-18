@@ -8,7 +8,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class EstimateTakeoffAssembliesEffects {
@@ -17,8 +16,7 @@ export class EstimateTakeoffAssembliesEffects {
     private estimateItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {}
 
   createAssembly$ = createEffect(() =>
@@ -82,11 +80,11 @@ export class EstimateTakeoffAssembliesEffects {
         EstimateTakeoffActions.deleteAssemblyComponentItem,
         EstimateTakeoffActions.addAssemblyComponentItem
       ),
-      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$, this.stateService.isPriceLaborSplitEnabled$),
+      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
       filter(([_, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
-      switchMap(([_, selectedEstimateLineItem, isPriceLaborSplitEnabled]) => {
+      switchMap(([_, selectedEstimateLineItem]) => {
         return this.estimateItemService
-          .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false, isPriceLaborSplitEnabled)
+          .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false)
           .pipe(
             map((response) => {
               return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });

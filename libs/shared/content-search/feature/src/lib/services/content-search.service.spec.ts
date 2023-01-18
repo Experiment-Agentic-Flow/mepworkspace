@@ -12,6 +12,7 @@ import {
   AppliedResultFilterComponentConfig,
   IAppliedResultFilterPanelComponent,
   IResultFilterPanelComponent,
+  ISearchFilterPanelComponent,
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
   PageChangeParams,
@@ -20,6 +21,7 @@ import {
   ResultsComponentConfig,
   ResultsGridComponent,
   SearchBarComponent,
+  SearchFilterTreeComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -49,7 +51,17 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   isFilterIconVisible = false;
   isResultFilteringActive = false;
   isResultFilterApplied = false;
+  isResultFilteringEnabled = false;
   resultFilterClicked = new EventEmitter<void>();
+}
+
+class MockSearchFilterComponent implements ISearchFilterPanelComponent {
+  filters = [];
+  itemExpanded = new EventEmitter<string>();
+  itemCollapsed = new EventEmitter<string>();
+  itemSelected = new EventEmitter<string>();
+  selectionChanged = new EventEmitter<string[]>();
+  selectedFilterIds = [];
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -78,6 +90,8 @@ class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
 }
 
 class MockAppliedResultFilterPanelComponent implements IAppliedResultFilterPanelComponent {
+  filterSelected: EventEmitter<string>;
+  clearAllFilters: EventEmitter<void>;
   appliedResultFilters: AppliedResultFilter[];
 }
 
@@ -295,6 +309,70 @@ describe('ContentSearchService', () => {
           SearchBarComponent,
           undefined
         );
+      });
+
+      it('should register the custom search filter component when specified', () => {
+        const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        providerfacadeStub.addSearchProvider = () => 'provider-id';
+        const componentRegistrationServiceStub = TestBed.inject(
+          ComponentRegistrationService
+        ) as ComponentRegistrationService;
+        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+
+        const subject = TestBed.inject(ContentSearchService);
+
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
+
+        const providerConfig = {
+          providerName: 'mock-provider',
+          searchAdapter: mockContentSearchAdapter,
+          components: {
+            searchComponent: {},
+            filterComponent: {
+              componentOverride: MockSearchFilterComponent,
+            },
+            breadcrumbComponent: {},
+            resultsComponent: {},
+          },
+        };
+        subject.addSearchProviders([<any>providerConfig]);
+
+        expect(registerSpy.calls.all()[1].args).toEqual([
+          jasmine.any(String),
+          ContentPanelComponentKey.searchFilter,
+          MockSearchFilterComponent,
+        ]);
+      });
+
+      it('should register the default search filter component when no custom search results component has been specified', () => {
+        const providerfacadeStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        providerfacadeStub.addSearchProvider = () => 'provider-id';
+        const componentRegistrationServiceStub = TestBed.inject(
+          ComponentRegistrationService
+        ) as ComponentRegistrationService;
+        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+
+        const subject = TestBed.inject(ContentSearchService);
+
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
+
+        const providerConfig = {
+          providerName: 'mock-provider',
+          searchAdapter: mockContentSearchAdapter,
+          components: {
+            searchComponent: {},
+            filterComponent: {},
+            breadcrumbComponent: {},
+            resultsComponent: {},
+          },
+        };
+        subject.addSearchProviders([<any>providerConfig]);
+
+        expect(registerSpy.calls.all()[1].args).toEqual([
+          jasmine.any(String),
+          ContentPanelComponentKey.searchFilter,
+          SearchFilterTreeComponent,
+        ]);
       });
 
       it('should register the custom results component when specified', () => {

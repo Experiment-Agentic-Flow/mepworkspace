@@ -28,10 +28,8 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(waitForAsync(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub = MockProvider(StateService, {
       selectedDrawing$: of(<any>{}),
       selectedEstimateId$: of(''),
@@ -45,7 +43,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       },
       isDevAddTakeoffSagaEnabled$: of(false),
       currentAnnotation$: of(),
-      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       saveTakeoff() {},
       initializeGraphicalTakeoffStateForSaga() {}
     });
@@ -519,11 +516,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         component.priceLaborQuantity = {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
-          priceLaborUnit: 1,
           priceUnit: 1,
           laborUnit: 1,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         };
 
         // Button click
@@ -548,15 +543,11 @@ describe('TakeoffCreateCustomItemComponent', () => {
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: '1',
           })
         );
       });
 
-      it('should commit takeoff using the current form values and catalog "Custom", with split price & labor units', () => {
-        splitPriceAndLaborUnitEnabledSubject.next(true);
-
+      it('should commit takeoff using the current form values and catalog "Custom"', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.createLineItem = jasmine.createSpy('createLineItem');
 
@@ -579,11 +570,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         component.priceLaborQuantity = {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
-          priceLaborUnit: 0,
           priceUnit: 1,
           laborUnit: 1,
           quantity: 100,
-          priceLaborUnitDisplayValue: '',
         };
 
         // Button click
@@ -608,8 +597,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
-            priceLaborUnit: 0,
-            priceLaborUnitDisplayValue: '',
           })
         );
       });
@@ -1136,11 +1123,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
     component.priceLaborQuantity = {
       labor: { labor: 1, totalLabor: 100 },
       price: { price: 2, totalPrice: 200 },
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.generateAutomaticFittings = false;
@@ -1170,8 +1155,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       annotation
@@ -1219,11 +1202,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
       component.priceLaborQuantity = {
         labor: { labor: 1, totalLabor: 100 },
         price: { price: 2, totalPrice: 200 },
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = 'annotationGroupId';
@@ -1252,8 +1233,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         })
       );
     });
@@ -1290,11 +1269,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
       component.priceLaborQuantity = {
         labor: { labor: 1, totalLabor: 100 },
         price: { price: 2, totalPrice: 200 },
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = null;
@@ -1349,11 +1326,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
       component.priceLaborQuantity = {
         labor: { labor: 1, totalLabor: 100 },
         price: { price: 2, totalPrice: 200 },
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = testCase.annotationGroupId;
@@ -1383,8 +1358,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         })
       );
     });
@@ -1432,11 +1405,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
     component.priceLaborQuantity = {
       labor: { labor: 1, totalLabor: 100 },
       price: { price: 2, totalPrice: 200 },
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.onSubmit();
@@ -1470,8 +1441,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       expectedAnnotation
@@ -1522,11 +1491,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
     component.priceLaborQuantity = {
       labor: { labor: 1, totalLabor: 100 },
       price: { price: 2, totalPrice: 200 },
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.onSubmit();
@@ -1560,8 +1527,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       expectedAnnotation

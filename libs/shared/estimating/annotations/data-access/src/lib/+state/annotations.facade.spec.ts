@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
@@ -15,10 +15,10 @@ import {
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { Store } from '@ngrx/store';
+import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { annotationsQuery } from './annotations.selectors';
@@ -39,7 +39,6 @@ describe('AnnotationsFacade', () => {
       totalSegments: 2,
       countedSegments: 1,
       totalLength: 23.45678,
-      adderCounts: [],
       countedCount: 3,
       totalCount: 4,
     });
@@ -54,15 +53,30 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  function fakeSelector(selector, fakeResult: Observable<any>) {
+  function fakeSelector<T>(selector: MemoizedSelector<any, T>, fakeResult: Observable<T>) {
+    fakeSelectors([[selector, fakeResult]]);
+  }
+
+  function fakeSelectors(selectorAndResultsPair: SelectorAndResultsPair<any>[]) {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((_selector) => {
-      if (_selector === selector) {
-        return fakeResult;
+    (mockStore.select as jasmine.Spy).and.callFake((_selector) => {
+      const item = selectorAndResultsPair.find((x) => x[0] === _selector);
+      if (item) {
+        return item[1];
       }
       return EMPTY;
     });
   }
+
+  type SelectorAndResultsPair<T> = [selector: MemoizedSelector<any, T>, fakeResult: Observable<T>];
+
+  beforeEach(() => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select');
+
+    // ensure that selectors return an EMPTY observable rather than undefined
+    fakeSelectors([]);
+  });
 
   it('should be created', () => {
     const subject = TestBed.inject(AnnotationsFacade);
@@ -319,13 +333,7 @@ describe('AnnotationsFacade', () => {
 
   describe('isAnnotationScaleUpdated$', () => {
     it('should return the true', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getIsAnnotationScaleUpdated) {
-          return of(true);
-        }
-        return EMPTY;
-      });
+      fakeSelector(annotationsQuery.getIsAnnotationScaleUpdated, of(true));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
@@ -337,13 +345,7 @@ describe('AnnotationsFacade', () => {
 
   describe('drawingCompareMatrix$', () => {
     it('should return the current drawing compare matrix', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getDrawingCompareMatrix) {
-          return of({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
-        }
-        return EMPTY;
-      });
+      fakeSelector(annotationsQuery.getDrawingCompareMatrix, of({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 }));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
@@ -355,19 +357,145 @@ describe('AnnotationsFacade', () => {
 
   describe('currentAdderOrElevationValue$', () => {
     it('should return the current adder or elevation value for that estimate', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getcurrentAdderOrElevationValue) {
-          return of(789.12);
-        }
-        return EMPTY;
-      });
+      fakeSelector(annotationsQuery.getcurrentAdderOrElevationValue, of(789.12));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
       subject.currentAdderOrElevationValue$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(789.12);
+    });
+  });
+
+  describe('annotationQtyOrLinkChanged$', () => {
+    it('should emit if no group was replaced', (done) => {
+      const savedGroup0 = {
+        id: 'testGroupId0',
+      } as AnnotationGroup;
+      fakeSelectors([
+        [
+          annotationsQuery.getAnnotationsSaved,
+          of({
+            annotationGroupIds: [savedGroup0.id],
+            replacedAnnotationGroups: [],
+            correlationId: 'cid',
+          }),
+        ],
+        [annotationsQuery.getAnnotationGroups, of([savedGroup0])],
+      ]);
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.annotationQtyOrLinkChanged$.subscribe((result) => {
+        expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
+        done();
+      });
+    });
+
+    describe('if group was replaced', () => {
+      it('should NOT emit if group quantities and takeoff id are equal', fakeAsync(() => {
+        const savedGroup0 = {
+          id: 'testGroupId0',
+        } as AnnotationGroup;
+        const replacedGroup0 = { ...savedGroup0 };
+        fakeSelectors([
+          [
+            annotationsQuery.getAnnotationsSaved,
+            of({
+              annotationGroupIds: [savedGroup0.id],
+              replacedAnnotationGroups: [replacedGroup0],
+              correlationId: 'cid',
+            }),
+          ],
+          [annotationsQuery.getAnnotationGroups, of([savedGroup0])],
+        ]);
+        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(true);
+
+        const subject = TestBed.inject(AnnotationsFacade);
+
+        spyOn(console, 'error').and.callThrough();
+        expectObservableNotToEmit(subject.annotationQtyOrLinkChanged$);
+        expect(console.error).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT emit and log error if saved group is not found among all annotation groups', fakeAsync(() => {
+        const savedGroup0 = {
+          id: 'testGroupId0',
+        } as AnnotationGroup;
+        const replacedGroup0 = { ...savedGroup0 };
+        fakeSelectors([
+          [
+            annotationsQuery.getAnnotationsSaved,
+            of({
+              annotationGroupIds: [savedGroup0.id],
+              replacedAnnotationGroups: [replacedGroup0],
+              correlationId: 'cid',
+            }),
+          ],
+          [annotationsQuery.getAnnotationGroups, of([])],
+        ]);
+        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(false);
+
+        const subject = TestBed.inject(AnnotationsFacade);
+
+        spyOn(console, 'error').and.callThrough();
+        expectObservableNotToEmit(subject.annotationQtyOrLinkChanged$);
+        expect(console.error).toHaveBeenCalledWith('Failed to find saved group by id among current annotation groups.');
+      }));
+
+      it('should emit if group quantities are equal and but takeoff ids are not', (done) => {
+        const savedGroup0 = {
+          id: 'testGroupId0',
+          estimateLineItemId: 'testTakeoffId0',
+        } as AnnotationGroup;
+        const replacedGroup0 = { ...savedGroup0, estimateLineItemId: null };
+        fakeSelectors([
+          [
+            annotationsQuery.getAnnotationsSaved,
+            of({
+              annotationGroupIds: [savedGroup0.id],
+              replacedAnnotationGroups: [replacedGroup0],
+              correlationId: 'cid',
+            }),
+          ],
+          [annotationsQuery.getAnnotationGroups, of([savedGroup0])],
+        ]);
+        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(true);
+
+        const subject = TestBed.inject(AnnotationsFacade);
+
+        subject.annotationQtyOrLinkChanged$.subscribe((result) => {
+          expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
+          done();
+        });
+      });
+
+      it('should emit if group takeoff ids are equal and but quantities are not', (done) => {
+        const savedGroup0 = {
+          id: 'testGroupId0',
+          estimateLineItemId: 'testTakeoffId0',
+        } as AnnotationGroup;
+        const replacedGroup0 = { ...savedGroup0 };
+        fakeSelectors([
+          [
+            annotationsQuery.getAnnotationsSaved,
+            of({
+              annotationGroupIds: [savedGroup0.id],
+              replacedAnnotationGroups: [replacedGroup0],
+              correlationId: 'cid',
+            }),
+          ],
+          [annotationsQuery.getAnnotationGroups, of([savedGroup0])],
+        ]);
+        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(false);
+
+        const subject = TestBed.inject(AnnotationsFacade);
+
+        subject.annotationQtyOrLinkChanged$.subscribe((result) => {
+          expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
+          done();
+        });
+      });
     });
   });
 
@@ -499,13 +627,7 @@ describe('AnnotationsFacade', () => {
 
   describe('annotationGroupType$', () => {
     it('should return current annotation Type', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationGroupType) {
-          return of('test-type');
-        }
-        return EMPTY;
-      });
+      fakeSelector(annotationsQuery.getAnnotationGroupType, of('test-type'));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
@@ -656,13 +778,7 @@ describe('AnnotationsFacade', () => {
         id: 'id-2',
         annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
       };
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedAnnotationGroup) {
-          return of(groupDetail);
-        }
-        return EMPTY;
-      });
+      fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(groupDetail));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
@@ -797,13 +913,7 @@ describe('AnnotationsFacade', () => {
 
   it('selectedAnnotationLayerId$ should return the layerId of the selected annotation provided by selector from store', () => {
     const expectedLayerId = 'layerId';
-    const storeStub = TestBed.inject(Store);
-    spyOn(storeStub, 'select').and.callFake((selector) => {
-      if (selector === annotationsQuery.getSelectedAnnotationLayerId) {
-        return of(expectedLayerId);
-      }
-      return EMPTY;
-    });
+    fakeSelector(annotationsQuery.getSelectedAnnotationLayerId, of(expectedLayerId));
 
     const subject = TestBed.inject(AnnotationsFacade);
     const emits = [];
@@ -838,45 +948,27 @@ describe('AnnotationsFacade', () => {
 
   describe('selectedConnectedLineCircleAnnotation$', () => {
     it('should return selected connected line and circle annotations', () => {
-      const groupDetail = <AnnotationGroup>{
-        id: 'id-1',
-        annotations: [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }],
-      };
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedConnectedLineCircleAnnotation) {
-          return of(groupDetail);
-        }
-        return EMPTY;
-      });
+      const annotation = { type: 'circle' } as Annotation;
+      fakeSelector(annotationsQuery.getSelectedConnectedLineCircleAnnotation, of(annotation));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
       subject.selectedConnectedLineCircleAnnotation$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(groupDetail);
+      expect(emits[0]).toEqual(annotation);
     });
   });
 
   describe('selectedAnnotationAdderElevationValue$', () => {
     it('should return selected annotations adder or elevation value', () => {
-      const groupDetail = <AnnotationGroup>{
-        id: 'id-1',
-        annotations: [<Annotation>{ type: 'circle', adder: 12 }, <Annotation>{ type: 'circle', elevation: 11 }],
-      };
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getSelectedAnnotationsAdderElevation) {
-          return of(groupDetail);
-        }
-        return EMPTY;
-      });
+      const adderElevation = [12, 11];
+      fakeSelector(annotationsQuery.getSelectedAnnotationsAdderElevation, of(adderElevation));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
       subject.selectedAnnotationsAdderElevation$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(groupDetail);
+      expect(emits[0]).toEqual(adderElevation);
     });
   });
 
@@ -1157,15 +1249,16 @@ describe('AnnotationsFacade', () => {
 
       const measurementReportRequestObject: MeasurementReportRequest = {
         estimateId: '1234',
-        drawings: { ["drawingId1"]: "Drawing1", ["drawingId2"]: "Drawing2" },
+        drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
         layers: { ["layerId1"]: "Layer1", ["layerId2"]: "Layer2" },
-        measurementSystem: MeasurementSystem.MetricScale
       };
-      const estimateName = "estimateName";
+      const estimateName = 'estimateName';
 
       subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName)
+      );
     });
   });
 
@@ -1180,4 +1273,11 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateCurrentAdderOrElevationValue(25.56));
     });
   });
+
+  function expectObservableNotToEmit<T>(observable: Observable<T>) {
+    observable.subscribe((result) => {
+      throw `Expected observable not to emit, but it emitted ${JSON.stringify(result)}`;
+    });
+    tick(1);
+  }
 });

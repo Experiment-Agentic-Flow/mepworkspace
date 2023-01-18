@@ -4,12 +4,12 @@ export enum LabEqUserRateColumnType {
 }
 
 export class BaseRateColumn {
-    static constraints = {name: {minLength: 1, maxLength: 40}};
+  static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     name: string;
 }
 
 export class UserRateColumn {
-    static constraints = {name: {minLength: 1, maxLength: 40}};
+  static constraints = {code: {minLength: 1, maxLength: 40}, name: {minLength: 0, maxLength: 80}};
     name: string;
     applyTo: string; //the name of the base rate column to apply this to
     applyToEntireColumn: boolean;
@@ -18,14 +18,14 @@ export class UserRateColumn {
 }
 
 export class LabEqRateTableDto {
-    static constraints = {name: {minLength: 1, maxLength: 80}};
-    id: string;
-    databaseId: string;
-    name: string;
-    baseRateColumns: BaseRateColumn[];
-    userRateColumns: UserRateColumn[];
-    isDeleted: boolean;
-    lastModified: Date;
+  static constraints = { name: { minLength: 0, maxLength: 80 } };
+  id: string;
+  databaseId: string;
+  name: string;
+  baseRateColumns: BaseRateColumn[];
+  userRateColumns: UserRateColumn[];
+  isDeleted: boolean;
+  lastModified: Date;
 }
 
 // This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
@@ -67,17 +67,17 @@ export class MockLabEqRateTableDto {
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();
-    rateTable.baseRateColumns = [];
-    rateTable.userRateColumns = [];
+    // rateTable.baseRateColumns = [];
+    // rateTable.userRateColumns = [];
     rateTable.id = "rt2";
     rateTable.databaseId = "db1";
     rateTable.name = "Los Angeles";
-    brt1 = new BaseRateColumn();
-    brt2 = new BaseRateColumn();
-    brt1.name = "Base rate"
-    brt2.name = "Overtime"
-    rateTable.baseRateColumns = [ brt1, brt2 ];
-    rateTable.userRateColumns = [];
+    // brt1 = new BaseRateColumn();
+    // brt2 = new BaseRateColumn();
+    // brt1.name = "Base rate"
+    // brt2.name = "Overtime"
+    // rateTable.baseRateColumns = [ brt1, brt2 ];
+    // rateTable.userRateColumns = [];
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();
@@ -89,6 +89,19 @@ export class MockLabEqRateTableDto {
     rateTable.baseRateColumns = [];
     rateTable.userRateColumns = [];
     rateTables.push(rateTable);
+
+    rateTable = new LabEqRateTableDto();
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
+    rateTable.id = "rt4";
+    rateTable.databaseId = "db2";
+    rateTable.name = "Denver";
+    brt1 = new BaseRateColumn();
+    brt1.name = "Base rate";
+    rateTable.baseRateColumns = [brt1];
+    rateTable.userRateColumns = [];
+    rateTables.push(rateTable);
+
 
     return rateTables;
   }

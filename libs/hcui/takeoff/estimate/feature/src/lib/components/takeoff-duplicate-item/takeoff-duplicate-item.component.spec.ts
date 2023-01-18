@@ -17,7 +17,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
@@ -25,14 +25,11 @@ import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.componen
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(waitForAsync(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       customerWbsNodes$: of([]),
-      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
     });
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -150,6 +147,15 @@ describe('TakeoffDuplicateItemComponent', () => {
       sliderPanel.close.emit();
 
       expect(component.isOpenChange.emit).toHaveBeenCalled();
+    });
+
+    it('should emit that the panel opened when component initialized', () => {
+      const component = fixture.componentInstance;
+      spyOn(component.isOpenChange, 'emit');
+
+      component.ngOnInit();
+
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(true);
     });
   });
 
@@ -302,7 +308,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -332,7 +337,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -362,7 +366,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -393,7 +396,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
       };
       const quantityNumberBox = fixture.debugElement
@@ -423,7 +425,6 @@ describe('TakeoffDuplicateItemComponent', () => {
         estimateId: 'estimateId',
         id: 'id',
         labor: 1,
-        priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
         origin: Origin.Model3D,
       };
@@ -689,8 +690,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should set quantity to recalculate price and labor totals', () => {
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,
@@ -713,8 +712,6 @@ describe('TakeoffDuplicateItemComponent', () => {
 
     it('should emit itemChange$ on quantity change', () => {
       component.duplicateItem = <EstimateLineItem>{
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
         priceTotal: 4,
         unitPrice: 4,
         labor: 2,

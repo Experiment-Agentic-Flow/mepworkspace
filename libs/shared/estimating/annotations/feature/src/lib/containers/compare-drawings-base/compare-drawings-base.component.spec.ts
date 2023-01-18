@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -24,7 +24,7 @@ describe('CompareDrawingsBaseComponent', () => {
   let resetMatrixSpy;
   let drawingCompareSnackbarService;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsConfig = <any>{
@@ -37,13 +37,14 @@ describe('CompareDrawingsBaseComponent', () => {
     stateServiceMock = <any>{
       swapDrawings() {},
       selectDrawing() {},
+      featureSaveOverlays$: of(false),
     };
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         CompareDrawingsBaseComponent,
@@ -62,7 +63,7 @@ describe('CompareDrawingsBaseComponent', () => {
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
@@ -512,6 +513,19 @@ describe('CompareDrawingsBaseComponent', () => {
       });
     });
 
+    describe('featureSaveOverlays$', () => {
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureSaveOverlays$ = of(true);
+      });
+
+      it('should set the value saveOverlays to the value emitted', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const component = fixture.componentInstance;
+        expect(component.saveOverlaysEnabled).toBe(true);
+      });
+    });
+
     describe('when in manual align step 1', () => {
       it('should store the reference point annotations from step 1', () => {
         mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
@@ -838,9 +852,108 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
+  describe('Save Overlay Popup Dialog', () => {
+    describe('onSaveOverlay', () => {
+      it('should set the modal parameters', () => {
+        component.onSaveOverlay();
+
+        expect(component.modalParameters).toBeTruthy();
+      });
+    });
+
+    describe('onModalShown', () => {
+      it('should select the overlay name input', fakeAsync(() => {
+        const input = document.createElement('input');
+        input.select = jasmine.createSpy();
+        spyOn(document, 'getElementById').and.returnValue(input);
+    
+        component.onModalShown();
+        tick();
+
+        expect(document.getElementById).toHaveBeenCalledWith('overlayName');
+        expect(input.select).toHaveBeenCalled();
+      }));
+    });
+
+    describe('onModalHidden', () => {
+      it('should null the modalParameters.input', () => {
+        component.modalParameters = {
+          input: 'NOT NULL',
+        };
+
+        expect(component.modalParameters.input).not.toBeNull();
+        component.onModalHidden();
+        expect(component.modalParameters.input).toBeNull();
+      });
+    });
+
+    describe('modalHide', () => {
+      it('should call modal.instance.hide', () => {
+        component.modal = <any>{
+          instance: {
+            hide() {},
+          },
+        };
+        const hideSpy = spyOn(component.modal.instance, 'hide');
+
+        component.modalHide(null);
+
+        expect(hideSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('modalCallback', () => {
+      it('should call modal.instance.hide', () => {
+        component.modal = <any>{
+          instance: {
+            hide() {},
+          },
+        };
+        const hideSpy = spyOn(component.modal.instance, 'hide');
+        const dataSub = {
+          type: 'test type',
+          input: 'test Input',
+          action: 'not edit',
+        };
+
+        component.modalCallback(dataSub);
+
+        expect(hideSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('saveOverlaySubmitButtonIsEnabled', () => {
+      it('should return false if input is null or only empty/whitespace', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const component = fixture.componentInstance;
+        var test1 = component.saveOverlaySubmitButtonIsEnabled(null);
+        var test2 = component.saveOverlaySubmitButtonIsEnabled('');
+        var test3 = component.saveOverlaySubmitButtonIsEnabled('            ');
+
+        expect(test1).toEqual(false);
+        expect(test2).toEqual(false);
+        expect(test3).toEqual(false);
+      });
+
+      it('should return true if input is not null or not only empty/whitespace', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsBaseComponent);
+        const component = fixture.componentInstance;
+        var test1 = component.saveOverlaySubmitButtonIsEnabled('null');
+        var test2 = component.saveOverlaySubmitButtonIsEnabled('____');
+        var test3 = component.saveOverlaySubmitButtonIsEnabled(' name trim front');
+        var test4 = component.saveOverlaySubmitButtonIsEnabled('name trim end     ');
+
+        expect(test1).toEqual(true);
+        expect(test2).toEqual(true);
+        expect(test3).toEqual(true);
+        expect(test4).toEqual(true);
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
-      const subSpy = spyOn(component.unsubscribe, 'next');
+      const subSpy = spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
     });

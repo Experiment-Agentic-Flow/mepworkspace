@@ -20,6 +20,7 @@ export abstract class StateService {
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);

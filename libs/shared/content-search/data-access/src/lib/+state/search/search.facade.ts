@@ -28,10 +28,6 @@ export class SearchFacade {
     this.store.dispatch(SearchActions.searchResultsPageChanged({ pageNumber, pageSize }));
   }
 
-  cancelSearch() {
-    this.store.dispatch(SearchActions.cancelSearch());
-  }
-
   clearState() {
     this.store.dispatch(SearchActions.clearState());
   }

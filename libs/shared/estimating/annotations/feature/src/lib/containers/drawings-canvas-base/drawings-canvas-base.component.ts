@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -38,11 +38,11 @@ import {
   AutoCountSearchResultComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
+  MatchSelection,
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
-  SelectedMatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -83,10 +83,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
 
+  @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
+
   readonly unsubscribe = new Subject();
   alive = true;
   activeStyle: any;
-  drawings$: Observable<any>;
+  drawings$: Observable<Drawing[]>;
   allDrawingsIds: string[];
   allDrawings: Drawing[];
   activeDrawing$ = this.stateService.selectedDrawing$;
@@ -94,11 +96,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
 
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   drawingChanged = false;
   isActiveTakeoff: boolean;
-  drawingAndScale$: Observable<Drawing>;
+  drawingAndScale$: Observable<Drawing[]>;
   selectedEstimateId = null;
   selectedEstimateName = null;
   userId = null;
@@ -124,9 +124,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   currentScale = null;
   scaleMultiplier = null;
   isFilterAndViewsPanelOpen = false;
-  showViews = false;
-  showFilters = false;
+  showViewsPanel = false;
+  showFiltersPanel = false;
+  showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
+  isSaveOverlaysFeatureEnabled = false;
+  isDrawingComparePanelOpen = false;
   isDebugToolsPanelOpen = false;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -194,6 +197,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() drawingViewToolbarPosition = 'center';
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -233,13 +237,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
-  selectedEstimateMeasurementSystem: MeasurementSystem;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+
+  isAutoCountSearchPopupShown: boolean;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -330,20 +335,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   defineObservables() {
     // List of drawings for the ng select dropdown
-    this.drawings$ = combineLatest([
-      this.stateService.selectedDrawing$,
-      this.stateService.allDrawings$,
-      this.drawingSearchText$,
-    ]).pipe(
-      map(([selectedDrawing, allDrawings, searchText]) => {
-        let sortedFiltered = [];
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
+      map(([allDrawings, filterText]) => {
+        let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (searchText === '') {
+          if (filterText === '') {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
-              drawing.name.toLowerCase().includes(searchText.toLowerCase())
+              drawing.name.toLowerCase().includes(filterText.toLowerCase())
             );
           }
           // Now manually reorder "No Drawing" to the head/top of the list
@@ -536,6 +537,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
+    this.stateService.featureSaveOverlays$
+      .pipe(take(1))
+      .subscribe((featureSaveOverlaysFeature) => (this.isSaveOverlaysFeatureEnabled = featureSaveOverlaysFeature));
+
     combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([settings, currentAdderOrElevationValue]) => {
@@ -550,7 +555,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
-
       if (
         this.activeTool == 'connectedLine' &&
         this.adderElevationMode === 'Elevation' &&
@@ -685,10 +689,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
     });
-
-    this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
-      this.selectedEstimateMeasurementSystem = measurementSystem;
-    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -768,10 +768,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.updateCurrentAdderOrElevationValue(value);
-  }
-
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
   }
 
   /*Fires when the drawing is changed from the drawings tab.
@@ -883,23 +879,64 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
     this.processCommand(command);
 
-    if (command.id === 'canvasDrawingCompare') {
-      this.showDrawingComparePopup();
+    if (command.id === 'canvasDrawingCompare' && !command.state) {
+      if (this.isSaveOverlaysFeatureEnabled) {
+        this.isDrawingComparePanelOpen = true;
+      }
+      else{
+        this.showDrawingCompareDrawingListDialog();
+      }
+     
     }
+  }
+
+  showDrawingCompareDrawingListDialog(){
+    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+
+    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
+      .pipe(
+        filter((isSuccess) => isSuccess),
+        withLatestFrom(this.drawingsFacade.allDrawings$),
+        take(1)
+      )
+      .subscribe(([_, allDrawings]) => {
+        this.drawingCompareList =
+          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
+
+        this.isDrawingComparePanelOpen = false;
+        this.isDrawingCompareListDialogVisible = true;
+      });
+  }
+
+  onCompareDrawingClicked(){
+    this.showDrawingCompareDrawingListDialog();
   }
 
   onFilterSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-    this.showViews = false;
-    this.showFilters = true;
+
+    this.showFiltersPanel = event;
+    this.showViewsPanel = false;
+    this.showDrawingsPanel = false;
   }
 
   onViewsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViews = true;
-    this.showFilters = false;
+
+    this.showViewsPanel = event;
+    this.showFiltersPanel = false;
+    this.showDrawingsPanel = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+
+    this.showDrawingsPanel = event;
+    this.showFiltersPanel = false;
+    this.showViewsPanel = false;
   }
 
   onFilterAndViewsPanelClose() {
@@ -1176,6 +1213,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
         this.tryContinueMultiPageRun(this.activeDrawing);
         break;
+      case CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack:
+        this.onDrawingComparePanelCancelled(true);
+        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -1210,7 +1250,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private updateAnnotationReview(annotation: any) {
     this.canvasManager.updateAnnotationReviewStyle(annotation);
-    const selectedMatches: SelectedMatch[] = [
+    const matchSelections: MatchSelection[] = [
       {
         searchId: annotation.searchId,
         className: annotation.className,
@@ -1218,7 +1258,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       },
     ];
 
-    this.stateService.updateSelectedMatches(selectedMatches);
+    this.stateService.updateSelectedMatches(matchSelections);
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
@@ -1371,6 +1411,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onAutoCountPanelCancelled(): void {
     this.isAutoCountPanelOpen = false;
+  }
+
+  onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
+    this.isDrawingComparePanelOpen = false;
+    if (!toolbarClicked) {
+      const command = { ...this.toolsProvider.drawingCompare };
+      command.commandArgs = false;
+      this.processCommand(command);
+    }
   }
 
   private toggleAutoCountPanel() {
@@ -1548,6 +1597,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onCloseAutoCountSearchPattern(searchId: string): void {
+    this.isAutoCountSearchPopupShown = false;
     this.isAutoCountSearchPatternVisibleSubject.next(false);
 
     if (searchId) {
@@ -1611,22 +1661,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.activeDrawing?.pngPath,
       this.canvasManager.getExistingCounts(countableAnnotations)
     );
-  }
-
-  showDrawingComparePopup() {
-    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
-
-    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
-      .pipe(
-        filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
-        take(1)
-      )
-      .subscribe(([isSuccess, allDrawings]) => {
-        this.isDrawingCompareListDialogVisible = true;
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-      });
   }
 
   onDrawingSelectedToCompare(e: Drawing) {
@@ -1748,14 +1782,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private buildMeasurementReportRequestObject() {
     let layersIdsNames = Object.assign({}, ...this.layers.map((x) => ({ [x.id]: x.nodeName })));
-    let drawingsIdsNames = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: x.name })));
+    let drawingsInfo = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } })));
 
     const measurementReportRequestObject: MeasurementReportRequest = {
       estimateId: this.selectedEstimateId,
-      drawings: drawingsIdsNames,
+      drawings: drawingsInfo,
       layers: layersIdsNames,
-      measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
+  }
+
+  onShown() {
+    this.isAutoCountSearchPopupShown = true;
   }
 }

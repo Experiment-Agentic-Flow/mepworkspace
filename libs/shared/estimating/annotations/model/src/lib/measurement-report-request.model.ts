@@ -1,7 +1,10 @@
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 export interface MeasurementReportRequest {
     estimateId: string;
-    drawings: { [key: string]: string };
+    drawings: { [key: string]: DrawingInfo };
     layers: { [key: string]: string };
-    measurementSystem: MeasurementSystem;
+}
+
+export interface DrawingInfo {
+    name: string;
+    unitOfMeasure: string;
 }

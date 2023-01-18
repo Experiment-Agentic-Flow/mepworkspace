@@ -10,13 +10,13 @@ describe(BsSimpleModalComponent.name, () => {
   let component: BsSimpleModalComponent;
     let fixture: ComponentFixture<BsSimpleModalComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             declarations: [ BsSimpleModalComponent, PrimaryButtonComponent ],
             imports: [RouterTestingModule]
         })
         .compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(BsSimpleModalComponent);

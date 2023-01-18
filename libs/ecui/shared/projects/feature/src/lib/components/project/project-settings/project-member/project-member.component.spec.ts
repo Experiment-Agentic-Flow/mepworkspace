@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
@@ -13,7 +13,7 @@ describe(ProjectMemberComponent.name, () => {
     let component: ProjectMemberComponent;
     let fixture: ComponentFixture<ProjectMemberComponent>;
 
-    beforeEach(waitForAsync(() => {
+    beforeEach(async () => {
         const projectServiceStub = <any>{
             getMembers(id) {},
             inviteMember(id, email) { return of({}) },
@@ -21,7 +21,7 @@ describe(ProjectMemberComponent.name, () => {
             changeRole(id, userId, role) {}
         };
 
-        TestBed.configureTestingModule({
+        await TestBed.configureTestingModule({
             imports: [
                 HttpClientTestingModule, FormsModule, TranslocoTestingModule, RouterTestingModule
             ],
@@ -36,7 +36,7 @@ describe(ProjectMemberComponent.name, () => {
             ]
         })
         .compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ProjectMemberComponent);
