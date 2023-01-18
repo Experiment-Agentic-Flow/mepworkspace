@@ -37,7 +37,7 @@
                   #projectName
                   id="projectName"
                   class="theme-input input-with-clear"
-                  [class.invalid]="invalidProjectName()"
+                  [class.invalid]="projectForm.get('projectName').invalid && isFormSubmitted"
                   name="projectName"
                   formControlName="projectName"
                   [placeholder]="t('projects.projectNamePlaceholder')"
@@ -45,7 +45,7 @@
                   maxlength="255"
                 />
                 <div>
-                  <label class="theme-input-error-message" *ngIf="invalidProjectName()">
+                  <label class="theme-input-error-message" *ngIf="projectForm.get('projectName').invalid && isFormSubmitted">
                     {{ t('projects.projectNameRequired') }}
                   </label>
                 </div>
