@@ -84,7 +84,10 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterUpdatedFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
     public void EnterUpdatedItemListName(string editedItemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, editedItemListName);
 
+    public void HitEnterKey() => ActionsHelper.HitEnterKey();
+    public void HitTabKey() => ActionsHelper.HitTabKey();
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_folderNameDisplayed, _byFirstFolder);
+
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_itemListNameDisplayed, _byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
 
@@ -105,7 +108,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
     //public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
-    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementIsClickable(_byEnabledYesDeleteButton);
+    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementExists(_byEnabledYesDeleteButton);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
