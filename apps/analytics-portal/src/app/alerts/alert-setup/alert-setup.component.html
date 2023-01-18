@@ -113,8 +113,9 @@
               </div>
                 <div class="searches-page" *ngIf="searchSelection">
                   <div class="form-group">
-                    <label for="region-state"> State(s)</label>
-                    <div>
+                    <p>Regional Filters</p>
+                    <label for="region-state" class="regional"> State(s)</label>
+                    <div class="regional">
                       <ng-select
                           formControlName="states"
                           [items]="regionSelect"
@@ -122,37 +123,85 @@
                           [closeOnSelect]="false"
                           [multiple]="true"
                           [searchFn]="searchStates"
+                          [clearable]="!regionalSelectAll"
+                          (clear)="selectAllStates()"
                           (add)="selectState($event)"
                           (remove)="removeState($event)">
-                      </ng-select>
-                    </div>
-                    <label for="region-county"> County(ies)</label>
-                    <div>
-                      <ng-select
-                          formControlName="counties"
-                          [items]="selectedStates"
-                          bindLabel="countyId"
-                          [closeOnSelect]="false"
-                          groupBy="counties"
-                          [multiple]="true"
-                          [searchFn]="searchCounties"
-                          notFoundText="Select more states to see county options">
-                          <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-                            <div class="ng-value" *ngFor="let item of items">
-                                <span class="ng-value-label">{{item.countyName}}</span>
+                          <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!regionalSelectAll">
+                            <div class="ng-value" *ngFor="let item of items | slice:0:10">
+                                <span class="ng-value-label">{{item.stateName}}</span>
                                 <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                             </div>
                             <div class="ng-value" *ngIf="items.length > 10">
                                 <span class="ng-value-label">{{items.length - 10}} more...</span>
                             </div>
                           </ng-template>
-                          <ng-template ng-optgroup-tmp let-item="item">
-                            {{item.stateName}}
+                          <ng-template ng-multi-label-tmp let-clear="clearRegions" *ngIf="regionalSelectAll">
+                            <div class="ng-value">
+                            <span class="ng-value-label">All States Selected</span>
+                            </div>
                           </ng-template>
-                          <ng-template ng-option-tmp let-item="item">
-                            {{item.countyName}}
+                          <ng-template ng-header-tmp>
+                            <div>
+                              <button class="btn btn-link" type="button" (click)="selectAllStates()"> Select All </button>
+                            </div>
+                          </ng-template>
+                          <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                            <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                            [ngModelOptions]="{ standalone : true }"/> {{item.stateName}}
                           </ng-template>
                       </ng-select>
+                    </div>
+                    <label for="region-county" class="regional"> County(ies)</label>
+                    <div *ngIf="missingCountyMessage" class="regional">
+                      <label class="text-danger">
+                        Select at least one county per state.
+                      </label>
+                    </div>
+                    <div class="regional">
+                      <ng-select
+                          formControlName="counties"
+                          [items]="selectedStates"
+                          bindLabel="countyId"
+                          [closeOnSelect]="false"
+                          [clearable]="!regionalSelectAll"
+                          (clear)="invalidRegions(false)"
+                          groupBy="counties"
+                          [selectableGroup]="true"
+                          [multiple]="true"
+                          [searchFn]="searchCounties"
+                          (remove)="invalidRegions(false)"
+                          (add)="invalidRegions(true)"
+                          notFoundText="Select more states to see county options">
+                          <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!regionalSelectAll">
+                            <div class="ng-value" *ngFor="let item of items | slice:0:10">
+                                <span class="ng-value-label">{{formatCountyCard(item)}}</span>
+                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                            </div>
+                            <div class="ng-value" *ngIf="items.length > 10">
+                                <span class="ng-value-label">{{items.length - 10}} more...</span>
+                            </div>
+                          </ng-template>
+                          <ng-template ng-multi-label-tmp let-clear="clearRegions" *ngIf="regionalSelectAll">
+                            <div class="ng-value">
+                            <span class="ng-value-label">All Counties Selected</span>
+                            </div>
+                          </ng-template>
+                          <ng-template *ngIf="!regionalSelectAll" ng-header-tmp>
+                            <div>
+                              <button class="btn btn-link" type="button" (click)="selectAllCounties()"> Select All </button>
+                            </div>
+                          </ng-template>
+                          <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
+                            <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                            [ngModelOptions]="{ standalone : true }"/> {{item.stateName}}
+                          </ng-template>
+                          <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                            <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                            [ngModelOptions]="{ standalone : true }"/> {{item.countyName}}
+                          </ng-template>
+                      </ng-select>
+                      <div></div>
                     </div>
                       <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
@@ -210,6 +259,7 @@
                   </div>
                 </div>
             </div>
+            <button class="btn btn-outline-dark" (click)="regionsLogger()">Check</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
             <button class="btn btn-primary next-button" [disabled]="disableFilterSelection()" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
