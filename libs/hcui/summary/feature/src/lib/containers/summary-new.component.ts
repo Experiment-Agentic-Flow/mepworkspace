@@ -6,7 +6,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { PriceUpdateService } from '../services/price-update.service';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-summary-new',

@@ -16,6 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAddersContextMenu = By.Id("toggleAddersMenuItem");
     private By _byAddPointContextMenu = By.Id("addPointMenuItem");
     private By _byAddToRunContextMenu = By.Id("addToRunMenuItem");
+    private By _byCancelRunContextMenu = By.Id("cancelRunMenuItem");
     private By _byCanvasContextMenu = By.CssSelector("[class=\"dx-submenu\"]");
     private By _byCopyContextMenu = By.Id("copyMenuItem");
     private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
@@ -30,6 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement AddersContextMenu => WebDriver.FindElement(_byAddersContextMenu);
     private IWebElement AddPointContextMenu => WebDriver.FindElement(_byAddPointContextMenu);
     private IWebElement AddToRunContextMenu => WebDriver.FindElement(_byAddToRunContextMenu);
+    private IWebElement CancelRunContextMenu => WebDriver.FindElement(_byCancelRunContextMenu);
     private IWebElement CanvasContextMenu => WebDriver.FindElement(_byCanvasContextMenu);
     private IWebElement CopyContextMenu => WebDriver.FindElement(_byCopyContextMenu);
     private IWebElement DeleteContextMenu => WebDriver.FindElement(_byDeleteContextMenu);
@@ -44,6 +46,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickAddersContextMenu() => ActionsHelper.Click(AddersContextMenu);
     public void ClickAddPointContextMenu() => ActionsHelper.Click(AddPointContextMenu);
     public void ClickAddToRunContextMenu() => ActionsHelper.Click(AddToRunContextMenu);
+    public void ClickCancelRunContextMenu() => ActionsHelper.Click(CancelRunContextMenu);
     public void ClickCopyContextMenu() => ActionsHelper.Click(CopyContextMenu);
     public void ClickDeleteContextMenu() => ActionsHelper.Click(DeleteContextMenu);
     public void ClickElevationContextMenu() => ActionsHelper.Click(ElevationContextMenu);

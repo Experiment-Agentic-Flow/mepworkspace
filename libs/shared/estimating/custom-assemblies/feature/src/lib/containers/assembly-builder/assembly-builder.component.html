@@ -2,12 +2,11 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
   mepSpinnerPosition="centre"
-  class="assembly-builder-container"
-  fxLayout="column"
+  class="assembly-builder-container fx-layout-column"
   *transloco="let t; read: 'assemblies.assembliesGrid'"
 >
-  <div class="action-items" fxLayout="row" fxLayoutAlign="start center">
-    <mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
+  <div class="action-items fx-layout-row fx-layout-align-start-center">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs" class="fx-flex"></mep-breadcrumb>
     <div #closeAssemblyButton>
       <button id="closeAssemblyButton" class="theme-button-secondary" (click)="onCloseAssembly()">
         {{ t('closeButton') }}
@@ -35,7 +34,7 @@
       </dx-tooltip>
     </div>
   </div>
-  <div id="assemblyBuilderContainerAreas" fxFlex>
+  <div id="assemblyBuilderContainerAreas" class="fx-flex">
     <as-split direction="horizontal">
       <as-split-area [size]="25" minSize="25">
         <as-split direction="vertical">
@@ -50,7 +49,7 @@
         </as-split>
       </as-split-area>
 
-      <as-split-area [size]="75" minSize="25">
+      <as-split-area *ngIf="access3DViewer; else no3DViewer" [size]="75" minSize="25">
         <as-split direction="vertical">
           <as-split-area [size]="50" minSize="25">
             <div id="webgl-viewer" #viewerParent></div>
@@ -60,6 +59,12 @@
           </as-split-area>
         </as-split>
       </as-split-area>
+
+      <ng-template #no3DViewer>
+        <as-split-area [size]="75" minSize="25">
+          <mep-assembly-content-search></mep-assembly-content-search>
+        </as-split-area>
+      </ng-template>
     </as-split>
   </div>
 </div>

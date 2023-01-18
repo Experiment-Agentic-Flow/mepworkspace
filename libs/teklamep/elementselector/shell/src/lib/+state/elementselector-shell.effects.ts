@@ -8,7 +8,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
-import { UtilsService } from '@hcworkspace/teklamep/elementselector/util';
+import {  saddleFittingName, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
@@ -70,10 +70,7 @@ export class ElementSelectorEffects {
               editStore.editComponent.attributes != undefined &&
               editStore.editComponent.attributes.shape != undefined
             ) {
-              shape = {
-                name: editStore.editComponent.attributes.shape,
-                id: editStore.editComponent.attributes.shape,
-              };
+             shape = this.utilService.getCorrectShapeBasedOnEditComponent (editStore.editComponent);
             }
             if (editStore.commonProperties != undefined && editStore.commonProperties.shape != undefined) {
               shape = {
@@ -111,15 +108,15 @@ export class ElementSelectorEffects {
             let newFittingValue = categoriesQueryResult.defaultFitting;
 
             if (action.editComponent) {
-              newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes('saddle')
-                ? action.editComponent.product.type.toLocaleLowerCase()
+              newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes(saddleFittingName)
+                ? saddleFittingName 
                 : action.editComponent.product.class.toLocaleLowerCase();
             } else if (
               action.commonProperties &&
               action.commonProperties.productType &&
-              action.commonProperties.productType.toLocaleLowerCase().includes('saddle')
+              action.commonProperties.productType.toLocaleLowerCase().includes(saddleFittingName)
             ) {
-              newFittingValue = action.commonProperties.productType.toLocaleLowerCase();
+              newFittingValue = saddleFittingName;
             } else if (action.commonProperties && action.commonProperties.productClass) {
               newFittingValue = action.commonProperties.productClass.toLocaleLowerCase();
             }
@@ -175,11 +172,7 @@ export class ElementSelectorEffects {
           return of(noContentAction);
         }
         return this.contentService
-          .getManufacturersAndProductLines(
-            storeFilters.discipline,
-            storeFilters.fitting,
-            storeFilters.shape.name
-          )
+          .getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting, storeFilters.shape.name)
           .pipe(
             map((manufacturerQueryResult) => {
               return manufacturerQueryResult && manufacturerQueryResult.length !== 0
@@ -262,11 +255,9 @@ export class ElementSelectorEffects {
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
-      withLatestFrom(
-        this.store$.select((store) => store.filters)
-      ),
+      withLatestFrom(this.store$.select((store) => store.filters)),
       switchMap(([_, storeFilters]) =>
-         this.utilService
+        this.utilService
           .getSelectableProperties(
             storeFilters.discipline,
             storeFilters.shape.name,

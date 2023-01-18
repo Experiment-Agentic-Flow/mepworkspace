@@ -1,7 +1,7 @@
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
@@ -10,9 +10,9 @@ const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) =>
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSort);
-
-const getAllDrawings = createSelector(getDrawingsState, getActiveSort, (state: DrawingsState, activeSort) => {
-  const sortedList = [...state.drawingsList].sort((a, b) => {
+const getDrawingsList = createSelector(getDrawingsState, (state) => state.drawingsList);
+const getAllDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsList: Drawing[], activeSort) => {
+  const sortedList = [...drawingsList].sort((a, b) => {
     if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
       return activeSort.sortOrder === 'asc'
         ? a.name.localeCompare(b.name, undefined, {
@@ -140,6 +140,8 @@ const getLoadDrawingsWithAnnotationsSuccess = createSelector(
   (state) => state.isLoadDrawingsWithAnnotationsSuccess
 );
 
+const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => state.drawingsListFilterText);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -170,4 +172,6 @@ export const drawingsQuery = {
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
   getBusy,
+
+  getDrawingsListFilterText,
 };

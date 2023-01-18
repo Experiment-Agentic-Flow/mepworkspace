@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxDataGridModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
@@ -16,8 +16,11 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ResultFilterPanelComponent } from './default-components/result-filter-panel/result-filter-panel.component';
-import { ResultFilterItemComponent } from './custom-components/result-filter-item/result-filter-item.component';
+import { ResultFilterComponent } from './default-components/result-filter/result-filter.component';
+import { ResultFilterItemComponent } from './default-components/result-filter/result-filter-item/result-filter-item.component';
+import { AppliedResultFilterComponent } from './default-components/applied-result-filter/applied-result-filter.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { SearchFilterTreeComponent } from './default-components/search-filter-tree/search-filter-tree.component';
 
 @NgModule({
   imports: [
@@ -25,6 +28,7 @@ import { ResultFilterItemComponent } from './custom-components/result-filter-ite
     DxDataGridModule,
     DxScrollViewModule,
     DxTooltipModule,
+    DxTreeListModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule,
@@ -33,6 +37,7 @@ import { ResultFilterItemComponent } from './custom-components/result-filter-ite
     NgSelectModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepChipsModule,
   ],
   exports: [
     SearchBarComponent,
@@ -42,8 +47,10 @@ import { ResultFilterItemComponent } from './custom-components/result-filter-ite
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
     ContentHostDirective,
-    ResultFilterPanelComponent,
-    ResultFilterItemComponent
+    ResultFilterComponent,
+    ResultFilterItemComponent,
+    AppliedResultFilterComponent,
+    SearchFilterTreeComponent
   ],
   declarations: [
     SearchBarComponent,
@@ -53,8 +60,10 @@ import { ResultFilterItemComponent } from './custom-components/result-filter-ite
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
     ContentHostDirective,
-    ResultFilterPanelComponent,
-    ResultFilterItemComponent
+    ResultFilterComponent,
+    ResultFilterItemComponent,
+    AppliedResultFilterComponent,
+    SearchFilterTreeComponent
   ],
 })
 export class SharedContentSearchUiModule {}

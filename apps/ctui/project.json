@@ -74,9 +74,7 @@
           "apps/ctui/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/ctui/src/styles"
-          ]
+          "includePaths": ["apps/ctui/src/styles"]
         },
         "allowedCommonJsDependencies": [
           "devextreme",
@@ -155,9 +153,7 @@
           "buildOptimizer": true
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -192,22 +188,14 @@
         "karmaConfig": "apps/ctui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": [
-          "apps/ctui/src/favicon.ico",
-          "apps/ctui/src/assets"
-        ]
+        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
       },
-      "outputs": [
-        "testreports/ctui"
-      ]
+      "outputs": ["testreports/ctui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/ctui/**/*.ts",
-          "apps/ctui/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/ctui/**/*.ts", "apps/ctui/**/*.html"]
       }
     }
   },

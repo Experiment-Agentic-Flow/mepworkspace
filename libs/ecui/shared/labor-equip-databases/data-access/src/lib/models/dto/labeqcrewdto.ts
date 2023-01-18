@@ -15,6 +15,8 @@ export class LabEqCrewDto {
     lastModified: Date;
 }
 
+// This mock data is constructed to work with the other LabEq mock datas.  Do not edit it 
+// in a way that would break the other mock data.  Don't remove it either.
 export class MockLabEqCrewDto {
   static getMockCrews(): LabEqCrewDto[] {
     //TODO: replace these mock crews with real data when ready
@@ -31,7 +33,7 @@ export class MockLabEqCrewDto {
     member.tradeId = "t1"
     crew.crewMembers.push(member);
     member = new CrewMember();
-    member.quantity = 1;
+    member.quantity = 2;
     member.tradeId = "t3"
     crew.crewMembers.push(member);
     crews.push(crew);
@@ -69,6 +71,42 @@ export class MockLabEqCrewDto {
     member = new CrewMember();
     member.quantity = 1;
     member.tradeId = "t6"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c5";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "GLASS";
+    crew.name = "Window installer";
+    member = new CrewMember();
+    member.quantity = 2;
+    member.tradeId = "t4"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c6";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "CONC";
+    crew.name = "Concrete";
+    member = new CrewMember();
+    member.quantity = 2;
+    member.tradeId = "t5"
+    crew.crewMembers.push(member);
+    crews.push(crew);
+
+    crew = new LabEqCrewDto();
+    crew.id = "c7";
+    crew.databaseId = "db1";
+    crew.crewMembers = [];
+    crew.code = "ELEC";
+    crew.name = "Electrician";
+    member = new CrewMember();
+    member.quantity = 2;
+    member.tradeId = "t2"
     crew.crewMembers.push(member);
     crews.push(crew);
 

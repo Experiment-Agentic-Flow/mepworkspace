@@ -42,7 +42,6 @@ export interface IFeatureToggle {
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
-  TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
   TruEst_LC_SelectionOutline: boolean;
   TruEst_LC_PinnedViews: boolean;
@@ -74,6 +73,10 @@ export interface IFeatureToggle {
   TruEst_TopazDiscoveryUK: boolean;
   TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
+  CT_Access3DViewer: boolean;
+  SX_DEV_CreateBom: boolean;
+  TruEst_AssembliesDrilldowns: boolean;
+  SX_DistributorPortal : boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -128,7 +131,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
-  TruEst_DEV_PriceLabourUnit: boolean;
   TruEst_LC_FakeLinked: boolean;
   TruEst_LC_SelectionOutline: boolean;
   TruEst_LC_PinnedViews: boolean;
@@ -160,6 +162,12 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TopazDiscoveryUK: boolean;
   TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
+  CT_Access3DViewer: boolean;
+  TruEst_LC_SaveOverlays: boolean;
+  TruEst_LC_RenderPdfOnCanvas: boolean;
+  SX_DEV_CreateBom: boolean;
+  TruEst_AssembliesDrilldowns: boolean;
+  SX_DistributorPortal : boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -214,7 +222,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DetachedWindows: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
-  TruEst_DEV_PriceLabourUnit: false,
   TruEst_LC_FakeLinked: false,
   TruEst_LC_SelectionOutline: false,
   TruEst_LC_PinnedViews: false,
@@ -246,4 +253,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_TopazDiscoveryUK: false,
   TruEst_TopazDiscoveryDrilldowns: false,
   TruEst_HCUI_ClearLocalStorage: false,
+  CT_Access3DViewer: false,
+  TruEst_LC_SaveOverlays: false,
+  TruEst_LC_RenderPdfOnCanvas: false,
+  SX_DEV_CreateBom: false,
+  TruEst_AssembliesDrilldowns: false,
+  SX_DistributorPortal: false,
 };

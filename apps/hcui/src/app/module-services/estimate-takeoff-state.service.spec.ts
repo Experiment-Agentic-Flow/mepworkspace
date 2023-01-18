@@ -1,4 +1,4 @@
-import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -15,11 +15,12 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -29,6 +30,9 @@ describe('EstimateTakeoffStateService', () => {
     get assembliesContentProviders$() {
       return EMPTY;
     },
+    get libraryContentProviders$(){
+      return EMPTY;
+    }
   };
   const drawingFacadeStub = <any>{
     get selectedDrawing$() {
@@ -39,13 +43,7 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureDevPriceLabourUnit$() {
-      return EMPTY;
-    },
     get isNALicenseFlag$() {
-      return of(false);
-    },
-    get featureCraftTableAssembly$() {
       return of(false);
     },
     get featureDevAddTakeoffSaga$() {
@@ -112,6 +110,10 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
 
+  const graphicalTakeoffFacadeStub = <any>{
+    initializeStateForSagaTakeoff() {}
+  };
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -155,6 +157,10 @@ describe('EstimateTakeoffStateService', () => {
         {
           provide: ProjectsFacade,
           useFactory: () => projectsFacadeStub,
+        },
+        {
+          provide: GraphicalTakeoffFacade,
+          useFactory: () => graphicalTakeoffFacadeStub,
         },
       ],
     })
@@ -227,6 +233,25 @@ describe('EstimateTakeoffStateService', () => {
     service.assembliesContentProviders$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expectedAssembliesContentProvider);
+  });
+
+  it('should set libraryContentProviders$ with the libraryContentProviders$ from ContentProviderFactory', () => {
+    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+    const expectedLibraryContentProvider = <ContentProvider[]>[
+      {
+        providerKey: 'library',
+        contentSearchConfig: <any>{ providerName: 'library' },
+      },
+    ];
+    spyOnProperty(contentProviderFactory, 'libraryContentProviders$').and.returnValue(
+      of(expectedLibraryContentProvider)
+    );
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.libraryContentProviders$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedLibraryContentProvider);
   });
 
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
@@ -453,23 +478,12 @@ describe('EstimateTakeoffStateService', () => {
     expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 
-  it('should set splitPriceAndLaborUnitEnabled$ with the featureDevPriceLabourUnit$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDevPriceLabourUnit$').and.returnValue(of(true));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    let result = false;
-    service.splitPriceAndLaborUnitEnabled$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
 
   describe('isAssembliesTakeoffEnabled$', () => {
     it('should emit to true if is a North America License and an Electrical estimate', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(true));
       spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(DiscriminatorIndustry.Electrical));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -481,19 +495,14 @@ describe('EstimateTakeoffStateService', () => {
     });
 
     [
-      { isNaLicense: true, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: true, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
-      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Electrical },
-      { isNaLicense: false, isFeatureCraftTable: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: true, estimateIndustry: DiscriminatorIndustry.Mechanical },
+      { isNaLicense: false, estimateIndustry: DiscriminatorIndustry.Electrical },
+      { isNaLicense: false, estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((value) =>
-      it(`should emit false when isNaLicense is ${value.isNaLicense}, isFeatureCraftTable is ${value.isFeatureCraftTable}, and estimateIndustry is ${value.estimateIndustry}`, () => {
+      it(`should emit false when isNaLicense is ${value.isNaLicense} and estimateIndustry is ${value.estimateIndustry}`, () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(value.isNaLicense));
-        spyOnProperty(licenseFacade, 'featureCraftTableAssembly$').and.returnValue(of(value.isFeatureCraftTable));
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(value.estimateIndustry));
 
         const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -566,7 +575,7 @@ describe('EstimateTakeoffStateService', () => {
     const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
     const selectedProject: ProjectResponse = <any>{
       id: 'id',
-      name: 'project name'
+      name: 'project name',
     };
     spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(selectedProject));
 
@@ -575,5 +584,28 @@ describe('EstimateTakeoffStateService', () => {
     service.selectedProject$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(selectedProject);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call initializeStateForSagaTakeoff on the GraphicalTakeoffFacade', () => {
+    const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    spyOn(graphicalTakeoffFacade, 'initializeStateForSagaTakeoff');
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.initializeGraphicalTakeoffStateForSaga();
+
+    expect(graphicalTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
   });
 });

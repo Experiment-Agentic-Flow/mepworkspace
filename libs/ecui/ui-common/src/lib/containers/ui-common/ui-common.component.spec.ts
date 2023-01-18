@@ -7,12 +7,12 @@ describe('UiCommonComponent', () => {
   let component: UiCommonComponent;
   let fixture: ComponentFixture<UiCommonComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ UiCommonComponent, TrimbleButtonComponent ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UiCommonComponent);

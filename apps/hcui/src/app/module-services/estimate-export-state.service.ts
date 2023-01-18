@@ -6,25 +6,21 @@ import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Observable } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateExportStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   closeoutState$: Observable<CloseoutState>;
-  isSplitPriceLabourUnitEnabled$: Observable<boolean>;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
     private drawingsFacade: DrawingsFacade,
     private summaryService: SummaryService,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    private licenseFacade: LicenseFacade
   ) {
     super();
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.closeoutState$ = this.closeoutFacade.closeoutState$;
-    this.isSplitPriceLabourUnitEnabled$ = this.licenseFacade.featureDevPriceLabourUnit$;
   }
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {

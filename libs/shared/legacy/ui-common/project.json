@@ -1,5 +1,4 @@
 {
-  "root": "libs/shared/legacy/ui-common",
   "sourceRoot": "libs/shared/legacy/ui-common/src",
   "projectType": "library",
   "prefix": "hcworkspace",

@@ -57,7 +57,6 @@ export interface BomSheetTemplate {
   price: ColumnTemplate;
   discountMultiplier: ColumnTemplate;
   netPrice: ColumnTemplate;
-  priceLaborUnit: ColumnTemplate;
   priceUnit: ColumnTemplate;
   laborUnit: ColumnTemplate;
   labor: ColumnTemplate;

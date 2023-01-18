@@ -48,7 +48,7 @@ describe('EstimatesComponent', () => {
   let fixture: ComponentFixture<EstimatesComponent>;
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const authFacadeStub = {
         get userName$() {
           return of(null);
@@ -106,7 +106,7 @@ describe('EstimatesComponent', () => {
         },
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           HttpClientTestingModule,
@@ -138,8 +138,7 @@ describe('EstimatesComponent', () => {
           },
         ],
       }).compileComponents();
-    })
-  );
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimatesComponent);
@@ -221,6 +220,7 @@ describe('EstimatesComponent', () => {
     const est = createEstimate('1', 'Estimate 1');
     const estStub = TestBed.inject(EstimatesFacade);
     const spy = spyOnProperty(estStub, 'deletedEstimate$').and.returnValue(of(est.id) as any);
+    const loadedSpy = spyOnProperty(estStub, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estStub, 'allEstimates$').and.returnValue(of([est]) as any);
     spyOnProperty(estStub, 'getUpdated$').and.returnValue(of(est) as any);
     // Must call moreClicked to set up duplicatingEstimate
@@ -230,16 +230,20 @@ describe('EstimatesComponent', () => {
     spyOnProperty(wtStub, 'deletedWbsType$').and.returnValue(of(undefined) as any);
 
     component.ngOnInit();
+    expect(loadedSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
+    expect(component.estimateIndex).toBe(0);
   });
 
   it('should load estimate collection', () => {
     const estimates = [createEstimate('1', 'Estimate 1'), createEstimate('2', 'Estimate 2')];
     const estimateFacade = TestBed.inject(EstimatesFacade);
+    const loadedSpy = spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     const allEstimatesSpy = spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of(estimates) as any);
     const spy = spyOn(component, 'init');
     component.ngOnInit();
 
+    expect(loadedSpy).toHaveBeenCalled();
     expect(allEstimatesSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith(estimates);
   });
@@ -280,7 +284,7 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     expect(svc1).toHaveBeenCalled();
     expect(component.estimates[0].isDeleted).toBeFalsy();
-
+    expect(component.isEstimateRestore).toBe(true);
     component.confirmCancel();
   });
 
@@ -654,6 +658,7 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     component.closeImportModal(true);
     expect(estimateUpdateSpy).toHaveBeenCalled();
+    expect(component.isEstimateRestore).toBe(false);
   });
 
   it('can update moved estimate', () => {
@@ -661,6 +666,7 @@ describe('EstimatesComponent', () => {
     dto.id = '1';
     dto.name = 'Test Estimate';
     component.init([dto]);
+    component.isEstimateRestore = true;
 
     // else paths
     component.estimateUpdated(dto);
@@ -674,6 +680,7 @@ describe('EstimatesComponent', () => {
 
     component.estimateUpdated(dto);
     expect(dto.projectName).toBe(project.name);
+    expect(component.isEstimateRestore).toBe(false);
 
     //if part for duplicate estimatedata
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);

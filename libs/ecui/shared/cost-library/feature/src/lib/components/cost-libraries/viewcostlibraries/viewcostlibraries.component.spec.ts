@@ -61,8 +61,8 @@ describe(ViewCostLibrariesComponent.name, () => {
   let fixture: ComponentFixture<ViewCostLibrariesComponent>;
   let library: CostLibraryDto;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         ViewCostLibrariesComponent,
         FormatDatePipe,
@@ -87,7 +87,7 @@ describe(ViewCostLibrariesComponent.name, () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewCostLibrariesComponent);

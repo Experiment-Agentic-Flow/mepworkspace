@@ -11,6 +11,12 @@ export const deleteProjectDistributor = createAction('[Procurement Projects] Del
   relationshipId,
 }));
 
+export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
+
+export const loadBomSuccess = createAction('[Procurement Projects] Load Bom Success', props<{ bom: BomModel }>());
+
+export const loadBomFailure = createAction('[Procurement Projects] Load Bom Failure', props<{ errorMessage: any }>());
+
 export const loadBoms = createAction('[Procurement Projects] Load Boms', (projectId: string) => ({ projectId }));
 
 export const loadBomsSuccess = createAction('[Procurement Projects] Load Boms Success', props<{ boms: BomModel[] }>());
@@ -22,3 +28,12 @@ export const loadBomLinesSuccess = createAction('[Procurement Projects] Load Bom
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
 export const bomUnloaded = createAction('[Procurement Projects] Bom Unloaded');
+
+export const loadErpRegistrations = createAction('[Distributor Integration] Load Erp Registrations',
+  (distributorId: string, queryType: string) => ({ distributorId, queryType }));
+
+export const loadErpRegistrationsSuccess = createAction('[Distributor Integration] Load Erp Registrations Success');
+
+export const loadErpRegistrationsFailure = createAction('[Distributor Integration] Load Erp Registrations Failure',
+  props<{ errorMessage: any }>())
+

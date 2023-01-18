@@ -6,7 +6,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
-import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
@@ -61,8 +60,8 @@ describe(ItemRowContainerComponent.name, () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
@@ -79,7 +78,7 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemRowContainerComponent);
@@ -161,7 +160,11 @@ describe(ItemRowContainerComponent.name, () => {
       systemCostTypes: systemCostTypes,
       //wbses: wbses,
       keyQuantityTypes: [],
-      crews: [],            
+      labEqDbs: [],
+      labEqCrews: [], 
+      labEqFleets: [],
+      labEqLaborRateTables: [],
+      labEqEquipmentRateTables: [],
       formulas: formulas,
       units: units
     };

@@ -24,6 +24,7 @@ import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -142,9 +143,10 @@ export class OrchestrationEffects {
       ofType(EstimateActions.selectEstimate, EstimateActions.selectNextEstimate, EstimateActions.createEstimateSuccess),
       withLatestFrom(this.layersStateService.featureLayers$),
       filter(([action, layersFeature]) => layersFeature),
-      map((action) => {
-        return LayersActions.initializeEstimateTree();
-      })
+      mergeMap((action) => [
+        LayersActions.initializeEstimateTree(),
+        AnnotationsActions.updateCurrentAdderOrElevationValue(null)
+      ])
     )
   );
 

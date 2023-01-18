@@ -1,5 +1,5 @@
 export interface DiscoverySearchFilter {
-  search: DiscoverySearchDetails;
+  search?: DiscoverySearchDetails;
   filters: Array<DiscoveryPropertyFilter>;
 }
 

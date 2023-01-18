@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { StateService } from '@hcworkspace/takeoff/graphical/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
@@ -31,6 +31,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -53,13 +54,12 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.isNALicenseFlag$,
       this.estimatesFacade.selectedEstimateIndustry$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
-        return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+      map(([isNALicense, estimateIndustry]) => {
+        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
@@ -67,6 +67,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

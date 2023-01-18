@@ -7,9 +7,9 @@ import { Component, Input } from "@angular/core"
 })
 export class EmptyStateComponent {
     @Input() id: string;
-    @Input() iconWidth: string = '120px'
+    @Input() iconWidth: string = "120px"
     // For different icon (like empty-wbs.svg)
-    @Input() icon: string = 'common-empty-state-item.svg';
+    @Input() icon: string = "common-empty-state-item.svg";
     @Input() isHorizontal: boolean = true;
     @Input() title: string;
     @Input() maxTextWidth: string;
@@ -22,8 +22,9 @@ export class EmptyStateComponent {
 // optional way to pass state info
 export class EmptyStateData {
   title: string;
-  icon: string;
+  iconWidth: string = "120px"
+  icon: string = "common-empty-state-item.svg";
   innerText: string;
   innerHtml: string;
-  isHorizontal: boolean = false;
+  isHorizontal: boolean = true;
 }

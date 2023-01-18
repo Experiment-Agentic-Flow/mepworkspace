@@ -1,13 +1,13 @@
 import { Directive, Input } from '@angular/core';
-import { ManageDrawingsComponent } from './manage-drawings.component';
-import { TestBed, waitForAsync, fakeAsync, flush } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { StateService } from '../../application-services/state.service';
-import { of, ReplaySubject } from 'rxjs';
+import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { take } from 'rxjs/operators';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of, ReplaySubject } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ManageDrawingsComponent } from './manage-drawings.component';
 
 describe('ManageDrawingComponent', () => {
   @Directive({ selector: '[mepSpinner]' })
@@ -679,7 +679,7 @@ describe('ManageDrawingComponent', () => {
     expect(mockEl.selectionEnd).toEqual(8);
   });
 
-  it('onContentReady should set added to false if true', () => {
+  it('onContentReady should set added to false if true', fakeAsync(() => {
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
@@ -715,7 +715,8 @@ describe('ManageDrawingComponent', () => {
 
     component.added = true;
     component.onContentReady({});
+    tick(700);
 
     expect(component.added).toEqual(false);
-  });
+  }));
 });

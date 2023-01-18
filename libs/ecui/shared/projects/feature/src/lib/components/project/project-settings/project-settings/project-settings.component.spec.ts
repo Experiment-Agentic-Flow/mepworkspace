@@ -39,7 +39,7 @@ xdescribe('ProjectSettingsComponent', () => {
   let component: ProjectSettingsComponent;
   let fixture: ComponentFixture<ProjectSettingsComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const projectsFacadeStub = <any>{
       get allProjects$() { return of([]); },
       get allProjectTypes$() { return of([]); },
@@ -70,7 +70,7 @@ xdescribe('ProjectSettingsComponent', () => {
     };
 
     console.log("Compiling project-settings")
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
@@ -101,7 +101,7 @@ xdescribe('ProjectSettingsComponent', () => {
     // For strange reason, it may hang, disconnect and then reconnect
     .compileComponents()
     .then(() => console.log("Compiled project-settings"));
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectSettingsComponent);

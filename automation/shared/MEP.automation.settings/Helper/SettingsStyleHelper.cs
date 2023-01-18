@@ -80,6 +80,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickCustomLcnStyle();
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
     }
   }
 }

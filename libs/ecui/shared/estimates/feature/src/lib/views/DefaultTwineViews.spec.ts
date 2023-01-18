@@ -17,8 +17,8 @@ import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-h
 import { ViewColumnInfo } from '../../../../../../ui-common/src/lib/components/spreadsheet/view/view.module';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaDto } from '@hcworkspace/ecui/twine-persist';
-import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { EstimateViewSortOrGroup } from './EstimateViewSortOrGroup';
 import { WbsItem } from '../data/WbsItem';
 
@@ -45,8 +45,8 @@ describe('DefaultTwineViews', () => {
         getById(id: string) { return of(new FormulaDto()); }
     };
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
         imports: [
             RouterTestingModule,
             TranslocoTestingModule,
@@ -59,7 +59,7 @@ describe('DefaultTwineViews', () => {
             { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
         ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         estimate = new Estimate("@test", "test estimate");
