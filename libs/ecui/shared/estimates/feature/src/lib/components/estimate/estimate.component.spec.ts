@@ -379,6 +379,7 @@ export async function estCompBeforeEachAsync() {
       SystemWbsesFacadeStub.provide(),
       UnitServiceStub.provide(),
       WbsTypeServiceStub.provide(),
+      WbsServiceStub.provide(),      
       CrewServiceStub.provide(),
       LabEqTradeServiceStub.provide(),
       DatabaseServiceStub.provide(),
