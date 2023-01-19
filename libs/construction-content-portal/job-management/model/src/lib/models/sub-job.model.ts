@@ -1,4 +1,4 @@
-export interface subJobModel {
+export interface SubJobModel {
   id: string;
   name: string;
   mfrName: string;

@@ -12,14 +12,14 @@
   .job-management-header {
     display: flex;
     margin-bottom: 20px;
-    &__name {
+    &-name {
       font-family: 'Open Sans';
       font-style: normal;
       font-weight: 400;
       font-size: 24px;
       line-height: 36px;
     }
-    &__search-filter {
+    &-search-filter {
       margin-left: 35px;
       margin-top: -5px;
     }
@@ -57,7 +57,7 @@
       width: 172px;
       text-align: end;
     }
-    .expandable__rows {
+    .expandable-rows {
       .td1 {
         padding-left: 35px;
       }
