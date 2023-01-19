@@ -1,7 +1,7 @@
 <dx-scroll-view height="calc(100vh - 90px)" direction="vertical" class="scroll-view-wrapper">
   <div id="relationship-details-wrapper" *transloco="let t; read: translationBaseSelector">
     <div>
-      <div fxLayout="column" style="margin: 16px">
+      <div fxLayout="column" class="company-details">
         <div fxLayout="row" fxLayoutGap="10px">
           <div class="details-wrapper">
             <label class="relationship-detail-label">{{ t('requestedDate') }}</label>
@@ -15,8 +15,7 @@
               <div class="relationship-detail-value">
                 <mep-chip
                   text="{{ t(getTranslation(rowData?.status)) }}"
-                  [backgroundColor]="getColor(rowData?.status)"
-                  [color]="getTextColor(rowData?.status)"
+                  [ngClass]="getClass(rowData?.status)"
                   [showClearButton]="false"
                 ></mep-chip>
               </div>
@@ -122,17 +121,17 @@
             </div>
           </div>
           <div fxLayout="column" *ngIf="data === 2">
-            <div fxLayout="row" fxLayoutGap="10px" *ngFor="let user of rowData?.users" style="margin-bottom: 10px;">
+            <div fxLayout="row" fxLayoutGap="10px" *ngFor="let user of rowData?.users" class="username-outer-wrapper">
               <div fxFlex="15" fxLayoutAlign="center"></div>
               <div fxFlex="85" class="username-wrapper">
                 <div fxLayout="row">
                   <div fxFlex="40px" fxLayoutAlign="start">
-                    <img src="/assets/images/profile.svg" style="width: 22px" />
+                    <img src="/assets/images/profile.svg" width="22"/>
                   </div>
                   <div fxFlex="calc(100% - 90px)" fxLayoutAlign="start">{{user?.userName}}</div>
                   <div fxFlex="40px" fxLayoutAlign="space-between center">
-                    <img src="/assets/images/notification.svg" style="width: 12px" />
-                    <img src="/assets/images/attachment.svg" style="width: 14px" />
+                    <img src="/assets/images/notification.svg" width="12"/>
+                    <img src="/assets/images/attachment.svg" width="14"/>
                   </div>
                 </div>
               </div>
