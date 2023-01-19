@@ -3,7 +3,7 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 
-import { CrewService } from './crew.service';
+import { CrewService, CrewServiceStub } from './crew.service';
 import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 
 describe('CrewServiceService', () => {
@@ -38,6 +38,12 @@ describe('CrewServiceService', () => {
     const service = TestBed.inject(CrewService);
     expect(service).toBeTruthy();
   });
+
+  it('should CrewServiceStub', () => {
+    const stub = new CrewServiceStub();
+
+    expect(stub.getAllCrews()).toBeTruthy();
+  });     
 
   it('should check getDbCrews', () => {
     const service: CrewService = TestBed.inject(CrewService);

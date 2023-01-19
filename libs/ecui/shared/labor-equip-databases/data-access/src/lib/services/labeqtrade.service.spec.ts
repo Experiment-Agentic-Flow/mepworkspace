@@ -204,10 +204,7 @@ describe(LabEqTradeService.name, () => {
   it('should LabEqTradeServiceStub', () => {
     const stub = new LabEqTradeServiceStub();
 
-    expect(stub.getAllLabEqTrades()).toBeTruthy();
-    expect(stub.duplicateLabEqTrade("1")).toBeTruthy();
-    expect(stub.getExisitingLabEqTradeData("1")).toBeTruthy();
-    expect(stub.hardDeleteLabEqTrade("1")).toBeTruthy();
+    expect(stub.getAllTrades()).toBeTruthy();
   });
 
 });

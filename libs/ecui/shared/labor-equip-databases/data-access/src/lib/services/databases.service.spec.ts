@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
-import { DatabaseService } from './databases.service';
+import { DatabaseService, DatabaseServiceStub } from './databases.service';
 
 describe('DatabaseService', () => {
   const configStub = {
@@ -26,6 +26,12 @@ describe('DatabaseService', () => {
     const service = TestBed.inject(DatabaseService);
     expect(service).toBeTruthy();
   });
+
+  it('should DatabaseServiceStub', () => {
+    const stub = new DatabaseServiceStub();
+
+    expect(stub.getRateTableDbs()).toBeTruthy();
+  });    
 
   describe('getRateTableDbs', () => {
     it('should make a request to get all databases', () => {
