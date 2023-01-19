@@ -1,3 +1,17 @@
 {
-
-}
+    "jobManagementSummary": {
+      "title": "Job Management",
+      "save": "Save",
+      "createJob": "Create Job",
+      "jobName": "Job Name",
+      "mfrName": "MFR Name",
+      "status": "Status",
+      "priority": "Priority",
+      "assignee": "Assignee",
+      "uploadedDate": "Uploaded Date",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    }
+  }
+  
