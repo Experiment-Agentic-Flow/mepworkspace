@@ -173,7 +173,8 @@
     "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
     "compareDrawings": "Compare Drawings",
     "useAsBackground": "Use as Background",
-    "exportOverlay": "Export Overlay"
+    "exportOverlay": "Export Overlay",
+    "selectOverlayToDelete": "Select overlay to delete"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",

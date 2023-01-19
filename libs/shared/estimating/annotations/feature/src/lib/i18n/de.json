@@ -170,8 +170,9 @@
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
     "compareDrawings": "Zeichnungen vergleichen",
-    "useAsBackground": "Use as Background",
-    "exportOverlay": "Export Overlay"
+    "useAsBackground": "Als Hintergrund verwenden",
+    "exportOverlay": "Überlagerung exportieren",
+    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",

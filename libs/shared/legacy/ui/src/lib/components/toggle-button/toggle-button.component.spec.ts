@@ -31,13 +31,13 @@ describe('ToggleButtonComponent', () => {
     const fixture = TestBed.createComponent(ToggleButtonComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(component.toggleClicked, 'emit');
+    spyOn(component.valueChanged, 'emit');
 
     const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
     toggle.onValueChanged.emit({ value: false });
     fixture.detectChanges();
 
-    expect(component.toggleClicked.emit).toHaveBeenCalledWith(false);
+    expect(component.valueChanged.emit).toHaveBeenCalledWith(false);
   });
 
   [
