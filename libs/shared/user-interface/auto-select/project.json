@@ -6,9 +6,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/user-interface/auto-select/**/*.ts"
-        ]
+        "lintFilePatterns": ["libs/shared/user-interface/auto-select/**/*.ts"]
       }
     },
     "test": {
