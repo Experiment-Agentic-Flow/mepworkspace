@@ -129,7 +129,7 @@ import {
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
 import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LabEqDbsFacade, LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, LabEqDbsFacadeStub, LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
@@ -241,47 +241,6 @@ export async function estCompBeforeEachAsync() {
     clearAssemblyError() { }
   };
 
-  const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
-    loadAllRateTableMembers() { },
-    loadAllLabEqDbs() { },
-    get selectedRateTableId$() {
-      return;
-    },
-    get rateTableMembersLoaded$() {
-      return;
-    },
-
-    get rateTableMemberError$() {
-      return;
-    },
-    get selectedDbId$() {
-      return
-    },
-
-    get databasesLoaded$() {
-        return;
-    },
-    get databaseError$() {
-        return;
-    },
-
-    get allDatabases$() {
-      return of([]);
-    },
-    get allTrades$() {
-      return of([]);
-    },
-    get allRateTables$() {
-      return of([]);
-    },
-    get allRateTableMembers$() {
-      return of([]);
-    },
-
-    setSelectedDbId(id: string) {},
-    setSelectedRateTableId(id: string) {},
-  };
-
   const multiWindowService = MockService(MultiWindowService);
   const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
   const windows = [
@@ -363,7 +322,8 @@ export async function estCompBeforeEachAsync() {
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
-      { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+      //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+      LabEqDbsFacadeStub.provide(),
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -380,9 +340,9 @@ export async function estCompBeforeEachAsync() {
       UnitServiceStub.provide(),
       WbsTypeServiceStub.provide(),
       WbsServiceStub.provide(),      
-      CrewServiceStub.provide(),
-      LabEqTradeServiceStub.provide(),
       DatabaseServiceStub.provide(),
+      LabEqTradeServiceStub.provide(),
+      CrewServiceStub.provide(),
       RateTableServiceStub.provide(),
     ],
   }).compileComponents();
