@@ -59,8 +59,8 @@
   [shading]="true"
   [closeOnOutsideClick]="false"
   [visible]="modalParameters"
-  (onHidden)="onModalHidden($event)"
-  (onShown)="onModalShown($event)"
+  (onHidden)="onModalHidden()"
+  (onShown)="onModalShown()"
   [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
 >
   <div *dxTemplate="let data of 'content'">
