@@ -7,7 +7,7 @@ import { combineLatest } from 'rxjs';
 import {  map, scan } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-job-management-summary',
+  selector: 'mep-ccui-job-management-summary',
   templateUrl: './job-management-summary.component.html',
   styleUrls: ['./job-management-summary.component.scss'],
 })
@@ -19,6 +19,8 @@ export class JobManagementSummaryComponent implements OnInit {
   public sortedColumn$ = new BehaviorSubject<string>('');
   public getSorting: string;
   public sortJobMangement$: Observable<JobSummaryModel[]>;
+  public statusList = ["Approved", "Rules Configuration", "Header Configuration", "Job Configuration", "Final Approval"];
+  public propertyGroupList = [ "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications", "Extention Document" ];
 
   public sortDirection$ = this.sortedColumn$.pipe(
     scan<string, {col: string, dir: string}>((sort, val) => {
