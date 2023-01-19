@@ -15,7 +15,8 @@ LabEqDbsFacade,
 LabEqType,
 BaseRateColumn,
 UserRateColumn,
-MockLabEqDbDto} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+MockLabEqDbDto,
+LabEqDbsFacadeStub} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -76,28 +77,6 @@ describe(LabEqRateTableComponent.name, () => {
       updateUserSettings: (propertyPath: string, data: any) => {}
     };
 
-    const LabEqDbsFacadeStub = <any>{
-      get allDatabases$() {
-        return of([]);
-      },
-      get allTrades$() {
-        return of([]);
-      },
-      get allRateTables$() {
-        return of([]);
-      },
-      get allRateTableMembers$() {
-        return of([]);
-      },
-
-      setSelectedDbId(id: string) {},
-      setSelectedRateTableId(id: string) {},
-      loadAllRateTableMembers(rateTableId: string) {},
-      updateRateTable(table: LabEqRateTableDto) {},
-      updateRateTableMember(member: LabEqRateTableMemberDto) {}
-
-    }
-
     const snackBarServiceStub = <any>{
       show() {},
       clearEntry() {}
@@ -148,7 +127,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbsFacadeStub },
+        LabEqDbsFacadeStub.provide(),
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },

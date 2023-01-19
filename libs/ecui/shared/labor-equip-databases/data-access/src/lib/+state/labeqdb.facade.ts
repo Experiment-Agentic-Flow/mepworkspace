@@ -12,6 +12,7 @@ import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
 import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
+import { of } from "rxjs";
 
 @Injectable()
 export class LabEqDbsFacade {
@@ -228,5 +229,64 @@ export class LabEqDbsFacade {
   deleteRateTableMembersById(ids: string[]) {
     this.store.dispatch(LabEqActions.RateTableMembersDelete({ids}));
   }
+}
 
+
+export class LabEqDbsFacadeStub {
+  static provide() { return { provide: LabEqDbsFacade, useFactory: () => new LabEqDbsFacadeStub() } }
+
+  get selectedRateTableId$() { return of(""); }
+  get selectedDbId$() { return of(""); }
+
+  get allDatabases$() { return of([]); }
+  get allTrades$() { return of([]); }
+  get allRateTables$() { return of([]); }
+  get allRateTableMembers$() { return of([]); }
+  get allBlendedRateTables$() { return of([]); }
+
+  get databasesLoaded$() { return of(true); }
+  get tradesLoaded$() {return of(true) }
+  get crewsLoaded$() {return of(true) }
+  get rateTablesLoaded$() {return of(true) }
+  get rateTableMembersLoaded$() { return of(true); }
+  get blendedRateTablesLoaded$() {return of(true) }
+
+  get tradesError$() { return of({}); }
+  get databaseError$() { return of({}); }
+  get crewsError$() { return of({}); }
+  get rateTableError$() { return of({}); }
+  get rateTableMemberError$() { return of({}); }
+  get blendedRateTableError$() { return of({}); }
+
+  loadAllLabEqDbs() { }
+  loadAllLabEqTrades() { }
+  loadAllCrews() { }
+  loadAllRateTables() { }
+  loadAllRateTableMembers(rateTableId: string) {}
+  loadAllBlendedRateTables() { }
+
+
+  setSelectedDbId(id: string) {}
+  setSelectedRateTableId(id: string) {}
+
+
+  updateLabEqDb: () => { }
+  setSelectedDbID: () => { }
+  
+  createTrade: () => { }
+  updateTrade: () => { }
+  deleteTrade: () => { }
+
+  createCrew: () => { }
+  updateCrew: () => { }
+  deleteCrewById: () => { }
+
+  createBlendedRateTable: () => { }
+  updateBlendedRateTable: () => { }
+  deleteBlendedRateTableById: () => { }
+
+  createRateTable: () => { }
+  updateRateTable: (table: LabEqRateTableDto) => {}
+  updateRateTableMember: (member: LabEqRateTableMemberDto) => {}
+  deleteRateTableById: () => { }
 }
