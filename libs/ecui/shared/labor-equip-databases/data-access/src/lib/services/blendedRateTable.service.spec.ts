@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 
-import { BlendedRateTableService } from './blendedRateTable.service';
+import { BlendedRateTableService, BlendedRateTableServiceStub } from './blendedRateTable.service';
 
 describe('BlendsService', () => {
 
@@ -37,6 +37,12 @@ describe('BlendsService', () => {
     expect(service).toBeTruthy();
     expect(service).toBeTruthy();
   });
+
+  it('should BlendedRateTableServiceStub', () => {
+    const stub = new BlendedRateTableServiceStub();
+
+    expect(stub.getAllBlendedRateTables()).toBeTruthy();
+  });    
 
   it('should check getDbBlendedRateTable', () => {
     const service: BlendedRateTableService = TestBed.inject(BlendedRateTableService);
