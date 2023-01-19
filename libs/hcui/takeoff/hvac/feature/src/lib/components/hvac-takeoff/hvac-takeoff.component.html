@@ -14,6 +14,9 @@
     [showBusy]="false"    
   >
       <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
+      <div *mepFormTemplate="let form of 'details'">
+        <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
+      </div>
    
   </mep-takeoff-panel>
 </div>

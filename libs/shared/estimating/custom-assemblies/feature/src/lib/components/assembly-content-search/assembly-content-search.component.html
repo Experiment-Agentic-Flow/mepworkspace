@@ -1,10 +1,8 @@
 <div
-  class="assembly-content-container"
-  fxLayout="column"
-  fxFlexFill
+ class="assembly-content-container fx-layout-column fx-flex-fill"
   *transloco="let t; read: 'assemblies.assembliesContentSearch'"
 >
-  <div class="assembly-toolbar-container" fxFlex="48px">
+  <div class="assembly-toolbar-container  fx-flex-48">
     <dx-toolbar class="assembly-dx-toolbar">
       <dxi-item location="before">
         <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor toolbar-button" [class.active]="true">
@@ -14,7 +12,7 @@
       </dxi-item>
     </dx-toolbar>
   </div>
-  <div id="assemblyContentSearchContainer" fxFlex>
+  <div id="assemblyContentSearchContainer" class="fx-flex">
     <mep-content-search
       id="assemblyContentSearch"
       data-test="new-content-search"

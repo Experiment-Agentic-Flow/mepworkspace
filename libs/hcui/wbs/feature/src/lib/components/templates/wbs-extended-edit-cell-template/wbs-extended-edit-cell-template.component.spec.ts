@@ -2,16 +2,38 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
+import { of } from 'rxjs';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 describe('WbsExtendedEditCellTemplateComponentComponent', () => {
+  const translocoServiceStub: TranslocoService = <any>{
+    translate(item, params, lang) {
+      return item;
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   let component: WbsExtendedEditCellTemplateComponent;
   let fixture: ComponentFixture<WbsExtendedEditCellTemplateComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [WbsExtendedEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ],
+      declarations: [
+        WbsExtendedEditCellTemplateComponent,
+        MockDirective(DxTemplateDirective)
+      ],
     }).compileComponents();
   });
 
@@ -115,6 +137,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
         forestId: 'testForestId',
         treeId: 'testTreeId',
         key: 'workBreakdown2',
+        categoryName: 'workBreakdown2'
       },
     },
   ].forEach((testData) => {

@@ -353,41 +353,6 @@ describe('FolderTreeComponent', () => {
       const result = component.isParentForNode('123', '45');
       expect(result).toBeFalsy();
     });
-
-    it('should call assembliesFacade unloadFolders', fakeAsync(() => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      initializeComponent();
-
-      component.treeList = <any>{
-        instance: <any>{
-          selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
-          deselectRows: jasmine.createSpy('deselectRows').and.returnValue('111'),
-          getSelectedRowsData() {
-            return [{ id: '123456' }];
-          },
-          getDataSource: () =>
-            <any>{
-              store: () =>
-                <any>{
-                  load: () =>
-                    new Promise<any[]>((resolve, reject) => {
-                      resolve(<any>[{ id: '1', hasAnnotation: true }]);
-                    }),
-                },
-            },
-        },
-      };
-      const element = {
-        key: 'id123',
-      };
-      spyOn(component, 'isParentForNode').and.returnValue(true);
-
-      component.onRowCollapsed(element);
-
-      flush();
-
-      expect(assembliesFacade.unloadFolders).toHaveBeenCalledWith('id123');
-    }));
   });
 
   describe('onClosePopup', () => {

@@ -16,8 +16,6 @@ export const loadFoldersSuccess = createAction(
 
 export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failure', props<{ error: any }>());
 
-export const unloadFolders = createAction('[Assemblies] Unload Folders', props<{ parentFolderId: string }>());
-
 export const createFolder = createAction(
   '[Assemblies] Create Folder',
   props<{ newFolderName: string; parentFolderId: string; addToState: boolean }>()
