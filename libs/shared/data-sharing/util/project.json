@@ -6,10 +6,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/data-sharing/util/**/*.ts",
-          "libs/shared/data-sharing/util/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/data-sharing/util/**/*.ts", "libs/shared/data-sharing/util/**/*.html"]
       }
     },
     "test": {
