@@ -48,10 +48,7 @@ import {
   WbsEstimateIntersectDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-//import { LabEqDbsFacade, LabEqTradeService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
-//import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
 
 import {
   ConditionCriteria,
@@ -213,13 +210,9 @@ import {
   LabEqType,
   LabEqDbDto,
   LabEqRateTableMemberDto,
-  LabEqTradeService,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ChooseCrewComponent } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
-import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
-import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
-import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -477,10 +470,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
     //private labEqDbsFacade: LabEqDbsFacade,
-    private labEqDatabaseService:  DatabaseService,
-    private labEqTradeService:  LabEqTradeService,
-    private labEqCrewService:  CrewService,
-    private labEqRateTableService:  RateTableService,
+    private labEqDataLoader: LabEqDataLoader,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
@@ -1252,7 +1242,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.gotEstimate(eid);
   }
 
- 
+ /*
   loadLabEq() {
 
       forkJoin([
@@ -1279,6 +1269,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         console.log(JSON.stringify(error));
       });
   }
+*/
 
   loadLabEqIntoEstimate(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqRateTables: LabEqRateTableDto[], labEqRateTableMembers: LabEqRateTableMemberDto[]) {
     this.customAutoCompleteEditor.setCrews(labEqCrews);
@@ -1323,15 +1314,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       // this.estimateItemsService.getById(estimateId), /*** Construct Estimate Item Service***/
       this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
+      this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
+      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et, le]) => {
         // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et, le);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1373,17 +1365,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
-    // labEqDatabases: LabEqDbDto[],
-    // labEqTrades: LabEqTradeDto[],
-    // labEqCrews: LabEqCrewDto[],
-    // labEqRateTables: LabEqRateTableDto[],
-    // labEqRateTableMembers: LabEqRateTableMemberDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
     mepEstDto: MEPEstimateDto,
     takeoffServiceResults: any,
-    totalsPageItemDtos: TotalsPageItemDto[]
+    totalsPageItemDtos: TotalsPageItemDto[],
+    labEqAllData: LabEqAllData
   ) {
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
@@ -1410,7 +1398,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate = new Estimate(this.mepEst.id, this.mepEst.name);
 
-    this.loadLabEq();
+    //this.loadLabEq();
+    this.loadLabEqIntoEstimate(labEqAllData.databases, labEqAllData.trades, labEqAllData.crews, labEqAllData.rateTables, labEqAllData.rateTableMembers);
 
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
     this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
@@ -3392,9 +3381,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  assignChosenCrew() {
-    const crew = this.chooseCrewComponent.state.selectedCrew;
-    const rate = this.chooseCrewComponent.state.compositeRate;
+  assignChosenCrew(event: ChooseCrewResult) {
     const cellIndexes = this.viewState.getSelectedCellIndexes();
     const selectedCellIndex = cellIndexes[0];
     const row = this.viewState.getRowAtIndex(selectedCellIndex.rowIndex);
@@ -3410,23 +3397,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     // update the crew and rate and recalc
-    if (crew) {
-      cit.costItem.code = crew.code;
+    if (event.crewCode) {
+      cit.costItem.code = event.crewCode;
 
       // update the labor rate and recalc
       const rateFieldName = EstimateItem.composeCostItemFieldName(cit.costItem, FieldPath.nameof<CostItem>("rate"));
       const oldValue = cit.costItem.rate;
-      const newValue = rate;
-      cit.costItem.rate = rate;
+      const newValue = event.rate;
+      cit.costItem.rate = newValue;
       estItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
     } else {
       //blank out the crew code, but leave the existing rate
       cit.costItem.code = "";
     }
 
-    cit.costItem.labEqDatabaseId = this.chooseCrewComponent.state.selectedDatabase?.id;
-    cit.costItem.labEqRateTableName = this.chooseCrewComponent.state.selectedRateTable?.name;
-    cit.costItem.labEqRateTableColumnName = this.chooseCrewComponent.state.selectedColumn?.name;
+    cit.costItem.labEqDatabaseId = event.databaseId;
+    cit.costItem.labEqRateTableName = event.rateTableName;
+    cit.costItem.labEqRateTableColumnName = event.rateTableColumnName;
 
     // create history and save changes
     const calculateTotalsPage = this.estimateItemCommandExecuter.processChangedEstimateItem(
@@ -3448,26 +3435,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
     const estItem = row.dataItem as EstimateItem;
-    const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
-    const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
-    const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
-    const isLaborCrewField = (isCostCodeField || isCostCodeByNameField) && cit.costType.costCategory === CostCategory.Labor;
+    
+    if (row && columnInfo && estItem) {
+      const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
+      const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
 
-    if (row &&
-        columnInfo &&
-        ! isLaborCrewField &&
-        this.isChoosable &&
-        this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser)
-    {
-      this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
-    } else if (isLaborCrewField) {
-      const labeqdb = cit.costItem.labEqDatabaseId ? this.chooseCrewComponent.state.allDatabases.find(db => db.id === cit.costItem.labEqDatabaseId) : undefined;
-      const labeqDbName = labeqdb ? labeqdb.name : "";
-      if (this.chooseCrewComponent.state) {
-        this.chooseCrewComponent.state.init(cit.costItem.code, labeqDbName, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
-        this.chooseCrewComponent.showSelectedValues();
+      if ( ! (isCostCodeField || isCostCodeByNameField)) {
+        if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
+          this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
+        }
+      } else {
+        const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
+        const isLaborCrewField = cit && cit.costType.costCategory === CostCategory.Labor;
+
+        if (isLaborCrewField) {
+          if (this.chooseCrewComponent && this.chooseCrewComponent.select) {
+            this.chooseCrewComponent.select(cit.costItem.code, cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
+          }
+          this.chooseCrewDialog.show();
+        }
       }
-      this.chooseCrewDialog.show();
     }
   }
 

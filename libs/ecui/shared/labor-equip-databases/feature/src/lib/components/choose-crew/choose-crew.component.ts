@@ -13,22 +13,13 @@ import { ChooseCrewState } from './choose-crew-state';
 export class ChooseCrewComponent implements OnInit, OnDestroy {
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
-  //@Input() 
-  crewCode: string;
-  //@Input() trades: LabEqTradeDto[] = [];
-  //@Input() crews: LabEqCrewDto[] = [];
-  //@Input() databaseName: string;
-  databaseName: string;
-  //@Input() databases: LabEqDbDto[] = [];
-  //@Input() rateTableName: string;
-  rateTableName: string;
-  //@Input() rateTables: LabEqRateTableDto[] = [];
-  //@Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
-  //@Input() columnName: string;
-  columnName: string;
-  //@Input() xcolumns: string[];
 
-  @Output() onClickOK = new EventEmitter();
+  crewCode: string;
+  databaseName: string;
+  rateTableName: string;
+  columnName: string;
+
+  @Output() onClickOK = new EventEmitter<ChooseCrewResult>();
   @Output() onClickCancel = new EventEmitter();
 
   titleText: string;
@@ -42,7 +33,7 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
   okButtonText: string;
   cancelButtonText: string;
 
-  state = new ChooseCrewState();
+  private state = new ChooseCrewState();
 
   //@ViewChild('autoCompleteCrew') autoCompleteCrew: AutoCompleteComponent;
   crewTextInputLogic = new TextInputLogic();
@@ -75,6 +66,13 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
   ngOnInit() {
   }
 
+  select(crewCode: string = "", databaseId: string = "", rateTableName: string = "", rateTableColumnName: string = "") {
+    const database = databaseId ? this.state.allDatabases.find(db => db.id === databaseId) : undefined;
+    const databaseName = database ? database.name : "";
+    this.state.init(crewCode, databaseName, rateTableName, rateTableColumnName);
+    this.showSelectedValues();
+  }
+
   loadData(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqLaborRateTables: LabEqRateTableDto[], labEqLaborRateTableMembers: LabEqRateTableMemberDto[]) {
   
     this.state.loadData(labEqDatabases ?? [], labEqTrades ?? [], labEqCrews ?? [], labEqLaborRateTables ?? [], labEqLaborRateTableMembers ?? []);
@@ -105,7 +103,12 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
   }
 
   clickedOk() {
-    this.onClickOK.emit();
+    const databaseId = this.state.selectedDatabase?.id;
+    const crewCode = this.state.selectedCrew?.code;
+    const rateTableName = this.state.selectedRateTable?.name;
+    const rateTableColumnName = this.state.selectedColumn?.name;
+    const rate = this.state.compositeRate;
+    this.onClickOK.emit({ databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate });
   }
 
   clickedCancel() {
@@ -136,6 +139,15 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     if (crewValue && crewName) {
       crewValue += " " + crewName;
     }
+
+    this.crewSearchProvider.allItems = this.state.crews;
+    this.crewSearchProvider.suggestions = this.state.crews;
+
+    this.rateTableSearchProvider.allItems = this.state.rateTables;
+    this.rateTableSearchProvider.suggestions = this.state.rateTables;
+    
+    this.rateTableColumnSearchProvider.allItems = this.state.rateTableColumns;
+    this.rateTableColumnSearchProvider.suggestions = this.state.rateTableColumns;    
 
     this.crewTextInputLogic.value = crewValue;
     this.databaseTextInputLogic.value = this.state.selectedDatabase ? this.state.selectedDatabase.name : "";
@@ -180,4 +192,12 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
 
     this.showSelectedValues();
   }
+}
+
+export interface ChooseCrewResult {
+  databaseId: string;
+  crewCode: string;
+  rateTableName: string;
+  rateTableColumnName: string;
+  rate: number;
 }
