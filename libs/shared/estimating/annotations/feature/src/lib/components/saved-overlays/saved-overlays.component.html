@@ -1,21 +1,46 @@
-<div class="header-row">
-  <div id="nameHeader" class="list-header">Name</div>
-  <div id="useAsBackgroundHeader" class="list-header">Use As Background</div>
-</div>
+<div id="overlayContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <div class="header-row">
+    <div id="nameHeader" class="list-header">{{ t('name') }}</div>
+    <div id="useAsBackgroundHeader" class="list-header">{{ t('useAsBackground') }}</div>
+  </div>
 
-<div class="list-container">
-  <dx-list [dataSource]="savedOverlays">
-    <div *dxTemplate="let item of 'item'">
-      <div class="saved-overlay">
-        <div>{{ item.name }}</div>
-        <mep-toggle-button
-          id="showOutlineToggle"
-          class="toggle-button"
-          [value]="item.useAsBackground"
-          (toggleClicked)="useAsBackgroundClicked($event)"
-        >
-        </mep-toggle-button>
+  <div class="list-container" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+    <dx-list [dataSource]="savedOverlays">
+      <div *dxTemplate="let item of 'item'">
+        <div class="saved-overlay">
+          <div>{{ item.name }}</div>
+          <mep-toggle-button
+            id="showOutlineToggle"
+            class="toggle-button"
+            [value]="item.useAsBackground"
+            (toggleClicked)="useAsBackgroundClicked($event)"
+          >
+          </mep-toggle-button>
+        </div>
       </div>
+    </dx-list>
+  </div>
+  <div class="buttonRow">
+    <button
+      id="deleteOverlayButton"
+      class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
+      (click)="deleteSelectedMatches()"
+    ></button>
+
+    <div class="text-buttons">
+      <button 
+        id="exportOverlayButton"
+        class="t-button secondary-color overlay-buttons" 
+        (click)="beginManualAlignment()">
+        <span>{{ t('exportOverlay') }}</span>
+      </button>
+
+      <button 
+        id="compareDrawingsButton" 
+        class="t-button primary-button overlay-buttons"  
+        (click)="onCopyAllAnnotations()">
+        <span>{{ t('compareDrawings') }}</span>
+      </button>
     </div>
-  </dx-list>
+  </div>
 </div>

@@ -19,7 +19,9 @@
     <ng-template #panelContent>
       <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
 
-      <mep-saved-overlays></mep-saved-overlays>
+      <mep-saved-overlays *ngIf="savedOverlays"
+        [savedOverlays]="savedOverlays"
+      ></mep-saved-overlays>
 
       <div id="noSavedOverlays" *ngIf="!savedOverlays">
         <mep-infographic

@@ -12,7 +12,11 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   @Output() drawingComparePanelCancelled = new EventEmitter();
 
   private readonly unsubscribe = new Subject();
-  savedOverlays = false;
+  savedOverlays = [
+    {name: "Test 1", useAsBackground: false},
+    {name: "Test 2", useAsBackground: true}
+
+  ];
 
   constructor() {}
 

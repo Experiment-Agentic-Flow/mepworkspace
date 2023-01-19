@@ -166,7 +166,9 @@
     "drawing": "Zeichnung",
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
-    "compareDrawings": "Zeichnungen vergleichen"
+    "compareDrawings": "Zeichnungen vergleichen",
+    "useAsBackground": "Use as Background",
+    "exportOverlay": "Export Overlay"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
