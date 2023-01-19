@@ -67,7 +67,7 @@ export class ChooseCrewState {
                 if (this.selectedRateTable && this.selectedColumn && this.allRateTableMembers && this.allRateTableMembers.length) {
                     const columnIndex = this.selectedRateTable.baseRateColumns.findIndex(c => c.name === this.selectedColumn.name);
                     const rateTableMember = this.allRateTableMembers.find(m => m.tradeId === crewMember.tradeId && m.rateTableId === this.selectedRateTable.id);
-                    crewMemberRow.tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.baseRates[columnIndex].totalRate : 0;
+                    crewMemberRow.tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
                     crewMemberRow.totalRate = crewMemberRow.tradeRate * crewMember.quantity;
                 }
 
@@ -90,24 +90,23 @@ export class ChooseCrewState {
         }
     }
 
-    // TODO: change this to "loadData" and load real data from the facades
-    loadMockData() {
+    loadData(allDatabases: LabEqDbDto[], allTrades: LabEqTradeDto[], allCrews: LabEqCrewDto[], allRateTables: LabEqRateTableDto[], allRateTableMembers: LabEqRateTableMemberDto[], ) {
         this.labEqType = LabEqType.Labor;
 
         this.selectedCrew = undefined;
         this.selectedRateTable = undefined;
         this.selectedColumn = undefined;
 
-        this.allDatabases = MockLabEqDbDto.getMockDbs().filter(db => db.type == this.labEqType);
-        this.allRateTables = MockLabEqRateTableDto.getMockRateTables();
-        this.allRateTableMembers = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-        this.allTrades = MockLabEqTradeDto.getMockTrades();
-        this.allCrews = MockLabEqCrewDto.getMockCrews();
+        this.allDatabases = allDatabases;
+        this.allRateTables = allRateTables;
+        this.allRateTableMembers = allRateTableMembers;
+        this.allTrades = allTrades;
+        this.allCrews = allCrews;
 
         this.selectedDatabase = this.allDatabases[0];
         this.setSelectedDatabase(this.selectedDatabase);
         this.setSelectedRateTable(this.rateTables[0]);
-        this.setSelectedColumn(this.selectedRateTable.baseRateColumns[0]);
+        this.setSelectedColumn(this.selectedRateTable?.baseRateColumns[0]);
 
         this.calculate();
     }

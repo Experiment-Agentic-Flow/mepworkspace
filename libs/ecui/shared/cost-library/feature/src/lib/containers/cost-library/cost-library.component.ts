@@ -86,6 +86,8 @@ import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/s
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 
+import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+
 @Component({
   selector: 'twineworkspace-cost-library',
   templateUrl: './cost-library.component.html',
@@ -255,7 +257,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     public readonly formulaRepository: FormulaRepository,
     private navigationFacade: NavigationFacade,
     private readonly _snackbarService: SnackbarService,
-    private costLibraryFacade: CostLibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade,
+    private labEqDbsFacade: LabEqDbsFacade,
+
   ) {
     this.library = new LibraryDataVM();
 
@@ -327,6 +331,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
+      labEqDatabases: this.labEqDbsFacade.databases$,
+      //this.labEqDbsFacade.allTrades$,
+      labEqCrews: this.labEqDbsFacade.allCrews$,
+      labEqRateTables: this.labEqDbsFacade.allRateTables$,
+      //labEqRateTableMembers: this.labEqDbsFacade.allRateTableMembers$      
     })
       .pipe(
         catchError((error) => {
@@ -351,12 +360,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           units,
           formulas,
           assemblies,
+          labEqDatabases,
+          labEqCrews,
+          labEqRateTables,
+          //labEqRateTableMembers
         }) => {
-          const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
-          const labEqDbs: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
-          const laborDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Labor).map(db => db.id);
-          const equipmentDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
-          const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
+          //const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
+          //const labEqDbs: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
+          const laborDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Labor).map(db => db.id);
+          const equipmentDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
+          //const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
           const laborRateTables = labEqRateTables.filter(rt => laborDatabaseIds.includes(rt.databaseId));
           const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabaseIds.includes(rt.databaseId));
 
@@ -381,7 +394,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             systemWbses,
             costTypes,
             keyQuantityTypes,
-            labEqDbs,
+            labEqDatabases,
             labEqCrews,
             laborRateTables,
             equipmentRateTables,
