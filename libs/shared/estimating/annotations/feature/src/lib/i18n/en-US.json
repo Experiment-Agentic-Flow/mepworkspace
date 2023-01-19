@@ -140,8 +140,11 @@
     "savedOverlays": "Saved Overlays",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
+    "exitButton": "Exit",
+    "saveButton": "Save",
     "manualAlignButton": "Manual Align",
     "manualAlignAgainButton": "Manual Align Again",
+    "saveOverlay": "Save Overlay",
     "copyAllAnnotationsButton": "Copy All Annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations.",
     "name": "Name",
@@ -193,5 +196,13 @@
       "completeMsg": "The measurement summary has successfully been downloaded",
       "errorNotification": "Failed to download the measurement summary"
     }
+  },
+  "drawingsPanel": {
+    "findPlaceholder": "Find",
+    "drawings": "Drawings",
+    "scale": "Scale",
+    "status": "Status",
+    "noScale": "No Scale",
+    "detachedWindowTooltip": "Open in new tab"
   }
 }

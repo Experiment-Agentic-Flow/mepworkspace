@@ -15,6 +15,11 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
+import {
+  SxuiManageContractorsFeatureModule,
+  StateService as ManageContractorsFeatureStateServiceInterface,
+} from '@hcworkspace/sxui/manage-contractors/feature';
+
 import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
@@ -103,6 +108,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -172,6 +178,10 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
+    {
+      provide: ManageContractorsFeatureStateServiceInterface,
+      useExisting: ManageContractorsStateService,
+    },
   ],
   imports: [
     BrowserModule,
@@ -214,6 +224,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SxuiManageContractorsFeatureModule,
   ],
 
   bootstrap: [AppComponent],
