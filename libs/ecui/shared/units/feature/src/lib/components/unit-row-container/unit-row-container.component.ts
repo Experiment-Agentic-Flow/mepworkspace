@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
 import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';

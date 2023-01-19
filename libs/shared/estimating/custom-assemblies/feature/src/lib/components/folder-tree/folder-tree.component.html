@@ -29,6 +29,9 @@
     [selectedRowKeys]="selectedFolder?.id"
     (onCellClick)="onCellClick($event)"
     [rootValue] = "rootValue"
+    [autoNavigateToFocusedRow]="true"
+    focusedRowEnabled="true"
+    [focusedRowKey]="selectedFolder?.id"
   >
     <dxo-row-dragging [allowDropInsideItem]="true" [allowReordering]="false" [showDragIcons]="false"></dxo-row-dragging>
     <dxo-selection mode="single"></dxo-selection>
