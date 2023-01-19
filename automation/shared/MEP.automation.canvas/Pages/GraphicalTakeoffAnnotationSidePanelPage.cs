@@ -75,7 +75,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextOutlineColorValue() => ActionsHelper.ReturnAttributeValue(OutlineColorValue, _byOutlineColor, "value");
     public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(PerimeterQuantity, _byPerimeterQuantity);
     public string ReturnTextTotalCount() => ActionsHelper.ReturnText(TotalCount, _byTotalCount);
-    public string ReturnTextTotalLength() => ActionsHelper.ReturnText(TotalLength, _byTotalLength);
+    public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength);
     public string ReturnTextTotalSegments() => ActionsHelper.ReturnText(TotalSegments, _byTotalSegments);
     public string ReturnTextStrokeWidthValueField() => ActionsHelper.ReturnAttributeValue(StrokeWidth, _byStrokeWidth, "value");
     public string ReturnTextTransparency() => ActionsHelper.ReturnText(Transparency, _byTransparency);
