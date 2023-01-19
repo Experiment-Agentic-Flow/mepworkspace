@@ -1,3 +1,4 @@
+import { JobManagementSummaryComponent } from './../../../../libs/construction-content-portal/job-management/feature/src/lib/components/job-management-summary/job-management-summary.component';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
@@ -61,22 +62,24 @@ const routes: Routes = [
   },
   {
     path: 'jobManagement',
-    component: ConstructionContentHomeComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/job-management/feature').then((m) => m.ConstructionContentPortalJobManagementFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuJobManagement'],
-    }
+    },
   },
-  {
-    path: 'schemaManagement',
-    component: ConstructionContentHomeComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      menuType: menuType.home,
-      menuItemIds: ['menuSchemaManagement'],
-    }
-  },
+  // For future implementation CONHI-21690
+
+  // {
+  //   path: 'schemaManagement',
+  //   component: JobManagementSummaryComponent,
+  //   canActivate: [MepAuthenticateGuard, AccessGuard],
+  //   data: {
+  //     menuType: menuType.home,
+  //     menuItemIds: ['menuSchemaManagement'],
+  //   }
+  // },
   {
     path: 'region',
     canActivate: [MepAuthenticateGuard],
