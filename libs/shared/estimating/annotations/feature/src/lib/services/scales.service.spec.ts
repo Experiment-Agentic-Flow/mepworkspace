@@ -45,7 +45,7 @@ describe('ScalesService', () => {
 
   describe('scales$', () => {
     beforeEach(() => {
-      const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name' }];
+      const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name', drawingUoM: { isMetric: true } }];
       const oldScalesMock$ = of(oldScalesMock);
       stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(true);
@@ -56,7 +56,7 @@ describe('ScalesService', () => {
           screenLength: 1,
           screenLengthUoM: 'Inches',
           drawingLength: 5,
-          drawingUoM: null,
+          drawingUoM: { isMetric: true },
           category: 'Metric',
           scaleType: 'Metric',
         },
@@ -91,10 +91,10 @@ describe('ScalesService', () => {
     });
 
     it('should return the new scales + the orphaned old scale', (done) => {
-      stateServiceStub.isMetric$ = of(false);
+      stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: 'old-scaleId',
-        scale: <any>{ id: '132559', name: 'scale-1' },
+        scale: <any>{ id: '132559', name: 'scale-1', drawingUoM: { isMetric: true } },
       });
 
       const subject = TestBed.inject(ScalesService);
@@ -125,6 +125,7 @@ describe('ScalesService', () => {
           screenUnitType: 'Inches',
           drawingLength: 3,
           drawingUnitType: 'Inches',
+          drawingUoM: { isMetric: false },
         },
         {
           name: 'Name B',
@@ -132,6 +133,7 @@ describe('ScalesService', () => {
           screenUnitType: 'Inches',
           drawingLength: 4,
           drawingUnitType: 'Inches',
+          drawingUoM: { isMetric: false },
         },
         {
           name: 'Name A',
@@ -139,6 +141,7 @@ describe('ScalesService', () => {
           screenUnitType: 'Inches',
           drawingLength: 2,
           drawingUnitType: 'Inches',
+          drawingUoM: { isMetric: false },
         },
         {
           name: 'Name D',
@@ -146,6 +149,7 @@ describe('ScalesService', () => {
           screenUnitType: 'Inches',
           drawingLength: 1,
           drawingUnitType: 'Inches',
+          drawingUoM: { isMetric: false },
         },
       ];
 
@@ -156,6 +160,7 @@ describe('ScalesService', () => {
           screenUnitType: 'Inches',
           drawingLength: 3,
           drawingUnitType: 'Inches',
+          drawingUoM: { isMetric: false },
           scaleType: ScaleType.Calibrated,
         },
         {
@@ -164,6 +169,7 @@ describe('ScalesService', () => {
           screenUnitType: 'Inches',
           drawingLength: 4,
           drawingUnitType: 'Inches',
+          drawingUoM: { isMetric: false },
           scaleType: ScaleType.Calibrated,
         },
       ];
@@ -173,6 +179,7 @@ describe('ScalesService', () => {
         stateServiceStub.allScales$ = of([]);
         stateServiceStub.allCalibratedScales$ = of(testCalibratedScalesMock);
         stateServiceStub.selectedDrawing$ = of(<any>{});
+        stateServiceStub.isMetric$ = of(false);
       });
 
       it('should sort by ascending name if no user customization is found', () => {
@@ -467,6 +474,112 @@ describe('ScalesService', () => {
       const emits = [];
       subject.selectedScale$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(<any>{ id: 'new-scale', name: 'scale-1', drawingId: 'old-drawing' });
+    });
+  });
+
+  describe('filter by uom', () => {
+    const testScalesSortMock = <any[]>[
+      {
+        name: 'Name C',
+        screenLength: 1,
+        screenUnitType: 'Centimeters',
+        drawingLength: 3,
+        drawingUnitType: 'Meters',
+        drawingUoM: { isMetric: true },
+      },
+      {
+        name: 'Name B',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Meters',
+        drawingUoM: { isMetric: true },
+      },
+      {
+        name: 'Name A',
+        screenLength: 3,
+        screenUnitType: 'Centimeters',
+        drawingLength: 2,
+        drawingUnitType: 'Feet',
+        drawingUoM: { isMetric: false },
+      },
+      {
+        name: 'Name D',
+        screenLength: 2,
+        screenUnitType: 'Inches',
+        drawingLength: 1,
+        drawingUnitType: 'Feet',
+        drawingUoM: { isMetric: false },
+      },
+    ];
+
+    const testCalibratedScalesMock = <any[]>[
+      {
+        name: 'Calibrated 1',
+        screenLength: 1,
+        screenUnitType: 'Centimeters',
+        drawingLength: 3,
+        drawingUnitType: 'Feet',
+        drawingUoM: { isMetric: false },
+        scaleType: ScaleType.Calibrated,
+      },
+      {
+        name: 'Calibrated 2',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Meters',
+        drawingUoM: { isMetric: true },
+        scaleType: ScaleType.Calibrated,
+      },
+    ];
+
+    beforeEach(() => {
+      stateServiceStub.allNewScales$ = of(testScalesSortMock);
+      stateServiceStub.allScales$ = of([]);
+      stateServiceStub.allCalibratedScales$ = of(testCalibratedScalesMock);
+      stateServiceStub.selectedDrawing$ = of(<any>{});
+    });
+
+    it('should return only the metric scales', (done) => {
+      stateServiceStub.isMetric$ = of(true);
+      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558', name: 'scale-1' } });
+
+      const subject = TestBed.inject(ScalesService);
+
+      subject.scales$.subscribe((e) => {
+        expect(e.length).toEqual(4);
+        expect(e.some((scale) => scale.name === 'Name A')).toBe(false);
+        expect(e.some((scale) => scale.name === 'Name B')).toBe(true);
+        expect(e.some((scale) => scale.name === 'Name C')).toBe(true);
+        expect(e.some((scale) => scale.name === 'Name D')).toBe(false);
+        expect(e.some((scale) => scale.name === 'Calibrated 1')).toBe(false);
+        expect(e.some((scale) => scale.name === 'Calibrated 2')).toBe(true);
+
+        done();
+      });
+    });
+
+    it('should return only the imperial scales', (done) => {
+      stateServiceStub.isMetric$ = of(false);
+      stateServiceStub.selectedDrawing$ = of(<any>{
+        scaleId: '132558',
+        scale: <any>{ id: '132558', name: 'scale-1' },
+      });
+
+      const subject = TestBed.inject(ScalesService);
+
+      subject.scales$.subscribe((e) => {
+        expect(e.length).toEqual(4);
+        expect(e.some((scale) => scale.name === 'Name A')).toBe(true);
+        expect(e.some((scale) => scale.name === 'Name B')).toBe(false);
+        expect(e.some((scale) => scale.name === 'Name C')).toBe(false);
+        expect(e.some((scale) => scale.name === 'Name D')).toBe(true);
+        expect(e.some((scale) => scale.name === 'Calibrated 1')).toBe(true);
+        expect(e.some((scale) => scale.name === 'Calibrated 2')).toBe(false);
+
+        done();
+      });
     });
   });
 });
