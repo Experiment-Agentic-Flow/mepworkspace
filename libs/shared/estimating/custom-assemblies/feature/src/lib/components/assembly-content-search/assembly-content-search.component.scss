@@ -133,7 +133,7 @@
   }
 }
 
-:host ::ng-deep .assembly-content-container {
+.assembly-content-container {
   .fx-flex-48 {
     @include fx-flex(48px);
   }
