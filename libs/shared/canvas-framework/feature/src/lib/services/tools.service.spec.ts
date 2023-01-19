@@ -23,7 +23,6 @@ describe('ToolsService', () => {
     stateService = {
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
-      enableDimensionTool$: of(true),
       enableArrowTool$: of(true),
       enableAreaTool$: of(true),
       enableDrawingCompare$: of(true),
@@ -253,7 +252,6 @@ describe('ToolsService', () => {
 
   describe('getNonTakeoffTools()', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
-      stateService.enableDimensionTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
@@ -273,7 +271,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableDimensionTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
@@ -290,12 +287,6 @@ describe('ToolsService', () => {
       ]);
     });
 
-    it('should not include dimension if not enabled', () => {
-      stateService.enableDimensionTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.dimensionLine);
-    });
-
     it('should not include arrow if not enabled', () => {
       stateService.enableArrowTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
@@ -309,7 +300,6 @@ describe('ToolsService', () => {
     });
 
     it('should not include dimension and linkedView tools for detached window', () => {
-      stateService.enableDimensionTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
       expect(tools).not.toContain(toolsProvider.dimensionLine);

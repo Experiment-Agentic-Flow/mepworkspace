@@ -38,6 +38,10 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "allText": "All",
+  "workBreakdown1": "Work Breakdown",
+  "workBreakdown2": "System",
+  "workBreakdown3": "Phase",
+  "workBreakdown4": "Area",
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",

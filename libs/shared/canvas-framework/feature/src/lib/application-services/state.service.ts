@@ -12,8 +12,6 @@ export abstract class StateService {
 
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
 
-  abstract enableDimensionTool$: Observable<boolean>;
-
   abstract enableArrowTool$: Observable<boolean>;
 
   abstract enableDrawingCompare$: Observable<boolean>;

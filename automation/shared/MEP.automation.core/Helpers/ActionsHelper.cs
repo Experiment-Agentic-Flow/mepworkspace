@@ -124,6 +124,7 @@ namespace MEP.automation.core.Helpers
     public void DoubleClick(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      _actions.Reset();
       _actions.DoubleClick(element).Perform();
     }
 
@@ -131,6 +132,7 @@ namespace MEP.automation.core.Helpers
     public void DoubleClick(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      _actions.Reset();
       _actions.DoubleClick(elementName).Perform();
     }
    
@@ -208,6 +210,7 @@ namespace MEP.automation.core.Helpers
     public void MoveToElement(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      _actions.Reset();
       _actions.MoveToElement(element).Perform();
     }
 
@@ -215,12 +218,14 @@ namespace MEP.automation.core.Helpers
     public void MoveToElement(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      _actions.Reset();
       _actions.MoveToElement(elementName).Perform();
     }
 
     public void MoveToElementAtOffsetClick(By locator, int offsetX, int offsetY, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      _actions.Reset();
       _actions.MoveToElement(element, offsetX, offsetY).Click().Perform();
     }
 
@@ -228,6 +233,7 @@ namespace MEP.automation.core.Helpers
     public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int offsetX, int offsetY, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      _actions.Reset();
       _actions.MoveToElement(elementName, offsetX, offsetY).Click().Perform();
     }
     
@@ -296,12 +302,18 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Selected;
     }
-
+    
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public string ReturnText(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Text;
+    }
+
+    public bool ReturnIsElementSelectedByLocator(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      var elementName =  _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.Selected;
     }
 
     public string ReturnText(By locator, double maxWaitMs = Times.MINUTE)
@@ -340,14 +352,22 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(absolutePath);
     }
 
-    public void PressDownArrowKey() => _actions.SendKeys(Keys.ArrowDown).Perform();
+    public void PressDownArrowKey()
+    {      
+      _actions.Reset();
+      _actions.SendKeys(Keys.ArrowDown).Perform();
+    }
 
-    public void PressPageDownKey() => _actions.SendKeys(Keys.PageDown).Perform();
+    public void PressPageDownKey()
+    {
+      _actions.Reset();
+      _actions.SendKeys(Keys.PageDown).Perform();
+    }
 
     public void PressDisconnectedShortcutKey()
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.KeyDown("g").Perform();
+      _actions.Reset();
+      _actions.KeyDown("g").Perform();
     }
   }
 }

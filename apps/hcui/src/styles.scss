@@ -3,9 +3,9 @@
 @import './styles/devextreme-overrides';
 @import './styles/ngselect-overrides';
 @import 'trimbleThemes/hcui/libraries/ng-bootstrap-overrides/tooltips.scss';
-@import '../../../trimbleStyles/font.scss';
-@import '../../../trimbleStyles/buttons.scss';
-@import '../../../trimbleStyles/inputs.scss';
+@import 'trimbleThemes/hcui/core/font.scss';
+@import 'trimbleThemes/hcui/core/buttons.scss';
+@import 'trimbleThemes/hcui/core/inputs.scss';
 @import '../../../assets/shared/icons/trimble-icons.scss';
 @import 'trimbleThemes/hcui/libraries/flex-layout.scss';
 
