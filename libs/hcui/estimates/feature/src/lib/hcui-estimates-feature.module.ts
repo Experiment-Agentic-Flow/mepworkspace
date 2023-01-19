@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -66,7 +65,6 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,
     SharedPlatformProjectsFeatureModule,
-    FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
