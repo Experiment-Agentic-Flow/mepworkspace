@@ -77,6 +77,9 @@ describe(LabEqRateTableComponent.name, () => {
     };
 
     const LabEqDbsFacadeStub = <any>{
+      get allDatabases$() {
+        return of([]);
+      },
       get allTrades$() {
         return of([]);
       },
@@ -87,10 +90,13 @@ describe(LabEqRateTableComponent.name, () => {
         return of([]);
       },
 
+      setSelectedDbId(id: string) {},
+      setSelectedRateTableId(id: string) {},
       loadAllRateTableMembers(rateTableId: string) {},
+      updateRateTable(table: LabEqRateTableDto) {},
       updateRateTableMember(member: LabEqRateTableMemberDto) {}
 
-    };    
+    }
 
     const snackBarServiceStub = <any>{
       show() {},
@@ -223,7 +229,7 @@ describe(LabEqRateTableComponent.name, () => {
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
     const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    component.loadRateTableData("rt1", dbs, tbls, mem, trades);
+    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
   });
 
   it("should ngOnDestroy", () => {
@@ -293,7 +299,7 @@ describe(LabEqRateTableComponent.name, () => {
     labEqRateTableMemberRow.id = labEqRateTableMemberRow.id + "1";
     labEqRateTableMemberRow.code = "dummy";
     labEqRateTableMemberRow.name = "dummy";    
-    let count = labEqRateTableMemberRow.userRates.length;
+    let count = labEqRateTableMemberRow.memberUserRates.length;
 
     labEqRateTableMemberRow.getUserRate("test");
 
