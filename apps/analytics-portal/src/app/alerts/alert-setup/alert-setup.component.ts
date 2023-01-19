@@ -107,11 +107,11 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   public formatCountyCard(item){
-    if(item.stateCode !== undefined){
+    if(item.counties !== undefined){
       return item.stateName + ' - All Counties';
     }
     else{
-      return item.countyName;
+      return item.stateCode + ' - ' + item.countyName;
     }
   }
   public formatDate(inputDate: string){
@@ -648,7 +648,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     term = term.toLowerCase();
     const code = item.countyId.toString();
     const name = item.countyName.toLowerCase();
-    const state = item.stateName.toLowerCase();
+    const state = item.stateName.toLowerCase() + ' ' +
+    item.stateCode.toLowerCase();
     return (code.indexOf(term) > - 1
     || name.indexOf(term) > -1
     || state.indexOf(term) > -1);
@@ -756,6 +757,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
     selection.counties.forEach(element => {
       element.stateName = selection.stateName;
+      element.stateCode = selection.stateCode;
     });
     this.selectedStates = [...this.selectedStates, selection];
     this.alertForm.patchValue({

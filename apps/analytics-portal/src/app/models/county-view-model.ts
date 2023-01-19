@@ -20,4 +20,5 @@ export class CountyViewModel {
   public countyId: number;
   public countyName: string;
   public stateName: string;
+  public stateCode: string;
 }
