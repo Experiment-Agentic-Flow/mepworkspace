@@ -41,7 +41,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = [
-      'ukElProviderName',
+      'ukElectricalProviderName',
       'catalogNumber',
       'description',
       'size',
@@ -65,7 +65,7 @@ export class DiscoveryUKElectricalContentProvider implements ContentProvider {
       .subscribe((translation) => {
         discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
-          providerName: translation.ukElProviderName,
+          providerName: translation.ukElectricalProviderName,
           providerKey: this.providerKey,
           searchAdapter: discoverySearchAdapter,
           components: {

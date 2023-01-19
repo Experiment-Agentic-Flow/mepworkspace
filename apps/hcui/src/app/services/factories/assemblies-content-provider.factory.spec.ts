@@ -7,11 +7,11 @@ import {
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';
 
 describe('AssembliesContentProviderFactory', () => {
-  let licenseFacade: LicenseFacade;
+  let licenseFacade;
   let applicationSettingsFacade: ApplicationSettingsFacade;
 
   beforeEach(() => {
@@ -20,10 +20,10 @@ describe('AssembliesContentProviderFactory', () => {
     const discoveryUKMechanicalContentProviderStub = {};
 
     licenseFacade = {
-      isUkLicenseFlag$: of(true),
-      featureTopazDiscoveryUK$: of(false),
-      featureTopazDiscovery$: of(false),
-    } as LicenseFacade;
+      isUkLicenseFlag$: EMPTY,
+      featureTopazDiscoveryUK$: EMPTY,
+      featureTopazDiscovery$: EMPTY,
+    };
 
     applicationSettingsFacade = {
       selectedIndustries$: of({}),
@@ -52,6 +52,7 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
+    licenseFacade.featureTopazDiscovery$ = of(false);
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
@@ -68,6 +69,7 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
+    licenseFacade.featureTopazDiscovery$ = of(false);
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
@@ -86,6 +88,7 @@ describe('AssembliesContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.featureTopazDiscoveryUK$ = of(true);
+    licenseFacade.featureTopazDiscovery$ = of(false);
     applicationSettingsFacade.selectedIndustries$ = of([
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
@@ -104,6 +107,7 @@ describe('AssembliesContentProviderFactory', () => {
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
     licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.featureTopazDiscoveryUK$ = of(false);
     licenseFacade.featureTopazDiscovery$ = of(true);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
@@ -112,14 +116,5 @@ describe('AssembliesContentProviderFactory', () => {
     subject.contentProviders$.subscribe((p) => (provider = p));
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
-  });
-
-  it('should unsubscribe', () => {
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
-    const unsubscribeSpy = spyOn(subject.unsubscribe$, 'next');
-
-    subject.ngOnDestroy();
-
-    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });

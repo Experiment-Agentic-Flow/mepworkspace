@@ -38,7 +38,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = [
-      'naProviderName',
+      'naElectricalProviderName',
       'catalogNumber',
       'description',
       'size',
@@ -48,7 +48,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       'laborHours',
       'priceUnit',
     ];
-    combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
+    combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate<string>(`topaz.${key}`, {}, scope)))
       .pipe(
         map((translatedValues) => {
           const translation: any = {};
@@ -57,8 +57,9 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
+        discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
-          providerName: translation.naProviderName,
+          providerName: translation.naElectricalProviderName,
           providerKey: this.providerKey,
           searchAdapter: discoverySearchAdapter,
           components: {
@@ -141,6 +142,19 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       {
         dataField: 'priceQuantity',
         caption: translation.priceUnit,
+      },
+    ];
+  }
+
+  private getResultFilterFields(translation: any): { fieldKey: string; fieldDescription: string }[] {
+    return [
+      {
+        fieldKey: 'manufacturerName',
+        fieldDescription: translation.manufacturer,
+      },
+      {
+        fieldKey: 'productClass',
+        fieldDescription: translation.itemType,
       },
     ];
   }
