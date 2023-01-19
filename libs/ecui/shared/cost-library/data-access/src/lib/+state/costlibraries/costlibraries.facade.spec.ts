@@ -21,7 +21,7 @@ import {
   CostLibraryUpdated
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '../../config/cost-library.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryService } from '../../services/costlibrary.service';

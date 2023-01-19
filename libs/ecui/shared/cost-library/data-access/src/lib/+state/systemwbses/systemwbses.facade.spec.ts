@@ -32,7 +32,7 @@ import {
   ImportItems,
   ClearImportedItems
 } from './systemwbses.actions';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RouterTestingModule } from '@angular/router/testing';
 
 interface TestSchema {
