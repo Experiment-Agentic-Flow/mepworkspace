@@ -19,36 +19,72 @@
               <th scope="col">
                 <div class="d-flex flex-row">
                   <div>{{t('jobName')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('name')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('name')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
                 </div>
               </th>
               <th scope="col">
                 <div class="d-flex flex-row">
                   <div>{{t('mfrName')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('mfrName')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('mfrName')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
                 </div>
               </th>
               <th scope="col">
                 <div class="d-flex flex-row">
                   <div>{{t('status')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('status')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('status')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
                 </div>
               </th>
               <th scope="col">
                 <div class="d-flex flex-row">
                   <div>{{t('priority')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('priority')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('priority')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
                 </div>
               </th>
               <th scope="col">
                 <div class="d-flex flex-row">
                   <div>{{t('assignee')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('assignee')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('assignee')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
                 </div>
               </th>
               <th scope="col">
                 <div class="d-flex flex-row">
                   <div>{{t('uploadedDate')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('lastUpdated')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('lastUpdated')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
                 </div>
               </th>
             </tr>
           </thead>
-          <tbody *ngFor="let job of jobMangement$ | async; let i = index">
+          <tbody *ngFor="let job of sortJobMangement$ | async; let i = index">
             <tr>
               <td class="td1">
                 <div class="d-flex">
@@ -73,6 +109,7 @@
                   [multiple]="false"
                   [clearable]="false"
                   [searchable]="false"
+                  [ngModelOptions]="{ standalone: true }"
                   >
                 </ng-select>
               </td>
@@ -88,6 +125,7 @@
                   [multiple]="false"
                   [clearable]="false"
                   [searchable]="false"
+                  [ngModelOptions]="{ standalone: true }"
                 >
                 </ng-select>
               </td>
