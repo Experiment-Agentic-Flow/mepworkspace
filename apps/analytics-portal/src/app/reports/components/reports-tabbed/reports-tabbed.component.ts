@@ -346,14 +346,21 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.loading = true;
       this.stateService.showModalProgress('Loading data...');
     }
-    if (this.isUserInternal) {
-      this.embedPowerBIReportInternal();
-    }
-    else if (this.isChildCustomerSelected) {
-      this.embedPowerBIReportChild();
-    } else {
-      this.embedPowerBIReport();
-    }
+    this.subscriptions.push(this.stateService.settingClaims.subscribe(
+      setting => {
+        if(!setting){
+          if (this.isUserInternal) {
+            this.embedPowerBIReportInternal();
+          }
+          else if (this.isChildCustomerSelected) {
+            this.embedPowerBIReportChild();
+          } else {
+            this.embedPowerBIReport();
+          }
+        }
+      }
+    ));
+
 
     if (callback) {
       callback();
@@ -388,6 +395,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         },
         (error) => {
           this.showError = true;
+          this.stateService.hideModalProgress();
           console.error('Get Embed Report Error:', error);
         }
       ));
@@ -409,6 +417,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         },
         (error) => {
           console.log(customerId);
+          this.stateService.hideModalProgress();
           this.showError = true;
           console.error('Get Embed Report Error:', error);
         }
@@ -429,6 +438,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
+          this.stateService.hideModalProgress();
           this.showError = true;
           console.error('Get Embed Report Error:', error);
         }

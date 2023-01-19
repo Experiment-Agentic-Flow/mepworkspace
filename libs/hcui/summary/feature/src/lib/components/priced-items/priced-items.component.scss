@@ -1,5 +1,5 @@
-@import '../../../../../../../../trimbleStyles/colors.scss';
-@import '../../../../../../../../trimbleStyles/font.scss';
+@import 'trimbleThemes/hcui/core/colors.scss';
+@import 'trimbleThemes/hcui/core/font.scss';
 
 #priced-items-container-wrapper {
     padding: 112px 15px 88px 15px;
@@ -7,7 +7,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    right: 0;   
+    right: 0;
 }
 
 :host ::ng-deep #priced-items-container {
@@ -72,7 +72,7 @@
 :host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.vendor-column:not(.dx-focused) {
     background-color: $col_yellow_pale_2;
 }
-  
+
 :host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row td.vendor-column{
     background-color: white;
     cursor: pointer;
@@ -81,7 +81,7 @@
       cursor: pointer;
     }
 }
-  
+
 :host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.vendor-column{
     background-color: $col_yellow_pale_2;
     cursor: pointer;
