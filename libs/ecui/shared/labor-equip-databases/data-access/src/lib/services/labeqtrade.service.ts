@@ -20,12 +20,18 @@ export class LabEqTradeService {
   constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
   }
 
+  getAllTrades(): Observable<LabEqTradeDto[]> {
+    return this.httpClient.get<LabEqTradeDto[]>(this.baseUrl);
+  }
+
   getDbTrades(databaseId: string): Observable<LabEqTradeDto[]> {
     return this.httpClient.get<LabEqTradeDto[]>(this.baseUrl + '/getByDbId/' + databaseId);
   }
+
   createTrade(trade: LabEqTradeDto): Observable<LabEqTradeDto> {
     return this.httpClient.post<LabEqTradeDto>(this.baseUrl, trade);
   }
+
   updateTrade<LabEqTradeDto>(trade: LabEqTradeDto): Observable<LabEqTradeDto> {
     return this.httpClient
       .put<LabEqTradeDto>(this.baseUrl, trade);
@@ -58,11 +64,8 @@ export class LabEqTradeService {
   }
 }
 
-export class LabEqTradeServiceStub extends CrudServiceStub {
+export class LabEqTradeServiceStub {
   static provide() { return { provide: LabEqTradeService, useFactory: () => new LabEqTradeServiceStub() } }
 
-  getAllLabEqTrades() { return of([]); }
-  duplicateLabEqTrade(id: string) { return of(undefined); }
-  getExisitingLabEqTradeData(labEqTradeText: string, id?: string) { return of(undefined); } 
-  hardDeleteLabEqTrade(id: string) { return of(undefined) } 
+  getAllTrades() { return of([]); }
 }
