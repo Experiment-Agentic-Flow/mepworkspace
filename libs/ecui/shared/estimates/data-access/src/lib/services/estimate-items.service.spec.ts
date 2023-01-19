@@ -131,13 +131,13 @@ describe(EstimateItemService.name, () => {
   it('should call getByAnnotationId', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const results = [];
-    const estimateItems = [new EstimateItem('1','1'), new EstimateItem('1','2')];
-    service.getByAnnotationId('1', 'a-1').subscribe(result => {
-      results.push(result);
+    let result: boolean;
+    const canUnlink = true;
+    service.canUnlinkAnnotation('1', 'a-1').subscribe(canUnlink => {
+      result = canUnlink;
     })
     const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/EstimateItem/EstimateItems/1/a-1`);
-    testRequest.flush(estimateItems);
+    testRequest.flush(canUnlink);
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/EstimateItem/EstimateItems/1/a-1`);
     expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
@@ -162,5 +162,5 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   //batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
   addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
-  getByAnnotationId(estimateId: string, annotationId: string) { return of([]) }
+  canUnlinkAnnotation(estimateId: string, annotationId: string) { return of(false) }
 }
