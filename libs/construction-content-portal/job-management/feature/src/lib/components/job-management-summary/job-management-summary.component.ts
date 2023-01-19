@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { assigneeListModel, JobSummaryModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { AssigneeListModel, JobSummaryModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import jobsMockData from './../../assets/json/job-summary-mock-data.json';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 
@@ -12,7 +12,7 @@ import assigneeMockData from './../../assets/json/assigneeList.json';
 export class JobManagementSummaryComponent implements OnInit {
   public prioritiesList = ["High", "Low", "Medium"];
   public jobMangement$: Observable<JobSummaryModel[]>;
-  public assigneeList: assigneeListModel[];
+  public assigneeList: AssigneeListModel[];
   readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
 
   constructor() {}

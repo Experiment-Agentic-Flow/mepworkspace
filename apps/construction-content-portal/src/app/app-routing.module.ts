@@ -61,15 +61,6 @@ const routes: Routes = [
     resolve: { CustomerResolverService },
   },
   {
-    path: 'schemaManagement',
-    component: JobManagementSummaryComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      menuType: menuType.home,
-      menuItemIds: ['menuSchemaManagement'],
-    }
-  },
-  {
     path: 'jobManagement',
     canActivate: [MepAuthenticateGuard, AccessGuard],
     loadChildren: () => import('@hcworkspace/construction-content-portal/job-management/feature').then((m) => m.ConstructionContentPortalJobManagementFeatureModule),
@@ -78,6 +69,17 @@ const routes: Routes = [
       menuItemIds: ['menuJobManagement'],
     },
   },
+  // For future implementation CONHI-21690
+
+  // {
+  //   path: 'schemaManagement',
+  //   component: JobManagementSummaryComponent,
+  //   canActivate: [MepAuthenticateGuard, AccessGuard],
+  //   data: {
+  //     menuType: menuType.home,
+  //     menuItemIds: ['menuSchemaManagement'],
+  //   }
+  // },
   {
     path: 'region',
     canActivate: [MepAuthenticateGuard],
