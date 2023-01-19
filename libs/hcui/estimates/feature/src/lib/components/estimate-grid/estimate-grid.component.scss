@@ -89,6 +89,9 @@
   height: 96px;
 }
 
-.fx-flex-1 {
-  @include fx-flex(1px);
+
+#estimateViewContainer {
+  .fx-flex-1 {
+    @include fx-flex(1px);
+  }
 }
