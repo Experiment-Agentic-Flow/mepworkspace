@@ -1,8 +1,14 @@
-<div class="fx-flex-fill fx-layout-column" [mepSpinner]="showBusy$ | async" mepSpinnerSize="large"
-  mepSpinnerPosition="centre" *transloco="let t; read: 'menu'">
+<div class="fx-flex-fill fx-layout-column"
+  [mepSpinner]="showBusy$ | async"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+  *transloco="let t; read: 'menu'"
+>
   <div class="fx-layout-align-start-center fx-flex-40">
-    <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
-      (homeButtonClicked)="onHomeButtonClicked()"></mep-top-navigation>
+    <mep-top-navigation
+      (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
+      (homeButtonClicked)="onHomeButtonClicked()"
+    ></mep-top-navigation>
   </div>
 
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
@@ -18,8 +24,9 @@
       <router-outlet></router-outlet>
     </div>
   </div>
+</div>
 
-  <!--<mep-version></mep-version> -->
-  <div *transloco="let t; read: 'takeoff.footer'">
-    <hotkeys-cheatsheet title="{{ t('keyboardShortcuts') }}"></hotkeys-cheatsheet>
-  </div>
+<!--<mep-version></mep-version> -->
+<div *transloco="let t; read: 'takeoff.footer'">
+  <hotkeys-cheatsheet title="{{ t('keyboardShortcuts') }}"></hotkeys-cheatsheet>
+</div>
