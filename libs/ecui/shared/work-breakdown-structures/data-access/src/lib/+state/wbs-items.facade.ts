@@ -6,7 +6,7 @@ import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
 import { LoadWbsItems, CreateWbsItem, WbsItemDelete, WbsItemEdit, ClearUpdatedWbsItem, ClearCreatedWbsItem, ClearWbsItemsState } from './wbs-items.actions';
 import { WbsDto } from '../models/dto/wbs';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Injectable()
 export class WbsItemsFacade {
