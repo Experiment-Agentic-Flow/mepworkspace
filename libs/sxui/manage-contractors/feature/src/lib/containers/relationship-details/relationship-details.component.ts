@@ -18,18 +18,16 @@ export class RelationshipDetailsComponent implements OnInit {
   relationshipSideModalData: number[] = [0, 1, 2];
 
   public getImageUrl = (index: number) => {
+    const basePath = '/assets/images/';
     switch (index) {
       case 0:
-        return '/assets/images/user.svg';
+        return basePath + 'user.svg';
 
       case 1:
-        return '/assets/images/location.svg';
+        return basePath + 'location.svg';
 
       case 2:
-        return '/assets/images/contact.svg';
-
-      default:
-        return '';
+        return basePath + 'contact.svg';
     }
   };
 
@@ -43,21 +41,11 @@ export class RelationshipDetailsComponent implements OnInit {
 
       case 2:
         return 'pointofContact';
-
-      default:
-        return 'unknown';
     }
   };
 
-  public getClass = (status: string) => {
-    const statusValue = status && status.toLocaleLowerCase();
-    switch (statusValue) {
-      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
-        return 'relationship-details-need-price-file';
-
-      default:
-        return 'relationship-details-' + statusValue;
-    }
+  public getStatusColorClass = (status: string) => {
+    return 'relationship-details-' + status.replace(/\s/g, "").toLocaleLowerCase();
   };
 
   public getTranslation = (status: string) => {
@@ -73,9 +61,6 @@ export class RelationshipDetailsComponent implements OnInit {
 
       case ContractorStatusEnum.Rejected.toLocaleLowerCase():
         return 'rejected';
-
-      default:
-        return 'unknown';
     }
   };
 }

@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'manageContractors'">
+<div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <dx-drawer
     openedStateMode="overlap"
     position="right"
@@ -18,7 +18,7 @@
         <div fxLayout="row" fxLayoutGap="13px" class="side-drawer-header">
           <div fxFlex="85" fxLayoutAlign="start">
             <span class="header">
-              {{ t('contractorsListGrid.relationshipDetails') }}
+              {{ t('relationshipDetails') }}
             </span>
           </div>
           <div fxFlex="15" fxLayoutAlign="end">
@@ -29,7 +29,7 @@
       </div>
     </div>
     <div class="list-count">
-      {{ contractors.length }} {{ contractors.length > 1 ? t('contractorsListGrid.contractorRelationships') : t('contractorsListGrid.contractorRelationship') }}
+      {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
     </div>
     <div id="contractors-list-container" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
       <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>

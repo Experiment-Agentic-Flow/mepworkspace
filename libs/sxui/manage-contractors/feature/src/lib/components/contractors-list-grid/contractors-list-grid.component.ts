@@ -6,7 +6,6 @@ import { ContractorsListGridColumnDefinition } from './configuration/contractors
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
 import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
-import { RowClickEvent } from 'devextreme/ui/data_grid';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 
 @Component({
@@ -54,5 +53,13 @@ export class ContractorsListGridComponent implements OnInit {
     }
     this.isDrawerOpen = true;
     this.clickedRowData = this.contractors[e.rowIndex];
+  };
+
+  getTranslation = (count: number) => {
+    if (count > 1) {
+      return 'contractorRelationships';
+    } else {
+      return 'contractorRelationship';
+    }
   };
 }

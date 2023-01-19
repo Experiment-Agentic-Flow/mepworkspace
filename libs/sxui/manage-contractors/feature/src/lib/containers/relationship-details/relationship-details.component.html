@@ -15,7 +15,7 @@
               <div class="relationship-detail-value">
                 <mep-chip
                   text="{{ t(getTranslation(rowData?.status)) }}"
-                  [ngClass]="getClass(rowData?.status)"
+                  [ngClass]="getStatusColorClass(rowData.status)"
                   [showClearButton]="false"
                 ></mep-chip>
               </div>

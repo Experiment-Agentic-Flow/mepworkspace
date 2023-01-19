@@ -44,10 +44,6 @@ describe('ContractorsListGridComponent', () => {
       {
         status: ContractorStatusEnum.Rejected,
         expectedTranslation: 'rejected'
-      },
-      {
-        status: 'Unknown',
-        expectedTranslation: 'unknown',
       }
     ];
 
@@ -75,10 +71,6 @@ describe('ContractorsListGridComponent', () => {
       {
         index: 2,
         expectedTranslation: 'pointofContact'
-      },
-      {
-        index: 12,
-        expectedTranslation: 'unknown',
       }
     ];
 
@@ -95,18 +87,19 @@ describe('ContractorsListGridComponent', () => {
   });
 
   describe('getImageUrl', () => {
+    const basPath = '/assets/images/'
     const cases = [
       {
         index: 0,
-        expectedUrl: '/assets/images/user.svg'
+        expectedUrl: basPath + 'user.svg'
       },
       {
         index: 1,
-        expectedUrl: '/assets/images/location.svg'
+        expectedUrl: basPath + 'location.svg'
       },
       {
         index: 2,
-        expectedUrl: '/assets/images/contact.svg'
+        expectedUrl: basPath + 'contact.svg'
       }
     ];
 
@@ -134,7 +127,7 @@ describe('ContractorsListGridComponent', () => {
       },
       {
         status: ContractorStatusEnum.NeedPriceFile,
-        expectedClass: 'relationship-details-need-price-file'
+        expectedClass: 'relationship-details-needpricefile'
       },
       {
         status: ContractorStatusEnum.Rejected,
@@ -146,29 +139,11 @@ describe('ContractorsListGridComponent', () => {
       it(`should get the correct class for status ${testData.status}`, () => {
         const fixture = TestBed.createComponent(RelationshipDetailsComponent);
         const component = fixture.componentInstance;
-        spyOn(component, 'getClass').and.callThrough();
-        const result = component.getClass(testData.status);
+        spyOn(component, 'getStatusColorClass').and.callThrough();
+        const result = component.getStatusColorClass(testData.status);
 
         expect(result).toEqual(testData.expectedClass);
       });
     });
-  });
-
-  it('invalid status should display as Unknown', () => {
-    const fixture = TestBed.createComponent(RelationshipDetailsComponent);
-    const component = fixture.componentInstance;
-    spyOn(component, 'getTranslation').and.callThrough();
-    const result = component.getTranslation('None');
-
-    expect(result).toEqual('unknown');
-  });
-
-  it('invalid index should return empty url', () => {
-    const fixture = TestBed.createComponent(RelationshipDetailsComponent);
-    const component = fixture.componentInstance;
-    spyOn(component, 'getImageUrl').and.callThrough();
-    const result = component.getImageUrl(null);
-
-    expect(result).toEqual('');
   });
 });
