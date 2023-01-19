@@ -360,15 +360,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           } 
 
           if (entry.fieldName === nameof<Item>("keyQuantityType")) {
-            if (
-              this.itemRow.item instanceof EstimateItem &&
-              (this.itemRow.item.isAssemblyHeader ||
-                this.itemRow.item.isAssemblyFooter ||
-                this.itemRow.item.isAssemblyMember)
-            ) {
-              entry.nonEditable = true;
-            }
-
             value = "";
             if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
               const keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
