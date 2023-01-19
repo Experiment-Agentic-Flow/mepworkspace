@@ -51,19 +51,25 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     // connect viewchildren to array elements
     this.addElementsToTiles();
 
-    if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
-      this.initReportsInternal();
-    }
-    else {
       if (!this.lockPremium){
-        if(this.isChildCustomerSelected){
-          this.initReportsChild();
-        }
-        else{
-          this.initReportsExternal();
-        }
+        this.subscriptions.push(this.stateService.settingClaims.subscribe(
+          setting => {
+             if(!setting){
+              if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
+                this.initReportsInternal();
+              }
+              else {
+              if(this.isChildCustomerSelected){
+                this.initReportsChild();
+              }
+              else{
+                this.initReportsExternal();
+              }
+            }
+            }
+          }
+        ));
       }
-    }
   }
 
   ngOnInit(): void {

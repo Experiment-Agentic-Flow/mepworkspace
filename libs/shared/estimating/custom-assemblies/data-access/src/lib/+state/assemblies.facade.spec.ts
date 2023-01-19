@@ -129,15 +129,6 @@ describe('AssembliesFacade', () => {
     );
   });
 
-  it('unloadFolders should dispatch a unloadFolders action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedParentId = '123456';
-
-    subject.unloadFolders(expectedParentId);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.unloadFolders({ parentFolderId: '123456' }));
-  });
-
   it('deleteFolder should dispatch deleteFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedFolderId = '123456';

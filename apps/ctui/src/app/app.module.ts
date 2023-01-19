@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
@@ -111,7 +110,6 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     TranslocoLocaleModule.init(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
-    FlexLayoutModule,
     SharedLegacyUiModule,
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),

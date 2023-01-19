@@ -140,6 +140,10 @@ export class ProfileComponent implements OnInit {
   }
 
   public async profileSave() {
+    if(!this.isDirty()){
+      this.closeEvent.emit();
+      return;
+    }
     const userObj = new UserInformationWrapper();
     userObj.data = [];
     userObj.data.push(new UserInformationModel(this.profileForm.value.jobTitle, this.profileForm.value.phoneNumber));

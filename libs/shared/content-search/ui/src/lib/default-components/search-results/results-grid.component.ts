@@ -93,10 +93,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.searchResults = [...paddedResults];
   }
 
-  showPager() {
-    return this.gridTotalCount > this.pageSize;
-  }
-
   gridOptionChanged(event) {
     if (this.paginationMode === 'server') {
       if (event.fullName === 'paging.pageIndex') {
