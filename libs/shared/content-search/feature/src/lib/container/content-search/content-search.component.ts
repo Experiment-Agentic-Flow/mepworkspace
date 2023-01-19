@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
@@ -62,8 +62,16 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.keywordSearchSupported)
     );
 
-    this.showFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
-      map((provider) => provider.searchAdapter.filterCategoriesSupported)
+    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
+
+    this.showFilterPanel$ = combineLatest([
+      this.searchProviderFacade.selectedSearchProvider$,
+      this.isResultFilterPanelOpen$,
+    ]).pipe(
+      map(
+        ([provider, isResultFilterPanelOpen]) =>
+          provider.searchAdapter.filterCategoriesSupported && !isResultFilterPanelOpen
+      )
     );
 
     this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
@@ -77,8 +85,6 @@ export class ContentSearchComponent implements OnInit {
     this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
       map((filterCategories) => filterCategories?.length > 0)
     );
-
-    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
   }
 
   ngOnInit() {
