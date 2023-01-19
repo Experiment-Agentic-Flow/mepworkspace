@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { assigneeListModel, JobSummaryModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import jobsMockData from './../../assets/json/job-summary-mock-data.json';
 import assigneeMockData from './../../assets/json/assigneeList.json';
+import { combineLatest } from 'rxjs';
+import {  map, scan } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-job-management-summary',
@@ -14,10 +16,22 @@ export class JobManagementSummaryComponent implements OnInit {
   public jobMangement$: Observable<JobSummaryModel[]>;
   public assigneeList: assigneeListModel[];
   readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
+  public sortedColumn$ = new BehaviorSubject<string>('');
+  public getSorting: string;
+  public sortJobMangement$: Observable<JobSummaryModel[]>;
+
+  public sortDirection$ = this.sortedColumn$.pipe(
+    scan<string, {col: string, dir: string}>((sort, val) => {
+      return sort.col === val
+        ? { col: val, dir: sort.dir === 'desc' ? 'asc' : 'desc' }
+        : { col: val, dir: 'desc' }
+    }, {dir: 'desc', col: ''})
+  )
 
   constructor() {}
 
   ngOnInit(): void {
+    this.getSortingOrder();
     this.getJobs();
   }
 
@@ -25,9 +39,40 @@ export class JobManagementSummaryComponent implements OnInit {
   public getJobs() {
     this.jobMangement$ = of(jobsMockData);
     this.assigneeList = assigneeMockData;
+    this.loadJobs();
+  }
+
+  public loadJobs(){
+    this.sortJobMangement$ = combineLatest(this.jobMangement$, this.sortDirection$).pipe(
+      map(([list, sort]) => !sort.col ? list : this.sortByColumn(list, sort.col, sort.dir))
+    );
+  }
+
+  public getSortingOrder(){
+    this.sortDirection$.subscribe((res: any)=>{
+      this.getSorting = res.dir;
+    })
+  }
+
+  public sortByColumn(list: any, column: string, direction = 'desc'): any[] {
+    let sortedArray = (list).sort((a: any,b: any)=>{
+      if(a[column] > b[column]){
+        return (direction === 'desc') ? 1 : -1;
+      }
+      if(a[column] < b[column]){
+        return (direction === 'desc') ? -1 : 1;
+      }
+      return 0;
+    })
+    return sortedArray;
   }
 
   public subJobDropdown(row: any): void {
     row.hasSubJobs = !row.hasSubJobs;
   }
+
+  public sortOn(column: string) {
+    this.sortedColumn$.next(column);
+  }
+  
 }
