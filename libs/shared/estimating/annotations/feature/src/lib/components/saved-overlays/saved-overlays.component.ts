@@ -6,15 +6,9 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./saved-overlays.component.scss'],
 })
 export class SavedOverlaysComponent implements OnInit {
-  savedOverlays = [
-    {name: "Test 1", useAsBackground: false},
-    {name: "Test 2", useAsBackground: true}
-
-  ];
+  @Input() savedOverlays: []
   
   constructor() {
-
-
   }
 
   ngOnInit() {
