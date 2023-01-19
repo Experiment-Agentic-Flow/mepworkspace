@@ -5,7 +5,14 @@
   </div>
 
   <div class="list-container" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
-    <dx-list [dataSource]="savedOverlays">
+    <dx-list #savedOverlaysList
+      [dataSource]="savedOverlays"
+      (onSelectionChanged)="onSelectionChanged($event)"
+      [selectionMode]="single"
+      [activeStateEnabled]="true"
+      itemTemplate="item"
+      [(selectedItemKeys)]="selectedKeys"
+    >
       <div *dxTemplate="let item of 'item'">
         <div class="saved-overlay">
           <div>{{ item.name }}</div>
@@ -13,7 +20,8 @@
             id="showOutlineToggle"
             class="toggle-button"
             [value]="item.useAsBackground"
-            (toggleClicked)="useAsBackgroundClicked($event)"
+            (valueChanged)="useAsBackgroundClicked($event)"
+            (click)="onToggleClick($event)"
           >
           </mep-toggle-button>
         </div>
@@ -23,6 +31,7 @@
   <div class="buttonRow">
     <button
       id="deleteOverlayButton"
+      [disabled]="!selectedItem"
       class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
       (click)="deleteSelectedMatches()"
     ></button>
@@ -30,6 +39,7 @@
     <div class="text-buttons">
       <button 
         id="exportOverlayButton"
+        [disabled]="!selectedItem"
         class="t-button secondary-color overlay-buttons" 
         (click)="beginManualAlignment()">
         <span>{{ t('exportOverlay') }}</span>
