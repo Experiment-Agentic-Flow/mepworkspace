@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { HotkeyModule } from 'angular2-hotkeys';
@@ -15,7 +15,6 @@ import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-template/xng-breadcrumb-template.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -45,19 +44,5 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     AppMenuComponent,
     UserSettingsMenuComponent,
   ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
-      },
-      multi: true,
-    },
-  ],
 })
-export class SharedApplicationNavigationFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedApplicationNavigationFeatureModule {}
