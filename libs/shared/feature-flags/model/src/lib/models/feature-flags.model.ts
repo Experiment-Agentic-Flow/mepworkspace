@@ -74,7 +74,7 @@ export interface IFeatureToggle {
   TruEst_TopazDiscoveryDrilldowns: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
-  SX_DEV_CreateBom: boolean;
+  SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal : boolean;
 }
@@ -165,7 +165,7 @@ export class FeatureToggleData implements IFeatureToggle {
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
   TruEst_LC_RenderPdfOnCanvas: boolean;
-  SX_DEV_CreateBom: boolean;
+  SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal : boolean;
 }
@@ -256,7 +256,7 @@ export const initialFeatureData: FeatureToggleData = {
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
   TruEst_LC_RenderPdfOnCanvas: false,
-  SX_DEV_CreateBom: false,
+  SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
 };
