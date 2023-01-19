@@ -52,7 +52,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
     this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
-    this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBom));
+    this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
   }
 
   loadOrderSummariesByProjectId(projectId: string) {

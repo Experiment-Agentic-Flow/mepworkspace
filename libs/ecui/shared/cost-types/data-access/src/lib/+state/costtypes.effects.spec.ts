@@ -36,7 +36,7 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CosttypesState } from './costtypes.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { hot, cold } from 'jasmine-marbles';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready

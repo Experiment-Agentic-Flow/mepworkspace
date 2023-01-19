@@ -24,7 +24,7 @@ import {
 } from './units.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitService } from '../services/units.service';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { hot, cold } from 'jasmine-marbles';
 import { UnitDto } from '../models/dto/unit-dto';
