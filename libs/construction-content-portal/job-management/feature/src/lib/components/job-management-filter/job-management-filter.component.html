@@ -1,0 +1,22 @@
+<div class="dropdown-menu">
+  <div class="filter">
+      <div class="filter-property-groups">
+          <div>Property group</div>
+          <div class="filter-property-groups-items">
+              <div class="form-group">
+                  <div class="form-check" *ngFor="let item of filterItems; let i = index">
+                      <input [ngModel]="selectedIndex === i" type="checkbox" class="form-check-input" name="filter" [value]="item.name" (change)="changeSelection($event, i, item)"/>
+                        <label class="form-check-label" for="dropdownCheck">
+                          {{item.id ? item.name : item}}
+                        </label>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+  <div class="dropdown-divider"></div>
+  <div class="d-flex">
+      <div><button type="submit" class="btn btn-clear">Clear filters</button></div>
+      <div><button type="submit" class="btn btn-primary">Apply</button></div>
+  </div>
+</div>
