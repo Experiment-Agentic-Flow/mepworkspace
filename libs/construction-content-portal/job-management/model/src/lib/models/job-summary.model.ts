@@ -1,4 +1,4 @@
-import { subJobModel } from "./sub-job.model";
+import { SubJobModel } from "./sub-job.model";
 export interface JobSummaryModel {
   id: string;
   name: string;
@@ -7,5 +7,5 @@ export interface JobSummaryModel {
   priority: string;
   assignee: string;
   lastUpdated: string;
-  subJob?: subJobModel[]
+  subJob?: SubJobModel[]
 }

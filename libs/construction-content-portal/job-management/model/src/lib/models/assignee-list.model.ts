@@ -1,4 +1,4 @@
-export interface assigneeListModel {
+export interface AssigneeListModel {
   name: string;
   id: string
 }
