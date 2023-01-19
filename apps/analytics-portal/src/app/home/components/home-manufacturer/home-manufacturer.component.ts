@@ -54,7 +54,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       if (!this.lockPremium){
         this.subscriptions.push(this.stateService.settingClaims.subscribe(
           setting => {
-;            if(!setting){
+             if(!setting){
               if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
                 this.initReportsInternal();
               }

@@ -395,6 +395,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         },
         (error) => {
           this.showError = true;
+          this.stateService.hideModalProgress();
           console.error('Get Embed Report Error:', error);
         }
       ));
@@ -416,6 +417,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
         },
         (error) => {
           console.log(customerId);
+          this.stateService.hideModalProgress();
           this.showError = true;
           console.error('Get Embed Report Error:', error);
         }
@@ -436,6 +438,7 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           this.reportsService.resetEmbedToken(this.activeTab.element.nativeElement, this.activeTab.report);
         },
         (error) => {
+          this.stateService.hideModalProgress();
           this.showError = true;
           console.error('Get Embed Report Error:', error);
         }
