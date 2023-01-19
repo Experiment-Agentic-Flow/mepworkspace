@@ -2,13 +2,13 @@
     <form #jmsForm="ngForm" novalidate>
       <div class="container">
         <div class="job-management-header d-flex">
-            <h3 class="job-management-header__name">{{t('title')}}</h3>
-            <div class="job-management-header__search-filter">
+            <h3 class="job-management-header-name">{{t('title')}}</h3>
+            <div class="job-management-header-search-filter">
                 <div class="form-group">
                     <input class="form-control" id="Input1" placeholder="Search...">
                 </div>
             </div>
-            <div class="job-management-header__btns ml-auto">
+            <div class="job-management-header-btns ml-auto">
                 <button type="button" [disabled]="!jmsForm.form.dirty" class="btn btn-primary">{{t('save')}}</button>
                 <button type="submit" class="btn btn-primary">{{t('createJob')}}</button>
             </div>
@@ -94,7 +94,7 @@
               <td class="td6">{{job.lastUpdated | date: 'M/d/yy'}}</td>
             </tr>
             <ng-container *ngIf="job.hasSubJobs">
-              <tr class="expandable__rows" *ngFor="let subJob of job.subJob">
+              <tr class="expandable-rows" *ngFor="let subJob of job.subJob">
                 <td class="td1"><a>{{subJob.name}}</a>
                 <td class="td2">{{subJob.mfr}}</td>
                 <td class="td3">{{subJob.status}}</td>
