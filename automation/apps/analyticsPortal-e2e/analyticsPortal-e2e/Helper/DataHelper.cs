@@ -1,5 +1,7 @@
 using analyticsPortal_e2e.TestData;
+using Dynamitey.DynamicObjects;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.IO;
 using Xunit.Abstractions;
 
@@ -25,6 +27,79 @@ namespace analyticsPortal_e2e.Helper
       RoleDataRoot roledata = ReadRoleData();
       string result = roledata.Roles[role].GetType().GetProperty(settingRequested).GetValue(roledata.Roles[role], null).ToString();
       return result;
+    }
+
+    public ArrayDataRoot ReadArrayData()
+    {
+      var jsondata = File.ReadAllText(@"TestData/ArrayData.json");
+      ArrayDataRoot helpdata = JsonConvert.DeserializeObject<ArrayDataRoot>(jsondata);
+      return helpdata;
+    }
+
+    public List<string> GetHelpData(string role)
+    {
+      List<string> result;
+      ArrayDataRoot hdata = ReadArrayData();
+
+      switch (role)
+      {
+        case "Manufacturer":
+          result = hdata.HelpPageTitles.Manufacturer;
+          break;
+        case "Contractor":
+          result = hdata.HelpPageTitles.Contractor;
+          break;
+        case "InternalUser":
+          result = hdata.HelpPageTitles.Internaluser;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+    public List<string> GetHelpDataText(string role)
+    {
+      List<string> result2;
+      ArrayDataRoot hdata2 = ReadArrayData();
+
+      switch (role)
+      {
+        case "Manufacturer":
+          result2 = hdata2.HelpPageText.Manufacturer;
+          break;
+        case "Contractor":
+          result2 = hdata2.HelpPageText.Contractor;
+          break;
+        case "InternalUser":
+         result2 = hdata2.HelpPageText.Internaluser;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid");
+          result2 = new List<string>();
+          break;
+      }
+      return result2;
+    }
+
+    public List<string> GetModalText(string role)
+    {
+      List<string> result3;
+      ArrayDataRoot hdata3 = ReadArrayData();
+
+      switch (role)
+      {
+        case "ContactInformation":
+          result3 = hdata3.HelpPageModals.ContactInformation;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid");
+          result3 = new List<string>();
+          break;
+      }
+      return result3;
     }
   }
 }

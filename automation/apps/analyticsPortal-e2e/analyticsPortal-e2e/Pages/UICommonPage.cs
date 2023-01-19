@@ -40,31 +40,22 @@ namespace analyticsPortal_e2e.Pages
     private By _byLogoutButton = By.CssSelector("#logoutButton > a");
 
     private IWebElement menuButton => WebDriver.FindElement(_byMenuButton);
-    private IWebElement homeButton => WebDriver.FindElement(_byHomeButton);
-    private IWebElement reportsButton => WebDriver.FindElement(_byReportsButton);
-    private IWebElement contactsButton => WebDriver.FindElement(_byContactsButton);
-    private IWebElement alertsButton => WebDriver.FindElement(_byAlertsButton);
-    private IWebElement helpButton => WebDriver.FindElement(_byHelpButton);
-    private IWebElement profileButton => WebDriver.FindElement(_byProfileButton);
-    private IWebElement logoutButton => WebDriver.FindElement(_byLogoutButton);
-    private IWebElement emailAddress => WebDriver.FindElement(_byProfileEmailAddress);
-    private IWebElement myProfileCancelButton => WebDriver.FindElement(_byProfileCancelButton);
 
 
     // Methods to access elements
-    public void ClickHomeButton() => ActionsHelper.Click(homeButton);
-    public void ClickReportsButton() => ActionsHelper.Click(reportsButton);
-    public void ClickContactsButton() => ActionsHelper.Click(contactsButton);
-    public void ClickAlertsButton() => ActionsHelper.Click(alertsButton);
-    public void ClickHelpButton() => ActionsHelper.Click(helpButton);
-    public void ClickLogoutButton() => ActionsHelper.Click(logoutButton);
+    public void ClickHomeButton() => ActionsHelper.Click(_byHomeButton);
+    public void ClickReportsButton() => ActionsHelper.Click(_byReportsButton);
+    public void ClickContactsButton() => ActionsHelper.Click(_byContactsButton);
+    public void ClickAlertsButton() => ActionsHelper.Click(_byAlertsButton);
+    public void ClickHelpButton() => ActionsHelper.Click(_byHelpButton);
+    public void ClickLogoutButton() => ActionsHelper.Click(_byLogoutButton);
 
     public bool IsHomeButtonDisplayed()
     {
       bool isDisplayed;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(homeButton, Times.MINUTE);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byHomeButton, Times.MINUTE);
       }
       catch
       {
@@ -73,10 +64,10 @@ namespace analyticsPortal_e2e.Pages
       return isDisplayed;
     }
 
-    public void ClickMyProfile() => ActionsHelper.Click(profileButton);
-    public void PressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(profileButton, Keys.Escape);
-    public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(emailAddress, _byProfileEmailAddress);
-    public void ClickMyProfileCancelButton() => ActionsHelper.Click(myProfileCancelButton);
+    public void ClickMyProfile() => ActionsHelper.Click(_byProfileButton);
+    public void PressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(_byProfileButton, Keys.Escape);
+    public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(_byProfileEmailAddress);
+    public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byProfileCancelButton);
 
 
     public void MenuBtnClickableWait()
@@ -90,8 +81,8 @@ namespace analyticsPortal_e2e.Pages
       _waitHelper.WaitUntilElementToBeClickable(menuButton);
     }
 
-    public void clickTileMyProfile() => ActionsHelper.Click(profileButton);
-    private void pressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(profileButton, Keys.Escape);
+    public void clickTileMyProfile() => ActionsHelper.Click(_byProfileButton);
+    private void pressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(_byProfileButton, Keys.Escape);
 
   }
 }
