@@ -128,7 +128,7 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
-import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LabEqDbsFacade, LabEqDbsFacadeStub, LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -296,6 +296,7 @@ export async function estCompBeforeEachAsync() {
       WbsCreateComponent,
       EstimateWbsComponent,
       ChooseBoxComponent,
+      ChooseCrewComponent,
       ItemExplorerComponent,
       ItemFormItemRowComponent,
       ItemFormCostRowComponent,

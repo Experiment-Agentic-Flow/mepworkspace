@@ -100,11 +100,10 @@ export class ChooseCrewState {
         this.allDatabases = allDatabases ?? [];
         this.allRateTables = allRateTables ?? [];
         this.allRateTableMembers = allRateTableMembers ?? [];
-        this.allTrades = allTrades;
-        this.allCrews = allCrews;
+        this.allTrades = allTrades ?? [];
+        this.allCrews = allCrews ?? [];
 
-        this.selectedDatabase = this.allDatabases[0];
-        this.setSelectedDatabase(this.selectedDatabase);
+        this.setSelectedDatabase(this.allDatabases[0]);
         this.setSelectedRateTable(this.allRateTables[0]);
         this.setSelectedColumn(this.selectedRateTable?.baseRateColumns[0]);
 
@@ -113,15 +112,15 @@ export class ChooseCrewState {
 
     setSelectedDatabase(database: LabEqDbDto) {
         this.selectedDatabase = database;
-        this.crews = undefined;
-        this.rateTables = undefined;
+        this.crews = [];
+        this.rateTables = [];
 
         if (database) {
             this.crews = this.allCrews.filter(crew => crew.databaseId === this.selectedDatabase.id);
             this.rateTables = this.allRateTables.filter(rateTable => rateTable.databaseId === database.id);
         }
 
-        if (this.selectedCrew && this.crews) {
+        if (this.selectedCrew && this.crews?.length) {
             //see if the selected crew is in the new database
             const foundCrew = this.crews.find(crew => crew.code === this.selectedCrew.code);
             if (foundCrew) {
@@ -133,7 +132,7 @@ export class ChooseCrewState {
             this.selectedCrew = undefined;
         }
 
-        if (this.selectedRateTable && this.rateTables) {
+        if (this.selectedRateTable && this.rateTables?.length) {
             //see if the selected rate table and column is in the new database
             const foundRateTable = this.rateTables.find(table => table.name === this.selectedRateTable.name);
             if (foundRateTable && foundRateTable.baseRateColumns) {
@@ -150,12 +149,12 @@ export class ChooseCrewState {
                 this.rateTableColumns = this.selectedRateTable.baseRateColumns;
             } else {
                 this.selectedRateTable = undefined;
-                this.rateTableColumns = undefined;
+                this.rateTableColumns = [];
                 this.selectedColumn = undefined;
             }
         } else  {
             this.selectedRateTable = undefined;
-            this.rateTableColumns = undefined;
+            this.rateTableColumns = [];
             this.selectedColumn = undefined;
         }
 
@@ -181,7 +180,7 @@ export class ChooseCrewState {
     }
 
     setSelectedRateTable(rateTable: LabEqRateTableDto) {
-        if (rateTable && this.rateTables) {
+        if (rateTable && this.rateTables?.length) {
             // validate the rate table
             const found = this.rateTables.find(rt => rt.id === rateTable.id);
 
@@ -209,7 +208,7 @@ export class ChooseCrewState {
         if (this.selectedRateTable) {
             this.rateTableColumns = this.selectedRateTable.baseRateColumns;
         } else {
-            this.rateTableColumns = undefined;
+            this.rateTableColumns = [];
         }
 
 

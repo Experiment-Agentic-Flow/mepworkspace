@@ -90,6 +90,7 @@ import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/d
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -262,10 +263,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private readonly _snackbarService: SnackbarService,
     private costLibraryFacade: CostLibrariesFacade,
     private labEqDbsFacade: LabEqDbsFacade,
-    private labEqDatabaseService:  DatabaseService,
-    private labEqTradeService:  LabEqTradeService,
-    private labEqCrewService:  CrewService,
-    private labEqRateTableService:  RateTableService,
+    private labEqDataLoader: LabEqDataLoader,
   ) {
     this.library = new LibraryDataVM();
 
@@ -337,16 +335,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
-      //labEqDatabases: this.labEqDbsFacade.databases$,
-      //this.labEqDbsFacade.allTrades$,
-      //labEqCrews: this.labEqDbsFacade.allCrews$,
-      //labEqRateTables: this.labEqDbsFacade.allRateTables$,
-      //labEqRateTableMembers: this.labEqDbsFacade.allRateTableMembers$      
-      labEqDatabases: this.labEqDatabaseService.getRateTableDbs(),
-      labEqTrades: this.labEqTradeService.getAllTrades(),
-      labEqCrews: this.labEqCrewService.getAllCrews(),
-      labEqRateTables: this.labEqRateTableService.getAllRateTables(),
-      labEqRateTableMembers: this.labEqRateTableService.getAllRateTableMembers(),  
+      labEqData: this.labEqDataLoader.loadAll()   
     })
       .pipe(
         catchError((error) => {
@@ -371,11 +360,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           units,
           formulas,
           assemblies,
-          labEqDatabases,
-          labEqCrews,
-          labEqRateTables,
-          labEqRateTableMembers
+          labEqData,
         }) => {
+          const labEqDatabases = labEqData.databases;
+          //const labEqTrades = labEqData.trades;
+          const labEqCrews = labEqData.crews;
+          const labEqRateTables = labEqData.rateTables;
+          //const labEqRateTableMembers = labEqData.rateTableMembers;
           const laborDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Labor).map(db => db.id);
           const equipmentDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
           const laborRateTables = labEqRateTables.filter(rt => laborDatabaseIds.includes(rt.databaseId));
