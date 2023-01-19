@@ -7,13 +7,13 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
-import { MockComponent, MockDirective, MockProvider, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { EMPTY, of } from 'rxjs';
 import { LeftNavigationComponent } from './../../components/left-navigation/left-navigation.component';
@@ -118,13 +118,6 @@ describe('LayoutComponent', () => {
         },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        {
-          provide: NAVIGATION_STATE_SERVICE,
-          useFactory: () =>
-            MockProvider(NAVIGATION_STATE_SERVICE, {
-              featureDevBreadcrumbs$: EMPTY,
-            }),
-        },
       ],
     }).compileComponents();
   });
@@ -272,9 +265,7 @@ describe('LayoutComponent', () => {
   });
 
   it('should show breadcrumbs when featureDevBreadcrumbs$ is true', () => {
-    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
+    subject.featureDevBreadcrumbs = true;
     fixture.detectChanges();
 
     const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb')).nativeElement;
@@ -283,9 +274,7 @@ describe('LayoutComponent', () => {
   });
 
   it('should not show breadcrumbs when featureDevBreadcrumbs$ is false', () => {
-    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.featureDevBreadcrumbs$ = of(false);
-
+    subject.featureDevBreadcrumbs = false;
     fixture.detectChanges();
 
     const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb'));

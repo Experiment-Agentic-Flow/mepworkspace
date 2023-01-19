@@ -96,7 +96,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
 
     const breadcrumbText = fixture.debugElement.query(By.css('.last-breadcrumb')).nativeElement.innerText;
 
-    expect(breadcrumbText).toEqual('en.sharedApplicationNavigation.breadcrumb.projects');
+    expect(breadcrumbText).toEqual('en.breadcrumb.projects');
   });
 
   it('breadcrumbNavigateTo should call router navigate', () => {

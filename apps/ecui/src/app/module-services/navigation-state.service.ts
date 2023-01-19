@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
