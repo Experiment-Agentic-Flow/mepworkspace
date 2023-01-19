@@ -33,23 +33,23 @@ export class ContractorsListGridComponent implements OnInit {
   ngOnInit() {
     this.manageContractorsTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
-    });  
+    });
   }
 
   setupGridOptions(): void {
-      this.gridOptions = this.gridConfig.getGridOptions();
-      this.gridOptions.editing!.mode = 'cell';
-      this.gridOptions.wordWrapEnabled = true;
-      this.gridOptions.height = '100%';
-      this.gridOptions.width = '100%';
-      this.gridOptions.scrolling!.showScrollbar = 'onHover';
-      this.gridOptions.onCellClick = this.onCellClick;
-      this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
-      this.gridOptions.dataSource = this.contractors;
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.editing!.mode = 'cell';
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.height = '100%';
+    this.gridOptions.width = '100%';
+    this.gridOptions.scrolling!.showScrollbar = 'onHover';
+    this.gridOptions.onCellClick = this.onCellClick;
+    this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
+    this.gridOptions.dataSource = this.contractors;
   }
 
   onCellClick = (e: CellClickEvent) => {
-    if(e.columnIndex === 5 || e.columnIndex === 8) {
+    if (e.rowType === 'header' || e.columnIndex === 5 || e.columnIndex === 8) {
       return;
     }
     this.isDrawerOpen = true;

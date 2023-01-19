@@ -28,7 +28,38 @@
     border-radius: 2px;
     padding: 5px 13px;
   }
+  .username-outer-wrapper {
+    margin-bottom: 10px;
+  }
+  .company-details{
+    margin: 16px
+  }
 }
-:host ::ng-deep .scroll-view-wrapper{
-  border-top: 1px solid #CBCDD6;
+
+:host ::ng-deep .scroll-view-wrapper {
+  border-top: 1px solid #cbcdd6;
+}
+
+:host ::ng-deep .relationship-details-approved .colored-chip {
+  color: #006638 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+}
+
+:host ::ng-deep .relationship-details-pending .colored-chip {
+  color: #e49325 !important;
+  background-color: #fff5e4 !important;
+  border-color: #fff5e4 !important;
+}
+
+:host ::ng-deep .relationship-details-need-price-file .colored-chip {
+  color: #252a2e !important;
+  background-color: #cbcdd6 !important;
+  border-color: #cbcdd6 !important;
+}
+
+:host ::ng-deep .relationship-details-rejected .colored-chip {
+  color: #ab1f26 !important;
+  background-color: #fbd4d7 !important;
+  border-color: #fbd4d7 !important;
 }

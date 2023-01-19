@@ -122,67 +122,34 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-  describe('getTextColor', () => {
+  describe('getClass', () => {
    const cases = [
       {
         status: ContractorStatusEnum.Approved,
-        expectedTextColor: '#006638'
+        expectedClass: 'relationship-details-approved'
       },
       {
         status: ContractorStatusEnum.Pending,
-        expectedTextColor: '#e49325'
+        expectedClass: 'relationship-details-pending'
       },
       {
         status: ContractorStatusEnum.NeedPriceFile,
-        expectedTextColor: '#252a2e'
+        expectedClass: 'relationship-details-need-price-file'
       },
       {
         status: ContractorStatusEnum.Rejected,
-        expectedTextColor: '#ab1f26'
+        expectedClass: 'relationship-details-rejected'
       },
     ];
 
     cases.forEach((testData) => {
-      it(`should display the correct text color for status ${testData.status}`, () => {
+      it(`should get the correct class for status ${testData.status}`, () => {
         const fixture = TestBed.createComponent(RelationshipDetailsComponent);
         const component = fixture.componentInstance;
-        spyOn(component, 'getTextColor').and.callThrough();
-        const result = component.getTextColor(testData.status);
+        spyOn(component, 'getClass').and.callThrough();
+        const result = component.getClass(testData.status);
 
-        expect(result).toEqual(testData.expectedTextColor);
-      });
-    });
-  });
-
-  describe('getColor', () => {
-   const cases = [
-          {
-            status: ContractorStatusEnum.Approved,
-            expectedColor: '#e0eccf'
-          },
-          {
-            status: ContractorStatusEnum.Pending,
-            expectedColor: '#fff5e4'
-          },
-          {
-            status: ContractorStatusEnum.NeedPriceFile,
-            expectedColor: '#cbcdd6'
-          },
-          {
-            status: ContractorStatusEnum.Rejected,
-            expectedColor: '#fbd4d7'
-    
-          },
-        ];
-
-    cases.forEach((testData) => {
-      it(`should display the correct border color for status ${testData.status}`, () => {
-        const fixture = TestBed.createComponent(RelationshipDetailsComponent);
-        const component = fixture.componentInstance;
-        spyOn(component, 'getColor').and.callThrough();
-        const result = component.getColor(testData.status);
-
-        expect(result).toEqual(testData.expectedColor);
+        expect(result).toEqual(testData.expectedClass);
       });
     });
   });
