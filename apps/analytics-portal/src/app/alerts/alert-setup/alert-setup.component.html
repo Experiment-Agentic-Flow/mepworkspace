@@ -113,7 +113,7 @@
               </div>
                 <div class="searches-page" *ngIf="searchSelection">
                   <div class="form-group">
-                    <p>Regional Filters</p>
+                    <p style="margin-bottom:0">Regional Filters</p>
                     <label for="region-state" class="regional"> State(s)</label>
                     <div class="regional">
                       <ng-select
@@ -201,7 +201,7 @@
                             [ngModelOptions]="{ standalone : true }"/> {{item.countyName}}
                           </ng-template>
                       </ng-select>
-                      <div></div>
+                      <p></p>
                     </div>
                       <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
@@ -259,7 +259,6 @@
                   </div>
                 </div>
             </div>
-            <button class="btn btn-outline-dark" (click)="regionsLogger()">Check</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
             <button class="btn btn-primary next-button" [disabled]="disableFilterSelection()" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
