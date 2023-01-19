@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaService } from './formula.service';
 import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 
 const config: CostLibraryConfig = <any>{ formulaURI: 'https://dev-formulaTest' };
 

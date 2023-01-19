@@ -34,6 +34,7 @@ namespace liveCount_e2e.Helper
     public void LaunchDebugToolsAndSetDrawMode(string takeoffMode)
     {
       _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _debugToolsSidePanelPage.ClearTakeoffIdField();
       _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
       _debugToolsSidePanelPage.ClickTakeoffModeDropdown();
       _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
