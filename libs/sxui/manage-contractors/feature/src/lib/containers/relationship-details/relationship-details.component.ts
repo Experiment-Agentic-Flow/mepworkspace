@@ -2,20 +2,6 @@ import { Component, Input, OnInit } from '@angular/core';
 import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 
-enum TextColor {
-  Approved = '#006638',
-  Pending = '#e49325',
-  NeedPriceFile = '#252a2e',
-  Rejected = '#ab1f26',
-}
-
-enum BorderColor {
-  Approved = '#e0eccf',
-  Pending = '#fff5e4',
-  NeedPriceFile = '#cbcdd6',
-  Rejected = '#fbd4d7',
-}
-
 @Component({
   selector: 'mep-sxui-contractors-relationship-details',
   templateUrl: './relationship-details.component.html',
@@ -29,10 +15,10 @@ export class RelationshipDetailsComponent implements OnInit {
 
   ngOnInit() {}
 
-  relationshipSideModalData: number[] = [0,1,2];
+  relationshipSideModalData: number[] = [0, 1, 2];
 
   public getImageUrl = (index: number) => {
-    switch(index) {
+    switch (index) {
       case 0:
         return '/assets/images/user.svg';
 
@@ -44,11 +30,11 @@ export class RelationshipDetailsComponent implements OnInit {
 
       default:
         return '';
-    };
+    }
   };
 
   public getAccordianHeaderTranslation = (index: number) => {
-    switch(index) {
+    switch (index) {
       case 0:
         return 'contractorDetails';
 
@@ -60,11 +46,22 @@ export class RelationshipDetailsComponent implements OnInit {
 
       default:
         return 'unknown';
-    };
+    }
+  };
+
+  public getClass = (status: string) => {
+    const statusValue = status && status.toLocaleLowerCase();
+    switch (statusValue) {
+      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
+        return 'relationship-details-need-price-file';
+
+      default:
+        return 'relationship-details-' + statusValue;
+    }
   };
 
   public getTranslation = (status: string) => {
-    switch(status && status.toLocaleLowerCase()) {
+    switch (status && status.toLocaleLowerCase()) {
       case ContractorStatusEnum.Approved.toLocaleLowerCase():
         return 'approved';
 
@@ -79,38 +76,6 @@ export class RelationshipDetailsComponent implements OnInit {
 
       default:
         return 'unknown';
-    };
-  };
-
-  public getTextColor = (status: string) => {
-    switch(status && status.toLocaleLowerCase()) {
-      case ContractorStatusEnum.Approved.toLocaleLowerCase():
-        return TextColor.Approved;
-
-      case ContractorStatusEnum.Pending.toLocaleLowerCase():
-        return TextColor.Pending;
-
-      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
-        return TextColor.NeedPriceFile;
-
-      case ContractorStatusEnum.Rejected.toLocaleLowerCase():
-        return TextColor.Rejected;
-    };
-  };
-
-  public getColor = (status: string) => {
-    switch(status && status.toLocaleLowerCase()) {
-      case ContractorStatusEnum.Approved.toLocaleLowerCase():
-        return BorderColor.Approved;
-
-      case ContractorStatusEnum.Pending.toLocaleLowerCase():
-        return BorderColor.Pending;
-
-      case ContractorStatusEnum.NeedPriceFile.toLocaleLowerCase():
-        return BorderColor.NeedPriceFile;
-
-      case ContractorStatusEnum.Rejected.toLocaleLowerCase():
-        return BorderColor.Rejected;
-    };
+    }
   };
 }
