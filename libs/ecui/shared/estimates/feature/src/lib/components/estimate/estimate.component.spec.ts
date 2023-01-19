@@ -1755,22 +1755,15 @@ describe('EstimateComponent', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
     spyOn(component, 'sendMessage');
-    const fieldWasChangedTrackableChangeSpy = spyOn(
-      component.transition.estimateViewRecManager,
-      'fieldWasChangedTrackableChange'
-    );
+    spyOn(component.transition.estimateViewRecManager, 'fieldWasChangedTrackableChange');
     getActiveViewRecSpy.and.returnValue(estimateItem);
 
     const stateService = TestBed.inject(StateService);
     const unlinkTakeoffsSpy = spyOn(stateService, 'unlinkTakeoffs');
     const expectedResult = { takeoffId: estimateItem.takeoffId, groupId: canvasLink.annotationId };
 
-    let result: EstimateItem[] = [];
-    result = new Array<EstimateItem>();
-    result[0] = new EstimateItem(estimate, '1');
-    result[0].canvasLinks = { [canvasLink.variableName]: canvasLink };
     const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getByAnnotationId').and.returnValue(of(result) as any);
+    spyOn(eiSvc, 'canUnlinkAnnotation').and.returnValue(of(true));
 
     component.onLinkingAnnotationToVariable(value);
 
