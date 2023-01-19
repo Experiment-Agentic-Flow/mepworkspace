@@ -422,6 +422,15 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const oldValue = row.labEqItem[fieldName];
     const newValue = event.newValue.trim();
 
+    if((row.hasCodeField && row.codeLogic.hasError) || row.nameLogic.hasError) {
+      return;
+    }
+
+    if(event.fieldName == FieldPath.nameof<LabEqItemRow>("code") && row.nameLogic.hasValue) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("name")]= row.nameLogic.value;
+    } else if((event.fieldName == FieldPath.nameof<LabEqItemRow>("name") && row.codeLogic.hasValue)) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("code")]= row.codeLogic.value;
+    }
     row.labEqItem[fieldName] = newValue;
 
     // catch the case where user entered a name but did not enter a code
