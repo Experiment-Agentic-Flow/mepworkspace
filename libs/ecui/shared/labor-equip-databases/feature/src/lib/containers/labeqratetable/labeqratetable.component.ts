@@ -109,6 +109,7 @@ import {
   TradePieceListCheckBox,
   TradePieceListCheckBoxChange
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { runInThisContext } from "vm";
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
@@ -329,8 +330,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     );
     
     this.viewRecManager.updateRateTableMember = (row: LabEqRateTableMemberRow) => {
-      if (this.labEqDbsFacade)
-        this.labEqDbsFacade.updateRateTableMember(row.memberDto);
+      if (this.labEqDbsFacade) {
+        if ( ! row.isNewItem) {
+          this.labEqDbsFacade.updateRateTableMember(row.memberDto);
+        } else {
+          this.labEqDbsFacade.createRateTableMembers(row.memberDto);
+          row.isNewItem = false;
+        }
+      }
     }
 
     this.viewState.viewRecManager = this.viewRecManager;
@@ -602,7 +609,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   createTotalRateColumnInfo(index: number, baseRateColumnName: string): ViewColumnInfo {
     const fieldName =
-      FieldPath.nameof<LabEqRateTableMemberRow>("baseRates") +
+      FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") +
       "[" +
       index +
       "]." +
@@ -618,7 +625,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   createBaseRateColumnInfo(index: number, baseRateColumnName?: string): ViewColumnInfo {
     const fieldName =
-      FieldPath.nameof<LabEqRateTableMemberRow>("baseRates") +
+      FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") +
       "[" +
       index +
       "]." +
@@ -632,7 +639,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   createUserRateColumnInfo(index: number, userRateColumnName?: string): ViewColumnInfo {
     const fieldName =
-      FieldPath.nameof<LabEqRateTableMemberRow>("userRates") +
+      FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates") +
       "[" +
       index +
       "]." +
@@ -794,43 +801,35 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   acquireAllData(labEqRateTableId: string) {
-    //this.acquireAllMockData(labEqRateTableId);
-    //return;
-
     this.rateTableIsLoading = true;
-    this.labEqDbsFacade.loadAllRateTableMembers(labEqRateTableId);
 
-    forkJoin([this.labEqDbsFacade.databases$.pipe(take(1)), this.labEqDbsFacade.allTrades$.pipe(take(1)), this.labEqDbsFacade.allRateTables$.pipe(take(1)), this.labEqDbsFacade.allRateTableMembers$.pipe(take(1))]).subscribe(results => {
-      let allDatabases = results[0];
-      let allTrades = results[1];
-      let allRateTables = results[2];
-      let allRateTableMembers = results[3];
-      
-      this.loadRateTableData(labEqRateTableId, allDatabases, allRateTables, allRateTableMembers, allTrades)
-    }, 
-    error => {
-      console.log("LabEqRateTableComponent forkJoin failed: " + JSON.stringify(error));
-      this.loadRateTableData(labEqRateTableId, [], [], [], []);
+    this.labEqDbsFacade.allRateTables$.pipe(take(1)).subscribe(allRateTables => {
+      let rateTable = allRateTables.firstOrDefault(dto => dto.id == labEqRateTableId);
+      if (rateTable && rateTable.databaseId) {
+        this.labEqDbsFacade.setSelectedDbId(rateTable.databaseId);
+        this.labEqDbsFacade.setSelectedRateTableId(labEqRateTableId);
 
-      this.rateTableIsLoading = false;
+        forkJoin([this.labEqDbsFacade.databases$.pipe(take(1)), this.labEqDbsFacade.allTrades$.pipe(take(1)), this.labEqDbsFacade.allRateTableMembers$.pipe(take(1))]).subscribe(results => {
+          let allDatabases = results[0];
+          let allTrades = results[1];
+          let allRateTableMembers = results[2];
+          
+          let database = allDatabases ? allDatabases.firstOrDefault(dto => dto.id == rateTable.databaseId) : undefined;
+
+          this.loadRateTableData(rateTable, database, allRateTables, allRateTableMembers, allTrades);
+
+          this.rateTableIsLoading = false;
+        }, 
+        error => {
+          console.log("LabEqRateTableComponent forkJoin failed: " + JSON.stringify(error));
+          this.loadRateTableData(undefined, undefined, [], [], []);
+
+          this.rateTableIsLoading = false;
+        });
+      }
     });
   }      
-/*
-  acquireAllMockData(labEqRateTableId: string) {
 
-    this.rateTableIsLoading = true;
-    this.labEqDbsFacade.loadAllRateTableMembers(labEqRateTableId);
-
-    let allDatabases = MockLabEqDbDto.getMockDbs();
-    let allTrades = MockLabEqTradeDto.getMockTrades();
-    let allRateTables = MockLabEqRateTableDto.getMockRateTables();
-    let allRateTableMembers = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-      
-    this.loadRateTableData(labEqRateTableId, allDatabases, allRateTables, allRateTableMembers, allTrades)
-
-    this.rateTableIsLoading = false;
-  }      
-*/
   setupInitialRateColumns(rateTableDto: LabEqRateTableDto, labEqType: LabEqType) {
     let prefix = "labEqRateTable."; 
     let key = prefix + ((labEqType === LabEqType.Equipment) ? "defaultEquipmentBaseRateColumnName" : "defaultLaborBaseRateColumnName");  
@@ -844,22 +843,20 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     rateTableDto.userRateColumns = [ ur ];
   }
 
-  loadRateTableData(labEqRateTableId: string, allDatabaseDtos: LabEqDbDto[], allRateTableDtos: LabEqRateTableDto[], allRateTableMemberDtos: LabEqRateTableMemberDto[], allTradeDtos: LabEqTradeDto[]) {
+  loadRateTableData(rateTableDto: LabEqRateTableDto, labEqDatabase: LabEqDbDto, allRateTableDtos: LabEqRateTableDto[], allRateTableMemberDtos: LabEqRateTableMemberDto[], allTradeDtos: LabEqTradeDto[]) {
     this.allLabEqTradeDtos = [];
     this.allRateTableMemberDtos = [];
     this.allLabEqRateTableDtos = allRateTableDtos;
     
-    const rateTableDto = this.allLabEqRateTableDtos.firstOrDefault(rt => rt.id === labEqRateTableId);
-    
-    if (rateTableDto) {
-      const labEqDatabase = allDatabaseDtos.firstOrDefault(dto => dto.id === rateTableDto.databaseId);
+    if (rateTableDto && labEqDatabase) {
       this.allLabEqRateTableDtos = allRateTableDtos.filter(dto => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos.filter(t => t.databaseId === rateTableDto.databaseId);
-      this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === labEqRateTableId);
+      this.allRateTableMemberDtos = allRateTableMemberDtos.filter(rtm => rtm.rateTableId === rateTableDto.id);
       
       if (rateTableDto.baseRateColumns == undefined && rateTableDto.userRateColumns == undefined) {
         this.setupInitialRateColumns(rateTableDto, labEqDatabase.type);
       }
+
       this.labEqRateTable = new LabEqRateTable(rateTableDto, labEqDatabase ? labEqDatabase.name : "", labEqDatabase ? labEqDatabase.type : LabEqType.Labor);
     } else {
       this.disabled = true;
@@ -875,7 +872,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.tradeCheckboxes = this.allLabEqTradeDtos.map(trade => new TradePieceListCheckBox(trade));
 
     this.tableListlogic.comboBoxSource = this.allLabEqRateTableDtos;
-    this.tableListlogic.comboBoxSelectedId = labEqRateTableId;
+    this.tableListlogic.comboBoxSelectedId = rateTableDto.id;
 
     if (!this.labEqRateTable.labEqRateTableDto.baseRateColumns) {
       this.labEqRateTable.labEqRateTableDto.baseRateColumns = [new BaseRateColumn()];
@@ -910,8 +907,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     });
 
     this.viewRecManager.viewRecParent = this.labEqRateTable;
-
-    this.rateTableIsLoading = false;
 
     this.gotLaborRateTableData();
   }
@@ -1235,9 +1230,11 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   addBaseRateColumn() {
-    if (!this.labEqRateTable.baseRateColumns) this.labEqRateTable.baseRateColumns = [];
+    if (!this.labEqRateTable.baseRateColumns) 
+      this.labEqRateTable.baseRateColumns = [];
 
-    if (!this.labEqRateTable.userRateColumns) this.labEqRateTable.userRateColumns = [];
+    if (!this.labEqRateTable.userRateColumns) 
+      this.labEqRateTable.userRateColumns = [];
 
     const br = new BaseRateColumn();
     const index = this.labEqRateTable.baseRateColumns.length;
@@ -1255,11 +1252,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.viewState.columnsChanged(true);
     this.initializePanelRows(this.labEqRateTable);
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
   }
 
   addUserRateColumn() {
     const ur = new UserRateColumn();
-    if (!this.labEqRateTable.userRateColumns) this.labEqRateTable.userRateColumns = [];
+    if (!this.labEqRateTable.userRateColumns) 
+      this.labEqRateTable.userRateColumns = [];
 
     const index = this.labEqRateTable.userRateColumns.length;
     ur.name = this.defaultColumnDisplayName("userRate", index);
@@ -1271,6 +1270,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.viewState.columnsChanged(true);
     this.initializePanelRows(this.labEqRateTable);
+
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
   }
 
   onTradeChecked(change: TradePieceListCheckBoxChange) {
@@ -1669,7 +1670,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
     this.labEqRateTable.baseRateColumns.removeAtIndex(index);
     this.labEqRateTable.memberRows.forEach((memberRow) => {
-      memberRow.baseRates.removeAtIndex(index);
+      memberRow.memberBaseRates.removeAtIndex(index);
     });
 
     //this.labEqDbsFacade.removeRateTableBaseRateColumn(this.labEqRateTable.id, index);
@@ -1704,7 +1705,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.viewState.updateColumns(this.viewState.columns);
 
-      // TODO save change
+      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
     }
   }
 
@@ -1723,7 +1724,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
     this.labEqRateTable.userRateColumns.removeAtIndex(index);
     this.labEqRateTable.memberRows.forEach((memberRow) => {
-      memberRow.userRates.removeAtIndex(index);
+      memberRow.memberUserRates.removeAtIndex(index);
     });
 
     //this.labEqDbsFacade.removeRateTableUserRateColumn(this.labEqRateTable.id, index);
@@ -1750,7 +1751,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       this.viewState.updateColumns(this.viewState.columns);
 
-      // TODO save change
+      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
     }
   }
 
