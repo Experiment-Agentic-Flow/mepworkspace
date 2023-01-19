@@ -7,7 +7,7 @@ import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
 import { EstimatesConfig } from '../config/estimate.config';
-import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 

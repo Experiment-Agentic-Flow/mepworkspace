@@ -302,7 +302,7 @@ describe('Service: ProjectsSharedStateService', () => {
     [true, false].forEach((value) =>
     it(`should provide value (${value}) based on feature flag`, () => {
       const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-      licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBom: value } });
+      licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
       const subject = TestBed.inject(ProcurementProjectsStateService);
       expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value}));
     }))
