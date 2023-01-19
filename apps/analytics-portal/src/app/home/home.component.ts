@@ -17,6 +17,7 @@
 */
 
 import { Component, OnInit, HostBinding, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
@@ -38,13 +39,28 @@ export class HomeComponent implements OnInit, OnDestroy {
   constructor(
     public stateService: StateService,
     public customerService: CustomerService,
-    public toastService: ToastService) {
+    public toastService: ToastService,
+    private router: Router) {
   }
 
   ngOnInit() {
     this.customerRole = this.customerService.getCustomerRoleFromString(this.stateService.effectiveRole);
     this.showDefaultHome = this.customerRole !== CustomerRole.manufacturer;
     this.showManufacturerHome = this.customerRole === CustomerRole.manufacturer;
+    //reload after claims set if needed
+    this.subscriptions.push(this.stateService.settingClaims.subscribe(
+      s => {
+        if(!s){
+          if(this.customerRole !== this.customerService
+            .getCustomerRoleFromString(this.stateService.effectiveRole)){
+              const currentLocation = this.router.url;
+              this.router.navigateByUrl('/dummy', { skipLocationChange: true }).then(() => {
+                this.router.navigate([currentLocation]);
+              });
+          }
+        }
+      }
+    ));
   }
 
   ngOnDestroy(): void {
