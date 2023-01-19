@@ -61,7 +61,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -714,7 +714,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onCompareDrawingClicked', () => {
     it('Should call showDrawingCompareDrawingListDialog', () => {
-      spyOn(component,"showDrawingCompareDrawingListDialog");
+      spyOn(component, 'showDrawingCompareDrawingListDialog');
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
@@ -1661,8 +1661,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' }, ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' } },
-          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' }
+          drawings: {
+            ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
+            ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
+          },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
         };
 
         component.ngOnInit();
@@ -1912,9 +1915,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-   
-
-    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {   
+    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
@@ -1992,6 +1993,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.cancelDrawingCompareDialog();
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
+      expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
 
     it('should start comparison of drawings', fakeAsync(() => {
