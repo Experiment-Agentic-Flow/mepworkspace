@@ -13,7 +13,7 @@ import { LabEqDbsFacade } from './labeqdb.facade';
 import { RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbUpdateError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, reducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';

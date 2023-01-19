@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChild, Output, EventEmitter } from '@angular/core';
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';

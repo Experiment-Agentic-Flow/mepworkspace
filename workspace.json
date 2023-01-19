@@ -35,7 +35,6 @@
     "ecui-shared-units-feature": "libs/ecui/shared/units/feature",
     "ecui-shared-work-breakdown-structures-data-access": "libs/ecui/shared/work-breakdown-structures/data-access",
     "ecui-shared-work-breakdown-structures-feature": "libs/ecui/shared/work-breakdown-structures/feature",
-    "ecui-twine-persist": "libs/ecui/twine-persist",
     "ecui-ui-common": "libs/ecui/ui-common",
     "ecui-utils-common": "libs/ecui/utils-common",
     "elementselector": "apps/elementselector",
