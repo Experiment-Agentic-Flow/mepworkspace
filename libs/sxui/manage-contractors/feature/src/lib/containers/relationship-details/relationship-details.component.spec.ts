@@ -5,11 +5,29 @@ import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorStatusEnum, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 
-describe('ContractorsListGridComponent', () => {
+describe('RelationshipDetailsComponent', () => {
   let component: RelationshipDetailsComponent;
   let fixture: ComponentFixture<RelationshipDetailsComponent>;
+
+  const mockContractorList = {
+    branch: "TSC",
+    address: "San Diego CA9",
+    contractorName: "TSC IAN JOSLIN",
+    user: "Kelly Test",
+    companyAddress: "San Diego CA",
+    status: "Approved",
+    priceColumn: "Price",
+    companyCode: 5535,
+    accountNumber: 83473873334,
+    contractorEmail: "hwagnertsc@mail.com",
+    contractorPhone: "9843843344",
+    phone: "(608) 698-9077",
+    companyName: "Trade Service",
+    contactPerson: "Hunter Wagner",
+    supplierCompanyName : "Innominds Distributor 1"
+  } as ContractorList
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -20,9 +38,10 @@ describe('ContractorsListGridComponent', () => {
 
     fixture = TestBed.createComponent(RelationshipDetailsComponent);
     component = fixture.componentInstance;
+    component.rowData = mockContractorList;
     fixture.detectChanges();
   }));
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -44,6 +63,10 @@ describe('ContractorsListGridComponent', () => {
       {
         status: ContractorStatusEnum.Rejected,
         expectedTranslation: 'rejected'
+      },
+      {
+        status: 'Unknown',
+        expectedTranslation: 'unknown',
       }
     ];
 
@@ -71,6 +94,10 @@ describe('ContractorsListGridComponent', () => {
       {
         index: 2,
         expectedTranslation: 'pointofContact'
+      },
+      {
+        index: 12,
+        expectedTranslation: 'unknown',
       }
     ];
 
@@ -144,6 +171,15 @@ describe('ContractorsListGridComponent', () => {
 
         expect(result).toEqual(testData.expectedClass);
       });
+    });
+
+    it('invalid status should display as Unknown', () => {
+      const fixture = TestBed.createComponent(RelationshipDetailsComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'getTranslation').and.callThrough();
+      const result = component.getTranslation('None');
+
+      expect(result).toEqual('unknown');
     });
   });
 });

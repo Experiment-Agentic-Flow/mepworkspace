@@ -41,6 +41,9 @@ export class RelationshipDetailsComponent implements OnInit {
 
       case 2:
         return 'pointofContact';
+
+      default:
+        return 'unknown';
     }
   };
 
@@ -61,6 +64,9 @@ export class RelationshipDetailsComponent implements OnInit {
 
       case ContractorStatusEnum.Rejected.toLocaleLowerCase():
         return 'rejected';
+
+      default:
+        return 'unknown';
     }
   };
 }
