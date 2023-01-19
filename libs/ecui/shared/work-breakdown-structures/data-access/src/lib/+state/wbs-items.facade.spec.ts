@@ -24,7 +24,7 @@ import {
 import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { RouterTestingModule } from '@angular/router/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 interface TestSchema {
   wbsItems: WbsItemsState;

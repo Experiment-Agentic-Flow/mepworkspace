@@ -49,7 +49,6 @@
       "@hcworkspace/ecui/shared/work-breakdown-structures/feature": [
         "libs/ecui/shared/work-breakdown-structures/feature/src/index.ts"
       ],
-      "@hcworkspace/ecui/twine-persist": ["libs/ecui/twine-persist/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
@@ -322,6 +321,8 @@
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
+      "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],

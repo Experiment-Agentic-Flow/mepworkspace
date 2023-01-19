@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, ModuleWithProviders, NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
@@ -50,7 +49,6 @@ import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
-    FlexLayoutModule,
     DxTooltipModule,
     SharedUserInterfaceMepDialogModule,
   ],
