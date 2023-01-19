@@ -39,7 +39,7 @@ export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();
   @Output() searchReady = new EventEmitter<any>();
 
-  showFilterPanel$: Observable<boolean>;
+  showSearchFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
   showAppliedFilterPanel$: Observable<boolean>;
@@ -64,7 +64,7 @@ export class ContentSearchComponent implements OnInit {
 
     this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
 
-    this.showFilterPanel$ = combineLatest([
+    this.showSearchFilterPanel$ = combineLatest([
       this.searchProviderFacade.selectedSearchProvider$,
       this.isResultFilterPanelOpen$,
     ]).pipe(
@@ -75,7 +75,7 @@ export class ContentSearchComponent implements OnInit {
     );
 
     this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
-      withLatestFrom(this.showFilterPanel$),
+      withLatestFrom(this.showSearchFilterPanel$),
       map(
         ([selectedFilters, showFilterPanel]) =>
           selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
