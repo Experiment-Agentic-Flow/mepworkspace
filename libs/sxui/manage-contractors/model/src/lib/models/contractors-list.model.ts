@@ -1,4 +1,4 @@
-import { UserName } from "./contractors-list-user-name.model";
+import { UserName } from "./user-name.model";
 
 export class ContractorList {
   branch!: string;

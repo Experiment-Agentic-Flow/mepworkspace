@@ -116,4 +116,26 @@ describe('ContractorsListGridComponent', () => {
       });
     });
   });
+
+  describe('getTranslation', () => {
+    const cases: any = [
+      {
+        count: 1,
+        expected: 'contractorRelationships',
+      },
+      {
+        count: 4,
+        expected: 'contractorRelationships',
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should return correct translation key for count: ${testData.count}`, () => {
+        const fixture = TestBed.createComponent(ContractorsListGridComponent);
+        const component = fixture.componentInstance;
+        const result = component.getTranslation(testData.count);
+        expect(result).toEqual(testData.expected);
+      });
+    });
+  });
 });
