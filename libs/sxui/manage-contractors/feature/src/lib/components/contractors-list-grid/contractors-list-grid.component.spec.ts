@@ -68,7 +68,7 @@ describe('ContractorsListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Grid COnfiguration', () => {
+  describe('Grid Configuration', () => {
     it('should set the height to 100%', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.height).toEqual('100%');
@@ -121,7 +121,7 @@ describe('ContractorsListGridComponent', () => {
     const cases: any = [
       {
         count: 1,
-        expected: 'contractorRelationships',
+        expected: 'contractorRelationship',
       },
       {
         count: 4,
