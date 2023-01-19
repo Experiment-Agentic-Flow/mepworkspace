@@ -76,5 +76,4 @@ export class JobManagementSummaryComponent implements OnInit {
   public sortOn(column: string) {
     this.sortedColumn$.next(column);
   }
-
 }
