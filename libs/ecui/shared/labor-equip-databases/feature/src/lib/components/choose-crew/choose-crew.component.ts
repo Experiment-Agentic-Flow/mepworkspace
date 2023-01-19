@@ -96,8 +96,8 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.rateTableSearchProvider.suggestions = this.state.rateTables;
     this.rateTableTextInputLogic.value = this.rateTableName ?? "";
 
-    this.rateTableColumnSearchProvider.allItems = this.state.selectedRateTable.baseRateColumns;
-    this.rateTableColumnSearchProvider.suggestions = this.state.selectedRateTable.baseRateColumns;
+    this.rateTableColumnSearchProvider.allItems = this.state.selectedRateTable?.baseRateColumns ?? [];
+    this.rateTableColumnSearchProvider.suggestions = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnTextInputLogic.value = this.columnName ?? "";
   }
 
