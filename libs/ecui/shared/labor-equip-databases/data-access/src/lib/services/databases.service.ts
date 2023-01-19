@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { JsonPatch } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';

@@ -19,7 +19,6 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableDimensionTool = false;
   private enableArrowTool = false;
   private enableDrawingCompare = false;
   private enableHighlighterTool = false;
@@ -45,9 +44,6 @@ export class ToolsService implements OnDestroy {
     stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
-      this.enableDimensionTool = enableDimensionTool;
-    });
     stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
       this.enableArrowTool = enableArrowTool;
     });
@@ -495,9 +491,8 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.highlighter);
     }
 
-    if (this.enableDimensionTool) {
-      !detached && tools.push(this.toolsProvider.dimensionLine);
-    }
+    !detached && tools.push(this.toolsProvider.dimensionLine);
+
     if (this.enableLinkedViewTool) {
       !detached && tools.push(this.toolsProvider.linkedView);
     }
