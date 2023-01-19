@@ -23,8 +23,8 @@ describe('Discovery NA Electrical Content Provider', () => {
         let translation: string;
 
         switch (key) {
-          case `topaz.naProviderName`:
-            translation = 'naProviderName';
+          case `topaz.naElectricalProviderName`:
+            translation = 'naElectricalProviderName';
             break;
           case `topaz.catalogNumber`:
             translation = 'catalogNumber';
@@ -95,7 +95,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       translationLoaded = true;
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
-      expect(subject.contentSearchConfig.providerName).toEqual('naProviderName');
+      expect(subject.contentSearchConfig.providerName).toEqual('naElectricalProviderName');
     });
 
     it('should configure the provider key to match that of the provider', () => {

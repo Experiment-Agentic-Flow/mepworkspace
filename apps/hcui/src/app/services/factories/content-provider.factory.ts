@@ -1,5 +1,5 @@
 import { map, filter, takeUntil } from 'rxjs/operators';
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, combineLatest, of, Subject } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
@@ -33,7 +33,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 @Injectable({
   providedIn: 'root',
 })
-export class ContentProviderFactory implements OnDestroy {
+export class ContentProviderFactory {
   readonly unsubscribe$ = new Subject();
 
   contentProviders$: Observable<ContentProvider[]>;

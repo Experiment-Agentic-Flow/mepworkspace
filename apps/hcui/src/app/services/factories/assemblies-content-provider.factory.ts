@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   DiscoveryNAElectricalContentProvider,
   DiscoveryUKElectricalContentProvider,
@@ -7,14 +7,13 @@ import {
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesContentProviderFactory implements OnDestroy {
-  readonly unsubscribe$ = new Subject();
+export class AssembliesContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(
@@ -30,7 +29,7 @@ export class AssembliesContentProviderFactory implements OnDestroy {
       this.licenseFacade.featureTopazDiscovery$,
       this.appSettingsFacade.selectedIndustries$,
     ]).pipe(
-      takeUntil(this.unsubscribe$),
+      take(1),
       map(
         ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryEnabled, industries]: [
           boolean,
@@ -56,8 +55,5 @@ export class AssembliesContentProviderFactory implements OnDestroy {
         }
       )
     );
-  }
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
