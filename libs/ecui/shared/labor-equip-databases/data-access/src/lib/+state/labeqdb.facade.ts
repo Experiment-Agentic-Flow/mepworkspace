@@ -269,23 +269,24 @@ export class LabEqDbsFacadeStub {
   setSelectedRateTableId(id: string) {}
 
 
-  updateLabEqDb: () => { }
-  setSelectedDbID: () => { }
+  createLabEqDb(LabEqDb: LabEqDbDto) { }
+  updateLabEqDb(LabEqDb: LabEqDbDto) { }
+  deleteLabEqDb(id: string) { }
   
-  createTrade: () => { }
-  updateTrade: () => { }
-  deleteTrade: () => { }
+  createTrade(trade: LabEqTradeDto) { }
+  updateTrade(trade: LabEqTradeDto) { }
+  deleteTrade(id: string) { }
 
-  createCrew: () => { }
-  updateCrew: () => { }
-  deleteCrewById: () => { }
+  createCrew(labEqCrew: LabEqCrewDto) { }
+  updateCrew(labEqCrew: LabEqCrewDto) { }
+  deleteCrewById(id: string) { }
 
-  createBlendedRateTable: () => { }
-  updateBlendedRateTable: () => { }
-  deleteBlendedRateTableById: () => { }
+  createBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto) { }
+  updateBlendedRateTable(blendedRateTable: LabEqBlendedRateTableDto)  { }
+  deleteBlendedRateTableById()  { }
 
-  createRateTable: () => { }
-  updateRateTable: (table: LabEqRateTableDto) => {}
-  updateRateTableMember: (member: LabEqRateTableMemberDto) => {}
-  deleteRateTableById: () => { }
+  createRateTable(rateTable: LabEqRateTableDto) { }
+  updateRateTable(rateTable: LabEqRateTableDto) {}
+  updateRateTableMember (member: LabEqRateTableMemberDto) {}
+  deleteRateTableById (id: string) { }
 }
