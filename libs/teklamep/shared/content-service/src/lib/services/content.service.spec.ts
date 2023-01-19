@@ -86,9 +86,9 @@ describe('ContentService', () => {
       discipline:"Sheet Metal",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
-        values: ['duct'],
+        values: ['duct', 'duct round'],
       },
-      fitting: ['duct']
+      fitting: ['duct', 'duct round']
     }
   ].forEach((args) => {
     it('getManufacturersAndProductLines', async () => {
