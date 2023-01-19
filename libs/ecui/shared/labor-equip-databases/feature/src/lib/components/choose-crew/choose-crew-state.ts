@@ -97,15 +97,15 @@ export class ChooseCrewState {
         this.selectedRateTable = undefined;
         this.selectedColumn = undefined;
 
-        this.allDatabases = allDatabases;
-        this.allRateTables = allRateTables;
-        this.allRateTableMembers = allRateTableMembers;
+        this.allDatabases = allDatabases ?? [];
+        this.allRateTables = allRateTables ?? [];
+        this.allRateTableMembers = allRateTableMembers ?? [];
         this.allTrades = allTrades;
         this.allCrews = allCrews;
 
         this.selectedDatabase = this.allDatabases[0];
         this.setSelectedDatabase(this.selectedDatabase);
-        this.setSelectedRateTable(this.rateTables[0]);
+        this.setSelectedRateTable(this.allRateTables[0]);
         this.setSelectedColumn(this.selectedRateTable?.baseRateColumns[0]);
 
         this.calculate();
