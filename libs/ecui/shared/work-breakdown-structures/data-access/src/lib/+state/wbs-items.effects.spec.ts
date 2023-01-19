@@ -24,7 +24,7 @@ import {
 } from './wbs-items.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsDto } from '../models/dto/wbs';
 import { WbsService } from '../services/wbs.service';
 import { hot, cold } from 'jasmine-marbles';

@@ -16,7 +16,7 @@ import {
   TitleBarService,
   TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';

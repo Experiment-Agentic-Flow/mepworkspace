@@ -7,8 +7,7 @@ import { WbsType as WbsTypeVM } from '../../../../../data-access/src/lib/models/
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import {
-  JsonPatch} from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   SystemwbsesFacade
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
