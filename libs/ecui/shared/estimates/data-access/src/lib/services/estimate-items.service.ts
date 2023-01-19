@@ -47,7 +47,7 @@ export class EstimateItemService {
   }
 
   canUnlinkAnnotation(estimateId: string, annotationId: string):Observable<boolean>{
-    return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}/${annotationId}`, { headers: this.getHeaders })
+    return this.client.get<boolean>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}/${annotationId}`, { headers: this.getHeaders })
   }
 
   private get getHeaders(): HttpHeaders {
