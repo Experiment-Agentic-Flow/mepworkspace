@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { AutoCompleteComponent, SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';
 
@@ -13,28 +13,34 @@ import { ChooseCrewState } from './choose-crew-state';
 export class ChooseCrewComponent implements OnInit, OnDestroy {
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
-  @Input() crewCode: string;
-  @Input() crews: LabEqCrewDto[];
-  @Input() databaseName: string;
-  @Input() databases: LabEqDbDto[];
-  @Input() rateTableName: string;
-  @Input() rateTables: LabEqRateTableDto[];
-  @Input() columnName: string;
-  @Input() columns: string[];
+  //@Input() 
+  crewCode: string;
+  //@Input() trades: LabEqTradeDto[] = [];
+  //@Input() crews: LabEqCrewDto[] = [];
+  //@Input() databaseName: string;
+  databaseName: string;
+  //@Input() databases: LabEqDbDto[] = [];
+  //@Input() rateTableName: string;
+  rateTableName: string;
+  //@Input() rateTables: LabEqRateTableDto[] = [];
+  //@Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
+  //@Input() columnName: string;
+  columnName: string;
+  //@Input() xcolumns: string[];
 
   @Output() onClickOK = new EventEmitter();
   @Output() onClickCancel = new EventEmitter();
 
-  titleText = "Choose Crew";
-  crewLabel = "Labor Crew";
-  databaseLabel = "Labor Database";
-  rateTableLabel = "Labor Rate Table";
-  rateTableColumnLabel = "Labor Rate Table Column";
-  compositeRateLabel = "Labor Composite Rate";
-  crewRateLabel = "Labor Crew Rate";
-  clearAllFieldsButtonText = "Clear All Fields";
-  okButtonText = "OK";
-  cancelButtonText = "Cancel";
+  titleText: string;
+  crewLabel: string;
+  databaseLabel: string;
+  rateTableLabel: string;
+  rateTableColumnLabel: string;
+  compositeRateLabel: string;
+  crewRateLabel: string;
+  clearAllFieldsButtonText: string;
+  okButtonText: string;
+  cancelButtonText: string;
 
   state = new ChooseCrewState();
 
@@ -64,9 +70,14 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.clearAllFieldsButtonText = translation.translate("labor.clearAllFields");
     this.okButtonText = translation.translate("ok");
     this.cancelButtonText = translation.translate("cancel");
+  }
 
-    //TODO: change loadMockData to loadData
-    this.state.loadMockData();
+  ngOnInit() {
+  }
+
+  loadData(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqLaborRateTables: LabEqRateTableDto[], labEqLaborRateTableMembers: LabEqRateTableMemberDto[]) {
+  
+    this.state.loadData(labEqDatabases ?? [], labEqTrades ?? [], labEqCrews ?? [], labEqLaborRateTables ?? [], labEqLaborRateTableMembers ?? []);
 
     this.crewCode = this.state.selectedCrew ? this.state.selectedCrew.code : "";
     this.databaseName = this.state.selectedDatabase ? this.state.selectedDatabase.name : "";
@@ -88,9 +99,6 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.rateTableColumnSearchProvider.allItems = this.state.selectedRateTable.baseRateColumns;
     this.rateTableColumnSearchProvider.suggestions = this.state.selectedRateTable.baseRateColumns;
     this.rateTableColumnTextInputLogic.value = this.columnName ?? "";
-  }
-
-  ngOnInit() {
   }
 
   ngOnDestroy() {

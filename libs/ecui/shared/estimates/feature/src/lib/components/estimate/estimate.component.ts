@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, take, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
   AutoCompleteCustomEditor,
@@ -47,6 +47,8 @@ import {
   WbsTypeService,
   WbsEstimateIntersectDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+
+//import { LabEqDbsFacade, LabEqTradeService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
 //import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
@@ -205,20 +207,19 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import {
+  LabEqTradeDto,
   LabEqCrewDto,
-  MockLabEqCrewDto,
   LabEqRateTableDto,
-  MockLabEqRateTableDto,
-  MockLabEqDbDto,
   LabEqType,
   LabEqDbDto,
   LabEqRateTableMemberDto,
-  MockLabEqRateTableMemberDto,
+  LabEqTradeService,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
-import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
-import { ChooseCrewComponent } from '../../../../../../labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
+import { ChooseCrewComponent } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
+import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -475,6 +476,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly keyQuantityTypeService: KeyQuantityTypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
+    //private labEqDbsFacade: LabEqDbsFacade,
+    private labEqDatabaseService:  DatabaseService,
+    private labEqTradeService:  LabEqTradeService,
+    private labEqCrewService:  CrewService,
+    private labEqRateTableService:  RateTableService,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
@@ -1246,7 +1252,66 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.gotEstimate(eid);
   }
 
+ 
+  loadLabEq() {
+
+      forkJoin([
+        this.labEqDatabaseService.getRateTableDbs(),
+        this.labEqTradeService.getAllTrades(),
+        this.labEqCrewService.getAllCrews(),
+        this.labEqRateTableService.getAllRateTables(),
+        this.labEqRateTableService.getAllRateTableMembers(),
+      ]).subscribe(([
+        labEqDatabases, 
+        labEqTrades, 
+        labEqCrews, 
+        labEqRateTables, 
+        labEqRateTableMembers
+      ]) => {
+        this.loadLabEqIntoEstimate(
+          labEqDatabases, 
+          labEqTrades, 
+          labEqCrews, 
+          labEqRateTables,
+          labEqRateTableMembers);
+      },
+      error => {
+        console.log(JSON.stringify(error));
+      });
+  }
+
+  loadLabEqIntoEstimate(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqRateTables: LabEqRateTableDto[], labEqRateTableMembers: LabEqRateTableMemberDto[]) {
+    this.customAutoCompleteEditor.setCrews(labEqCrews);
+
+    const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
+    const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+    const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
+    const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
+
+    this.customAutoCompleteEditor.setLaborDatabases(laborDatabases);
+    this.customAutoCompleteEditor.setLaborRateTables(laborRateTables);
+    this.customAutoCompleteEditor.setEquipmentDatabases(equipmentDatabases);
+    this.customAutoCompleteEditor.setEquipmentRateTables(equipmentRateTables);
+
+    this.estimate.labEqTrades.load(labEqTrades);
+    this.estimate.labEqCrews.load(labEqCrews);
+    this.estimate.labEqDatabases.load(labEqDatabases); 
+    this.estimate.labEqLaborRateTables.load(laborRateTables);
+    this.estimate.labEqEquipmentRateTables.load(equipmentRateTables);
+    this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
+
+    if (this.chooseCrewComponent) {
+      this.chooseCrewComponent.loadData(
+        laborDatabases, 
+        labEqTrades, 
+        labEqCrews, 
+        laborRateTables, 
+        labEqRateTableMembers);
+    }
+  }
+
   gotEstimate(estimateId: string) {
+    //this.labEqDbsFacade.loadAllLabEqDbs();    
     // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
     forkJoin([
       this.costTypeService.getAllCostTypes(),
@@ -1259,21 +1324,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
     ])
-      .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
-        // TODO: pass this in from a service call in the forkjoin
-        const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
-        const labEqDatabases: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
-        const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
-        const labEqRateTableMembers: LabEqRateTableMemberDto[] = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-
         // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, labEqDatabases, labEqCrews, labEqRateTables, labEqRateTableMembers, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1315,10 +1373,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
-    labEqDatabases: LabEqDbDto[],
-    labEqCrews: LabEqCrewDto[],
-    labEqRateTables: LabEqRateTableDto[],
-    labEqRateTableMembers: LabEqRateTableMemberDto[],
+    // labEqDatabases: LabEqDbDto[],
+    // labEqTrades: LabEqTradeDto[],
+    // labEqCrews: LabEqCrewDto[],
+    // labEqRateTables: LabEqRateTableDto[],
+    // labEqRateTableMembers: LabEqRateTableMemberDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1329,19 +1388,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
     
-    this.customAutoCompleteEditor.setCrews(labEqCrews);
-
-    const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
-    const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
-    const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
-    const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
-
-    this.customAutoCompleteEditor.setLaborDatabases(laborDatabases);
-    this.customAutoCompleteEditor.setLaborRateTables(laborRateTables);
-    this.customAutoCompleteEditor.setEquipmentDatabases(equipmentDatabases);
-    this.customAutoCompleteEditor.setEquipmentRateTables(equipmentRateTables);
-
-
     this.keyQuantityTypes = keyQuantityTypeDtos
       .filter((dto) => !dto.isDeleted)
       .map((dto) => KeyQuantityType.fromDto(dto));
@@ -1364,6 +1410,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate = new Estimate(this.mepEst.id, this.mepEst.name);
 
+    this.loadLabEq();
+
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
     this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
@@ -1382,12 +1430,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     this.estimate.units = this.unitByCodeRepository;
-
-    this.estimate.labEqCrews.load(labEqCrews);
-    this.estimate.labEqDatabases.load(labEqDatabases); 
-    this.estimate.labEqLaborRateTables.load(laborRateTables);
-    this.estimate.labEqEquipmentRateTables.load(equipmentRateTables);
-    this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
 
     this.transition.setCostTypes(costTypes);
     this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
