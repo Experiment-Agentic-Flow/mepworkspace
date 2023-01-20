@@ -1,27 +1,24 @@
 import { Component, OnInit } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, combineLatest } from 'rxjs';
 import { AssigneeListModel, JobSummaryModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { map, scan } from 'rxjs/operators';
 import jobsMockData from './../../assets/json/job-summary-mock-data.json';
 import assigneeMockData from './../../assets/json/assigneeList.json';
-import { combineLatest } from 'rxjs';
-import {  map, scan } from 'rxjs/operators';
-
 @Component({
   selector: 'mep-ccui-job-management-summary',
   templateUrl: './job-management-summary.component.html',
   styleUrls: ['./job-management-summary.component.scss'],
 })
 export class JobManagementSummaryComponent implements OnInit {
-  public prioritiesList = ["High", "Low", "Medium"];
+  readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
   public jobMangement$: Observable<JobSummaryModel[]>;
   public assigneeList: AssigneeListModel[];
-  readonly translationBaseSelector = 'jobManagement.jobManagementSummary';
   public sortedColumn$ = new BehaviorSubject<string>('');
   public getSorting: string;
   public sortJobMangement$: Observable<JobSummaryModel[]>;
+  public prioritiesList = ["High", "Low", "Medium"];
   public statusList = ["Approved", "Rules Configuration", "Header Configuration", "Job Configuration", "Final Approval"];
-  public propertyGroupList = [ "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications", "Extention Document" ];
-
+  public propertyGroupList = [ "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications", "Extention Document"];
   public sortDirection$ = this.sortedColumn$.pipe(
     scan<string, {col: string, dir: string}>((sort, val) => {
       return sort.col === val

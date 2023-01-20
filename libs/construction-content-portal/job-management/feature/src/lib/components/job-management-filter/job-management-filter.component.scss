@@ -4,8 +4,13 @@
       display: flex;
       &-property-groups{
           padding: 8px;
-          &__items{
-              padding: 10px;
+          .title{
+            font-family: 'Open Sans';
+            font-style: normal;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 21px;
+            color: #252A2E;
           }
       }
       &-divider{
@@ -28,6 +33,10 @@
     }
     .form-check{
       margin: 5px 0px;
+    }
+    .btns{
+      display: flex;
+      justify-content: space-around;
     }
 }
 
