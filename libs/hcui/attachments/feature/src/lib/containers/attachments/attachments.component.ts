@@ -1,9 +1,9 @@
 import { takeUntil } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
-import { ConnectEmbed, destroyListeners } from '@twebcomponents/tc-emb-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
 import { combineLatest, Subject } from 'rxjs';
+import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 
 @Component({
   selector: 'mep-attachments',
@@ -26,35 +26,49 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.accessToken$, this.stateService.connectProject$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([token, connectProject]) => {
-        ConnectEmbed(
-          {
-            dimensions: { width: '100%', height: '100%' },
+        var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
+
+        currentIframe.src = WorkspaceAPI.getConnectEmbedUrl(connectEnvironment);
+        currentIframe.hidden = false;
+
+        const tokenConfig = {
             accessToken: token,
-            projectId: connectProject.id,
-            embed: 'filemgmt',
-            rootId: connectProject.rootId,
-            env: connectEnvironment,
-            controller: this.messageController,
+        };
+
+        const projectId = connectProject.id;
+        const folderId = connectProject.rootId;
+        const explorerConfig = {
+          projectId,
+          folderId,
+        };
+
+
+        WorkspaceAPI.connect(
+          currentIframe,
+          (event, args) => {
+            console.log('Event log: ', event, args);
+            this.messageController (args)
           },
-          document.getElementById('attachmentsEmbeddedContent')
-        )
-          .then(() => {})
-          .catch(() => {});
+          30000
+        ).then(async (API) => {
+          await API.embed.setTokens({ ...tokenConfig });
+          await API.embed.initFileExplorer({ ...explorerConfig });
+          
+        });
       });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    destroyListeners();
   }
 
   messageController = (event) => {
-    if (event && event.data && event.data.action) {
-      if (event.data.action === 'TC_FILE_ITEM_CLICKED') {
-        window.open(event.data.data.link, '_blank');
+    if (event && event.data && event.action) {
+      if (event.action === 'file.selected') {
+        window.open(event.data[0].link, '_blank');
       }
     }
   };
 }
 
-type ConnectEnvironment = 'internal' | 'testing' | 'stage' | 'prod';
+type ConnectEnvironment = 'int' | 'qa' | 'stage' | 'prod';
