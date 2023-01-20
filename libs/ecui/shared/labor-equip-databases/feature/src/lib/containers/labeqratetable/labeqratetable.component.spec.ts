@@ -15,7 +15,8 @@ LabEqDbsFacade,
 LabEqType,
 BaseRateColumn,
 UserRateColumn,
-MockLabEqDbDto} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+MockLabEqDbDto,
+LabEqDbsFacadeStub} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -38,7 +39,8 @@ import {
   SpreadsheetComponent,
   CommandInfo,
   UiCommonModule,
-  TextInputLogic
+  TextInputLogic,
+  SnackbarEntryMessageType
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -74,22 +76,6 @@ describe(LabEqRateTableComponent.name, () => {
       saveUserSettings: (settings: any) => {},
       updateUserSettings: (propertyPath: string, data: any) => {}
     };
-
-    const LabEqDbsFacadeStub = <any>{
-      get allTrades$() {
-        return of([]);
-      },
-      get allRateTables$() {
-        return of([]);
-      },
-      get allRateTableMembers$() {
-        return of([]);
-      },
-
-      loadAllRateTableMembers(rateTableId: string) {},
-      updateRateTableMember(member: LabEqRateTableMemberDto) {}
-
-    };    
 
     const snackBarServiceStub = <any>{
       show() {},
@@ -141,7 +127,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbsFacadeStub },
+        LabEqDbsFacadeStub.provide(),
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
@@ -222,7 +208,7 @@ describe(LabEqRateTableComponent.name, () => {
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
     const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    component.loadRateTableData("rt1", dbs, tbls, mem, trades);
+    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
   });
 
   it("should ngOnDestroy", () => {
@@ -292,7 +278,7 @@ describe(LabEqRateTableComponent.name, () => {
     labEqRateTableMemberRow.id = labEqRateTableMemberRow.id + "1";
     labEqRateTableMemberRow.code = "dummy";
     labEqRateTableMemberRow.name = "dummy";    
-    let count = labEqRateTableMemberRow.userRates.length;
+    let count = labEqRateTableMemberRow.memberUserRates.length;
 
     labEqRateTableMemberRow.getUserRate("test");
 
@@ -323,7 +309,7 @@ describe(LabEqRateTableComponent.name, () => {
 
     component.changeHistorySelectionChanged(undefined);
 
-    component.showSnackbar("hello", SnackbarEntryActionType.None)
+    component.showSnackbar("hello", SnackbarEntryMessageType.Success, SnackbarEntryActionType.None)
 
     expect(component.showSidePanel).toBeTruthy();
 

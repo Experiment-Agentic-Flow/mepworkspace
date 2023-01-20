@@ -192,9 +192,12 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Filter Panel', () => {
-    it('should display the filter panel when filter search is supported by the current provider', () => {
+    it('should display the filter panel when filter search is supported by the current provider and return result filter panel is closed', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -204,16 +207,29 @@ describe('ContentSearchComponent', () => {
       expect(filterPanelComponent).not.toBe(null);
     });
 
-    it('should NOT display the filter panel when filter search is not supported', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
+    [
+      { isFilterCategoriesSupported: false, isPanelOpen: false },
+      { isFilterCategoriesSupported: false, isPanelOpen: true },
+      { isFilterCategoriesSupported: true, isPanelOpen: true },
+    ].forEach((testCase) => {
+      it(`should NOT display the filter panel when filter search is ${
+        testCase.isFilterCategoriesSupported ? 'supported' : 'not supported'
+      } and return result filter panel is ${testCase.isPanelOpen ? 'open' : 'closed'}`, () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+        searchProviderFacade.selectedSearchProvider$ = <any>(
+          of({ searchAdapter: { filterCategoriesSupported: testCase.isFilterCategoriesSupported } })
+        );
 
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
+        const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultsFilterFacade.isPanelOpen$ = of(testCase.isPanelOpen);
 
-      const filterPanelComponent = testFixture.debugElement.query(By.directive(FilterPanelComponent));
-      expect(filterPanelComponent).toBe(null);
+        const testFixture = TestBed.createComponent(ContentSearchComponent);
+        component = testFixture.componentInstance;
+        testFixture.detectChanges();
+
+        const filterPanelComponent = testFixture.debugElement.query(By.directive(FilterPanelComponent));
+        expect(filterPanelComponent).toBe(null);
+      });
     });
   });
 
@@ -473,6 +489,9 @@ describe('ContentSearchComponent', () => {
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
 
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
+
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       testFixture.detectChanges();
 
@@ -487,6 +506,9 @@ describe('ContentSearchComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of(undefined);
+
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -504,6 +526,9 @@ describe('ContentSearchComponent', () => {
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
 
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
+
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       testFixture.componentInstance.options.breadcrumbsEnabled = true;
       testFixture.detectChanges();
@@ -519,6 +544,9 @@ describe('ContentSearchComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
+
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       testFixture.componentInstance.options.breadcrumbsEnabled = false;

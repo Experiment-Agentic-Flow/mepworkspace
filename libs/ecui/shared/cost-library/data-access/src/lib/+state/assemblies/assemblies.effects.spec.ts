@@ -10,7 +10,7 @@ import { NxModule, DataPersistence } from '@nrwl/angular';
 import { AssembliesEffects } from './assemblies.effects';
 import * as AssembliesActions from './assemblies.actions';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '../../config/cost-library.config';
 import { CostLibraryAssemblyService } from '../../services/costlibraryassembly.service';
 import { CostLibraryService } from '../../services/costlibrary.service';
