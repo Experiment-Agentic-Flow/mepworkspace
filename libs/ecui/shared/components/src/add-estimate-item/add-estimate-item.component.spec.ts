@@ -70,7 +70,7 @@ describe('AddEstimateItemComponent', () => {
     getCostLibraryItems(id: string) {
       return of([]);
     },
-    getCostLibraries(){
+    getCostLibrariesWithCostCenters(){
       return of([]);
     }
   };
@@ -573,7 +573,7 @@ describe('AddEstimateItemComponent', () => {
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto,
     ];
 
-    spyOn(costLibraryServiceStub, 'getCostLibraries').and.returnValue(of(costLibraries) as any);
+    spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries) as any);
     //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;

@@ -39,6 +39,15 @@
   .dx-toolbar-after {
     left: 0;
   }
+
+  .dx-treelist-rowsview .dx-row-focused.dx-data-row:not(.dx-selection.dx-row) > td:not(.dx-focused) {
+    background-color: $col_white;
+    color:$col_trimble_gray;
+  }
+
+  .dx-treelist-focus-overlay{
+    border-color: $col_white;
+  }
 }
 
 .separator {
@@ -51,4 +60,8 @@
 
 input:placeholder-shown {
   text-overflow: ellipsis;
+}
+
+:host ::ng-deep span {
+   color: $col_gray_6;
 }
