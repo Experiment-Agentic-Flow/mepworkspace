@@ -1,6 +1,7 @@
 import { getProjects, Tree } from "@nrwl/devkit";
 import { addEslintConf } from "./project-actions/add-eslint-conf.action";
 import { updateKarmaConf } from "./project-actions/update-karma-conf.action";
+import { updateModuleSpec } from "./project-actions/update-module-spec.action";
 import { updateProjectJson } from "./project-actions/update-project-json.action";
 
 export const createProjectBuildAction = (tree: Tree, projectName: string) => {
@@ -17,6 +18,7 @@ export const createProjectBuildAction = (tree: Tree, projectName: string) => {
             addEslintConf(tree, projectPath);
             updateKarmaConf(tree, projectPath);
             updateProjectJson(tree, projectName, projectPath);
+            updateModuleSpec(tree, projectName, projectSrcPath);
         }
     }
 };
