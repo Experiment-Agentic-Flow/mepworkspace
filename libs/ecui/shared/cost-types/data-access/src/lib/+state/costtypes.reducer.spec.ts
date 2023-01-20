@@ -15,7 +15,7 @@ import {
   CostTypeEditError
 } from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostTypeDto } from '../models/dto/costtype';
 

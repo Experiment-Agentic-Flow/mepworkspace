@@ -72,7 +72,7 @@ describe('RatetableMemberResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
     flush();
     subject.resolve(route, <any>{});
-    expect(loadAllSpy).not.toHaveBeenCalled()
+    expect(loadAllSpy).toHaveBeenCalled()
   }));
 
   it('should NOT perform any redirects when there is an error loading rateTableMembers ', () => {

@@ -21,7 +21,7 @@ import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-acc
 import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Formula, FormulaDto, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({

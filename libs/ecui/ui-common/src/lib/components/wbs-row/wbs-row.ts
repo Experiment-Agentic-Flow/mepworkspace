@@ -5,7 +5,7 @@ import { Wbs } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-acc
 import { Subject, Subscription } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SnackbarService } from '../snackbar/snackbar.service';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../snackbar/snackbar-entry';
 import { TranslocoService } from '@ngneat/transloco';

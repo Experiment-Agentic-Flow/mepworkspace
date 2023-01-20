@@ -3,8 +3,7 @@ import { of } from 'rxjs';
 
 import { CostLibraryItemService } from './costlibraryitem.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { CrudServiceStub, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '../config/cost-library.config';
 import { DuplicateImage } from '../models/viewmodel/duplicateImage';
 
