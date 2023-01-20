@@ -8,25 +8,25 @@ import {
   ProjectDetails,
   ProjectDto,
   ProjectsFacade,
-  ProjectItemTypes
+  ProjectItemTypes,
 } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   SidePanelComponent,
   BreadcrumbItem,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-  SnackbarService
+  SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 //import { environment } from "apps/ecui/src/environments/environment";
-import { ConnectEmbed, destroyListeners } from '@twebcomponents/tc-emb-api';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 
 @Component({
   selector: 'twineworkspace-project',
   templateUrl: './project.component.html',
-  styleUrls: ['./project.component.scss']
+  styleUrls: ['./project.component.scss'],
 })
 export class ProjectComponent implements OnInit, OnDestroy {
   @ViewChild('sidePanel') sidePanel: SidePanelComponent;
@@ -34,7 +34,9 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   projectDetails: ProjectDetails;
-  get project(): ProjectDto { return this.projectDetails?.project; }
+  get project(): ProjectDto {
+    return this.projectDetails?.project;
+  }
 
   private ngUnSubscribe = new Subject();
   showSettings = false;
@@ -54,27 +56,27 @@ export class ProjectComponent implements OnInit, OnDestroy {
     private readonly _snackbarService: SnackbarService
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(data => {
+    authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       this.accessToken = data.accessToken;
     });
   }
 
   ngOnInit() {
-    this.projectsFacade.projectUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(updatedProject => {
+    this.projectsFacade.projectUpdated$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((updatedProject) => {
       if (updatedProject) {
         this.projectDetails.project = updatedProject;
         this.setBreadcrumbs(updatedProject.name);
       }
     });
 
-    this.projectsFacade.getProjectDetails$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(data => {
+    this.projectsFacade.getProjectDetails$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       if (data) {
         this.projectDetailsLoaded = true;
         this.projectSettingsDataSaved = false;
         this.projectDetails = data;
         this.connectRole = data.userRole;
 
-        const estFolder = this.projectDetails.items.firstOrDefault(pi => pi.itemType === ProjectItemTypes.Estimates);
+        const estFolder = this.projectDetails.items.firstOrDefault((pi) => pi.itemType === ProjectItemTypes.Estimates);
         if (estFolder) {
           this.estimatesFolderId = estFolder.id;
         }
@@ -87,7 +89,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.projectsFacade.getProjectDetailsError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.projectsFacade.getProjectDetailsError$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         this.showSnackbar(
           this.translation.translate('projects.project.unableToGetProject'),
@@ -96,11 +98,11 @@ export class ProjectComponent implements OnInit, OnDestroy {
         );
         setTimeout(() => {
           this.router.navigate([`/projects`]);
-        }, 1200)
+        }, 1200);
       }
     });
 
-    this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe(params => {
+    this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       const prId = params['projectId'];
       this.projectsFacade.selectProject(prId);
       this.projectsFacade.projectDetails(prId);
@@ -117,28 +119,48 @@ export class ProjectComponent implements OnInit, OnDestroy {
   }
 
   private connectTc() {
-    const environment_env = localStorage.getItem("environment_env");
 
-    ConnectEmbed(
-      {
-        embed: 'filemgmt',
-        dimensions: { width: '100%', height: '100%' },
-        accessToken: this.accessToken,
-        projectId: this.project.connectId,
-        rootId: this.project.rootFolderId,
-        env: environment_env === 'prod' ? 'prod' : 'stage',
-        controller: (me: MessageEvent) => this.onTcEmbed(me),
+    const environment_env = localStorage.getItem('environment_env');
+    const environment = environment_env === 'prod' ? 'prod' : 'stage';
+
+    var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
+
+    currentIframe.src = WorkspaceAPI.getConnectEmbedUrl(environment);
+    currentIframe.hidden = false;
+
+    const tokenConfig = {
+      accessToken: this.accessToken,
+    };
+    const projectId = this.project.connectId;
+    const folderId = this.estimatesFolderId;
+    const explorerConfig = {
+      projectId,
+      folderId
+    };
+
+    WorkspaceAPI.connect(
+      currentIframe,
+      (event: any, args: any) => {
+        console.log('Event log: ', event, args);
+        this.onTcEmbed(args);
+        
       },
-      document.getElementById('tcEmbedDiv')
-    )
-    .catch(()=>{});
+      30000
+    ).then(async (API) => {
+      await API.embed.setTokens({ ...tokenConfig });
+      await API.embed.initFileExplorer({ ...explorerConfig });
+      await API.project.setProject(projectId);
+    });
   }
 
   onTcEmbed(me: MessageEvent) {
-    if (me.data.action === "TC_FOLDER_ITEM_CLICKED" && me.data.data.items.length > 0) {
+    if (me.data.action === 'TC_FOLDER_ITEM_CLICKED' && me.data.data.items.length > 0) {
       // items[0] is string in table mode but object (ConnectFolder) in grid mode
       const item = me.data.data.items[0];
-      if (typeof(item) === 'string' && item === this.estimatesFolderId || typeof(item) === 'object' && item.id === this.estimatesFolderId) {
+      if (
+        (typeof item === 'string' && item === this.estimatesFolderId) ||
+        (typeof item === 'object' && item.id === this.estimatesFolderId)
+      ) {
         // timeout to avoid ngZone problem
         setTimeout(() => this.router.navigate([`${this.router.url}/estimates`]), 250);
       }
@@ -150,7 +172,6 @@ export class ProjectComponent implements OnInit, OnDestroy {
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.projectsFacade.clearProject();
-    destroyListeners();
   }
 
   private setBreadcrumbs(projectName: string) {
@@ -198,11 +219,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  public showSnackbar(
-    messageId: string,
-    actionType: SnackbarEntryActionType,
-    messageType: SnackbarEntryMessageType
-  ) {
-    this._snackbarService.show("Get Project", messageType, messageId, actionType);
+  public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, messageType: SnackbarEntryMessageType) {
+    this._snackbarService.show('Get Project', messageType, messageId, actionType);
   }
 }
