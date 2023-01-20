@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { WbsTypeDto } from '../models/dto/wbstype';
 import { Observable } from 'rxjs';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with WbsTypeServiceStub (in spec)
 @Injectable({

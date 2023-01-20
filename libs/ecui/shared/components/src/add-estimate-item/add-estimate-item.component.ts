@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { HashMap, TranslateParams, TranslocoService } from '@ngneat/transloco';
+import { HashMap, TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest, Observable, Subscription } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import * as cloneDeep from 'lodash/cloneDeep';
@@ -521,7 +521,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.numberConfig.logic.localeChanged();
   }
 
-  private translate(key: TranslateParams, params?: HashMap<any>, lang?: string) {
+  private translate(key: string, params?: HashMap<any>, lang?: string) {
     if (this.translation)
       return this.translation.translate(key, params, lang);
 

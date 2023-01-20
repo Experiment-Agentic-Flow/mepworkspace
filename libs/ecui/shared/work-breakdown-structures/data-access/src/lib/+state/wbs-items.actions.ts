@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsDto } from '../models/dto/wbs';
 
 export enum WbsItemsActionTypes {
