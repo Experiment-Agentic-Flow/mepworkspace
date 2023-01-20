@@ -31,24 +31,25 @@
   <div class="buttonRow">
     <button
       id="deleteOverlayButton"
-      [disabled]="!selectedItem"
-      class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
-      (click)="deleteSelectedMatches()"
+      [disabled]="selectedKeys.length < 1"
+      class="t-button secondary-color t-input-icon ticons ticons-trash_outline action-icon icon-large"
+      title="{{ t('selectOverlayToDelete') }}"
+      (click)="onDeleteClicked()"
     ></button>
 
     <div class="text-buttons">
       <button 
         id="exportOverlayButton"
-        [disabled]="!selectedItem"
+        [disabled]="selectedKeys.length < 1"
         class="t-button secondary-color overlay-buttons" 
-        (click)="beginManualAlignment()">
+        (click)="onExportOverlayClicked()">
         <span>{{ t('exportOverlay') }}</span>
       </button>
 
       <button 
         id="compareDrawingsButton" 
         class="t-button primary-button overlay-buttons"  
-        (click)="onCopyAllAnnotations()">
+        (click)="onCompareDrawingsButtonClicked()">
         <span>{{ t('compareDrawings') }}</span>
       </button>
     </div>

@@ -21,6 +21,7 @@
 
       <mep-saved-overlays *ngIf="savedOverlays"
         [savedOverlays]="savedOverlays"
+        (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
       ></mep-saved-overlays>
 
       <div id="noSavedOverlays" *ngIf="!savedOverlays">
