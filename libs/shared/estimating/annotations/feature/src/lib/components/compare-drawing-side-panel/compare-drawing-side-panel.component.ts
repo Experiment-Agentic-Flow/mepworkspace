@@ -15,7 +15,9 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   savedOverlays = [
     {name: "Test 1", useAsBackground: false},
-    {name: "Test 2", useAsBackground: true}
+    {name: "Test 2", useAsBackground: true},
+    {name: "Test 3", useAsBackground: true},
+    {name: "Test 4", useAsBackground: false}
 
   ];
 

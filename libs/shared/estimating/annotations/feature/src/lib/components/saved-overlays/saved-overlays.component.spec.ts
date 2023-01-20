@@ -2,14 +2,15 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
+import { SavedOverlaysComponent } from './saved-overlays.component';
 
-describe('AdderElevationPaneComponent', () => {
-  let component: AdderElevationPaneComponent;
-  let fixture: ComponentFixture<AdderElevationPaneComponent>;
+describe('SavedOverlaysComponent', () => {
+  let component: SavedOverlaysComponent;
+  let fixture: ComponentFixture<SavedOverlaysComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -21,14 +22,15 @@ describe('AdderElevationPaneComponent', () => {
         DxTooltipModule,
         DxTemplateModule,
         DxNumberBoxModule,
+        DevextremeTestDoublesModule
       ],
-      declarations: [AdderElevationPaneComponent],
+      declarations: [SavedOverlaysComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AdderElevationPaneComponent);
+    fixture = TestBed.createComponent(SavedOverlaysComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
