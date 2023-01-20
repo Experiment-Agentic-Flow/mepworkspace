@@ -1,0 +1,64 @@
+// TODO: Remove this once the layout needs a header
+::ng-deep .fx-layout-align-start-center {
+  display: none !important;
+}
+
+.title {
+  /* DWV Fittings */
+
+  width: 148px;
+  height: 18px;
+
+  /* Standard/H6
+
+  Sub-sections, card titles, overlines, table headings.
+  */
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 18px;
+  /* identical to box height, or 150% */
+
+  letter-spacing: 0.15px;
+
+  /* Neutral / Trimble Grey */
+
+  color: #363545;
+
+
+  /* Inside auto layout */
+
+  flex: none;
+  order: 0;
+  flex-grow: 0;
+}
+
+.text {
+  /* DWV Fittings */
+
+  width: 811px;
+  height: 18px;
+
+  /* Body 2 */
+
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  /* identical to box height, or 150% */
+
+  letter-spacing: 0.0025em;
+
+  /* Neutral / Trimble Grey */
+
+  color: #363545;
+
+
+  /* Inside auto layout */
+
+  flex: none;
+  order: 1;
+  flex-grow: 0;
+}
