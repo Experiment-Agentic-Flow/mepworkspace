@@ -27,6 +27,7 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -58,6 +59,7 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
       },
     }),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
+    CsuiLandingFeatureModule,
     AppRoutingModule,
   ],
 
