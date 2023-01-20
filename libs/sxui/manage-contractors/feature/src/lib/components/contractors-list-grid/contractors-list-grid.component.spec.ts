@@ -11,6 +11,7 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
+import { DxDrawerModule, DxTemplateModule } from 'devextreme-angular';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -48,7 +49,7 @@ describe('ContractorsListGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxTemplateModule, DxDrawerModule],
       declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -67,7 +68,7 @@ describe('ContractorsListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Grid COnfiguration', () => {
+  describe('Grid Configuration', () => {
     it('should set the height to 100%', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.height).toEqual('100%');
@@ -91,6 +92,50 @@ describe('ContractorsListGridComponent', () => {
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
+    });
+  });
+
+  describe('Cell click', () => {
+    const cases: any = [
+      {
+        columnIndex: 1,
+        expected: true,
+      },
+      {
+        columnIndex: 5,
+        expected: false,
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should open and close drawer based on column index: ${testData.columnIndex}`, () => {
+        const fixture = TestBed.createComponent(ContractorsListGridComponent);
+        const component = fixture.componentInstance;
+        component.onCellClick(testData);
+        expect(component.isDrawerOpen).toEqual(testData.expected);
+      });
+    });
+  });
+
+  describe('getTranslation', () => {
+    const cases: any = [
+      {
+        count: 1,
+        expected: 'contractorRelationship',
+      },
+      {
+        count: 4,
+        expected: 'contractorRelationships',
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should return correct translation key for count: ${testData.count}`, () => {
+        const fixture = TestBed.createComponent(ContractorsListGridComponent);
+        const component = fixture.componentInstance;
+        const result = component.getTranslation(testData.count);
+        expect(result).toEqual(testData.expected);
+      });
     });
   });
 });

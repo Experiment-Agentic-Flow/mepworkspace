@@ -27,7 +27,7 @@ import { ProjectService } from '../services/project.service';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProjectConfig } from '../config/project.config';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UpdateItemDesc } from '../models/dto/project';
 import { RouterTestingModule } from '@angular/router/testing';
 const config: ProjectConfig = <any>{ costLibraryURI: 'https://dev-projectTest' };

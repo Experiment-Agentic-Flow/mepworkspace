@@ -40,6 +40,8 @@ export class ScalesService implements OnDestroy {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
+        scales = scales.filter((scale) => scale.drawingUoM?.isMetric === isMetric);
+        calibratedScales = calibratedScales.filter((scale) => scale.drawingUoM?.isMetric === isMetric);
         this.lookupScaleSorting(userId);
 
         const allNewScales =
