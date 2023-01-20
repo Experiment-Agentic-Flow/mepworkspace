@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { AssemblyDto } from '../../models/assembly';
 
 export enum AssembliesActionTypes {
