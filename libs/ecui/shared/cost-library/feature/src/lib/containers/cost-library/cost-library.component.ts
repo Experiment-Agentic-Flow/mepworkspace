@@ -36,7 +36,7 @@ import {
   WbsHierarchy,
   WbsType,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, take, takeUntil } from 'rxjs/operators';

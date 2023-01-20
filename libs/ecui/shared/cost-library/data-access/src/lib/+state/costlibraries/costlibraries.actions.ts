@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 
 export enum CostLibrariesActionTypes {
