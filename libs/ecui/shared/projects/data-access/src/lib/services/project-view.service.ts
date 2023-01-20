@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ProjectViewDto } from '../models/dto/project-view';
 import { ProjectConfig } from '../config/project.config';
 

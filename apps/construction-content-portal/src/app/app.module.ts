@@ -133,7 +133,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig)
   ],
 
   bootstrap: [AppComponent],

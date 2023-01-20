@@ -13,7 +13,7 @@ import {
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesLoadError, LoadCostLibraries } from '../../..';
 describe('Costlibraries Reducer', () => {
   const getCostlibrariesId = (it) => it['id'];

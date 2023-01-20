@@ -45,7 +45,7 @@ import {
   WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -85,6 +85,11 @@ import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
+import { LabEqDbsFacade, LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -406,8 +411,14 @@ describe(CostLibraryComponent.name, () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+        //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+        LabEqDbsFacadeStub.provide(),
         KeyQuantityTypeServiceStub.provide(),
-      ],
+        DatabaseServiceStub.provide(),
+        LabEqTradeServiceStub.provide(),
+        CrewServiceStub.provide(),
+        RateTableServiceStub.provide(),
+       ],
     }).compileComponents();
   });
 
