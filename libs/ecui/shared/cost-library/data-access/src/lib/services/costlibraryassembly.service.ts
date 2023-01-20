@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { CostLibraryConfig } from '../config/cost-library.config';
 import { AssemblyDto } from '../models/assembly';

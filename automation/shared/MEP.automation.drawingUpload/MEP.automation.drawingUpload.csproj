@@ -30,4 +30,13 @@
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="DrawingFiles\4Page.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="DrawingFiles\SinglePage.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

@@ -69,7 +69,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     //}
 
     translate(key: string): string {
-        return this.translation.translate("labeqratetable." + key);
+        return this.translation.translate("labEqRateTable." + key);
     }
 
     checkBoxLabel(trade: TradePieceListCheckBox): string {
