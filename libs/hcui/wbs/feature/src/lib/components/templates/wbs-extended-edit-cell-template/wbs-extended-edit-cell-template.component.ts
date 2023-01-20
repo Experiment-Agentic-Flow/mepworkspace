@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 @Component({
@@ -17,7 +18,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   selectedTags: WbsNode[] = [];
   previousCategoryActiveNodes: WbsNode[] = [];
 
-  constructor() {
+  constructor(private translocoService: TranslocoService) {
     super();
   }
 
@@ -41,16 +42,19 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     const selectedItemId = $event.value ? $event.value[0] : null;
     const selectedNode = this.categoryActiveNodes.find((n) => n.id === selectedItemId);
 
-    const nodeMetadata = <any>{
+  const nodeMetadata = <any>{
       isUpdated: true,
       key: cellInfo.column.dataField,
     };
 
     if (selectedNode) {
+      const categoryName = this.translocoService.translate(`${cellInfo.column.dataField}`, { }, 'en-US');
+
       nodeMetadata.nodeId = selectedNode.id;
       nodeMetadata.value = selectedNode.nodeName;
       nodeMetadata.forestId = selectedNode.forestId;
       nodeMetadata.treeId = selectedNode.treeId;
+      nodeMetadata.categoryName = categoryName;
     }
 
     cellInfo.setValue(nodeMetadata);

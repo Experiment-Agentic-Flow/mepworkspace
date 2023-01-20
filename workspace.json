@@ -3,6 +3,9 @@
   "version": 2,
   "projects": {
     "analytics-portal": "apps/analytics-portal",
+    "construction-content-portal": "apps/construction-content-portal",
+    "construction-content-portal-job-management-feature": "libs/construction-content-portal/job-management/feature",
+    "construction-content-portal-job-management-model": "libs/construction-content-portal/job-management/model",
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
     "construction-content-portal": "apps/construction-content-portal",
@@ -35,7 +38,6 @@
     "ecui-shared-units-feature": "libs/ecui/shared/units/feature",
     "ecui-shared-work-breakdown-structures-data-access": "libs/ecui/shared/work-breakdown-structures/data-access",
     "ecui-shared-work-breakdown-structures-feature": "libs/ecui/shared/work-breakdown-structures/feature",
-    "ecui-twine-persist": "libs/ecui/twine-persist",
     "ecui-ui-common": "libs/ecui/ui-common",
     "ecui-utils-common": "libs/ecui/utils-common",
     "elementselector": "apps/elementselector",

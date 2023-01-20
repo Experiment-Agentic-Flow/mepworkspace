@@ -13,7 +13,7 @@ import {
   ClearDeletedLibrary,
   ClearCostLibraryError,
 } from './costlibraries.actions';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryCreateDto } from '../../models/dto/costlibraries/costlibrary';
 
 // Facade to hide details of actions, effects, reducer and selectors
