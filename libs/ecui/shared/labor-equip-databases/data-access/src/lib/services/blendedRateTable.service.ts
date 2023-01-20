@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
 
@@ -14,6 +14,10 @@ export class BlendedRateTableService {
   private baseUrl = this.config.laborEquipDatabasesURI + '/blendedratetable';
 
   constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) { }
+
+  getAllBlendedRateTables(): Observable<LabEqBlendedRateTableDto[]> {
+    return this.httpClient.get<LabEqBlendedRateTableDto[]>(this.baseUrl);
+  }
 
   getDbBlendedRateTables(databaseId: string): Observable<LabEqBlendedRateTableDto[]> {
     return this.httpClient.get<LabEqBlendedRateTableDto[]>(this.baseUrl + '/GetByDbId/' + databaseId);
@@ -31,4 +35,10 @@ export class BlendedRateTableService {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + blendedRateTableID, this.requestOptions);
   }
 
+}
+
+export class BlendedRateTableServiceStub {
+  static provide() { return { provide: BlendedRateTableService, useFactory: () => new BlendedRateTableServiceStub() } }
+
+  getAllBlendedRateTables() { return of([]) }
 }

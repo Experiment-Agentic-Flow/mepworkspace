@@ -27,9 +27,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableDimensionTool$: Observable<boolean>;
   enableArrowTool$: Observable<boolean>;
-  enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
   enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
@@ -81,14 +79,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
-    this.enableDimensionTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
-    );
     this.enableArrowTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
-    );
-    this.enableHighlighterTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
     );
     this.enableRectangularWorkspaceTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_RectangularWorkspace || environmentFeatures.rectangularWorkspaceTool)

@@ -21,18 +21,23 @@ export class RateTableMemberResolverService implements Resolve<boolean> {
   ) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    // this.labEqDbFacade.loadAllRateTableMembers();
+    // let's see which labeq database we really are trying to load
+    let rateTableId = "";
+    if (route?.params)
+      rateTableId = route.params["rateTableId"];
 
     this.labEqDbFacade.selectedRateTableId$.pipe(take(1)).subscribe((selectedRateTableId) => {
-      if (selectedRateTableId) {
+
+      if ((selectedRateTableId && rateTableId === selectedRateTableId) || ! rateTableId){
         this.labEqDbFacade.loadAllRateTableMembers(selectedRateTableId);
+      } else if (rateTableId) {
+        // ...but not if user bookmarks a page and returns to the bookmark.
+        // OK, likely this is a bookmarked direct URL.
+        // So we can make this the selectedRateTableId and try again 
+        this.labEqDbFacade.setSelectedRateTableId(rateTableId);
+        this.router.navigate(["labor/ratetable/" + rateTableId]);        
       } else {
-        this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
-          if (selectedDbId) {
-            this.router.navigate(["labor/tables/" + selectedDbId]);
-          }
-        }
-        )
+
       }
     });
 
