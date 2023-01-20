@@ -16,7 +16,7 @@ import { DistributorManagementService } from './distributor-management.service';
 describe('DistributorManagementService', () => {
   let injector: TestBed;
   const config: DistributorManagementConfig = <any>{};
-  const uri = 'http://distributorsUri';
+  const uri = 'http://distributorsUri/v3';
 
   beforeEach(() => {
     const customerFacade = { customer$: of({ accountId: '1' }) };
