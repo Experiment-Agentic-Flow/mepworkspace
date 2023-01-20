@@ -4,7 +4,6 @@ import { StateService } from '../../application-services/state.service';
 import { AttachmentsComponent } from './attachments.component';
 import { of } from 'rxjs';
 import { AttachmentsConfig } from '../../config/attachments.config';
-import * as EmbedAPI from 'trimble-connect-workspace-api';
 
 describe('AttachmentsComponent', () => {
   beforeEach(() => {
@@ -25,7 +24,6 @@ describe('AttachmentsComponent', () => {
             }),
         },
         { provide: AttachmentsConfig, useFactory: () => attachmentsConfigStub },
-        { provide: EmbedAPI, useFactory: () => MockService(EmbedAPI) },
       ],
     }).compileComponents();
   });
@@ -54,8 +52,19 @@ describe('AttachmentsComponent', () => {
     expect(clearSelectedEstimateSpy).toHaveBeenCalled();
   });
 
+  it('OnDestroy should call destroyListeners for embedded FMS and set', () => {
+    const fixture = TestBed.createComponent(AttachmentsComponent);
+    const component = fixture.componentInstance;
+    const removeSpy = spyOn(window, 'removeEventListener');
+
+    fixture.detectChanges();
+    component.ngOnDestroy();
+
+    expect(removeSpy).toHaveBeenCalled();
+  });
+
   [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
-    it('should not open a new tab if fms event is not file.selected', () => {
+    it('should not open a new tab if fms event is not TC_FILE_ITEM_CLICKED', () => {
       const fixture = TestBed.createComponent(AttachmentsComponent);
       const component = fixture.componentInstance;
       const openSpy = spyOn(window, 'open');
@@ -67,31 +76,14 @@ describe('AttachmentsComponent', () => {
     });
   });
 
-  it('should  open a new tab if fms event is file.selected', () => {
+  it('should  open a new tab if fms event is TC_FILE_ITEM_CLICKED', () => {
     const fixture = TestBed.createComponent(AttachmentsComponent);
     const component = fixture.componentInstance;
     const openSpy = spyOn(window, 'open');
     fixture.detectChanges();
 
-    component.messageController({ action: 'file.selected', data: [{ link: 'testUrl' }] });
+    component.messageController({ data: { action: 'TC_FILE_ITEM_CLICKED', data: { link: 'testUrl' } } });
 
     expect(openSpy).toHaveBeenCalledWith('testUrl', '_blank');
   });
-
-  // it('should use TrimbleConnect API functions', () => {
-  //   const config = TestBed.inject(AttachmentsConfig);
-  //   config.trimbleConnectEnvironment = 'prod';
-
-  //   const fixture = TestBed.createComponent(AttachmentsComponent);
-  //   const component = fixture.componentInstance;
-
-  //   const funcSpy = jasmine.createSpy('myFunc').and.returnValue(Promise);
-  //   spyOnProperty(EmbedAPI.expose, ).and.returnValue(funcSpy);
-
-  //   const spy = spyOn(EmbedAPI, 'connect');
-
-  //   fixture.detectChanges();
-  //   expect(EmbedAPI.embed).toHaveBeenCalled();
-  // });
-
 });
