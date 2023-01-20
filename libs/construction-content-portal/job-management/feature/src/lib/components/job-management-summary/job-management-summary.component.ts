@@ -19,12 +19,14 @@ export class JobManagementSummaryComponent implements OnInit {
   public prioritiesList = ["High", "Low", "Medium"];
   public statusList = ["Approved", "Rules Configuration", "Header Configuration", "Job Configuration", "Final Approval"];
   public propertyGroupList = [ "Reference IDs", "Core Properties", "Pricing", "Attribution", "Specifications", "Extention Document"];
+  public ascending: string = "asc";
+  public descending: string = "desc";
   public sortDirection$ = this.sortedColumn$.pipe(
     scan<string, {col: string, dir: string}>((sort, val) => {
       return sort.col === val
-        ? { col: val, dir: sort.dir === 'desc' ? 'asc' : 'desc' }
-        : { col: val, dir: 'desc' }
-    }, {dir: 'desc', col: ''})
+        ? { col: val, dir: sort.dir === this.descending ? this.ascending : this.descending }
+        : { col: val, dir: this.descending }
+    }, {dir: this.descending, col: ''})
   )
 
   constructor() {}
@@ -53,13 +55,13 @@ export class JobManagementSummaryComponent implements OnInit {
     })
   }
 
-  public sortByColumn(list: any, column: string, direction = 'desc'): any[] {
+  public sortByColumn(list: any, column: string, direction = this.descending): any[] {
     let sortedArray = (list).sort((a: any,b: any)=>{
       if(a[column] > b[column]){
-        return (direction === 'desc') ? 1 : -1;
+        return (direction === this.descending) ? 1 : -1;
       }
       if(a[column] < b[column]){
-        return (direction === 'desc') ? -1 : 1;
+        return (direction === this.descending) ? -1 : 1;
       }
       return 0;
     })

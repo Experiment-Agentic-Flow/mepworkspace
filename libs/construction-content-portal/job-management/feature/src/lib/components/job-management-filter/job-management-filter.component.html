@@ -23,6 +23,6 @@
   <div class="dropdown-divider"></div>
   <div class="btns">
       <div><button type="submit" class="btn btn-sm btn-tertiary">{{t('clearFilter')}}</button></div>
-      <div><button [disabled]="!selectedIndex" type="submit" class="btn btn-primary">{{t('apply')}}</button></div>
+      <div><button [disabled]="!selectedIndex && selectedIndex !== 0" type="submit" class="btn btn-primary">{{t('apply')}}</button></div>
   </div>
 </div>
