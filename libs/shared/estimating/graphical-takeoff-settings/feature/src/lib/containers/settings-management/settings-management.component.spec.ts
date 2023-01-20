@@ -1,22 +1,22 @@
+import { Location } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of } from 'rxjs';
-import { SettingsManagementComponent } from './settings-management.component';
 import {
   CanvasSettings,
+  PointTexts,
   PolarSettings,
   SegmentLengths,
-  VerticalLengths,
-  PointTexts,
   verticalLength,
+  VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
-import { Location } from '@angular/common';
+import { SettingsManagementComponent } from './settings-management.component';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -78,10 +78,11 @@ describe('SettingsManagementComponent', () => {
     get enableKeyboardShortcutsFeature$() {
       return of(true);
     },
-    get userSettings$() { 
+    get userSettings$() {
       return of(settingsData);
     },
-    saveUserSettings(any){},
+    saveUserSettings(any) {},
+    updateUserSettings(any) {},
   };
   const locationStub = {
     back: jasmine.createSpy('back'),
@@ -129,64 +130,72 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
-      spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPolarSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
-      spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPolarSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts', () => {
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
   });
 
