@@ -1,3 +1,4 @@
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -5,4 +6,5 @@ export abstract class StateService {
 
   abstract saveUserSettings(any);
   abstract clearSelectedAnnotationGroup();
+  abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
 }

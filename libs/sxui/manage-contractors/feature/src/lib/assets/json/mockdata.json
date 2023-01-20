@@ -8,7 +8,23 @@
             "companyAddress": "San Diego CA",
             "status": "Approved",
             "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Price"
+            "priceColumn": "Price",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName" : "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name",
+                    "notificationFlag": true,
+                    "attachmentFlag": true
+                }
+            ]
         },
         {
             "branch": "Branch Name",
@@ -18,7 +34,23 @@
             "companyAddress": "Rancho Bernard",
             "status": "Rejected",
             "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Test YE"
+            "priceColumn": "Test YE",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName" : "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name",
+                    "notificationFlag": true,
+                    "attachmentFlag": true
+                }
+            ]
         },
         {
             "branch": "TSC",
@@ -28,7 +60,23 @@
             "companyAddress": "San Diego CA",
             "status": "Need Price File",
             "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Price"
+            "priceColumn": "Price",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName" : "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name",
+                    "notificationFlag": true,
+                    "attachmentFlag": true
+                }
+            ]
         },
         {
             "branch": "Branch Name",
@@ -38,7 +86,28 @@
             "companyAddress": "Rancho Bernard",
             "status": "Pending",
             "statusDate": "2012-04-30T02:15:12.356Z",
-            "priceColumn": "Test YE"
+            "priceColumn": "Test YE",
+            "requestedDate": "2012-04-30T02:15:12.356Z",
+            "companyCode": 5535,
+            "accountNumber": 83473873334,
+            "contractorEmail": "hwagnertsc@mail.com",
+            "contractorPhone": "9843843344",
+            "phone": "(608) 698-9077",
+            "companyName": "Trade Service",
+            "contactPerson": "Hunter Wagner",
+            "supplierCompanyName" : "Innominds Distributor 1",
+            "users": [
+                {
+                    "userName": "User Name 1",
+                    "notificationFlag": true,
+                    "attachmentFlag": true
+                },
+                {
+                    "userName": "User Name 2",
+                    "notificationFlag": true,
+                    "attachmentFlag": true
+                }
+            ]
         }
     ]
 }
