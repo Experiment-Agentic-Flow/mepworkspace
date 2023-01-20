@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
-using liveCount_e2e.TestData.LinkedLength.Merge;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -12,6 +11,11 @@ using System.IO;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using Xunit;
+using liveCount_e2e.Pages.Header;
+using MEP.automation.core.Values;
+using System.Threading;
+using MEP.automation.settings.Pages;
+using MEP.automation.settings.Helper;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
 {
@@ -48,18 +52,24 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private HeaderPage _headerPage;
+    private UserSettingsPage _userSettingsPage;
 
     public MergeLinkedManualCountFeatureSteps
     (
-    CanvasAnnotationHelper canvasAnnotationHelper,
-    CanvasContextMenuHelper canvasContextMenuHelper,
-    CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-    CanvasToasterPage canvasToasterpage,
-    DebugToolsSidePanelHelper debugToolsSidePanelHelper,
-    GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-    GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-    LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-    WaitHelper waitHelper
+     CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
+     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasToasterPage canvasToasterpage,
+     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
+     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+     WaitHelper waitHelper,
+     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+     HeaderPage headerPage,
+     UserSettingsPage userSettingsPage
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -71,6 +81,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _headerPage = headerPage;
+      _userSettingsPage = userSettingsPage;
     }
 
     [When(@"the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style")]
@@ -259,8 +272,44 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       Assert.Equal(cancelMergeGroup2.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
+    [When(@"the estimator activates polar mode then draws a five point linked manual count annotation on default layer with default style")]
+    public void WhenTheEstimatorActivatesPolarModeThenDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord
+      };
+      
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      _userSettingsPage.SelectDeselectPolarModeCountCheckbox("DeselectCheckbox");
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
 
+    [When(@"the estimator selects the linked manual count annotation drawn with polar mode")]
+    public void WhenTheEstimatorSelectsTheLinkedManualCountAnnotationDrawnWithPolarMode()
+    {
+      int[] xyCoords = { 205, 260 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
 
-
+    [Then(@"the estimator brings the polar mode checkbox to default state")]
+    public void ThenTheEstimatorBringsThePolarModeCheckboxToDefaultState()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _userSettingsPage.SelectDeselectPolarModeCountCheckbox("SelectCheckbox");
+    }
   }
 }

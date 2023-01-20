@@ -5,7 +5,7 @@ import {
   HoverPanelComponent,
   StateService as CanvasStateService,
   ToolsProvider,
-  ToolsService,
+  ToolsService
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -16,14 +16,14 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
+  TOOL_CATEGORY
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   NextTakeoff,
   SaveWorkspaceCallbackData,
-  TOOLS,
+  TOOLS
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -35,18 +35,18 @@ import {
   AnnotationGroupSaveObject,
   defaultKnownLength,
   DetachedMessage,
-  MeasurementReportRequest,
+  MeasurementReportRequest
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer,
+  AnnotationSerializer
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
-  AutoCountSidePanelComponent,
+  AutoCountSidePanelComponent
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -54,21 +54,21 @@ import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
-  SecondarySearchArea,
+  SecondarySearchArea
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
+  DxTemplateTestDoubleDirective
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -103,7 +103,7 @@ import { AnnotationFiltersService } from '../../services/annotation-filters.serv
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
-  NotifyHandlerOptions,
+  NotifyHandlerOptions
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
