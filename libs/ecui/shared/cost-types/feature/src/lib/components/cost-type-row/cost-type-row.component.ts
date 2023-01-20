@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy, ElementRef } from '@angular/core';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';

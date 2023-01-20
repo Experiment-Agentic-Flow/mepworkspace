@@ -170,7 +170,7 @@ export class ListManagerComponent implements OnDestroy {
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
+        if (this.selectedItemList2 < this.availableItems.length)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
         break;
 
