@@ -113,8 +113,8 @@ describe('LabEqDbs Reducer', () => {
       rateTableId,
       tradeId,
       hidden,
-      baseRates,
-      userRates,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
       isDeleted,
       lastModified
   });
