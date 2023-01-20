@@ -106,6 +106,43 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
   }
 
+  public get statesSelected() {
+    let states = '';
+    const stateCount = this.selectedStates.length;
+    if (this.regionalSelectAll || stateCount === this.regionSelect.length){
+      return 'All';
+    }
+    let i = 0;
+    for(; i < 4; i++){
+      if(i < stateCount - 1){
+         states += this.selectedStates[i].stateName + ', ';
+      }
+      else{
+        break;
+      }
+    }
+    states += this.selectedStates[i].stateName;
+    if(stateCount > 5){
+      states += (', ' + (stateCount - 5).toString() + ' more');
+    }
+    return states;
+  }
+
+  public get countiesSelected() {
+    if (this.regionalSelectAll){
+      return 'All';
+    }
+    const selectedCounties = this.alertForm.value.counties;
+    console.log(selectedCounties);
+    let count = selectedCounties.length;
+    selectedCounties.forEach(element => {
+      if(element.counties !== undefined){
+        count += element.counties.length - 1;
+      }
+    });
+    return count;
+  }
+
   public formatCountyCard(item){
     if(item.counties !== undefined){
       return item.stateName + ' - All Counties';

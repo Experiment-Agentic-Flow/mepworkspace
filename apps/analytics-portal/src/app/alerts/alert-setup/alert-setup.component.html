@@ -400,14 +400,24 @@
                     </div>
                 </div>
                 <div class="form-group" *ngIf="searchSelection">
+                  <label for="catalog-numbers-selection">States Selected</label>
+                  <div>
+                      <div><input class="form-control summary-input" id="states-selection summary-input" value="{{statesSelected}}" [disabled]="true">
+                  </div>
+                  </div>
+                  <label for="catalog-numbers-selection">Counties Selected</label>
+                  <div>
+                      <div><input class="form-control summary-input" id="states-selection summary-input" value="{{countiesSelected}}" [disabled]="true">
+                  </div>
+                  </div>
                   <!-- <label for="companies-selection">Number of Companies Selected</label>
                   <div style="display: flex;">
                       <div><input class="form-control" id="companies-selection" value="{{this.alertForm.value.companies.length}}" [disabled]="true">
                   </div>
                   </div> -->
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
-                  <div style="display: flex;">
-                      <div><input class="form-control" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
+                  <div>
+                      <div><input class="form-control summary-input" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
                   </div>
                   </div>
                 </div>

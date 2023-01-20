@@ -95,5 +95,7 @@ input{
 }
 
 .summary-input{
-  width:  200px;
+  width: max;
+  max-width: 700px;
+  text-overflow: ellipsis;
 }
