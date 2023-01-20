@@ -219,6 +219,7 @@ import * as cloneDeep from 'lodash/cloneDeep';
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { ChooseCrewComponent } from '../../../../../../labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
 import { CostItem } from '../../data/CostItem';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -3759,7 +3760,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       newCanvasLink.variableId = newChange.variable.id;
       newCanvasLink.variableName = newChange.variable.name;
 
-      this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
+      if (newCanvasLink.annotationId === null) {
+        //TODO: Redux
+        this.estimateItemsService.canUnlinkAnnotation(this.estimate.id, oldCanvasLink.annotationId).subscribe((canUnlink: boolean) => {
+          if (canUnlink) {
+            this.stateService.unlinkTakeoffs([{ takeoffId: estimateItem.takeoffId, groupId: oldCanvasLink.annotationId }]);
+          }
+
+          this.updateSelectedItem(newCanvasLink, estimateItem, oldValue);
+        });
+      } else {
+        this.updateSelectedItem(newCanvasLink, estimateItem, oldValue);
+      }
 
       if (estimateItem.takeoffId !== changedValue.takeoffId) {
         let trackableChangeUpdate = new TrackableChangeUpdate(
@@ -3778,10 +3790,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItem.setFieldValue(EstimateItem.nameof('takeoffId'), changedValue.takeoffId);
       }
 
-      this.estimateItemFacade.selectEstimateItem(estimateItem);
-
-      this.sendMessage('estimateItemSelected', estimateItem);
     }
+  }
+
+  private updateSelectedItem(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string) {
+    this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
+
+    this.estimateItemFacade.selectEstimateItem(estimateItem);
+
+    this.sendMessage('estimateItemSelected', estimateItem);
   }
 
   private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string, isLinkedAnnotationDeleted: boolean = false) {
