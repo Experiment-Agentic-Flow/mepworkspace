@@ -8,6 +8,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 export class SavedOverlaysComponent implements OnInit {
   @Input() savedOverlays: []
 
+  @Output() compareDrawingClicked = new EventEmitter();
+
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
@@ -31,15 +33,23 @@ export class SavedOverlaysComponent implements OnInit {
     else{
       console.log(e);
 
-      if (e.addedItems.length > 0 && e.addedItems[0] !== this.selectedItem){
-        this.deselectItem(this.selectedItem);
+      if (this.selectedKeys.length < 1){
+        this.selectedItem = null;
+      }
+
+      if (e.addedItems.length > 0){
+        this.selectItem(e.addedItems[0]);
         this.selectedItem = e.addedItems[0];
       }
 
-      
-
-
+      if (e.removedItems.length > 0){
+        this.deselectItem(e.removedItems[0]);
+      }
     }
+  }
+
+  selectItem(key) {
+    this.selectedKeys = [key];
   }
 
   deselectItem(key) {
@@ -53,5 +63,15 @@ export class SavedOverlaysComponent implements OnInit {
     e.stopPropagation();
   }
 
- 
+  onDeleteClicked(){
+
+  }
+
+  onExportOverlayClicked(){
+
+  }
+
+  onCompareDrawingsButtonClicked(){
+    this.compareDrawingClicked.emit();
+  }
 }
