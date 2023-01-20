@@ -706,7 +706,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderCanvasValue).toBe(47);
     });
 
-
     it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
       component.adderElevationMode = '';
       stateService.canvasSettings$ = of(<any>{
@@ -717,7 +716,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
-
 
       component.ngOnInit();
 
@@ -965,7 +963,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Elevation";
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -975,7 +973,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Elevation";
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -985,7 +983,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Elevation";
+        component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -995,7 +993,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
         spyOn(component.adderElevationPane, 'enableCommitButton');
-        component.adderElevationMode = "Adder";
+        component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
         activeCanvasService.activeTool$.next('connectedLine');
@@ -1093,20 +1091,23 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('list of drawings in dropdown', () => {
-    it('should contain all drawings if search text is empty string', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ] as Drawing[]);
+    ['', null, undefined].forEach((value) => {
+      it(`should contain all drawings if search text is ${value === '' ? 'empty string' : value}`, (done) => {
+        stateService.allDrawings$ = of([
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
+        ] as Drawing[]);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        stateService.drawingsListFilterText$ = of(value);
+        fixture.detectChanges();
 
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings.length).toEqual(3);
+        component.drawings$.subscribe((drawings) => {
+          expect(drawings.length).toEqual(3);
+          done();
+        });
       });
     });
 
@@ -3934,7 +3935,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         const setElevationSpy = spyOn(component, 'setElevation');
-        spyOn(stateService,'updateCurrentAdderOrElevationValue');
+        spyOn(stateService, 'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 

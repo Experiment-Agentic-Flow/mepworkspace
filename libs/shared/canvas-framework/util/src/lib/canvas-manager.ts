@@ -8,7 +8,7 @@ import {
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
-  ToolStyle
+  ToolStyle,
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActionType,
@@ -19,14 +19,14 @@ import {
   DrawingCompareConfig,
   ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -556,16 +556,23 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  private async loadPdfOnCanvas(pdfFilePath: string, pageNumber: number, timeLabel: string, transforMatrix: TransformMatrix, angle: number, loadedDrawingUrl: string) {
+  private async loadPdfOnCanvas(
+    pdfFilePath: string,
+    pageNumber: number,
+    timeLabel: string,
+    transforMatrix: TransformMatrix,
+    angle: number,
+    loadedDrawingUrl: string
+  ) {
     ActiveCanvas.backgroundCanvas.clear();
 
     const image = await this.pdfLoader.loadPdf(pdfFilePath, pageNumber);
-    const backgroundImage = await this.setBackgroundImageAsync(image);
+    await ActiveCanvas.setBackgroundImageAsync(image);
 
-    this.applyBackgroundImage(backgroundImage, transforMatrix, angle, timeLabel, loadedDrawingUrl)
+    this.applyBackgroundImage(transforMatrix, angle, timeLabel, loadedDrawingUrl);
   }
 
-  loadDrawing(drawing: Drawing, switchRender: boolean) {
+  async loadDrawing(drawing: Drawing, switchRender: boolean) {
     this.setActualSize();
 
     if (!drawing) {
@@ -576,7 +583,9 @@ export class CanvasManager {
       this.renderPdf = !this.renderPdf;
     }
 
-    const timeLabel = this.renderPdf ? 'loadPdf' + this.loadDrawingTimeLabel++ : 'loadImage' + this.loadDrawingTimeLabel++;
+    const timeLabel = this.renderPdf
+      ? 'loadPdf' + this.loadDrawingTimeLabel++
+      : 'loadImage' + this.loadDrawingTimeLabel++;
     console.time(timeLabel);
 
     drawing.rotation ||= 0;
@@ -595,7 +604,7 @@ export class CanvasManager {
       })();
 
       const loadedDrawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
-      this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation, loadedDrawingUrl);
+      await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation, loadedDrawingUrl);
     } else {
       let backgroundUrl: string;
       if (drawing.imagePath) {
@@ -605,7 +614,7 @@ export class CanvasManager {
         backgroundUrl = drawing.pngPath;
         this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       }
-      this.setBackgroundImage(backgroundUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
+      await this.setBackgroundImageByUrl(backgroundUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
 
     this.setActiveRevisionId(drawing.id);
@@ -664,7 +673,7 @@ export class CanvasManager {
         originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
       revisedImageConfig.transformMatrix.ty =
         originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
-      this.applyTransform(originalImage, originalImageConfig.transformMatrix);
+      ActiveCanvas.applyTransform(originalImage, originalImageConfig.transformMatrix);
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
@@ -685,7 +694,7 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      this.applyTransform(
+      ActiveCanvas.applyTransform(
         revisedImage,
         revisedImageConfig.transformMatrix,
         Math.abs(originalImage.angle).toFixed(0) === '0'
@@ -715,52 +724,6 @@ export class CanvasManager {
       });
 
       CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
-    }
-  }
-
-  getCalculatedTransformMatrixOptions(image, transformMatrix: number[]) {
-    // get the current transform matrix, from the image.
-    var currentT = image.calcTransformMatrix();
-
-    // multiply the matrices together to get the combined transform
-    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
-
-    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
-    var options = fabric.util.qrDecompose(mT);
-
-    return options;
-  }
-
-  getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
-    const { a, b, c, d, tx, ty } = transformMatrix;
-
-    return [a, b, c, d, tx, ty];
-  }
-
-  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
-    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
-    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
-
-    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
-      const newCenter = { x: options.translateX, y: options.translateY };
-      delete options.translateX;
-      delete options.translateY;
-
-      image.set(options);
-      image.top = newCenter.y;
-      image.left = newCenter.x;
-    } else {
-      const existingLeft = image.left;
-      const existingTop = image.top;
-
-      //Apply transform when the drawing has been rotated.
-      image.set(options);
-
-      //reset the top and left back to its current position
-      image.left = existingLeft;
-      image.top = existingTop;
-      transformMatrix.tx = 0;
-      transformMatrix.ty = 0;
     }
   }
 
@@ -799,7 +762,10 @@ export class CanvasManager {
       }
 
       enlivenedObjects.forEach((obj) => {
-        if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace || obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace) {
+        if (
+          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace ||
+          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace
+        ) {
           (obj as fabric.Object).sendToBack();
         }
       });
@@ -1950,43 +1916,20 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  async setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix, timeLabel: string) {
+  async setBackgroundImageByUrl(
+    imageUrl: string,
+    rotation: number,
+    transformMatrix: TransformMatrix,
+    timeLabel: string
+  ) {
     ActiveCanvas.backgroundCanvas.clear();
-    const image = await this.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
-    this.applyBackgroundImage(image, transformMatrix, rotation, timeLabel, imageUrl);
+    await ActiveCanvas.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
+    this.applyBackgroundImage(transformMatrix, rotation, timeLabel, imageUrl);
   }
 
-  private applyBackgroundImage(
-    image: fabric.Image,
-    transformMatrix: TransformMatrix,
-    angle: number,
-    timeLabel: string,
-    imageUrl: string,
-  ) {
-    const imageOptions = {
-      top: Config.DEFAULT_CENTER_TOP,
-      left: Config.DEFAULT_CENTER_LEFT,
-      stroke: 'red',
-      originX: 'center',
-      originY: 'center',
-      angle,
-    };
-
-    //Set here because the values are required when calculating the translations in applyTransfrom
-    image.top = Config.DEFAULT_CENTER_TOP;
-    image.left = Config.DEFAULT_CENTER_LEFT;
-
-    if (transformMatrix) {
-      this.applyTransform(image, transformMatrix);
-      delete imageOptions.angle;
-      delete imageOptions.top;
-      delete imageOptions.left;
-    }
-
-    image.setOptions(imageOptions);
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+  private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string, imageUrl: string) {
+    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
     console.timeEnd(timeLabel);
-
     if (this.nextView) {
       this.setView(this.nextView);
       this.nextView = null;
@@ -1998,19 +1941,6 @@ export class CanvasManager {
     }
 
     this.loadedDrawingUrl.next(imageUrl);
-  }
-
-  private setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    return new Promise<fabric.Image>((resolve) => {
-      ActiveCanvas.backgroundCanvas.setBackgroundImage(
-        imageOrImageUrl,
-        () => {
-          const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-          resolve(backgroundImage);
-        },
-        options
-      );
-    });
   }
 
   drawPaths(paths: any) {

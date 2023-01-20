@@ -3,6 +3,10 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import Config from '../config/config';
 
+export const libs = {
+  pdfjsLib,
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -15,8 +19,8 @@ export class PdfLoader {
   };
 
   private getPdfjsLib() {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
-    return pdfjsLib;
+    libs.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
+    return libs.pdfjsLib;
   }
 
   private async getPdfDocument(url: string) {
