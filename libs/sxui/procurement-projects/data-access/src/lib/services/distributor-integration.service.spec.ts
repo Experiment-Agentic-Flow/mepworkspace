@@ -21,7 +21,7 @@ describe('DistributorIntegrationService', () => {
     describe('getErpRegistrations', () => {
       it('should GET erpRegistrations', () => {
         const config = TestBed.inject(DistributorIntegrationConfig);
-        config.distributorIntegrationURI = 'http://distributor-integration';
+        config.distributorIntegrationURI = 'http://distributor-integration/v3';
 
         const httpTestingController = TestBed.inject(HttpTestingController);
         const subject = TestBed.inject(DistributorIntegrationService);
