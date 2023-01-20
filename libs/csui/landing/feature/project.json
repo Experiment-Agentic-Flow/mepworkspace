@@ -18,7 +18,10 @@
         "main": "libs/csui/landing/feature/src/test.ts",
         "tsConfig": "libs/csui/landing/feature/tsconfig.spec.json",
         "karmaConfig": "libs/csui/landing/feature/karma.conf.js",
-        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+        "styles": ["apps/csui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/csui/src/styles"]
+        }
       },
       "outputs": ["testreports/csui-landing-feature"]
     }
