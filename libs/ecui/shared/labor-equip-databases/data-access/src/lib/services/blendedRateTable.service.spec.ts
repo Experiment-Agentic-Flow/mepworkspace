@@ -40,7 +40,9 @@ describe('BlendsService', () => {
 
   it('should BlendedRateTableServiceStub', () => {
     const stub = new BlendedRateTableServiceStub();
-
+    const provide = BlendedRateTableServiceStub.provide();
+    provide.useFactory();
+       
     expect(stub.getAllBlendedRateTables()).toBeTruthy();
   });    
 

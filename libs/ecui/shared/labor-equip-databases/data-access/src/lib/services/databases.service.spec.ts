@@ -29,7 +29,9 @@ describe('DatabaseService', () => {
 
   it('should DatabaseServiceStub', () => {
     const stub = new DatabaseServiceStub();
-
+    const provide = DatabaseServiceStub.provide();
+    provide.useFactory();
+    
     expect(stub.getRateTableDbs()).toBeTruthy();
   });    
 

@@ -234,6 +234,8 @@ describe('RateTableService', () => {
 
   it('should RateTableServiceStub', () => {
     const stub = new RateTableServiceStub();
+    const provide = RateTableServiceStub.provide();
+    provide.useFactory();
 
     expect(stub.getAllRateTables()).toBeTruthy();
     expect(stub.getAllRateTableMembers()).toBeTruthy();
