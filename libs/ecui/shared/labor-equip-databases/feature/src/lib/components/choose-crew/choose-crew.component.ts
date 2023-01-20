@@ -33,7 +33,7 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
   okButtonText: string;
   cancelButtonText: string;
 
-  private state = new ChooseCrewState();
+  public state = new ChooseCrewState();
 
   //@ViewChild('autoCompleteCrew') autoCompleteCrew: AutoCompleteComponent;
   crewTextInputLogic = new TextInputLogic();
