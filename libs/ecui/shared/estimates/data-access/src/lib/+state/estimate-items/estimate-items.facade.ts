@@ -6,7 +6,7 @@ import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
 import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstimateItemDeleteRequest, UpdateEstimateItem, SelectEstimateItem } from './estimate-items.actions';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 @Injectable()
