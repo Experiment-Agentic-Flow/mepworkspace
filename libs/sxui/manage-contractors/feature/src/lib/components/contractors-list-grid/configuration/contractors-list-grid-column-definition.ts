@@ -17,6 +17,7 @@ export class ContractorsListGridColumnDefinition {
   get supplier() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       columns : [
         this.branch,
@@ -28,6 +29,7 @@ export class ContractorsListGridColumnDefinition {
   get contractor() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.contractor`),
       columns : [
         this.contractorName,
@@ -40,6 +42,7 @@ export class ContractorsListGridColumnDefinition {
   get relationship() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.relationship`),
       columns : [
         this.status,
@@ -52,6 +55,7 @@ export class ContractorsListGridColumnDefinition {
   get actionHeader() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: '',
       columns : [
         this.actions
@@ -62,6 +66,7 @@ export class ContractorsListGridColumnDefinition {
   get branch() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.branch`),
       dataField: 'branch',
       name: 'branch',
@@ -75,6 +80,7 @@ export class ContractorsListGridColumnDefinition {
   get address() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.address`),
       dataField: 'address',
       name: 'address'
@@ -84,6 +90,7 @@ export class ContractorsListGridColumnDefinition {
   get contractorName() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.contractorName`),
       dataField: 'contractorName',
       name: 'contractorName',
@@ -97,6 +104,7 @@ export class ContractorsListGridColumnDefinition {
   get user() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.user`),
       dataField: 'user',
       name: 'user'
@@ -106,6 +114,7 @@ export class ContractorsListGridColumnDefinition {
   get companyAddress() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.companyAddress`),
       dataField: 'companyAddress',
       name: 'companyAddress'
@@ -115,6 +124,7 @@ export class ContractorsListGridColumnDefinition {
   get status() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
       name: 'status',
@@ -129,6 +139,7 @@ export class ContractorsListGridColumnDefinition {
   get statusDate() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.statusDate`),
       dataField: 'statusDate',
       name: 'statusDate',
@@ -143,6 +154,7 @@ export class ContractorsListGridColumnDefinition {
   get priceColumn() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.priceColumn`),
       dataField: 'priceColumn',
       name: 'priceColumn',
@@ -153,6 +165,7 @@ export class ContractorsListGridColumnDefinition {
   get actions() {
     return createColumnOptions({
       allowResizing: true,
+      allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.actions`),
       dataField: 'actions',
       name: 'actions',

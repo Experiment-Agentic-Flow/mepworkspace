@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CrudService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { CrudService, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Item } from '../models/viewmodel/item';
