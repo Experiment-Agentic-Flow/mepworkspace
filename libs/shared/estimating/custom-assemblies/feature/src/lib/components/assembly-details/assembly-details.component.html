@@ -1,4 +1,4 @@
-<div class="assembly-details-container" fxLayout="column" *transloco="let t; read: 'assemblies.assemblyDetails'">
+<div  class="assembly-details-container fx-layout-column" *transloco="let t; read: 'assemblies.assemblyDetails'">
   <div class="assembly-title-container">
     <form class="form-group" [formGroup]="assemblyNameForm">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('nameLabel') }}</label>
@@ -15,7 +15,7 @@
     </form>
   </div>
 
-  <div class="assembly-grid-container" fxFlex>
+  <div class="assembly-grid-container fx-flex">
     <mep-assembly-details-grid #assemblyGrid (validateAssembly)="onValidateAssembly($event)">
     </mep-assembly-details-grid>
   </div>

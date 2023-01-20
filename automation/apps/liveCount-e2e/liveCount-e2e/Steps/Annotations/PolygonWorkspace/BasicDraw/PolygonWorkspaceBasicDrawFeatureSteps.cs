@@ -235,13 +235,5 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }
 
-
-
-
-
-
-
-
-
   }
 }

@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, ViewChild, ElementRef } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { take, takeUntil } from 'rxjs/operators';
 import { KeyboardEventKey, TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';

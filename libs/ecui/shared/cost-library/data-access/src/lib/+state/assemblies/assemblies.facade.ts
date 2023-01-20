@@ -5,7 +5,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as fromAssemblies from './assemblies.reducer';
 import * as AssembliesSelectors from './assemblies.selectors';
 import * as AssembliesActions from './assemblies.actions';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { AssemblyDto } from '../../models/assembly';
 
 @Injectable()
