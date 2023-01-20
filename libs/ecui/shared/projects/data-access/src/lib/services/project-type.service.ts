@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ProjectTypeDto } from '../models/dto/project-type';
 import { ProjectConfig } from '../config/project.config';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 
 // TODO: UT
 @Injectable({

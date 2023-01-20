@@ -9,7 +9,7 @@ import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { of, Subject } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
 import { RepriceMode } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/reprice-mode';

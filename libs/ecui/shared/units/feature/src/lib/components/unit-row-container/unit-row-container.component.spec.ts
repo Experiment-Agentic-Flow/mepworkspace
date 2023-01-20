@@ -12,7 +12,7 @@ import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SnackbarService, SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType, MoreKeys, KeyboardEventKey, MoreMenuComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
