@@ -40,6 +40,16 @@ describe('ToggleButtonComponent', () => {
     expect(component.valueChanged.emit).toHaveBeenCalledWith(false);
   });
 
+  it('should emit click when the toggle is clicked', () => {
+    const fixture = TestBed.createComponent(ToggleButtonComponent);
+    const component = fixture.componentInstance;
+    spyOn(component.click, 'emit');
+
+    component.onClick({id:"123"})
+
+    expect(component.click.emit).toHaveBeenCalledWith({id:"123"});
+  });
+
   [
     { isDisabled: true, text: 'disabled' },
     { isDisabled: false, text: 'enabled' },

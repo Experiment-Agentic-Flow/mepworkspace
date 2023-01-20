@@ -39,5 +39,138 @@ describe('SavedOverlaysComponent', () => {
     expect(component).toBeTruthy();
   });
 
- 
+  describe('onSelectionChanged', () => {
+    it('should not change the selected row when the toggle is changed', () => {
+      component.toggleInProgress = true;
+      component.selectedItem = {name: "Test 1", useAsBackground: false};
+      component.selectedKeys = [{name: "Test 2", useAsBackground: false}];
+
+      component.onSelectionChanged({name: "Test 3", useAsBackground: false})
+
+      expect(component.selectedKeys).toEqual([{name: "Test 1", useAsBackground: false}]);
+    });
+    
+    it('should not select the row when the toggle is changed on that row', () => {
+      component.toggleInProgress = true;
+      component.selectedItem = undefined;
+      component.selectedKeys = [{name: "Test 1", useAsBackground: false}];
+
+      component.onSelectionChanged({name: "Test 3", useAsBackground: false})
+
+      expect(component.selectedKeys).toEqual([]);
+    });
+
+    it('should set the selected item to the row that was selected if clicked anywhere but the toggle button ', () => {
+      component.toggleInProgress = false;
+      component.selectedItem = {name: "Test 1", useAsBackground: false};
+      component.selectedKeys = [{name: "Test 2", useAsBackground: false}];
+      const event = {
+        addedItems: [{name: "Test 3", useAsBackground: false}],
+        removedItems: []
+      };
+
+      component.onSelectionChanged(event);
+
+      expect(component.selectedKeys).toEqual([{name: "Test 3", useAsBackground: false}]);
+      expect(component.selectedItem).toEqual({name: "Test 3", useAsBackground: false});
+    });
+
+    it('should set the selected item to nothing if the row is unselected in the list ', () => {
+      component.toggleInProgress = false;
+      component.selectedItem = {name: "Test 1", useAsBackground: false};
+      component.selectedKeys = [];
+      const event = {
+        addedItems: [],
+        removedItems: []
+      };
+
+      component.onSelectionChanged(event);
+     
+      expect(component.selectedItem).toBeNull();
+    });
+  
+    it('should change the selected item if a different row is selected if clicked anywhere but the toggle button ', () => {
+      component.toggleInProgress = false;
+      component.selectedItem = {name: "Test 1", useAsBackground: false};
+      component.selectedKeys = [{name: "Test 1", useAsBackground: false}, {name: "Test 3", useAsBackground: false}];
+      const event = {
+        addedItems: [{name: "Test 2", useAsBackground: false}],
+        removedItems: [{name: "Test 1", useAsBackground: false}]
+      };
+
+      component.onSelectionChanged(event);
+     
+      expect(component.selectedItem).toEqual({name: "Test 2", useAsBackground: false});
+      expect(component.selectedKeys).toEqual([{name: "Test 2", useAsBackground: false}])
+    });
+  })
+  
+  describe('onToggleClick', () => {
+    it('should set toggleInProgress to true', () => {
+      component.toggleInProgress = false;
+     
+      component.onToggleClick({});
+
+      expect(component.toggleInProgress).toEqual(true);
+    });
+  });
+
+  describe('useAsBackgroundClicked', () => {
+    it('should set toggleInProgress to false', () => {
+      component.toggleInProgress = true;
+     
+      component.useAsBackgroundClicked({});
+
+      expect(component.toggleInProgress).toEqual(false);
+    });
+  });
+
+  describe('useAsBackgroundClicked', () => {
+    it('should emit compareDrawingClicked when compare drawings is clicked', () => {      
+      spyOn(component.compareDrawingClicked, 'emit');
+      component.onCompareDrawingsButtonClicked();
+
+      expect(component.compareDrawingClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteOverlayButton', () => {
+    it('should be disabled if no row selected', () => {     
+      component.selectedKeys = [];
+      fixture.detectChanges();
+
+      const deleteOverlayButton = fixture.debugElement.query(By.css('#deleteOverlayButton')).nativeElement as HTMLButtonElement
+
+      expect(deleteOverlayButton.disabled).toBeTrue();
+    });
+
+    it('should be enabled if row selected', () => {     
+      component.selectedKeys = [{name: "Test 2", useAsBackground: false}];
+      fixture.detectChanges();
+
+      const deleteOverlayButton = fixture.debugElement.query(By.css('#deleteOverlayButton')).nativeElement as HTMLButtonElement
+
+      expect(deleteOverlayButton.disabled).toBeFalse();
+    });
+  });
+
+  describe('exportOverlayButton', () => {
+    it('should be disabled if no row selected', () => {     
+      component.selectedKeys = [];
+      fixture.detectChanges();
+
+      const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton')).nativeElement as HTMLButtonElement
+
+      expect(exportOverlayButton.disabled).toBeTrue();
+    });
+
+    it('should be enabled if row selected', () => {     
+      component.selectedKeys = [{name: "Test 2", useAsBackground: false}];
+      fixture.detectChanges();
+
+      const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton')).nativeElement as HTMLButtonElement
+
+      expect(exportOverlayButton.disabled).toBeFalse();
+    });
+  });
 });

@@ -60,7 +60,6 @@ export class SavedOverlaysComponent implements OnInit {
 
   onToggleClick(e){
     this.toggleInProgress = true;
-    e.stopPropagation();
   }
 
   onDeleteClicked(){
