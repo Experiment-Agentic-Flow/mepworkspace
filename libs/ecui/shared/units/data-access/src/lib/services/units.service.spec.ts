@@ -4,7 +4,7 @@ import { UnitService } from './units.service';
 import { of } from 'rxjs';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitConfig } from '../config/unit.config';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '../models/dto/unit-dto';
 
 describe(UnitService.name, () => {
