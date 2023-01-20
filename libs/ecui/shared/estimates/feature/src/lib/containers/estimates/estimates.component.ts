@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { map, first, filter, withLatestFrom } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   MEPEstimateDto,

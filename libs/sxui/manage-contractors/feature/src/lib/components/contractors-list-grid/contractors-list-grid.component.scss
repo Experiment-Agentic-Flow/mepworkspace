@@ -1,10 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#contractos-list-container {
+#contractors-list-container {
   box-sizing: border-box;
   background-color: $col-white;
 }
-:host ::ng-deep #contractos-list-grid {
+:host ::ng-deep #contractors-list-grid {
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td:nth-child(2),
     .dx-column-lines > td:nth-child(5),
@@ -48,11 +48,11 @@
   background-color: $col-white;
 }
 
-:host ::ng-deep #contractos-list-grid .action-icons-wrapper a {
+:host ::ng-deep #contractors-list-grid .action-icons-wrapper a {
   padding-right: 16px;
 }
 
-:host ::ng-deep #contractos-list-grid .status-wrapper {
+:host ::ng-deep #contractors-list-grid .status-wrapper {
   display: flex;
   align-items: center;
   ng-select {
@@ -140,5 +140,23 @@
   }
   .ng-select.pricefile.ng-select-opened > .ng-select-container .ng-arrow {
     border-color: transparent transparent $col_gray_13 !important;
+  }
+}
+
+:host ::ng-deep #relationship-side-drawer .side-drawer-template.dx-template-wrapper {
+  width: 360px;
+  background: $col-white;
+  box-shadow: 0px 0px 8px rgba(54, 53, 69, 0.3);
+
+  .header {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+  }
+  .close-icon{
+    cursor: pointer;
+  }
+  .side-drawer-header{
+    padding: 12px 16px
   }
 }

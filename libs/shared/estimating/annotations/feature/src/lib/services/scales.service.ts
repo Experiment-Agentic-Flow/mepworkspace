@@ -29,10 +29,14 @@ export class ScalesService {
       this.stateService.userId$,
     ]).pipe(
       distinctUntilChanged(),
-      map(([scaleLists, drawing, isometricScale, isMetric, userId]) => {
-        const oldScales = scaleLists[0];
-        const newScales = scaleLists[1];
-        const calibratedScales = scaleLists[2];
+      map(([combinedScaleLists, drawing, isometricScale, isMetric, userId]) => {
+        const filteredByUoMScaleLists = combinedScaleLists.map((scaleList) =>
+          scaleList.filter((scale) => scale.drawingUoM?.isMetric === isMetric)
+        );
+
+        const oldScales = filteredByUoMScaleLists[0];
+        const newScales = filteredByUoMScaleLists[1];
+        const calibratedScales = filteredByUoMScaleLists[2];
 
         this.lookupScaleSorting(userId);
 

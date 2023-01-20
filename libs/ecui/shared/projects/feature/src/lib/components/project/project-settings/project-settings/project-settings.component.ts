@@ -4,9 +4,7 @@ import { WjInputDate } from '@grapecity/wijmo.angular2.input';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
-import {
-  JsonPatch
-} from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WizardHelper } from '../../../create-project/WizardHelper';
 import {

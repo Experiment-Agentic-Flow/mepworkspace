@@ -17,7 +17,7 @@ import {
   ClearCreatedUnit,
   ClearUpdatedUnit
 } from './units.actions';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '../models/dto/unit-dto';
 
 @Injectable()
