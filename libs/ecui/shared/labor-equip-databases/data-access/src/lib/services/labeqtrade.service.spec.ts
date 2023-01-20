@@ -203,7 +203,9 @@ describe(LabEqTradeService.name, () => {
 
   it('should LabEqTradeServiceStub', () => {
     const stub = new LabEqTradeServiceStub();
-
+    const provide = LabEqTradeServiceStub.provide();
+    provide.useFactory();
+    
     expect(stub.getAllTrades()).toBeTruthy();
   });
 

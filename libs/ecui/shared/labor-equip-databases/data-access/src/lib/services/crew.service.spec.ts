@@ -41,6 +41,8 @@ describe('CrewServiceService', () => {
 
   it('should CrewServiceStub', () => {
     const stub = new CrewServiceStub();
+    const provide = CrewServiceStub.provide();
+    provide.useFactory();    
 
     expect(stub.getAllCrews()).toBeTruthy();
   });     
