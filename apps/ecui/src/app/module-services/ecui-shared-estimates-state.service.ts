@@ -5,6 +5,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 import { StateService } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -27,4 +28,8 @@ export class EcuiSharedEstimatesStateService extends StateService {
   public clearSelectedAnnotationGroup() {
     this.annotationsFacade.clearSelectedAnnotationGroup();
   }  
+
+  public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
+    this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds)
+  }
 }

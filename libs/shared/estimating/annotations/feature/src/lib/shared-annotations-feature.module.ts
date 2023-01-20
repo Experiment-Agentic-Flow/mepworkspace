@@ -53,11 +53,13 @@ import { FiltersAndViewsPanelComponent } from './components/filters-and-views-pa
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
+import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -118,6 +120,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
     DrawingCompareSidePanelComponent,
+    SaveOverlayModalComponent,
     DrawingsListPanelComponent,
   ],
   exports: [
@@ -138,15 +141,11 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
+        scope: featureScopeName,
+        loader: featureScopeLoader,
       },
       multi: true,
     },
   ],
 })
-export class SharedAnnotationsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedAnnotationsFeatureModule {}

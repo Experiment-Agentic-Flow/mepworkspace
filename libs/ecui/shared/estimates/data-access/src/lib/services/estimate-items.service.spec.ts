@@ -7,7 +7,7 @@ import { EstimateItemService } from './estimate-items.service';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemDeleteRequest, EstimateItemBatchDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
 import { EstimatesConfig } from '../config/estimate.config';
-import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -127,6 +127,23 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
   });
+
+  it('should call getByAnnotationId', () => {
+    const service: EstimateItemService = TestBed.inject(EstimateItemService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    let result: boolean;
+    const canUnlink = true;
+    service.canUnlinkAnnotation('1', 'a-1').subscribe(canUnlink => {
+      result = canUnlink;
+    })
+    const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/EstimateItem/EstimateItems/1/a-1`);
+    testRequest.flush(canUnlink);
+    expect(testRequest.request.method).toEqual('GET');
+    expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/EstimateItem/EstimateItems/1/a-1`);
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+  });
 });
 
 export class EstimateItemServiceStub extends CurdServiceStub {
@@ -145,4 +162,5 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   //batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
   addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
+  canUnlinkAnnotation(estimateId: string, annotationId: string) { return of(false) }
 }

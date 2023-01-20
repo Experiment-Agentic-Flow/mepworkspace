@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ContentChildren, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
   selector: 'mep-takeoff-panel',
@@ -19,6 +20,12 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() title: string = '';
 
   @Output() cancelClicked = new EventEmitter<void>();
+
+  @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
+
+  get detailsTemplate() {
+    return this.mepTemplateDirectives?.find(x => x.templateName === "details");
+  }
 
   isOpen = false;
 
