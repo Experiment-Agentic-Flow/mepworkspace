@@ -115,8 +115,8 @@ describe('LabEqDbs Selectors', () => {
         rateTableId,
         tradeId,
         hidden,
-        baseRates,
-        userRates,
+        memberBaseRates: baseRates,
+        memberUserRates: userRates,
         isDeleted,
         lastModified
     });

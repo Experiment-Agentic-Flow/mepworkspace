@@ -95,8 +95,8 @@ export class LabEqRateTableMemberRow {
   get rateTableId(): string { return this.memberDto.rateTableId; }
   set rateTableId(value: string) { this.memberDto.rateTableId = value; }
 
-  get baseRates(): MemberBaseRate[] { return this.memberDto.baseRates; }
-  get userRates(): MemberUserRate[] { return this.memberDto.userRates; }
+  get memberBaseRates(): MemberBaseRate[] { return this.memberDto.memberBaseRates; }
+  get memberUserRates(): MemberUserRate[] { return this.memberDto.memberUserRates; }
 
   constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto, isNewItem = false) {
     this.isNewItem = isNewItem;
@@ -109,26 +109,26 @@ export class LabEqRateTableMemberRow {
         memberDto.isDeleted = false;
 
     this.memberDto = memberDto;
-    if ( ! memberDto.userRates) {
-      memberDto.userRates = [];
+    if ( ! memberDto.memberUserRates) {
+      memberDto.memberUserRates = [];
     }
-    if ( ! memberDto.baseRates) {
-      memberDto.baseRates = [];
+    if ( ! memberDto.memberBaseRates) {
+      memberDto.memberBaseRates = [];
     }
 
     this.tradeDto = tradeDto;
   }
 
   static isUserRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("userRates") + "[");
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates") + "[");
   }
 
   static isBaseRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("baseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("baseRate"));
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("baseRate"));
   }
 
   static isTotalsRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("baseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") && fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
   }
 
   public setFieldValue(fieldName: string, value: any): any {
@@ -179,11 +179,11 @@ export class LabEqRateTableMemberRow {
 
   public getBaseRate(fieldNameChanged: string): MemberBaseRate {
     let parts = fieldNameChanged.split("[");
-    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("baseRates")) {
+    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates")) {
       parts = parts[1].split("]");
       let index = parseInt(parts[0]);
       if (typeof index === "number") {
-        return this.baseRates[index];
+        return this.memberBaseRates[index];
       }
     }
 
@@ -192,11 +192,11 @@ export class LabEqRateTableMemberRow {
 
   public getUserRate(fieldNameChanged: string): MemberUserRate  {
     let parts = fieldNameChanged.split("[");
-    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("userRates")) {
+    if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates")) {
       parts = parts[1].split("]");
       let index = parseInt(parts[0]);
       if (typeof index === "number") {
-        return this.userRates[index];
+        return this.memberUserRates[index];
       }
     }
 
@@ -224,12 +224,17 @@ export class LabEqRateTableMemberRow {
           // TODO: implement details properly, this is incomplete
           const baseRate = memberRow.getBaseRate(fieldNameChanged);
           if (baseRate) {
+            let index = memberRow.memberBaseRates.indexOf(baseRate);
             baseRate.totalRate = baseRate.baseRate; 
+            if (memberRow.memberBaseRates[index].rates == undefined)
+              memberRow.memberBaseRates[index].rates = [];
           } else {
             const userRate = memberRow.getUserRate(fieldNameChanged);
             if (userRate) {
-              let index = memberRow.userRates.indexOf(userRate);
-              memberRow.baseRates[index].totalRate = memberRow.baseRates[index].baseRate * (1 +  (userRate.value /100)); 
+              let index = memberRow.memberUserRates.indexOf(userRate);
+              memberRow.memberBaseRates[index].totalRate = memberRow.memberBaseRates[index].baseRate * (1 +  (userRate.value /100)); 
+              if (memberRow.memberBaseRates[index].rates == undefined)
+                  memberRow.memberBaseRates[index].rates = [];
             }
           }
       } catch (error) {
@@ -353,8 +358,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   }
 
   static isTotalRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>('baseRates') + '[') && 
-      fieldName.endsWith('].' + FieldPath.nameof<MemberBaseRate>('totalRate'));
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") && 
+      fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
   }
 
   private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {
@@ -380,7 +385,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     const row = dataItem as LabEqRateTableMemberRow;
     const labEqRateTable = this.viewRecParent as LabEqRateTable;
 
-    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("userRates"))) {
+    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates"))) {
       let indexOfOpenBracket = fieldName.indexOf("[");
       let indexOfCloseBracket = fieldName.indexOf("]");
       if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
