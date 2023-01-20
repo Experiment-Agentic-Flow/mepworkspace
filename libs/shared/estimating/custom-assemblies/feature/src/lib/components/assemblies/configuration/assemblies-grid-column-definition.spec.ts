@@ -30,7 +30,7 @@ describe('AssembliesGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,
-          visible: false
+          width: '32%',
         },
       },
       {
@@ -40,7 +40,7 @@ describe('AssembliesGridColumnDefinition', () => {
           caption: 'caption',
           allowSorting: false,
           allowFiltering: false,
-          width: '32%',
+          visible: false
         },
       },
       {
