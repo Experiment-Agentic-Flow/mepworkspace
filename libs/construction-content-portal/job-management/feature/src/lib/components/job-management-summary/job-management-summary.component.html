@@ -23,7 +23,7 @@
                     <div class="d-flex">
                       <div class="dropdown">
                         <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
-                        <mep-ccui-job-management-filter [filterItems]="propertyGroupList"></mep-ccui-job-management-filter>
+                        <mep-ccui-job-management-filter [filterItems]="propertyGroupList" [filterTitle]="'Property Group'"></mep-ccui-job-management-filter>
                       </div>
                       <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('name')">sort_alpha_up</i></div>
                       <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('name')">sort_alpha_down</i></div>
@@ -38,7 +38,7 @@
                     <div class="d-flex">
                       <div class="dropdown">
                         <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
-                        <mep-ccui-job-management-filter></mep-ccui-job-management-filter>
+                        <mep-ccui-job-management-filter [filterTitle]="'Manufacturer Name'"></mep-ccui-job-management-filter>
                       </div>
                       <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('mfrName')">sort_alpha_up</i></div>
                       <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('mfrName')">sort_alpha_down</i></div>
@@ -53,7 +53,7 @@
                     <div class="d-flex">
                       <div class="dropdown">
                         <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
-                        <mep-ccui-job-management-filter [filterItems]="statusList"></mep-ccui-job-management-filter>
+                        <mep-ccui-job-management-filter [filterItems]="statusList" [filterTitle]="'Status'"></mep-ccui-job-management-filter>
                       </div>
                       <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('status')">sort_alpha_up</i></div>
                       <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('status')">sort_alpha_down</i></div>
@@ -68,7 +68,7 @@
                     <div class="d-flex">
                       <div class="dropdown">
                         <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
-                        <mep-ccui-job-management-filter [filterItems]="prioritiesList"></mep-ccui-job-management-filter>
+                        <mep-ccui-job-management-filter [filterItems]="prioritiesList" [filterTitle]="'Priority'"></mep-ccui-job-management-filter>
                       </div>
                       <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('priority')">sort_alpha_up</i></div>
                       <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('priority')">sort_alpha_down</i></div>
@@ -83,7 +83,7 @@
                     <div class="d-flex">
                       <div class="dropdown">
                         <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
-                        <mep-ccui-job-management-filter [filterItems]="assigneeList"></mep-ccui-job-management-filter>
+                        <mep-ccui-job-management-filter [filterItems]="assigneeList" [filterTitle]="'Assignee'"></mep-ccui-job-management-filter>
                       </div>
                       <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('assignee')">sort_alpha_up</i></div>
                       <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('assignee')">sort_alpha_down</i></div>
@@ -98,7 +98,7 @@
                     <div class="d-flex">
                       <div class="dropdown">
                         <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
-                        <mep-ccui-job-management-filter></mep-ccui-job-management-filter>
+                        <mep-ccui-job-management-filter [filterTitle]="'Last Updated'"></mep-ccui-job-management-filter>
                       </div>
                       <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('lastUpdated')">sort_alpha_up</i></div>
                       <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('lastUpdated')">sort_alpha_down</i></div>
@@ -129,11 +129,10 @@
                   [items]="prioritiesList"
                   [(ngModel)]="job.priority"
                   #priority="ngModel"
-                  name="priority-{{i}}"
+                  name="priority-{{job.priority}}"
                   [multiple]="false"
                   [clearable]="false"
                   [searchable]="false"
-                  [ngModelOptions]="{ standalone: true }"
                   >
                 </ng-select>
               </td>
@@ -145,11 +144,10 @@
                   [items]="assigneeList"
                   [(ngModel)]="job.assignee"
                   #assignee="ngModel"
-                  name="assignee-{{i}}"
+                  name="assignee-{{job.assignee}}"
                   [multiple]="false"
                   [clearable]="false"
                   [searchable]="false"
-                  [ngModelOptions]="{ standalone: true }"
                 >
                 </ng-select>
               </td>
