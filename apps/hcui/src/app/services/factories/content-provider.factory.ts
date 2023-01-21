@@ -131,14 +131,14 @@ export class ContentProviderFactory {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
-        ([
-          isUKLicense,
-          isTopazDiscoveryUKEnabled,
-          isCHLicense,
-          selectedEstimate,
-          region,
-          isTopazDiscoveryEnabled
-        ]: [boolean, boolean, boolean, Estimate, Region, boolean]) => {
+        ([isUKLicense, isTopazDiscoveryUKEnabled, isCHLicense, selectedEstimate, region, isTopazDiscoveryEnabled]: [
+          boolean,
+          boolean,
+          boolean,
+          Estimate,
+          Region,
+          boolean
+        ]) => {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryUKEnabled,
@@ -199,8 +199,8 @@ export class ContentProviderFactory {
   ) {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
-      if(isTopazDiscoveryUKEnabled) {
-        contentProviders.push(this.dicoveryUKElectricalProvider)
+      if (isTopazDiscoveryUKEnabled) {
+        contentProviders.push(this.dicoveryUKElectricalProvider);
       } else {
         contentProviders.push(this.luckinsProvider);
       }
