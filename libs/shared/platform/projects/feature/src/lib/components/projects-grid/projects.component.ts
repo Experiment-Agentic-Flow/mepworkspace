@@ -14,6 +14,8 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
+import { Pager } from 'devextreme/ui/data_grid';
+import { Paging } from 'devextreme/ui/tree_list';
 
 @Component({
   selector: 'mep-projects',
@@ -25,6 +27,8 @@ export class ProjectsComponent implements OnInit {
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
   @Input() isDeleteButtonHidden: boolean;
+  @Input() pager: Pager;
+  @Input() paging: Paging;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -98,11 +102,16 @@ export class ProjectsComponent implements OnInit {
 
   private configureGridOptions() {
     this.gridOptions = this.projectsGridConfig.getGridOptions();
+    if(this.paging && this.pager) {
+      this.gridOptions.pager = this.pager;
+      this.gridOptions.paging = this.paging;
+    } else {
+      this.gridOptions.paging.pageSize = 100;
+    }
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
-    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;

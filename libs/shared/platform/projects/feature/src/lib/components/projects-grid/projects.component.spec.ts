@@ -283,6 +283,41 @@ describe('ProjectsComponent', () => {
 
       expect(mepGrid.isLoadPanelDisabled).toEqual(true);
     });
+
+    it('should configure the pager and paging on the Grid from the SX 2.0 project', () => {
+      fixture = TestBed.createComponent(ProjectsComponent);
+
+      let component = fixture.componentInstance;
+      component.pager = { allowedPageSizes: [25, 50, 100], visible: true, showPageSizeSelector: true };
+      component.paging = { enabled: true, pageIndex: 0, pageSize: 25 };
+
+      fixture.detectChanges();
+
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          paging: {
+            enabled: true,
+            pageIndex: 0,
+            pageSize: 25
+          },
+          pager: {
+            allowedPageSizes: [25, 50, 100],
+            visible: true,
+            showPageSizeSelector: true
+          }
+        })
+      );
+    });
+
+    it('should configure only the default pageSize on the Grid from the MEP Estimation project', () => {
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          paging: {
+            pageSize: 100
+          }
+        })
+      );
+    });
   });
 
   describe('Toolbar Item', () => {
