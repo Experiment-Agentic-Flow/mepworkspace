@@ -288,8 +288,18 @@ describe('ProjectsComponent', () => {
       fixture = TestBed.createComponent(ProjectsComponent);
 
       let component = fixture.componentInstance;
-      component.pager = { allowedPageSizes: [25, 50, 100], visible: true, showPageSizeSelector: true };
-      component.paging = { enabled: true, pageIndex: 0, pageSize: 25 };
+      component.customGridOptions = {
+        pager: {
+          allowedPageSizes: [25, 50, 100],
+          visible: true,
+          showPageSizeSelector: true
+        },
+        paging: {
+           enabled: true,
+           pageIndex: 0,
+           pageSize: 25
+        }
+      };
 
       fixture.detectChanges();
 
