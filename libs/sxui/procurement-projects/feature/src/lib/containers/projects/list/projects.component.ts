@@ -1,19 +1,28 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { CustomGridOptions } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-sxui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
-export class ProjectsComponent {
+export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
 
   private allowedPageSizes: number[] = [25, 50, 100];
+  customGridOptions: CustomGridOptions;
 
   constructor(private projectsFacade: SxuiProjectsFacade, private router: Router) {}
+
+  ngOnInit(): void {
+    this.customGridOptions = {
+      pager: this.getPagerConfig(),
+      paging: this.getPagingConfig()
+    };
+  }
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);
