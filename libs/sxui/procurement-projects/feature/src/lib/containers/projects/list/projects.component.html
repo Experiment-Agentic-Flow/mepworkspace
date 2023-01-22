@@ -2,8 +2,7 @@
   <mep-projects
     #projectsGrid
     id="projectsGrid"
-    [pager]="getPagerConfig()"
-    [paging]="getPagingConfig()"
+    [customGridOptions]="customGridOptions"
     (rowDbClickEvent)="onChildGridRowDblClick($event)"
     (editClickEvent)="onEditClick($event)"
   >

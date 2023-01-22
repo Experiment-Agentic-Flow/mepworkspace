@@ -14,8 +14,7 @@ import { BehaviorSubject, Subject, of } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
-import { Pager } from 'devextreme/ui/data_grid';
-import { Paging } from 'devextreme/ui/tree_list';
+import { CustomGridOptions } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-projects',
@@ -27,8 +26,7 @@ export class ProjectsComponent implements OnInit {
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
   @Input() isDeleteButtonHidden: boolean;
-  @Input() pager: Pager;
-  @Input() paging: Paging;
+  @Input() customGridOptions: CustomGridOptions;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -102,9 +100,9 @@ export class ProjectsComponent implements OnInit {
 
   private configureGridOptions() {
     this.gridOptions = this.projectsGridConfig.getGridOptions();
-    if(this.paging && this.pager) {
-      this.gridOptions.pager = this.pager;
-      this.gridOptions.paging = this.paging;
+    if(this.customGridOptions) {
+      this.gridOptions.pager = this.customGridOptions.pager;
+      this.gridOptions.paging = this.customGridOptions.paging;
     } else {
       this.gridOptions.paging.pageSize = 100;
     }
