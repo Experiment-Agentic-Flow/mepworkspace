@@ -116,12 +116,39 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('useAsBackgroundClicked', () => {
-    it('should set toggleInProgress to false', () => {
+    it('should set toggleInProgress to false and the currentOverlay to the component in the event', () => {
       component.toggleInProgress = true;
+      const event = {component: {id: "1234"}}
      
-      component.useAsBackgroundClicked({});
+      component.useAsBackgroundClicked(event);
 
       expect(component.toggleInProgress).toEqual(false);
+      expect(component.currentOverlay).toBe(event.component);
+    });
+
+    it('should reset the current overlay use as background value to false if there is a current overlay', () => {
+      component.toggleInProgress = true;
+      let previousOverlayValue = true
+      const event = {component: {id: "1234"}}
+      component.currentOverlay = {
+        option(property,value){
+          previousOverlayValue = value;
+        }
+      };
+     
+      component.useAsBackgroundClicked(event);
+
+      expect(previousOverlayValue).toEqual(false);
+    });
+
+    it('should not reset the current overlay use as background value to false if there is no current overlay', () => {
+      component.toggleInProgress = true;
+      let previousOverlayValue = true
+      const event = {component: {id: "1234"}}     
+     
+      component.useAsBackgroundClicked(event);
+
+      expect(previousOverlayValue).toEqual(true);
     });
   });
 

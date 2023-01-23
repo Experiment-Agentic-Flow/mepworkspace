@@ -107,8 +107,8 @@ export class CanvasSettingsComponent implements OnChanges {
     return this.canvasSettingsForm.get('adderValue');
   }
 
-  setIsShowOutlineToggled(event: boolean) {
-    this.isShowOutline = event;
+  setIsShowOutlineToggled(event) {
+    this.isShowOutline = event.value;
     if (this.getStrokeWidthControl().errors) {
       this.getStrokeWidthControl().setValue(this.canvasSettingsViewModel.strokeWidth);
     }
