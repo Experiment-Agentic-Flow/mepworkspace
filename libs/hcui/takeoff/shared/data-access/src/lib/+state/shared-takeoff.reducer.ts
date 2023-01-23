@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import {
+  //takeoffContentSelected,
   takeoffDetailsLoaded,
   startTakeoff,
   takeoffCountCleared,
@@ -31,6 +32,15 @@ export interface SharedTakeoffPartialState {
 
 export const sharedTakeoffReducer = createReducer(
   initialState,
+  // on(takeoffContentSelected, (state, action) => ({
+  //   ...state,
+  //   activeTakeoff: {
+  //     catalog: action.catalog,
+  //     description: action.description,
+  //     itemId: action.itemId,
+  //   },
+  //   isTakeoffPanelOpen: true,
+  // })),
   on(takeoffDetailsLoaded, (state, action) => ({
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
@@ -44,6 +54,8 @@ export const sharedTakeoffReducer = createReducer(
   on(startTakeoff, (state, action) => ({
     ...state,
     activeTakeoff: {
+      description: action.description,
+      itemId: action.itemId,
       count: null,
       length: null,
       measureType: action.measureType,

@@ -20,6 +20,15 @@ export const startTakeoff = createAction(
 
 export const takeoffPanelClosed = createAction('[Shared Takeoff] Takeoff Panel Closed');
 
+// export const takeoffContentSelected = createAction(
+//   '[Shared Takeoff] Takeoff Content Selected',
+//   props<{
+//     catalog: Catalog;
+//     description: string;
+//     itemId: string;
+//   }>()
+// );
+
 export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',
   props<{ takeoff: Takeoff }>()
