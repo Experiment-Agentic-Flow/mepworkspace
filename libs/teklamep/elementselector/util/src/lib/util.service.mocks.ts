@@ -237,6 +237,12 @@ export class UtilServiceMocks {
     };
   }
 
+  static get ductWithComponents() {
+    return {
+      category: 'duct',
+      components: [],
+    };
+  }
   static get selectableItems() {
     return {
       selectableItems: {

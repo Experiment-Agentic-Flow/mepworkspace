@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
@@ -35,4 +34,10 @@ export class DatabaseService {
   deleteRateTableDb(dbId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.baseUrl + '/' + dbId, this.requestOptions);
   }
+}
+
+export class DatabaseServiceStub {
+  static provide() { return { provide: DatabaseService, useFactory: () => new DatabaseServiceStub() } }
+
+  getRateTableDbs() { return of([]); }
 }

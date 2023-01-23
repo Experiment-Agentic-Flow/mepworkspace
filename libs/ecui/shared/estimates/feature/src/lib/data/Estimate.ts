@@ -79,6 +79,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public keyQuantityTypes: RepositoryById<KeyQuantityType>;
     public units: RepositoryByKey<UnitWithCode>;
     public totalsPageItems: RepositoryById<TotalsPageItem>;
+    public labEqTrades: RepositoryByKeys<LabEqTradeOrPiece>;
+    public labEqPieces: RepositoryByKeys<LabEqTradeOrPiece>;
     public labEqCrews: RepositoryByKeys<LabEqCrewOrFleet>;
     public labEqFleets: RepositoryByKeys<LabEqCrewOrFleet>;
     public labEqLaborRateTables: RepositoryByKeys<LabEqRateTable>;
@@ -191,6 +193,10 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.keyQuantityTypes = new RepositoryById<KeyQuantityType>();
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
         
+        let tradeCompoundKey = [FieldPath.nameof<LabEqTradeOrPiece>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
+        this.labEqTrades = new RepositoryByKeys<LabEqTradeOrPiece>(tradeCompoundKey);
+        this.labEqPieces = new RepositoryByKeys<LabEqTradeOrPiece>(tradeCompoundKey);
+
         let crewCompoundKey = [FieldPath.nameof<LabEqCrewOrFleet>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
         this.labEqCrews = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
         this.labEqFleets = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
@@ -1196,7 +1202,7 @@ export interface LabEqRateTableMember {
   id: string;
   rateTableId: string;
   tradeId: string;
-  baseRates: {
+  memberBaseRates: {
     totalRate: number;
   }[];
 }

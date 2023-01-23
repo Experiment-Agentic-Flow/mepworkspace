@@ -5,16 +5,16 @@ import {
   DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { of, EMPTY, BehaviorSubject } from 'rxjs';
-import { featureScopeName } from '../../transloco.scope';
-import { DiscoveryElectricalContentProvider } from './discovery-electrical-content-provider';
-import { MockService } from 'ng-mocks';
-import { filter } from 'rxjs/operators';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { featureScopeName } from '../../transloco.scope';
+import { DiscoveryUKMechanicalContentProvider } from './discovery-uk-mechanical-content-provider';
 
-describe('Discovery NA Electrical Content Provider', () => {
+describe('Discovery UK Mechanical Content Provider', () => {
   let translationLoaded: boolean;
   beforeEach(() => {
     translationLoaded = false;
@@ -23,8 +23,8 @@ describe('Discovery NA Electrical Content Provider', () => {
         let translation: string;
 
         switch (key) {
-          case `topaz.providerName`:
-            translation = 'providerName';
+          case `topaz.ukMechanicalProviderName`:
+            translation = 'ukMechanicalProviderName';
             break;
           case `topaz.catalogNumber`:
             translation = 'catalogNumber';
@@ -50,6 +50,9 @@ describe('Discovery NA Electrical Content Provider', () => {
           case `topaz.priceUnit`:
             translation = 'priceUnit';
             break;
+          case `topaz.priceLaborUnit`:
+            translation = 'priceLaborUnit';
+            break;
         }
 
         return new BehaviorSubject(translation).asObservable().pipe(filter(() => translationLoaded));
@@ -57,7 +60,7 @@ describe('Discovery NA Electrical Content Provider', () => {
     });
 
     const searchAdapterFactoryStub = MockService(DiscoverySearchAdapterFactory, {
-      createAdapter: () => MockService(DiscoverySearchAdapter)
+      createAdapter: () => MockService(DiscoverySearchAdapter),
     });
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
@@ -70,7 +73,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        DiscoveryElectricalContentProvider,
+        DiscoveryUKMechanicalContentProvider,
         { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactoryStub },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         {
@@ -85,22 +88,28 @@ describe('Discovery NA Electrical Content Provider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+    const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
     expect(subject).toBeDefined();
+  });
+
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+
+    expect(subject.providerKey).toEqual(Catalog.TopazUK);
   });
 
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+      const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
-      expect(subject.contentSearchConfig.providerName).toEqual('providerName');
+      expect(subject.contentSearchConfig.providerName).toEqual('ukMechanicalProviderName');
     });
 
     it('should configure the provider key to match that of the provider', () => {
       translationLoaded = true;
-      const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+      const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
       expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
     });
@@ -108,24 +117,33 @@ describe('Discovery NA Electrical Content Provider', () => {
     it('should configure the content search adapter', () => {
       translationLoaded = true;
       const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
-      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
-      spyOn(searchAdapterFactory, 'createAdapter').withArgs([{
-        property: 'ContinentCode',
-        values: ['NA'],
-      },
-      {
-        property: 'TradeDisciplines',
-        values: ['Electrical'],
-      }]).and.returnValue(expectedAdapter);
-      const subject = TestBed.inject(DiscoveryElectricalContentProvider);
 
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      const searchAdapterFactorySpy = spyOn(searchAdapterFactory, 'createAdapter').and.returnValue(expectedAdapter);
+
+      const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+
+      expect(searchAdapterFactorySpy).toHaveBeenCalledOnceWith([
+        {
+          property: 'ContinentCode',
+          values: ['EU'],
+        },
+        {
+          property: 'CountryCode',
+          values: ['GB'],
+        },
+        {
+          property: 'TradeDisciplines',
+          values: ['Piping', 'Plumbing'],
+        },
+      ]);
       expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
 
     describe('Results Component Configuration', () => {
       it('should display the Catalogue Number column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -139,7 +157,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
       it('should display the Description column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -153,7 +171,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
       it('should display the Size column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -167,7 +185,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
       it('should display the Item Type column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -181,7 +199,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
       it('should display the Manufacturer Name column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -195,7 +213,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
       it('should display the Price column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -211,7 +229,7 @@ describe('Discovery NA Electrical Content Provider', () => {
 
       it('should display the Labor Hours column', () => {
         translationLoaded = true;
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
           jasmine.arrayContaining([
@@ -223,6 +241,25 @@ describe('Discovery NA Electrical Content Provider', () => {
           ])
         );
       });
+    });
+  });
+
+  describe('Result Filter Fields', () => {
+    let resultFilterFields;
+    beforeEach(() => {
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+      resultFilterFields = (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).resultFilterFields;
+    });
+
+    it('should configure "Manufacturer" to filter the search results', () => {
+      expect(resultFilterFields[0].fieldKey).toEqual('manufacturerName');
+      expect(resultFilterFields[0].fieldDescription).toEqual('manufacturer');
+    });
+
+    it('should configure "Item Type" to filter the search results', () => {
+      expect(resultFilterFields[1].fieldKey).toEqual('productClass');
+      expect(resultFilterFields[1].fieldDescription).toEqual('itemType');
     });
   });
 
@@ -251,13 +288,13 @@ describe('Discovery NA Electrical Content Provider', () => {
             size: 'size-1',
             unitPrice: 1000,
           });
-        const subject = TestBed.inject(DiscoveryElectricalContentProvider);
+        const subject = TestBed.inject(DiscoveryUKMechanicalContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual({
-          catalog: Catalog.TopazNaElectrical,
+          catalog: Catalog.Luckins,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',
