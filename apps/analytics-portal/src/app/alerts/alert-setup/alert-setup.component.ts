@@ -134,7 +134,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return 'All';
     }
     const selectedCounties = this.alertForm.value.counties;
-    console.log(selectedCounties);
     let count = selectedCounties.length;
     selectedCounties.forEach(element => {
       if(element.counties !== undefined){
@@ -184,8 +183,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
        ? this.alert.ads : []),
       companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
       catalogNumbers: new FormControl([]),
-      states: new FormControl(['']),
-      counties: new FormControl(['']),
+      states: new FormControl([]),
+      counties: new FormControl([]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
@@ -246,13 +245,37 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return selectedCatalogs;
   }
 
+  regionalFiltersForForm(){
+    let existingCounties = [];
+    console.log(this.alert.regionalFilters);
+    this.alertForm.patchValue({
+      states: [''],
+      counties: ['']
+    });
+
+    this.alert.regionalFilters.forEach(state => {
+      let stateMatch = this.regionSelect.find(x => x.stateCode === state.state);
+      stateMatch = this.selectState(stateMatch);
+      if(stateMatch.counties.length === state.counties.length){
+        existingCounties.push(stateMatch);
+      }
+      else{
+        existingCounties = existingCounties.concat(stateMatch.counties.filter(item => state.counties
+          .indexOf(item.countyId) !== -1));
+      }
+    });
+    this.alertForm.patchValue({
+      states: this.selectedStates,
+      counties: existingCounties
+    });
+  }
+
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
       this.alertForm.disable();
     }
     else{
       this.alertForm.enable();
-      this.sortRegions();
     }
     if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['triggerCount'].disable();
@@ -312,6 +335,14 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
           this.regionSelect.forEach(element => {
             element.counties.sort((a, b) => a.countyName > b.countyName ? 1 : -1);
           });
+          if(this.alert.regionalFilters && this.alertForm.value.states.length === 0){
+            if(this.alert.regionalFilters.length === 0){
+              this.selectAllStates();
+            }
+            else{
+              this.regionalFiltersForForm();
+            }
+          }
         }));
         }
       }
@@ -774,7 +805,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       });
       regionsCreate.push(currentCounty);
     });
-    console.log(regionsCreate);
+    return regionsCreate;
   }
 
   selectAllCatalogs() {
@@ -832,6 +863,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       counties: [...this.alertForm.value.counties,selection]
     });
    this.regionalSelectAll = false;
+   return selection;
   }
 
   selectAllStates(){
@@ -857,7 +889,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.selectedStates = this.selectedStates.filter(
       s => s.stateCode !== selection.value.stateCode
     );
-    console.log(this.selectedStates);
   }
 
   onScrollToEnd(){
@@ -883,7 +914,4 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
   }
 
-  regionsLogger(){
-    console.log(this.alertForm.value.counties);
-  }
 }
