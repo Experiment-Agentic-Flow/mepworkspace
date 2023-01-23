@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationObjectInfo,
@@ -11,10 +11,13 @@ import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/mo
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { StateService } from '../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
@@ -26,12 +29,29 @@ import Selector from './selector';
 @Injectable({
   providedIn: 'root',
 })
-export default class Utilities {
+export default class Utilities implements OnDestroy {
+  readonly unsubscribe$ = new Subject();
+  private static borderOverride: { color: string; scaleFactor: number };
+
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
-    private decoration: Decoration
-  ) {}
+    private decoration: Decoration,
+    private stateService: StateService
+  ) {
+    this.stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
+      Utilities.borderOverride = setting?.showOutline
+        ? {
+            color: setting.outlineColor,
+            scaleFactor: setting.strokeWidth,
+          }
+        : null;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 
   /**
    * Helper function to set a group of objects selection behavior
@@ -68,10 +88,10 @@ export default class Utilities {
     }
 
     object.set({
-      borderColor: selectStyle.border,
+      borderColor: this.borderOverride?.color || selectStyle.border,
       cornerColor: selectStyle.corner,
       cornerSize: selectStyle.cornerSize,
-      borderScaleFactor: selectStyle.borderScaleFactor,
+      borderScaleFactor: this.borderOverride?.scaleFactor || selectStyle.borderScaleFactor,
       transparentCorners: false,
       padding: selectStyle.padding,
       borderDashArray: selectStyle.borderDashArray,
