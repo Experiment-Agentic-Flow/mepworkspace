@@ -30,6 +30,10 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactInfoLinks = By.CssSelector("li > a[title= 'Opens in a new window']");
     private By _byContactInfoModal = By.CssSelector("div > app-contact-information");
     private By _byContactInfoModalTitle = By.CssSelector("h5#contactinformation-title");
+    private By _byContactInfoModalTwitter = By.CssSelector("a[href= 'https://twitter.com/TrimbleMEP']");
+    private By _byContactInfoModalFacebook = By.CssSelector("a[href= 'https://www.facebook.com/TrimbleMEP/']");
+    private By _byContactInfoModalYoutube = By.CssSelector("a[href= 'https://www.youtube.com/c/TrimbleMEP']");
+    private By _byContactInfoModalLinkedin = By.CssSelector("a[href= 'https://www.linkedin.com/showcase/trimble-mep']");
 
     // By elements needed - MFG:  AnalyticsScoreOverview, ReleaseNotes, MyProfile, Subscriptions, About, TOS
     // By elements needed - Internal:  CA Overview, Userguide-Distr, AnalyticsScoreOverview, ReleaseNotes-Mfg, ReleaseNotes-Ctr, ReleaseNotes-Distr
@@ -56,6 +60,14 @@ namespace analyticsPortal_e2e.Pages
     public List<string> GetAllTitles() => ActionsHelper.ReturnTexts(_allHelpPageTitles, _byMfgAllTitles);
     public List<string> GetAllTextDescriptions() => ActionsHelper.ReturnTexts(_allHelpTextDescriptions, _byMfgAllText);  // _byContactInfoLinks
     public List<string> GetAllContactInfoLinks() => ActionsHelper.ReturnTexts(_allContactInfoLinks, _byContactInfoLinks);
+    //public bool FindContactInfoTwitterLink() => ActionsHelper.DoesElementExist(_byContactInfoModalTwitter);
+    //public bool FindContactInfoFacebookLink() => ActionsHelper.DoesElementExist(_byContactInfoModalFacebook);
+    //public bool FindContactInfoYoutubeLink() => ActionsHelper.DoesElementExist(_byContactInfoModalYoutube);
+    //public bool FindContactInfoLinkedinLink() => ActionsHelper.DoesElementExist(_byContactInfoModalLinkedin);
+    public string FindContactInfoTwitterLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalTwitter, "href");
+    public string FindContactInfoFacebookLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalFacebook, "href");
+    public string FindContactInfoYoutubeLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalYoutube, "href");
+    public string FindContactInfoLinkedinLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalLinkedin, "href");
     public string ContactInformationModalTitle() => ActionsHelper.ReturnText(_byContactInfoModalTitle);
     public bool ContactInformationModalisDisplayed() => ActionsHelper.IsElementDisplayed(_byContactInfoModal);
 

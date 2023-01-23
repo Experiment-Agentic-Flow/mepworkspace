@@ -48,7 +48,6 @@ namespace analyticsPortal_e2e.Steps
     public void WhenLandsOnTheDefaultPage() 
     {
       nextPage = "Default";
-      //_uICommonPage.MenuBtnClickableWait();
       _modusNavHelper.WaitForDefaultPageLoaded(testRole);
       string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(defaultpage));
