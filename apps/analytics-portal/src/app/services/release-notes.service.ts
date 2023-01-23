@@ -14,6 +14,13 @@ export class ReleaseNotesService {
   get allReleaseNotes(): ReleaseNote[] {
     const rn = [
       {
+        title: 'Release Notes v4.4',
+        img: 'assets/images/need-help/release-notes/v4_4RN.png',
+        url: 'assets/pdf/need-help/release-notes/Construction%20Analytics%20v4.4%20Release%20Notes.pdf',
+        audience: 'all',
+        date: '1/24/2023'
+      },
+      {
         title: 'Release Notes v3.6',
         img: 'assets/images/need-help/release-notes/v3_6RN.png',
         url: 'assets/pdf/need-help/release-notes/Construction%20Analytics%20v3.6%20Release%20Notes.pdf',
