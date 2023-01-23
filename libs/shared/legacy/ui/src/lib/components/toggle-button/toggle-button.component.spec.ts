@@ -37,17 +37,17 @@ describe('ToggleButtonComponent', () => {
     toggle.onValueChanged.emit({ value: false });
     fixture.detectChanges();
 
-    expect(component.valueChanged.emit).toHaveBeenCalledWith(false);
+    expect(component.valueChanged.emit).toHaveBeenCalledWith({ value: false });
   });
 
-  it('should emit click when the toggle is clicked', () => {
+  it('should emit toggleClick when the toggle is clicked', () => {
     const fixture = TestBed.createComponent(ToggleButtonComponent);
     const component = fixture.componentInstance;
-    spyOn(component.click, 'emit');
+    spyOn(component.toggleClick, 'emit');
 
     component.onClick({id:"123"})
 
-    expect(component.click.emit).toHaveBeenCalledWith({id:"123"});
+    expect(component.toggleClick.emit).toHaveBeenCalledWith({id:"123"});
   });
 
   [

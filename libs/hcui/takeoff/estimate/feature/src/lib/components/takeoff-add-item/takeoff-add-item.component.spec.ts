@@ -1028,7 +1028,7 @@ describe('TakeoffAddItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setIsAutoFittingsToggled(true);
+    component.setIsAutoFittingsToggled({value: true});
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });

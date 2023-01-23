@@ -98,7 +98,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isDisabled: true,
         };
 
-        component.toggleEstimationFilters(toggleValue);
+        component.toggleEstimationFilters({value: toggleValue});
 
         expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledOnceWith(toggleValue);
         expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({

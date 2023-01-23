@@ -6,13 +6,14 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./saved-overlays.component.scss'],
 })
 export class SavedOverlaysComponent implements OnInit {
-  @Input() savedOverlays: []
+  @Input() savedOverlays: any[]
 
   @Output() compareDrawingClicked = new EventEmitter();
 
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
+  currentOverlay;
 
   
   constructor() {
@@ -24,6 +25,10 @@ export class SavedOverlaysComponent implements OnInit {
 
   useAsBackgroundClicked(e){
     this.toggleInProgress = false;
+    if (this.currentOverlay){
+      this.currentOverlay.option('value',false);
+    }
+    this.currentOverlay = e.component;
   }
 
   onSelectionChanged(e){
@@ -31,8 +36,6 @@ export class SavedOverlaysComponent implements OnInit {
       this.selectedKeys = this.selectedItem ? [this.selectedItem] : [];
     }
     else{
-      console.log(e);
-
       if (this.selectedKeys.length < 1){
         this.selectedItem = null;
       }

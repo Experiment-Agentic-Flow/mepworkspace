@@ -9,18 +9,18 @@ export class ToggleButtonComponent implements OnInit {
   @Input() isDisabled = false;
   @Input() value: boolean;
   @Input() labelValue: string;
-  @Output() valueChanged = new EventEmitter<boolean>();
-  @Output() click = new EventEmitter<any>();
+  @Output() valueChanged = new EventEmitter<object>();
+  @Output() toggleClick = new EventEmitter<object>();
 
   constructor() {}
 
   ngOnInit(): void {}
 
   switchValueChanged(event) {
-    this.valueChanged.emit(event.value);
+    this.valueChanged.emit(event);
   }
 
   onClick(e){
-    this.click.emit(e);
+    this.toggleClick.emit(e);
   }
 }
