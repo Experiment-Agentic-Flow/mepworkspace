@@ -25,12 +25,12 @@ describe(LabEqRateTableViewRecManager.name, () => {
     labEqRateTable.name = "Test Rate Table"
     let trade = trades.firstOrDefault(t => t.id === dto1.tradeId);
     const record1 = new LabEqRateTableMemberRow(dto1, trade);
-    record1.baseRates.push(br1);
+    record1.memberBaseRates.push(br1);
     labEqRateTable.memberRows.push(record1);
 
     trade = trades.firstOrDefault(t => t.id === dto2.tradeId);
     const record2 = new LabEqRateTableMemberRow(dto2, trade);
-    record2.baseRates.push(br2);
+    record2.memberBaseRates.push(br2);
     labEqRateTable.memberRows.push(record2);
 
     labEqRateTableViewRecManager = new LabEqRateTableViewRecManager(viewState, LabEqTypeId.RateTableMemberRowTypeId, translation, undoRedoStack);
