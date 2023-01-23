@@ -22,6 +22,7 @@ export const environment: IEnvironment = {
   copyJobOrchestratorURI: 'https://euservices.trimbleplatform.com/copyjoborchestrators',
 
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   estimateDataURI: 'https://euservices.trimbleplatform.com/estimatedata/estimate',
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
