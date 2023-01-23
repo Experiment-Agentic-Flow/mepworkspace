@@ -25,7 +25,7 @@ export class SavedOverlaysComponent implements OnInit {
 
   useAsBackgroundClicked(e){
     this.toggleInProgress = false;
-    if (this.currentOverlay){
+    if (this.currentOverlay && this.currentOverlay !== e.component){
       this.currentOverlay.option('value',false);
     }
     this.currentOverlay = e.component;

@@ -126,10 +126,12 @@ describe('SavedOverlaysComponent', () => {
       expect(component.currentOverlay).toBe(event.component);
     });
 
-    it('should reset the current overlay use as background value to false if there is a current overlay', () => {
+    it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
       component.toggleInProgress = true;
+      component.currentOverlay = {component: {id: "5678"}}
       let previousOverlayValue = true
-      const event = {component: {id: "1234"}}
+      const event = {component: {id: "1234"}};
+
       component.currentOverlay = {
         option(property,value){
           previousOverlayValue = value;
@@ -139,6 +141,25 @@ describe('SavedOverlaysComponent', () => {
       component.useAsBackgroundClicked(event);
 
       expect(previousOverlayValue).toEqual(false);
+    });
+
+    it('should not reset the current overlay use as background value to false if there is a current overlay and it is the overlay in the event', () => {
+      component.toggleInProgress = true;
+      let previousOverlayValue = true
+      const currentOverlay =  {
+        option(property,value){
+          previousOverlayValue = value;
+        },
+        id: "1234"
+      };
+      const event = {
+        component: currentOverlay
+      };
+      component.currentOverlay = currentOverlay
+     
+      component.useAsBackgroundClicked(event);
+
+      expect(previousOverlayValue).toEqual(true);
     });
 
     it('should not reset the current overlay use as background value to false if there is no current overlay', () => {
