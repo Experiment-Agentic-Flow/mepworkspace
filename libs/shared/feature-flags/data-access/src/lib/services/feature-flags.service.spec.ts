@@ -208,4 +208,24 @@ describe('MepFeatureService', () => {
         }
       );
   });
+
+  describe('isAvailableFeatureFlag()', () => {
+    it('should return an observable that emits the result.', () => {
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+
+      let isAvailable: boolean;
+      const flagName = 'TruEst_DEV_EMSv4';
+
+      service.isAvailableFeatureFlag(flagName).subscribe((result) => (isAvailable = result));
+
+      const testRequest = httpTestingController.expectOne(`${config.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
+     
+      testRequest.flush(true);
+
+      expect(isAvailable).toEqual(true);
+    });
+  });
 });
