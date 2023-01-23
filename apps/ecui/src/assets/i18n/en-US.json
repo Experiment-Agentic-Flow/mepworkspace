@@ -218,7 +218,7 @@
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
-    "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "title": "Cost Libraries and System Tables",
     "costLibraries": {
       "title": "Cost Libraries",
       "addButton": "Add Cost Library",
@@ -242,7 +242,7 @@
       }
     },
     "systemLevelTables": {
-      "title": "SYSTEM-LEVEL TABLES",
+      "title": "System-level Tables",
       "name": "Name",
       "status": "Status",
       "newTable": "New Table",
@@ -406,7 +406,7 @@
     }
   },
   "editFormula": {
-    "title": "EDIT SYSTEM FORMULA",
+    "title": "Edit System Formula",
     "breadcrumb": "Formulas Table",
     "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
@@ -1970,7 +1970,8 @@
     }
   },
 
-  "labeqratetable": {
+  "labEqRateTable": {
+    "loadFailed": "Unable to load a Rate Table with this ID",
     "defaultUserRateColumnName": "Custom Rate",
     "defaultLaborBaseRateColumnName": "Regular Time",
     "defaultEquipmentBaseRateColumnName": "Daily Rate",
