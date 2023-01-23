@@ -18,7 +18,7 @@ export class ReleaseNotesService {
         img: 'assets/images/need-help/release-notes/v4_4RN.png',
         url: 'assets/pdf/need-help/release-notes/Construction%20Analytics%20v4.4%20Release%20Notes.pdf',
         audience: 'all',
-        date: '1/24/2023'
+        date: '1/23/2023'
       },
       {
         title: 'Release Notes v3.6',
