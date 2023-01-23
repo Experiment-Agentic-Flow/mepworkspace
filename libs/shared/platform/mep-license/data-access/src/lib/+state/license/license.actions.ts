@@ -41,7 +41,7 @@ export const renewLicenseFailureCausedByInactivity = createAction(
 export const deleteLicense = createAction('[License] Delete License', props<{ licenseId: string }>());
 export const deleteLicenseSuccess = createAction('[License] Delete License Success');
 export const deleteLicenseFailure = createAction('[License] Delete License Failure', props<{ error: any }>());
-export const checkFlagAvailability = createAction('[License]  Check Flag Availability');
+export const checkFlagAvailability = createAction('[License] Check Flag Availability');
 export const checkFlagAvailabilitySuccess = createAction(
   '[License] Check Flag Availability Success',
   props<{ isAvailable: boolean }>()
