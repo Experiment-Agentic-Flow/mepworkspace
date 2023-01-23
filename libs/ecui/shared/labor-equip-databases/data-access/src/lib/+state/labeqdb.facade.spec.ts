@@ -8,7 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { NxModule } from '@nrwl/angular';
 
 import { LabEqDbsEffects } from './labeqdb.effects';
-import { LabEqDbsFacade } from './labeqdb.facade';
+import { LabEqDbsFacade, LabEqDbsFacadeStub } from './labeqdb.facade';
 
 import { RestoreLabEqDb, DuplicateLabEqDb, ClearLabEqDb, ClearLabEqDbUpdateError, ClearDeletedLabEqDb, ClearRestoredLabEqDb, LabEqDbHardDelete, ClearCreatedLabEqDb, ClearDuplicatedLabEqDb } from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, reducer, LABEQDBS_FEATURE_KEY } from './labeqdb.reducer';
@@ -23,6 +23,7 @@ import { CrewMember, LabEqCrewDto } from '../models/dto/labeqcrewdto';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
+import { forkJoin } from "rxjs";
 //import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 
 interface TestSchema {
@@ -137,8 +138,8 @@ describe('LabEqDbsFacade', () => {
       rateTableId,
       tradeId,
       hidden,
-      baseRates,
-      userRates,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
       isDeleted,
       lastModified
   });
@@ -305,6 +306,70 @@ describe('LabEqDbsFacade', () => {
         LabEqActions.SelectedDbIdChanged({ id: "db-id-1" })
       );
     });
+
+    it("should LabEqDbsFacadeStub", () => {
+      const stub = new LabEqDbsFacadeStub();
+      
+      forkJoin([
+        stub.selectedDbId$,
+        stub.selectedRateTableId$,
+        stub.allDatabases$,
+        stub.allTrades$,
+        stub.allRateTables$,
+        stub.allRateTableMembers$,
+        stub.selectedDbId$,
+        stub.allBlendedRateTables$,
+        stub.databasesLoaded$,
+        stub.tradesLoaded$,
+        stub.crewsLoaded$,
+        stub.rateTablesLoaded$,
+        stub.rateTableMembersLoaded$,
+        stub.blendedRateTablesLoaded$,
+        stub.tradesError$,
+        stub.databaseError$,
+        stub.crewsError$,
+        stub.rateTableError$,
+        stub.rateTableMemberError$,
+        stub.blendedRateTableError$,
+
+      ]).subscribe( reult => {
+
+      });
+
+      stub.loadAllLabEqDbs();
+      stub.loadAllLabEqTrades();
+      stub.loadAllCrews();
+      stub.loadAllRateTables();
+      stub.loadAllRateTableMembers("1");
+      stub.loadAllBlendedRateTables();
+      stub.setSelectedDbId("1");
+      stub.setSelectedRateTableId("1");
+      stub.loadAllLabEqDbs();
+
+      stub.createLabEqDb(undefined);
+      stub.updateLabEqDb(undefined);
+      stub.deleteLabEqDb("1");
+        
+      stub.createTrade(undefined);
+      stub.updateTrade(undefined);
+      stub.deleteTrade("1");
+       
+      stub.createCrew(undefined);
+      stub.updateCrew(undefined);
+      stub.deleteCrewById("1");
+       
+      stub.createBlendedRateTable(undefined);
+      stub.updateBlendedRateTable(undefined);
+      stub.deleteBlendedRateTableById();
+       
+      stub.createRateTable(undefined);
+      stub.updateRateTable(undefined);
+      stub.updateRateTableMember (undefined);
+      stub.deleteRateTableById ("1");
+
+      expect(stub).toBeDefined();
+    });
+
 
     describe("Trades",()=>{
       it('allTrades$ should return the loaded list; and loaded flag == true', async () => {

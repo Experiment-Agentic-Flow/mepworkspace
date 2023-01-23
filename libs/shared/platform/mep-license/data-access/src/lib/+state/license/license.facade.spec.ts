@@ -9,10 +9,10 @@ import * as LicenseActions from './license.actions';
 import { LicenseFacade } from './license.facade';
 import { LicensePartialState, LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('LicenseFacade', () => {
   let store: MockStore<LicensePartialState>;
-  let facade: LicenseFacade;
 
   beforeEach(() => {
     const ERROR_MSG = 'No Error Available';
@@ -41,14 +41,13 @@ describe('LicenseFacade', () => {
 
   it('loaded$ should return true if licenses are loaded', () => {
     spyOn(store, 'select').and.callFake((selector) => {
-      console.log('hit');
       if (selector === licenseQuery.getLicenseLoaded) {
         return of(true);
       }
       return EMPTY;
     });
 
-    facade = new LicenseFacade(store);
+    const facade = new LicenseFacade(store);
     expect(facade.loaded$).toBeDefined();
 
     const emits = [];
@@ -58,6 +57,54 @@ describe('LicenseFacade', () => {
 
     expect(emits).not.toBeNull();
     expect(emits.length).toEqual(1);
+  });
+
+  [true, false].forEach((value) => {
+    it('isUkLicenseFlag$ should return TruEst_UKLicense FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.isUkLicenseFlag$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureTopazDiscovery$ should return TruEst_TopazDiscovery FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_TopazDiscovery: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureTopazDiscovery$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureTopazDiscoveryUK$ should return TruEst_TopazDiscoveryUK FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_TopazDiscoveryUK: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureTopazDiscoveryUK$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
   });
 
   it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
