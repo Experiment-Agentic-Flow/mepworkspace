@@ -226,6 +226,7 @@ describe('MepFeatureService', () => {
       testRequest.flush(true);
 
       expect(isAvailable).toEqual(true);
+      expect(testRequest.request.url).toEqual(`${config.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
     });
   });
 });
