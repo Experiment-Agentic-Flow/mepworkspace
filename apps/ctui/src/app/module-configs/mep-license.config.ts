@@ -3,5 +3,6 @@ import { environment } from '../../environments/environment';
 
 export const mepLicenseConfig: MepLicenseConfig = {
   licenseURI: environment.licenseURI,
+  licenseURIv4: environment.licenseURIv4,
   features: environment.licenseFeatures,
 };

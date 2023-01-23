@@ -22,6 +22,7 @@ export const environment: IEnvironment = {
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
 
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',

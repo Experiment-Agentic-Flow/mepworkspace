@@ -20,6 +20,7 @@ export interface IEnvironment {
   systemURI: string;
 
   readonly licenseURIv3: string;
+  readonly licenseURIv4: string;
   readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
@@ -116,7 +117,7 @@ export class IEnvironmentTest implements IEnvironment {
   systemURI = null;
 
   licenseURIv3 = null;
-
+  licenseURIv4 = null;
   estimateDataURI = null;
   estimateURI = null;
   drawingsURI = null;
