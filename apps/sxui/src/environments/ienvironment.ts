@@ -23,6 +23,7 @@ export interface IEnvironment {
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
+  readonly licenseURIv4: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
@@ -67,6 +68,7 @@ export class IEnvironmentTest implements IEnvironment {
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;
+  licenseURIv4 = null;
   loggerURI = null;
   logoutUrl = null;
   logRocketKey = null;
