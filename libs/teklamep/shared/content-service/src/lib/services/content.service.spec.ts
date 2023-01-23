@@ -64,7 +64,7 @@ describe('ContentService', () => {
         property: PropertyConstants.ProductClass,
         values: ['elbow'],
       },
-      fitting: 'elbow'
+      fitting: ['elbow']
     },
     {
       discipline:"Piping",
@@ -72,7 +72,7 @@ describe('ContentService', () => {
         property: PropertyConstants.ProductType,
         values: ['saddle'],
       },
-      fitting: 'saddle'
+      fitting:[ 'saddle']
     },
     {
       discipline:"Sheet Metal",
@@ -80,15 +80,15 @@ describe('ContentService', () => {
         property: PropertyConstants.ProductClass,
         values: ['tee'],
       },
-      fitting: 'saddle'
+      fitting: ['saddle']
     },
     {
       discipline:"Sheet Metal",
       fittingFilter: {
         property: PropertyConstants.ProductClass,
-        values: ['duct'],
+        values: ['duct', 'duct round'],
       },
-      fitting: 'duct'
+      fitting: ['duct', 'duct round']
     }
   ].forEach((args) => {
     it('getManufacturersAndProductLines', async () => {
@@ -128,7 +128,7 @@ describe('ContentService', () => {
     spyOn(service, 'getComponentClassifications').and.returnValue(of(null));
 
     try {
-      await service.getManufacturersAndProductLines('', 'elbow','').toPromise();
+      await service.getManufacturersAndProductLines('', ['elbow'],'').toPromise();
     } catch (ex) {
       expect(ex.message).toEqual('No manufacturers found with the provided filters');
     }
