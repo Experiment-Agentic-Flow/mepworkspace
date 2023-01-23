@@ -46,7 +46,6 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
         WorkspaceAPI.connect(
           currentIframe,
           (event, args) => {
-            console.log('Event log: ', event, args);
             this.messageController (args)
           },
           30000
