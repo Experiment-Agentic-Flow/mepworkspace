@@ -29,17 +29,17 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
-    public ArrayDataRoot ReadArrayData()
+    public HelpDataRoot ReadHelpData()
     {
-      var jsondata = File.ReadAllText(@"TestData/ArrayData.json");
-      ArrayDataRoot helpdata = JsonConvert.DeserializeObject<ArrayDataRoot>(jsondata);
+      var jsondata = File.ReadAllText(@"TestData/HelpPageData.json");
+      HelpDataRoot helpdata = JsonConvert.DeserializeObject<HelpDataRoot>(jsondata);
       return helpdata;
     }
 
     public List<string> GetHelpData(string role)
     {
       List<string> result;
-      ArrayDataRoot hdata = ReadArrayData();
+      HelpDataRoot hdata = ReadHelpData();
 
       switch (role)
       {
@@ -63,7 +63,7 @@ namespace analyticsPortal_e2e.Helper
     public List<string> GetHelpDataText(string role)
     {
       List<string> result2;
-      ArrayDataRoot hdata2 = ReadArrayData();
+      HelpDataRoot hdata2 = ReadHelpData();
 
       switch (role)
       {
@@ -87,7 +87,7 @@ namespace analyticsPortal_e2e.Helper
     public List<string> GetModalText(string role)
     {
       List<string> result3;
-      ArrayDataRoot hdata3 = ReadArrayData();
+      HelpDataRoot hdata3 = ReadHelpData();
 
       switch (role)
       {

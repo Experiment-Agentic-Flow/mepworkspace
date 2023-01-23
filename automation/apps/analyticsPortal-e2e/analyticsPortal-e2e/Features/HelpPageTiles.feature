@@ -30,7 +30,6 @@ Scenario: Check button operation : Contact Information
 
 
 @Ignore
-# 19711
 Scenario: Check button operation : About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -42,7 +41,6 @@ Scenario: Check button operation : About Info
 		| Manufacturer    |
 
 @Ignore
-#19711
 Scenario: Check button operation : My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -55,7 +53,6 @@ Scenario: Check button operation : My Profile
 
 
 @Ignore
-# 19711
 Scenario: Check button operation : Subscriptions
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -68,7 +65,6 @@ Scenario: Check button operation : Subscriptions
 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Manufacturer User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -81,7 +77,6 @@ Scenario: Check button operation : Manufacturer User Guide PDF
     | Manufacturer   | 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Contractor Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -94,7 +89,6 @@ Scenario: Check button operation : Contractor Overview PDF
     | Contractor   |
 
 @Ignore
-# 23820
 Scenario: Check button operation : Distributor User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -106,7 +100,6 @@ Scenario: Check button operation : Distributor User Guide PDF
 		| Internal     |
 
 @Ignore
-# 23820
 Scenario: Check button operation : Analytics Score Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -119,7 +112,6 @@ Scenario: Check button operation : Analytics Score Overview PDF
     | Manufacturer   | 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -134,7 +126,6 @@ Scenario: Check button operation : Licensing Portal
 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Manufacturer-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -148,7 +139,6 @@ Scenario: Check button operation : Manufacturer-Release Notes
 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Contractor-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -161,7 +151,6 @@ Scenario: Check button operation : Contractor-Release Notes
 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Distributor-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -174,7 +163,6 @@ Scenario: Check button operation : Distributor-Release Notes
 
 
 @Ignore
-# 23820
 Scenario: Check button operation : Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
