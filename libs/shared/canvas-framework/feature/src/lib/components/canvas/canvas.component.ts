@@ -378,7 +378,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.toggleLegend();
         break;
       case COMMAND.renderPDFOnCanvas:
-        this.renderPDFOnConvas();
+        this.renderPDFOnCanvas();
         break;
       case COMMAND.toggleAddersAndElevations: // Handled by DrawingsCanvasBaseComponent onToolSelected()
         break;
@@ -410,7 +410,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
-  private renderPDFOnConvas() {
+  private renderPDFOnCanvas() {
     this.canvasManager.loadDrawing(this.activeDrawing, true);
   }
 
