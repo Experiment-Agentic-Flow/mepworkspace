@@ -77,27 +77,25 @@ describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [
-          HttpClientTestingModule,
-          FormsModule,
-          DevextremeTestDoublesModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.forRoot(),
-          NgSelectModule,
-        ],
-        declarations: [AddTakeoffComponent],
-        providers: [
-          { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule,
+        FormsModule,
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        NgSelectModule,
+      ],
+      declarations: [AddTakeoffComponent],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddTakeoffComponent);
@@ -424,10 +422,12 @@ describe('AddTakeoffComponent', () => {
 
     it('should emit a draw type changed event if addNewTakeoffDrawTypeChanged is executed', () => {
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.newTakeoff = {} as AuditTrailRecord;
+
       const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
       subject.ngOnInit();
       const type = { value: 'count', text: 'count', iconClass: '', color: '' };
-      subject.addNewTakeoffDrawTypeChanged(type);
+      subject.addNewTakeoffDrawTypeChanged({ key: type } as any);
 
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });

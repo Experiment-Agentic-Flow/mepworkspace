@@ -18,18 +18,13 @@ namespace liveCount_e2e.Pages.Jobs
       private By _byDeleteJobButton = By.Id("deleteEstimate");
       private By _byNoItemsCard = By.Id("noItemsCard");
 
-      // IWebElement elements
-      private IWebElement CreateJobButton => WebDriver.FindElement(_byCreateJobButton);
-      private IWebElement DeleteJobButton => WebDriver.FindElement(_byDeleteJobButton);
-      private IWebElement NoItemsCard => WebDriver.FindElement(_byNoItemsCard);
-
       // IReadOnlyCollection<IWebElement> elements
       public IReadOnlyCollection<IWebElement> AllJobsCreatedDate => WebDriver.FindElements(_byAllJobsCreatedDate);
       public IReadOnlyCollection<IWebElement> AllJobsDisplayed => WebDriver.FindElements(_byAllJobsDisplayed);
 
     //Methods
       public void ClickCreateJobButton() => ActionsHelper.Click(_byCreateJobButton);
-      public void ClickDeleteJobButton() => ActionsHelper.Click(DeleteJobButton);
+      public void ClickDeleteJobButton() => ActionsHelper.Click(_byDeleteJobButton);
       public void ClickFirstJobDisplayed() => ActionsHelper.Click(AllJobsDisplayed.ElementAt(0));
       public int CountOfAllJobsDisplayed() => ActionsHelper.ReturnCount(AllJobsDisplayed, _byAllJobsCreatedDate);
       public void DoubleClickFirstJobDisplayed() => ActionsHelper.DoubleClick(AllJobsDisplayed.ElementAt(0), _byAllJobsDisplayed);
