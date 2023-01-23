@@ -17,8 +17,9 @@ import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
 import { Subscription } from 'rxjs';
 import { LifeCycleService } from '../../services/life-cycle.service';
-import { RegionalViewModel } from '../../models/regional-view-model';
+import { RegionalFiltersViewModel } from '../../models/regional-filters-view-model';
 import { CountyViewModel } from '../../models/county-view-model';
+import { RegionalViewModel } from '../../models/regional-view-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -45,8 +46,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   bsInlineRangeValue: Date[];
   maxDate = new Date();
   public companySelect = [];
-  public regionSelect: RegionalViewModel[] = [];
-  public selectedStates: RegionalViewModel[] = [];
+  public regionSelect: RegionalFiltersViewModel[] = [];
+  public selectedStates: RegionalFiltersViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
   public hideCatalogs: CatalogViewModel[] = [];
@@ -251,6 +252,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
     else{
       this.alertForm.enable();
+      this.sortRegions();
     }
     if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['triggerCount'].disable();
@@ -304,7 +306,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         }));
 
         // Regions
-        this.subscriptions.push(this.filtersService.getRegions().subscribe((response: ResponseModel<RegionalViewModel[]>) => {
+        this.subscriptions.push(this.filtersService.getRegions().subscribe((response: ResponseModel<RegionalFiltersViewModel[]>) => {
           this.regionSelect = (response && response.data)? response.data : [];
           this.regionSelect.sort((a, b) => a.stateName > b.stateName ? 1 : -1);
           this.regionSelect.forEach(element => {
@@ -501,6 +503,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
       companies: this.checkCompanies(),
       commodities: this.sortCommodities(),
+      regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
@@ -521,6 +524,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
       companies: this.checkCompanies(),
       commodities: this.sortCommodities(),
+      regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
@@ -590,7 +594,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
     return processedEmails;
   }
-
   convertToUtc(localDate: string) {
     const converted = moment(localDate);
     return converted.utc().toISOString();
@@ -673,7 +676,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.catalogNumberBuffer = filteredArray;
   }
 
-  searchStates(term: string, item: RegionalViewModel){
+  searchStates(term: string, item: RegionalFiltersViewModel){
     term = term.toLowerCase();
     const code = item.stateCode.toLowerCase();
     const name = item.stateName.toLowerCase();
@@ -746,6 +749,34 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return selectedCommodities;
   }
 
+  sortRegions(){
+    if(!this.searchSelection){
+      return null;
+    }
+    if(this.regionalSelectAll){
+      return [];
+    }
+    const regionsCreate = [];
+    const counties = this.alertForm.value.counties;
+    this.selectedStates.forEach(element => {
+      const stateCounties = counties.filter(county => county.stateName === element.stateName);
+      const currentCounty= {
+        state: element.stateCode,
+        counties: []
+      } as RegionalViewModel;
+      stateCounties.forEach(county => {
+        if(county.counties !== undefined){
+          currentCounty.counties = county.counties.map(x => x.countyId);
+        }
+        else{
+          currentCounty.counties.push(county.countyId);
+        }
+      });
+      regionsCreate.push(currentCounty);
+    });
+    console.log(regionsCreate);
+  }
+
   selectAllCatalogs() {
     const largeListThreshhold = 100000;
     if(this.catalogNumberSelect.length > largeListThreshhold){
@@ -783,7 +814,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     });
   }
 
-  selectState(selection: RegionalViewModel) {
+  selectState(selection: RegionalFiltersViewModel) {
     if(this.regionalSelectAll){
       this.alertForm.patchValue(
         {

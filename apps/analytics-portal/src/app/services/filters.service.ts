@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'apps/analytics-portal/src/environments/environment';
 import { Observable, of } from 'rxjs';
-import { RegionalViewModel } from '../models/regional-view-model';
+import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';
 
 @Injectable({
   providedIn: 'root'
