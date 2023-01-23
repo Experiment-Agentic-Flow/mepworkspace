@@ -19,7 +19,6 @@
 import { CountyViewModel } from './county-view-model';
 
 export class RegionalViewModel {
-  public stateCode: string;
-  public stateName: string;
-  public counties: CountyViewModel[];
+  public state: string;
+  public counties: number[];
 }
