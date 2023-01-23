@@ -52,7 +52,7 @@
   color: $col_trimble_gray !important;
 }
 
-::ng-deep .toggle-button {
+::ng-deep .overlay-toggle-button {
   float: right; 
 }
 
@@ -68,35 +68,34 @@
   display: none;
 }
 
-::ng-deep #toggle {
-  margin-bottom: 0px !important;
+::ng-deep mep-toggle-button.overlay-toggle-button > .toggle-container > div > dx-switch#toggle {
+  margin-bottom: 0px;
 }
 
-::ng-deep .dx-switch-container {
-  width: 26.67px !important;
-  height: 13.33px !important;
+::ng-deep .overlay-toggle-button dx-switch > .dx-switch-wrapper > .dx-switch-container {
+  width: 26.67px;
+  height: 13.33px;
   border-radius: 9px;
   background-color: $col_gray_5;
   border: 0;
 }
 
-::ng-deep .dx-switch-handle:before {
+::ng-deep .overlay-toggle-button .dx-switch-container > .dx-switch-inner > .dx-switch-handle:before {
   background-color: $col_white;
-  width: 9px !important;
-  height: 9px !important;
+  width: 9px;
+  height: 9px;
 }
 
-::ng-deep .dx-switch-handle {
+::ng-deep .overlay-toggle-button .dx-switch-container > .dx-switch-inner > .dx-switch-handle {
   background-color: $col_white;
-  width: 9px !important;
-  height: 9px !important;
-  flex-basis: 9px;
-  margin-top: 0;
+  width: 9px;
+  height: 9px;
+  flex-basis: 9px; 
 }
 
-::ng-deep .dx-switch {
-  height: 100% !important;
-  width: 26px !important;
+::ng-deep .overlay-toggle-button .dx-switch {
+  height: 100%;
+  width: 26px;
 
 }
 
