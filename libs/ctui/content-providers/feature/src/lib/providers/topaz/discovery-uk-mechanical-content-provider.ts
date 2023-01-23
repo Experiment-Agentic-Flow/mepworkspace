@@ -1,23 +1,21 @@
 import { Inject, Injectable } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { map } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import {
-  DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { combineLatest } from 'rxjs';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
-import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
-export class DiscoveryElectricalContentProvider implements ContentProvider {
-  providerKey = 'discovery-electrical';
+export class DiscoveryUKMechanicalContentProvider implements ContentProvider {
+  providerKey = Catalog.TopazUK;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
@@ -26,19 +24,24 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-
-    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([{
-      property: 'ContinentCode',
-      values: ['NA'],
-    },
-    {
-      property: 'TradeDisciplines',
-      values: ['Electrical'],
-    }]);
+    const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([
+      {
+        property: 'ContinentCode',
+        values: ['EU'],
+      },
+      {
+        property: 'CountryCode',
+        values: ['GB'],
+      },
+      {
+        property: 'TradeDisciplines',
+        values: ['Piping', 'Plumbing'],
+      },
+    ]);
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = [
-      'providerName',
+      'ukMechanicalProviderName',
       'catalogNumber',
       'description',
       'size',
@@ -48,7 +51,10 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
       'laborHours',
       'priceUnit',
     ];
-    combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
+
+    combineLatest(
+      translationKeys.map((key) => this.translocoService.selectTranslate<string>(`topaz.${key}`, {}, scope))
+    )
       .pipe(
         map((translatedValues) => {
           const translation: any = {};
@@ -57,8 +63,9 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
+        discoverySearchAdapter.resultFilterFields = this.getResultFilterFields(translation);
         this.contentSearchConfig = {
-          providerName: translation.providerName,
+          providerName: translation.ukMechanicalProviderName,
           providerKey: this.providerKey,
           searchAdapter: discoverySearchAdapter,
           components: {
@@ -89,24 +96,15 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           priceLaborUnitMeasure: '',
-          catalog: Catalog.TopazNaElectrical,
+          catalog: Catalog.Luckins,
         };
         return item;
       })
     );
   }
 
-  getGridColumns(translation: any): GridColumn[] {
+  private getGridColumns(translation: any): GridColumn[] {
     return [
-      {
-        dataField: 'modelSources',
-        caption: '3D',
-        width: 48,
-        customCellTemplate: {
-          templateName: 'modelSourcesCell',
-          component: ModelSourcesTemplateComponent
-        }
-      },
       {
         dataField: 'catalogNumber',
         caption: translation.catalogNumber,
@@ -141,6 +139,19 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
       {
         dataField: 'priceQuantity',
         caption: translation.priceUnit,
+      },
+    ];
+  }
+
+  private getResultFilterFields(translation: any): { fieldKey: string; fieldDescription: string }[] {
+    return [
+      {
+        fieldKey: 'manufacturerName',
+        fieldDescription: translation.manufacturer,
+      },
+      {
+        fieldKey: 'productClass',
+        fieldDescription: translation.itemType,
       },
     ];
   }
