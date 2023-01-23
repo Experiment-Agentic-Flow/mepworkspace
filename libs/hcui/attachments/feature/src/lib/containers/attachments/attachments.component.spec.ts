@@ -25,7 +25,6 @@ describe('AttachmentsComponent', () => {
             }),
         },
         { provide: AttachmentsConfig, useFactory: () => attachmentsConfigStub },
-        { provide: EmbedAPI, useFactory: () => MockService(EmbedAPI) },
       ],
     }).compileComponents();
   });
