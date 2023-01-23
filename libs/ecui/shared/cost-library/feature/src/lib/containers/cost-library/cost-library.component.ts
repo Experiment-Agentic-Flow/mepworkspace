@@ -83,8 +83,14 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
 import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeService, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
+
+import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -255,7 +261,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     public readonly formulaRepository: FormulaRepository,
     private navigationFacade: NavigationFacade,
     private readonly _snackbarService: SnackbarService,
-    private costLibraryFacade: CostLibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade,
+    private labEqDbsFacade: LabEqDbsFacade,
+    private labEqDataLoader: LabEqDataLoader,
   ) {
     this.library = new LibraryDataVM();
 
@@ -327,6 +335,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
+      labEqData: this.labEqDataLoader.loadAll()   
     })
       .pipe(
         catchError((error) => {
@@ -351,12 +360,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           units,
           formulas,
           assemblies,
+          labEqData,
         }) => {
-          const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
-          const labEqDbs: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
-          const laborDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Labor).map(db => db.id);
-          const equipmentDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
-          const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
+          const labEqDatabases = labEqData.databases;
+          //const labEqTrades = labEqData.trades;
+          const labEqCrews = labEqData.crews;
+          const labEqRateTables = labEqData.rateTables;
+          //const labEqRateTableMembers = labEqData.rateTableMembers;
+          const laborDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Labor).map(db => db.id);
+          const equipmentDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
           const laborRateTables = labEqRateTables.filter(rt => laborDatabaseIds.includes(rt.databaseId));
           const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabaseIds.includes(rt.databaseId));
 
@@ -381,7 +393,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             systemWbses,
             costTypes,
             keyQuantityTypes,
-            labEqDbs,
+            labEqDatabases,
             labEqCrews,
             laborRateTables,
             equipmentRateTables,
