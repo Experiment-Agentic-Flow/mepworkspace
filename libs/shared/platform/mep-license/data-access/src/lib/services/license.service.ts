@@ -31,10 +31,12 @@ export class LicenseService {
     return forkJoin(customers$).pipe(map((customers) => customers.reduce((a, b) => a.concat(b), [])));
   }
 
-  checkoutLicense(license: License): Observable<TrimbleLicense> {
-    return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license).pipe(
+  checkoutLicense(license: License, isLicensev4Enabled: boolean): Observable<TrimbleLicense> {
+    const licenseUrl = isLicensev4Enabled ? this.env.licenseURIv4 + '/license': this.env.licenseURI + '/license';
+
+    return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
       map((license) => {
-        const newLicense = this.mapLicenseToTrimbleLicenseV3(license);
+        const newLicense = this.mapLicenseToTrimbleLicense(license);
         return newLicense;
       })
     );
@@ -79,7 +81,7 @@ export class LicenseService {
     };
   }
 
-  mapLicenseToTrimbleLicenseV3(license): TrimbleLicense {
+  mapLicenseToTrimbleLicense(license): TrimbleLicense {
     return {
       id: license.id,
       productSku: license.sku ?? '',

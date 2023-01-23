@@ -39,7 +39,7 @@ export class LicenseEffects {
           accountId: action.customerId,
           coreFeature: selectedCustomerCoreFeature,
         };
-        return this.licenseService.checkoutLicense(license).pipe(
+        return this.licenseService.checkoutLicense(license, false).pipe(
           map((license) => {
             return LicenseActions.loadLicenseSuccess({ license: license });
           }),
