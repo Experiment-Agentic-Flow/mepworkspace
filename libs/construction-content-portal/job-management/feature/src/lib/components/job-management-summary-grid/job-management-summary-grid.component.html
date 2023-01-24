@@ -1,0 +1,67 @@
+<div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
+  <div class="job-management-header d-flex">
+    <h3 class="job-management-header-name">{{ t('title') }}</h3>
+    <div class="job-management-header-search-filter">
+      <div class="form-group">
+        <input class="form-control" id="Input1" placeholder="Search..." />
+      </div>
+    </div>
+    <div class="job-management-header-btns ml-auto">
+      <button type="button" class="btn btn-primary">{{ t('save') }}</button>
+      <button type="submit" class="btn btn-primary">{{ t('createJob') }}</button>
+    </div>
+  </div>
+
+  <dx-tree-list
+    id="jobs"
+    cssClass="jobs"
+    [dataSource]="jobs"
+    [rootValue]="-1"
+    keyExpr="ID"
+    parentIdExpr="Head_ID"
+    [autoExpandAll]="false"
+    [showRowLines]="true"
+    [showBorders]="true"
+  >
+    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
+    <dxo-scrolling mode="standard"></dxo-scrolling>
+    <dxo-paging [enabled]="true" [pageSize]="10"> </dxo-paging>
+    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]" [showInfo]="true"> </dxo-pager>
+
+    <dxi-column dataField="name" caption="Job Name"></dxi-column>
+    <dxi-column dataField="mfrName" caption="MFR Name"></dxi-column>
+    <dxi-column dataField="status" caption="Status"></dxi-column>
+    <dxi-column dataField="priority" caption="Priority" cellTemplate="priorityCellTemplate"></dxi-column>
+    <dxi-column dataField="assignee" caption="Assignee" cellTemplate="assigneeCellTemplate"></dxi-column>
+    <dxi-column dataField="lastUpdated" caption="Uploaded Date" dataType="date"></dxi-column>
+
+    <div *dxTemplate="let cell of 'assigneeCellTemplate'">
+      <ng-select
+        id="assignee"
+        [appendTo]="'body'"
+        bindLabel="name"
+        [items]="assigneeList"
+        [(ngModel)]="cell.data.assignee"
+        [multiple]="false"
+        [clearable]="false"
+        [searchable]="true"
+        [ngModelOptions]="{ standalone: true }"
+      >
+      </ng-select>
+    </div>
+
+    <div *dxTemplate="let cell of 'priorityCellTemplate'">
+      <ng-select
+        id="priority"
+        [items]="prioritiesList"
+        [appendTo]="'body'"
+        [(ngModel)]="cell.data.priority"
+        [multiple]="false"
+        [clearable]="false"
+        [searchable]="true"
+        [ngModelOptions]="{ standalone: true }"
+      >
+      </ng-select>
+    </div>
+  </dx-tree-list>
+</div>
