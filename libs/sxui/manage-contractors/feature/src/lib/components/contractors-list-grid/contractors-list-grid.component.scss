@@ -248,6 +248,34 @@
   }
 }
 
+:host ::ng-deep #filter-wrapper {
+  padding: 24px 32px;
+  background-color: #f1f1f6;
+
+  .header {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 24px;
+    color: #252a2e;
+    margin: 0px 32px 0px 0px;
+    width: 230px;
+  }
+
+  .dropdown-wrapper {
+    margin-right: 8px;
+  }
+
+  .dx-button.download-btn .dx-icon {
+    float: right;
+    margin-left: 10px;
+    margin-right: 0px;
+  }
+
+  .dx-field input {
+    font-family: $sans-serif;
+  }
+}
+
 .fx-flex-15 {
   @include fx-flex-width(15%);
 }
