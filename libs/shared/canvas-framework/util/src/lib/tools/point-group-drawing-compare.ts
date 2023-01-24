@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -12,6 +12,9 @@ import { AnnotationTool } from './tool.annotation';
 export default class PointGroupDrawingCompareTool extends AnnotationTool {
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+      return;
+    }
+    if (!ActiveCanvas.manualAlignStep){
       return;
     }
 
@@ -36,6 +39,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
         point.name = ActiveCanvas.manualAlignStep;
         ActiveCanvas.canvas.add(point);
         pointsForThisStep.push({ name: point.name, top: point.top, left: point.left });
+        
         CallbackInvoker.invoke({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
@@ -46,17 +50,50 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
     }
   }
 
+  getPointsInCurrentManualAlignStep(){
+    const currentPoints = ActiveCanvas.canvas.getObjects();
+    return currentPoints.filter((point) => point.name === ActiveCanvas.manualAlignStep);
+  }
+
   isActive(): boolean {
     return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
   }
 
   endRun() {
     // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
-    this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal: false });
+    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, { isExternal: false });
+  }
+
+  canUndo(){
+    return this.getPointsInCurrentManualAlignStep().length > 0;
+  }
+
+  undoInRun() {
+    const pointsForThisStep = this.getPointsInCurrentManualAlignStep();
+
+    if (pointsForThisStep.length < 1) {
+      return;
+    }
+
+    const lastPoint = pointsForThisStep.pop();
+    if (lastPoint) {
+      ActiveCanvas.canvas.remove(lastPoint);    
+      ObjectUtils.destroy(lastPoint);
+      this.options.ordinal = this.options.ordinal - 1;
+
+      ActiveCanvas.canvas.requestRenderAll();
+      //ActiveRun.run = this.objectsToSave;
+
+      CallbackInvoker.invoke({
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+        type: 'notify',
+        data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },
+      });
+    }
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
-    this.canvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
 
     const data = {
       isExternal: args.isExternal,
