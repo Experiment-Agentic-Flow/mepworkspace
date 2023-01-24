@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { AppComponent } from './app.component';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -30,7 +29,7 @@ describe('AppComponent', () => {
     spyOnAllFunctions(assembliesFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -192,7 +191,7 @@ describe('AppComponent', () => {
   });
 
   describe('ngOnInit', ()=> {
-    it('should call clear in memory database', ()=> {      
+    it('should call clear in memory database', ()=> {
       expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
     })
   })

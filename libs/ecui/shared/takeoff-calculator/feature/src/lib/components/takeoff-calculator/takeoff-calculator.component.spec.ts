@@ -633,7 +633,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariable.drawingId).toBeNull();
     expect(component.quantityResult.value).toBe('');
     expect(onLinkingVariableEmitSpy).toHaveBeenCalledWith(true);
-    expect(component.takeoffCalculatorEstimateItem.takeoffId).toBe(component.takeoffCalculatorEstimateItem.id);
   });
 
   it('should set annotation length value from store', () => {

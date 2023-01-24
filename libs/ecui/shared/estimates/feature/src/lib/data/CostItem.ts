@@ -905,7 +905,7 @@ export class CostItem extends CostItemBase {
 
                         selectedCrewOrFleet.crewMembers.forEach(crewMember => {
                             const rateTableMember = labEqRateTableMembers.firstOrDefault(mem => mem.rateTableId == selectedRateTable.id && mem.tradeId == crewMember.tradeId);
-                            const tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.baseRates[columnIndex].totalRate : 0;
+                            const tradeRate = rateTableMember && columnIndex >= 0 ? rateTableMember.memberBaseRates[columnIndex].totalRate : 0;
                             const totalRate = tradeRate * crewMember.quantity;
 
                             crewRate += totalRate;

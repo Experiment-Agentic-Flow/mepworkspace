@@ -6,6 +6,7 @@ import { ContractorsListGridColumnDefinition } from './configuration/contractors
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
 import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
+import { CellClickEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -19,6 +20,8 @@ export class ContractorsListGridComponent implements OnInit {
   contractors: ContractorList[] = mockData.contractorsMockData; // API's not ready so using mock data
   hasContractors: boolean = false;
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  isDrawerOpen = false;
+  clickedRowData: ContractorList;
 
   constructor(
     private gridConfig: ContractorsListGridConfig,
@@ -29,17 +32,34 @@ export class ContractorsListGridComponent implements OnInit {
   ngOnInit() {
     this.manageContractorsTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
-    });  
+    });
   }
 
   setupGridOptions(): void {
-      this.gridOptions = this.gridConfig.getGridOptions();
-      this.gridOptions.editing!.mode = 'cell';
-      this.gridOptions.wordWrapEnabled = true;
-      this.gridOptions.height = '100%';
-      this.gridOptions.width = '100%';
-      this.gridOptions.scrolling!.showScrollbar = 'onHover';
-      this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
-      this.gridOptions.dataSource = this.contractors;
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions.editing!.mode = 'cell';
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.height = '100%';
+    this.gridOptions.width = '100%';
+    this.gridOptions.scrolling!.showScrollbar = 'onHover';
+    this.gridOptions.onCellClick = this.onCellClick;
+    this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
+    this.gridOptions.dataSource = this.contractors;
   }
+
+  onCellClick = (e: CellClickEvent) => {
+    if (e.rowType === 'header' || e.columnIndex === 5 || e.columnIndex === 8) {
+      return;
+    }
+    this.isDrawerOpen = true;
+    this.clickedRowData = this.contractors[e.rowIndex];
+  };
+
+  getTranslation = (count: number) => {
+    if (count > 1) {
+      return 'contractorRelationships';
+    } else {
+      return 'contractorRelationship';
+    }
+  };
 }

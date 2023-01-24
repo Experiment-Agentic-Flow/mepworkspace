@@ -218,9 +218,9 @@
     "defaultWbsTypeLabel": "Hiërarchieniveau {{value}}"
   },
   "libraries": {
-    "title": "KOSTENBIBLIOTHEKEN EN TABELLEN OP SYSTEEMNIVEAU",
+    "title": "Kostenbibliotheken en Tabellen op System",
     "costLibraries": {
-      "title": "Kostenbibliotheken",
+      "title": "Kostenbibliotheken",  
       "addButton": "Kostenbibliotheek Toevoegen",
       "view": {
         "costLibraryName": "",
@@ -407,7 +407,7 @@
     }
   },
   "editFormula": {
-    "title": "nl - EDIT SYSTEM FORMULA",
+    "title": "nl - Edit System Formula",
     "breadcrumb": "nl - Formulas Table",
     "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
@@ -1957,7 +1957,7 @@
     }
   },
 
-  "labeqratetable": {
+  "labEqRateTable": {
     "panelToolbar": {
       "info": {
         "itemCaption": "nl - Rate Table Info",
