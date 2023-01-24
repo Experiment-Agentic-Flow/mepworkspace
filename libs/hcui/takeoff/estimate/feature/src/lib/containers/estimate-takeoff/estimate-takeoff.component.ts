@@ -47,7 +47,10 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   onTakeoffToolbarSearch() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/search`);
+    // this.router.navigateByUrl(`${this.URL_ROOT}/search`);
+    //!MW! : Check for TruEst_DEB_RefactorTakeoff FF here
+    console.log('Navigating to:', `${this.URL_ROOT}/library`); //!MW!
+    this.router.navigateByUrl(`${this.URL_ROOT}/library/takeoff`);
   }
 
   onTakeoffToolbarCustomItem() {
