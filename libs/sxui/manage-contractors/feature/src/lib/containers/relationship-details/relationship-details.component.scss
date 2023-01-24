@@ -5,6 +5,7 @@
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
     color: $col_gray_13;
+    font-family: $sans-serif;
   }
   .details-header > img {
     margin-right: 16px;
@@ -16,11 +17,13 @@
   .relationship-detail-label {
     margin-bottom: 0;
     font-size: $font-size-14;
+    font-family: $sans-serif;
   }
 
   .relationship-detail-value {
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;
+    font-family: $sans-serif;
   }
   .username-wrapper {
     background: $col_gray_neutral_light;
@@ -31,8 +34,8 @@
   .username-outer-wrapper {
     margin-bottom: 10px;
   }
-  .company-details{
-    margin: 16px
+  .company-details {
+    margin: 16px;
   }
 }
 
