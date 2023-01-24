@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/content-provider/item-library/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/content-provider/item-library/feature/src/test.ts",
+        "tsConfig": "libs/hcui/content-provider/item-library/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/content-provider/item-library/feature/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
