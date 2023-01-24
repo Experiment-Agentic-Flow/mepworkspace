@@ -1114,6 +1114,29 @@ describe(EstimateItemGroupRow.name, () => {
 
     });
 
+    it("should add or Subtract Zero TakeoffQuantity", () => {
+        const keyQuantityType = new KeyQuantityType();
+        keyQuantityType.id = "123";
+        keyQuantityType.name = "hello";
+
+        estimate.keyQuantityTypes.add(keyQuantityType);
+        let estimateItem1 = new EstimateItem(record.estimate, "abc");
+        estimateItem1.takeoffQuantity = 3;
+        estimateItem1.takeoffQuantityAdjusted = 3;
+        estimateItem1.takeoffQuantityMultiplier = 1;
+        estimateItem1.keyQuantityType = "hello";
+        estimateItem1.takeoffUnit = "bag";
+
+        const wbsItem = new WbsItem(record.estimate, "123");
+        wbsItem.unit = "sqft";
+        wbsItem.keyQuantityType = "hello";
+        record.getSortWbsItem = () => { return wbsItem };
+
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem1, AddSubtractZero.Add);
+        expect(estimateItem1.keyQuantityType).toEqual("hello");
+        expect(record.takeoffQuantity).toBe(0);
+    });
+
 
     it('set and get items',()=>{
       record.groupType = ViewRecGroupType.TailTotal;
