@@ -137,8 +137,11 @@
     "savedOverlays": "Saved Overlays",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
+    "exitButton": "Exit",
+    "saveButton": "Save",
     "manualAlignButton": "Manual Align",
     "manualAlignAgainButton": "Manual Align Again",
+    "saveOverlay": "Save Overlay",
     "copyAllAnnotationsButton": "Copy All Annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations.",
     "name": "Name",
@@ -153,6 +156,7 @@
     "next": "Next",
     "old": "OLD",
     "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
+    "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
     "scaleChangeNotificationMsg": {
       "popUpContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing. Review and update the scale on the new drawing after the annotations have been copied to it.",
       "okButton": "OK",
@@ -161,7 +165,10 @@
     "errorNotification": {
       "unsuccessful": "The drawing compare process was not successful. Please try again."
     },
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "noSavedOverlays": "No Saved Overlays",
+    "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
+    "compareDrawings": "Compare Drawings"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",

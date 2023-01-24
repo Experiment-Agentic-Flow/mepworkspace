@@ -26,7 +26,7 @@ import {
   TrackableChangeUpdate,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, RowHelper, FieldUtils, nameof } from '@hcworkspace/ecui/utils-common';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   // tslint:disable-next-line: component-selector
