@@ -17,7 +17,7 @@
         <div class="saved-overlay">
           <div>{{ item.name }}</div>
           <mep-toggle-button
-            id="{{'savedOverlayToggle_' + item.name }}"
+            id="{{'savedOverlayToggle_' + item.id }}"
             class="overlay-toggle-button"
             [value]="item.useAsBackground"
             (valueChanged)="useAsBackgroundClicked($event)"

@@ -71,7 +71,7 @@ describe('DrawingCompareSidePanelComponent', () => {
     it('should show the saved overlays list if there are overlays saved', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      component.savedOverlays = [{name: "Test1", useAsBackground: true}];
+      component.savedOverlays = [{id: "123", name: "Test1", useAsBackground: true}];
       component.isOpen = true;
       
       fixture.detectChanges();
@@ -109,7 +109,7 @@ describe('DrawingCompareSidePanelComponent', () => {
     it('should not show the Infographic if there are overlays saved', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      component.savedOverlays = [{name: "Test1", useAsBackground: true}];
+      component.savedOverlays = [{id: "123", name: "Test1", useAsBackground: true}];
       component.isOpen = true;
       
       fixture.detectChanges();
