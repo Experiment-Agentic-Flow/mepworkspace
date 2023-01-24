@@ -1,6 +1,6 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { ContractorBranchCellTemplateComponent } from '../templates/contractor-branch-cell-template.component';
 import { ContractorNameCellTemplateComponent } from '../templates/contractor-name-cell-template.component';
 import { ContractorStatusCellTemplateComponent } from '../templates/contractor-status-cell-template.component';
@@ -18,9 +18,10 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
+      allowSorting: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       columns : [
-        this.branch,
+        this.branch, 
         this.address
       ]
     })
@@ -30,10 +31,11 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
+      allowSorting: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.contractor`),
       columns : [
-        this.contractorName,
-        this.user,
+        this.contractorName, 
+        this.user, 
         this.companyAddress
       ]
     })
@@ -43,10 +45,11 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
+      allowSorting: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.relationship`),
       columns : [
-        this.status,
-        this.statusDate,
+        this.status, 
+        this.statusDate, 
         this.priceColumn
       ]
     })
@@ -56,6 +59,7 @@ export class ContractorsListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       allowReordering: false,
+      allowSorting: false,
       caption: '',
       columns : [
         this.actions
@@ -70,7 +74,8 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.branch`),
       dataField: 'branch',
       name: 'branch',
-      customCellTemplate : {
+      sortOrder: 'asc',
+      customCellTemplate: {
         templateName: 'branchTemplate',
         component: ContractorBranchCellTemplateComponent
       },
@@ -148,6 +153,11 @@ export class ContractorsListGridColumnDefinition {
         templateName: 'statusDateTemplate',
         component: ContractorStatusDateCellTemplateComponent
       },
+      sortingMethod(value1, value2) {
+        const a = new Date(value1);
+        const b = new Date(value2);
+        return a > b ? -1 : a < b ? 1 : 0;
+      },
     });
   }
 
@@ -158,7 +168,7 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.priceColumn`),
       dataField: 'priceColumn',
       name: 'priceColumn',
-      minWidth: 140
+      minWidth: 150,
     });
   }
 
@@ -169,6 +179,7 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.actions`),
       dataField: 'actions',
       name: 'actions',
+      allowSorting: false,
       minWidth: 180,
       customCellTemplate : {
         templateName: 'actionsTemplate',

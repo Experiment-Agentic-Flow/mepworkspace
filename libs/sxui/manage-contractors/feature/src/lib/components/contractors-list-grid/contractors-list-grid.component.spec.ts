@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,8 +11,9 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
-import { DxDrawerModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDrawerModule, DxListComponent, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -70,6 +71,14 @@ describe('ContractorsListGridComponent', () => {
 
     fixture = TestBed.createComponent(ContractorsListGridComponent);
     component = fixture.componentInstance;
+    component.branchesDropdown = {} as DxListComponent;
+    component.companiesDropdown = {} as DxListComponent;
+    component.statusDropdown = {} as DxListComponent;
+    component.priceColumnsDropdown = {} as DxListComponent;
+    component.branchesDropdown.selectedItemKeys = ['TSC'];
+    component.companiesDropdown.selectedItemKeys = ['Trade Service Contract'];
+    component.statusDropdown.selectedItemKeys = ['Rejected'];
+    component.priceColumnsDropdown.selectedItemKeys = ['Test YE'];
     fixture.detectChanges();
   }));
 
@@ -165,4 +174,120 @@ describe('ContractorsListGridComponent', () => {
       component.onUploadPopUpClose();
     });
   });
+  
+  describe('getDataSource', () => {
+    const mockData = [
+      {
+        id: 1,
+        name: 'Branch Name',
+      },
+      {
+        id: 2,
+        name: 'Branch Name 2',
+      },
+    ];
+    it(`should get the datasource`, () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'getDataSource').and.callThrough();
+      const result = component.getDataSource(mockData);
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('getStatusArray', () => {
+    it('should get the status array', () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'getStatusArray').and.callThrough();
+      const result = component.getStatusArray();
+      expect(result.length).toEqual(4);
+    });
+  });
+
+  describe('onApplyFilter', () => {
+    it('should apply filter on contractor list grid', () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+      component.contractors = [
+        {
+          branch: 'TSC',
+          address: 'San Diego CA9',
+          contractorName: 'TSC IAN JOSLIN',
+          user: 'Kelly Test',
+          companyAddress: 'San Diego CA',
+          status: 'Approved',
+          statusDate: '2012-04-30T02:15:12.356Z',
+          priceColumn: 'Price',
+          requestedDate: '2012-04-30T02:15:12.356Z',
+          companyCode: 5535,
+          accountNumber: 83473873334,
+          contractorEmail: 'hwagnertsc@mail.com',
+          contractorPhone: '9843843344',
+          phone: '(608) 698-9077',
+          companyName: 'Trade Service',
+          contactPerson: 'Hunter Wagner',
+          supplierCompanyName: 'Innominds Distributor 1',
+          users: [
+            {
+              userName: 'User Name',
+              notificationFlag: true,
+              attachmentFlag: true,
+            },
+          ],
+        },
+        {
+          branch: 'Branch Name',
+          address: 'Address 1',
+          contractorName: 'Trade Service Contract',
+          user: 'Peter Smith',
+          companyAddress: 'Rancho Bernard',
+          status: 'Rejected',
+          statusDate: '2012-04-30T02:15:12.356Z',
+          priceColumn: 'Test YE',
+          requestedDate: '2012-04-30T02:15:12.356Z',
+          companyCode: 5535,
+          accountNumber: 83473873334,
+          contractorEmail: 'hwagnertsc@mail.com',
+          contractorPhone: '9843843344',
+          phone: '(608) 698-9077',
+          companyName: 'Trade Service',
+          contactPerson: 'Hunter Wagner',
+          supplierCompanyName: 'Innominds Distributor 1',
+          users: [
+            {
+              userName: 'User Name',
+              notificationFlag: true,
+              attachmentFlag: true,
+            },
+          ],
+        },
+      ];
+      component.filteredContractors = component.contractors;
+      component.branchesDropdown = {} as DxListComponent;
+      component.companiesDropdown = {} as DxListComponent;
+      component.statusDropdown = {} as DxListComponent;
+      component.priceColumnsDropdown = {} as DxListComponent;
+      component.branchesDropdown.selectedItemKeys = ['TSC'];
+      component.companiesDropdown.selectedItemKeys = [];
+      component.statusDropdown.selectedItemKeys = ['Approved'];
+      component.priceColumnsDropdown.selectedItemKeys = [];
+      spyOn(component, 'onApplyFilter').and.callThrough();
+      component.onApplyFilter();
+      expect(component.filteredContractors.length).toEqual(1);
+    });
+  });
+
+  describe('getDisabledStatus', () => {
+    it('should get disabled status', () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+      component.branchesDropdown = {} as DxListComponent;
+      component.branchesDropdown.selectedItemKeys = ['TSC','Branch Name'];
+      spyOn(component, 'getDisabledStatus').and.callThrough();
+      const result = component.getDisabledStatus(component.branchesDropdown.selectedItemKeys);
+      expect(result).toEqual(false);
+    });
+  });
+
 });
