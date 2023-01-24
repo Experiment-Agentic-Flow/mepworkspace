@@ -64,6 +64,21 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   isStatusDropdownOpened = false;
   isPriceColumnDropdownOpened = false;
 
+  branchesList: DataSource;
+  companiesList: DataSource;
+  statusList: DataSource;
+  priceColumnsList: DataSource;
+
+  @ViewChild('branchesListRef', { static: false }) branchesDropdown: DxListComponent;
+  @ViewChild('companiesListRef', { static: false }) companiesDropdown: DxListComponent;
+  @ViewChild('statusListRef', { static: false }) statusDropdown: DxListComponent;
+  @ViewChild('priceColumnsListRef', { static: false }) priceColumnsDropdown: DxListComponent;
+
+  isBranchDropdownOpened = false;
+  isCompanyDropdownOpened = false;
+  isStatusDropdownOpened = false;
+  isPriceColumnDropdownOpened = false;
+
   constructor(
     private gridConfig: ContractorsListGridConfig,
     private translocoService: TranslocoService,
