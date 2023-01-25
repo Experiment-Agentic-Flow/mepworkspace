@@ -3,8 +3,7 @@
     <div class="col-9">
       <div class="card h-100 crewHeader">
         <div class="row">
-          <div class="col">
-            {{ breadcrumbItems | json}}
+          <div class="col ml-3 mt-3">
             <breadcrumb [items]="breadcrumbItems"></breadcrumb>
           </div>
         </div>
@@ -19,14 +18,13 @@
               [isCssMedium]="true"
               [inheritBackground]="false"
               [isCssNoBorder]="false"
-              [dontCompleteWhenLoseFocus]="true"
               [isBubbleErrorToolTip]="true"
               [maxLength]="undefined"
               [restoreFocusOnError]="false"
-              [simulateNextInputControlOnEnter]="false"
               [escapeKeyReverts]="false"
               [backgroundColor]="'white'"
               [divWidth]="'300px'"
+              (editingComplete)="onCrewCodeChanged()"
             ></text-input>
           </div>
           <div class="col-3 mr-3">
@@ -39,14 +37,13 @@
               [isCssMedium]="true"
               [inheritBackground]="false"
               [isCssNoBorder]="false"
-              [dontCompleteWhenLoseFocus]="true"
               [isBubbleErrorToolTip]="true"
               [maxLength]="undefined"
               [restoreFocusOnError]="false"
-              [simulateNextInputControlOnEnter]="false"
               [escapeKeyReverts]="false"
               [backgroundColor]="'white'"
               [divWidth]="'300px'"
+              (editingComplete)="onCrewNameChanged()"
             ></text-input>
           </div>
           <div class="col-3 mr-3">
@@ -82,7 +79,7 @@
               height="38px"
               width="100%"
               menuWidth="100%"
-              [id]="'rateTable-combo'"
+              [id]="'rateTableColumn-combo'"
               label=""
               includeMagicLabel="true"
               placeHolder=""

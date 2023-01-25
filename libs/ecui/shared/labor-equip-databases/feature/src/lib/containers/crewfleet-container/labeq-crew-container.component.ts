@@ -172,4 +172,14 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       this.allRateTableMembers.find(rateTableMember => rateTableMember.databaseId === rateTable)
     }
   }
+
+  onUpdateCrewCode(code: string) {
+    this.crew.code = code;
+    this.labEqDbsFacade.updateCrew(this.crew);
+  }
+
+  onUpdateCrewName(name: string) {
+    this.crew.name = name;
+    this.labEqDbsFacade.updateCrew(this.crew);
+  }
 }

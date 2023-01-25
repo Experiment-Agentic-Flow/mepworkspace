@@ -1953,7 +1953,9 @@
       "fieldNames": {
         "code": "Trade Code",
         "name": "Trade Name",
-        "quantity": "Quantity"
+        "quantity": "Quantity",
+        "memberRate": "Member Rate",
+        "totalMembersRate": "Total Members Rate"
       }
     },
     "equipment": {

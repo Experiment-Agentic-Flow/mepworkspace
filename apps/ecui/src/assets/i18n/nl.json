@@ -1940,7 +1940,9 @@
       "fieldNames": {
         "code": "nl - Trade Code",
         "name": "nl - Trade Name",
-        "quantity": "nl - Quantity"
+        "quantity": "nl - Quantity",
+        "memberRate": "nl - Member Rate",
+        "totalMembersRate": "nl - Total Members Rate"
       }
     },
     "equipment": {
