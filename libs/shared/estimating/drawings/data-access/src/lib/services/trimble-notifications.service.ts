@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { filter, map, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { RetryRunner } from './retry-runner';
@@ -34,17 +34,26 @@ export class TrimbleNotificationsService {
   constructor(private drawingsConfig: DrawingsDataAccessConfig, private stateService: StateService) {}
 
   startConnection() {
-    combineLatest([
-      this.stateService.currentUserId$,
-      this.stateService.validAuthentication$,
-      this.stateService.authToken$,
-    ])
+    this.stateService.sessionToken$
       .pipe(
-        filter(([userId, validAuth, _authToken]) => Boolean(userId && validAuth)),
+        filter((sessionToken) => {
+          if (!sessionToken) {
+            return false;
+          }
+
+          const now = new Date();
+          const expires = new Date(sessionToken.expires);
+
+          if (expires <= now) {
+            return false;
+          }
+
+          return Boolean(sessionToken.uuid && sessionToken.accessToken);
+        }),
         take(1)
       )
-      .subscribe(([userId, _validAuth, authToken]) => {
-        this._startConnection(userId, authToken);
+      .subscribe((session) => {
+        this._startConnection(session.uuid, session.accessToken);
       });
   }
 
