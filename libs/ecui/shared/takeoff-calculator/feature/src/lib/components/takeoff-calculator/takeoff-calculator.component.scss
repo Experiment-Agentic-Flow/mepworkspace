@@ -1,11 +1,11 @@
-@import "../../../../../../../../../trimbleStyles/colors.scss";
+@import "trimbleThemes/hcui/core/colors.scss";
 
 .textinput {
     margin-left: 10px;
     margin-right: 30px;
     margin-top: 15px;
   }
-  
+
   .text-area {
     font-size: 14px;
     resize: none;
@@ -33,7 +33,7 @@
     padding-top: 6px;
     height: 118px;
   }
-  
+
   .text-area-label {
     height: 16px;
     font-size: 12px;
@@ -67,4 +67,3 @@
     letter-spacing: 0.0015em;
     color: #000000;
   }
-  

@@ -11,9 +11,11 @@ import {
   TableValidateInputField,
   TableGetRowInfo,
   FindState,
-  FindCommandNames
+  FindCommandNames,
+  TitleBarService,
+  TitleBarMode
 } from "@hcworkspace/ecui/ui-common";
-import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
@@ -41,6 +43,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
   showSpace = false;
+  showTitleInTitleBar = true;
 
   moreMenuItems: DropdownItem[] = [];  
   validateInputField: TableValidateInputField;
@@ -48,6 +51,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   constructor(
       public keyQuantityTypeService: KeyQuantityTypeService,
       private readonly snackbarService: SnackbarService,
+      private titleBarService: TitleBarService,
       private translation: TranslocoService
   ) {
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -60,6 +64,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.findState = new FindState(translation);
       this.initializeFindState(this.findState);
       this.initializeEmptyState();
+      this.setupTitleBarItem();
   }
 
   initializeFindState(findState: FindState) {
@@ -113,6 +118,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   ngOnDestroy(): void {
       this.translationLanguageChanged.destroy();
       this.snackbarService.clearEntry();
+      this.titleBarService.clear();
   }
 
   ngAfterViewChecked() {
@@ -123,11 +129,20 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       return this.translation.translate("keyQuantityTypes." + key);
   }
 
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("keyQuantityTypes.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
   languageChanged() {
       this.setBreadcrumbs();
       this.createColumnInfos(); 
       this.loadMemberMoreMenuItems();  
       this.initializeEmptyState();
+      this.setupTitleBarItem();
   }
 
   loadMemberMoreMenuItems() {

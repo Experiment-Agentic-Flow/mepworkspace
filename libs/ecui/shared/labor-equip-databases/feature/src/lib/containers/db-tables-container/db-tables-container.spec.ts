@@ -18,7 +18,7 @@ import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { LabEqDbTableDefinition, TableType } from "../../models/tables";
 
-describe('LabEqDatabaseTablesContainer', () => {
+describe(LabEqDatabaseTablesContainer.name, () => {
     let component: LabEqDatabaseTablesContainer;
     let fixture: ComponentFixture<LabEqDatabaseTablesContainer>;
 
@@ -31,6 +31,20 @@ describe('LabEqDatabaseTablesContainer', () => {
         get databases$() {
             return of([]);
         },
+
+        get allTrades$() {
+          return of([]);
+        },
+      
+        get allCrews$() {
+        return of([]);
+        },
+    
+        get allRateTables$() {
+          return of([]);
+        },    
+
+
         get selectedDbId$() {
             return of('test-id');
         },
@@ -114,7 +128,7 @@ describe('LabEqDatabaseTablesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
-        component.selectedDb = selectedDb;
+        component.database = selectedDb;
         component.onTradeCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqTradeDto>item);
     });

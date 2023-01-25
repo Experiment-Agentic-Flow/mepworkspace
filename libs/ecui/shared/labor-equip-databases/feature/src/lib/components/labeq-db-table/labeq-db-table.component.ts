@@ -1,11 +1,9 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   SnackbarService,
-  BsComponentModalComponent,
   TextInputLogic,
   TableValidateInputField,
   TableComponent,
@@ -24,7 +22,7 @@ import { UserAppSettingManager, UserAppSettingsLabEqDb, UserDataModelValue } fro
   styleUrls: ['./labeq-db-table.component.scss']
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input() items: Observable<LabEqItem[]>;
+  @Input() items: LabEqItem[]; //@Input() items: Observable<LabEqItem[]>;
   @Input() table: LabEqDbTableDefinition;
   @Input() tableType: TableType;
 
@@ -72,38 +70,33 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.loadUserSettings();
 
     if (this.items && this.table) {
+      const items = this.items;
       this.table.isLoading = true;
-      this.items.pipe(takeUntil(this.unsubscribe)).subscribe((items) => {
-        this.table.items = [];
+      this.table.items = [];
 
-        items.forEach(labEqDbDto => {
-          if ( ! labEqDbDto.isDeleted) {
-            let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto, false, this.table.hasCodeField);
-            this.table.items.push(newLabEqItem);
-          }
-        });
+      items.forEach(labEqDbDto => {
+        if ( ! labEqDbDto.isDeleted) {
+          let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto, false, this.table.hasCodeField);
+          this.table.items.push(newLabEqItem);
+        }
+      });
 
-        if (this.tableType === TableType.databases) {
-          let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
-          if (labEqDbDto) {
-            this.labEqDbDto = labEqDbDto as LabEqDbDto;
-          } else {
-            this.isNewLabEqDb = true;
-            this.labEqDbDto.name = "";
-            this.labEqDbDto.type = LabEqType.Labor;
-            this.labEqDbDto.id = this.tableType;
-          }
-
-          this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
-          this.existingOtherLabEqDbNames = items.filter(dto => dto.id !== this.tableType).map(rec => rec.name ?? "");
+      if (this.tableType === TableType.databases) {
+        let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
+        if (labEqDbDto) {
+          this.labEqDbDto = labEqDbDto as LabEqDbDto;
+        } else {
+          this.isNewLabEqDb = true;
+          this.labEqDbDto.name = "";
+          this.labEqDbDto.type = LabEqType.Labor;
+          this.labEqDbDto.id = this.tableType;
         }
 
-        this.table.isLoading = false;
-      },
-      error => {
-        console.log("error loading LabEqTable " + this.table.tableType + " :" + JSON.stringify(error));
-        this.table.isLoading = false;
-      });
+        this.databaseNameLogic.setValueDirect(this.labEqDbDto.name ?? "");
+        this.existingOtherLabEqDbNames = items.filter(dto => dto.id !== this.tableType).map(rec => rec.name ?? "");
+      }
+
+      this.table.isLoading = false;
     }
   }
 
@@ -326,25 +319,27 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
   saveUserSettings() {
     let anyNonDefaults = (!this.table.isVisible || (this.table.isResizable && this.table.containerDivHeight !== LabEqDbTableDefinition.resizableDivHeightDefault));
+    if (anyNonDefaults)
+      this.saveUserSettingsNonDefaults()
+  }
 
-    if (anyNonDefaults) {
-      if (!this.userSettings.page)
-        this.userSettings.page = { tableHeights: {}, closedTables: {} };
-      else {
-        if (!this.userSettings.page.tableHeights)
-          this.userSettings.page.tableHeights = {};
+  saveUserSettingsNonDefaults() {
+    if (!this.userSettings.page)
+      this.userSettings.page = { tableHeights: {}, closedTables: {} };
+    else {
+      if (!this.userSettings.page.tableHeights)
+        this.userSettings.page.tableHeights = {};
 
-        if (!this.userSettings.page.closedTables)
-          this.userSettings.page.closedTables = {};
-      }
-
-      if (this.table.isResizable) {
-        this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
-        this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
-      }
-
-      this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
+      if (!this.userSettings.page.closedTables)
+        this.userSettings.page.closedTables = {};
     }
+
+    if (this.table.isResizable) {
+      this.userSettings.page.closedTables[this.table.tableType] = !this.table.isVisible;
+      this.userSettings.page.tableHeights[this.table.tableType] = this.table.containerDivHeight;
+    }
+
+    this.userAppSettingManager.setSettingByKeys(this.userSettings, this.userSettingsKey);
   }
 
 
@@ -420,6 +415,15 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const oldValue = row.labEqItem[fieldName];
     const newValue = event.newValue.trim();
 
+    if((row.hasCodeField && row.codeLogic.hasError) || row.nameLogic.hasError) {
+      return;
+    }
+
+    if(event.fieldName == FieldPath.nameof<LabEqItemRow>("code") && row.nameLogic.hasValue) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("name")]= row.nameLogic.value;
+    } else if((event.fieldName == FieldPath.nameof<LabEqItemRow>("name") && row.codeLogic.hasValue)) {
+      row.labEqItem[FieldPath.nameof<LabEqItemRow>("code")]= row.codeLogic.value;
+    }
     row.labEqItem[fieldName] = newValue;
 
     // catch the case where user entered a name but did not enter a code
