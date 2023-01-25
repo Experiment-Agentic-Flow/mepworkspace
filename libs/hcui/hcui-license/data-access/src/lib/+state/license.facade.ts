@@ -6,7 +6,6 @@ import {
     CheckoutLicense,
     NewCustomerSelection,
     RequestInitialFeatureFlags,
-    RequestTrial,
     SameCustomerSelection,
     ValidateLicense
 } from './license.actions';
@@ -66,10 +65,6 @@ export class LicenseFacade {
 
   validate() {
     this.store.dispatch(new ValidateLicense());
-  }
-
-  requestTrial() {
-    this.store.dispatch(new RequestTrial());
   }
 
   fetchInitialFeatureFlags() {
