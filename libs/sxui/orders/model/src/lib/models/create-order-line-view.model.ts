@@ -12,4 +12,5 @@ export interface CreateOrderLineViewModel {
   unitPrice: number;
   uom: number;
   isDigital: boolean;
+  costCode: string;
 }
