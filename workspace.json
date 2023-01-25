@@ -224,6 +224,7 @@
     "shared-utilities-web-storage": "libs/shared/utilities/web-storage",
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
+    "sxui-manage-contractors-data-access": "libs/sxui/manage-contractors/data-access",
     "sxui-manage-contractors-feature": "libs/sxui/manage-contractors/feature",
     "sxui-manage-contractors-model": "libs/sxui/manage-contractors/model",
     "sxui-orders-data-access": "libs/sxui/orders/data-access",

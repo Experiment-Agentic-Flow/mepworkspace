@@ -7,6 +7,8 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { Observable} from 'rxjs';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -22,17 +24,20 @@ export class ContractorsListGridComponent implements OnInit {
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   isDrawerOpen = false;
   clickedRowData: ContractorList;
-
+  isAssignPopupVisible$: Observable<boolean>;
+  
   constructor(
     private gridConfig: ContractorsListGridConfig,
     private translocoService: TranslocoService,
-    private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService
+    private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService,
+    private manageContractorsFacade: ManageContractorsFacade,
   ) {}
 
   ngOnInit() {
     this.manageContractorsTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
     });
+    this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
   }
 
   setupGridOptions(): void {
@@ -62,4 +67,8 @@ export class ContractorsListGridComponent implements OnInit {
       return 'contractorRelationship';
     }
   };
+
+  onAssignPopUpClose() {
+    this.manageContractorsFacade.openAssignPopUp(false);
+  }
 }
