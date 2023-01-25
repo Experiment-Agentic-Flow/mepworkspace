@@ -109,6 +109,7 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
+import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -225,6 +226,7 @@ import { ManageContractorsStateService } from './module-services/manage-contract
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SxuiManageContractorsFeatureModule,
+    SxuiManageContractorsDataAccessModule
   ],
 
   bootstrap: [AppComponent],
