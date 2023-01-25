@@ -49,7 +49,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -82,6 +82,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
 
   readonly unsubscribe = new Subject();
@@ -123,8 +124,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   currentScale = null;
   scaleMultiplier = null;
   isFilterAndViewsPanelOpen = false;
-  showViews = false;
-  showFilters = false;
+  showViewsPanel = false;
+  showFiltersPanel = false;
+  showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
@@ -235,7 +237,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
   defaultUserSettings;
   isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
-  selectedEstimateMeasurementSystem: MeasurementSystem;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -688,10 +689,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
     });
-
-    this.stateService.selectedEstimateMeasurementSystem$.pipe(take(1)).subscribe((measurementSystem) => {
-      this.selectedEstimateMeasurementSystem = measurementSystem;
-    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -883,22 +880,61 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
-      this.showDrawingCompare();
+      if (this.isSaveOverlaysFeatureEnabled) {
+        this.isDrawingComparePanelOpen = true;
+      } else {
+        this.showDrawingCompareDrawingListDialog();
+      }
     }
+  }
+
+  showDrawingCompareDrawingListDialog() {
+    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+
+    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
+      .pipe(
+        filter((isSuccess) => isSuccess),
+        withLatestFrom(this.drawingsFacade.allDrawings$),
+        take(1)
+      )
+      .subscribe(([_, allDrawings]) => {
+        this.drawingCompareList =
+          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
+
+        this.isDrawingComparePanelOpen = false;
+        this.isDrawingCompareListDialogVisible = true;
+      });
+  }
+
+  onCompareDrawingClicked() {
+    this.showDrawingCompareDrawingListDialog();
   }
 
   onFilterSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-    this.showViews = false;
-    this.showFilters = true;
+
+    this.showFiltersPanel = event;
+    this.showViewsPanel = false;
+    this.showDrawingsPanel = false;
   }
 
   onViewsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViews = true;
-    this.showFilters = false;
+
+    this.showViewsPanel = event;
+    this.showFiltersPanel = false;
+    this.showDrawingsPanel = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+
+    this.showDrawingsPanel = event;
+    this.showFiltersPanel = false;
+    this.showViewsPanel = false;
   }
 
   onFilterAndViewsPanelClose() {
@@ -1625,27 +1661,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     );
   }
 
-  showDrawingCompare() {
-    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
-
-    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
-      .pipe(
-        filter((isSuccess) => isSuccess),
-        withLatestFrom(this.drawingsFacade.allDrawings$),
-        take(1)
-      )
-      .subscribe(([_, allDrawings]) => {
-        if (this.isSaveOverlaysFeatureEnabled) {
-          this.isDrawingComparePanelOpen = true;
-        } else {
-          this.isDrawingCompareListDialogVisible = true;
-        }
-
-        this.drawingCompareList =
-          allDrawings?.filter((d) => d.isDigitalDrawing && d.id !== this.activeDrawing.id) ?? [];
-      });
-  }
-
   onDrawingSelectedToCompare(e: Drawing) {
     if (e.id) {
       this.revisedDrawingForCompare = e;
@@ -1655,6 +1670,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
+    this.canvasManager.setDrawingCompareMode(false);
   }
 
   compareDrawings() {
@@ -1765,13 +1781,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private buildMeasurementReportRequestObject() {
     let layersIdsNames = Object.assign({}, ...this.layers.map((x) => ({ [x.id]: x.nodeName })));
-    let drawingsIdsNames = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: x.name })));
+    let drawingsInfo = Object.assign(
+      {},
+      ...this.allDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } }))
+    );
 
     const measurementReportRequestObject: MeasurementReportRequest = {
       estimateId: this.selectedEstimateId,
-      drawings: drawingsIdsNames,
+      drawings: drawingsInfo,
       layers: layersIdsNames,
-      measurementSystem: this.selectedEstimateMeasurementSystem,
     };
     return measurementReportRequestObject;
   }

@@ -4547,6 +4547,48 @@ describe('CanvasManager', () => {
       expect(canvasManager.disableByGroupType).not.toHaveBeenCalled();
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
+
+    it(`should set the workspaces position to 'Send To Back'`, () => {
+      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'tid1',
+      });
+      const annotations = {
+        objects: [
+          {
+            id: 'workspaceObjectId1',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+            type: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+            sendToBack: jasmine.createSpy() as any,
+          },
+          {
+            id: 'someObjectId',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+            type: CANVAS_OBJECT_TYPE.line,
+            sendToBack: jasmine.createSpy() as any,
+          },
+          {
+            id: 'workspaceObjectId2',
+            groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+            type: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+            sendToBack: jasmine.createSpy() as any,
+          },
+        ] as (Annotation & fabric.Object)[],
+      };
+
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
+      spyOn(canvasManager, 'updateAnnotationVersion');
+      spyOn(canvasManager, 'bindConnectedObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'toggleShadows');
+      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableByGroupType');
+
+      canvasManager.loadAnnotations(annotations);
+
+      expect(annotations.objects[0].sendToBack).toHaveBeenCalled();
+      expect(annotations.objects[1].sendToBack).not.toHaveBeenCalled();
+      expect(annotations.objects[2].sendToBack).toHaveBeenCalled();
+    });
   });
 
   describe('enableAllTakeoff', () => {

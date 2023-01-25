@@ -8,7 +8,7 @@ import { ProjectDetails } from '../models/dto/project-details';
 import { FolderItems } from '../models/dto/folder-items';
 import { ProjectItemDto } from '../models/dto/project-item';
 import { ProjectConfig } from '../config/project.config';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 
 @Injectable({
   providedIn: 'root'

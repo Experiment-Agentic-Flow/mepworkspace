@@ -24,7 +24,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel, ErpSync } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -300,7 +300,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       projectName: this.selectedProject.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
-      items: items
+      items: items,
+      erpSync: new ErpSync(),
+      applicationName: this.selectedBom.applicationName
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -317,14 +319,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   getIsDigitalOrder() {
     let isDigital: boolean
     let items: CreateOrderLineViewModel[] = [];
+    let isOnCache = true;
 
     this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
       let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
 
-      if(erpRegistration !== null && erpRegistration.supplierId === row.supplierId) {
+      if(erpRegistration?.supplierId === row.supplierId) {
         isDigital = erpRegistration.isDigital;
         items.push(this.createItem(row, isDigital));
       } else {
+        isOnCache = false;
         this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
           isDigital = (result && this.isDigitalOrdersEnabled);
           let erpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
@@ -338,7 +342,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    if(items.length > 0){
+    if(isOnCache){
       this.createOrder(items);
     }
   }
@@ -367,6 +371,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       unitPrice: row.unitPrice,
       uom: row.priceQuantity,
       isDigital: isDigital,
+      costCode: row.costCode
     }
   }
 

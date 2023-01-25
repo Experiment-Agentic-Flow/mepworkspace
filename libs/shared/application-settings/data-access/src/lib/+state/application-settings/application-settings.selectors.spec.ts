@@ -11,6 +11,7 @@ describe('ApplicationSettings Selectors', () => {
     tenant: '9999',
     regionSettings: <RegionalSettings>{},
     isEditMode: false,
+    selectedIndustries: [] as DiscriminatorIndustry[]
   };
 
   beforeEach(() => {
@@ -93,6 +94,24 @@ describe('ApplicationSettings Selectors', () => {
         },
       };
       const result = applicationSettingsQuery.getIndustry(storeStateValue);
+
+      expect(result).toBeNull();
+    });
+
+    it('getSelectedIndustries should return selected industries from the applicationSettings object from state', () => {
+      settings.selectedIndustries = [DiscriminatorIndustry.Mechanical];
+      const result = applicationSettingsQuery.getSelectedIndustries(storeState);
+
+      expect(result).not.toBeNull();
+      expect(result).toEqual([DiscriminatorIndustry.Mechanical]);
+    });
+    it('getSelectedIndustries should return null when applicationSettings is null ', () => {
+      const storeStateValue = {
+        applicationSettings: {
+          applicationSettings: null,
+        },
+      };
+      const result = applicationSettingsQuery.getSelectedIndustries(storeStateValue);
 
       expect(result).toBeNull();
     });

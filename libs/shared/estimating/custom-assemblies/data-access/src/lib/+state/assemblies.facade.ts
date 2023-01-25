@@ -45,10 +45,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.moveFolder({ folderId, folderName, destinationFolderId }));
   }
 
-  unloadFolders(parentFolderId: string) {
-    this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
-  }
-
   addAssemblyItemIn3D(item: TopazItem) {
     this.store.dispatch(AssembliesActions.addAssemblyItemIn3D({ item: item }));
   }

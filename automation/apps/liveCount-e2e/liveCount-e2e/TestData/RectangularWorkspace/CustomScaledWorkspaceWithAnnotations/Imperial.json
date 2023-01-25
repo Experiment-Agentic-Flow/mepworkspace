@@ -6,5 +6,9 @@
   {
     // Dimension - Calibrated Rect WS Scale
     "totalLength": "50 ft"
+  },
+  {
+    // Dimension, Linked and Unlinked Length - Updated Rect WS Scale
+    "totalLength": "2.08 ft"
   }
 ]
