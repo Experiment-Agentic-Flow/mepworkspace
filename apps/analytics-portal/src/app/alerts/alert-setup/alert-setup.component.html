@@ -93,7 +93,7 @@
 
 <div id="step-2" *ngIf="step===2">
   <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
-    <p class="info-text">{{filterInfoText}}</p>
+    <p class="info-text" *ngIf="adSelection">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
@@ -410,11 +410,6 @@
                       <div><input class="form-control summary-input" id="states-selection summary-input" value="{{countiesSelected}}" [disabled]="true">
                   </div>
                   </div>
-                  <!-- <label for="companies-selection">Number of Companies Selected</label>
-                  <div style="display: flex;">
-                      <div><input class="form-control" id="companies-selection" value="{{this.alertForm.value.companies.length}}" [disabled]="true">
-                  </div>
-                  </div> -->
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
                   <div>
                       <div><input class="form-control summary-input" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
