@@ -1,25 +1,31 @@
-using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
-using OpenQA.Selenium;
+using System;
 using System.Threading;
+using MEP.automation.core.Configuration;
+using OpenQA.Selenium;
 
 namespace MEP.automation.core.Helpers
 {
   public class NavigationHelper
   {
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
-    protected ActionsHelper ActionsHelper { get; private set; }
+    private WebDriverManager _webDriverManager;   
+    private readonly WaitHelper _waitHelper;
+    private readonly ActionsHelper _actionsHelper;
+
     public NavigationHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _actionsHelper = new ActionsHelper(_webDriverManager);
     }
+
+    [Obsolete("Please use By instead of IWebElement")]
     public void ClickOnNavigationLink(IWebElement elementName)
     {
-      ActionsHelper = new ActionsHelper(_webDriverManager);
-      ActionsHelper.Click(elementName);
+      _actionsHelper.Click(elementName);
     }
+
+    public void ClickOnNavigationLink(By locator) => _actionsHelper.Click(locator);
+   
     public string GetCurrentUrl()
     {
       Thread.Sleep(2000);

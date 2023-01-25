@@ -19,7 +19,7 @@ import {
   ClearImportedItems
 } from './systemwbses.actions';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 // DEV: Please sync up with SystemWbsesFacadeStub (in spec) whenever you change SystemwbsesFacade
 @Injectable({

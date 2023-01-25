@@ -2,7 +2,7 @@ import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewCh
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
@@ -46,7 +46,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private confirmationDialog: ConfirmationDialog
+    private mepDialog: MepDialogService,
   ) {
     this.onAdd = this.onAdd.bind(this);
     this.onDragChange = this.onDragChange.bind(this);
@@ -134,7 +134,6 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onRowCollapsed(e) {
-    this.assembliesFacade.unloadFolders(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {
@@ -142,7 +141,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }
       const isParent = this.isParentForNode(e.key, selectedRowData[0].parentId);
       if (isParent) {
-        this.treeList.instance.selectRows(e.key, true);
+    this.treeList.instance.selectRows(e.key, true);
         this.treeList.instance.deselectRows(selectedRowData[0].id);
       }
     }
@@ -172,6 +171,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
+        id: 'deleteFolderButton',
         disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
           map((folder) =>
@@ -283,9 +283,12 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation(
-      this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
-    );
+    const dialogOptions = createDialogOptions({
+      message: this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder'),
+      primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
+      secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
+    });
+    const deleteDialog = this.mepDialog.customDialog(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

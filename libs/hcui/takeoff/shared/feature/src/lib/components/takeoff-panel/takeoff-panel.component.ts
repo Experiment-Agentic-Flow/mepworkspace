@@ -1,9 +1,10 @@
-import { Component, ContentChildren, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { Component, ContentChildren, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
@@ -12,6 +13,7 @@ import { MEPFormTemplateDirective } from '../../directives/mep-form-template.dir
   styleUrls: ['./takeoff-panel.component.scss'],
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
+  @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelHeight: string = 'calc(100vh - 86px)';
   @Input() panelWidth: string = '382';
   @Input() panelTopPosition: string = null;
@@ -31,12 +33,25 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   takeoffPanelForm: FormGroup;
 
-  constructor(formBuilder: FormBuilder, private sharedTakeoffPanelFacade: TakeoffPanelFacade) {
+  constructor(
+    formBuilder: FormBuilder, 
+    private sharedTakeoffPanelFacade: TakeoffPanelFacade
+  ) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
   ngOnInit(): void {
     this.toggleVisibilityOnOpenChange();
+
+    //Listen to command stream to commit takeoff
+    this.sharedTakeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.formGroupRef.onSubmit({} as Event);
+    });
+
+    this.sharedTakeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showBusy = false;
+      this.isOpen = false;
+    });
   }
 
   ngOnDestroy(): void {
@@ -65,5 +80,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       .subscribe((isOpen) => {
         this.isOpen = isOpen;
       });
+  }
+
+  onFormSubmit() {
+    //To be removed once submit code added
+    console.log('Form Submitted');
   }
 }

@@ -10,8 +10,10 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
+  @Output() compareDrawingClicked = new EventEmitter();
 
   private readonly unsubscribe = new Subject();
+  savedOverlays = false;
 
   constructor() {}
 
@@ -23,5 +25,9 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
 
   onPanelClosed() {
     this.drawingComparePanelCancelled.emit();
+  }
+
+  onCompareDrawingsButtonClicked() {
+    this.compareDrawingClicked.emit();
   }
 }

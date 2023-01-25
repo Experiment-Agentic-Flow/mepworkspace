@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavoritesSearchAdapter, FavoritesSearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { FavoritesContentProvider } from './favorites-content-provider';
 import { scopeName } from '../../transloco.scope';
+import { FavoritesContentProvider } from './favorites-content-provider';
 
 describe('Favorites Content Provider', () => {
 

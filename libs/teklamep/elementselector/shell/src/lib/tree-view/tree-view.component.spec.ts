@@ -19,6 +19,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import * as fromESActions from '../+state/elementselector-shell.actions';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
+import * as util from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
   TreeViewState,
@@ -31,6 +32,7 @@ import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { By } from '@angular/platform-browser';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { stringify } from 'querystring';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{
@@ -118,7 +120,7 @@ describe('TreeViewComponent', () => {
         },
       ],
       fitting: 'test_fitting',
-      selectedProductLine: 'test_selectedProductLine',
+      selectedProductLine: '',
       fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
@@ -670,6 +672,10 @@ describe('TreeViewComponent', () => {
     });
 
   describe('deselectElement cases', () => {
+    beforeEach(()=>{
+      spyOn((component as any).selectedItemStore,'dispatch').and.callThrough();
+    });
+
     afterEach(() => {
       TestBed.resetTestingModule();
     });
@@ -677,6 +683,11 @@ describe('TreeViewComponent', () => {
     const checkSelectionIsEmpty = () => {
       expect(component.selectedRowElement).toEqual(undefined);
       expect(component.selectedProductLine).toEqual(component.emptyProductLine);
+      expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledWith(
+        fromESActions.foundTrimbleId({
+          trimbleId: util.emptyString,
+        })
+      );
     };
 
     using

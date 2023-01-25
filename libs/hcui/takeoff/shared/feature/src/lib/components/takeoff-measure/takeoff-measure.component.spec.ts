@@ -15,6 +15,9 @@ describe('TakeoffMeasureComponent', () => {
   beforeEach(waitForAsync(() => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
       activeTakeoff$: of(),
+      countUpdated: (x) => {},
+      lengthUpdated: (x) => {},
+      measureTypeSelected: (x) => {}
     });
 
     TestBed.configureTestingModule({
@@ -59,11 +62,52 @@ describe('TakeoffMeasureComponent', () => {
       component.takeoffForm = new FormGroup({});
       fixture.detectChanges();
 
-      takeoffSubject.next({ measureType: ItemMeasureType.Length, count: 1, length: 2 });
+      takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length, count: 1, length: 2 });
 
       expect(component.measureForm.controls.measureType.value).toEqual(ItemMeasureType.Length);
       expect(component.measureForm.controls.count.value).toEqual(1);
       expect(component.measureForm.controls.length.value).toEqual(2);
+    });
+  });
+
+  describe('updateTakeoffOnFormEdits()', () => {
+    it('should call countUpdated on the takeoffMeasureFacade when the count is updated', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(mockTakeoffMeasureFacade, "countUpdated");
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      component.measureForm.controls.count.setValue(4, { emitEvent: true });
+
+      expect(mockTakeoffMeasureFacade.countUpdated).toHaveBeenCalledWith(4);
+    });
+
+    it('should call lengthUpdated on the takeoffMeasureFacade when the length is updated', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(mockTakeoffMeasureFacade, "lengthUpdated");
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      component.measureForm.controls.length.setValue(52.4, { emitEvent: true });
+
+      expect(mockTakeoffMeasureFacade.lengthUpdated).toHaveBeenCalledWith(52.4);
+    });
+
+    it('should call measureTypeSelected on the takeoffMeasureFacade when the measureType is updated', () => {
+      const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      spyOn(mockTakeoffMeasureFacade, "measureTypeSelected");
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Length, { emitEvent: true });
+
+      expect(mockTakeoffMeasureFacade.measureTypeSelected).toHaveBeenCalledWith(ItemMeasureType.Length);
     });
   });
 
@@ -186,6 +230,51 @@ describe('TakeoffMeasureComponent', () => {
       const error = fixture.debugElement.query(By.css(`[data-test-error='length']`));
 
       expect(error).toBeNull();
+    });
+  });
+
+  describe('update on form edits', () => {
+    it('should call countUpdated from facade when count control value changes', () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
+      const lengthpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      component.measureForm.controls.count.setValue(3);
+      fixture.detectChanges();
+
+      expect(countUpdateSpy).toHaveBeenCalledWith(3);
+    });
+
+    it('should call lengthUpdated from facade when length control value changes', () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const lengthpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      component.measureForm.controls.length.setValue(5);
+      fixture.detectChanges();
+      
+      expect(lengthpdateSpy).toHaveBeenCalledWith(5);
+    });
+
+    it('should call measureTypeSelected from facade when measureType control value changes', () => {
+      const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
+      const measureTypeSpy = spyOn(takeoffMeasureFacade, 'measureTypeSelected');
+      const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+      fixture.detectChanges();
+      
+      expect(measureTypeSpy).toHaveBeenCalledWith(ItemMeasureType.Count);
     });
   });
 

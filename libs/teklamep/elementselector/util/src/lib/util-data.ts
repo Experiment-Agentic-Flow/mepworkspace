@@ -26,6 +26,8 @@ import {
   width2Description,
   width3,
   width3Description,
+  connectingElemDiameterDescription,
+  connectingElemDiameter,
 } from '@hcworkspace/teklamep/shared/content-service';
 
 /**
@@ -49,7 +51,7 @@ export const capFittingName = 'cap';
 export const reducerFittingName = 'reducer';
 export const saddleFittingName = 'saddle';
 export const teeFittingName = 'tee';
-export const ductFittingName = 'duct';
+export const ductName = 'duct';
 export const ductRoundName = 'duct round';
 export const pipeName = 'pipe';
 
@@ -208,6 +210,11 @@ const secondBranchDiameter = {
   sortingPropertyName: diameter4,
 };
 
+const connectingDiameter = {
+  propertyName: connectingElemDiameterDescription,
+  translationKey: branchTranslateKey,
+  sortingPropertyName: connectingElemDiameter,
+};
 /**
  * discipline list
  */
@@ -234,8 +241,8 @@ export enum Discipline {
  *  categories map
  */
 export const pipeCategories: Map<string, Property[]> = new Map([[pipeName, [type, nominalDiameter]]]);
-export const ductRoundCategories: Map<string, Property[]> = new Map([['duct Round', [type, nominalDiameter]]]);
-export const ductRectangularCategories: Map<string, Property[]> = new Map([[ductFittingName, [type, height, width]]]);
+export const ductRoundCategories: Map<string, Property[]> = new Map([[ductName, [type, nominalDiameter]], [ductRoundName , [type, nominalDiameter]]]);
+export const ductRectangularCategories: Map<string, Property[]> = new Map([[ductName, [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
   [elbowFittingName, [type, incomingOutgoingDiameter]],
@@ -267,7 +274,7 @@ export const ductRectFittingsCategories: Map<string, Property[]> = new Map([
 ]);
 
 export const ductRoundRectangularFittingsCategories: Map<string, Property[]> = new Map([
-  [saddleFittingName, [type, diameter, outgoingHeight, outgoingWidth]],
+  [saddleFittingName, [type, connectingDiameter, outgoingHeight, outgoingWidth]],
 ]);
 
 export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = new Map([
@@ -281,6 +288,7 @@ export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = n
 // till the shpae will be set correct in topaz
 export const ductRoundStabiCategories: Map<string, string> = new Map([
   [ductRoundName, 'FLOWPATH'],
+  [ductName, 'FLOWPATH'],
   [elbowFittingName, 'BEND'],
   [reducerFittingName, 'REDUCER'],
   [teeFittingName, 'TEE'],
@@ -290,7 +298,7 @@ export const ductRoundStabiCategories: Map<string, string> = new Map([
 ]);
 
 export const ductRectStabiCategories: Map<string, string> = new Map([
-  [ductFittingName, 'FLOWPATHRECT'],
+  [ductName, 'FLOWPATHRECT'],
   [elbowFittingName, 'BENDRECT'],
   [reducerFittingName, 'REDUCERRECT'],
   [teeFittingName, 'TEERECT'],
@@ -329,6 +337,7 @@ export const unspecifiedCategoriesMap: Map<string, Map<string, string>> = new Ma
   [RectangularShape, ductRectStabiCategories],
   [RectangularRoundShape, ductRectRoundCommonStabiCategories],
   [RoundRectangularShape, ductRoundRectStabiCategories],
+  [RoundShape, ductRoundStabiCategories],
 ]);
 
 export const shapesStabiCatgoeriesDucts: Map<string, Map<string, string>> = new Map([

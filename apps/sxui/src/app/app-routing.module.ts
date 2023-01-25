@@ -133,6 +133,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'managecontractors',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/manage-contractors/feature').then((m) => m.SxuiManageContractorsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContractorManagement'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),

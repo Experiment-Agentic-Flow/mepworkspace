@@ -10,7 +10,7 @@ export * from './lib/containers/estimates/estimates.component';
 export * from './lib/components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 export * from './lib/components/estimate/helpers/EstimateChangeHelper';
 export * from './lib/components/estimate/helpers/ToolbarHelper';
-export * from './lib/components/estimate/choose-box/choose-box.component';
+//export * from './lib/components/estimate/choose-box/choose-box.component';
 
 export * from './lib/data/Estimate';
 export * from './lib/data/EstimateItem';

@@ -299,6 +299,26 @@ describe('WbsItemsRowComponent', () => {
     expect(component.addChildLevels).toBeTruthy();
   });
 
+  it('should set id and isNewWbsRow as true when adding child levels', () => {
+    const wbsType = new WbsType("1", "001", "wbs");
+    wbsType.wbsHierarchyId = 'wbs1';
+    wbsType.order = 1;
+    component.wbsTypes = [ wbsType ];
+
+    component.wbsRow.wbs = new WbsVM();
+    component.wbsRow.wbs.id = '1';
+    component.wbsRow.levelNumber = 0;
+    component.wbsRow.codeLogic.setInitialValue('001');
+    component.wbsRow.children = [];
+    component.allWbses = [];
+
+    component.addChildLevels();
+
+    expect(component.wbsRow.children.length).toBeGreaterThan(0);
+    expect(component.wbsRow.children[0].isNewWbsRow).toBeTruthy();
+    expect(component.wbsRow.children[0].wbs.id).toBeDefined();
+  });
+
   it(' should validate name blur', () => {
     const wbsRow = new EditingWbsRow();
     wbsRow.wbs = new WbsVM();
@@ -990,25 +1010,38 @@ describe('WbsItemsRowComponent', () => {
     });
 
     it("onKeyQuantityTypeSelected", () => {
+      const wbs = new EditingWbsRow();
+      wbs.keyQuantityTypeLogic.setInitialValue('kqt1');
+      wbs.keyQuantityTypeLogic.dirty = true;
+      wbs.nameLogic.setInitialValue('new name');
+      wbs.nameLogic.dirty = true;
+      wbs.isNewWbsRow = false;
 
-      component.wbsRow = new EditingWbsRow();
+      component.wbsRow = wbs;
       component.wbsRow.wbs = new WbsVM();
       component.wbsRow.wbs.wbsType = new WbsType();
 
+      let kqt:KeyQuantityType[] = [];
+
       const kqt1 = new KeyQuantityType();
+      kqt1.id =  "1";
       kqt1.name =  "kqt1";
       const kqt2 = new KeyQuantityType();
-      kqt1.name =  "kqt2";
+      kqt2.id =  "2";
+      kqt2.name =  "kqt2";
   
       const selection = new SuggestionSelection();
       const v = new KeyQuantityType();
       v.name = "kqt1";
   
+      component.keyQuantityTypes = [kqt1,kqt2];
       selection.suggestion = new NameSearchType(v);
       component.onKeyQuantityTypeSelected(selection);
+      expect(component.keyQuantityTypes.length).toBe(2);
+      expect(component.wbsRow.keyQuantityType).toBe('kqt1');
   
       selection.suggestion = new NameSearchType(v);
-      component.keyQuantityTypeSearchProvider.setItems([kqt1, kqt2]);
+      component.keyQuantityTypeSearchProvider.setItems([kqt1,kqt2]);
       component.onKeyQuantityTypeSelected(selection);
       expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
   

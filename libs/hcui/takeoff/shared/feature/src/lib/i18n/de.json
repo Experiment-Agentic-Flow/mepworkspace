@@ -1,5 +1,6 @@
 {
   "takeoffPanel": {
+    "takeoffItem": "Artikel hinzufügen",
     "cancel": "Abbrechen",
     "commit": "Übernehmen",
     "itemDescription": "Artikel Bezeichnung"

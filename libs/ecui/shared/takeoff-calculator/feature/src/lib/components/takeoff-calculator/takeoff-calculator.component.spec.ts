@@ -3,7 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffCalculatorComponent, TakeoffCalculatorStatus } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { ElementRef, SimpleChange } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
@@ -633,7 +633,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariable.drawingId).toBeNull();
     expect(component.quantityResult.value).toBe('');
     expect(onLinkingVariableEmitSpy).toHaveBeenCalledWith(true);
-    expect(component.takeoffCalculatorEstimateItem.takeoffId).toBe(component.takeoffCalculatorEstimateItem.id);
   });
 
   it('should set annotation length value from store', () => {

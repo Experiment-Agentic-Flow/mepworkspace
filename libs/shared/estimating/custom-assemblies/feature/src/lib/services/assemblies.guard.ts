@@ -1,13 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { AssembliesFeatureConfig } from '../config/assemblies-feature.config';
 
 @Injectable()
 export class AssembliesGuard implements CanActivate {
-  constructor(private router: Router, private stateService: StateService) {}
+  constructor(
+    private router: Router,
+    private stateService: StateService,
+    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+  ) {}
 
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
@@ -17,10 +21,13 @@ export class AssembliesGuard implements CanActivate {
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.stateService.applicationSettings$.pipe(
       switchMap((companySettings) => {
-        if (
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.selectedIndustries.some((x) => x === DiscriminatorIndustry.Electrical)
-        ) {
+        const regions = this.assembliesFeatureConfig.regionsIndustriesConfig.regions;
+        const industries = this.assembliesFeatureConfig.regionsIndustriesConfig.industries;
+        const allIndustries = [industries, companySettings.selectedIndustries];
+        //checked if selectedIndustries contains the industries accepted by the application
+        const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
+
+        if (regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
           return of(true);
         }
 
