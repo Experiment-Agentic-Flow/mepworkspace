@@ -1,3 +1,4 @@
+import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
@@ -22,6 +23,7 @@ import { LandingComponent } from './components/landing/landing.component';
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceMepCardModule
   ],
   declarations: [LandingComponent],
   providers: [
