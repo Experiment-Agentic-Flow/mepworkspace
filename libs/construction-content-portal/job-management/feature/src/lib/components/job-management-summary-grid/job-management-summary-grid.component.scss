@@ -39,48 +39,48 @@
   .form-group {
     margin: 6px;
   }
+}
 
-  ::ng-deep #jobs {
-    .dx-treelist-text-content {
-      color: #464b52;
-    }
+:host ::ng-deep #jobs {
+  .dx-treelist-text-content {
+    color: #464b52;
+  }
 
-    td {
-      padding: 10px;
-      vertical-align: inherit;
-    }
+  td {
+    padding: 10px;
+    vertical-align: inherit;
+  }
 
-    .dx-treelist-text-content,
-    td {
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 400;
-      font-size: 14px;
-      line-height: 21px;
-    }
+  .dx-treelist-text-content,
+  td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+  }
 
-    .ng-select .ng-select-container {
-      border: none;
-    }
+  .ng-select .ng-select-container {
+    border: none;
+  }
 
-    .dx-treelist-container .dx-sort-down::before {
-      content: '\f053';
-      margin-right: 10px;
-    }
+  .dx-treelist-container .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+  }
 
-    .dx-treelist-container .dx-sort-up::before {
-      content: '\f054';
-      margin-right: 10px;
-    }
+  .dx-treelist-container .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+  }
 
-    .dx-sort-none::before {
-      content: '\f053';
-      font-family: DXIcons, sans-serif;
-      margin-right: 10px;
-    }
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+  }
 
-    .dx-sort-none {
-      display: inline-block !important;
-    }
+  .dx-sort-none {
+    display: inline-block !important;
   }
 }
