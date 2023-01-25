@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
   selector: 'mep-contractor-actions-cell-template',
   template: `
@@ -32,6 +33,9 @@ export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) {}
 
   onAssignClick() {
-    this.manageContractorsFacade.openAssignPopUp(true);
+    const assignPopupRequest: AssignPopupRequest = {
+      flag: true
+    };
+    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
 }
