@@ -297,7 +297,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     }
 
     if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
-      this.onCancelDrawingCompareMode();
+      if (event.data.manualAlignCancelled){
+        this.onDeactivateManualAlignMode();
+      }
+      else{
+        this.onCancelDrawingCompareMode();
+      }
     }
   }
 
