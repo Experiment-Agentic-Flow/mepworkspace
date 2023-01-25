@@ -1,36 +1,31 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchAdapter } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { ContentProviderItemLibraryFeatureStateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfig implements ContentSearchProviderConfig {
-  providerName = '';
-  providerKey = Catalog.ItemLibrary;
-  searchAdapter = <any>{};
-  components = <any>{};
-
   constructor(
-    itemLibrarySearchAdapter: ItemLibrarySearchAdapter,
+    private itemLibrarySearchAdapter: ItemLibrarySearchAdapter,
     private translocoService: TranslocoService,
-    private stateService: ContentProviderItemLibraryFeatureStateService
+    private stateService: ContentProviderItemLibraryFeatureStateService,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-    const translationsLoaded$ = this.translocoService.events$.pipe(
-      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
-      take(1)
-    );
+    const featureScope = scopes.find((x) => x.scope === featureScopeName);
 
-    combineLatest([this.stateService.featureFlagData$, this.stateService.currentIndustry$, translationsLoaded$])
+    this.translocoService
+      .selectTranslate('providerName', {}, featureScope)
       .pipe(take(1))
-      .subscribe(([featureFlags, industry, _]) => {
-        this.providerName = this.translocoService.translate(`${featureScopeName}.itemLibrary.providerName`);
-        this.providerKey = this.providerKey;
-        this.searchAdapter = itemLibrarySearchAdapter;
+      .subscribe((translation) => (this.providerName = translation));
+
+    combineLatest([this.stateService.featureFlagData$, this.stateService.currentIndustry$])
+      .pipe(take(1))
+      .subscribe(([featureFlags, industry]) => {
         this.components = {
           resultsComponent: {
             componentConfig: {
@@ -42,61 +37,71 @@ export class ItemLibrarySearchConfig implements ContentSearchProviderConfig {
             },
           },
         };
+
+        this.components.resultsComponent.componentConfig.columnDefinitions.forEach((column) => {
+          this.translocoService
+            .selectTranslate(column.dataField, {}, featureScope)
+            .pipe(take(1))
+            .subscribe((translation) => (column.caption = translation));
+        });
       });
   }
 
+  providerName = '';
+  providerKey = Catalog.ItemLibrary;
+  searchAdapter = this.itemLibrarySearchAdapter;
+  components = <any>{};
+
   private getGridColumns(isUKLicence: boolean, isCHLicence: boolean, selectedEstimateIndustry: string) {
-    console.log('item-library-content-search.config'); //!MW!
     const allColumns = <any>[
-      //!MW! - Uncomment once I'm sure it's using this config...
-      // {
-      //   dataField: 'catalogNumber',
-      //   caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.catalogNumber`),
-      // },
+      {
+        dataField: 'catalogNumber',
+        caption: this.translocoService.translate(`${featureScopeName}.catalogNumber`),
+      },
       {
         dataField: 'description',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.itemDescription`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemDescription`),
       },
       {
         dataField: 'sizeString',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.size`),
+        caption: this.translocoService.translate(`${featureScopeName}.size`),
       },
       {
         dataField: 'material',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.material`),
+        caption: this.translocoService.translate(`${featureScopeName}.material`),
         allowFiltering: true,
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.itemType`),
+        caption: this.translocoService.translate(`${featureScopeName}.itemType`),
         allowFiltering: true,
       },
       {
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.manufacturer`),
+        caption: this.translocoService.translate(`${featureScopeName}.manufacturer`),
         allowFiltering: true,
       },
       {
         dataField: 'price',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.price`),
+        caption: this.translocoService.translate(`${featureScopeName}.price`),
         precision: 2,
         cellTextAlign: 'right',
       },
       {
         dataField: 'labor',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.labor`),
+        caption: this.translocoService.translate(`${featureScopeName}.labor`),
         cellTextAlign: 'right',
         precision: 3,
       },
       {
         dataField: 'priceQuantity',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.priceUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.priceUnit`),
         cellTextAlign: 'left',
       },
       {
         dataField: 'laborQuantity',
         cellTextAlign: 'left',
-        caption: this.translocoService.translate(`${featureScopeName}.itemLibrary.laborUnit`),
+        caption: this.translocoService.translate(`${featureScopeName}.laborUnit`),
       },
     ];
 
