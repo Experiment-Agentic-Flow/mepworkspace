@@ -1,9 +1,8 @@
 import { ChangeMethod, ChangeType, FieldPath, TrackableChangeUpdate, UndoableChangeAddRecord, UndoableChangeDeleteRecord, UndoableChangeField, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 
 import { DataType } from "@hcworkspace/ecui/utils-common";
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, MemberBaseRate } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable, LabEqRateTableMemberRow, LabEqRateTableViewRecManager, LabEqTypeId } from "./labeqratetable-viewrec-manager";
-import { View } from "@hcworkspace/shared/estimating/drawing-views/model";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 
 describe(LabEqRateTableViewRecManager.name, () => {
@@ -22,17 +21,17 @@ describe(LabEqRateTableViewRecManager.name, () => {
     const br1: MemberBaseRate = { totalRate: 10 } as MemberBaseRate; 
     const br2: MemberBaseRate = { totalRate: 20 } as MemberBaseRate; 
 
-    labEqRateTable = new LabEqRateTable(new LabEqRateTableDto());
+    labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
     labEqRateTable.name = "Test Rate Table"
     let trade = trades.firstOrDefault(t => t.id === dto1.tradeId);
     const record1 = new LabEqRateTableMemberRow(dto1, trade);
-    record1.baseRates.push(br1);
-    labEqRateTable.members.push(record1);
+    record1.memberBaseRates.push(br1);
+    labEqRateTable.memberRows.push(record1);
 
     trade = trades.firstOrDefault(t => t.id === dto2.tradeId);
     const record2 = new LabEqRateTableMemberRow(dto2, trade);
-    record2.baseRates.push(br2);
-    labEqRateTable.members.push(record2);
+    record2.memberBaseRates.push(br2);
+    labEqRateTable.memberRows.push(record2);
 
     labEqRateTableViewRecManager = new LabEqRateTableViewRecManager(viewState, LabEqTypeId.RateTableMemberRowTypeId, translation, undoRedoStack);
     labEqRateTableViewRecManager.viewRecParent = labEqRateTable;
@@ -120,7 +119,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
   });
 
   it("Coverage", () => {
-    const recs = labEqRateTable.members;
+    const recs = labEqRateTable.memberRows;
     const rec = recs.firstOrDefault(i => i.code == "CARP");
     expect(
       labEqRateTableViewRecManager.fieldValueFormatter(

@@ -28,11 +28,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableDimensionTool$: Observable<boolean>;
   enableArrowTool$: Observable<boolean>;
-  enableHighlighterTool$: Observable<boolean>;
-  enableRectangularWorkspaceTool$: Observable<boolean>;
-  enablePolygonWorkspaceTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
@@ -58,6 +54,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLinkedViewTool$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
+  enableRenderPDFOnCanvas$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -82,20 +79,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
-    this.enableDimensionTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
-    );
     this.enableArrowTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
-    );
-    this.enableHighlighterTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Highlighter || environmentFeatures.highlighterTool)
-    );
-    this.enableRectangularWorkspaceTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_RectangularWorkspace || environmentFeatures.rectangularWorkspaceTool)
-    );
-    this.enablePolygonWorkspaceTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_PolygonWorkspace || environmentFeatures.polygonWorkspaceTool)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
@@ -187,6 +172,10 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
+    );
+
+    this.enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_RenderPdfOnCanvas || environmentFeatures.renderPDFOnCanvas)
     );
   }
 

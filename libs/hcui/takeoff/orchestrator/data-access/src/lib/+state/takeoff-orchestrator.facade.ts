@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
@@ -10,6 +10,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 export const ngrxSignalr = {
   createSignalRHub,
   stopSignalRHub,
+  findHub
 };
 
 @Injectable({
@@ -34,6 +35,9 @@ export class TakeoffOrchestratorFacade {
       url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
+    const signalRHub = ngrxSignalr.findHub(hub);
+    signalRHub.off('CreateLineItemsAnnotationCompleted');
+    signalRHub.off('CreateLineItemsAnnotationError');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 

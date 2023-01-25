@@ -14,33 +14,48 @@ using TechTalk.SpecFlow.Assist;
 using Xunit;
 using hcui_e2e.Helper.CustomItemHelper;
 using hcui_e2e.Pages.Takeoff;
+using Xunit.Abstractions;
+using hcui_e2e.Pages.Summary;
+using hcui_e2e.TestData.CustomItems;
+using MEP.automation.project.Helper;
+using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 
 namespace hcui_e2e.Steps.TakeoffSteps
 {
   [Binding]
   public class CustomItemSteps
   {
-    private TakeoffOptionsPage _takeoffOptionsPage;
-    private CustomItemHelper _customItemHelper;
-    private AuditTrailPage _auditTrailPage;
     private ScenarioContext _scenarioContext;
-    private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
+    private string _scenarioRegionIndustry;
     private CustomItemPage _customItemPage;
+    private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
+    private TakeoffOptionsPage _takeoffOptionsPage;
     private TakeoffPage _takeoffPage;
-    public string ScenarioRegionIndustry;
-    CustomItem _customLengthItem = JsonConvert.DeserializeObject<List<CustomItem>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
-    CustomItem _customCountItem = JsonConvert.DeserializeObject<List<CustomItem>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
+    private AuditTrailPage _auditTrailPage;
+    private ContentSearchPage _contentSearchPage;
+    private ProjectHelper _projectHelper;
+    private CustomItemHelper _customItemHelper;
+    private AuditTrailHelper _auditTrailHelper;
 
-    public CustomItemSteps(ScenarioContext scenarioContext, TakeoffOptionsPage takeoffOptionsPage, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage, TakeoffPage takeoffPage)
+    CustomItemsData _customLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    
+    public CustomItemSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper)
     {
       _scenarioContext = scenarioContext;
-      _takeoffOptionsPage = takeoffOptionsPage;
-      _customItemHelper = customItemHelper;
-      _auditTrailPage = auditTrailPage;
-      _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
+      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _customItemPage = customItemPage;
+      _createAndTakeoffItemSliderPage = createAndTakeoffItemSliderPage;
+      _takeoffOptionsPage = takeoffOptionsPage;
       _takeoffPage = takeoffPage;
+      _auditTrailPage = auditTrailPage;
+      _contentSearchPage = contentSearchPage;
+      _projectHelper = projectHelper;
+      _customItemHelper = customItemHelper;
+      _auditTrailHelper = auditTrailHelper;
     }
+
     [Given(@"the estimator has selected to continue without drawing")]
     public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
     {
@@ -52,24 +67,45 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator creates and commits a count custom item")]
     public void WhenTheEstimatorCreatesAndCommitsACountCustomItem()
     {
-      ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _auditTrailPage.ClickCustomItemsLink();
-      
-      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, _customCountItem.itemDescription, _customCountItem.catalogueNumber, _customCountItem.itemIs, _customCountItem.quantity, _customCountItem.sizeOne, _customCountItem.sizeTwo, _customCountItem.sizeThree, _customCountItem.itemType, _customCountItem.manufacturer, _customCountItem.price, _customCountItem.labor);
+      _auditTrailPage.ClickCustomItemsLink(); 
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem.itemDescription, _customCountItem.catalogueNumber, _customCountItem.itemIs, _customCountItem.quantity, _customCountItem.sizeOne, _customCountItem.sizeTwo, _customCountItem.sizeThree, _customCountItem.itemType, _customCountItem.manufacturer, _customCountItem.price, _customCountItem.labor);
     }
 
     [When(@"the estimator creates and commits a length custom item")]
     public void WhenTheEstimatorCreatesAndCommitsALengthCustomItem()
     {
-      ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, _customLengthItem.itemDescription, _customLengthItem.catalogueNumber, _customLengthItem.itemIs, _customLengthItem.quantity, _customLengthItem.sizeOne, _customLengthItem.sizeTwo, _customLengthItem.sizeThree, _customLengthItem.itemType, _customLengthItem.manufacturer, _customLengthItem.price, _customLengthItem.labor);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customLengthItem.itemDescription, _customLengthItem.catalogueNumber, _customLengthItem.itemIs, _customLengthItem.quantity, _customLengthItem.sizeOne, _customLengthItem.sizeTwo, _customLengthItem.sizeThree, _customLengthItem.itemType, _customLengthItem.manufacturer, _customLengthItem.price, _customLengthItem.labor);
     }
 
-    [Then(@"the custom item is created")]
-    public void ThenTheCustomItemIsCreated()
+    [Then(@"the count based custom item is created and displayed in custom item grid")]
+    public void ThenTheCountBasedCustomItemIsCreatedAndDisplayedInCustomItemGrid()
     {
-      Assert.False(_createAndTakeoffItemSliderPage.IsCustomItemPanelDisplayed());
+      _customItemHelper.AssertionHelperForCustomItemGrid(_scenarioRegionIndustry, _customCountItem,0);
+    }
+
+    [Then(@"the count based custom item is displayed in audit trail grid")]
+    public void ThenTheCountBasedCustomItemIsDisplayedInAuditTrailGrid()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the length based custom item is created and displayed in custom item grid")]
+    public void ThenTheLengthBasedCustomItemIsCreatedAndDisplayedInCustomItemGrid()
+    {
+      _customItemHelper.AssertionHelperForCustomItemGrid(_scenarioRegionIndustry, _customLengthItem, 0);
+    }
+
+    [Then(@"the length based custom item is displayed in audit trail grid")]
+    public void ThenTheLengthBasedCustomItemIsDisplayedInAuditTrailGrid()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailHelper.AssertionHelperForAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 0);
+      _projectHelper.DeleteAllProjects();
     }
 
     [Given(@"the estimator has Create and Commit Custom Item slider open")]
@@ -88,6 +124,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void ThenTheCustomItemSliderIsClosed()
     {
       Assert.False(_createAndTakeoffItemSliderPage.IsCustomItemPanelDisplayed());
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

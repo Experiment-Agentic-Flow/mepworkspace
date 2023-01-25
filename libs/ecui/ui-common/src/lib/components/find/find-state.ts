@@ -65,7 +65,7 @@ export class FindState {
     this.languageChanged();
   }
 
-  private languageChanged() {
+  public languageChanged() {
     if (this.translation) {
       this.snackbarNotFound = this.translation.translate("commands.snackbars.find.notFound");
       this.snackbarWrapAround = this.translation.translate("commands.snackbars.find.wrapAround");

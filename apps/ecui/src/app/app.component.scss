@@ -13,6 +13,7 @@
   outline: none;
   overflow: hidden;
   white-space: nowrap;
+  background-color: #0E416C !important;
 }
 
 .menu-item:hover {
@@ -133,4 +134,12 @@
 #content{
   overflow: auto; 
   min-height: 100px; 
+}
+
+.disable-app{
+  background-color: dimgrey;
+  color: linen;
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed !important;
 }

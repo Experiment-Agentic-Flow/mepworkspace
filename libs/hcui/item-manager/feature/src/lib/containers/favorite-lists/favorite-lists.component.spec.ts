@@ -503,9 +503,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.type).toEqual('');
       expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.createList');
       expect(component.modalParameters.name.label).toEqual('name');
-      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManagerFeature.itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('');
-      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.label).toEqual('itemManagerFeature.itemManager.industry');
       expect(component.modalParameters.industry.value).toEqual({
         industry: 'Electrical',
         localisedIndustry: 'region.electrical',
@@ -596,9 +596,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.type).toEqual('');
       expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.editList');
       expect(component.modalParameters.name.label).toEqual('name');
-      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManagerFeature.itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('Favorito');
-      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.label).toEqual('itemManagerFeature.itemManager.industry');
       expect(component.modalParameters.industry.value).toEqual({
         industry: 'Electrical',
         localisedIndustry: 'Électricité',
@@ -635,9 +635,9 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.type).toEqual('');
       expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.editList');
       expect(component.modalParameters.name.label).toEqual('name');
-      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManagerFeature.itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('Favorito');
-      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.label).toEqual('itemManagerFeature.itemManager.industry');
       expect(component.modalParameters.industry.value).toEqual({
         industry: 'Electrical',
         localisedIndustry: 'Électricité',

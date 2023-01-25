@@ -1,9 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
-import { FormulaDto, Formula, JsonPatch, FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
+import { FormulaDto, Formula, FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first} from 'rxjs/operators';
 import { FormulaService } from './formula.service';
 import { FieldUtils, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 //import { FormulaTools } from 'libs/twineui/estimates/feature/src/lib/components/estimate/view/formula-tools';
 
 @Injectable({

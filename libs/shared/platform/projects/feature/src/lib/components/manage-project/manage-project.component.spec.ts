@@ -2,10 +2,10 @@ import { getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { EmailInputComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { EmailInputComponent, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -335,7 +335,7 @@ describe('ManageProjectComponent', () => {
     });
   });
 
-  describe('invalidProjectName()', () => {
+  describe('Project name validation', () => {
     [
       { invalid: true, formSubmitted: true, expected: true },
       { invalid: true, formSubmitted: false, expected: false },
@@ -348,9 +348,9 @@ describe('ManageProjectComponent', () => {
         const mockControl = <any>{ invalid: invalid };
         const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
 
-        const result = component.invalidProjectName();
+        const isInvalidProjectName = component.projectForm.get('projectName').invalid && component.isFormSubmitted;
 
-        expect(result).toBe(expected);
+        expect(isInvalidProjectName).toBe(expected);
         expect(getSpy).toHaveBeenCalledWith('projectName');
       });
     });
@@ -406,7 +406,7 @@ describe('ManageProjectComponent', () => {
           licenseId: 'LIC_123456',
           currentUserRole: '',
         };
-        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'ADMIN' }];
+        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
         component.isNewProject = true;
         component.emailInput = <any>{ reset() {} };
 
@@ -446,8 +446,8 @@ describe('ManageProjectComponent', () => {
           endDate: 'testEndDate',
           licenseId: null,
         };
-        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'ADMIN' }];
-        const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'ADMIN' }];
+        const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
+        const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
         component.isNewProject = false;
         component.selectedProject = {
           id: 'testId',
@@ -659,8 +659,8 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'number5@aol.com', role: 'ADMIN' },
-        { email: 'sonny@aol.com', role: 'ADMIN' },
+        { email: 'number5@aol.com', role: 'USER' },
+        { email: 'sonny@aol.com', role: 'USER' },
       ];
 
       const result = component.getUsersToAdd(true);
@@ -690,8 +690,8 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
 
       const expected = <any>[
-        { email: 'sonny@aol.com', role: 'ADMIN' }, // new
-        { email: 'gurenlagann@aol.com', role: 'ADMIN' }, // re-added
+        { email: 'sonny@aol.com', role: 'USER' }, // new
+        { email: 'gurenlagann@aol.com', role: 'USER' }, // re-added
       ];
 
       const result = component.getUsersToAdd(false);

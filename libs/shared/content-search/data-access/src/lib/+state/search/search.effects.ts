@@ -28,9 +28,14 @@ export class SearchEffects extends ScopedEffects {
   }
 
   cancelSearch$ = this.scopeActions$.pipe(
-    ofType(SearchActions.searchTermUpdated, SearchProviderActions.searchProviderSelected, SearchActions.clearState),
+    ofType(
+      SearchActions.searchTermUpdated,
+      SearchProviderActions.searchProviderSelected,
+      SearchActions.clearState,
+      SearchFilterActions.filterCategoriesSelected
+    ),
     filter((action) => action.type !== SearchActions.searchTermUpdated.type || !action.searchTerm),
-    mapTo(SearchActions.cancelSearch())
+    mapTo(SearchActions.searchCancelled())
   );
 
   pagedSearch$ = this.createScopedEffect(() =>
@@ -40,9 +45,11 @@ export class SearchEffects extends ScopedEffects {
           SearchActions.searchTermUpdated,
           SearchActions.searchResultsPageChanged,
           SearchFilterActions.filterSearch,
-          ResultFilterActions.resultFiltersApplied
+          ResultFilterActions.resultFiltersApplied,
+          ResultFilterActions.clearSelectedFilter,
+          ResultFilterActions.clearFiltersApplied
         ),
-        filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
+        filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm)
       )
       .pipe(
         withLatestFrom(
@@ -91,7 +98,9 @@ export class SearchEffects extends ScopedEffects {
       ofType(
         SearchActions.searchTermUpdated,
         SearchFilterActions.filterSearch,
-        ResultFilterActions.resultFiltersApplied
+        ResultFilterActions.resultFiltersApplied,
+        ResultFilterActions.clearSelectedFilter,
+        ResultFilterActions.clearFiltersApplied
       ),
       filter((action) => action.type !== SearchActions.searchTermUpdated.type || !!action.searchTerm),
       withLatestFrom(

@@ -1,6 +1,16 @@
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
-import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ContentChildren,
+  EventEmitter,
+  forwardRef,
+  Input,
+  Output,
+  QueryList,
+  TemplateRef,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
@@ -13,7 +23,7 @@ import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-mode
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
@@ -37,6 +47,13 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 }
 
 describe('TakeoffReplaceItemComponent', () => {
+  @Component({ template: '', selector: 'mep-content-search' })
+  class mockContentSearchComponent {
+    @Input() options: ContentSearchOptions = new ContentSearchOptions();
+    @Input() scopeRegistrationDelay: number;
+    @Output() searchReady = new EventEmitter<any>();
+  }
+
   let component: TakeoffReplaceItemComponent;
   let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
 
@@ -49,9 +66,9 @@ describe('TakeoffReplaceItemComponent', () => {
         },
       ]),
       contentProviders$: of([
-        <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
-        <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
-        <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
+        <ContentProvider>{ providerKey: Catalog.BuildingData, contentSearchConfig: { providerKey: Catalog.BuildingData } },
+        <ContentProvider>{ providerKey: Catalog.ItemLibrary, contentSearchConfig: { providerKey: Catalog.ItemLibrary } },
+        <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
@@ -87,7 +104,7 @@ describe('TakeoffReplaceItemComponent', () => {
         TakeoffReplaceItemComponent,
         SliderPanelMockComponent,
         MockComponent(TakeoffToolbarComponent),
-        MockComponent(ContentSearchComponent),
+        mockContentSearchComponent,
         MockComponent(CustomItemGridComponent),
         MockComponent(DxTooltipComponent),
         MockComponent(TakeoffItemToReplaceGridComponent),
@@ -314,7 +331,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'assemblies')).toBeFalsy();
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
   });
 
   it('should use assemblyFavoritesContentProviders$ when using the Favorites tab', () => {
@@ -332,7 +349,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === 'item-library')).toBeTruthy();
+    expect(component.contentSearchOptions.providers.find((p) => p.providerKey === Catalog.ItemLibrary)).toBeTruthy();
   });
 
   describe('onContentSearchReady', () => {
@@ -407,21 +424,21 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     [
-      { providerKey: 'assemblies', source: Catalog.Assemblies },
-      { providerKey: 'building-data', source: Catalog.BuildingData },
-      { providerKey: 'item-library', source: Catalog.ItemLibrary },
-      { providerKey: 'luckins-uk', source: Catalog.Luckins },
-      { providerKey: 'luckins-igh', source: Catalog.LuckinsIGH },
-      { providerKey: 'topaz-electrical-us', source: Catalog.TopazNaElectrical },
+      { sourceCatalog: Catalog.Assemblies },
+      { sourceCatalog: Catalog.BuildingData },
+      { sourceCatalog: Catalog.ItemLibrary },
+      { sourceCatalog: Catalog.Luckins },
+      { sourceCatalog: Catalog.LuckinsIGH },
+      { sourceCatalog: Catalog.TopazNaElectrical },
     ].forEach((element) => {
       it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites', () => {
         const contentProviders: ContentProvider[] = [
-          <any>{ providerKey: 'assemblies' },
-          <any>{ providerKey: 'building-data' },
-          <any>{ providerKey: 'item-library' },
-          <any>{ providerKey: 'luckins-uk' },
-          <any>{ providerKey: 'luckins-igh' },
-          <any>{ providerKey: 'topaz-electrical-us' },
+          <any>{ providerKey: Catalog.Assemblies },
+          <any>{ providerKey: Catalog.BuildingData },
+          <any>{ providerKey: Catalog.ItemLibrary },
+          <any>{ providerKey: Catalog.Luckins },
+          <any>{ providerKey: Catalog.LuckinsIGH },
+          <any>{ providerKey: Catalog.TopazNaElectrical },
         ];
         const stateService: StateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(contentProviders);
@@ -445,12 +462,12 @@ describe('TakeoffReplaceItemComponent', () => {
         const sourceId = '1234';
 
         selectedItemSubject.next({
-          data: <any>{ id: '1', sourceId: sourceId, source: element.source },
+          data: <any>{ id: '1', sourceId: sourceId, source: element.sourceCatalog },
           providerKey: 'favorites',
         });
         fixture.detectChanges();
 
-        expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceId, element.providerKey);
+        expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceId, element.sourceCatalog);
       });
     });
 
@@ -472,7 +489,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       component.onContentSearchReady(searchOptions);
       const id = '1';
-      const providerKey = 'building-data';
+      const providerKey = Catalog.BuildingData;
 
       selectedItemSubject.next({ data: <any>{ id: id }, providerKey: providerKey });
       fixture.detectChanges();

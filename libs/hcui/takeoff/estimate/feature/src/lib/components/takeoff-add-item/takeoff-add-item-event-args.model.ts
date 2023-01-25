@@ -8,6 +8,7 @@ export interface TakeoffAddItemComponentReadyEventArgs {
     commit: () => void;
     clearItemQuantity: () => void;
     setQuantity?: (quantity: number) => void;
+    closeTakeoffPanel: () => void;
   };
 }
 

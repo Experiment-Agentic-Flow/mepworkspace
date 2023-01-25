@@ -223,6 +223,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
       estimateItem.estimateId = estimate.id;
       estimateItem.id = Guid.create().toString();
+      estimateItem.takeoffId = Guid.create().toString();
       estimateItem.assemblyHeaderId = this.id;
       estimateItem.description = this.description;
       estimateItem.takeoffUnit = this.unit;
@@ -257,6 +258,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       estimateItem.fromDto(this.dto);
       estimateItem.estimateId = estimate.id;
       estimateItem.id = Guid.create().toString();
+      estimateItem.takeoffId = Guid.create().toString();
       estimateItem.costLibraryItemId = this.id;
     }
 
@@ -310,6 +312,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     // set remaining fields that did not come from costLibrary
     estimateItem.costLibraryId = this.costLibraryId;
     estimateItem.createdOn = createdDate;
+
+    estimateItem.afterIdsLoaded();
   }
 
 

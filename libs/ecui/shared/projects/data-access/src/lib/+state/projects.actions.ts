@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import { ProjectDto, UpdateItemDesc } from '../models/dto/project';
 import { ProjectTypeDto } from '../models/dto/project-type';
 import { FolderItems } from '../models/dto/folder-items';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 export enum ProjectsActionTypes {
   LoadProjects = '[Projects] Load Projects',

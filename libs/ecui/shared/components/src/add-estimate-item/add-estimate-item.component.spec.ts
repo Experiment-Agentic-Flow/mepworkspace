@@ -15,7 +15,6 @@ import { EstimateWbsItemContainerComponent } from './estimate-wbs-items/estimate
 import { EstimateWbsItemRowComponent } from './estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { TakeoffItemsComponent } from './takeoff-items/takeoff-items.component';
 
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import {
   CostLibrariesFacade,
   SystemwbsesFacade,
@@ -71,7 +70,7 @@ describe('AddEstimateItemComponent', () => {
     getCostLibraryItems(id: string) {
       return of([]);
     },
-    getCostLibraries(){
+    getCostLibrariesWithCostCenters(){
       return of([]);
     }
   };
@@ -101,7 +100,7 @@ describe('AddEstimateItemComponent', () => {
     clearAssemblyError() { }
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -199,7 +198,7 @@ describe('AddEstimateItemComponent', () => {
       navigate() { }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         HttpClientModule,
@@ -226,7 +225,6 @@ describe('AddEstimateItemComponent', () => {
           useFactory: () => systemWbsesFacadeStub
         },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: StateService, useFactory: () => StateServiceStub },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
@@ -239,7 +237,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
 
@@ -575,7 +573,7 @@ describe('AddEstimateItemComponent', () => {
       { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto,
     ];
 
-    spyOn(costLibraryServiceStub, 'getCostLibraries').and.returnValue(of(costLibraries) as any);
+    spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries) as any);
     //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;

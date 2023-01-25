@@ -104,13 +104,13 @@ describe('OrderService', () => {
         } as CreateOrdersRequest)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/createorders`);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/v2/orders`);
       request.flush(['1', '2']);
 
       expect(results[0]).toEqual(['1', '2']);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/createorders`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/v2/orders`);
       expect(request.request.body).toEqual({
         bomId: 'bom-id-1',
         bomName: 'bom-name-1',
@@ -194,30 +194,6 @@ describe('OrderService', () => {
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/sendorder`);
     });
-  });
-
-  describe('Send Digital Order', () => {
-    it('should return observable of true', fakeAsync(() => {
-      const order = { id: '1' } as OrderViewModel;
-      const orderLines = [
-        {
-          id: '1',
-        },
-        {
-          id: '2',
-          isDeleted: true,
-        },
-      ] as OrderLineViewModel[];
-
-      const subject = TestBed.inject(OrderService);
-      const results = [];
-      subject
-        .sendDigitalOrder(order, orderLines)
-        .subscribe((result) => results.push(result));
-      tick(50);
-
-      expect(results[0]).toBeTruthy();
-    }));
   });
 
   describe('getOrderById', () => {

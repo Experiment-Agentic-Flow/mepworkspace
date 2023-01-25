@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Moved Start Point 3 Segment Run - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -12,7 +12,7 @@
   },
   {
     // Scenario : Moved Interior Point 3 Segment Run - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",
@@ -23,7 +23,7 @@
   },
   {
     // Scenario : Moved End Point 3 Segment Run - Metric
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",

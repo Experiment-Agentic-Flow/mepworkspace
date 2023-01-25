@@ -3,7 +3,6 @@ import * as ResultFilterActions from './result-filter.actions';
 import * as ResultFilterQuery from './result-filter.selectors';
 import { ScopedStore } from '../scope/scoped.store';
 import { ResultFilterCategory } from '../../models/result-filter-category';
-import { take } from 'rxjs/operators';
 
 @Injectable()
 export class ResultFilterFacade {
@@ -28,5 +27,13 @@ export class ResultFilterFacade {
 
   openResultFilterPanel() {
     this.store.dispatch(ResultFilterActions.openResultFilterPanel());
+  }
+
+  clearFiltersApplied() {
+    this.store.dispatch(ResultFilterActions.clearFiltersApplied());
+  }
+
+  clearSelectedFilter(selectedFilter: string) {
+    this.store.dispatch(ResultFilterActions.clearSelectedFilter({ selectedFilter }));
   }
 }

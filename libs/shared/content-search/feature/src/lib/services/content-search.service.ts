@@ -6,6 +6,8 @@ import {
   SearchBreadcrumbComponent,
   ResultsGridComponent,
   ResultFilterComponent,
+  AppliedResultFilterComponent,
+  SearchFilterTreeComponent,
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
@@ -94,7 +96,7 @@ export class ContentSearchService {
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchFilter,
-      searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterComponent
+      searchProviderConfig.components.filterComponent?.componentOverride || SearchFilterTreeComponent
     );
 
     this.componentRegistrationService.registerComponent(
@@ -109,11 +111,18 @@ export class ContentSearchService {
       searchProviderConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
       searchProviderConfig.components.resultsComponent.componentConfig
     );
-    
+
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.resultFilter,
-      searchProviderConfig.components.resultFilterComponent?.componentOverride || ResultFilterComponent,
+      searchProviderConfig.components.resultFilterComponent?.componentOverride || ResultFilterComponent
+    );
+
+    this.componentRegistrationService.registerComponent(
+      providerId,
+      ContentPanelComponentKey.appliedResultFilter,
+      searchProviderConfig.components.appliedResultFilterComponent?.componentOverride || AppliedResultFilterComponent,
+      searchProviderConfig.components.appliedResultFilterComponent?.componentConfig
     );
 
     return providerId;

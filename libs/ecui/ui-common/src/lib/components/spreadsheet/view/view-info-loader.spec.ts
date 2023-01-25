@@ -7,12 +7,12 @@ import { StateService } from "../../../application-services/state.service";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { UserAppDataViewModel, UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
 
 describe('ViewInfoLoader', () => {
     let subject: ViewInfoLoader;
 
-    beforeEach(waitForAsync(() => {
+    beforeEach(async() => {
         const stateServiceFacade = <any>{
             get userSettings$() { return of({}); },
             saveUserSettings: () => { }
@@ -24,17 +24,30 @@ describe('ViewInfoLoader', () => {
             update(id: string, patch: any) { return of(); }
         };
 
-        TestBed.configureTestingModule({
+        const userAppSettingManagerStub = <any>{
+            getSettingByKeys(key) {
+              return of();
+            },
+      
+            setSettingByKeys(value, key) {},
+      
+            getSettings() {
+              return of({});
+            },
+          };
+
+        await TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
             providers: [
                 { provide: StateService, useFactory: () => stateServiceFacade },
-                { provide: ProjectViewService, useFactory: () => projectViewServiceStub }
+                { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
+                { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
-        subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(StateService));
+        subject = new ViewInfoLoader(TestBed.inject(TranslocoService), TestBed.inject(UserAppSettingManager), TestBed.inject(StateService));
         subject.projectViewService = TestBed.inject(ProjectViewService);
     });
 

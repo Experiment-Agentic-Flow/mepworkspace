@@ -32,6 +32,7 @@ describe('FavoritesTakeoffComponent', () => {
       selectedDrawing$: EMPTY,
       contentProviders$: EMPTY,
       favoritesContentProviders$: EMPTY,
+      featureDevBreadcrumbs$: of(false),
     });
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
       selectedLineItem$: of(<any>{}),
@@ -119,16 +120,16 @@ describe('FavoritesTakeoffComponent', () => {
 
     using
       .cases(
-        ['assemblies', Catalog.Assemblies],
-        ['building-data', Catalog.BuildingData],
-        ['item-library', Catalog.ItemLibrary],
-        ['luckins-uk', Catalog.Luckins],
-        ['luckins-igh', Catalog.LuckinsIGH],
-        ['topaz-electrical-us', Catalog.TopazNaElectrical]
+        [Catalog.Assemblies],
+        [Catalog.BuildingData],
+        [Catalog.ItemLibrary],
+        [Catalog.Luckins],
+        [Catalog.LuckinsIGH],
+        [Catalog.TopazNaElectrical]
       )
       .it(
         'Should return the correct providerKey associated with the source Catalog if the provider key is Favorites and use the sourceId instead of the item id',
-        (providerName: string, source: Catalog) => {
+        (source: Catalog) => {
           const stateService: StateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>contentProviders);
 
@@ -160,26 +161,26 @@ describe('FavoritesTakeoffComponent', () => {
           });
           fixture.detectChanges();
 
-          expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', providerName);
+          expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', source);
         }
       );
 
     using
       .cases(
-        ['assemblies', Catalog.Assemblies],
-        ['building-data', Catalog.BuildingData],
-        ['item-library', Catalog.ItemLibrary],
-        ['luckins-uk', Catalog.Luckins],
-        ['luckins-igh', Catalog.LuckinsIGH],
-        ['topaz-electrical-us', Catalog.TopazNaElectrical]
+        [Catalog.Assemblies],
+        [Catalog.BuildingData],
+        [Catalog.ItemLibrary],
+        [Catalog.Luckins],
+        [Catalog.LuckinsIGH],
+        [Catalog.TopazNaElectrical]
       )
       .it(
         'Should return the correct provider associated with the the provider key if the providerkey is not favorites and use the item id',
-        (providerKey: string) => {
+        (catalog) => {
           const stateService: StateService = TestBed.inject(StateService);
           const contentProviders = [
             {
-              providerKey: 'estimatelineprovider',
+              providerKey: catalog,
               getContentDetails() {
                 return EMPTY;
               },
@@ -207,98 +208,12 @@ describe('FavoritesTakeoffComponent', () => {
             .injector.get(ContentSearchComponent);
           contentSearchComponent.searchReady.emit(options);
 
-          addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+          addItemSubject.next({ providerKey: catalog, data: { id: '1' } });
           fixture.detectChanges();
 
-          expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', 'estimatelineprovider');
+          expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', catalog);
         }
       );
-
-    it('Should return topaz-electrical-ca provider for TopazNaElectrical', () => {
-      const contentProviders = [
-        { providerKey: 'assemblies', name: 'assemblies' },
-        { providerKey: 'building-data', name: 'building-data' },
-        { providerKey: 'item-library', name: 'item-library' },
-        { providerKey: 'luckins-uk', name: 'luckins-uk' },
-        { providerKey: 'luckins-igh', name: 'luckins-igh' },
-        { providerKey: 'topaz-electrical-ca', name: 'topaz-electrical-ca' },
-      ];
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.contentProviders$ = of(<any>contentProviders);
-
-      const takeoffContentService = TestBed.inject(TakeoffContentService);
-      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-
-      const addItemSubject = new Subject();
-      const options = new ContentSearchOptions();
-      options.api = <any>{
-        events: {
-          searchItemAdded$: addItemSubject.asObservable(),
-        },
-      };
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.detectChanges();
-
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
-      contentSearchComponent.searchReady.emit(options);
-
-      addItemSubject.next({
-        providerKey: 'favorites',
-        data: {
-          source: Catalog.TopazNaElectrical,
-          sourceId: '123456',
-        },
-      });
-      fixture.detectChanges();
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'topaz-electrical-ca');
-    });
-
-    it('Should return discovery NA content provider for TopazNaElectrical', () => {
-      const contentProviders = [
-        { providerKey: 'assemblies', name: 'assemblies' },
-        { providerKey: 'building-data', name: 'building-data' },
-        { providerKey: 'item-library', name: 'item-library' },
-        { providerKey: 'luckins-uk', name: 'luckins-uk' },
-        { providerKey: 'luckins-igh', name: 'luckins-igh' },
-        { providerKey: 'discovery-na-electrical', name: 'discovery-na-electrical' },
-      ];
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.contentProviders$ = of(<any>contentProviders);
-
-      const takeoffContentService = TestBed.inject(TakeoffContentService);
-      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-
-      const addItemSubject = new Subject();
-      const options = new ContentSearchOptions();
-      options.api = <any>{
-        events: {
-          searchItemAdded$: addItemSubject.asObservable(),
-        },
-      };
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.detectChanges();
-
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
-      contentSearchComponent.searchReady.emit(options);
-
-      addItemSubject.next({
-        providerKey: 'favorites',
-        data: {
-          source: Catalog.TopazNaElectrical,
-          sourceId: '123456',
-        },
-      });
-      fixture.detectChanges();
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'discovery-na-electrical');
-    });
   });
 
   describe('Add takeoff', () => {
@@ -414,10 +329,10 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: { id: 'item-id' }, providerKey: 'provider-key' });
+      addItemSubject.next({ data: { id: 'item-id' }, providerKey: Catalog.Custom });
       fixture.detectChanges();
 
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', 'provider-key');
+      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom );
     });
 
     it('should update the panel open status when the panel closes', () => {
@@ -507,6 +422,7 @@ describe('FavoritesTakeoffComponent', () => {
           commit: () => {},
           cancel: () => {},
           clearItemQuantity: () => {},
+          closeTakeoffPanel: () => {},
         },
       };
       takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
@@ -830,5 +746,16 @@ describe('FavoritesTakeoffComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
+  });
+
+  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });

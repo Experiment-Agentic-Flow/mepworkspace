@@ -4,6 +4,7 @@ import {
   CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
@@ -37,7 +38,6 @@ import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject } from 'rxjs';
-import { take } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -100,6 +100,7 @@ export class CanvasManager {
 
   private pasteInProgress = false;
   private copyInProgress = false;
+  private nextView;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -524,21 +525,15 @@ export class CanvasManager {
 
   setDrawingView(drawingId, viewport) {
     if (ActiveCanvas.drawingId !== drawingId) {
-      this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
-        this.setView(viewport);
-        ActiveCanvas.relativePan({ x: 0, y: 0 } as any); // Refreshes view so that linked view is correctly positioned on new drawing
-      });
-      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
+      this.nextView = viewport; // When the drawing has finished loading, this view will be applied
+      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.changeDrawingCallBack, type: 'notify', data: drawingId });
     } else {
       this.setView(viewport);
     }
   }
 
   setView(viewport) {
-    this.forEachCanvas((canvas) => {
-      canvas.setCanvasPanZoom(viewport.tx, viewport.ty, viewport.a);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -585,8 +580,8 @@ export class CanvasManager {
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
     originalImage.top = 0;
     originalImage.left = 0;
-    originalImage.originX = 'left';
-    originalImage.originY = 'top';
+    originalImage.originX = 'center';
+    originalImage.originY = 'center';
     ActiveCanvas.fitImageToViewport(originalImage);
   }
 
@@ -597,8 +592,8 @@ export class CanvasManager {
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
     revisedImage.top = 0;
     revisedImage.left = 0;
-    revisedImage.originX = 'left';
-    revisedImage.originY = 'top';
+    revisedImage.originX = 'center';
+    revisedImage.originY = 'center';
 
     ActiveCanvas.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
@@ -763,6 +758,12 @@ export class CanvasManager {
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
+
+      enlivenedObjects.forEach((obj) => {
+        if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace || obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace) {
+          (obj as fabric.Object).sendToBack();
+        }
+      });
 
       this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
@@ -1056,7 +1057,7 @@ export class CanvasManager {
 
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
     var objectsToSave = [];
-    if ((object.groupId !== '' || object.groupId !== undefined) && ActiveCanvas.groupMode === true) {
+    if (object.groupId) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
 
       for (var obj in objects) {
@@ -1149,8 +1150,13 @@ export class CanvasManager {
     if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote) {
       return !['baseStroke', 'strokeWidth'].includes(propKey);
     }
+
     if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.circle) {
       return !['circleStyle', 'radius', 'pointText'].includes(propKey);
+    }
+
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine && obj.type === CANVAS_OBJECT_TYPE.circle) {
+      return false;
     }
     return true;
   }
@@ -1730,6 +1736,10 @@ export class CanvasManager {
     PolarUtils.polarMode = active;
   }
 
+  setDrawingCompareMode(active: boolean) {
+    this.activeCanvasService.setDrawingCompareMode(active);
+  }
+
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1850,10 +1860,6 @@ export class CanvasManager {
     }
   }
 
-  setGroupMode(groupMode: boolean) {
-    ActiveCanvas.groupMode = groupMode;
-  }
-
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     const group = this.utilities.selectObjectsByGroup(groupId);
 
@@ -1933,9 +1939,14 @@ export class CanvasManager {
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
 
-        const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
-        if (shouldChangeZoom) {
-          this.fitToViewport();
+        if (this.nextView) {
+          this.setView(this.nextView);
+          this.nextView = null;
+        } else {
+          const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
+          if (shouldChangeZoom) {
+            this.fitToViewport();
+          }
         }
 
         this.loadedDrawingUrl.next(imageUrl);

@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   HubAction,
-  mergeMapHubToAction,
+  switchMapHubToAction,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_DISCONNECTED,
   startSignalRHub,
@@ -18,7 +18,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
 export const ngrxSignalr = {
-  mergeMapHubToAction,
+  switchMapHubToAction,
   startSignalRHub,
   createReconnectEffect,
 };
@@ -36,7 +36,7 @@ export class TakeoffOrchestratorEffects {
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED),
-      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
+      ngrxSignalr.switchMapHubToAction(({hub}) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'

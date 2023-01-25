@@ -140,7 +140,7 @@ export class ReportsService {
   }
 
   public getCommodityForecast(forecastReq: ForecastRequestModel): any {
-    const url = environment.reportServiceUrl + "Forecast/Commodities";
+    const url = environment.reportServiceUrl + "Forecast/RunForecast";
 
     return this.http
       .post<EmbedReportViewModel>(url, forecastReq)

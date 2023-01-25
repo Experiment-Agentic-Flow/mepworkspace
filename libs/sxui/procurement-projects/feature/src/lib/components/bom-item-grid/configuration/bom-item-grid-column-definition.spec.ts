@@ -6,6 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
 import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
@@ -96,6 +97,10 @@ describe('BomGridColumnDefinition', () => {
           name: 'supplierName',
           allowEditing: true,
           allowGrouping: true,
+          customGroupCellTemplate: {
+            templateName: 'customBomGroupCellTemplate',
+            component: BomSupplierGroupingTemplateComponent,
+          },
         },
       },
       {
@@ -177,6 +182,24 @@ describe('BomGridColumnDefinition', () => {
       const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
       expect(bomGridColumnDefinition.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
+    });
+  });
+
+  describe('Calculate Display Value', () => {
+    [
+      { supplierName: 'valid-supplier-name', expectedDisplayValue: 'valid-supplier-name' },
+      { supplierName: '', expectedDisplayValue: null },
+      { supplierName: ' ', expectedDisplayValue: null },
+      { supplierName: null, expectedDisplayValue: null },
+      { supplierName: undefined, expectedDisplayValue: null },
+    ].forEach((testData) => {
+      it('should calculate supplier column display value', () => {
+        const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierName: testData.supplierName })).toEqual(
+          testData.expectedDisplayValue
+        );
+      });
     });
   });
 

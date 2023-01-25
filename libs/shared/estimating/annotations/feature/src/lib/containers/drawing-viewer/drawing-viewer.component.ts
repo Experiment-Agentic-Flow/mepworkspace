@@ -11,7 +11,7 @@ import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -37,15 +37,14 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
   drawings$: Observable<any>;
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingAndScale$: Observable<Drawing>;
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
   isFilterAndViewsPanelOpen = false;
   selectedEstimateId = null;
-  showViews = false;
+  showViewsPanel = false;
+  showDrawingsPanel = false;
   tabs = [
     {
       name: 'tab1',
@@ -164,7 +163,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   defineObservables() {
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
       map(([allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
@@ -229,10 +228,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
-  }
-
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
   };
@@ -240,7 +235,16 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   onViewsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViews = true;
+    this.showViewsPanel = event;
+    this.showDrawingsPanel = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+
+    this.showDrawingsPanel = event;
+    this.showViewsPanel = false;
   }
 
   onCancelCurrentTakeoff(id) {

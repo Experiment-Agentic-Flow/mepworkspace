@@ -38,7 +38,7 @@ export class OkCancelButtonsComponent implements OnInit {
       //https://theunlikelydeveloper.com/jest-mock-window-test-iframes/
       window.parent.postMessage(
         {
-          message: this.parsedValue
+          message: this.parsedValue,
         },
         '*'
       );
@@ -52,7 +52,7 @@ export class OkCancelButtonsComponent implements OnInit {
     this.secondaryMethod.emit();
     if (window[this.boundObjectName] !== undefined) {
       window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
-    } else {
+    }  else {
       window.parent.postMessage('Close', '*');
     }
   }

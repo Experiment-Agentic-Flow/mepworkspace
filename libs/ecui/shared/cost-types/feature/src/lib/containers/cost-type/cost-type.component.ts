@@ -13,11 +13,14 @@ import {
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   BreadcrumbItem,
+  TitleBarService,
+  TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -34,6 +37,7 @@ class CostTypeQueueElement {
   styleUrls: ['./cost-type.component.scss'],
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
+  private translationLanguageChanged: TranslationLanguageChanged;
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
@@ -46,6 +50,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   showSettingsPanel = false;
   showSpace = false;
   costTypeIndex: number;
+  showTitleInTitleBar = true;
 
   duplicatedCostTypeId: string;
   loadDataOnlyForTheFirstTime: Subscription;
@@ -61,12 +66,23 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   constructor(
     public costTypeService: CosttypeService,
     public costtypefacade: CosttypesFacade,
+    public titleBarService: TitleBarService,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService
   ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
+    this.setupTitleBarItem();
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("costTypes.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
   }
 
   ngOnInit() {
@@ -190,16 +206,21 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
 
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.setBreadcrumbs();
-    });
+    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    //   this.setBreadcrumbs();
+    // });
 
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.setBreadcrumbs();
-      });
+    // this.translation.events$
+    //   .pipe(filter((e) => e.type === 'translationLoadSuccess'))
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   .subscribe(() => {
+    //     this.setBreadcrumbs();
+    //   });
+  }
+
+  languageChanged() {
+    this.setBreadcrumbs();
+    this.setupTitleBarItem();
   }
 
   ngOnDestroy(): void {
@@ -207,6 +228,8 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
     this.unsubscribe.complete();
     this._snackbarService.clearEntry();
+    this.titleBarService.clear();
+    this.translationLanguageChanged.destroy();
   }
 
   get hasCostTypeError(): boolean {
@@ -337,12 +360,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       costTypes.forEach((ct) => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
           ct.displayNameCode = "Crew";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabase)
-          ct.displayNameLabEqDatabase = "Database";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTable)
-          ct.displayNameLabEqRateTable = "Rate Table";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumn)
-          ct.displayNameLabEqRateTableColumn = "Rate Table Column";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName)
+          ct.displayNameLabEqDatabaseName = "Database Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName)
+          ct.displayNameLabEqRateTableName = "Rate Table Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName)
+          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
         if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
           ct.displayNameCode = "Equipment Code";
       });
@@ -449,11 +472,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   cdkDragStarted(event: any) {
-    const preview = new ElementRef<HTMLElement>(document.querySelector(".cdk-drag.cdk-drag-preview"));
+    const preview = new ElementRef<HTMLElement>(document.querySelector('.cdk-drag.cdk-drag-preview'));
     if (this.isLeftMenuExpand) {
-      preview?.nativeElement?.classList?.add("side-panel-open");
+      preview?.nativeElement?.classList?.add('side-panel-open');
     } else {
-      preview?.nativeElement?.classList?.add("side-panel-collapse");
+      preview?.nativeElement?.classList?.add('side-panel-collapse');
     }
   }
 

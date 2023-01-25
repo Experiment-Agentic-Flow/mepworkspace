@@ -1,12 +1,12 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HcuiTakeoffGraphicalFeatureModule } from './hcui-takeoff-graphical-feature.module';
 
 describe('HcuiTakeoffGraphicalFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffGraphicalFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(HcuiTakeoffGraphicalFeatureModule).toBeDefined();

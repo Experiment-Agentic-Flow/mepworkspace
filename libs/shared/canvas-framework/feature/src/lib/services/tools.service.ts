@@ -19,12 +19,8 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableDimensionTool = false;
   private enableArrowTool = false;
   private enableDrawingCompare = false;
-  private enableHighlighterTool = false;
-  private enableRectangularWorkspaceTool = false;
-  private enablePolygonWorkspaceTool = false;
   private enableManualCountTool = false;
   private enableManualLinkedCountTool = false;
   private enableManualLinkedLengthTool = false;
@@ -37,6 +33,7 @@ export class ToolsService implements OnDestroy {
   private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
+  private enableRenderPDFOnCanvas = false;
   alive = true;
 
   constructor(
@@ -44,25 +41,9 @@ export class ToolsService implements OnDestroy {
     stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    stateService.enableDimensionTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDimensionTool) => {
-      this.enableDimensionTool = enableDimensionTool;
-    });
     stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
       this.enableArrowTool = enableArrowTool;
     });
-    stateService.enableHighlighterTool$.pipe(takeWhile(() => this.alive)).subscribe((enableHighlighterTool) => {
-      this.enableHighlighterTool = enableHighlighterTool;
-    });
-    stateService.enableRectangularWorkspaceTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableRectangularWorkspaceTool) => {
-        this.enableRectangularWorkspaceTool = enableRectangularWorkspaceTool;
-      });
-    stateService.enablePolygonWorkspaceTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enablePolygonWorkspaceTool) => {
-        this.enablePolygonWorkspaceTool = enablePolygonWorkspaceTool;
-      });
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
     });
@@ -105,6 +86,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
       this.isMeasurementSummary = featureMeasurementSummary;
+    });
+    stateService.enableRenderPDFOnCanvas$.pipe(takeWhile(() => this.alive)).subscribe((enableRenderPDFOnCanvas) => {
+      this.enableRenderPDFOnCanvas = enableRenderPDFOnCanvas;
     });
   }
 
@@ -486,14 +470,11 @@ export class ToolsService implements OnDestroy {
     if (this.enableArrowTool) {
       tools.push(this.toolsProvider.arrow);
     }
-    if (this.enableHighlighterTool) {
-      tools.push(this.toolsProvider.highlighterLine);
-      tools.push(this.toolsProvider.highlighter);
-    }
+    tools.push(this.toolsProvider.highlighterLine);
+    tools.push(this.toolsProvider.highlighter);
 
-    if (this.enableDimensionTool) {
-      !detached && tools.push(this.toolsProvider.dimensionLine);
-    }
+    !detached && tools.push(this.toolsProvider.dimensionLine);
+
     if (this.enableLinkedViewTool) {
       !detached && tools.push(this.toolsProvider.linkedView);
     }
@@ -504,12 +485,8 @@ export class ToolsService implements OnDestroy {
   getWorkspaceTools() {
     const tools: CanvasCommand[] = [];
 
-    if (this.enableRectangularWorkspaceTool) {
-      tools.push(this.toolsProvider.rectangleWorkspace);
-    }
-    if (this.enablePolygonWorkspaceTool) {
-      tools.push(this.toolsProvider.polygonWorkspace);
-    }
+    tools.push(this.toolsProvider.rectangleWorkspace);
+    tools.push(this.toolsProvider.polygonWorkspace);
 
     return tools;
   }
@@ -517,7 +494,7 @@ export class ToolsService implements OnDestroy {
   /**
    * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
    */
-   getTakeoffTools(detached = false) {
+  getTakeoffTools(detached = false) {
     const tools: CanvasCommand[] = [];
 
     if (this.enableAreaTool) {
@@ -601,14 +578,16 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.cancelRun);
     tools.push(this.toolsProvider.copy);
     tools.push(this.toolsProvider.paste);
-    tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.undo);
     tools.push(this.toolsProvider.disconnect);
-    !detached && tools.push(this.toolsProvider.autoCountSearchTool);
-    tools.push(this.toolsProvider.addToRun);
+    tools.push(this.toolsProvider.uncount);
+    tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.togglePolarOverride);
+      tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     }
+    !detached && tools.push(this.toolsProvider.autoCountSearchTool);
+    tools.push(this.toolsProvider.addToRun);
     !detached && tools.push(this.toolsProvider.nextDrawing);
     !detached && tools.push(this.toolsProvider.previousDrawing);
     !detached && tools.push(this.toolsProvider.previouslySelectedDrawing);
@@ -624,6 +603,7 @@ export class ToolsService implements OnDestroy {
 
   getDrawingTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
@@ -632,14 +612,20 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.measurementSummary);
     }
     tools.push(this.toolsProvider.downloadActiveDrawing);
+
     return tools;
   }
 
   getDebugTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
+
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
+    if (this.enableRenderPDFOnCanvas) {
+      tools.push(this.toolsProvider.renderPDFOnCanvas);
+    }
+
     return tools;
   }
 

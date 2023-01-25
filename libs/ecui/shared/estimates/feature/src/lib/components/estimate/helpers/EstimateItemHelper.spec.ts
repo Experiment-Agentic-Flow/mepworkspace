@@ -62,10 +62,10 @@ describe(EstimateItemHelper.name, () => {
 
         EstimateItemHelper.endAssembly = EstimateItemHelper.endAssemblyConst;
         EstimateItemHelper.parseEstimateItems(estimate, [header, item1, footer], items);
-        expect(items.length).toBe(2);
+        expect(items.length).toBe(3);
 
         items.clear();
         EstimateItemHelper.parseEstimateItems(estimate, [header, item2, normal], items);
-        expect(items.length).toBe(3);
+        expect(items.length).toBe(4);
     });
 });

@@ -13,7 +13,7 @@ import {
   BrowserListItem,
   BrowserListWbsItem,
 } from './estimate-model';
-import { FormulaDto, Variable } from '@hcworkspace/ecui/twine-persist';
+import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('EstimateModel', () => {
@@ -196,6 +196,8 @@ describe('EstimateModel', () => {
 
     const estItem = addEstimateTakeoffItem.toEstimateItem(estimate);
     expect(estItem instanceof EstimateItem).toBeTruthy();
+    expect(estItem.takeoffId).toBeDefined();
+    
     //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
     expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
 

@@ -60,6 +60,7 @@ import {
   DownloadDrawingWithAnnotations,
   DownloadDrawingWithAnnotationsSuccess,
   DownloadDrawingWithAnnotationsError,
+  SetDrawingsListFilterText,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -311,6 +312,20 @@ describe('Drawings Reducer', () => {
       expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
       expect(result.previousSelectedIds).toEqual(['drawing-2']);
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
+    });
+
+    it('RefreshDrawingsSuccess - should add drawing id to selectedId', () => {
+      const drawings = [createDrawings('drawing-1')];
+      drawings[0].imagePath = 'drawing-1.svg';
+      drawings[0].order = 1000000;
+      initialState.selectedId = 'drawing-1';
+
+      const action = new RefreshDrawingsSuccess(drawings);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList.length).toBe(1);
+      expect(result.selectedId).toBe('drawing-1');
+      expect(result.loaded).toBe(true);
     });
 
     it('DeleteDrawingSuccess - should delete the drawing from state', () => {
@@ -1308,7 +1323,9 @@ describe('Drawings Reducer', () => {
 
   describe('downloadDrawingWithAnnotations', () => {
     it('should set busy to true', () => {
-      const action = new DownloadDrawingWithAnnotations('drawing-id', [{id:'annotation-group-id'} as AnnotationGroup]);
+      const action = new DownloadDrawingWithAnnotations('drawing-id', [
+        { id: 'annotation-group-id' } as AnnotationGroup,
+      ]);
       const state: DrawingsState = <DrawingsState>{ busy: false };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(true);
@@ -1330,6 +1347,24 @@ describe('Drawings Reducer', () => {
       const state: DrawingsState = <DrawingsState>{ busy: true };
       const result: DrawingsState = drawingsReducer(state, action);
       expect(result.busy).toBe(false);
+    });
+  });
+
+  describe('SetDrawingsListFilterText', () => {
+    it('should set drawingsListFilterText in state', () => {
+      const action = new SetDrawingsListFilterText('searchText');
+      const state: DrawingsState = <DrawingsState>{ drawingsListFilterText: 'initialText' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsListFilterText).toEqual('searchText');
+    });
+
+    it('should set drawingsListFilterText in state with empty string if undefined text', () => {
+      const action = new SetDrawingsListFilterText(undefined);
+      const state: DrawingsState = <DrawingsState>{ drawingsListFilterText: 'initialText' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsListFilterText).toEqual('');
     });
   });
 });

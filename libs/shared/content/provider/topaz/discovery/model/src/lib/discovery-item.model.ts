@@ -8,7 +8,6 @@ export class DiscoveryItem {
   measureType: string;
   manufacturerName: string;
   priceQuantity: number;
-  priceLaborUnit: number;
   size: string;
   unitPrice: number;
   modelSources: string[];

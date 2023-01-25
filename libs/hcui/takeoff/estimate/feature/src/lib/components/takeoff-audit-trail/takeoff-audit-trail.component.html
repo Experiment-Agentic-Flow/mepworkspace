@@ -1,4 +1,6 @@
-<div class="takeoff-audit-trail-container">
+<div class="takeoff-audit-trail-container"
+ [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}"
+ >
   <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
     [gridStoreKey]="gridStoreKey"

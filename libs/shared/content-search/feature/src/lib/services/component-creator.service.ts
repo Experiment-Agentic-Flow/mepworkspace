@@ -4,10 +4,10 @@ import { of, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentCreatorService {
-
-  constructor(private componentFactoryResolver: ComponentFactoryResolver,
-    private componentRegistrationService: ComponentRegistrationService) {
-  }
+  constructor(
+    private componentFactoryResolver: ComponentFactoryResolver,
+    private componentRegistrationService: ComponentRegistrationService
+  ) {}
 
   loadComponent(contentHost: any, providerId: string, componentKey: string): Observable<any> {
     const componentRegistration = this.componentRegistrationService.getComponentRegistration(providerId, componentKey);
@@ -19,9 +19,9 @@ export class ComponentCreatorService {
     componentRef.instance.config = componentRegistration.componentConfig;
 
     // Wrap all properties of the component so that we can mark the component as requiring change detection when a property value is updated.
-    // This is neccessary as the dynamic component being created will have its inputs updated programatically and not through template 
+    // This is neccessary as the dynamic component being created will have its inputs updated programatically and not through template
     // bindings. The below is to replicate what would occur if the binding was done via the view.
-    Object.keys(componentRef.instance).forEach(property => {
+    Object.keys(componentRef.instance).forEach((property) => {
       const originalProperty = Object.getOwnPropertyDescriptor(componentRef.instance, property);
       Object.defineProperty(componentRef.instance, property, {
         get: () => {
@@ -30,8 +30,8 @@ export class ComponentCreatorService {
         set: (value) => {
           originalProperty.value = value;
           componentRef.changeDetectorRef.markForCheck();
-        }
-      })
+        },
+      });
     });
 
     return of(componentRef.instance);

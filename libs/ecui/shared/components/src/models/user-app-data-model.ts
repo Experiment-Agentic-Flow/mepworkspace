@@ -61,14 +61,14 @@ export interface UserAppSettingsGridSettings {
 
 export interface UserAppSettingsLabEqDb {
   page: {
-    closedTables: { [tableId: string] : boolean; };  
-    tableHeights: { [tableId: string] : string; };
+    closedTables: { [tableType: string] : boolean; };  
+    tableHeights: { [tableType: string] : string; };
   }  
 }
 
 export interface UserAppSettingsAssemblies {
   page: {
-    closedTables: { [tableId: string] : boolean; };  
-    tableHeights: { [tableId: string] : string; };
+    closedTables: { [tableType: string] : boolean; };  
+    tableHeights: { [tableType: string] : string; };
   }  
 }

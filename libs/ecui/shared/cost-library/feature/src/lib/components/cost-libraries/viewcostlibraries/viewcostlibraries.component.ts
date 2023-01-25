@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChild, Output, EventEmitter } from '@angular/core';
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
@@ -277,9 +277,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
         this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationDescription'),
       ];
 
-      data.confirmText = this.translation.translate('delete');
+      const keywordToType = this.translation.translate("libraries.costLibraries.view.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText', {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText),
+        keywordToType: keywordToType,
       });
 
       data.cancelText = this.translation.translate('cancel');
