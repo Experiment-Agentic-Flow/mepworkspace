@@ -42,9 +42,6 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
 
     let discoverySearchAdapter: DiscoverySearchAdapter;
     this.stateService.isDiscoveryDrillDownEnabled$
-      .pipe(
-        take(1)
-      )
       .subscribe((isDiscoveryDrillDownsEnabled) => {
         discoverySearchAdapter = this.adapterFactory.createAdapter([
           {
