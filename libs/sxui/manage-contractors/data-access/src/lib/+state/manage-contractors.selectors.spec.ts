@@ -4,7 +4,6 @@ import {
 } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 
-
 describe('ManageContractors Selectors', () => {
   let state: ManageContractorsPartialState;
 
