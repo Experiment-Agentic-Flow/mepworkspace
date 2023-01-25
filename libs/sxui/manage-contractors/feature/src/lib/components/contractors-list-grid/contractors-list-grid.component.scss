@@ -1,4 +1,5 @@
 @import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleStyles/colors.scss';
 
 #contractors-list-container {
   box-sizing: border-box;
@@ -48,8 +49,16 @@
   background-color: $col-white;
 }
 
-:host ::ng-deep #contractors-list-grid .action-icons-wrapper a {
-  padding-right: 16px;
+:host ::ng-deep #contractors-list-grid .action-icons-wrapper {
+  a {
+    padding-right: 16px;
+    cursor: pointer;
+  }
+
+  .icon-wrapper {
+    width: 30%;
+    display: inline-block;
+  }
 }
 
 :host ::ng-deep #contractors-list-grid .status-wrapper {
@@ -153,10 +162,10 @@
     font-weight: $font-weight-semi-bold;
     color: $col_gray_13;
   }
-  .close-icon{
+  .close-icon {
     cursor: pointer;
   }
-  .side-drawer-header{
-    padding: 12px 16px
+  .side-drawer-header {
+    padding: 12px 16px;
   }
 }

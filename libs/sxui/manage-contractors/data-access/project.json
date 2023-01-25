@@ -1,0 +1,28 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/manage-contractors/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/manage-contractors/data-access/**/*.ts", "libs/sxui/manage-contractors/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/manage-contractors/data-access/src/test.ts",
+        "tsConfig": "libs/sxui/manage-contractors/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/manage-contractors/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/sxui-manage-contractors-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:data-access"]
+}
