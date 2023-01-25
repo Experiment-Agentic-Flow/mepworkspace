@@ -173,6 +173,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/no-overlays.svg',
+      title: this.translocoService.translate('drawingsFeature.noDrawingList.title'),
+      message: this.translocoService.translate('drawingsFeature.noDrawingList.message'),
+      showOnlyOnInitialLoad: false,
+    };
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.selection.contextMenuItems = [
       {
