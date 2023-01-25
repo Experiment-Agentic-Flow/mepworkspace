@@ -36,7 +36,7 @@ const reducer = createReducer(
   on(ManageContractorsActions.openAssignPopUp, (state, action) => {
     return {
       ...state,
-      assignPopupVisible: action.payload,
+      assignPopupVisible: action.assignPopupRequest.flag,
     };
   }),
 );

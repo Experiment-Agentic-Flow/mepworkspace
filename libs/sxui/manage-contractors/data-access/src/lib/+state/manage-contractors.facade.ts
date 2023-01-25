@@ -4,6 +4,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsFeature from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
+import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Injectable()
 export class ManageContractorsFacade {
@@ -26,5 +27,5 @@ export class ManageContractorsFacade {
     this.store.dispatch(ManageContractorsActions.initManageContractors());
   }
 
-  openAssignPopUp = (flag: boolean) => this.store.dispatch(ManageContractorsActions.openAssignPopUp({payload: flag}));
+  openAssignPopUp = (assignPopupRequest : AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.openAssignPopUp({assignPopupRequest}));
 }

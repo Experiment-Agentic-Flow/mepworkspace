@@ -9,6 +9,7 @@ import mockData from './../../assets/json/mockdata.json';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable} from 'rxjs';
+import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -69,6 +70,9 @@ export class ContractorsListGridComponent implements OnInit {
   };
 
   onAssignPopUpClose() {
-    this.manageContractorsFacade.openAssignPopUp(false);
+    const assignPopupRequest: AssignPopupRequest = {
+      flag: false
+    };
+    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
 }
