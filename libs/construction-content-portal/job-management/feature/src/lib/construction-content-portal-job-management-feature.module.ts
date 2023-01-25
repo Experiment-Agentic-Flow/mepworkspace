@@ -8,6 +8,7 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { JobManagementFilterComponent } from './components/job-management-filter/job-management-filter.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -29,7 +30,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     NgSelectModule
   ],
   declarations: [
-    JobManagementSummaryComponent
+    JobManagementSummaryComponent,
+    JobManagementFilterComponent
   ],
   providers: [
     {
