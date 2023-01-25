@@ -391,13 +391,6 @@ const reducer = createReducer(
       sub: newContractPayloadModel,
     };
   }),
-
-  on(CloseoutActions.updateBreakdownState, (state, action) => {
-    return {
-      ...state,
-      breakdown: action.breakdown,
-    };
-  }),
 );
 
 export function closeoutReducer(

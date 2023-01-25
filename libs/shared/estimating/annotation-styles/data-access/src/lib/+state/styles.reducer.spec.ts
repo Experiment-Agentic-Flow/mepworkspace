@@ -92,6 +92,193 @@ describe('styles Reducer', () => {
       expect(result.styles).not.toEqual(allStyles);
       expect(result.styles).toEqual(withoutDefaultStyle);
     });
+
+    [
+      {
+        transparencyValue: null,
+        expectedOpacity: 1
+      },
+      {
+        transparencyValue: 110,
+        expectedOpacity: 1
+      },
+      {
+        transparencyValue: -50,
+        expectedOpacity: 1
+      },
+      {
+        transparencyValue: 60,
+        expectedOpacity: 0.40
+      },
+    ].forEach((testCase) => {
+      it('should set the correct opacity value', () => {
+        const mockPayload: Style[] = <any>[
+          {
+            id: 'some-id',
+            name: 'Default',
+            pointStyle: CIRCLE_STYLES.circle,
+            linePattern: LinePatternType.Solid,
+            pointSize: 3,
+            strokeWidth: 3,
+            highlighterWidth: 20,
+            pointColor: '#084a91',
+            fillColor: '#084a91',
+            lineColor: '#084a91',
+            highlighterColor: '#ffff00',
+            transparency: testCase.transparencyValue,
+          },
+        ];
+        const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
+        const result: StylesState = reducer(initialState, action);
+        expect(result).toBeDefined();
+        expect(result.styles).toEqual(mockPayload);
+        expect(result.styles[0].opacity).toEqual(testCase.expectedOpacity);
+      });
+    });
+
+    it('should order styles based on the style name', () => {
+      const mockPayload: Style[] = <any>[
+        {
+          id: '132556',
+          name: 'Rank Z',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: 'Rank A',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: null,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: 'Rank B',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: undefined,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+      ];
+
+      const defaultStyle: Style = {
+        id: 'default',
+        name: 'Default',
+        pointStyle: CIRCLE_STYLES.circle,
+        linePattern: LinePatternType.Solid,
+        pointSize: 3,
+        strokeWidth: 3,
+        highlighterWidth: 20,
+        pointColor: '#084a91',
+        fillColor: '#084a91',
+        lineColor: '#084a91',
+        highlighterColor: '#ffff00',
+        transparency: 0,
+        opacity: 1,
+      };
+
+      const expectedStyles: Style[] = <any>[
+        defaultStyle,
+        {
+          id: '132556',
+          name: 'Rank A',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: 'Rank B',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: 'Rank Z',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: null,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: undefined,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+      ];
+      const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual(expectedStyles);
+    })
   });
 
   describe('loadStylesError', () => {
