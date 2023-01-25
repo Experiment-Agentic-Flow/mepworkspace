@@ -1,6 +1,5 @@
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -86,7 +85,6 @@ describe('AppComponent', () => {
         RouterTestingModule,
         HttpClientModule,
         FeatureToggleModule,
-        FlexLayoutModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
       ],

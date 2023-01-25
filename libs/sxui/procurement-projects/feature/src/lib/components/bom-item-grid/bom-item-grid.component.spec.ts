@@ -22,6 +22,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { ErpSync } from '@hcworkspace/sxui/orders/model';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -996,6 +997,7 @@ describe('BomGridComponent', () => {
           sourcePrice: 100,
           unitPrice: 10,
           priceQuantity: 1,
+          costCode: 'cost-code-1'
         }
       ];
 
@@ -1009,7 +1011,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1018,6 +1020,8 @@ describe('BomGridComponent', () => {
         bomName: 'bom-name-1',
         projectId: 'project-id-1',
         projectName: 'project-name-1',
+        applicationName: 'application-name-1',
+        erpSync: new ErpSync(),
         items: [
           {
             bomLineId: 'bom-line-id-1',
@@ -1033,6 +1037,7 @@ describe('BomGridComponent', () => {
             unitPrice: 10,
             uom: 1,
             isDigital: true,
+            costCode: 'cost-code-1'
           }
         ],
       });
@@ -1053,6 +1058,7 @@ describe('BomGridComponent', () => {
           sourcePrice: 100,
           unitPrice: 10,
           priceQuantity: 1,
+          costCode: 'cost-code-1'
         },
         {
           id: 'bom-line-id-2',
@@ -1067,6 +1073,7 @@ describe('BomGridComponent', () => {
           sourcePrice: 100,
           unitPrice: 10,
           priceQuantity: 1,
+          costCode: 'cost-code-2'
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -1080,7 +1087,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1092,6 +1099,8 @@ describe('BomGridComponent', () => {
         bomName: 'bom-name-1',
         projectId: 'project-id-1',
         projectName: 'project-name-1',
+        applicationName: 'application-name-1',
+        erpSync: new ErpSync(),
         items: [
           {
             bomLineId: 'bom-line-id-1',
@@ -1107,6 +1116,7 @@ describe('BomGridComponent', () => {
             unitPrice: 10,
             uom: 1,
             isDigital: false,
+            costCode: 'cost-code-1'
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -1122,6 +1132,7 @@ describe('BomGridComponent', () => {
             unitPrice: 10,
             uom: 1,
             isDigital: false,
+            costCode: 'cost-code-2'
           },
         ],
       });
