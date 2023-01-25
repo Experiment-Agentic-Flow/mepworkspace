@@ -12,10 +12,13 @@ import { ContentService, EType, Property, Dimension, FilterItem } from '@hcworks
 import { map, switchMap } from 'rxjs/operators';
 import {
   Discipline,
+  ductName,
   ductRectRoundStabiCategories,
+  ductRoundName,
   ductRoundRectStabiCategories,
   RectangularRoundShape,
   RoundRectangularShape,
+  RoundShape,
   shapesStabiCatgoeriesDucts,
   shapesStabiCatgoeriesPiping,
   unspecifiedCategoriesMap,
@@ -61,6 +64,12 @@ export class UtilsService {
     if (!productLine || !fitting) {
       return of({ components, selectableItems: {} });
     }
+    if (
+      fitting.toLocaleLowerCase().includes(ductName.toLocaleLowerCase()) &&
+      shape.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
+    ) {
+      fitting = productLine.toLocaleLowerCase().includes(this.unspecifiedPLS) ? ductName : ductRoundName;
+    }
 
     this.stabiCategory =
       discipline === Discipline.Piping
@@ -74,7 +83,6 @@ export class UtilsService {
         }
         components = data;
         this.isGenericElement = components[0].openings?.ends && components[0].openings.ends[0]?.isUserSpecified;
-
         return this.isGenericElement
           ? this.mapUnspecifiedComponents(properties, components, shape, mapKey)
           : this.mapManufacturerComponents(properties, components);

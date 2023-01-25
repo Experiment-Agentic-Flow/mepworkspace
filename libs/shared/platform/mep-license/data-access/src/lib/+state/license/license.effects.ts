@@ -56,10 +56,11 @@ export class LicenseEffects {
         this.featureFlagsService.requestFeatureFlags().pipe(
           map((data) => {
             const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
+            const featureFlags = {...featureFlagsData};
             data.forEach((item) => {
-              featureFlagsData[item] = true;
+              featureFlags[item] = true;
             });
-            return LicenseActions.loadInitialFeatureFlagsSuccess({ flags: featureFlagsData });
+            return LicenseActions.loadInitialFeatureFlagsSuccess({ flags: featureFlags });
           }),
           catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
         )
@@ -74,10 +75,11 @@ export class LicenseEffects {
         this.featureFlagsService.getFeatureFlagsByGroup(action.region).pipe(
           map((data) => {
             const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
+            const featureFlags = {...featureFlagsData};
             data.forEach((item) => {
-              featureFlagsData[item] = true;
+              featureFlags[item] = true;
             });
-            return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlagsData });
+            return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
           }),
           catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
         )

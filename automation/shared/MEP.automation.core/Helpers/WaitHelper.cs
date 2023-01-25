@@ -4,6 +4,7 @@ using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 using System;
 using System.Linq;
+using System.Threading;
 
 namespace MEP.automation.core.Helpers
 {
@@ -15,6 +16,14 @@ namespace MEP.automation.core.Helpers
     {
       _webDriverManager = webDriverManager;
       _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
+    }
+
+    public void PowerNap(string size="small")
+    {
+      if (size == "small") Thread.Sleep(100);
+      if (size == "medium") Thread.Sleep(300);
+      if (size == "large") Thread.Sleep(1000);
+
     }
 
     public void WaitUntilCountChanges(By locator, int countRetrievedBeforeChange, double maxWaitMs = Times.MINUTE)
@@ -50,7 +59,8 @@ namespace MEP.automation.core.Helpers
     public IWebElement WaitUntilElementIsVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-      return _wait.Until(ExpectedConditions.ElementIsVisible(locator));
+      var element = _wait.Until(ExpectedConditions.ElementIsVisible(locator));
+      return element;
     }
 
     /// <summary>

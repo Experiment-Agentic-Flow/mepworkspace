@@ -41,6 +41,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
         }
       }
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCreateWorkspaceSaveButton();
+      Thread.Sleep(500); // temporary solution until the select the workspace name from modal is removed.
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
     }

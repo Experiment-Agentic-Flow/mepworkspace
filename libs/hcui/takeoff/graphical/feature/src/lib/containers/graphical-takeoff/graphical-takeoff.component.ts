@@ -322,7 +322,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         } else {
           if (e.data.isExternal === false) {
             // User has clicked Cancel from the canvas context menu, or undone the last count/length segment
-            this.takeoffAddItemPanelApi.closeTakeoffPanel();
+            this.takeoffAddItemPanelApi?.closeTakeoffPanel();
           }
         }
         break;
