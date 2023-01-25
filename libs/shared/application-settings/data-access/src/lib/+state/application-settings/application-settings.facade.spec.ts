@@ -254,4 +254,28 @@ describe('ApplicationSettingsFacade', () => {
       ApplicationSettingsActions.setDefaultMeasurementUnits({ measurementUnits: <any>{} })
     );
   });
+
+  it('selectedIndustries$ should return the list of industries provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+      Store
+    ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getSelectedIndustries) {
+        return of([settings.industry]);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.selectedIndustries$.subscribe(([industry]) => {
+      emits.push([industry]);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual([settings.industry]);
+  });
 });
