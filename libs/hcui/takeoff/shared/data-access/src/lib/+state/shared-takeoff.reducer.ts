@@ -56,8 +56,6 @@ export const sharedTakeoffReducer = createReducer(
   on(startTakeoff, (state, action) => ({
     ...state,
     activeTakeoff: {
-      description: action.description,
-      itemId: action.itemId,
       count: null,
       length: null,
       measureType: action.measureType,

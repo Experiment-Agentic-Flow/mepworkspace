@@ -5,7 +5,6 @@ import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
-import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
   selector: 'mep-takeoff-panel',

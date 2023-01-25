@@ -34,6 +34,8 @@ export class TakeoffItemDescriptionComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    console.log(this.takeoffItem);
+    console.log(this.takeoffForm);
     this.takeoffForm.addControl(this.formControlName, this.itemForm, { emitEvent: false });
   }
 
