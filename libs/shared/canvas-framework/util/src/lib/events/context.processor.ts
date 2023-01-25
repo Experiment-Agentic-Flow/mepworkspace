@@ -112,6 +112,20 @@ export class ContextProcessor {
     }
   }
 
+  canNextInDrawingCompare(contextInfo: ContextInfo){
+    return contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare;
+  }
+
+  nextDisabledInDrawingCompare(contextInfo: ContextInfo){
+    if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
+      const currentPoints = ActiveCanvas.canvas.getObjects();
+      const pointsForThisStep = currentPoints
+        .filter((point) => point.name === ActiveCanvas.manualAlignStep)
+    
+      return pointsForThisStep.length  < 2;
+    }
+  }
+
   canCancelRun(contextInfo: ContextInfo) {
     if (!contextInfo.activeRun) {
       return false;
@@ -141,16 +155,23 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case GROUP_TYPE.connectedLine:
       case GROUP_TYPE.pointGroup:
-        return true;
       case GROUP_TYPE.pointGroupDrawingCompare:
-        const currentPoints = ActiveCanvas.canvas.getObjects();
-        const pointsForThisStep = currentPoints
-          .filter((point) => point.name === ActiveCanvas.manualAlignStep)
-      
-        return pointsForThisStep.length > 0;
+        return true;
       default:
         return false;
     }
+  }
+
+  undoDisabled(contextInfo: ContextInfo) {
+    if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
+      const currentPoints = ActiveCanvas.canvas.getObjects();
+      const pointsForThisStep = currentPoints
+        .filter((point) => point.name === ActiveCanvas.manualAlignStep)
+    
+      return pointsForThisStep.length < 1;
+    }
+
+    return false;
   }
 
   canChangeZOrder(contextInfo: ContextInfo) {
