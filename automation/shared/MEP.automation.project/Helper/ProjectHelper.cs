@@ -29,7 +29,7 @@ namespace MEP.automation.project.Helper
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
 
-    public void CreateProject(string projectName, string urlName = "estimates", ProjectFields projectFields = null)
+    public void CreateProject(string projectName, ProjectFields projectFields = null)
     {      
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
@@ -51,7 +51,6 @@ namespace MEP.automation.project.Helper
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();      
       _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
-      WaitHelper.WaitUntilUrlContains(urlName);
     }
     public void CancelCreateProject(string projectName)
     {
