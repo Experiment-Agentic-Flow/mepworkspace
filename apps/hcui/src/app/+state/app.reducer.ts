@@ -71,7 +71,6 @@ const keys = [
   STYLES_FEATURE_KEY,
   PROJECTS_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
-  ASSEMBLIES_FEATURE_KEY,
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

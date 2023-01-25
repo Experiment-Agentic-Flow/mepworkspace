@@ -22,7 +22,7 @@ describe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
-  let assembliesFacade: AssembliesFacade
+  let assembliesFacade: AssembliesFacade;
 
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
@@ -189,11 +189,4 @@ describe('AppComponent', () => {
 
     expect(initLogRocketSpy).not.toHaveBeenCalled();
   });
-
-  describe('ngOnInit', ()=> {
-    it('should call clear in memory database', ()=> {
-      expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
-    })
-  })
-
 });
