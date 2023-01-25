@@ -106,7 +106,7 @@ export class BatchChangeConstants {
       productClass: 'tee',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
-      type: 'T piece 45°',
+      type: '45° Sharp',
       width1: '100',
       width1Description: '100',
       height1: '200',
@@ -116,7 +116,7 @@ export class BatchChangeConstants {
       height3: '200',
       height3Description: '200',
     },
-    expectedSelectedProperties: ['T piece 45°', '200 mm', '100 mm', '200 mm', '100 mm'],
+    expectedSelectedProperties: ['45° Sharp', '200 mm', '100 mm', '200 mm', '100 mm'],
     expectedFittingsInput: 'Tee',
   };
 
@@ -144,13 +144,13 @@ export class BatchChangeConstants {
       productClass: 'elbow',
       manufacturerName: 'Trimble Generic',
       productLine: 'Unspecified Ventilation Ducts',
-      type: '15° sharp',
+      type: '15° Sharp',
       width1: '100',
       width1Description: '100',
       height1: '200',
       height1Description: '200',
     },
-    expectedSelectedProperties: ['15° sharp', '200 mm', '100 mm'],
+    expectedSelectedProperties: ['15° Sharp', '200 mm', '100 mm'],
     expectedFittingsInput: 'Bend',
   };
 

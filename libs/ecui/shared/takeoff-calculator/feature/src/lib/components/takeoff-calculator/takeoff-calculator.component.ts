@@ -11,7 +11,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
 import { TakeoffVariable } from './takeoffVariable';
 import { TextInputLogicMode, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import {
@@ -708,12 +708,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         variable.linked = false;
         variable.annotationId = null;
         variable.drawingId = null;
-
-        this.doCheckUnlinkedVariables();
-
-        if (this.takeoffCalculatorEstimateItem.takeoffId === linkedSelectedAnnotation?.takeoffId) {
-          this.takeoffCalculatorEstimateItem.takeoffId = this.takeoffCalculatorEstimateItem.id;
-        }
         this.quantityResult.setValueDirect(0);
         this.onLinkingVariable.emit(true);
       }
@@ -746,18 +740,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       variable.variable.name = variableUnitTypeName;
     }
     return variableUnitTypeName;
-  }
-
-  /**
-   * If no variables are linked in variablesList, Unlink takeoff - For the purpose of Linked/Unlinked chip status
-   */
-  private doCheckUnlinkedVariables() {
-    let linkedVariables = this.variablesList.filter((variable) => variable.linked);
-
-    if (linkedVariables.length <= 0) {
-      let unlinkTakeoffId: UnlinkTakeoffId = { takeoffId: this.takeoffCalculatorEstimateItem.takeoffId };
-      this.stateService.unlinkTakeoffs([unlinkTakeoffId]);
-    }
   }
 
   getAnnotationValue(variableUnitTypeName: string): number {

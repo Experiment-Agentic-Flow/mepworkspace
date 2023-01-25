@@ -228,11 +228,9 @@ describe('EstimateComponent View Tests', () => {
           itemsOrAssembliesSelections: [],
         };
         component.userAppData = userAppData;
-        const stateService = TestBed.inject(StateService);
-        const spy = spyOn(stateService, 'saveUserSettings');
 
         component.onViewMenu(MoreKeys.Pin);
-        expect(spy).toHaveBeenCalled();
+        expect(component.userAppData.value.settings.Views.PinnedViews).toBe(PinnedViews);
       });
       it(MoreKeys.UnPin, () => {
         const PinnedViews = [{ type: ViewInfoType.User, name: 'My Takeoff' }];
@@ -243,11 +241,9 @@ describe('EstimateComponent View Tests', () => {
           itemsOrAssembliesSelections: [],
         };
         component.userAppData = userAppData;
-        const stateService = TestBed.inject(StateService);
-        const spy = spyOn(stateService, 'saveUserSettings');
 
         component.onViewMenu(MoreKeys.UnPin);
-        expect(spy).toHaveBeenCalled();
+        expect(component.userAppData.value.settings.Views.PinnedViews).toBe(PinnedViews);
       });
     });
 

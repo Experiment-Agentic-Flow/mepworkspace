@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
 import * as TakeoffActions from './shared-takeoff.actions';
 import { SharedTakeoffFacade } from './shared-takeoff.facade';
-import { SharedTakeoffState } from './shared-takeoff.reducer';
+import { sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
+  let actions$: ReplaySubject<any>;
   const initialState: SharedTakeoffState = {
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
@@ -14,13 +17,13 @@ describe('SharedTakeoffFacade', () => {
   };
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         SharedTakeoffFacade,
-        provideMockStore({
-          initialState,
-        }),
+        provideMockStore({initialState}),
+        provideMockActions(() => actions$)
       ],
     });
   });
@@ -50,7 +53,7 @@ describe('SharedTakeoffFacade', () => {
 
   describe('activeTakeoff$', () => {
     it('should emit the currently active takeoff', () => {
-      const activeTakeoff = {
+      const activeTakeoff = <any>{
         count: 1,
         length: 2,
         measureType: ItemMeasureType.Length,
@@ -75,6 +78,54 @@ describe('SharedTakeoffFacade', () => {
       subject.activeTakeoff$.subscribe((takeoff) => emits.push(takeoff));
 
       expect(emits.length).toEqual(0);
+    });
+  });
+
+  describe('takeoffStarted$', () => {
+    it('should emit when takeoff is started', () => {
+      const activeTakeoff = <any>{
+        count: 1,
+        length: 2,
+        measureType: ItemMeasureType.Length,
+      };
+
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffStarted$.subscribe((success) => emits.push(success));
+
+      actions$.next(TakeoffActions.startTakeoff(<any>{
+        catalog: Catalog.AssemblyLibrary,
+        description: "New takeoff"      
+      }));
+
+      expect(emits[0]).toEqual(activeTakeoff);
+    });
+  });
+
+  describe('cancelTakeoff', () => {
+    it('should dispatch an action to cancel takeoff', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.cancelTakeoff();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.cancelTakeoff());
+    });
+  });
+
+  describe('commitTakeoff', () => {
+    it('should dispatch an action to commit takeoff', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.commitTakeoff();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.commitTakeoff());
     });
   });
 });

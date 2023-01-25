@@ -14,7 +14,9 @@ import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRat
 LabEqDbsFacade,
 LabEqType,
 BaseRateColumn,
-UserRateColumn} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+UserRateColumn,
+MockLabEqDbDto,
+LabEqDbsFacadeStub} from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -37,7 +39,8 @@ import {
   SpreadsheetComponent,
   CommandInfo,
   UiCommonModule,
-  TextInputLogic
+  TextInputLogic,
+  SnackbarEntryMessageType
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -73,21 +76,6 @@ describe(LabEqRateTableComponent.name, () => {
       saveUserSettings: (settings: any) => {},
       updateUserSettings: (propertyPath: string, data: any) => {}
     };
-
-    const LabEqDbsFacadeStub = <any>{
-      get allTrades$() {
-        return of([]);
-      },
-      get allRateTables$() {
-        return of([]);
-      },
-      get allRateTableMembers$() {
-        return of([]);
-      },
-
-      updateRateTableMember(member: LabEqRateTableMemberDto) {}
-
-    };    
 
     const snackBarServiceStub = <any>{
       show() {},
@@ -139,7 +127,7 @@ describe(LabEqRateTableComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbsFacadeStub },
+        LabEqDbsFacadeStub.provide(),
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
@@ -173,7 +161,7 @@ describe(LabEqRateTableComponent.name, () => {
     // component.matchcase = false;
     // component.matchwholeword = false;
 
-    component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0]);
+    component.labEqRateTable = new LabEqRateTable(allLabEqRateTableDtos[0], "", LabEqType.Labor);
     component.viewInfo = new ViewInfo('', '', '', undefined, []);
     fixture.detectChanges();
   });
@@ -216,10 +204,11 @@ describe(LabEqRateTableComponent.name, () => {
 
 
   it('should loadRateTableData', () => {
+    const dbs = MockLabEqDbDto.getMockDbs();
     const trades = MockLabEqTradeDto.getMockTrades();
     const tbls = MockLabEqRateTableDto.getMockRateTables();
     const mem = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-    component.loadRateTableData("rt1", tbls, mem, trades);
+    component.loadRateTableData(tbls[0], dbs[0], tbls, mem, trades);
   });
 
   it("should ngOnDestroy", () => {
@@ -244,7 +233,7 @@ describe(LabEqRateTableComponent.name, () => {
   it("should gridCommandKeyPressed, onToolbarButton", () => {
     // spreadsheet might not exist yet due to angular setup delays
     if ( ! component.spreadsheet)
-      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
+      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined, undefined);
 
     component.queryClipboardCut();
     const kbo = {key: "X", preventDefault: () => {}};
@@ -289,11 +278,11 @@ describe(LabEqRateTableComponent.name, () => {
     labEqRateTableMemberRow.id = labEqRateTableMemberRow.id + "1";
     labEqRateTableMemberRow.code = "dummy";
     labEqRateTableMemberRow.name = "dummy";    
-    let count = labEqRateTableMemberRow.userRates.length;
+    let count = labEqRateTableMemberRow.memberUserRates.length;
 
     labEqRateTableMemberRow.getUserRate("test");
 
-    const labEqRateTable  = new LabEqRateTable (new LabEqRateTableDto());
+    const labEqRateTable  = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
     count = labEqRateTable.memberCount;
 
     labEqRateTableMemberRow.fieldChangeAllowed("name", ChangeMethod.Edit);
@@ -320,7 +309,7 @@ describe(LabEqRateTableComponent.name, () => {
 
     component.changeHistorySelectionChanged(undefined);
 
-    component.showSnackbar("hello", SnackbarEntryActionType.None)
+    component.showSnackbar("hello", SnackbarEntryMessageType.Success, SnackbarEntryActionType.None)
 
     expect(component.showSidePanel).toBeTruthy();
 

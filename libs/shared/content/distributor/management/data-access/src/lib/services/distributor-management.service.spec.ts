@@ -8,7 +8,7 @@ import {
   Distributor,
   MyDistributor,
   Paginated,
-  SearchedDistributor
+  SearchedDistributor,
 } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
@@ -16,7 +16,7 @@ import { DistributorManagementService } from './distributor-management.service';
 describe('DistributorManagementService', () => {
   let injector: TestBed;
   const config: DistributorManagementConfig = <any>{};
-  const uri = 'http://distributorsUri';
+  const uri = 'http://distributorsUri/v3';
 
   beforeEach(() => {
     const customerFacade = { customer$: of({ accountId: '1' }) };
@@ -61,7 +61,7 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors.items);
@@ -90,7 +90,7 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
       req.flush(null);
       expect(emits).toEqual([]);
       httpTestingController.verify();
@@ -102,7 +102,7 @@ describe('DistributorManagementService', () => {
 
       distributorManagementService.getMyDistributors().subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
       expect(req.request.method).toEqual('GET');
 
       httpTestingController.verify();
@@ -119,13 +119,13 @@ describe('DistributorManagementService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      expect(req.request.url).toEqual(uri + '/relationships?PageNumber=1&PageSize=100');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -144,19 +144,19 @@ describe('DistributorManagementService', () => {
       });
 
       tick(15001); // First request timeout
-      let requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      let requests = httpTestingController.match(uri + '/relationships?PageNumber=1&PageSize=100');
       expect(requests[0].cancelled).toBeTruthy();
       expect(requests[1]).toBeDefined();
 
       tick(15001); // Second request timeout
-      requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+      requests = httpTestingController.match(uri + '/relationships?PageNumber=1&PageSize=100');
       expect(requests.length).toEqual(0);
       expect(errors.length).toEqual(1);
     }));
   });
 
   describe('Search Distributors', () => {
-    const searchUri = uri + '/v3/locations?PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
+    const searchUri = uri + '/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
 
     it('should search for and return an observable list of distributors', () => {
       const dummyDistributors: Paginated<SearchedDistributor> = <any>{
@@ -176,7 +176,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = {} as any;
-      distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe((data) => {
+      distributorManagementService.searchDistributors('US', '12345', 5, ['E'], 1, 100).subscribe((data) => {
         emits = data;
       });
 
@@ -191,7 +191,7 @@ describe('DistributorManagementService', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe();
+      distributorManagementService.searchDistributors('US', '12345', 5, ['E'], 1, 100).subscribe();
 
       const req = httpTestingController.expectOne(searchUri);
       expect(req.request.method).toEqual('GET');
@@ -204,7 +204,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
-      distributorManagementService.searchDistributors('12345', 5, ['E'], 1, 100).subscribe({
+      distributorManagementService.searchDistributors('US', '12345', 5, ['E'], 1, 100).subscribe({
         error: (result) => {
           errors.push(result);
         },
@@ -234,10 +234,10 @@ describe('DistributorManagementService', () => {
         (result) => {
           emit = result;
         },
-        () => { }
+        () => {}
       );
 
-      const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);
+      const req = httpTestingController.expectOne(`${uri}/relationships/1`);
       req.flush({});
 
       httpTestingController.verify();
@@ -247,7 +247,7 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Submit Connection Request', () => {
-    const submitConnectionUri = uri + '/v3/relationships';
+    const submitConnectionUri = uri + '/relationships';
     const dummyDistributor: Distributor = <any>{
       distributorId: '1',
       name: 'Distributor one',

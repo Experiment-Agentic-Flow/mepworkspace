@@ -1,8 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace MEP.automation.settings.Pages
 {
@@ -19,20 +19,45 @@ namespace MEP.automation.settings.Pages
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
     private By _byUserSettingsStyleTab = By.XPath("//span[.='User Settings']");
-    
-    // IWebElement _byAddersRadioButton
-    private IWebElement AddersRadioButton => WebDriver.FindElement(_byAddersRadioButton);
-    private IWebElement ElevationRadioButton => WebDriver.FindElement(_byElevationRadioButton);
-    private IWebElement UserSettingsTab => WebDriver.FindElement(_byUserSettingsStyleTab);
+    private By _byPolarModeCountCheckbox = By.CssSelector(".polar-count-enabled");
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> PolarAngleRadioButton => WebDriver.FindElements(_byPolarAngleRadioButton);
 
     // Methods
-    public void ClickAddersRadioButton() => ActionsHelper.Click(AddersRadioButton);
-    public void ClickElevationRadioButton() => ActionsHelper.Click(ElevationRadioButton);
-    public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(PolarAngleRadioButton.ElementAt(index));
-    public void ClickUserSettingsTab() => ActionsHelper.Click(UserSettingsTab);
+    public void ClickAddersRadioButton() => ActionsHelper.Click(_byAddersRadioButton);
+    public void ClickElevationRadioButton() => ActionsHelper.Click(_byElevationRadioButton);
+    public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index);
+    public void ClickUserSettingsTab() => ActionsHelper.Click(_byUserSettingsStyleTab);
 
+    public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
+    {
+      bool statusCheckbox = ActionsHelper.ReturnIsElementSelectedByLocator(_byPolarModeCountCheckbox);
+
+      switch (actionCheckbox)
+      {
+        case "SelectCheckbox":
+          if (statusCheckbox == false)
+          {
+            ActionsHelper.Click(_byPolarModeCountCheckbox);
+          }
+          break;
+
+        case "DeselectCheckbox":
+          if (statusCheckbox == true)
+          {
+            ActionsHelper.Click(_byPolarModeCountCheckbox);
+          }
+
+          else if (statusCheckbox == false)
+          {
+            
+          }
+          break;
+        default:
+          Console.WriteLine("Checkbox status is invalid !!!" + actionCheckbox);
+          break;
+      }
+    }
   }
 }

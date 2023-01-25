@@ -1,7 +1,3 @@
-// import "../common/extensions/ArrayExtensions";
-// import "../common/extensions/StringExtensions";
-// import "../common/extensions/ObjectExtensions";
-
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
 import { Estimate } from "./Estimate";
 import { WbsHierarchy } from "./WbsHierarchy";
@@ -18,11 +14,10 @@ import { FieldInfo, FieldValueRec } from "@hcworkspace/ecui/utils-common";
 import { TypeId } from "./TypeId";
 import { Undefined } from "@hcworkspace/ecui/utils-common";;
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { Formula } from "@hcworkspace/ecui/twine-persist";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { isThisISOWeek } from "date-fns";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
 
@@ -66,7 +61,13 @@ export class EstimateItemBase extends EstimatingEntity {
     set takeoffUnit(value: string) { this._takeoffUnit = value; }
 
     protected _keyQuantityType: string;
-    get keyQuantityType(): string { return this._keyQuantityType; }
+    get keyQuantityType(): string { 
+        let keyQuantityType;
+        if (this.estimate && this.estimate.keyQuantityTypes){
+            keyQuantityType = this.estimate.keyQuantityTypes.find(kq => kq.id === this._keyQuantityType);
+        }
+        return keyQuantityType? keyQuantityType.name: ''; 
+    }
     set keyQuantityType(value: string) { this._keyQuantityType = value; }
 
     totalUnitCost: number;

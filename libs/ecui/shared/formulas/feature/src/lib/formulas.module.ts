@@ -7,9 +7,9 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaRowComponent } from './components/formula-row/formula-row.component';
 import { EditFormulaComponent } from './components/edit-formula/edit-formula.component';
-import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
 
 @NgModule({
   imports: [

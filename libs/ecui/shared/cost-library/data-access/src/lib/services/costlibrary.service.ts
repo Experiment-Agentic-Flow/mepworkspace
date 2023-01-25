@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/dto/costlibraries/costlibrary';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { CostLibraryConfig } from '../config/cost-library.config';
 import { LibraryDataDto } from '../models/dto/costlibraries/librarydata';

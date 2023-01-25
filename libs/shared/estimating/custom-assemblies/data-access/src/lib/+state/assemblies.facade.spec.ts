@@ -129,15 +129,6 @@ describe('AssembliesFacade', () => {
     );
   });
 
-  it('unloadFolders should dispatch a unloadFolders action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedParentId = '123456';
-
-    subject.unloadFolders(expectedParentId);
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.unloadFolders({ parentFolderId: '123456' }));
-  });
-
   it('deleteFolder should dispatch deleteFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedFolderId = '123456';
@@ -174,13 +165,6 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
-  it('getAssembly should dispatch getAssembly action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-
-    subject.getAssembly('name');
-
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getAssembly({ name: 'name' }));
-  });
 
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);

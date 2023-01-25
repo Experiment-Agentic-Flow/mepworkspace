@@ -16,8 +16,6 @@ export const loadFoldersSuccess = createAction(
 
 export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failure', props<{ error: any }>());
 
-export const unloadFolders = createAction('[Assemblies] Unload Folders', props<{ parentFolderId: string }>());
-
 export const createFolder = createAction(
   '[Assemblies] Create Folder',
   props<{ newFolderName: string; parentFolderId: string; addToState: boolean }>()
@@ -79,9 +77,6 @@ export const loadAssemblyItemsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const getAssembly = createAction('[Assemblies] GetAssembly', props<{ name: string }>());
-export const getAssemblySuccess = createAction('[Assemblies] GetAssemblySuccess');
-export const getAssemblyFailure = createAction('[Assemblies] GetAssemblyFailure', props<{ error: any }>());
 
 export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ folderId: string }>());
 export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());

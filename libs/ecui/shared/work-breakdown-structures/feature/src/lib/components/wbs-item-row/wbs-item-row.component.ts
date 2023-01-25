@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, OnDestroy, Output, EventEmitter, AfterViewChecked } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   Wbs as WbsVM,
   WbsType as WbsTypeVM,
@@ -340,7 +340,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     if (wbs.keyQuantityTypeLogic.dirty) {
-      patch.replace('keyQuantityType', wbs.keyQuantityType);
+      // convert selected value to Id
+      let keyQuantityTypeId = '';
+      if(wbs.keyQuantityType) {
+        let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt => kqt.name === wbs.keyQuantityType);
+        keyQuantityTypeId = assignedKeyQuantityType ? assignedKeyQuantityType.id : '';
+      }
+      patch.replace('keyQuantityType', keyQuantityTypeId);
     }
 
     if (patch.items.length > 0) {
@@ -558,6 +564,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     const wbsTypeLevel = this.wbsTypes[this.wbsRow.levelNumber];
     const wbsVM = new WbsVM();
+    wbsVM.id = FieldUtils.createGuidString();
     wbsVM.wbsType = wbsTypeLevel;
     wbsVM.parentWorkBreakDownId = this.wbsRow.wbs.id;
     wbsVM.parent = this.wbsRow.wbs;
@@ -566,6 +573,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
     wbsRow.editingWbsRowParent = this.wbsRow;
     wbsRow.isRowSelected = true;
+    wbsRow.isNewWbsRow = true;
     wbsRow.levelNumber = this.wbsRow.levelNumber + 1;
     this.wbsRow.children.push(wbsRow);
     this.allWbses.push(wbsRow);

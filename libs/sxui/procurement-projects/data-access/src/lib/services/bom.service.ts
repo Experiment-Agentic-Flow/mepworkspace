@@ -20,6 +20,11 @@ export class BomService {
     private store: Store<ProjectsPartialState>,
     private logsFacade: LogsFacade
   ) {}
+
+  getBom(bomId: string) {
+    return this.httpClient.get<BomModel>(`${this.config.contentProcurementManagerURI}/v2/boms/${bomId}`);
+  }
+
   getBoms(projectId: string) {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
   }

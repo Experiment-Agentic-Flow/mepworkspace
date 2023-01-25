@@ -25,8 +25,6 @@ namespace sxui_e2e.Steps.ProjectSteps
     public string DeleteProjectName = $"DeleteProject_{_timeStamp}";
     public string EditProjectName = $"EditProject_{_timeStamp}";
     public string NewEditProjectName = $"NewEditProject_{_timeStamp}";
-    public string UrlName = "projects";
-
 
     public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectDetailPage projectDetailPage, ProjectFields projectFields, ProjectHelper projectHelper, ProjectsPage projectsPage)
     {     
@@ -41,7 +39,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user creates a project")]
     public void WhenTheUserCreatesAProject()
     {
-      SetUpProject(CreateProjectName, _projectFields, UrlName);
+      SetUpProject(CreateProjectName, _projectFields);
       _projectDetailPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
     }    
@@ -58,7 +56,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user deletes all projects")]
     public void WhenTheUserDeletesAllProjects()
     {
-      SetUpProject(DeleteProjectName, _projectFields, UrlName);
+      SetUpProject(DeleteProjectName, _projectFields);
       _projectHelper.DeleteAllProjects();
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
     }
@@ -73,7 +71,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     [When(@"the user edits a project")]
     public void WhenTheUserEditsAProject()
     {      
-      SetUpProject(EditProjectName, _projectFields, UrlName);
+      SetUpProject(EditProjectName, _projectFields);
       InitializeProjectClass(1);
       _projectHelper.NavigateToProjects();
       _projectHelper.EditProject(EditProjectName, NewEditProjectName, _projectFields);
@@ -121,9 +119,9 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectFields.AccountId = projectFieldsData.AccountId;
     }
    
-    private void SetUpProject(string projectName, ProjectFields projectFields, string urlName)
+    private void SetUpProject(string projectName, ProjectFields projectFields)
     {
-      _projectHelper.CreateProject(projectName, urlName, projectFields);
+      _projectHelper.CreateProject(projectName, projectFields);
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
     }

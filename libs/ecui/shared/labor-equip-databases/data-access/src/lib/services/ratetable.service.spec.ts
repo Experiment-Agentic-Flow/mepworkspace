@@ -4,7 +4,7 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 
-import { RateTableService } from './ratetable.service';
+import { RateTableService, RateTableServiceStub } from './ratetable.service';
 
 describe('RateTableService', () => {
   let service: RateTableService;
@@ -43,8 +43,8 @@ describe('RateTableService', () => {
       rateTableId,
       tradeId,
       hidden,
-      baseRates,
-      userRates,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
       isDeleted,
       lastModified
   });
@@ -231,4 +231,13 @@ describe('RateTableService', () => {
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/ratetable/rateTableMember/getByTableId/${rateTableId}`);
   });
+
+  it('should RateTableServiceStub', () => {
+    const stub = new RateTableServiceStub();
+    const provide = RateTableServiceStub.provide();
+    provide.useFactory();
+
+    expect(stub.getAllRateTables()).toBeTruthy();
+    expect(stub.getAllRateTableMembers()).toBeTruthy();
+  });  
 });

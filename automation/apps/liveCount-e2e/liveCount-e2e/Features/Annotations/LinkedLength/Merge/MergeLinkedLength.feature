@@ -29,30 +29,28 @@ Scenario: Merge existing unlinked length into existing linked length
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeLength @invalidMerge
+@mergeLength @invalidMerge
 Scenario: Merge placed linked length annotation to unlinked manual counted point
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws one segment linked length annotation on default layer with default style
-  And the estimator draws a unlinked manual counted point
+  When the estimator draws one segment linked length annotation and a two point unlinked manual count point group on default layer with default style
   Then the estimator merges the two separate annotation groups
-  And the estimator validates the toaster message
+  And the estimator validates the toaster message for invalid annotation type merge
   
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeLength @invalidMerge
+@mergeLength @invalidMerge
 Scenario: Merge placed linked length annotation to linked manual counted point
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws one segment linked length annotation on default layer with default style
-  And the estimator draws a linked manual counted point
+  When the estimator draws one segment linked length annotation and a two point linked manual count point group on default layer with default style
   Then the estimator merges the two separate annotation groups
-  And the estimator validates the toaster message
+  And the estimator validates the toaster message for invalid annotation type merge
   
        Examples: 
     | regionIndustry | unitOfMeasure                | 
