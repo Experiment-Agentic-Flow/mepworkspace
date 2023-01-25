@@ -38,7 +38,7 @@ export class ItemLibrarySearchConfig implements ContentSearchProviderConfig {
           },
         };
 
-        this.components.resultsComponent.componentConfig.columnDefinitions.forEach((column) => {
+        this.components.resultsComponent.componentConfig.columnDefinitions.forEach((column: any) => {
           this.translocoService
             .selectTranslate(column.dataField, {}, featureScope)
             .pipe(take(1))
@@ -53,55 +53,55 @@ export class ItemLibrarySearchConfig implements ContentSearchProviderConfig {
   components = <any>{};
 
   private getGridColumns(isUKLicence: boolean, isCHLicence: boolean, selectedEstimateIndustry: string) {
-    const allColumns = <any>[
+    const allColumns = [
       {
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${featureScopeName}.catalogNumber`),
+        caption: '',
       },
       {
         dataField: 'description',
-        caption: this.translocoService.translate(`${featureScopeName}.itemDescription`),
+        caption: '',
       },
       {
         dataField: 'sizeString',
-        caption: this.translocoService.translate(`${featureScopeName}.size`),
+        caption: '',
       },
       {
         dataField: 'material',
-        caption: this.translocoService.translate(`${featureScopeName}.material`),
+        caption: '',
         allowFiltering: true,
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${featureScopeName}.itemType`),
+        caption: '',
         allowFiltering: true,
       },
       {
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${featureScopeName}.manufacturer`),
+        caption: '',
         allowFiltering: true,
       },
       {
         dataField: 'price',
-        caption: this.translocoService.translate(`${featureScopeName}.price`),
+        caption: '',
         precision: 2,
         cellTextAlign: 'right',
       },
       {
         dataField: 'labor',
-        caption: this.translocoService.translate(`${featureScopeName}.labor`),
+        caption: '',
         cellTextAlign: 'right',
         precision: 3,
       },
       {
         dataField: 'priceQuantity',
-        caption: this.translocoService.translate(`${featureScopeName}.priceUnit`),
+        caption: '',
         cellTextAlign: 'left',
       },
       {
         dataField: 'laborQuantity',
+        caption: '',
         cellTextAlign: 'left',
-        caption: this.translocoService.translate(`${featureScopeName}.laborUnit`),
       },
     ];
 

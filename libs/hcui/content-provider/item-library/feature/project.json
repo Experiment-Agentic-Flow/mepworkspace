@@ -1,15 +1,30 @@
 {
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/item-library/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/content-provider/item-library/feature//**/*.ts",
+          "libs/hcui/content-provider/item-library/feature//**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/hcui/content-provider/item-library/feature/src/test.ts",
         "tsConfig": "libs/hcui/content-provider/item-library/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-provider/item-library/feature/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/hcui-content-provider-item-library-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
     }
   },
   "tags": ["scope:hcui", "type:feature"]
