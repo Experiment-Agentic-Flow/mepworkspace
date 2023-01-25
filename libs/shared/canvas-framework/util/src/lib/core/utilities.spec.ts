@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -435,6 +435,28 @@ describe('Utilities', () => {
       Utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe('rgba(255, 190, 0, 0.8)');
+      expect(object.borderScaleFactor).toBe(3);
+    });
+
+    it('should NOT set object borderColor and borderScaleFactor properties with the values from user settings, even if toggle is active, for circles in highlighter line', () => {
+      const object = {
+        type: AnnotationsConstants.TYPE.circle,
+        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        set: jasmine.createSpy('object.set').and.callFake(function (props) {
+          return Object.assign(this, props);
+        }),
+      } as any;
+      stateService.canvasSettings$ = of({
+        showOutline: true,
+        outlineColor: 'red',
+        strokeWidth: 4,
+      } as CanvasSettings);
+      const yellowCode = 'rgba(255, 190, 0, 0.8)';
+      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+
+      Utilities.setObjectSelectionBehavior(object);
+
+      expect(object.borderColor).toBe(yellowCode);
       expect(object.borderScaleFactor).toBe(3);
     });
   });
