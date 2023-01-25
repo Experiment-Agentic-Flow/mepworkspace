@@ -114,6 +114,7 @@ describe('License Reducer', () => {
         flagsLoaded: false,
         flagsByGroupLoaded: false,
         featureFlagsData: null,
+        flagEMS4: false
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -140,6 +141,7 @@ describe('License Reducer', () => {
         flagsLoaded: false,
         flagsByGroupLoaded: false,
         featureFlagsData: null,
+        flagEMS4: false
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -256,5 +258,14 @@ describe('License Reducer', () => {
 
       expect(result).toBe(storeState);
     });
+  });
+
+  it('checkFlagAvailabilitySuccess should set flagEMS4 to action payload', () => {
+    const action = LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: true });
+
+    const newState: LicenseState = reducer(storeState, action);
+
+    expect(newState).toBeDefined();
+    expect(newState.flagEMS4).toEqual(true);
   });
 });
