@@ -533,6 +533,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[0];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          if(this.keyQuantityTypes) {
+            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
+          } 
           wbsRow.levelNumber = 1;
           result.push(wbsRow);
           this.allWbsRows.push(wbsRow);
@@ -542,6 +545,11 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
 
     return result;
+  }
+
+  getKeyQuantityTypeName(keyQuantityType: string) {
+    let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt=>kqt.id === keyQuantityType);
+    return assignedKeyQuantityType ? assignedKeyQuantityType.name : '';
   }
 
   formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
@@ -556,6 +564,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[parentWbs.levelNumber];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          if(this.keyQuantityTypes) {
+            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
+          } 
           wbsRow.levelNumber = parentWbs.levelNumber + 1;
           wbsRow.editingWbsRowParent = parentWbs;
           parentWbs.children.push(wbsRow);
