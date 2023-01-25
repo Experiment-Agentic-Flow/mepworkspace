@@ -16,7 +16,8 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables';
   styleUrls: ['./labeqdb.container.scss']
 })
 export class LabEqDatabasesContainer implements OnDestroy, OnInit {
-  databases$ = this.labEqDbsFacade.databases$;
+  //databases$ = this.labEqDbsFacade.databases$;
+  databases: LabEqDbDto[] = [];
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   databaseTable: LabEqDbTableDefinition;
@@ -40,6 +41,10 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
         });
       });
     }
+
+    this.labEqDbsFacade.databases$.subscribe(dtos => {
+      this.databases = dtos;
+    });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 

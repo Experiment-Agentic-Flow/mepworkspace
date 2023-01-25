@@ -51,7 +51,7 @@ export const capFittingName = 'cap';
 export const reducerFittingName = 'reducer';
 export const saddleFittingName = 'saddle';
 export const teeFittingName = 'tee';
-export const ductFittingName = 'duct';
+export const ductName = 'duct';
 export const ductRoundName = 'duct round';
 export const pipeName = 'pipe';
 
@@ -241,8 +241,8 @@ export enum Discipline {
  *  categories map
  */
 export const pipeCategories: Map<string, Property[]> = new Map([[pipeName, [type, nominalDiameter]]]);
-export const ductRoundCategories: Map<string, Property[]> = new Map([['duct Round', [type, nominalDiameter]]]);
-export const ductRectangularCategories: Map<string, Property[]> = new Map([[ductFittingName, [type, height, width]]]);
+export const ductRoundCategories: Map<string, Property[]> = new Map([[ductName, [type, nominalDiameter]], [ductRoundName , [type, nominalDiameter]]]);
+export const ductRectangularCategories: Map<string, Property[]> = new Map([[ductName, [type, height, width]]]);
 
 export const pipeFittingsCategories: Map<string, Property[]> = new Map([
   [elbowFittingName, [type, incomingOutgoingDiameter]],
@@ -288,6 +288,7 @@ export const ductRectangularRoundFittingsCategories: Map<string, Property[]> = n
 // till the shpae will be set correct in topaz
 export const ductRoundStabiCategories: Map<string, string> = new Map([
   [ductRoundName, 'FLOWPATH'],
+  [ductName, 'FLOWPATH'],
   [elbowFittingName, 'BEND'],
   [reducerFittingName, 'REDUCER'],
   [teeFittingName, 'TEE'],
@@ -297,7 +298,7 @@ export const ductRoundStabiCategories: Map<string, string> = new Map([
 ]);
 
 export const ductRectStabiCategories: Map<string, string> = new Map([
-  [ductFittingName, 'FLOWPATHRECT'],
+  [ductName, 'FLOWPATHRECT'],
   [elbowFittingName, 'BENDRECT'],
   [reducerFittingName, 'REDUCERRECT'],
   [teeFittingName, 'TEERECT'],
