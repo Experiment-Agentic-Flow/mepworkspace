@@ -29,21 +29,23 @@ import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../cont
   styleUrls: ["./labeq-crewfleet.component.scss"]
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input() crewOrFleet: LabEqCrewDto;
+  @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;
+
   @Input() labEqType: LabEqType;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
   breadcrumbItems: BreadcrumbItem[] = [];
 
-  @Input('breadcrumbItems') set setBreadcrumbItems(breadcrumbItems: BreadcrumbItem) {
+  @Input('breadcrumbItems') set setBreadcrumbItems(breadcrumbItems: BreadcrumbItem[]) {
     if (breadcrumbItems) {
-      this.breadcrumbItems.push(breadcrumbItems);
+      this.breadcrumbItems = breadcrumbItems;
     }
   }
 
-  
   @Output() updateCrewFleet = new EventEmitter<LabEqCrewDto>();
   @Output() selectedRateTable = new EventEmitter<any>();
+  @Output() codeUpdated = new EventEmitter<string>();
+  @Output() nameUpdated = new EventEmitter<string>();
 
   public memberRows: LabEqCrewMemberRow[] = [];
   public selectedRow: LabEqCrewMemberRow | undefined;
@@ -79,9 +81,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
   // statusbarEntryTextGetter = '2';
   defaultStatusbarEntries: ViewColumnInfo[] = [
-    {label: "Total Crew Members", fieldName:'totalCrewMembers', format: "", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Composite Rate", fieldName:'totalCrewMembers', format: "", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Crew Rate", fieldName:'totalCrewMembers', format: "", dataType: DataType.Number} as ViewColumnInfo
+    {label: "Total Crew Members", fieldName:FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
+    {label: "Total Composite Rate", fieldName:FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
+    {label: "Total Crew Rate", fieldName:FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "", dataType: DataType.Number} as ViewColumnInfo
 ];  
 
   // this is just temporary
@@ -115,6 +117,8 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   initData() {
     if (this.tradesOrPieces && this.crewOrFleet) {
+      this.crewCodeLogic.value = this.crewOrFleet.code;
+      this.crewNameLogic.value = this.crewOrFleet.name;
       this.crewOrFleet.crewMembers.forEach(member => {
         const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces);
         this.memberRows.push(memberRow);
@@ -178,6 +182,16 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   onRateTableLogicEntered() {
     this.selectedRateTable.emit();
+  }
+
+  onCrewCodeChanged() {
+    if (!this.crewCodeLogic.hasError)
+    this.codeUpdated.emit(this.crewCodeLogic.value);
+  }
+
+  onCrewNameChanged() {
+    if (!this.crewNameLogic.hasError)
+    this.nameUpdated.emit(this.crewNameLogic.value);
   }
 
   ngOnDestroy(): void {
@@ -360,10 +374,10 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   createTableColumnInfos(): SimpleColumnInfo[] {
     const columnInfos: SimpleColumnInfo[] = [];
     columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("quantity"), "", 20, DataType.Number));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("code"), "", 30, DataType.String));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("code"), "", 20, DataType.String));
     columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("name"), "", 30, DataType.String));
     columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("memberRate"), "", 20, DataType.Number));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("totalMembersRate"), "", 20, DataType.Number));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("totalMembersRate"), "", 30, DataType.Number));
 
     this.loadColumnLabels(columnInfos);
     return columnInfos;
@@ -394,8 +408,13 @@ export class LabEqCrewMemberRow {
   public id: string; // this id is only used for HTML element uniquness, it is not a record id
   public _code: string;
   public _name: string;
-  public memberRate: Number;
-  public totalMembersRate: Number;
+  public memberRate: Number = 0;
+  public totalMembersRate: Number = 0;
+
+
+  public totalCrewMembers: Number = 0;
+  public totalCompositeRate: Number = 0;
+  public totalCrewRate: Number = 0;
 
   quantityLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
 
