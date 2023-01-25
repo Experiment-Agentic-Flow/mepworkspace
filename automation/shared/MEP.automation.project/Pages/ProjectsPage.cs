@@ -37,7 +37,6 @@ namespace MEP.automation.project.Pages
    
     public void ClickCreateProjectButton()
     {
-      WaitHelper.WaitUntilUrlContains("projects");
       WaitUntilBigBlueSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateButton);
       ActionsHelper.Click(_byCreateButton);

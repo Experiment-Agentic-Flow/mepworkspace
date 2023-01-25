@@ -1,6 +1,6 @@
 import { ConversionUnitKey, Cost, CostDto, CostItemFlags, CostLibraryItemService, Item, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ColumnInfo, DataType, FieldPath, nameof, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';

@@ -1,4 +1,4 @@
-<div class="contacts-view-container" fxFlexFill fxLayout="column" *transloco="let t; read: 'contacts'">
+<div class="contacts-view-container fx-flex-fill fx-layout-column" *transloco="let t; read: 'contacts'">
   <div>
     <mep-contacts-panel
       #contactsPanel
@@ -17,7 +17,7 @@
     </mep-contacts-panel>
   </div>
 
-  <div fxFlexFill id="contactsComponent" *ngIf="hasContacts; else showNoItems">
+  <div class='fx-flex-fill' id="contactsComponent" *ngIf="hasContacts; else showNoItems">
     <div class="contacts-container mep-grid mep-grid-list">
       <mep-grid id="gridContacts" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
     </div>

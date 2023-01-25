@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemBatchDeleteRequest, EstimateItemDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { EstimatesConfig } from '../config/estimate.config';
 
 @Injectable({
@@ -44,6 +44,10 @@ export class EstimateItemService {
 
   getByEstimateId(estimateId: string):Observable<any>{
     return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}`, { headers: this.getHeaders })
+  }
+
+  canUnlinkAnnotation(estimateId: string, annotationId: string):Observable<boolean>{
+    return this.client.get<boolean>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}/${annotationId}`, { headers: this.getHeaders })
   }
 
   private get getHeaders(): HttpHeaders {

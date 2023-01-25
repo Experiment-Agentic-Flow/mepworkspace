@@ -169,30 +169,29 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CalibrateScale
     _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
   }
 
-  private void DrawBasicPolygonWorkspaceOnCustomLayerStyleWithCalibratedScale()
-  {
-      int[] xyCoords1 = {
-        xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
-        xy1200CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
-        xy1200CanvasCoordinates.xCoord, xy700CanvasCoordinates.yCoord,
-        xy500CanvasCoordinates.xCoord, xy700CanvasCoordinates.yCoord
-      };
-      int[] xyCoords2 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-    _waitHelper.WaitUntilUrlContains("settings");
-    _settingsStyleHelper.CreateNewStyleWithParameters();
-    _headerPage.ClickGoBackLink();
-    _waitHelper.WaitUntilUrlContains("drawings");
-    _leftHandNavigationPanelPage.ClickTakeoffLink();
-    _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-    _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-    _canvasLayerHelper.SelectLayerByNameFromDropdown();
-    _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords1);
-    _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
+    private void DrawBasicPolygonWorkspaceOnCustomLayerStyleWithCalibratedScale()
+    {
+        int[] xyCoords1 = {
+          xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+          xy1200CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+          xy1200CanvasCoordinates.xCoord, xy700CanvasCoordinates.yCoord,
+          xy500CanvasCoordinates.xCoord, xy700CanvasCoordinates.yCoord
+        };
+        int[] xyCoords2 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
+        _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _settingsStyleHelper.CreateNewStyleWithParameters();
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords1);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
+    }
+
   }
-
-
-}
 }

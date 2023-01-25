@@ -5,7 +5,7 @@ import {
   HoverPanelComponent,
   StateService as CanvasStateService,
   ToolsProvider,
-  ToolsService,
+  ToolsService
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -16,14 +16,14 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
+  TOOL_CATEGORY
 } from '@hcworkspace/shared/canvas-framework/model';
 import {
   ActiveCanvasService,
   CanvasManager,
   NextTakeoff,
   SaveWorkspaceCallbackData,
-  TOOLS,
+  TOOLS
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -35,18 +35,18 @@ import {
   AnnotationGroupSaveObject,
   defaultKnownLength,
   DetachedMessage,
-  MeasurementReportRequest,
+  MeasurementReportRequest
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationsConstants,
-  AnnotationSerializer,
+  AnnotationSerializer
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
-  AutoCountSidePanelComponent,
+  AutoCountSidePanelComponent
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -54,21 +54,21 @@ import {
   PatternSearchArea,
   ResultsToDraw,
   SearchResult,
-  SecondarySearchArea,
+  SecondarySearchArea
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
+  DxTemplateTestDoubleDirective
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -103,7 +103,7 @@ import { AnnotationFiltersService } from '../../services/annotation-filters.serv
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
-  NotifyHandlerOptions,
+  NotifyHandlerOptions
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
@@ -709,6 +709,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.startSubscriptions();
 
       expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onCompareDrawingClicked', () => {
+    it('Should call showDrawingCompareDrawingListDialog', () => {
+      spyOn(component, 'showDrawingCompareDrawingListDialog');
+      component.onCompareDrawingClicked();
+
+      expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
     });
   });
 
@@ -1506,11 +1515,26 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
         });
       });
+      describe('canvasDrawingCompare command', () => {
+        it('should open the drawing compare drawing list modal if command is canvasDrawingCompare and isSaveOverlaysFeatureEnabled is false ', () => {
+          spyOn(component, 'showDrawingCompareDrawingListDialog');
+          component.isSaveOverlaysFeatureEnabled = false;
 
-      it('should open the drawing compare if command is canvasDrawingCompare', () => {
-        spyOn(component, 'showDrawingCompare');
-        component.onToolSelected(toolsProvider['drawingCompare']);
-        expect(component.showDrawingCompare).toHaveBeenCalled();
+          component.onToolSelected(toolsProvider['drawingCompare']);
+
+          expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
+        });
+
+        it('should open the drawing compare slider panel if command is canvasDrawingCompare and isSaveOverlaysFeatureEnabled is true ', () => {
+          spyOn(component, 'showDrawingCompareDrawingListDialog');
+          component.isSaveOverlaysFeatureEnabled = true;
+          component.isDrawingComparePanelOpen = false;
+
+          component.onToolSelected(toolsProvider['drawingCompare']);
+
+          expect(component.showDrawingCompareDrawingListDialog).not.toHaveBeenCalled();
+          expect(component.isDrawingComparePanelOpen).toEqual(true);
+        });
       });
 
       it('should reset the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
@@ -1637,8 +1661,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' }, ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' } },
-          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' }
+          drawings: {
+            ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
+            ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
+          },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
         };
 
         component.ngOnInit();
@@ -1888,44 +1915,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-    describe('showDrawingCompare() with TruEst_LC_SaveOverlays on', () => {
-      beforeEach(() => {
-        stateService.featureSaveOverlays$ = of(true);
-      });
-
-      it('should open the drawing compare side panel', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-
-        component.isDrawingCompareListDialogVisible = false;
-        component.isDrawingComparePanelOpen = false;
-        fixture.detectChanges();
-
-        component.showDrawingCompare();
-
-        expect(component.isDrawingCompareListDialogVisible).toBe(false);
-        expect(component.isDrawingComparePanelOpen).toBe(true);
-      });
-    });
-
-    describe('showDrawingCompare() with TruEst_LC_SaveOverlays off', () => {
-      beforeEach(() => {
-        stateService.featureSaveOverlays$ = of(false);
-      });
-
+    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
         spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
 
-        component.showDrawingCompare();
+        component.showDrawingCompareDrawingListDialog();
 
         expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
 
-      it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations', () => {
+      it('should open the popup and set the list of drawings for drawing compare after fetching drawings with annotations and close the drawing compare slider panel if open', () => {
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
         drawingsFacade.allDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
@@ -1935,16 +1936,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
-        component.isDrawingComparePanelOpen = false;
+        component.isDrawingComparePanelOpen = true;
         component.drawingCompareList = [];
 
-        component.showDrawingCompare();
+        component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
         expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.drawingCompareList.length).toBe(2);
         expect(component.drawingCompareList.find((d) => d.id === 'a1')).toBeFalsy();
+        expect(component.isDrawingComparePanelOpen).toBe(false);
       });
 
       it('should set the list of drawings for drawing compare to [] if allDrawings is falsy', () => {
@@ -1953,7 +1955,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.selectedEstimateId = 'est1';
         component.drawingCompareList = <any>[{ id: 'a1', isDigitalDrawing: true }];
 
-        component.showDrawingCompare();
+        component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.drawingCompareList.length).toBe(0);
@@ -1972,7 +1974,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isDrawingComparePanelOpen = false;
         component.drawingCompareList = [];
 
-        component.showDrawingCompare();
+        component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
 
         expect(component.isDrawingCompareListDialogVisible).toBe(false);
@@ -1991,6 +1993,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.cancelDrawingCompareDialog();
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
+      expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
 
     it('should start comparison of drawings', fakeAsync(() => {

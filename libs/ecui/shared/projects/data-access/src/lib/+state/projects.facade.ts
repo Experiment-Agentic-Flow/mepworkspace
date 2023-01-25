@@ -17,7 +17,7 @@ import {
   GetFolderItems
 } from './projects.actions';
 import { UpdateItemDesc } from '../models/dto/project';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Injectable()
 export class ProjectsFacade {

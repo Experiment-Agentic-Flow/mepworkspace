@@ -28,15 +28,15 @@ Scenario: Draw a 5 point linked manual count annotation using custom layer and c
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @linkedManualCountDrawPolarMode
+@LinkedManualCountDrawPolarMode
 Scenario: Draw a 5 point linked manual count annotation with active polar mode using default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  And the estimator sets polarAngle and activates it on canvas
-  When the estimator draws a five point linked manual count annotation on default layer with default style  
-  And the estimator selects the annotation
-  Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel   
+  When the estimator activates polar mode then draws a five point linked manual count annotation on default layer with default style 
+  And the estimator selects the linked manual count annotation drawn with polar mode
+  Then the estimator validates the linked five point manual count group on default layer and style via the Annotation Properties Side Panel
+  And the estimator brings the polar mode checkbox to default state
         Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
