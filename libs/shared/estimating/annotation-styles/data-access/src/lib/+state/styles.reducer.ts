@@ -50,7 +50,7 @@ const stylesReducer = createReducer(
   initialState,
   on(stylesActions.loadStylesSuccess, (state, action) => {
     const existingDefaultStyle = action.payload.find(
-      (style) => style.name.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
+      (style) => style.name?.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
     );
     const allStyles = !existingDefaultStyle ? [defaultStyle, ...action.payload] : [...action.payload];
 
