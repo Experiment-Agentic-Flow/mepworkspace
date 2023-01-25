@@ -7,7 +7,7 @@ import { EType } from '../enums/eType';
 import { Manufacturer } from '../models/manufacturer';
 
 export interface IContentService {
-  getManufacturersAndProductLines(discipline: string, fitting: string, shape:string): Observable<Array<Manufacturer>>;
+  getManufacturersAndProductLines(discipline: string, fittings: string[], shape:string): Observable<Array<Manufacturer>>;
   getCollectionList(fitting: string, discipline: string, stabiCatgeory: string, productLine: string): Observable<any>;
   getProductById(id: string): Observable<any>;
   getProductLineById(id: string): Observable<any>;

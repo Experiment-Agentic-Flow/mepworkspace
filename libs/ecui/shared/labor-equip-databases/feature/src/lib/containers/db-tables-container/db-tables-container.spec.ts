@@ -31,6 +31,20 @@ describe(LabEqDatabaseTablesContainer.name, () => {
         get databases$() {
             return of([]);
         },
+
+        get allTrades$() {
+          return of([]);
+        },
+      
+        get allCrews$() {
+        return of([]);
+        },
+    
+        get allRateTables$() {
+          return of([]);
+        },    
+
+
         get selectedDbId$() {
             return of('test-id');
         },

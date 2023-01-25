@@ -8,13 +8,13 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
-import {  saddleFittingName, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
+import {  Discipline, ductRoundCategories, RoundShape, saddleFittingName, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
@@ -171,8 +171,18 @@ export class ElementSelectorEffects {
         if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
           return of(noContentAction);
         }
+
+        let fittings = [storeFilters.fitting];
+        if (
+          storeFilters.discipline.toLocaleLowerCase() !== Discipline.Piping.toLocaleLowerCase() &&
+          UserConfig.OpenMode === OpenMode.ForFlowpaths &&
+          storeFilters.shape.name.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
+        ) {
+          fittings = [...ductRoundCategories.keys()];
+        }
+
         return this.contentService
-          .getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting, storeFilters.shape.name)
+          .getManufacturersAndProductLines(storeFilters.discipline, fittings, storeFilters.shape.name)
           .pipe(
             map((manufacturerQueryResult) => {
               return manufacturerQueryResult && manufacturerQueryResult.length !== 0

@@ -140,6 +140,10 @@ export class ProfileComponent implements OnInit {
   }
 
   public async profileSave() {
+    if(!this.isDirty()){
+      this.close();
+      return;
+    }
     const userObj = new UserInformationWrapper();
     userObj.data = [];
     userObj.data.push(new UserInformationModel(this.profileForm.value.jobTitle, this.profileForm.value.phoneNumber));
@@ -150,7 +154,7 @@ export class ProfileComponent implements OnInit {
       () => {
         this.user.jobTitle = this.profileForm.value.jobTitle;
         this.user.phoneNumber = this.profileForm.value.phoneNumber;
-        this.closeEvent.emit();
+        this.close();
       }
     );
   }

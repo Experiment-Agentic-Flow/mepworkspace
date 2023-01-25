@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { DebugElement, DebugNode } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Observable, of } from 'rxjs';
+import { JsonPatch } from '../services/crud-service/CrudService';
 
 // Or use TS extension methods
 export class TestHelper {

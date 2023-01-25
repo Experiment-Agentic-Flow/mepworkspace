@@ -174,6 +174,7 @@ describe(ListManagerComponent.name, () => {
     list2.dispatchEvent(event);
     fixture.detectChanges();
     expect(component.mappedItems[0]).toBe("one");
+    expect(component.mappedItems[0]).toBe(component.availableItems[component.selectedItemList2]);
 
     event = new KeyboardEvent('keydown', {key: 'ArrowDown'});
     list2.dispatchEvent(event);

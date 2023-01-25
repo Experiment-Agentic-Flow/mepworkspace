@@ -1,4 +1,5 @@
 import { CreateOrderLineViewModel } from "./create-order-line-view.model";
+import { ErpSync } from "./erp-sync.model";
 
 export interface CreateOrdersRequest {
     projectId: string;
@@ -6,4 +7,6 @@ export interface CreateOrdersRequest {
     bomId: string;
     bomName: string;
     items: CreateOrderLineViewModel[]
+    erpSync: ErpSync,
+    applicationName: string
 }
