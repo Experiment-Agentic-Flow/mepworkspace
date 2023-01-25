@@ -75,30 +75,44 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
-
+  /**
+   * Determine if alert in progress is an ad type.
+   *
+   * @readonly
+   * @memberof AlertSetupComponent
+   */
   public get adSelection(): boolean {
     return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADCLICKS] ||
     this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADIMPRESSIONS];
   }
 
+  /**
+   *Determine if alert in progress is a search type.
+   *
+   * @readonly
+   * @memberof AlertSetupComponent
+   */
   public get searchSelection(): boolean {
     return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.SEARCH];
   }
 
+  /**
+   *Determine if alert in progress is a count type.
+   *
+   * @readonly
+   * @memberof AlertSetupComponent
+   */
   public get triggerIsCount(): boolean {
     return this.alertForm.value.triggerSelection === AlertTrigger[AlertTrigger.COUNT];
   }
 
-  public get filterInfoText(): string {
-    if(this.adSelection){
-        return 'Which advertisement(s) do you want to include in each notification report?';
-      }
-    else {
-      return null;
-    }
-  }
-
-  public get catalogsSelected() {
+  /**
+   * Number of catalogs selected for summary step.
+   *
+   * @readonly
+   * @memberof AlertSetupComponent
+   */
+  public get catalogsSelected(): string {
     if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
       return 'all';
     }
@@ -107,13 +121,20 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
   }
 
-  public get statesSelected() {
+  /**
+   * List of states selected for summary step.
+   *
+   * @readonly
+   * @memberof AlertSetupComponent
+   */
+  public get statesSelected(): string {
     let states = '';
     const stateCount = this.selectedStates.length;
     if (this.regionalSelectAll || stateCount === this.regionSelect.length){
       return 'All';
     }
     let i = 0;
+    //list first 5
     for(; i < 4; i++){
       if(i < stateCount - 1){
          states += this.selectedStates[i].stateName + ', ';
@@ -123,12 +144,19 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       }
     }
     states += this.selectedStates[i].stateName;
+    // Count of states not listed
     if(stateCount > 5){
       states += (', ' + (stateCount - 5).toString() + ' more');
     }
     return states;
   }
 
+  /**
+   * Number of counties selected for summary step.
+   *
+   * @readonly
+   * @memberof AlertSetupComponent
+   */
   public get countiesSelected() {
     if (this.regionalSelectAll){
       return 'All';
@@ -143,7 +171,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return count;
   }
 
-  public formatCountyCard(item){
+  /**
+   * Formatting for the selected counties in the box.
+   *
+   * @param item
+   * @memberof AlertSetupComponent
+   */
+  public formatCountyCard(item): string{
     if(item.counties !== undefined){
       return item.stateName + ' - All Counties';
     }
@@ -151,17 +185,19 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return item.stateCode + ' - ' + item.countyName;
     }
   }
+
   public formatDate(inputDate: string){
     const date = moment(inputDate).utcOffset(0);
     const local = date.local();
     return local.format('MM/DD/yyyy');
   }
 
-
   ngOnInit(): void {
+    // initial population of email dropdown
     this.userEmail = this.stateService.currentUser.email;
     this.emails = [this.userEmail];
     let emailSharing;
+    // FOR EDITING
     if(this.alert.emailSharing !== undefined){
       emailSharing = [];
       if(this.alert.emailSharing !== null) {
@@ -170,6 +206,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         });
       }
     }
+    //create form
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
@@ -192,7 +229,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
          [Validators.required, this.dateValidator(1)]),
       alertsEmailSharing: new FormControl(emailSharing !== undefined?  emailSharing: [this.userEmail])
     });
-
+    //initial population of existing trigger selection and date range
     if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['start'].disable();
       this.alertForm.get('start').patchValue([null, null]);
@@ -203,13 +240,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       this.dateRangeRequired = true;
       this.alertForm.controls['start'].enable();
     }
-
+    // FOR EDITING
     if (this.alert.trigger !== AlertTrigger.COUNT){
       this.alertForm.controls['triggerCount'].disable();
     }
     if(this.alert.trigger !== undefined){
+      //setting date values based on existing trigger
       this.onTriggerFreqChange(AlertTrigger[this.alert.trigger]);
     }
+
     this.onChanges();
   }
 
@@ -231,7 +270,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }));
   }
 
-  commoditiesToCatalogs(){
+  /**
+   * Convert list of catalogs from the exisitng alert to the format used in the dropdown.
+   * FOR EDITING
+   *
+   * @memberof AlertSetupComponent
+   */
+  commoditiesToCatalogs(): CatalogViewModel[]{
     const selectedCatalogs: CatalogViewModel[] = [];
     this.alert.commodities.forEach((x) => {
       x.catalogKeys.forEach((y) => {
@@ -245,9 +290,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return selectedCatalogs;
   }
 
+  /**
+   * Convert selected regions from existing alert into the format used in the dropdown.
+   * FOR EDITING
+   *
+   * @memberof AlertSetupComponent
+   */
   regionalFiltersForForm(){
     let existingCounties = [];
-    console.log(this.alert.regionalFilters);
+    // setting to empty strings allows "All Selected" card to show without any selection.
     this.alertForm.patchValue({
       states: [''],
       counties: ['']
@@ -272,27 +323,37 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
+      // summary step
       this.alertForm.disable();
     }
     else{
       this.alertForm.enable();
     }
-    if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
-      this.alertForm.controls['triggerCount'].disable();
-      this.alertForm.get('triggerCount').patchValue(null);
+    // setting trigger and monitor
+    if(nextstep === 1){
+      //non-count
+      if(this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
+        this.alertForm.controls['triggerCount'].disable();
+        this.alertForm.get('triggerCount').patchValue(null);
+      }
+      if(!this.dateRangeRequired) {
+        this.alertForm.controls['start'].disable();
+      }
     }
-    if(nextstep === 1 && !this.dateRangeRequired) {
-      this.alertForm.controls['start'].disable();
-    }
+    //setting filters
     if(nextstep === 2){
       const monitor = this.alertForm.get('monitorSelection').value;
+      // Load ad list
       if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
-        this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-          this.adList = response? response.data : [];
-          this.noAds = response? false : true;
-        },
-        (err) => this.errorService.navigateToErrorPage()));
+        if(this.adList === undefined){
+          this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+            this.adList = response? response.data : [];
+            this.noAds = response? false : true;
+          },
+          (err) => this.errorService.navigateToErrorPage()));
+        }
       }
+      // or load search filters.
       else if(monitor === AlertMonitor[AlertMonitor.SEARCH]){
         if(!this.filtersLoaded){
           this.stateService.showModalProgress('Getting Filters...');
@@ -309,9 +370,11 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
             });
             this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
             this.filtersLoaded = true;
+            // hideCatalogs is the full list, won't be shown
             this.hideCatalogs = this.catalogNumberSelect;
             this.loadInitialCatalogBuffer();
             this.stateService.hideModalProgress();
+            // FOR EDITING
             if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
               if(this.alert.commodities.length === 0){
                 this.selectAllCatalogs();
@@ -322,27 +385,33 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
                 });
               }
             }
+            // Regions
+            this.subscriptions.push(this.filtersService.getRegions().subscribe(
+              (regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
+              this.regionSelect = (regionResponse && regionResponse.data)? regionResponse.data : [];
+              // Sort alphabetical
+              this.regionSelect.sort((a, b) => a.stateName > b.stateName ? 1 : -1);
+              this.regionSelect.forEach(element => {
+                element.counties.sort((a, b) => a.countyName > b.countyName ? 1 : -1);
+              });
+              // FOR EDITING
+              if(this.alert.regionalFilters && this.alertForm.value.states.length === 0){
+                if(this.alert.regionalFilters.length === 0){
+                  this.selectAllStates();
+                }
+                else{
+                  this.regionalFiltersForForm();
+                }
+              }
+              else{
+                this.selectAllStates();
+              }
+              this.stateService.hideModalProgress();
+            }));
         },
         (err) => {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
-        }));
-
-        // Regions
-        this.subscriptions.push(this.filtersService.getRegions().subscribe((response: ResponseModel<RegionalFiltersViewModel[]>) => {
-          this.regionSelect = (response && response.data)? response.data : [];
-          this.regionSelect.sort((a, b) => a.stateName > b.stateName ? 1 : -1);
-          this.regionSelect.forEach(element => {
-            element.counties.sort((a, b) => a.countyName > b.countyName ? 1 : -1);
-          });
-          if(this.alert.regionalFilters && this.alertForm.value.states.length === 0){
-            if(this.alert.regionalFilters.length === 0){
-              this.selectAllStates();
-            }
-            else{
-              this.regionalFiltersForForm();
-            }
-          }
         }));
         }
       }
@@ -810,10 +879,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
   selectAllCatalogs() {
     const largeListThreshhold = 100000;
+    // Showing large selections in the dropdown causes lag and crashes.
     if(this.catalogNumberSelect.length > largeListThreshhold){
       this.largeSelectAll = true;
       this.catalogNumberBuffer = [];
       this.catalogNumberSelect = [];
+      // setting to empty strings allows "All Selected" card to show without any selection.
       this.alertForm.patchValue({
         catalogNumbers: ['']
       });
@@ -827,6 +898,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
   removeCatalog() {
     if(this.largeSelectAll){
+      // setting to empty strings allows "All Selected" card to show without any selection.
       this.alertForm.patchValue({
         catalogNumbers: ['']
       });
@@ -869,6 +941,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   selectAllStates(){
     this.regionalSelectAll = true;
     this.selectedStates = [];
+    // setting to empty strings allows "All Selected" card to show without any selection.
     this.alertForm.patchValue(
       {
         states: [''],
