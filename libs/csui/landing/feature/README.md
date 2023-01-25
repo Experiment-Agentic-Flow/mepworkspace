@@ -9,4 +9,4 @@ This library was generated with [Nx](https://nx.dev).
 
 ## User Interface
 
-![Current state of csui-landing-feature](src/lib/assets/images/MEPCSF-285-landing-state.png)
+![Current state of csui-landing-feature](src/lib/assets/images/landing-page.png)
