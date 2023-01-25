@@ -22,7 +22,6 @@ export interface IFeatureToggle {
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_PolygonWorkspace: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
@@ -103,7 +102,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_PolygonWorkspace: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
@@ -191,7 +189,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_PolarMode: false,
   TruEst_LC_SymbolPoints: false,
-  TruEst_LC_PolygonWorkspace: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
   TruEst_LC_AnnotationProperties: false,
