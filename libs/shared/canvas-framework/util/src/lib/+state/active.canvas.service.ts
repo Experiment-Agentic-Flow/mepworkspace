@@ -54,6 +54,9 @@ export class ActiveCanvasService {
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
 
+  private drawingCompareModeSubject = new BehaviorSubject<boolean>(false);
+  drawingCompareMode$ = this.drawingCompareModeSubject.asObservable();
+
   private pointTextSubject = new BehaviorSubject<boolean>(false);
   pointText$ = this.pointTextSubject.asObservable();
 
@@ -129,6 +132,10 @@ export class ActiveCanvasService {
 
   setPolarMode(state: boolean) {
     this.polarModeSubject.next(state);
+  }
+
+  setDrawingCompareMode(state: boolean) {
+    this.drawingCompareModeSubject.next(state);
   }
 
   setPointText(state: boolean) {

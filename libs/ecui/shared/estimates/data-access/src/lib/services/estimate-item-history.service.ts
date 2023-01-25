@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

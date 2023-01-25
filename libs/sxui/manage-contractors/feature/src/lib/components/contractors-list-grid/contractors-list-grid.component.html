@@ -1,0 +1,39 @@
+<div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+  <dx-drawer
+    openedStateMode="overlap"
+    position="right"
+    revealMode="slide"
+    template="template"
+    [(opened)]="isDrawerOpen"
+    height="calc(100vh - 40px)"
+    [closeOnOutsideClick]="true"
+    [shading]="true"
+    id="relationship-side-drawer"
+  >
+    <div
+      *dxTemplate="let data of 'template'"
+      class="side-drawer-template"
+    >
+      <div *ngIf="isDrawerOpen">
+        <div fxLayout="row" fxLayoutGap="13px" class="side-drawer-header">
+          <div fxFlex="85" fxLayoutAlign="start">
+            <span class="header">
+              {{ t('relationshipDetails') }}
+            </span>
+          </div>
+          <div fxFlex="15" fxLayoutAlign="end">
+            <a class="close-icon" (click)="isDrawerOpen = false"><img src="/assets/images/close.svg" /></a>
+          </div>
+        </div>
+        <mep-sxui-contractors-relationship-details [rowData]="clickedRowData"></mep-sxui-contractors-relationship-details>
+      </div>
+    </div>
+    <div class="list-count">
+      {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
+    </div>
+    <div id="contractors-list-container" class="mep-grid mep-grid-list" *transloco="'manageContractors'">
+      <mep-grid id="contractors-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+    </div>
+  </dx-drawer>
+</div>
+

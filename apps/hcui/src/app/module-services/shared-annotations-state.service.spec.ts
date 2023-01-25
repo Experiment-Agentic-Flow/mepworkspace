@@ -825,20 +825,6 @@ describe('SharedAnnotationStateService', () => {
     expect(emit[0]).toEqual(estimate);
   });
 
-  it('should set selectedEstimateMeasurementSystem$ with the selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
-    const measurementSystem: MeasurementSystem = MeasurementSystem.MetricScale;
-
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(measurementSystem);
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emit = [];
-    subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(measurementSystem);
-  });
-
   it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.currentAdderOrElevationValue$ = of(456);

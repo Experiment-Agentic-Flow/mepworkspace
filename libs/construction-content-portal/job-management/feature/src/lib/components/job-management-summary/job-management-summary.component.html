@@ -1,0 +1,170 @@
+<div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
+    <form #jmsForm="ngForm" novalidate>
+      <div class="container">
+        <div class="job-management-header d-flex">
+            <h3 class="job-management-header-name">{{t('title')}}</h3>
+            <div class="job-management-header-search-filter">
+                <div class="form-group">
+                    <input class="form-control" id="Input1" placeholder="Search...">
+                </div>
+            </div>
+            <div class="job-management-header-btns ml-auto">
+                <button type="button" [disabled]="!jmsForm.form.dirty" class="btn btn-primary">{{t('save')}}</button>
+                <button type="submit" class="btn btn-primary">{{t('createJob')}}</button>
+            </div>
+        </div>
+        <table class="table table-bordered">
+          <thead class="bg-gray-light">
+            <tr>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('jobName')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div class="dropdown">
+                        <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
+                        <mep-ccui-job-management-filter [filterItems]="propertyGroupList" [filterTitle]="'Property Group'"></mep-ccui-job-management-filter>
+                      </div>
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('name')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('name')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('mfrName')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div class="dropdown">
+                        <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
+                        <mep-ccui-job-management-filter [filterTitle]="'Manufacturer Name'"></mep-ccui-job-management-filter>
+                      </div>
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('mfrName')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('mfrName')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('status')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div class="dropdown">
+                        <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
+                        <mep-ccui-job-management-filter [filterItems]="statusList" [filterTitle]="'Status'"></mep-ccui-job-management-filter>
+                      </div>
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('status')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('status')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('priority')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div class="dropdown">
+                        <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
+                        <mep-ccui-job-management-filter [filterItems]="prioritiesList" [filterTitle]="'Priority'"></mep-ccui-job-management-filter>
+                      </div>
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('priority')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('priority')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('assignee')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div class="dropdown">
+                        <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
+                        <mep-ccui-job-management-filter [filterItems]="assigneeList" [filterTitle]="'Assignee'"></mep-ccui-job-management-filter>
+                      </div>
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('assignee')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('assignee')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="d-flex flex-row">
+                  <div>{{t('uploadedDate')}}</div>
+                  <div class="ml-auto">
+                    <div class="d-flex">
+                      <div class="dropdown">
+                        <i class="modus-icons" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">filter</i>
+                        <mep-ccui-job-management-filter [filterTitle]="'Last Updated'"></mep-ccui-job-management-filter>
+                      </div>
+                      <div *ngIf="getSorting === 'asc'"><i class="modus-icons" (click)="sortOn('lastUpdated')">sort_alpha_up</i></div>
+                      <div *ngIf="getSorting === 'desc'"><i class="modus-icons" (click)="sortOn('lastUpdated')">sort_alpha_down</i></div>
+                    </div>
+                  </div>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody *ngFor="let job of sortJobMangement$ | async; let i = index">
+            <tr>
+              <td class="td1">
+                <div class="d-flex">
+                  <div class="job-title">
+                    {{job.name}}
+                </div>
+                <div class="ml-auto">
+                  <i class="modus-icons" (click)="subJobDropdown(job)">chevron_down_thick</i>
+                </div>
+                </div>
+              </td>
+              <td class="td2">{{job.mfrName}}</td>
+              <td class="td3">{{job.status}}</td>
+              <td class="td4">
+                <ng-select
+                  class="form-group"
+                  id="priority"
+                  [items]="prioritiesList"
+                  [(ngModel)]="job.priority"
+                  #priority="ngModel"
+                  name="priority-{{job.priority}}"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                  >
+                </ng-select>
+              </td>
+              <td class="td5">
+                <ng-select
+                  class="form-group"
+                  id="assignee"
+                  bindLabel="name"
+                  [items]="assigneeList"
+                  [(ngModel)]="job.assignee"
+                  #assignee="ngModel"
+                  name="assignee-{{job.assignee}}"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="false"
+                >
+                </ng-select>
+              </td>
+              <td class="td6">{{job.lastUpdated | date: 'M/d/yy'}}</td>
+            </tr>
+            <ng-container *ngIf="job.hasSubJobs">
+              <tr class="expandable-rows" *ngFor="let subJob of job.subJob">
+                <td class="td1"><a>{{subJob.name}}</a>
+                <td class="td2">{{subJob.mfr}}</td>
+                <td class="td3">{{subJob.status}}</td>
+                <td class="td4">{{subJob.priority}}</td>
+                <td class="td5">{{subJob.assignee}}</td>
+                <td class="td6">{{subJob.lastUpdated | date: 'M/d/yy'}}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </form>
+</div>

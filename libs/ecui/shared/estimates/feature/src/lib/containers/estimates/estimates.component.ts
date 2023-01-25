@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { map, first, filter, withLatestFrom } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   MEPEstimateDto,
@@ -49,7 +49,7 @@ import { SortingColumnHeadersLogic } from 'libs/ecui/ui-common/src/lib/component
 import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
-import { BreadcrumbItem, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, KeyboardEventKey, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 class DuplicatingEstimate {
@@ -124,12 +124,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   copyOfTemplate: "";
   copyCountOfTemplate: "";
   estimateIndex: number;
+  showTitleInTitleBar = true;
 
   constructor(
     authFacade: MepAuthenticateFacade,
     readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly snackbarService: SnackbarService,
+    private titleBarService: TitleBarService,
     private readonly translation: TranslocoService,
     // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
@@ -146,8 +148,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.columnHeadersLogic.addSort(FieldPath.nameof<MEPEstimateDto>('modifiedDate'), DataType.String, true);
 
     this.languageChanged();
+    this.setupTitleBarItem();
 
     authFacade.userName$.subscribe((data) => (this.userName = data));
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("estimates.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
   }
 
   ngOnInit() {
@@ -383,7 +394,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.disableMoveItem();
 
     let bc = this.breadcrumbItems.firstOrDefault((bc) => bc.isRouteItem && bc.route == '/projects');
-    if (bc) bc.label = this.translation.translate('projects.project.breadcrumbTitle');
+    if (bc) 
+      bc.label = this.translation.translate('projects.project.breadcrumbTitle');
+
+    this.setupTitleBarItem()      
   }
 
   private disableMoveItem() {
@@ -398,6 +412,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.estimatesFacade.clearUpdatedEstimate();
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
+    this.titleBarService.clear();
   }
 
   init(estimates: MEPEstimateDto[]) {

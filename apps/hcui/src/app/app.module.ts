@@ -1,3 +1,4 @@
+import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -326,6 +327,7 @@ import {
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { assembliesConfig } from './module-configs/assemblies.config';
+import  {assembliesFeatureConfig} from './module-configs/assemblies-feature.config';
 import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssembliesStateService } from './module-services/assemblies-state.service';
@@ -494,7 +496,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
-    HcuiItemManagerFeatureModule,
+    HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
     HcuiLegacyLuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
@@ -582,7 +584,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedAssembliesFeatureModule,
+    SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
   ],

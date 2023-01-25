@@ -218,7 +218,7 @@
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
-    "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "title": "Cost Libraries and System Tables",
     "costLibraries": {
       "title": "Cost Libraries",
       "addButton": "Add Cost Library",
@@ -242,7 +242,7 @@
       }
     },
     "systemLevelTables": {
-      "title": "SYSTEM-LEVEL TABLES",
+      "title": "System-level Tables",
       "name": "Name",
       "status": "Status",
       "newTable": "New Table",
@@ -406,7 +406,7 @@
     }
   },
   "editFormula": {
-    "title": "EDIT SYSTEM FORMULA",
+    "title": "Edit System Formula",
     "breadcrumb": "Formulas Table",
     "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
@@ -838,9 +838,9 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-      "takeoffCalculator": {
-        "calculating": "Calculating...",
-        "loading": "Loading...",
+    "takeoffCalculator": {
+    "calculating": "Calculating...",
+    "loading": "Loading...",
     "definitionErrorLabel": "Error",
     "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
@@ -854,7 +854,7 @@
         "Takeoff2D": "2D Takeoff",
         "pressToLink": "Press to link",
         "linked": "Linked",
-        "emptyStateInnerText":"Select anywhere within an estimate item row to associate dimension variables."
+        "emptyStateInnerText":"Dimension variables associated with selected estimate items will be shown here."
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1179,9 +1179,6 @@
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
       "itemTotalsByWbs": "Item Totals By WBS",
-      "numberOfEstimates": "# of estimates in project:",
-      "returnToEstimate": "Return To Project Estimates Page",
-      "changeEstimate": "Change Estimate",
       "projectViews": "Project Views",
       "companyViews": "Enterprise Views"
     },
@@ -1973,7 +1970,11 @@
     }
   },
 
-  "labeqratetable": {
+  "labEqRateTable": {
+    "loadFailed": "Unable to load a Rate Table with this ID",
+    "defaultUserRateColumnName": "Custom Rate",
+    "defaultLaborBaseRateColumnName": "Regular Time",
+    "defaultEquipmentBaseRateColumnName": "Daily Rate",
     "panelToolbar": {
       "info": {
         "itemCaption": "Rate Table Info",
@@ -2014,6 +2015,19 @@
     "allEquipment": "All Equipment",
     "title": "Labor Rate Table"
   },
+  "titleBar": {
+    "estimate": {
+      "numberOfItems": "Number of estimates in project:",
+      "returnToParent": "Return To Project Estimates Page",
+      "changeItem": "Switch Estimate"
+    },
+    "labEqRateTable": {
+      "numberOfItems": "Number of Rate Tables in Database:",
+      "returnToParent": "Return To Database Page",
+      "changeItem": "Switch Rate Table"
+    }   
+  },
+
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",

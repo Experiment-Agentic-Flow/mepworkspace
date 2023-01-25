@@ -29,7 +29,7 @@ namespace MEP.automation.project.Helper
 
     public string GetUrl() => _webDriverManager.WebDriver.Url;
 
-    public void CreateProject(string projectName, string urlName = "estimates", ProjectFields projectFields = null)
+    public void CreateProject(string projectName, ProjectFields projectFields = null)
     {      
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.ClickCreateProjectButton();
@@ -45,14 +45,12 @@ namespace MEP.automation.project.Helper
       if (_projectFields.InternalId != null) _createProjectPopUpPage.EnterInternalId(projectFields.InternalId);
       if (_projectFields.AccountId != null) _createProjectPopUpPage.EnterAccountId(projectFields.AccountId);
 
-      // Please do not remove this Thread.Sleep, it is necessary and approved to leave
-      Thread.Sleep(100);
+      WaitHelper.PowerNap();
 
       _createProjectPopUpPage.ClickCreateButton();
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed();      
       _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
-      WaitHelper.WaitUntilUrlContains(urlName);
     }
     public void CancelCreateProject(string projectName)
     {
@@ -63,8 +61,7 @@ namespace MEP.automation.project.Helper
     public void EditProject(string projectName, string newProjectName, ProjectFields projectFields = null)
     {
       _projectsPage.WaitUntilProjectNameVisible();
-      // Please do not remove this Thread.Sleep, it is necessary and approved to leave
-      Thread.Sleep(200);
+      WaitHelper.PowerNap("medium");
       _projectsPage.ClickOnProjectName(projectName);
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilSaveButtonVisible();
@@ -72,14 +69,11 @@ namespace MEP.automation.project.Helper
 
       if (_projectFields.InviteEmail != null)
       {
-        // Please do not remove this Thread.Sleep, it is necessary and approved to leave
-        Thread.Sleep(200);
+        WaitHelper.PowerNap("medium");
         _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
-        // Please do not remove this Thread.Sleep, it is necessary and approved to leave
-        Thread.Sleep(200);
+        WaitHelper.PowerNap("medium");
         _editProjectPopUpPage.ClickInviteEmailClear();
-        // Please do not remove this Thread.Sleep, it is necessary and approved to leave
-        Thread.Sleep(200);
+        WaitHelper.PowerNap("medium");
         _editProjectPopUpPage.EditInviteEmail(projectFields.InviteEmail);
       }     
       WaitAndEditName(newProjectName);
@@ -141,9 +135,8 @@ namespace MEP.automation.project.Helper
     }
 
     public void NavigateToProjects()
-    {
-      // Please do not remove this Thread.Sleep, it is necessary and approved to leave
-      Thread.Sleep(200);
+    {      
+      WaitHelper.PowerNap("medium");
       _projectsPage.ClickProjectsLink();
       _projectsPage.IsProjectsPageVisible();
     }

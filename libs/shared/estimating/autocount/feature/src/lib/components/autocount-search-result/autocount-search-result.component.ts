@@ -139,8 +139,9 @@ export class AutoCountSearchResultComponent implements OnDestroy {
           patternY: match.centerY,
         },
       ] as PatternSearchArea[];
+      const matchResultPadding = 50;
       this.cropImageService
-        .getDataUrls(patternSearchAreaArray, this.searchResult.url, 100, this.drawingRotation)
+        .getDataUrls(patternSearchAreaArray, this.searchResult.url, matchResultPadding, this.drawingRotation)
         .then((item) => {
           match.imgDataURL = item[0];
         });
@@ -197,6 +198,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
       };
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
+      // we make sure that the results are deselected after drawing
+      this.selectAll(false);
     }
   }
 

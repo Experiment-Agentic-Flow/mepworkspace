@@ -124,12 +124,14 @@
   <dx-popup
     id="{{ autoCountSearchResultPopupId }}"
     [visible]="isAutoCountSearchResultVisible$ | async"
-    [width]="'1088px'"
-    [height]="'600px'"
+    [width]="'calc(100% - 56px)'"
+    [height]="'calc(100% - 112px)'"
     [showTitle]="false"
     [closeOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
   >
+    <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
+    <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
@@ -151,7 +153,10 @@
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search *ngIf="isAutoCountRepeatSearchVisible" (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search
+      *ngIf="isAutoCountRepeatSearchVisible"
+      (close)="onCloseAutoCountRepeatSearch()"
+    ></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
@@ -170,7 +175,7 @@
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [isOpen]="isFilterAndViewsPanelOpen"
-    [panelHeight]="'calc(100% + 45px)'"
+    [panelHeight]="'100%'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
     [showCloseBtn]="true"
@@ -180,15 +185,17 @@
       <h2 class="title" id="headerTitle">{{ filterAndViewsPanelTitleText }}</h2>
     </ng-template>
     <ng-template #panelContent>
-      <mep-annotation-filters-panel *ngIf="showFilters"> </mep-annotation-filters-panel>
+      <mep-annotation-filters-panel *ngIf="showFiltersPanel"> </mep-annotation-filters-panel>
 
       <mep-views-panel
-        *ngIf="showViews"
+        *ngIf="showViewsPanel"
         [drawingId]="activeDrawing.id"
         [estimateJobId]="selectedEstimateId"
         (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
       >
       </mep-views-panel>
+
+      <mep-drawings-list-panel *ngIf="showDrawingsPanel" [activeDrawing]="activeDrawing"></mep-drawings-list-panel>
     </ng-template>
   </mep-slider-panel>
 
@@ -203,6 +210,7 @@
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
+    (drawingsSelected)="onDrawingsSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''">
@@ -308,6 +316,7 @@
 <mep-drawing-compare-side-panel
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+  (compareDrawingClicked)="onCompareDrawingClicked()"
 >
 </mep-drawing-compare-side-panel>
 
