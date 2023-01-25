@@ -17,7 +17,7 @@ export class DistributorManagementService {
   private distributorManagementURI: string;
 
   constructor(@Inject(DistributorManagementConfig) env: DistributorManagementConfig, private httpClient: HttpClient) {
-    this.distributorManagementURI = env.distributorManagementURI + '/v3';
+    this.distributorManagementURI = env.distributorManagementURI;
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {

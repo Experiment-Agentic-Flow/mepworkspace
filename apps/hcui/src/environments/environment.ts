@@ -51,7 +51,7 @@ export const environment: IEnvironment = {
   ],
   trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  
+
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -90,8 +90,11 @@ export const environment: IEnvironment = {
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
-  
+  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
+    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
+    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+  },
+
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },

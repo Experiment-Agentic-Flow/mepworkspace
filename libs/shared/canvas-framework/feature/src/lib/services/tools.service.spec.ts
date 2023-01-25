@@ -26,8 +26,6 @@ describe('ToolsService', () => {
       enableArrowTool$: of(true),
       enableAreaTool$: of(true),
       enableDrawingCompare$: of(true),
-      enableRectangularWorkspaceTool$: of(true),
-      enablePolygonWorkspaceTool$: of(true),
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
@@ -308,25 +306,10 @@ describe('ToolsService', () => {
   });
 
   describe('getWorkspaceTools()', () => {
-    it('should return all workspace tools if all features are enabled', () => {
-      stateService.enableRectangularWorkspaceTool$ = of(true);
-      stateService.enablePolygonWorkspaceTool$ = of(true);
-
+    it('should return all workspace tools', () => {
       const tools = TestBed.inject(ToolsService).getWorkspaceTools();
 
       expect(tools).toEqual([toolsProvider.rectangleWorkspace, toolsProvider.polygonWorkspace]);
-    });
-
-    it('should not include rectangle workspace if not enabled', () => {
-      stateService.enableRectangularWorkspaceTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-      expect(tools).not.toContain(toolsProvider.rectangleWorkspace);
-    });
-
-    it('should not include polygon workspace if not enabled', () => {
-      stateService.enablePolygonWorkspaceTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-      expect(tools).not.toContain(toolsProvider.polygonWorkspace);
     });
   });
 
