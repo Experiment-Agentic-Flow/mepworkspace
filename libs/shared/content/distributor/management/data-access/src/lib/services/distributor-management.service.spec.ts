@@ -61,7 +61,7 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors.items);
@@ -115,7 +115,7 @@ describe('DistributorManagementService', () => {
       const errors = [];
       distributorManagementService.getMyDistributors().subscribe({
         error: (result) => {
-          errors.push(result);
+          errors.push(result);  
         },
       });
 
