@@ -1,8 +1,15 @@
-<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews">
+<!-- <div class="container-fluid mt-3">
+  <breadcrumb [items]="breadcrumbItems"></breadcrumb>
+</div> -->
+
+<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews"> 
   <twineworkspace-labeq-creworfleet 
   [crewOrFleet]="crew"
   [labEqType]="labEqType"
   [tradesOrPieces]="trades"
+  [rateTables]="rateTables"
+  [breadcrumbItems]="breadcrumbItems"
+  (selectedRateTable)="rateTableSelected($event)"
   (updateCrewFleet)="onUpdateCrew($event)"
   ></twineworkspace-labeq-creworfleet>
 </div>

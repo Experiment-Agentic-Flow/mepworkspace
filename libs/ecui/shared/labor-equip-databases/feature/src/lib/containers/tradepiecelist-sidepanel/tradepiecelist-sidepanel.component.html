@@ -1,4 +1,24 @@
 <div style="padding: 0 8px">
+  <div class="ml-2 mb-2"> select the trades you would like to include in this crew</div>
+  <div class="ml-1">
+    <text-input
+    #searchTextInput
+    [id]="'searchTextInput'"
+    class="dropdown-toggle bs-combo"
+    [placeHolder]="'search'"
+    [textInput]="searchTextLogic"
+    [title]="searchTextLogic?.value"
+    [isCssMedium]="true"
+    [restoreFocusOnError]="false"
+    [simulateNextInputControlOnEnter]="false"
+    [rightIcon]="search"
+    [iconSize]="'25px'"
+    [rightIconIsMaterial]="true"
+    [rightIconTabIndex]="0"
+    (keyup)="onKeyUp($event)"
+  >
+  </text-input>
+  </div>
   <div class="row m-0" style="padding-top: 20px;">
     <div class="col">
       <div *ngIf="includeAllCheck" class="col">
@@ -29,7 +49,7 @@
       <div style="padding-top: 20px;"></div>
       </div>
 
-      <div *ngFor="let item of tradePieceList" class="col">
+      <div *ngFor="let item of tradePieceList" class="col mt-2">
         <custom-checkbox
           id="checkbox-input-{{ item.id }}"
           [value]="item.id"
@@ -42,10 +62,9 @@
         <span
           id="checkbox-label-{{ item.id }}"
           [title]="checkBoxLabel(item)"
-          class="useEllipses"
+          class="useEllipses ml-1"
           (click)="checkBoxClicked(item.id)"
-          style.width="100%"
-          style.font-size="14px"
+          style="width: 100%; font-size: 14px;"
           [style.cursor]="isDisabled(item.id) ? 'default' : 'pointer'"
           [style.color]="isDisabled(item.id) ? 'gray' : 'black'"
         >
