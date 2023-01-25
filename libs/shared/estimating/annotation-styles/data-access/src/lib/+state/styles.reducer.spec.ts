@@ -33,8 +33,9 @@ describe('styles Reducer', () => {
         lineColor: '#084a91',
         highlighterColor: '#ffff00',
         transparency: 0,
+        opacity: 1,
       };
-      const allStyles = [defaultStyle, ...mockPayload];
+      const allStyles = [defaultStyle, ...mockPayload].sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
       const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
       const result: StylesState = reducer(initialState, action);
       expect(result).toBeDefined();
