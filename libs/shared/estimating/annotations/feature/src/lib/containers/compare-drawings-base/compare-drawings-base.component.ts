@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -275,8 +275,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     if (!command) {
       return;
     }
-    this.activeCommand = command;
-    this.annotationsFacade.setActiveCanvasCommand(command);
+
+    if (command.command === COMMAND.undo){
+      this.canvasManager.undo();
+    }
+    else{
+      this.activeCommand = command;
+      this.annotationsFacade.setActiveCanvasCommand(command);
+    }
   }
 
   onNotifyUser(event): void {
