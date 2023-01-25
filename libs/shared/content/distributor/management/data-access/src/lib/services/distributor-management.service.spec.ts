@@ -125,7 +125,7 @@ describe('DistributorManagementService', () => {
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri + '/relationships?PageNumber=1&PageSize=100');
+      expect(req.request.url).toEqual(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
