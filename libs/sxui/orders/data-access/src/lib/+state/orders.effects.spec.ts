@@ -9,6 +9,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
+  CreateOrderResponse,
   OrderStatusEnum,
   OrderSummary,
   OrderViewModel,
@@ -105,6 +106,13 @@ describe('OrdersEffects', () => {
     email: 'email-test'
   } as SessionToken
 
+  const mockCreateOrderResponse = {
+    orderIds: [
+      'orderId-1',
+      'orderId-2'
+    ]
+  } as CreateOrderResponse
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
@@ -178,7 +186,7 @@ describe('OrdersEffects', () => {
         ],
       };
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'createOrders').and.returnValue(of(['1']));
+      spyOn(orderService, 'createOrders').and.returnValue(of(mockCreateOrderResponse));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.createOrders$.subscribe((result) => emits.push(result));
@@ -189,7 +197,7 @@ describe('OrdersEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['1'] }));
+      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['orderId-1', 'orderId-2'] }));
       expect(orderService.createOrders).toHaveBeenCalledWith(createOrdersRequest);
     });
 

@@ -6,6 +6,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
+  CreateOrderResponse,
   OrderSummary,
   OrderViewModel,
   Paginated,
@@ -13,7 +14,6 @@ import {
   SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
-import { delay } from 'rxjs/operators';
 
 const defaultVersion = "v1";
 
@@ -23,8 +23,8 @@ const defaultVersion = "v1";
 export class OrderService {
   constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
 
-  createOrders(createOrdersRequest: CreateOrdersRequest): Observable<string[]> {
-    return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/${defaultVersion}/order/createorders`, createOrdersRequest);
+  createOrders(createOrdersRequest: CreateOrdersRequest): Observable<CreateOrderResponse> {
+    return this.httpClient.post<CreateOrderResponse>(`${this.config.procurementOrderURI}/v2/orders`, createOrdersRequest);
   }
 
   deleteOrder(id: string): Observable<boolean> {

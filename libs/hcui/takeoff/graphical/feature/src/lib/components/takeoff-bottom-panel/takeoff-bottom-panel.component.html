@@ -4,7 +4,7 @@
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
   (close)="closePanel()"
-  [panelHeight]="'100%'"
+  [panelHeight]="'calc(100% - 46px)'"
 >
   <ng-template #panelContent>
     <div id="favoritesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
