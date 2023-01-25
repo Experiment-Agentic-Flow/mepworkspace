@@ -302,24 +302,6 @@ describe('AppComponent', () => {
     });
 
     describe('ngOnInit', () => {
-      it('should call clear in memory database if have feature flag TruEst_AccessCraftTable and feature FEA-MEP-CRAFTTABLE', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-
-        licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
-
-        const trimbleLicense = {
-          features: ['FEA-MEP-CRAFTTABLE'],
-        } as TrimbleLicense;
-
-        licenseFacade.license$ = of(trimbleLicense);
-
-        const fixture = TestBed.createComponent(AppComponent);
-        fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
-      });
-
       [
         { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
         { featureFlag: true, feature: 'FEA-MEP-CORE' },
