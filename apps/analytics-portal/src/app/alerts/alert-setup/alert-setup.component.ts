@@ -305,11 +305,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     });
 
     this.alert.regionalFilters.forEach(state => {
+      // find the state that matches the one given
       let stateMatch = this.regionSelect.find(x => x.stateCode === state.state);
+      // add it to selected states
       stateMatch = this.selectState(stateMatch);
+      // if all counties are selected
       if(stateMatch.counties.length === state.counties.length){
         existingCounties.push(stateMatch);
       }
+      // else filter for selected counties by ids
       else{
         existingCounties = existingCounties.concat(stateMatch.counties.filter(item => state.counties
           .indexOf(item.countyId) !== -1));
@@ -419,6 +423,11 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.step = nextstep;
   }
 
+  /**
+   * First set of items to populate catalogs dropdown.
+   *
+   * @memberof AlertSetupComponent
+   */
   loadInitialCatalogBuffer() {
     this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
     this.loadMore();
@@ -429,10 +438,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     const editing = this.alert.name !== undefined;
 
     if(editing){
+      // format for endpoint
       const alert = this.processOldAlert();
       this.subscriptions.push(
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
         this.stateService.hideModalProgress();
+        // format to show on close
         alert.trigger = AlertTrigger[alert.trigger.toString()];
         alert.monitor = AlertMonitor[alert.monitor.toString()];
         this.setDateRange(alert);
@@ -442,10 +453,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       );
     }
     else{
+      // format for endpoint
       const alert = this.processNewAlert();
       this.subscriptions.push(
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
         this.stateService.hideModalProgress();
+        //format to show on close
         const newAlert = this.processOldAlert();
         newAlert.alertDefinitionId = response.data;
         newAlert.trigger = AlertTrigger[alert.trigger.toString()];
@@ -458,6 +471,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Date range for when setup is closed.
+   *
+   * @param alert
+   * @memberof AlertSetupComponent
+   */
   setDateRange(alert){
     switch (alert.trigger) {
       case AlertTrigger.DAILY:
@@ -482,6 +501,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.returnEvent.emit(null);
   }
 
+  /**
+   * When the frequency is changed, end date needs to change.
+   *
+   * @param trigFreq
+   * @memberof AlertSetupComponent
+   */
   onTriggerFreqChange(trigFreq) {
     this.alertForm.get('triggerCount').setValidators([Validators.min(1), Validators.max(9999)]);
 
@@ -508,6 +533,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.alertForm.get('triggerCount').updateValueAndValidity();
   }
 
+  /**
+   * Change validators and autofill for notification end date based on trigger.
+   * Activate or deactivate and fill date range for count type.
+   *
+   * @param count
+   * @param futureDays
+   * @param minDate
+   * @memberof AlertSetupComponent
+   */
   notificationDateValidation(count: boolean, futureDays: number, minDate: number){
     if(this.adjustedDate){
       // setting date in datepicker to existing end date
@@ -554,30 +588,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       this.alertForm.get('notificationEndDate').patchValue(defaultDate);
     }
   }
-
-  disableFilterSelection() {
-    const vals = this.alertForm.value;
-    if((vals.selectedAds === null) ||
-    (vals.catalogNumbers === null)){
-      return false;
-    }
-
-    return ((vals.selectedAds.length < 1) &&
-            (vals.catalogNumbers.length < 1)) || this.missingCountyMessage;
-  }
-
-  invalidRegions(added: boolean){
-    if(added){
-      this.missingCountyMessage = false;
-    }
-    this.selectedStates.forEach((e) => {
-      if(this.alertForm.value.counties.find(
-        c =>  c.stateName === e.stateName) === undefined){
-          this.missingCountyMessage = true;
-        }
-    });
-  }
-
   dateValidator(daysInFuture: number): ValidatorFn {
     return (control: AbstractControl): {[key: string]: any} | null => {
       const oneDay = 24 * 60 * 60 * 1000;
@@ -593,6 +603,61 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         : null;
     };
   }
+  convertToUtc(localDate: string) {
+    const converted = moment(localDate);
+    return converted.utc().toISOString();
+  }
+
+  /**
+   * Validator for the date range on a count type.
+   *
+   * @param event
+   * @memberof AlertSetupComponent
+   */
+  validateDateRange(event: Date[]){
+    if(this.dateRangeRequired && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]
+      && event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))){
+      this.validDateRange = false;
+    }
+    else{
+      this.validDateRange = true;
+    }
+  }
+
+  /**
+   * Disables next button on filters page.
+   *
+   * @memberof AlertSetupComponent
+   */
+  disableFilterSelection() {
+    const vals = this.alertForm.value;
+    if((vals.selectedAds === null) ||
+    (vals.catalogNumbers === null)){
+      return false;
+    }
+
+    return ((vals.selectedAds.length < 1) &&
+            (vals.catalogNumbers.length < 1)) || this.missingCountyMessage;
+  }
+
+  /**
+   * Check for if any state has no counties selected.
+   *
+   * @param added
+   * @memberof AlertSetupComponent
+   */
+  invalidRegions(added: boolean){
+    if(added){
+      this.missingCountyMessage = false;
+    }
+    this.selectedStates.forEach((e) => {
+      if(this.alertForm.value.counties.find(
+        c =>  c.stateName === e.stateName) === undefined){
+          this.missingCountyMessage = true;
+        }
+    });
+  }
+
 
   processNewAlert(): CreateAlertViewModel{
     const ret: CreateAlertViewModel = {
@@ -634,6 +699,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return ret;
   }
 
+
+  /**
+   * Format list of emails to with the additional information required.
+   * Guids for existing emails, deletion note for deleted emails, a
+   * if a welcome email needs to be sent.
+   *
+   * @return
+   * @memberof AlertSetupComponent
+   */
   processEmails(): EmailSharingModel[] {
     const processedEmails: EmailSharingModel[] = [];
     const existingEmails: EmailSharingModel[] = this.alert.emailSharing;
@@ -694,33 +768,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
     return processedEmails;
   }
-  convertToUtc(localDate: string) {
-    const converted = moment(localDate);
-    return converted.utc().toISOString();
-  }
 
-  onCheckChange(event) {
-    /* Selected */
-    if(event.target.checked){
-      // Add a new control in the arrayForm
-      this.alertForm.value.selectedAds.push(+event.target.value);
-    }
-    /* unselected */
-    else{
-      this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
-    }
-  }
-
-  validateDateRange(event: Date[]){
-    if(this.dateRangeRequired && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]
-      && event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))){
-      this.validDateRange = false;
-    }
-    else{
-      this.validDateRange = true;
-    }
-  }
-
+  /**
+   * Check the emails to see if they are formatted correctly.
+   *
+   * @memberof AlertSetupComponent
+   */
   validateEmailList(){
     if (this.emails.length <= 0){
       this.validEmailList = true;
@@ -755,6 +808,24 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.validateEmailList();
   }
 
+  onCheckChange(event) {
+    /* Selected */
+    if(event.target.checked){
+      // Add a new control in the arrayForm
+      this.alertForm.value.selectedAds.push(+event.target.value);
+    }
+    /* unselected */
+    else{
+      this.alertForm.value.selectedAds.splice(this.alertForm.value.selectedAds.indexOf(+event.target.value), 1);
+    }
+  }
+
+  /**
+   * Allows search to work on all items rather than just the partial array shown.
+   *
+   * @param term
+   * @memberof AlertSetupComponent
+   */
   searchCommodities(term) {
     let searchTerm: string = term.term;
     // To return to the buffered scroll
@@ -776,6 +847,14 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.catalogNumberBuffer = filteredArray;
   }
 
+  searchFn(term: string, item: CatalogViewModel){
+    // This only applies to the filtered array but is needed for ng-select
+    term = term.toLowerCase();
+    const commodity = item.commodity ? item.commodity : '';
+    return commodity.toLowerCase().indexOf(term) > -1
+    || item.catalogCode.toLowerCase().indexOf(term) > -1;
+  }
+
   searchStates(term: string, item: RegionalFiltersViewModel){
     term = term.toLowerCase();
     const code = item.stateCode.toLowerCase();
@@ -795,28 +874,20 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     || state.indexOf(term) > -1);
   }
 
-  searchFn(term: string, item: CatalogViewModel){
-    // This only applies to the filtered array but is needed for ng-select
-    term = term.toLowerCase();
-    const commodity = item.commodity ? item.commodity : '';
-    return commodity.toLowerCase().indexOf(term) > -1
-    || item.catalogCode.toLowerCase().indexOf(term) > -1;
-  }
-
   checkCompanies() {
-    // Convert all selected to empty array
     if(!this.searchSelection){
       return null;
     }
     else{
       return [];
     }
-   // else if(this.alertForm.value.companies.length === this.companySelect.length){
-     // return [];
-   // }
-   // return this.alertForm.value.companies;
   }
 
+  /**
+   * Format selected items into lists of catalogs under single commodity names.
+   *
+   * @memberof AlertSetupComponent
+   */
   sortCommodities() {
     if(!this.searchSelection){
       return null;
@@ -849,6 +920,14 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return selectedCommodities;
   }
 
+  /**
+   * Format selected counties into lists of counties under single state names.
+   * When a whole state is selected, its entire object (state with list of counties)
+   * is in the counties form field. This means it is a mixed array of state objects
+   * and county objects.
+   *
+   * @memberof AlertSetupComponent
+   */
   sortRegions(){
     if(!this.searchSelection){
       return null;
@@ -858,16 +937,21 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
     const regionsCreate = [];
     const counties = this.alertForm.value.counties;
+
     this.selectedStates.forEach(element => {
+      // find the selected counties for the state
       const stateCounties = counties.filter(county => county.stateName === element.stateName);
       const currentCounty= {
         state: element.stateCode,
         counties: []
       } as RegionalViewModel;
+
       stateCounties.forEach(county => {
+        //if a whole state is selected, map its county list into just uds
         if(county.counties !== undefined){
           currentCounty.counties = county.counties.map(x => x.countyId);
         }
+        // or push ids back one by one if individual counties are selected.
         else{
           currentCounty.counties.push(county.countyId);
         }
@@ -917,7 +1001,14 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Make state selections available in the county dropdown.
+   *
+   * @param selection
+   * @memberof AlertSetupComponent
+   */
   selectState(selection: RegionalFiltersViewModel) {
+    // need to clear away the empty strings used for the "select all" label
     if(this.regionalSelectAll){
       this.alertForm.patchValue(
         {
@@ -926,10 +1017,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
         }
       );
     }
+    // Populate state name and code  to each county for searching
     selection.counties.forEach(element => {
       element.stateName = selection.stateName;
       element.stateCode = selection.stateCode;
     });
+    // add state to the list
     this.selectedStates = [...this.selectedStates, selection];
     this.alertForm.patchValue({
       counties: [...this.alertForm.value.counties,selection]
@@ -950,8 +1043,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     );
   }
 
-  clearRegions(){}
-
   selectAllCounties(){
     this.alertForm.patchValue({
       counties: this.selectedStates
@@ -968,6 +1059,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.loadMore();
   }
 
+  /**
+   * ng-select virtual scroll function
+   *
+   * @param end
+   * @memberof AlertSetupComponent
+   */
   onScroll({ end }) {
     if(this.catalogNumberSelect.length <= this.catalogNumberBuffer.length){
       return;
@@ -977,6 +1074,11 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Extend selection list for virtual scrolling on catalogs.
+   *
+   * @memberof AlertSetupComponent
+   */
   loadMore(){
     if(this.catalogSearching) {
       return;
