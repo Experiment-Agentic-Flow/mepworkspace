@@ -16,7 +16,7 @@ import { DistributorManagementService } from './distributor-management.service';
 describe('DistributorManagementService', () => {
   let injector: TestBed;
   const config: DistributorManagementConfig = <any>{};
-  const uri = 'http://distributorsUri/v3';
+  const uri = 'http://distributorsUri';
 
   beforeEach(() => {
     const customerFacade = { customer$: of({ accountId: '1' }) };
@@ -90,7 +90,7 @@ describe('DistributorManagementService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       req.flush(null);
       expect(emits).toEqual([]);
       httpTestingController.verify();
@@ -102,7 +102,7 @@ describe('DistributorManagementService', () => {
 
       distributorManagementService.getMyDistributors().subscribe();
 
-      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(req.request.method).toEqual('GET');
 
       httpTestingController.verify();
@@ -119,7 +119,7 @@ describe('DistributorManagementService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(uri + '/relationships?PageNumber=1&PageSize=100');
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
@@ -144,19 +144,19 @@ describe('DistributorManagementService', () => {
       });
 
       tick(15001); // First request timeout
-      let requests = httpTestingController.match(uri + '/relationships?PageNumber=1&PageSize=100');
+      let requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(requests[0].cancelled).toBeTruthy();
       expect(requests[1]).toBeDefined();
 
       tick(15001); // Second request timeout
-      requests = httpTestingController.match(uri + '/relationships?PageNumber=1&PageSize=100');
+      requests = httpTestingController.match(uri + '/v3/relationships?PageNumber=1&PageSize=100');
       expect(requests.length).toEqual(0);
       expect(errors.length).toEqual(1);
     }));
   });
 
   describe('Search Distributors', () => {
-    const searchUri = uri + '/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
+    const searchUri = uri + '/v3/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
 
     it('should search for and return an observable list of distributors', () => {
       const dummyDistributors: Paginated<SearchedDistributor> = <any>{
@@ -237,7 +237,7 @@ describe('DistributorManagementService', () => {
         () => {}
       );
 
-      const req = httpTestingController.expectOne(`${uri}/relationships/1`);
+      const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);
       req.flush({});
 
       httpTestingController.verify();
@@ -247,7 +247,7 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Submit Connection Request', () => {
-    const submitConnectionUri = uri + '/relationships';
+    const submitConnectionUri = uri + '/v3/relationships';
     const dummyDistributor: Distributor = <any>{
       distributorId: '1',
       name: 'Distributor one',
