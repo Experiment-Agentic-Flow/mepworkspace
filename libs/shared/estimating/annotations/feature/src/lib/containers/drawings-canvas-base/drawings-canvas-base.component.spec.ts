@@ -714,7 +714,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onCompareDrawingClicked', () => {
     it('Should call showDrawingCompareDrawingListDialog', () => {
-      spyOn(component,"showDrawingCompareDrawingListDialog");
+      spyOn(component, 'showDrawingCompareDrawingListDialog');
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
@@ -1664,8 +1664,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' }, ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' } },
-          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' }
+          drawings: {
+            ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
+            ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
+          },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
         };
 
         component.ngOnInit();
@@ -1915,9 +1918,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-   
-
-    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {   
+    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
@@ -1995,6 +1996,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.cancelDrawingCompareDialog();
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
+      expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
 
     it('should start comparison of drawings', fakeAsync(() => {
