@@ -6,7 +6,6 @@ import {
 } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 
-
 describe('ManageContractors Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getManageContractorsId = (it: ManageContractorsEntity) => it.id;
