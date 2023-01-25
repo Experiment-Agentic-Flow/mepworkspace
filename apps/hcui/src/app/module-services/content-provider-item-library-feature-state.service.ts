@@ -6,9 +6,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-//@Injectable({ providedIn: 'root' })
-//!MW!
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ContentProviderItemLibraryStateService extends ContentProviderItemLibraryFeatureStateService {
   currentIndustry$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
