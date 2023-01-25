@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { ManageContractorsEntity } from './manage-contractors.models';
+import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 export const initManageContractors = createAction('[ManageContractors Page] Init');
 
@@ -14,4 +15,4 @@ export const loadManageContractorsFailure = createAction(
 );
 
 
-export const openAssignPopUp = createAction('[ManageContractors/API] Open Assign Point of Contact Popup', props<{ payload: boolean }>());
+export const openAssignPopUp = createAction('[ManageContractors/API] Open Assign Point of Contact Popup', props<{ assignPopupRequest: AssignPopupRequest }>());
