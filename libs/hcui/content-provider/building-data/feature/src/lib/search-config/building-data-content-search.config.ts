@@ -1,19 +1,34 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BuildingDataSearchAdapter } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class BuildingDataContentSearchConfig implements ContentSearchProviderConfig {
   constructor(
     private buildingDataSearchAdapter: BuildingDataSearchAdapter,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
+    const featureScope = scopes.find((x) => x.scope === featureScopeName);
 
-  providerName = this.translocoService.translate(`${featureScopeName}.buildingData.providerName`);
+    this.translocoService
+      .selectTranslate('providerName', {}, featureScope)
+      .pipe(take(1))
+      .subscribe((translation) => (this.providerName = translation));
+
+    this.components.resultsComponent.componentConfig.columnDefinitions.forEach((column) => {
+      this.translocoService
+        .selectTranslate(column.dataField, {}, featureScope)
+        .pipe(take(1))
+        .subscribe((translation) => (column.caption = translation));
+    });
+  }
+
+  providerName = '';
   providerKey = Catalog.BuildingData;
   searchAdapter = this.buildingDataSearchAdapter;
   components = {
@@ -24,42 +39,40 @@ export class BuildingDataContentSearchConfig implements ContentSearchProviderCon
     },
   };
 
-  private getGridColumns(): GridColumn[] {
-    console.log('building-data-content-search.config'); //!MW!
+  private getGridColumns() {
     return [
-      //!MW! - Uncomment once I'm sure it's using this config...
-      //   {
-      //     dataField: 'catalogueNumber',
-      //     caption: this.translocoService.translate(`${featureScopeName}.buildingData.catalogNumber`),
-      //     allowFiltering: true,
-      //     allowSorting: true,
-      //   },
+      {
+        dataField: 'catalogueNumber',
+        caption: '',
+        allowFiltering: true,
+        allowSorting: true,
+      },
       {
         dataField: 'longDescription',
-        caption: this.translocoService.translate(`${featureScopeName}.buildingData.itemDescription`),
+        caption: '',
         allowSorting: true,
       },
       {
         dataField: 'materialName',
-        caption: this.translocoService.translate(`${featureScopeName}.buildingData.material`),
+        caption: '',
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'installType',
-        caption: this.translocoService.translate(`${featureScopeName}.buildingData.installMethod`),
+        caption: '',
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'product',
-        caption: this.translocoService.translate(`${featureScopeName}.buildingData.itemType`),
+        caption: '',
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'manufacturerName',
-        caption: this.translocoService.translate(`${featureScopeName}.buildingData.manufacturer`),
+        caption: '',
         allowFiltering: true,
         allowSorting: true,
       },

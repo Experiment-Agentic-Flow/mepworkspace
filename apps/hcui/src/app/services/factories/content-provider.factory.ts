@@ -82,7 +82,6 @@ export class ContentProviderFactory {
     this.searchProviderConfigs$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
       takeUntil(this.unsubscribe$),
       map((isRefactorTakeoffFeatureEnabled) => {
-        console.log('content-provider-factory  searchProviderConfigs$'); //!MW!
         return isRefactorTakeoffFeatureEnabled
           ? [this.buildingDataContentSearchConfig, this.itemLibrarySearchConfig]
           : [];
