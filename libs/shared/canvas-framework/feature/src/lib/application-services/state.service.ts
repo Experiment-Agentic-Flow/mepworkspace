@@ -16,8 +16,6 @@ export abstract class StateService {
 
   abstract enableDrawingCompare$: Observable<boolean>;
 
-  abstract enablePolygonWorkspaceTool$: Observable<boolean>;
-
   abstract enableManualCountTool$: Observable<boolean>;
 
   abstract enableLengthTool$: Observable<boolean>;

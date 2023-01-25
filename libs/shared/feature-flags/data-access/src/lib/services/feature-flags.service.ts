@@ -47,6 +47,10 @@ export class MepFeatureService {
     );
   }
 
+  isAvailableFeatureFlag(flagName: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(`${this.env.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
+  }
+
   private handleError(operation, error): Observable<any> {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);

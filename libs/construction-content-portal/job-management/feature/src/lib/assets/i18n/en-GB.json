@@ -11,7 +11,8 @@
       "uploadedDate": "Uploaded Date",
       "low": "Low",
       "medium": "Medium",
-      "high": "High"
+      "high": "High",
+      "apply": "Apply",
+      "clearFilter": "Clear filter"
     }
   }
-  
