@@ -19,7 +19,7 @@ describe('AssembliesGridColumnDefinition', () => {
           caption: 'caption',
           allowSorting: false,
           allowFiltering: false,
-          width: '20%',
+          width: '36%',
         },
       },
       {
@@ -30,7 +30,7 @@ describe('AssembliesGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           allowSorting: false,
           allowFiltering: false,
-          width: '20%',
+          width: '32%',
         },
       },
       {
@@ -40,7 +40,7 @@ describe('AssembliesGridColumnDefinition', () => {
           caption: 'caption',
           allowSorting: false,
           allowFiltering: false,
-          width: '20%',
+          visible: false
         },
       },
       {
@@ -52,7 +52,7 @@ describe('AssembliesGridColumnDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowFiltering: false,
-          width: '20%',
+          width: '32%',
         },
       },
       {
@@ -62,7 +62,7 @@ describe('AssembliesGridColumnDefinition', () => {
           caption: 'caption',
           allowSorting: false,
           allowFiltering: false,
-          width: '20%',
+          visible: false
         },
       },
     ];
