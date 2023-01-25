@@ -55,10 +55,6 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
-
-    //we have to call clearInMemoryDatabase to ensure isCreatorInitialized is one false and is not loaded from local storage
-    //on the case we duplicate the application tab
-    this.assembliesFacade.clearInMemoryDatabase();
   }
 
   logout() {
