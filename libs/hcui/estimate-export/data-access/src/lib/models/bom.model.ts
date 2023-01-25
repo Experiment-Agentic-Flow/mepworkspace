@@ -9,7 +9,6 @@ export class Bom {
   price: number;
   discountMultiplier: number;
   netPrice: number;
-  pricePerUnit: string;
   priceQuantity: number;
   laborQuantity: number;  
   labor: number;

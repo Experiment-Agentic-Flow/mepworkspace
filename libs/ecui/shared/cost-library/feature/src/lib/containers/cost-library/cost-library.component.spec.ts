@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 // Use this instead of HttpClientModule, or you may get Uncaught [object Object]
 // See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed} from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +20,7 @@ import {
   CostCenterService,
   CostLibraryConfig,
   CostLibrariesFacade,
+  AssemblyDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryService,
@@ -44,11 +45,10 @@ import {
   WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { StateService } from '../../application-services/state.service';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -75,13 +75,21 @@ import {
   ItemFormGrandRowComponent,
   UserAppDataViewModel,
   UserDataModelValue,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ElementRef } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
+import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
+import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
+import { LabEqDbsFacade, LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -228,7 +236,7 @@ describe(CostLibraryComponent.name, () => {
   unit.name = 'Labor';
   units.push(unit);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costLibrariesServiceStub = <any>{
       getLibraryForSpreadsheet(id: string) {
         return of({ items: undefined });
@@ -299,13 +307,6 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    const stateServiceStub = <any>{
-      get userSettings$() {
-        return of({ value: {} });
-      },
-      saveUserSettings: (value: any) => {},
-    };
-
     const assembliesFacadeStub = <any>{
       get allAssemblies$() {
         return of(null);
@@ -349,7 +350,19 @@ describe(CostLibraryComponent.name, () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key) {
+        return of();
+      },
+
+      setSettingByKeys(value, key) {},
+
+      getSettings() {
+        return of({});
+      },
+    };
+
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
         ScrollingModule,
@@ -393,14 +406,21 @@ describe(CostLibraryComponent.name, () => {
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacade },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-      ],
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+        //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+        LabEqDbsFacadeStub.provide(),
+        KeyQuantityTypeServiceStub.provide(),
+        DatabaseServiceStub.provide(),
+        LabEqTradeServiceStub.provide(),
+        CrewServiceStub.provide(),
+        RateTableServiceStub.provide(),
+       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibraryComponent);
@@ -431,6 +451,9 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.panelCostCentersEditor = new TextInputComponent(null);
     localStorage.setItem('selectedFeature', 'libraries');
+
+    let assembliesFacade = TestBed.inject(AssembliesFacade);
+    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, null, null, null);
     fixture.detectChanges();
   });
 
@@ -483,24 +506,23 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('else part of userAppData$', () => {
-    const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(undefined) as any);
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const spy = spyOn(service, 'getSettings');
+    const userDataModelValue = undefined;
+    spy.and.returnValue(of(userDataModelValue));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should check userAppData$ call', () => {
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: {} },
-      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-    } as UserDataModelValue;
-    const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true }];
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
 
     component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+    expect(serviceSpyOn).toHaveBeenCalled();
   });
 
   it('should have required UI items', () => {
@@ -928,6 +950,7 @@ describe(CostLibraryComponent.name, () => {
     expect(result1).toEqual('');
   });
   it('Should select Radio button', () => {
+    component.itemsOrAssembliesSelections = [];
     component.library.items.push(new ItemVM());
     component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
     component.onRadioButtonSelected('itemSelected');
@@ -1473,12 +1496,6 @@ describe(CostLibraryComponent.name, () => {
     expect(component.removeWbsHierarchyIds.length).toEqual(0);
   });
 
-  it('should save UserApp Data', () => {
-    component.userAppData.value = undefined;
-    component.saveUserAppData();
-    expect(component.userAppData.value).toBeDefined();
-  });
-
   it('should get textInput Position Top and left', () => {
     component.panelCostCentersEditor = new TextInputComponent(null);
     component.panelCostCentersEditor.input = { nativeElement: document.createElement('input') } as ElementRef;
@@ -1523,8 +1540,11 @@ describe(CostLibraryComponent.name, () => {
 
   it('on merge Confirm Clicked', () => {
     const spy = spyOn(component.mergeModal, 'hide');
+    const reloadItemsSpy = spyOn(component, 'reloadItems');
     component.onMergeConfirm();
     expect(spy).toHaveBeenCalled();
+    expect(reloadItemsSpy).toHaveBeenCalled();
+    expect(component.getChipCostCenters()).toBeUndefined();
   });
 
   it('should close the merge dialog popup while clicking on Cancel button', () => {
@@ -1534,7 +1554,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('on disable the Merge button', () => {
-    const spy = spyOn(component.mergeModal, 'hide');
+    const spy = spyOn(component.mergeModal, 'hide');   
     component.onMergeCancel();
     expect(spy).toHaveBeenCalled();
   });
@@ -1545,7 +1565,30 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('on items Import Ok clicked ', () => {
+    let assembliesFacade = TestBed.inject(AssembliesFacade);
+    component.assembliesContainerComponent = new AssembliesContainerComponent(assembliesFacade, null, null, null);
+
     const spy = spyOn(component, 'reloadItems');
+    libraryDto.items = [];
+    libraryDto.items.push(itemDto);
+
+    const assembly = new AssemblyDto();
+    assembly.id = '1';
+    
+    const spy1 = spyOn(TestBed.inject(CostLibraryService), 'getLibraryForSpreadsheet').and.returnValue(
+      of(libraryDto) as any
+    );
+
+    spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos) as any);
+    spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos) as any);
+    spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      of(systemCostTypes) as any
+    );
+    spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([assembly]) as any);
+    spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
+    spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
+    
+    expect(component.assembliesContainerComponent).toBeDefined();
     component.itemsImportOk();
     expect(spy).toHaveBeenCalled();
   });

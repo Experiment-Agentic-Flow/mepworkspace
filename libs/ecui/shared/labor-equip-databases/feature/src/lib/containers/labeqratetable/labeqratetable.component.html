@@ -2,7 +2,7 @@
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
-        <div class="col-auto ml-4" style="width:240px;">
+        <!-- <div class="col-auto ml-4" style="width:240px;">
           <bs-combo-box
             [id]="list-of-tables"
             fontSize="14px"
@@ -20,29 +20,31 @@
             (onItem)="tableListlogic.onComboChanged({'id': $event})"
           >
           </bs-combo-box>
-        </div>
+        </div> -->
         <div id="add-baserate-button" class="col-auto pl-3 pr-4">
           <primary-button
-            text="+ {{ tl('labeqratetable.addBaseRateColumnButton') }}"
-            title="{{ tl('labeqratetable.addBaseRateColumnButton') }}"
+            text="+ {{ tl('labEqRateTable.addBaseRateColumnButton') }}"
+            title="{{ tl('labEqRateTable.addBaseRateColumnButton') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="addBaseRateColumn()"
-          ></primary-button>
+            [disabled]="disabled"
+            ></primary-button>
         </div>
         <div id="add-baserate-button" class="col-auto pl-3 pr-4">
           <primary-button
-            text="+ {{ tl('labeqratetable.addCustomRateColumnButton') }}"
-            title="{{ tl('labeqratetable.addCustomRateColumnButton') }}"
+            text="+ {{ tl('labEqRateTable.addUserRateColumnButton') }}"
+            title="{{ tl('labEqRateTable.addUserRateColumnButton') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="addUserRateColumn()"
+            [disabled]="disabled"
             ></primary-button>
         </div>        
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled || disabled"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
@@ -80,7 +82,7 @@
         </ng-container>
         <div class="row" style="position: absolute; right: 5px;">
           <icon-button
-              [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="false"
+              [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="disabled"
               (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed">
           </icon-button>
         </div>
@@ -134,21 +136,21 @@
                             [id]="rateTableNameInputId"
                             #rateTableNameTextInput
                             [textInput]="rateTableNameLogic"
-                            label="{{ tl('labeqratetable.rateTableNameLabel') }}"
+                            label="{{ tl('labEqRateTable.rateTableNameLabel') }}"
                             [includeMagicLabel]="true"
                             [alwaysShowLabel]="true"                            
                             [isCssMedium]="true"
                             [isCssNoBorder]="true"
                             [isBubbleErrorToolTip]="true"
                             [maxLength]="maxLengthRateTableName + 1"
-                            placeHolder="{{ tl('labeqratetable.rateTableNameLabel') }}"
-                            [title]="toolTipRateTableName"
+                            placeHolder="{{ tl('labEqRateTable.enterNamePlaceholder') }}"
+                            title="{{ tl('labEqRateTable.rateTableNameLabel') }}"
                             [escapeKeyReverts]="true"
                             [restoreFocusOnError]="false"
                             [simulateNextInputControlOnEnter]="false"
                             (editingComplete)="changeRateTableName()"
-                            (keyup)="onKeyUpRateTableName($event)"
-                            [asterisk]="true"                            
+                            [asterisk]="true"
+                            [disabled]="disabled"
                           >
                           </text-input>
                         <!-- </h1> -->
@@ -172,33 +174,69 @@
                   </div>
 
                   <div *ngIf="activeSidePanelIsBaseRate"> 
-                    <div class="row m-0 p-0 mt-3 d-flex flex-row">
-                      <div class="col m-0 p-0">
+                    <div *ngFor="let baseRateColumnRow of baseRateColumnRows; let indexOfRow = index" class="row m-0 p-0 mt-3 d-flex flex-row">
+                      <div class="col m-0 p-0" >
                         <!-- <h1 style="font-size: 20px"> -->
-                          <text-input
-                            [id]="baseRateNameInputId"
-                            #baseRateNameTextInput
-                            [textInput]="baseRateNameLogic"
-                            label="{{ tl('labeqratetable.baseRateNameLabel') }}"
+                          <twineworkspace-labeq-base-rate-column-row
+                            [row]="baseRateColumnRow"
+                            [allRows]="baseRateColumnRows"
+                            [isDisabled]="isDisabledBaseRateRow(indexOfRow)"
+                            (rowUpdated)="updateBaseRateColumnRow($event)"
+                            (rowDeleted)="deleteBaseRateColumnRow($event)"
+                          ></twineworkspace-labeq-base-rate-column-row>                          
+                          <!-- <text-input
+                            [id]="baseRateNameInputIdPrefix + baseRateColumnRow.indexOfRow"
+                            [textInput]="baseRateColumnRow.nameLogic"
+                            [label]="defaultBaseRateColumnName(indexOfRow) + ' - ' + baseRateColumnRow.name"
                             [includeMagicLabel]="true"
                             [alwaysShowLabel]="true"                            
                             [isCssMedium]="true"
-                            [isCssNoBorder]="true"
                             [isBubbleErrorToolTip]="true"
-                            [maxLength]="maxLengthBaseRateName + 1"
-                            placeHolder="{{ tl('labeqratetable.baseRateNameLabel') }}"
-                            [title]="toolTipBaseRateName"
+                            placeHolder=""                            
+                            [maxLength]="baseRateColumnRow.maxLengthName + 1"
                             [escapeKeyReverts]="true"
                             [restoreFocusOnError]="false"
                             [simulateNextInputControlOnEnter]="false"
-                            (editingComplete)="changeBaseRateName()"
+                            (editingComplete)="changeBaseRateColumnName(indexOfRow)"
                           >
-                          </text-input>
+                          </text-input> -->
                         <!-- </h1> -->
                       </div>
                     </div>                  
                   </div>
 
+                  <div *ngIf="activeSidePanelIsUserRate"> 
+                    <div *ngFor="let userRateColumnRow of userRateColumnRows; let indexOfRow = index" class="row m-0 p-0 mt-3 d-flex flex-row">
+                      <div class="col m-0 p-0">
+                        <!-- <h1 style="font-size: 20px"> -->
+                          <twineworkspace-labeq-user-rate-column-row
+                            [row]="userRateColumnRow"
+                            [allRows]="userRateColumnRows"
+                            [isDisabled]="isDisabledUserRateRow(indexOfRow)"
+                            (rowUpdated)="updateUserRateColumnRow($event)"
+                            (rowDeleted)="deleteUserRateColumnRow($event)"
+                          ></twineworkspace-labeq-user-rate-column-row>
+                          <!-- <text-input
+                            [id]="userRateNameInputIdPrefix + userRateColumnRow.indexOfRow"
+                            [textInput]="userRateColumnRow.nameLogic"
+                            [label]="defaultUserRateColumnName(indexOfRow) + ' - ' + userRateColumnRow.name"
+                            [includeMagicLabel]="true"
+                            [alwaysShowLabel]="true"                            
+                            [isCssMedium]="true"
+                            [isBubbleErrorToolTip]="true"
+                            placeHolder=""                            
+                            [maxLength]="userRateColumnRow.maxLengthName + 1"
+                            [escapeKeyReverts]="true"
+                            [restoreFocusOnError]="false"
+                            [simulateNextInputControlOnEnter]="false"
+                            (editingComplete)="changeUserRateColumnName(userRateColumnRow)"
+                          >
+                          </text-input> -->
+                        <!-- </h1> -->
+                      </div>
+
+                    </div>                  
+                  </div>
 
                 </ng-container>
               </side-panel>
@@ -234,8 +272,8 @@
       style="width: 360px; height: 170px; margin: 200px auto auto auto; padding: 24px;"
       id="deleted-modal"
     >
-      <div class="modal-title flex-column">{{ tl('labeqratetable.deletedRateTable.title') }}</div>
-      <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('labeqratetable.deletedRateTable.para') }}</div>
+      <div class="modal-title flex-column">{{ tl('labEqRateTable.deletedRateTable.title') }}</div>
+      <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('labEqRateTable.deletedRateTable.para') }}</div>
       <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
         <primary-button
           text="{{tl('ok')}}"

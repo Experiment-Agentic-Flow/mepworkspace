@@ -19,6 +19,7 @@ export * from './lib/components/custom-checkbox/custom-checkbox.component';
 export * from './lib/components/change-history/change-history.component';
 export * from './lib/components/change-history/change-history-row/change-history-row.component';
 export * from './lib/components/change-history/change-filter/change-filter.component';
+export * from './lib/components/choosebox/choosebox.component';
 export * from './lib/components/chip/chip.component';
 export * from './lib/components/chip-panel/chip-panel-service';
 export * from './lib/components/chip-panel/chip-panel.component';
@@ -90,6 +91,8 @@ export * from './lib/components/statusbar/statusbar.component';
 export * from './lib/components/table/table.component';
 export * from './lib/components/tabs/tabs.component';
 export * from './lib/components/toolbar/toolbar-helper';
+export * from './lib/components/titlebar-dropdown/titlebar-dropdown.component';
+export * from './lib/components/titlebar-dropdown/titlebar.service';
 export * from './lib/components/modals/modal-adapter';
 export * from './lib/components/textinput/text-input-error/textinput-error.component';
 export * from './lib/components/textinput/logic/text-input-logic';
@@ -110,6 +113,9 @@ export * from './lib/components/edit-formula-definition/edit-formula-definition.
 export * from './lib/components/view-manager/view-manager.component';
 export * from './lib/components/view-popup/view-popup.component';
 export * from './lib/components/wbs-row/wbs-row';
+export * from './lib/components/side-panel/side-panel.component';
+export * from './lib/components/modals/modal-adapter';
+export * from './lib/components/snackbar/snackbar.service';
 
 export * from './lib/components/spreadsheet/twine-spreadsheet.module';
 export * from './lib/components/spreadsheet/column-popup.component';
@@ -119,11 +125,18 @@ export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowce
 export * from './lib/components/spreadsheet/spreadsheet-command/find-command-executer';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandexecuter';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandnames';
+export * from './lib/components/spreadsheet/view/view-info';
+export * from './lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+
 
 export * from './lib/components/spreadsheet/pipes/format-grid-value-pipe';
 export * from './lib/components/spreadsheet/common/window-provider';
 export * from './lib/components/spreadsheet/reprice/reprice.component';
 export * from './lib/components/spreadsheet/spreadsheet.component';
+export * from './lib/components/spreadsheet/grid-options-popup.component';
+export * from './lib/components/spreadsheet/table-popup/table-popup.component';
+export * from './lib/components/spreadsheet/select-dialog/select-dialog.component';
+export * from './lib/components/spreadsheet/view/view-selection';
 
 export * from '../../utils-common/src/lib/components/change/change-method';
 export * from '../../utils-common/src/lib/components/change/undo-redo';

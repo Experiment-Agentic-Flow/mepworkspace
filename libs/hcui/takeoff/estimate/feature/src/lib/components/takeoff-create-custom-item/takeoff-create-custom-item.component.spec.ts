@@ -28,10 +28,8 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
-  let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
   beforeEach(waitForAsync(() => {
-    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
     const stateServiceStub = MockProvider(StateService, {
       selectedDrawing$: of(<any>{}),
       selectedEstimateId$: of(''),
@@ -45,8 +43,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
       },
       isDevAddTakeoffSagaEnabled$: of(false),
       currentAnnotation$: of(),
-      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
       saveTakeoff() {},
+      initializeGraphicalTakeoffStateForSaga() {}
     });
     const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
       isLineItemDescriptionUniqueError$: EMPTY,
@@ -57,6 +55,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         return of(false);
       },
       retryStateForSagaTakeoff() {},
+      initializeStateForSagaTakeoff() {}
     });
     const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
       setWbsPropertiesForLineItem: () => {},
@@ -517,11 +516,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         component.priceLaborQuantity = {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
-          priceLaborUnit: 1,
           priceUnit: 1,
           laborUnit: 1,
           quantity: 100,
-          priceLaborUnitDisplayValue: '1',
         };
 
         // Button click
@@ -546,15 +543,11 @@ describe('TakeoffCreateCustomItemComponent', () => {
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: '1',
           })
         );
       });
 
-      it('should commit takeoff using the current form values and catalog "Custom", with split price & labor units', () => {
-        splitPriceAndLaborUnitEnabledSubject.next(true);
-
+      it('should commit takeoff using the current form values and catalog "Custom"', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.createLineItem = jasmine.createSpy('createLineItem');
 
@@ -577,11 +570,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         component.priceLaborQuantity = {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
-          priceLaborUnit: 0,
           priceUnit: 1,
           laborUnit: 1,
           quantity: 100,
-          priceLaborUnitDisplayValue: '',
         };
 
         // Button click
@@ -606,8 +597,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
-            priceLaborUnit: 0,
-            priceLaborUnitDisplayValue: '',
           })
         );
       });
@@ -1134,11 +1123,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
     component.priceLaborQuantity = {
       labor: { labor: 1, totalLabor: 100 },
       price: { price: 2, totalPrice: 200 },
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.generateAutomaticFittings = false;
@@ -1168,8 +1155,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       annotation
@@ -1217,11 +1202,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
       component.priceLaborQuantity = {
         labor: { labor: 1, totalLabor: 100 },
         price: { price: 2, totalPrice: 200 },
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = 'annotationGroupId';
@@ -1250,8 +1233,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         })
       );
     });
@@ -1288,11 +1269,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
       component.priceLaborQuantity = {
         labor: { labor: 1, totalLabor: 100 },
         price: { price: 2, totalPrice: 200 },
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = null;
@@ -1347,11 +1326,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
       component.priceLaborQuantity = {
         labor: { labor: 1, totalLabor: 100 },
         price: { price: 2, totalPrice: 200 },
-        priceLaborUnit: 1,
         priceUnit: 1,
         laborUnit: 1,
         quantity: 100,
-        priceLaborUnitDisplayValue: '1',
       };
 
       component.annotationGroupId = testCase.annotationGroupId;
@@ -1381,8 +1358,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         })
       );
     });
@@ -1430,11 +1405,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
     component.priceLaborQuantity = {
       labor: { labor: 1, totalLabor: 100 },
       price: { price: 2, totalPrice: 200 },
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.onSubmit();
@@ -1468,8 +1441,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       expectedAnnotation
@@ -1520,11 +1491,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
     component.priceLaborQuantity = {
       labor: { labor: 1, totalLabor: 100 },
       price: { price: 2, totalPrice: 200 },
-      priceLaborUnit: 1,
       priceUnit: 1,
       laborUnit: 1,
       quantity: 100,
-      priceLaborUnitDisplayValue: '1',
     };
 
     component.onSubmit();
@@ -1558,8 +1527,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           priceTotal: 200,
           unitPrice: 2,
           quantity: 100,
-          priceLaborUnit: 1,
-          priceLaborUnitDisplayValue: '1',
         }),
       ],
       expectedAnnotation
@@ -1607,6 +1574,129 @@ describe('TakeoffCreateCustomItemComponent', () => {
       commitButton.nativeElement.click(new Event('click'));
 
       expect(retryStateForSagaTakeoffSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('initialize states for graphicalTakeoff and estimateTakeoff', () => {
+    it('should call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if isDevAddTakeoffSagaEnabled is true and annotationGroupId is defined', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+        user: {
+          id: '112221',
+          name: 'test user',
+        },
+      } as AnnotationGroup;
+      stateService.currentAnnotation$ = of(annotation);
+      stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy('initializeGraphicalTakeoffStateForSaga');
+
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+      fixture.detectChanges();
+      spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+      component.itemForm = <any>{
+        value: {
+          sizeOne: '1',
+          description: 'description',
+          measureType: 'length',
+        },
+      };
+
+      component.priceLaborQuantity = {
+        labor: { labor: 1, totalLabor: 100 },
+        price: { price: 2, totalPrice: 200 },
+        priceLaborUnit: 1,
+        priceUnit: 1,
+        laborUnit: 1,
+        quantity: 100,
+        priceLaborUnitDisplayValue: '1',
+      };
+
+      component.generateAutomaticFittings = false;
+      component.annotationGroupId = 'id';
+
+      //Commit takeoff with button click
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(stateService.initializeGraphicalTakeoffStateForSaga).toHaveBeenCalledTimes(1);
+      expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).toHaveBeenCalledTimes(1);
+    });
+
+    [
+      {
+        isDevAddTakeoffSagaEnabled: false,
+        annotationGroupId: null,
+      },
+      {
+        isDevAddTakeoffSagaEnabled: false,
+        annotationGroupId: 'id',
+      },
+      {
+        isDevAddTakeoffSagaEnabled: true,
+        annotationGroupId: null,
+      },
+    ].forEach((testCase) => {
+      it(`should not call initializeGraphicalTakeoffStateForSaga and initializeStateForSagaTakeoff if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled} and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
+        const annotation = {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+          user: {
+            id: '112221',
+            name: 'test user',
+          },
+        } as AnnotationGroup;
+        stateService.currentAnnotation$ = of(annotation);
+        stateService.initializeGraphicalTakeoffStateForSaga = jasmine.createSpy(
+          'initializeGraphicalTakeoffStateForSaga'
+        );
+
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.initializeStateForSagaTakeoff = jasmine.createSpy('initializeStateForSagaTakeoff');
+
+        const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+        const component = fixture.componentInstance;
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+        fixture.detectChanges();
+        spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+        component.itemForm = <any>{
+          value: {
+            sizeOne: '1',
+            description: 'description',
+            measureType: 'length',
+          },
+        };
+
+        component.priceLaborQuantity = {
+          labor: { labor: 1, totalLabor: 100 },
+          price: { price: 2, totalPrice: 200 },
+          priceLaborUnit: 1,
+          priceUnit: 1,
+          laborUnit: 1,
+          quantity: 100,
+          priceLaborUnitDisplayValue: '1',
+        };
+        component.annotationGroupId = testCase.annotationGroupId;
+
+        //Commit takeoff with button click
+        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+        commitButton.nativeElement.click(new Event('click'));
+
+        expect(stateService.initializeGraphicalTakeoffStateForSaga).not.toHaveBeenCalled();
+        expect(estimateTakeoffFacade.initializeStateForSagaTakeoff).not.toHaveBeenCalled();
+      });
     });
   });
 });

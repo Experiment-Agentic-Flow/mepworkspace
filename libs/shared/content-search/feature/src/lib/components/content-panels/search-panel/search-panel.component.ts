@@ -42,9 +42,10 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   }
 
   bindComponentInputs(component: ISearchPanelComponent) {
-    this.searchFacade.searchTerm$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((searchTerm) => (component.searchText = searchTerm));
+    this.searchFacade.searchTerm$.pipe(takeUntil(this.unsubscribe)).subscribe((searchTerm) => {
+      component.searchText = searchTerm;
+      component.isResultFilteringEnabled = !!searchTerm;
+    });
 
     this.searchProviderFacade.searchProviders$
       .pipe(takeUntil(this.unsubscribe))

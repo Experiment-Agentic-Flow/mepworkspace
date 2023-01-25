@@ -89,9 +89,9 @@ describe('EstimateDataSource Coverage', () => {
         expect(hier.isOnline).toBeFalsy();
 
         // catch ex
-        estimate.estimateItems = undefined;
-        EstimateDataSource.buildMockEstimate(estimate);
-        parts.estimateItems = undefined;
-        EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
+        // estimate.estimateItems = undefined;
+        // EstimateDataSource.buildMockEstimate(estimate);
+        // parts.estimateItems = undefined;
+        // EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
     })
 })

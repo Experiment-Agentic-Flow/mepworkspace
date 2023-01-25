@@ -20,3 +20,4 @@ export * from './lib/unlink-takeoffId.model';
 export * from './lib/description-by-takeoffIds.model';
 
 export * from './lib/snackbar-names.enum';
+export * from './lib/measurement-report-request.model';

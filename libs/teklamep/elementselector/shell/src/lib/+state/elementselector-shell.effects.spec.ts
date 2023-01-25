@@ -18,6 +18,7 @@ import {
   pipeCategories,
   Discipline,
   ductRectangularCategories,
+  RoundShape,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -32,7 +33,7 @@ import {
 } from './elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
@@ -277,7 +278,7 @@ describe('ElementSelectorEffects', () => {
   using
     .cases(
       [null, undefined, undefined],
-      [{ attributes: { shape: 'Rectangular' } }, { id: 'Rectangular', name: 'Rectangular' }, undefined],
+      [{ attributes: { shape: 'Rectangular' },}, { id: 'Rectangular', name: 'Rectangular' }, undefined],
       [undefined, { id: 'Rectangular', name: 'Rectangular' }, { shape: 'Rectangular' }],
       [undefined, undefined, { shape: undefined }]
     )
@@ -368,6 +369,8 @@ describe('ElementSelectorEffects', () => {
           newFitting: 'bend',
         }),
         [],
+        "piping",
+        {name:RoundShape, id:RoundShape}, 
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
         false,
         null,
@@ -383,6 +386,8 @@ describe('ElementSelectorEffects', () => {
             disabled: false,
           },
         ],
+        "sheet metal",
+        {name:RoundShape, id:RoundShape}, 
         actions.loadManufacturersSuccess(loadManufacturersResult),
         false,
         null,
@@ -397,7 +402,9 @@ describe('ElementSelectorEffects', () => {
             categories: undefined,
             disabled: false,
           },
-        ],
+        ],  "sheet metal",
+        {name:RoundShape, id:RoundShape}, 
+        
         actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
         true,
         'test',
@@ -405,15 +412,21 @@ describe('ElementSelectorEffects', () => {
     )
     .it(
       'loadManufacturers$',
-      (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading, trimbleId) => {
+      (action, getManufacturersAndProductLinesResult, discipline, shape, expectedAction, isComponentLoading, trimbleId) => {
         store.setState({
           ...initialState,
           editComponent: {
             ...initialState.editComponent,
             isComponentLoading,
           },
+          filters:{
+            ...initialState.filters,
+            discipline, 
+            shape
+          }
         });
         spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleId);
+        spyOnProperty(UserConfig, 'OpenMode', 'get').and.returnValue(OpenMode.ForFlowpaths);
         actions$ = hot('-a', {
           a: action,
         });
@@ -569,7 +582,7 @@ describe('ElementSelectorEffects', () => {
     .cases(
       [null, null, 'Tee', undefined],
       [{ product: { class: 'Elbow', type: '-' }, attributes:{shape:"Rectangular"} }, null, 'elbow', "Rectangular"],
-      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround', undefined]
+      [null, { productType: 'SADDLEROUNDROUND' }, 'saddle', undefined]
     )
     .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting, shape) => {
       actions$ = hot('-a', {

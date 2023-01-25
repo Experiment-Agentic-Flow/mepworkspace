@@ -44,6 +44,12 @@ describe('BuildingDataContentProvider', () => {
     expect(subject).toBeDefined();
   });
 
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(BuildingDataContentProvider);
+
+    expect(subject.providerKey).toEqual(Catalog.BuildingData);
+  });
+
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
       const subject = TestBed.inject(BuildingDataContentProvider);
@@ -282,24 +288,6 @@ describe('BuildingDataContentProvider', () => {
         );
 
         expect(itemDetails.itemType).toEqual('pipe');
-      });
-
-      it('should map priceLaborUnit always to one', () => {
-        const stateService = TestBed.inject(StateService);
-        const searchService = TestBed.inject(BuildingDataSearchService);
-
-        stateService.selectedEstimate$ = of({});
-        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({ sizes: [] }));
-
-        const subject = TestBed.inject(BuildingDataContentProvider);
-
-        let itemDetails;
-        subject.getContentDetails('item-id').subscribe(
-          (details) => (itemDetails = details),
-          () => {}
-        );
-
-        expect(itemDetails.priceLaborUnit).toEqual(1);
       });
 
       describe('priceLaborUnitMeasure', () => {

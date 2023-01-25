@@ -1,53 +1,6 @@
 <div class="modus-content-rows">
   <div class="modus-toolbar">
     <h4>Reports</h4>
-    <div class="tool" *ngIf="showChooseCompanyButton">
-      <button
-        class="btn btn-text-light desktop-only"
-        (click)="showChooseCompany()"
-      >
-        <em class="modus-icon material-icons left-icon">business</em>
-        <span>Choose Company...</span>
-      </button>
-      <button
-        class="btn btn-icon-only btn-text-light mobile-only"
-        (click)="showChooseCompany()"
-      >
-        <em class="modus-icon material-icons">business</em>
-      </button>
-    </div>
-    <div class="tool" *ngIf="showBookmarkButtons">
-      <button
-        class="btn btn-text-light desktop-only"
-        (click)="updateBookMark()"
-        *ngIf="!isPageBookmarked"
-      >
-        <em class="modus-icon material-icons left-icon">bookmark</em>
-        <span>Add Bookmark</span>
-      </button>
-      <button
-        class="btn btn-icon-only btn-text-light mobile-only"
-        (click)="updateBookMark()"
-        *ngIf="!isPageBookmarked"
-      >
-        <em class="modus-icon material-icons">bookmark</em>
-      </button>
-      <button
-        class="btn btn-text-light desktop-only"
-        (click)="updateBookMark()"
-        *ngIf="isPageBookmarked"
-      >
-        <em class="modus-icon material-icons left-icon">bookmark_added</em>
-        <span>Clear Bookmark</span>
-      </button>
-      <button
-        class="btn btn-icon-only btn-text-light mobile-only"
-        (click)="updateBookMark()"
-        *ngIf="isPageBookmarked"
-      >
-        <em class="modus-icon material-icons">bookmark_added</em>
-      </button>
-    </div>
   </div>
 
   <div id="report-container">

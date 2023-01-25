@@ -8,10 +8,17 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
-import { map } from 'rxjs/operators';
+import { ContentService, EType, Property, Dimension, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
+import { map, switchMap } from 'rxjs/operators';
 import {
   Discipline,
+  ductName,
+  ductRectRoundStabiCategories,
+  ductRoundName,
+  ductRoundRectStabiCategories,
+  RectangularRoundShape,
+  RoundRectangularShape,
+  RoundShape,
   shapesStabiCatgoeriesDucts,
   shapesStabiCatgoeriesPiping,
   unspecifiedCategoriesMap,
@@ -58,55 +65,29 @@ export class UtilsService {
       return of({ components, selectableItems: {} });
     }
 
+    if (
+      !productLine.toLocaleLowerCase().includes(this.unspecifiedPLS) &&
+      fitting.toLocaleLowerCase() === ductName.toLocaleLowerCase() &&
+      shape.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
+    ) {
+      fitting = ductRoundName;
+    }
+
     this.stabiCategory =
       discipline === Discipline.Piping
         ? shapesStabiCatgoeriesPiping.get(shape)?.get(fitting.toLocaleLowerCase())
         : shapesStabiCatgoeriesDucts.get(shape)?.get(fitting.toLocaleLowerCase());
-    const selectableItems: SelectableProperties = {};
-
-    if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
-      this.isGenericElement = true;
-      let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
-      let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys[mapKey] : undefined;
-      if (!unspecifiedCategory) {
-        return of({ selectableItems: {}, components });
-      }
-      return forkJoin([
-        this.contentService.getCollectionList(fitting, discipline, this.stabiCategory, productLine),
-        this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory),
-      ]).pipe(
-        map(([componentsData, dimensions]) => {
-          if (!componentsData || componentsData.lengh === 0 || !dimensions) {
-            return { selectableItems: {}, components };
-          }
-          this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
-          this.unspecifiedPlsCategoryData = dimensions.categoryData;
-          if (dimensions.openingsValues) {
-            this.unspecifiedOpeningValuesKeys = Object.keys(dimensions.openingsValues);
-          }
-          components = componentsData;
-          this.addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
-          return { selectableItems, components };
-        })
-      );
-    }
 
     return this.contentService.getCollectionList(fitting, discipline, this.stabiCategory, productLine).pipe(
-      map((data) => {
-        components = data;
-
-        if (components && components.length > 0 && properties && properties.length > 0) {
-          components.forEach((component: any) => {
-            properties.forEach((property) => {
-              this.populateSelectableItems(selectableItems, property, component);
-            });
-          });
-
-          properties.forEach((prop) => {
-            selectableItems[prop.propertyName] = Array.from(selectableItems[prop.propertyName]).sortSelectableItem();
-          });
+      switchMap((data) => {
+        if (!data || !data.length || !properties || !properties.length) {
+          return of({ selectableItems: {}, components });
         }
-        return { selectableItems, components };
+        components = data;
+        this.isGenericElement = components[0].openings?.ends && components[0].openings.ends[0]?.isUserSpecified;
+        return this.isGenericElement
+          ? this.mapUnspecifiedComponents(properties, components, shape, mapKey)
+          : this.mapManufacturerComponents(properties, components);
       })
     );
   }
@@ -123,8 +104,37 @@ export class UtilsService {
   getStabiCategory() {
     return this.stabiCategory;
   }
+
   getIsElementGeneric() {
     return this.isGenericElement;
+  }
+
+  /**
+   * Set correct shape based on edit component
+   * @param editComponent :any
+   * @returns shape filter item
+   */
+  getCorrectShapeBasedOnEditComponent(editComponent: any): FilterItem {
+    let category = this.contentService
+      .getComponentContributors(editComponent, 'stabi')
+      ?.data?.templateAttributes?.category?.toUpperCase();
+
+    if ([...ductRectRoundStabiCategories].find(([key, value]) => value === category)?.length > 0) {
+      return {
+        name: RectangularRoundShape,
+        id: RectangularRoundShape,
+      };
+    }
+    if ([...ductRoundRectStabiCategories].find(([key, value]) => value === category)?.length > 0) {
+      return {
+        name: RoundRectangularShape,
+        id: RoundRectangularShape,
+      };
+    }
+    return {
+      name: editComponent.attributes.shape,
+      id: editComponent.attributes.shape,
+    };
   }
 
   /**
@@ -144,7 +154,12 @@ export class UtilsService {
 
     if (propertiesMap) {
       valueToAdd = propertiesMap[selectableProperty.propertyName];
-      sortingValueToAdd = propertiesMap[selectableProperty.sortingPropertyName];
+      if (
+        selectableProperty.sortingPropertyName != undefined &&
+        propertiesMap[selectableProperty.sortingPropertyName] != undefined
+      ) {
+        sortingValueToAdd = Number(propertiesMap[selectableProperty.sortingPropertyName]);
+      }
     } else {
       valueToAdd = this.contentService.getJsonProperty(dataToAdd, selectableProperty.propertyName, EType.String);
 
@@ -170,7 +185,7 @@ export class UtilsService {
       let displayValue = valueToAdd.replace(/DN/im, 'DN ');
       displayValue = displayValue.replace(/''/im, ' in');
 
-      if (!isNaN(valueToAdd) && selectableProperty.propertyName.includes('diameter')) {
+      if (!isNaN(valueToAdd) && !selectableProperty.propertyName.includes('type')) {
         displayValue += ' mm';
         measureUnitToAdd = MeasureUnit.mm;
       }
@@ -188,18 +203,52 @@ export class UtilsService {
     return propertySet;
   }
 
-  /**
-   * Determines measure unit
-   * @param value:string
-   * @returns measure unit
-   */
-  private determineMeasureUnit(value: string): MeasureUnit {
-    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
-      if (value.match(this.measureUnitRegExMap.get(key))) {
-        return key;
-      }
+  private mapManufacturerComponents(
+    properties: Property[],
+    components: any[]
+  ): Observable<{ selectableItems: SelectableProperties; components: any[] }> {
+    const selectableItems: SelectableProperties = {};
+    components.forEach((component: any) => {
+      properties.forEach((property) => {
+        this.populateSelectableItems(selectableItems, property, component);
+      });
+    });
+
+    properties.forEach((prop) => {
+      selectableItems[prop.propertyName] = Array.from(selectableItems[prop.propertyName]).sortSelectableItem();
+    });
+
+    return of({ selectableItems, components });
+  }
+
+  private mapUnspecifiedComponents(
+    properties: Property[],
+    components: any[],
+    shape: string,
+    mapKey: string
+  ): Observable<{ selectableItems: SelectableProperties; components: any[] }> {
+    const selectableItems: SelectableProperties = {};
+    this.isGenericElement = true;
+    let unspecifiedMapKeys = unspecifiedCategoriesMap.get(shape);
+    let unspecifiedCategory = unspecifiedMapKeys ? unspecifiedMapKeys.get(mapKey) : undefined;
+    if (!unspecifiedCategory) {
+      return of({ selectableItems: {}, components: [] });
     }
-    return MeasureUnit.none;
+
+    return this.contentService.getDimensionsForUnspecifiedPLs(unspecifiedCategory).pipe(
+      map((dimensions) => {
+        if (!dimensions) {
+          return { selectableItems: {}, components: [] };
+        }
+        this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
+        this.unspecifiedPlsCategoryData = dimensions.categoryData;
+        if (dimensions.openingsValues) {
+          this.unspecifiedOpeningValuesKeys = Object.keys(dimensions.openingsValues);
+        }
+        this.addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
+        return { selectableItems, components };
+      })
+    );
   }
 
   /**
@@ -219,16 +268,36 @@ export class UtilsService {
   }
 
   /**
-   * Create a SelectableItem object from a string value
+   * Determines measure unit
+   * @param value:string
+   * @returns measure unit
+   */
+  private determineMeasureUnit(value: string): MeasureUnit {
+    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
+      if (value.match(this.measureUnitRegExMap.get(key))) {
+        return key;
+      }
+    }
+    return MeasureUnit.none;
+  }
+
+  /**
+   * Create a SelectableItem object from unspecified properties values
+   * @param valueDescription
    * @param valueToAdd
+   * @param isDimensionValue
    * @returns
    */
-  private transformToSelectableItem(valueDescription: string, valueToAdd: number): SelectableItem {
+  private convertUnspecifiedPropsToSelectableItem(
+    valueDescription: string,
+    valueToAdd: any,
+    isDimensionValue: boolean
+  ): SelectableItem {
     return {
       sortingValue: valueToAdd,
-      displayValue: valueDescription,
-      value: valueToAdd.toString(),
-      measureUnit: this.determineMeasureUnit(valueDescription),
+      displayValue: isDimensionValue ? valueDescription + ' mm' : valueDescription,
+      value: valueToAdd?.toString(),
+      measureUnit: isDimensionValue ? MeasureUnit.mm : MeasureUnit.none,
       disabled: false,
       softSelected: false,
     };
@@ -251,7 +320,7 @@ export class UtilsService {
     }
     const listOfTypes = dimensions.categoryData.map((item) => item['type']);
     listOfTypes.forEach((type) => {
-      selectableItems[typeProperty.propertyName].addSelectableItem(this.transformToSelectableItem(type, type));
+      selectableItems[typeProperty.propertyName].addSelectableItem(this.convertUnspecifiedPropsToSelectableItem(type, type, false));
     });
 
     (Object.keys(dimensions.openingsValues) as Array<string>).forEach((opening) => {
@@ -269,7 +338,7 @@ export class UtilsService {
           let openingDescription = dimensions.openingsDescriptions[openingDescrKey][i];
           let openingValue = dimensions.openingsValues[opening][i];
           selectableItems[openingProperty.propertyName].addSelectableItem(
-            this.transformToSelectableItem(openingDescription, openingValue)
+            this.convertUnspecifiedPropsToSelectableItem(openingDescription, openingValue, true)
           );
         }
       }

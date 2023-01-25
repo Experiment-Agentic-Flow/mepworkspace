@@ -22,3 +22,5 @@ export * from './lib/models/sync-order/work-break-down.model';
 export * from './lib/models/resolution-enum';
 export * from './lib/models/paginated.model';
 export * from './lib/models/order-summary.model';
+export * from './lib/models/erp-sync.model';
+export * from './lib/models/create-order-response.model';

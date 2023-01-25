@@ -134,7 +134,6 @@ describe('Notification Service', () => {
           catalog: 'luckins',
           labor: 10,
           unitPrice: 20,
-          priceLaborUnit: 1,
           priceLaborUnitDisplayValue: '1',
         },
       ]);
@@ -170,7 +169,6 @@ describe('Notification Service', () => {
           unitPrice: 10,
           labor: 20,
           priceLaborUnitDisplayValue: '1',
-          priceLaborUnit: 1,
         },
         {
           itemId: '2',
@@ -179,7 +177,6 @@ describe('Notification Service', () => {
           unitPrice: 20,
           labor: 30,
           priceLaborUnitDisplayValue: '2',
-          priceLaborUnit: 2,
         },
       ]);
       summaryFacade.summaryNotificationLoaded$ = of(true);

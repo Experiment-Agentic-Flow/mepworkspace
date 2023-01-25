@@ -1,54 +1,65 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { compileComponentFromMetadata } from '@angular/compiler';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   TakeoffAddItemComponentReadyEventArgs,
-  TakeoffCommittedEventArgs,
+  TakeoffCommittedEventArgs
 } from '@hcworkspace/takeoff/estimate/feature';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/feature';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NavigationFacade } from '@hcworkspace/shared/application/shell/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { ta } from 'date-fns/locale';
 import { CompareDrawingsBaseComponent } from 'libs/shared/estimating/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  const takeoffSubject = new Subject<ActiveTakeoff>();  
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+      takeoffStarted$: takeoffSubject.asObservable()
+    });
 
     const stateServiceStub = MockService(StateService, {
-      currentAnnotation$: EMPTY,
-      isAnnotationGroupUpdated$: EMPTY,
-      featureAutomaticFittings$: EMPTY,
-      isAnnotationGroupDeleted$: EMPTY,
+      selectedEstimate$: of(<any>{ industry: undefined }),
+      currentAnnotation$: of(<any>{ id: '12345' }),
+      isAnnotationGroupUpdated$: of(false),
+      featureAutomaticFittings$: of(false),
+      isAnnotationGroupDeleted$: of(false),
       currentLineItemQuantity$: EMPTY,
-      selectedDrawing$: EMPTY,
-      selectedEstimateId$: of(undefined),
-      isAssembliesTakeoffEnabled$: EMPTY,
-      currentAnnotationQuantities$: EMPTY,
-      annotationGroups$: EMPTY,
-      isDevAddTakeoffSagaEnabled$: EMPTY,
-      isAutoFittingsToggled$: EMPTY,
-      selectedLineItem$: EMPTY,
-      userId$: of(undefined),
-      hvacIndustryEnabled$: EMPTY,
+      selectedDrawing$: of(<any>{}),
+      selectedEstimateId$: of('1234'),
+      isAssembliesTakeoffEnabled$: of(false),
+      currentAnnotationQuantities$: of(<any>{}),
+      annotationGroups$: of(<any>[]),
+      isDevAddTakeoffSagaEnabled$: of(false),
+      isAutoFittingsToggled$: of(false),
+      selectedLineItem$: of(),
+      userId$: of('12343'),
+      hvacIndustryEnabled$: of(false),
+      featureDevBreadcrumbs$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -58,8 +69,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
-      saveAnnotationsSuccess$: EMPTY,
-      updateScaleSuccess$: EMPTY,
+      saveAnnotationsSuccess$: of(false),
+      updateScaleSuccess$: of(false),
       deleteTakeoff: () => {},
       saveAnnotations: () => {},
       updateAnnotationGroup: () => {},
@@ -72,7 +83,7 @@ describe('GraphicalTakeoffComponent', () => {
       createTakeoffHubConnection: () => {},
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
@@ -80,18 +91,135 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(CompareDrawingsBaseComponent),
         MockComponent(TakeoffToolbarComponent),
         MockComponent(TakeoffBottomPanelComponent),
+        MockComponent(SplitComponent),
+        MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: GraphicalTakeoffFacade, useFactory: () => graphicalTakeoffFacadeStub },
-        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacade },
+        { provide: StateService, useValue: stateServiceStub },
+        { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
+        { provide: NavigationFacade, useValue: navigationFacadeStub },
+        { provide: ToastService, useValue: toastServiceStub },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
+        { provide: SharedTakeoffFacade, useValue: sharedTakeoffFacade },
       ],
     }).compileComponents();
-  }));
+  });
+
+  it('should create component', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component).toBeTruthy();
+  });
+
+  describe('showHvacTakeoff$', () => {
+    it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.hvacIndustryEnabled$ = of(true);
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.HVAC });
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const results = [];
+      component.showHvacTakeoff$.subscribe((result) => {
+        results.push(result);
+      });
+
+      fixture.componentInstance.ngOnInit();
+      expect(results[0]).toBe(true);
+    });
+  });
+
+  describe('takeoffStarted$', () => {
+    it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group and set a flag to tell the that it is using the new takeoff panel', fakeAsync(() => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('EST_123');
+      spyOn(stateService,"resetCurrentTakeoff");
+      spyOn(stateService,"createAnnotationGroup");
+      spyOn(component,"closeBottomPanel");
+      component.isNewTakeoffPanel = false;
+      component.activeDrawing = {
+        id: "Draw1",
+        isDigitalDrawing: true
+      };
+      fixture.detectChanges();
+
+      takeoffSubject.next(<any>{ 
+        id:"12345",
+        measureType: ItemMeasureType.Count 
+      });
+
+      //Create annotation group is called from a setTimeout
+      tick(10);
+
+      expect(component.isNewTakeoffPanel).toEqual(true);
+      expect(component.closeBottomPanel).toHaveBeenCalled();
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
+        drawingId: "Draw1",
+        estimateId: "EST_123",
+        measureType: ItemMeasureType.Count ,
+        estimateLineItemId: "12345"
+      });
+    }));
+
+    it(`for non digital drawing - should close the bottom panel, 
+        reset takeoff, set a flag to tell the that it is using the new takeoff panel but not create a new annotation group`, fakeAsync(() => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('EST_123');
+      spyOn(stateService,"resetCurrentTakeoff");
+      spyOn(stateService,"createAnnotationGroup");
+      spyOn(component,"closeBottomPanel");
+      component.isNewTakeoffPanel = false;
+      component.activeDrawing = {
+        id: "Draw1",
+        isDigitalDrawing: false
+      };
+      fixture.detectChanges();
+
+      takeoffSubject.next(<any>{ 
+        id:"12345",
+        measureType: ItemMeasureType.Count 
+      });
+
+      //Create annotation group is called from a setTimeout
+      tick(10);
+
+      expect(component.isNewTakeoffPanel).toEqual(true);
+      expect(component.closeBottomPanel).toHaveBeenCalled();
+      expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
+      expect(stateService.createAnnotationGroup).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('showAssembliesTakeoff$', () => {
+    it('should return true if the assemblies takeoff flag is enabled and the selected estimate is not of type HVAC ', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAssembliesTakeoffEnabled$ = of(true);
+      stateService.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const results = [];
+      component.showAssembliesTakeoff$.subscribe((result) => {
+        results.push(result);
+      });
+
+      fixture.componentInstance.ngOnInit();
+      expect(results[0]).toBe(true);
+    });
+  });
 
   it('updateLineItemAnnotationGroup should call updateLineItemAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
@@ -529,8 +657,9 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('setActiveBottomPanel', () => {
+  describe('closeBottomPanel', () => {
     let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let splitComponent: SplitComponent;
     beforeEach(() => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -540,6 +669,58 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffToolbarComponent = fixture.debugElement
         .query(By.directive(TakeoffToolbarComponent))
         .injector.get(TakeoffToolbarComponent);
+      splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+    });
+    it('should close the bottom panel and set isSplitDisabled to true if the split area and split component are truthy ', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.isSplitDisabled = false
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(true);
+    });
+
+    it('should not set isSplitDisabled if the split area is falsy', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.splitArea = undefined;
+      component.isSplitDisabled = false;
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(false);
+      expect(component.splitComponent).toBeTruthy();
+    });
+
+    it('should not set isSplitDisabled if the split component is falsy', () => {
+      takeoffToolbarComponent.searchClicked.emit();
+      fixture.detectChanges();
+      component.splitComponent = undefined;
+      component.isSplitDisabled = false;
+
+
+      component.closeBottomPanel();
+
+      expect(component.isSplitDisabled).toEqual(false);
+      expect(component.splitArea).toBeTruthy();
+    });
+  });
+   
+
+  describe('setActiveBottomPanel', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let splitComponent: SplitComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isBottomPanelOpen = false;
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+      splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
     });
 
     it('should show library takeoff on bottom panel when libary tab option clicked', () => {
@@ -551,6 +732,10 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Library);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show favorites takeoff on bottom panel when favorites tab option clicked', () => {
@@ -562,12 +747,13 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Favorites);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show custom items on bottom panel when custom item tab option clicked', () => {
-      component.isBottomPanelOpen = true;
-      fixture.detectChanges();
-
       takeoffToolbarComponent.addCustomItemClicked.emit();
       fixture.detectChanges();
 
@@ -576,12 +762,13 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show HVAC takeoff component on bottom panel when Ductwork tab is clicked', () => {
-      component.isBottomPanelOpen = true;
-      fixture.detectChanges();
-
       takeoffToolbarComponent.hvacTakeoffClicked.emit();
       fixture.detectChanges();
 
@@ -590,12 +777,13 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.HVAC);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should show assembly takeoff component on bottom panel when Assemblies tab is clicked', () => {
-      component.isBottomPanelOpen = true;
-      fixture.detectChanges();
-
       takeoffToolbarComponent.assembliesTakeoffClicked.emit();
       fixture.detectChanges();
 
@@ -604,6 +792,10 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
       expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.Assemblies);
+      expect(splitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should close bottom panel when same tab option clicked', () => {
@@ -619,6 +811,25 @@ describe('GraphicalTakeoffComponent', () => {
         .injector.get(TakeoffBottomPanelComponent);
       expect(takeoffBottomPanelComponent.isPanelOpen).toBeFalsy();
       expect(takeoffBottomPanelComponent.activePanel).toBeUndefined();
+      expect(splitComponent.unit).toBe('pixel');
+      expect(component.splitArea.last.size).toEqual(component.defaultCollapsedBottomPanelSplitPixel);
+      expect(component.isSplitDisabled).toBeTruthy();
+    });
+
+    it('should keep the bottom panel open and set the active bottom panel if panel is open and panel is not equal to the active bottom panel', () => {
+      component.isBottomPanelOpen = true;
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+      fixture.detectChanges();
+
+      takeoffToolbarComponent.auditTrailClicked.emit();
+      fixture.detectChanges();
+
+      const takeoffBottomPanelComponent = fixture.debugElement
+        .query(By.directive(TakeoffBottomPanelComponent))
+        .injector.get(TakeoffBottomPanelComponent);
+
+      expect(takeoffBottomPanelComponent.isPanelOpen).toBe(true);
+      expect(takeoffBottomPanelComponent.activePanel).toEqual(TakeoffBottomPanelType.AuditTrail);      
     });
   });
 
@@ -739,6 +950,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         });
 
@@ -752,11 +964,13 @@ describe('GraphicalTakeoffComponent', () => {
         });
       }));
 
-      it('should create annotation group when add takeoff item measure type changed', () => {
+      it('should create annotation group when add takeoff item measure type changed', fakeAsync(() => {
         takeoffBottomComponent.takeoffMeasureTypeChanged.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1' },
           measureType: ItemMeasureType.Length,
         });
+
+        tick();
 
         expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
           drawingId: 'Drawing-id-1',
@@ -764,7 +978,7 @@ describe('GraphicalTakeoffComponent', () => {
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
         });
-      });
+      }));
 
       it('should reset current annotation when add takeoff item quantity cleared', fakeAsync(() => {
         takeoffBottomComponent.takeoffQuantityCleared.emit({
@@ -800,6 +1014,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         });
 
@@ -887,6 +1102,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: jasmine.createSpy('commit'),
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -902,6 +1118,41 @@ describe('GraphicalTakeoffComponent', () => {
         drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
+      }));
+
+      it('should call commitTakeoff on the sharedTakeoffFacade and set the isNewTakeoff panel flag to false if using the new takeoff panel', fakeAsync(() => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.isNewTakeoffPanel = true;
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade,"commitTakeoff");
+
+        fixture.detectChanges();
+        
+        const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          api: {
+            commit: jasmine.createSpy('commit'),
+            cancel: () => {},
+            clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
+          },
+        };
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        tick(0);
+
+        const drawingCanvasBaseComponent = fixture.debugElement
+          .query(By.directive(DrawingsCanvasBaseComponent))
+          .injector.get(DrawingsCanvasBaseComponent);
+        drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
+
+        expect(takeoffAddItemComponentReadyEventArgs.api.commit).not.toHaveBeenCalled();
+        expect(sharedTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+        expect(component.isNewTakeoffPanel).toEqual(false);
       }));
     });
 
@@ -936,6 +1187,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -993,6 +1245,7 @@ describe('GraphicalTakeoffComponent', () => {
               commit: () => {},
               cancel: () => {},
               clearItemQuantity: () => {},
+              closeTakeoffPanel: () => {},
             },
           };
           const takeoffBottomPanelComponent = fixture.debugElement
@@ -1019,6 +1272,7 @@ describe('GraphicalTakeoffComponent', () => {
             cancel: () => {},
             clearItemQuantity: () => {},
             setQuantity: jasmine.createSpy('setQuantity'),
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -1042,6 +1296,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
@@ -1086,7 +1341,12 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
+        const splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
         expect(takeoffBottomPanelComponent.isPanelOpen).toBeTruthy();
+        expect(splitComponent.unit).toBe('percent');
+        expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+        expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+        expect(component.isSplitDisabled).toBeFalsy();
       });
     });
 
@@ -1098,6 +1358,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1129,25 +1390,47 @@ describe('GraphicalTakeoffComponent', () => {
           .injector.get(DrawingsCanvasBaseComponent);
       });
 
-      it('should clear quantity of takeoff item when canvas cancel', fakeAsync(() => {
+      it('should close the takeoff panel on canvas cancel', fakeAsync(() => {
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
             commit: () => {},
             cancel: () => {},
-            clearItemQuantity: jasmine.createSpy('clearItemQuantity'),
+            clearItemQuantity: () => {},
+            closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
         takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
-        tick(0);
+        tick();
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} });
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: false } });
 
-        expect(takeoffAddItemComponentReadyEventArgs.api.clearItemQuantity).toHaveBeenCalled();
+        expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).toHaveBeenCalled();
       }));
+
+      it('should call cancel takeOff and set the isNewTakeoffPanel flag to false', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        spyOn(sharedTakeoffFacade,"cancelTakeoff");
+        const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
+          estimateLineItem: <EstimateLineItem>{ id: '1' },
+          api: {
+            commit: () => {},
+            cancel: () => {},
+            clearItemQuantity: () => {},
+            closeTakeoffPanel: jasmine.createSpy('closeTakeoffPanel'),
+          },
+        };
+        component.isNewTakeoffPanel = true
+
+        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: false } });
+
+        expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
+        expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(component.isNewTakeoffPanel).toEqual(false);
+      });
     });
 
     describe('Takeoff item open change', () => {
@@ -1158,6 +1441,7 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
+            closeTakeoffPanel: () => {},
           },
         };
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1399,6 +1683,30 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('onDuplicateItemPanelOpenChangeFromAuditTrail', () => {
+    it('should close the bottom panel when duplicate item panel is opened from audit trail', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onDuplicateItemPanelOpenChangeFromAuditTrail(true);
+      fixture.detectChanges();
+
+      expect(component.isBottomPanelOpen).toEqual(false);
+    });
+
+    it('should open the bottom panel when duplicate item panel is closed from audit trail', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onDuplicateItemPanelOpenChangeFromAuditTrail(false);
+      fixture.detectChanges();
+
+      expect(component.isBottomPanelOpen).toEqual(true);
+    });
+  });
+
   it('should set new value for selectedItemIdFromAuditTrail when onSelectItemIdFromAuditTrail is called', () => {
     const eventMock = <any>{
       id: '123456',
@@ -1425,8 +1733,7 @@ describe('GraphicalTakeoffComponent', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     fixture.detectChanges();
 
     const mockEventData = {
@@ -1438,6 +1745,8 @@ describe('GraphicalTakeoffComponent', () => {
     const mepDrawingsCanvasBase = fixture.debugElement
       .query(By.directive(DrawingsCanvasBaseComponent))
       .injector.get(DrawingsCanvasBaseComponent);
+
+    fixture.detectChanges();
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     const annotationDetails = {
@@ -1511,42 +1820,63 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
   });
 
-  it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
-    const selectedEstimateId = 'estimate112';
-    stateService.selectedEstimateId$ = of(selectedEstimateId);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevBreadcrumbs$ = of(testcase);
 
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
+      expect(subject.featureDevBreadcrumbs).toEqual(testcase);
+    });
   });
 
-  it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-    stateService.selectedEstimateId$ = of('estimate112');
-    stateService.userId$ = of('userId1');
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+  describe('onDestroy', () => {
+    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+      const selectedEstimateId = 'estimate112';
+      stateService.selectedEstimateId$ = of(selectedEstimateId);
+      const userId = 'userId1';
+      stateService.userId$ = of(userId);
+  
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+      spyOn(stateService, 'clearSelectedLineItem');
+      spyOn(stateService, 'cancelCurrentTakeoff');
+  
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.unsubscribe$, 'next');
+      fixture.detectChanges();
+  
+      component.ngOnDestroy();
+  
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
+      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
+      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
+      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  
+    it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(false);
+      stateService.selectedEstimateId$ = of('estimate112');
+      stateService.userId$ = of('userId1');
+  
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+  
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      component.ngOnDestroy();
+  
+      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+    });
   });
 });

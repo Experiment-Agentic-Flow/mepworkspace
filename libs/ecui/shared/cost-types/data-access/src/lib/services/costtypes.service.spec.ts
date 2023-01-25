@@ -4,7 +4,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { CosttypeService } from './costtypes.service';
 import { CostTypeDto } from '../models/dto/costtype';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService';
+import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { of } from 'rxjs';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
@@ -20,9 +20,9 @@ describe(CosttypeService.name, () => {
     quantityAdjustmentMethod: number = undefined,
     costAdjustmentMethod: number = undefined,
     displayNameCode: string = '',
-    displayNameLabEqDatabase: string = '',
-    displayNameLabEqRateTable: string = '',
-    displayNameLabEqRateTableColumn: string = '',
+    displayNameLabEqDatabaseName: string = '',
+    displayNameLabEqRateTableName: string = '',
+    displayNameLabEqRateTableColumnName: string = '',
     displayNameConversion: string = '',
     displayNameConversionAdjusted: string = '',
     displayNameConversionUnit: string = '',    
@@ -52,9 +52,9 @@ describe(CosttypeService.name, () => {
     quantityAdjustmentMethod,
     costAdjustmentMethod,
     displayNameCode,
-    displayNameLabEqDatabase,
-    displayNameLabEqRateTable,
-    displayNameLabEqRateTableColumn,
+    displayNameLabEqDatabaseName,
+    displayNameLabEqRateTableName,
+    displayNameLabEqRateTableColumnName,
     displayNameConversion,
     displayNameConversionAdjusted,
     displayNameConversionUnit: displayNameConversionUnit,

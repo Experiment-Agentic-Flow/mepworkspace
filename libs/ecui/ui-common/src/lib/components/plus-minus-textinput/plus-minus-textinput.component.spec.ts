@@ -16,8 +16,8 @@ describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
   let fixture: ComponentFixture<PlusMinusTextInputComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, TranslocoTestingModule,
         TranslocoLocaleModule.init(),],
       declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
@@ -25,7 +25,7 @@ describe(PlusMinusTextInputComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PlusMinusTextInputComponent);
@@ -175,5 +175,15 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.onButtonKeyPress(event2);
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should focus on input', () => {
+    component.onFocus()
+    expect(component.textInput.focused).toBeTruthy();
+  });
+
+  it('should focus out on input', () => {
+    component.onFocusOut()
+    expect(component.textInput.focused).toBeFalsy();
   });
 });

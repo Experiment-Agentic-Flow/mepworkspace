@@ -1,0 +1,17 @@
+ngb-tooltip-window {
+  max-width: 248px;
+
+  .tooltip-inner {
+    border-radius: 4px;
+    padding-left: $spacing-02;
+    padding-right: $spacing-02;
+
+    background-color: $col_gray_dark_1;
+    color: $col_white;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .arrow::before {
+    border-top-color: $col_gray_dark_1  !important;
+  }
+}

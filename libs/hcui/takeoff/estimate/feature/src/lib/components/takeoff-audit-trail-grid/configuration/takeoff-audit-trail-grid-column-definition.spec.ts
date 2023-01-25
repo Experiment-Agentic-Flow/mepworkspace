@@ -5,7 +5,6 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import {
   DiscountMultiplierCellTemplateComponent,
-  PriceLaborUnitCellTemplateComponent,
   SourceCellTemplateComponent,
 } from '@hcworkspace/takeoff/estimate/ui';
 import {
@@ -33,7 +32,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       featureLineItemAttachments$: of(),
       allDrawings$: of(),
       selectedEstimatePhysicalDrawings$: of(),
-      splitPriceAndLaborUnitEnabled$: of(),
     });
 
     TestBed.configureTestingModule({
@@ -173,20 +171,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           headerCellTemplate: 'defaultHeaderCell',
           cellTemplate: 'precisionThreeCell',
-          allowSorting: false,
-          allowFiltering: true,
-        },
-      },
-      {
-        propertyName: 'pricePerUnit',
-        expected: {
-          dataField: 'priceLaborUnit',
-          alignment: 'right',
-          customCellTemplate: {
-            templateName: 'priceLaborUnitTemplate',
-            component: PriceLaborUnitCellTemplateComponent,
-          },
-          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowFiltering: true,
         },
@@ -568,29 +552,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     });
   });
-
-  [true, false].forEach((featureEnabled) =>
-    describe(`$ Price and labor feature flag is ${featureEnabled ? 'enabled' : 'disabled'}`, () => {
-      let definitions: TakeoffAuditTrailGridColumnDefinition;
-      beforeEach(() => {
-        const stateService = TestBed.inject(StateService);
-        stateService.splitPriceAndLaborUnitEnabled$ = of(featureEnabled);
-        definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-      });
-
-      it(`$should ${featureEnabled ? 'display' : 'not display'} the price unit column`, () => {
-        expect(definitions.priceUnit.visible).toEqual(featureEnabled);
-      });
-
-      it(`$should ${featureEnabled ? 'display' : 'not display'} the labor unit column`, () => {
-        expect(definitions.laborUnit.visible).toEqual(featureEnabled);
-      });
-
-      it(`$should ${featureEnabled ? 'not display' : 'display'} the priceLaborUnit column`, () => {
-        expect(definitions.pricePerUnit.visible).toEqual(!featureEnabled);
-      });
-    })
-  );
 
   describe('length/count custom validation', () => {
     it('should return false when quantity is zero', () => {

@@ -3,6 +3,15 @@
   "sourceRoot": "libs/shared/platform/mep-email/data-access/src",
   "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/mep-email/data-access/**/*.ts",
+          "libs/shared/platform/mep-email/data-access/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {

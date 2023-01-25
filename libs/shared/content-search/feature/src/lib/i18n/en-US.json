@@ -1,28 +1,34 @@
 {
-    "actionPanel": {
-        "addSearchItem": "Add Item",
-        "createNewItem": "Create new item"
+  "actionPanel": {
+    "addSearchItem": "Add Item",
+    "createNewItem": "Create new item"
+  },
+  "defaultComponents": {
+    "searchBar": {
+      "searchTextPlaceHolder": "Type here to search",
+      "search": "Search",
+      "clear": "Clear",
+      "searchTermRequired": "Search term is required",
+      "filterIconTooltip": "Filter Results",
+      "filterIconDisabledTooltip": "Filters are unavailable for category search results"
     },
-    "defaultComponents": {
-        "searchBar": {
-            "searchTextPlaceHolder": "Type here to search",
-            "search": "Search",
-            "clear": "Clear",
-            "searchTermRequired": "Search term is required",
-            "filterIconTooltip": "Filter Results"
-        },
-        "searchResults": {
-            "noResultsText": "No results found",
-            "beginYourSearch": {
-                "title": "Begin Your Search",
-                "message": "Use a keyword to begin searching"
-            }
-        },
-        "resultFilterPanel": {
-            "applyFilters": "Apply Filters",
-            "apply": "Apply",
-            "cancel": "Cancel",
-            "close": "Close"
-        }
+    "searchResults": {
+      "noResultsText": "No results found",
+      "beginYourSearch": {
+        "title": "Begin Your Search",
+        "message": "Use a keyword to begin searching"
+      }
+    },
+    "resultFilterPanel": {
+      "applyFilters": "Apply Filters",
+      "apply": "Apply",
+      "cancel": "Cancel",
+      "close": "Close",
+      "showMore": "Show More"
+    },
+    "appliedResultFilterPanel": {
+      "filtersApplied": "Filters Applied",
+      "clear": "Clear All"
     }
+  }
 }

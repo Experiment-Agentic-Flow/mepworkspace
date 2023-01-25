@@ -6,10 +6,10 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
+import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/shell/model';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { MyOrdersComponent, OrderListComponent } from '@hcworkspace/sxui/orders/feature';
 import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
@@ -133,9 +133,18 @@ const routes: Routes = [
     },
   },
   {
+    path: 'managecontractors',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/manage-contractors/feature').then((m) => m.SxuiManageContractorsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContractorManagement'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
-      import('@hcworkspace/shared/application-error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

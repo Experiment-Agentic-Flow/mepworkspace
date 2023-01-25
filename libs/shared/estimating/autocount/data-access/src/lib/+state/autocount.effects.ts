@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, take, withLatestFrom } from 'rxjs/operators';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -124,21 +124,54 @@ export class AutocountEffects {
       })
     )
   );
+  deletePatternSearchMatchesFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deletePatternSearchMatchesFailure),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      map(([_, activeDrawingUrl]) => {
+        const message = this.translocoService.translate('autoCount.action.deleteSearchFailed');
+        this.toastService.error(message);
 
-  deleteMatches$ = createEffect(() =>
+        return AutocountActions.loadSearches(activeDrawingUrl);
+      })
+    )
+  );
+
+  deletePatternSearchMatches$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deletePatternSearchMatches),
       concatMap((action) => {
         const searchId = action.searchId;
-        const matches = action.matches;
+        const matches = action.matchClassNames;
         return this.autocountService.deletePatternMatchResult(searchId, matches).pipe(
           map(() => {
-            const message = this.translocoService.translate('autoCount.action.deleteMatchSuccess');
+            const message = this.translocoService.translate('autoCount.action.oneOrMoreResultsDeleted');
             this.toastService.success(message);
             return AutocountActions.deletePatternSearchMatchesSuccess(searchId, matches);
           }),
           catchError((error) => {
             return of(AutocountActions.deletePatternSearchMatchesFailure({ searchId, matches, error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteSelectedMatches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.deleteSelectedMatches),
+      concatMap(() => {
+        return this.autoCountFacade.selectedMatches$.pipe(
+          take(1),
+          map((selectedMatches) => {
+            const matchesToDelete = selectedMatches.filter((match) => match.selected);
+            if (matchesToDelete.length < 1) {
+              return AutocountActions.noSelectedMatchesToDelete();
+            }
+
+            const searchId = matchesToDelete[0].searchId;
+            const matchClassNames = matchesToDelete.map((match) => match.className);
+            return AutocountActions.deletePatternSearchMatches(searchId, matchClassNames);
           })
         );
       })

@@ -93,30 +93,7 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
-    }
-
-    public bool WaitForRowToBeVisible()
-    {
-
-      bool rowFound = false;
-
-      do
-      {
-        try
-        {
-          _contentSearchPage.WaitFortoprow();
-          rowFound = true;
-          break;
-        }
-        catch (System.Exception)
-        {
-          break;
-        }
-      }
-      while (rowFound == false);
-
-      return rowFound;
-    }
+    }   
 
     public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
     {

@@ -8,7 +8,6 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WbsSettingsComponent } from '../wbs-settings.component';
 import { WbsItemRowComponent } from '../../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-container.component';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
@@ -27,7 +26,7 @@ describe('WbsSettingsLevelComponent', () => {
     expect(actual).toEqual(expected);
   });
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return;
@@ -46,7 +45,7 @@ describe('WbsSettingsLevelComponent', () => {
       loadAll() {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsLevelComponent,
@@ -60,12 +59,11 @@ describe('WbsSettingsLevelComponent', () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsLevelComponent);
@@ -152,7 +150,7 @@ describe('WbsSettingsLevelComponent', () => {
 
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.levelNo=1213221424654351737157812354467425831;
+    component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
     component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
     let object: ChangeDetectorRef;
     component.textInput=new TextInputComponent(object);

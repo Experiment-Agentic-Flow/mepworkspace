@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import { Variable, Formula, FormulaMetaData, FormulaDto, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
   AssembliesFacade,
@@ -20,12 +20,11 @@ import {
   TranslationLanguageChanged,
   SimpleColumnInfo
 } from '@hcworkspace/ecui/utils-common';
-import { BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
-import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMember, AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -33,6 +32,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -68,7 +68,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   //public variableTypeTextMap: ValueToText[];
   public membersColumnInfos: ColumnInfo[] = [];
   public variablesColumnInfos: ColumnInfo[] = [];
-
+  emptyStateDataVariables: EmptyStateData;
+  emptyStateDataMembers: EmptyStateData;
   assemblyMemberLabel = "assemblyMember";
   assemblyVariableLabel = "variable";
   isVariableAddDisabled = false;
@@ -261,13 +262,28 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.initializeEmptyStates();
+
   }
 
   languageChanged() {
     this.createTypeTextMaps();
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
+    this.initializeEmptyStates();
   }
+
+  initializeEmptyStates() {
+    this.emptyStateDataVariables = new EmptyStateData();
+    this.emptyStateDataVariables.icon = "empty-variable-member.svg";
+    this.emptyStateDataVariables.title = this.translation.translate("editFormula.emptyCard.noVariable1");
+    this.emptyStateDataVariables.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+
+    this.emptyStateDataMembers = new EmptyStateData();
+    this.emptyStateDataMembers.icon = "empty-variable-member.svg";
+    this.emptyStateDataMembers.title = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers1"); 
+    this.emptyStateDataMembers.innerHtml = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers2");
+  }  
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
@@ -650,9 +666,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         this.translation.translate("costLibrary.deleteMemberModalPopup.deleteConfirmationDescription")
       ];
 
-      data.confirmText = this.translation.translate("delete");
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText)
+        keywordToType: keywordToType
       });
 
       data.cancelText = this.translation.translate("cancel");
@@ -750,9 +767,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       data.title = this.translation.translate("costLibrary.deleteVariableModalPopup.deleteConfirmationTitle");
       data.paragraphs = [this.translation.translate("costLibrary.deleteVariableModalPopup." + messageKey)];
 
-      data.confirmText = this.translation.translate("delete");
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
       data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", {
-        value: FieldUtils.toLocaleLowerCase(data.confirmText)
+        keywordToType: keywordToType
       });
 
       data.cancelText = this.translation.translate("cancel");

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import {
@@ -32,16 +32,17 @@ import { ContentSearchEventKeys } from '../../models/events/content-search-event
     SearchFilterEffects,
     SearchEffects,
     ResultFilterFacade,
-    ResultFilterEffects
+    ResultFilterEffects,
   ],
 })
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();
   @Output() searchReady = new EventEmitter<any>();
 
-  showFilterPanel$: Observable<boolean>;
+  showSearchFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
+  showAppliedFilterPanel$: Observable<boolean>;
   isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
 
@@ -61,19 +62,29 @@ export class ContentSearchComponent implements OnInit {
       map((provider) => provider.searchAdapter.keywordSearchSupported)
     );
 
-    this.showFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
-      map((provider) => provider.searchAdapter.filterCategoriesSupported)
+    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
+
+    this.showSearchFilterPanel$ = combineLatest([
+      this.searchProviderFacade.selectedSearchProvider$,
+      this.isResultFilterPanelOpen$,
+    ]).pipe(
+      map(
+        ([provider, isResultFilterPanelOpen]) =>
+          provider.searchAdapter.filterCategoriesSupported && !isResultFilterPanelOpen
+      )
     );
 
     this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
-      withLatestFrom(this.showFilterPanel$),
+      withLatestFrom(this.showSearchFilterPanel$),
       map(
         ([selectedFilters, showFilterPanel]) =>
           selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
       )
     );
 
-    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
+    this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
+      map((filterCategories) => filterCategories?.length > 0)
+    );
   }
 
   ngOnInit() {

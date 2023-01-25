@@ -7,6 +7,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -19,7 +20,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
-import { map } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
@@ -29,6 +30,43 @@ const { GROUP_TYPE } = AnnotationsConstants;
 export class AnnotationsFacade {
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
+
+  /**
+   * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
+   */
+  annotationQtyOrLinkChanged$ = this.annotationsSaved$.pipe(
+    withLatestFrom(this.annotationGroups$),
+    map(([saved, groups]) => {
+      const changedAnnotationGroupIds = saved.annotationGroupIds.filter((savedGroupId) => {
+        const replacedGroup = saved.replacedAnnotationGroups.find((group) => group.id === savedGroupId);
+        if (!replacedGroup) {
+          // no group was replaced, the saved group must be new
+          return true;
+        }
+
+        const savedGroup = groups.find((group) => group.id == savedGroupId);
+        if (!savedGroup) {
+          console.error('Failed to find saved group by id among current annotation groups.');
+          return false;
+        }
+
+        if (replacedGroup.estimateLineItemId !== savedGroup.estimateLineItemId) {
+          // the group was (un)linked or linked to a different item
+          return true;
+        }
+
+        const replacedQty = this.annotationQuantityProcessor.getGroupQuantities(replacedGroup);
+        const savedQty = this.annotationQuantityProcessor.getGroupQuantities(savedGroup);
+        const changed = !this.annotationQuantityProcessor.areQuantitiesEqual(replacedQty, savedQty);
+        return changed;
+      });
+      return {
+        changedAnnotationGroupIds,
+      };
+    }),
+    filter((result) => result.changedAnnotationGroupIds.length > 0)
+  );
+
   currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
     map((group) => {
       if (!group?.estimateLineItemId || !group.annotations) {
@@ -60,6 +98,7 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
+  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getcurrentAdderOrElevationValue);
 
   annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
@@ -337,7 +376,11 @@ export class AnnotationsFacade {
     }
   }
 
-  getMeasurementReportData(estimateId: string, estimateName: string, allDrawingsIds: string[]) {
-    this.store.dispatch(AnnotationActions.getMeasurementReportData(estimateId, estimateName, allDrawingsIds));
+  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
+    this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
+  }
+
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
+    this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
   }
 }

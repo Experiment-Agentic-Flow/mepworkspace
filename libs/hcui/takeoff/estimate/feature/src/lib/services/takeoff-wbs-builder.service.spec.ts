@@ -1,12 +1,31 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from './takeoff-wbs-builder.service';
+import { of } from 'rxjs';
 
 describe('TakeoffWbsBuilderService', () => {
+  const translocoServiceStub: TranslocoService = <any>{
+    translate(item, params, lang) {
+      return item;
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [TakeoffWbsBuilderService],
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        TakeoffWbsBuilderService
+      ],
     });
   });
 
@@ -51,11 +70,13 @@ describe('TakeoffWbsBuilderService', () => {
           nodeId: '9999',
           forestId: 'forestId',
           treeId: 'treeId',
+          categoryName: 'workBreakdown2'
         },
         workBreakdown3: {
           nodeId: '2',
           forestId: 'forestId',
           treeId: 'treeId2',
+          categoryName: 'workBreakdown3'
         },
       },
       workBreakdown2: 'node1',
@@ -141,11 +162,13 @@ describe('TakeoffWbsBuilderService', () => {
               nodeId: '9999',
               forestId: 'forestId',
               treeId: 'treeId',
+              categoryName: 'workBreakdown2'
             },
             workBreakdown3: {
               nodeId: '2',
               forestId: 'forestId',
               treeId: 'treeId2',
+              categoryName: 'workBreakdown3'
             },
           },
           workBreakdown2: 'node1',
@@ -162,11 +185,13 @@ describe('TakeoffWbsBuilderService', () => {
               nodeId: '9999',
               forestId: 'forestId',
               treeId: 'treeId',
+              categoryName: 'workBreakdown2'
             },
             workBreakdown3: {
               nodeId: '2',
               forestId: 'forestId',
               treeId: 'treeId2',
+              categoryName: 'workBreakdown3'
             },
           },
           workBreakdown2: 'node1',
@@ -179,11 +204,13 @@ describe('TakeoffWbsBuilderService', () => {
           nodeId: '9999',
           forestId: 'forestId',
           treeId: 'treeId',
+          categoryName: 'workBreakdown2'
         },
         workBreakdown3: {
           nodeId: '2',
           forestId: 'forestId',
           treeId: 'treeId2',
+          categoryName: 'workBreakdown3'
         },
       },
       workBreakdown2: 'node1',

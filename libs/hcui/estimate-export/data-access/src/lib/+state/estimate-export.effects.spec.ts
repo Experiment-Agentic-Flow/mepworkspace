@@ -32,7 +32,6 @@ describe('ExportEstimateEffects', () => {
     const stateServiceStub: StateService = {
       closeoutState$: of(<any>{}),
       allDrawings$: of(<any>{}),
-      isSplitPriceLabourUnitEnabled$: of(<any>{}),
       getSummaryWithDrawings() {
         return of(<any>{});
       },

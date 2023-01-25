@@ -32,6 +32,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
         case "addToRun":
          _canvasContextMenuPage.ClickAddToRunContextMenu();
           break;
+        case "cancel":
+          _canvasContextMenuPage.ClickCancelRunContextMenu();
+          break;
         case "copy":
           _canvasContextMenuPage.ClickCopyContextMenu();
           break;

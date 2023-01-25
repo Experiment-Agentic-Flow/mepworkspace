@@ -23,13 +23,9 @@ describe('ToolsService', () => {
     stateService = {
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
-      enableDimensionTool$: of(true),
       enableArrowTool$: of(true),
       enableAreaTool$: of(true),
       enableDrawingCompare$: of(true),
-      enableHighlighterTool$: of(true),
-      enableRectangularWorkspaceTool$: of(true),
-      enablePolygonWorkspaceTool$: of(true),
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
@@ -52,6 +48,7 @@ describe('ToolsService', () => {
       keyboardShortcuts$: of(),
       enableLinkedViewTool$: of(),
       featureMeasurementSummary$: of(),
+      enableRenderPDFOnCanvas$: of(),
     } as StateService;
 
     translocoService = {
@@ -253,8 +250,6 @@ describe('ToolsService', () => {
 
   describe('getNonTakeoffTools()', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
-      stateService.enableDimensionTool$ = of(true);
-      stateService.enableHighlighterTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
@@ -274,8 +269,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableDimensionTool$ = of(true);
-      stateService.enableHighlighterTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
@@ -292,28 +285,10 @@ describe('ToolsService', () => {
       ]);
     });
 
-    it('should not include dimension if not enabled', () => {
-      stateService.enableDimensionTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.dimensionLine);
-    });
-
     it('should not include arrow if not enabled', () => {
       stateService.enableArrowTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.arrow);
-    });
-
-    it('should not include highlighter if not enabled', () => {
-      stateService.enableHighlighterTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.highlighter);
-    });
-
-    it('should not include highlighter line if not enabled', () => {
-      stateService.enableHighlighterTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.highlighterLine);
     });
 
     it('should not include linkedView if not enabled', () => {
@@ -323,7 +298,6 @@ describe('ToolsService', () => {
     });
 
     it('should not include dimension and linkedView tools for detached window', () => {
-      stateService.enableDimensionTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
       expect(tools).not.toContain(toolsProvider.dimensionLine);
@@ -332,25 +306,10 @@ describe('ToolsService', () => {
   });
 
   describe('getWorkspaceTools()', () => {
-    it('should return all workspace tools if all features are enabled', () => {
-      stateService.enableRectangularWorkspaceTool$ = of(true);
-      stateService.enablePolygonWorkspaceTool$ = of(true);
-
+    it('should return all workspace tools', () => {
       const tools = TestBed.inject(ToolsService).getWorkspaceTools();
 
       expect(tools).toEqual([toolsProvider.rectangleWorkspace, toolsProvider.polygonWorkspace]);
-    });
-
-    it('should not include rectangle workspace if not enabled', () => {
-      stateService.enableRectangularWorkspaceTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-      expect(tools).not.toContain(toolsProvider.rectangleWorkspace);
-    });
-
-    it('should not include polygon workspace if not enabled', () => {
-      stateService.enablePolygonWorkspaceTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-      expect(tools).not.toContain(toolsProvider.polygonWorkspace);
     });
   });
 
@@ -612,12 +571,14 @@ describe('ToolsService', () => {
         toolsProvider.cancelRun,
         toolsProvider.copy,
         toolsProvider.paste,
-        toolsProvider.uncount,
         toolsProvider.undo,
         toolsProvider.disconnect,
+        toolsProvider.uncount,
+        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
+        toolsProvider.togglePolarOverride,
+        toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
         toolsProvider.autoCountSearchTool,
         toolsProvider.addToRun,
-        toolsProvider.togglePolarOverride,
         toolsProvider.nextDrawing,
         toolsProvider.previousDrawing,
         toolsProvider.previouslySelectedDrawing,
@@ -639,11 +600,13 @@ describe('ToolsService', () => {
         toolsProvider.cancelRun,
         toolsProvider.copy,
         toolsProvider.paste,
-        toolsProvider.uncount,
         toolsProvider.undo,
         toolsProvider.disconnect,
-        toolsProvider.addToRun,
+        toolsProvider.uncount,
+        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
+        toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
+        toolsProvider.addToRun,
       ]);
     });
 
@@ -754,6 +717,18 @@ describe('ToolsService', () => {
       stateService.enableDebugTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getDebugTools();
       expect(tools).not.toContain(toolsProvider.debugTool);
+    });
+
+    it('should include render pdf on canvas tool', () => {
+      stateService.enableRenderPDFOnCanvas$ = of(true);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).toContain(toolsProvider.renderPDFOnCanvas);
+    });
+
+    it('should not include render pdf on canvas tool', () => {
+      stateService.enableRenderPDFOnCanvas$ = of(false);
+      const tools = TestBed.inject(ToolsService).getDebugTools();
+      expect(tools).not.toContain(toolsProvider.renderPDFOnCanvas);
     });
   });
 });

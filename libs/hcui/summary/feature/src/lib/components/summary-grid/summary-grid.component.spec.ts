@@ -20,7 +20,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import {
   CustomizeExcelCellOptions,
   MEPGridComponent,
@@ -56,7 +56,6 @@ describe('SummaryGridComponent', () => {
         'drawing',
         'itemDescription',
         'labor',
-        'priceLaborUnit',
         'priceUnit',
         'laborUnit',
         'priceTotal',
@@ -89,10 +88,10 @@ describe('SummaryGridComponent', () => {
       userId$: EMPTY,
       isProcurementEnabled$: EMPTY,
       isSupplierPricingEnabled$: EMPTY,
+      isSupplierPricingUKEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       isTrialCustomer$: EMPTY,
-      isSplitPriceLabourUnitEnabled$: EMPTY,
       getWorkBreakdownTreeIdColors() {
         return of([]);
       },
@@ -147,7 +146,7 @@ describe('SummaryGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(PricingStatusComponent),
         MockComponent(SendQuoteComponent),
-        MockComponent(SelectProjectComponent),
+        MockComponent(SendToProcurementComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -1599,15 +1598,18 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
+    let supplierPricingUKEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
     let isTrialCustomerSubject: BehaviorSubject<boolean>;
 
     beforeEach(() => {
       supplierPricingEnabledSubject = new BehaviorSubject(true);
+      supplierPricingUKEnabledSubject = new BehaviorSubject(true);
       isTrialCustomerSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
       stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
+      stateService.isSupplierPricingUKEnabled$ = supplierPricingUKEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -1621,60 +1623,131 @@ describe('SummaryGridComponent', () => {
     });
 
     [
-      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.NAElectrical, isSupplierPricingEnabled: true, expected: false },
-      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.NAMechanical, isSupplierPricingEnabled: true, expected: true },
-      { region: ContentViewType.UK, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.UK, isSupplierPricingEnabled: true, expected: true },
-      { region: ContentViewType.Swiss, isSupplierPricingEnabled: false, expected: true },
-      { region: ContentViewType.Swiss, isSupplierPricingEnabled: true, expected: true },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: false,
+      },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAElectrical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: false,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.NAMechanical,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: false,
+      },
+      {
+        region: ContentViewType.UK,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: false,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: false,
+        expected: true,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: false,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
+      {
+        region: ContentViewType.Swiss,
+        isSupplierPricingEnabled: true,
+        isSupplierPricingUKEnabled: true,
+        expected: true,
+      },
     ].forEach((testCase) =>
       it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
         testCase.isSupplierPricingEnabled ? 'enabled' : 'not enabled'
-      } for ${testCase.region}`, () => {
+      }, SupplierPricingUK feature flag is ${testCase.isSupplierPricingUKEnabled ? 'enabled' : 'not enabled'} for ${
+        testCase.region
+      }`, () => {
         let isGetPriceButtonHidden: boolean;
         getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
         supplierPricingEnabledSubject.next(testCase.isSupplierPricingEnabled);
+        supplierPricingUKEnabledSubject.next(testCase.isSupplierPricingUKEnabled);
         contentViewTypeSubject.next(testCase.region);
 
         expect(isGetPriceButtonHidden).toEqual(testCase.expected);
       })
     );
 
-    it('should get grid columns when isSplitPriceLabourUnitEnabled is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSplitPriceLabourUnitEnabled$ = of(true);
-
+    it('should get grid columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
 
       contentViewTypeSubject.next(ContentViewType.NAMechanical);
       fixture.detectChanges();
 
-      expect(component.isSplitPriceLabourUnitEnabled).toBeTruthy();
-      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(9);
       expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
         <any>'priceUnit'
       );
       expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
         <any>'laborUnit'
-      );
-    });
-
-    it('should get grid columns when isSplitPriceLabourUnitEnabled is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSplitPriceLabourUnitEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-
-      contentViewTypeSubject.next(ContentViewType.NAMechanical);
-      fixture.detectChanges();
-
-      expect(component.isSplitPriceLabourUnitEnabled).toBeFalsy();
-      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
-        <any>'priceLaborUnit'
       );
     });
 
@@ -1800,31 +1873,28 @@ describe('SummaryGridComponent', () => {
             item: {
               itemDescription: 'description',
               priceLaborUnitDisplayValue: '',
-              isSplitPriceLabourUnitEnabled: false,
             },
             expected: { itemDescription: 'description' },
           },
           {
-            item: { quantity: 10, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            item: { quantity: 10, priceLaborUnitDisplayValue: '' },
             expected: { quantity: 10 },
           },
           {
-            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' },
             expected: { size: '1x1x1' },
           },
-          { item: { priceLaborUnitDisplayValue: '1', isSplitPriceLabourUnitEnabled: false }, expected: { uom: 1 } },
           {
-            item: { priceTotal: 200, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            item: { priceTotal: 200, priceLaborUnitDisplayValue: '' },
             expected: { budget: 200 },
           },
           {
-            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: true },
+            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '' },
             expected: { uom: 1 },
           },
         ].forEach((testCase) => {
           it(`should map item property '${testCase.item[0]}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
-            stateService.isSplitPriceLabourUnitEnabled$ = of(testCase.item.isSplitPriceLabourUnitEnabled);
             spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
               jasmine.anything(),
               jasmine.anything(),
@@ -2095,7 +2165,6 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
-          stateService.isSplitPriceLabourUnitEnabled$ = of(true);
         });
         it('should reload grid after create and send quote is success', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
