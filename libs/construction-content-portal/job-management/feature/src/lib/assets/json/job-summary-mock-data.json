@@ -61,7 +61,7 @@
     "mfrName": "Spotify",
     "status": "ELT in progress",
     "priority": "High",
-    "assignee": "John Doe",
+    "assignee": "James Walcot",
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
@@ -117,7 +117,7 @@
     "mfrName": "Spiro Tech",
     "status": "Approved",
     "priority": "Medium",
-    "assignee": "John Doe",
+    "assignee": "Luka Pulisic",
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
@@ -173,7 +173,7 @@
     "mfrName": "Trade Service",
     "status": "Rules configuration",
     "priority": "Medium",
-    "assignee": "John Doe",
+    "assignee": "Aaron James",
     "lastUpdated": "01/01/2023",
     "subJob": [
       {
