@@ -20,7 +20,7 @@
         "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ctui/content-providers/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ctui-content-providers-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ctui-content-providers-feature"]
     }
   },
   "generators": {
