@@ -16,7 +16,6 @@ import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({
   selector: 'mep-app',
