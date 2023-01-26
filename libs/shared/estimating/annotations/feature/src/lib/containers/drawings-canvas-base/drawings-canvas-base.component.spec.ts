@@ -714,7 +714,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('onCompareDrawingClicked', () => {
     it('Should call showDrawingCompareDrawingListDialog', () => {
-      spyOn(component,"showDrawingCompareDrawingListDialog");
+      spyOn(component, 'showDrawingCompareDrawingListDialog');
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
@@ -1069,20 +1069,23 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('list of drawings in dropdown', () => {
-    it('should contain all drawings if search text is empty string', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ] as Drawing[]);
+    ['', null, undefined].forEach((value) => {
+      it(`should contain all drawings if search text is ${value === '' ? 'empty string' : value}`, (done) => {
+        stateService.allDrawings$ = of([
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
+        ] as Drawing[]);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        stateService.drawingsListFilterText$ = of(value);
+        fixture.detectChanges();
 
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings.length).toEqual(3);
+        component.drawings$.subscribe((drawings) => {
+          expect(drawings.length).toEqual(3);
+          done();
+        });
       });
     });
 
@@ -1661,8 +1664,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
           estimateId: 'estId1',
-          drawings: { ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' }, ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' } },
-          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' }
+          drawings: {
+            ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
+            ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
+          },
+          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
         };
 
         component.ngOnInit();
@@ -1912,9 +1918,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(scaleChangedSpy).toHaveBeenCalled();
     });
 
-   
-
-    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {   
+    describe('showDrawingCompareDrawingListDialog() with TruEst_LC_SaveOverlays off', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         component.selectedEstimateId = 'est1';
         drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
@@ -1992,6 +1996,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.cancelDrawingCompareDialog();
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
+      expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
     });
 
     it('should start comparison of drawings', fakeAsync(() => {

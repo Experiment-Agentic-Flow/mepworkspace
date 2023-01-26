@@ -37,7 +37,7 @@ export const projectsRoutes: Route[] = [
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     WjInputModule,
   ],
   declarations: [

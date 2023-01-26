@@ -79,7 +79,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
       ],
       providers: [

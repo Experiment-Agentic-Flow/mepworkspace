@@ -114,7 +114,7 @@ describe('CreateProjectComponent', () => {
           WjInputModule,
           FormsModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [
           CreateProjectComponent,

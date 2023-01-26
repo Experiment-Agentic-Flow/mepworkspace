@@ -148,6 +148,17 @@ describe('UtilsService', () => {
       elementGeneric: false,
     },
     {
+      components: [],
+      expectedComponets: [],
+      dimensions: { connectionTypes: {}, categoryData: [], openingsValues: [] },
+      category: 'duct',
+      shape: 'Round',
+      getCollectionListCalls: 1,
+      getDimensionForUP: 0,
+      stabiCategory: 'FLOWPATH',
+      elementGeneric: false,
+    },
+    {
       components: null,
       expectedComponets: [],
       dimensions: { connectionTypes: {}, categoryData: [] },

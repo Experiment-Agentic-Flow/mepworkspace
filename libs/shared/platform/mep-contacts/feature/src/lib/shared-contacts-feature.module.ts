@@ -21,7 +21,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { FlexLayoutModule } from '@angular/flex-layout';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -52,7 +51,6 @@ export const contactsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
-    FlexLayoutModule,
   ],
   declarations: [ContactsComponent, ContactsPanelComponent],
   providers: [ContactsFacade, ContactsResolverService],
