@@ -551,7 +551,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     DragDropModule,
     SharedContactsFeatureModule,
     SharedContactsDataAccessModule.forRoot(contactsConfig),
