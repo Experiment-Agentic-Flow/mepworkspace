@@ -54,7 +54,7 @@ const stylesReducer = createReducer(
     );
     const allStyles = !existingDefaultStyle ? [defaultStyle, ...action.payload] : [...action.payload];
 
-    allStyles.map((style) => {
+    allStyles.forEach((style) => {
       style.opacity = transparencyToOpacity(style.transparency);
       return style;
     });
@@ -102,6 +102,7 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createStyleSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       styles: [...state.styles, action.style],
@@ -118,6 +119,7 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createStyleForNewLayerSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       styles: [...state.styles, action.style],
@@ -187,6 +189,7 @@ const stylesReducer = createReducer(
       ...style,
       ...action.style,
     };
+    updatedStyle.opacity = transparencyToOpacity(updatedStyle.transparency);
 
     const stylesList = [...state.styles];
     stylesList[targetStyleIndex] = updatedStyle;
