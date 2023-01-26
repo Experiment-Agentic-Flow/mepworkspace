@@ -88,19 +88,20 @@ export default class Utilities implements OnDestroy {
     }
 
     if (
-      object.type === AnnotationsConstants.TYPE.circle &&
-      object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine
+      !(
+        object.type === AnnotationsConstants.TYPE.circle &&
+        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine
+      )
     ) {
-      object.borderColor = selectStyle.border;
-      object.borderScaleFactor = selectStyle.borderScaleFactor;
-    } else {
-      object.borderColor = Utilities.borderOverride?.color || selectStyle.border;
-      object.borderScaleFactor = Utilities.borderOverride?.scaleFactor || selectStyle.borderScaleFactor;
+      selectStyle.border = Utilities.borderOverride?.color || selectStyle.border;
+      selectStyle.borderScaleFactor = Utilities.borderOverride?.scaleFactor || selectStyle.borderScaleFactor;
     }
 
     object.set({
+      borderColor: selectStyle.border,
       cornerColor: selectStyle.corner,
       cornerSize: selectStyle.cornerSize,
+      borderScaleFactor: selectStyle.borderScaleFactor,
       transparentCorners: false,
       padding: selectStyle.padding,
       borderDashArray: selectStyle.borderDashArray,
