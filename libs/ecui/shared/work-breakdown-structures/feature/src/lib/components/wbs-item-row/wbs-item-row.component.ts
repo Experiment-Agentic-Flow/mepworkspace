@@ -340,7 +340,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     if (wbs.keyQuantityTypeLogic.dirty) {
-      patch.replace('keyQuantityType', wbs.keyQuantityType);
+      // convert selected value to Id
+      let keyQuantityTypeId = '';
+      if(wbs.keyQuantityType) {
+        let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt => kqt.name === wbs.keyQuantityType);
+        keyQuantityTypeId = assignedKeyQuantityType ? assignedKeyQuantityType.id : '';
+      }
+      patch.replace('keyQuantityType', keyQuantityTypeId);
     }
 
     if (patch.items.length > 0) {

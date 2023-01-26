@@ -24,6 +24,7 @@ describe('LicenseFacade', () => {
       flagsLoaded: false,
       flagsByGroupLoaded: false,
       featureFlagsData: null,
+      flagEMS4: false
     };
 
     TestBed.configureTestingModule({
