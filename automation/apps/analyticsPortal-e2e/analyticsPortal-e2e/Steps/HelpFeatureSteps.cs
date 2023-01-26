@@ -72,7 +72,6 @@ namespace analyticsPortal_e2e.Steps
         _output.WriteLine("titles >" + title + "<");
       }
 
-      //_output.WriteLine("  ---- page titles= " + pageTitles.ToString());
       pageText = _modusPageHelper.GetAllHelpTextDescriptions();
       foreach (var textDescription in pageText)
       {

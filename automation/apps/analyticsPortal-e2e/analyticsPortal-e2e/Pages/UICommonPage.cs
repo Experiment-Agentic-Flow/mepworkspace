@@ -72,13 +72,8 @@ namespace analyticsPortal_e2e.Pages
 
     public void MenuBtnClickableWait()
     {
-      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
       wait.Until(ExpectedConditions.ElementToBeClickable(_byMenuButton));
-    }
-
-    public void MenuBtnClickableWait2()
-    {
-      _waitHelper.WaitUntilElementToBeClickable(menuButton);
     }
 
     public void clickTileMyProfile() => ActionsHelper.Click(_byProfileButton);

@@ -59,10 +59,10 @@ namespace analyticsPortal_e2e.Helper
     public List<string> GetAllContactInfoLinks()
     {
       List<string> contactLinks = _helpPage.GetAllContactInfoLinks();
-      contactLinks[3] = _helpPage.FindContactInfoTwitterLink2();
-      contactLinks[4] = _helpPage.FindContactInfoFacebookLink2();
-      contactLinks[5] = _helpPage.FindContactInfoYoutubeLink2();
-      contactLinks[6] = _helpPage.FindContactInfoLinkedinLink2();
+      contactLinks[3] = _helpPage.FindContactInfoTwitterLink();
+      contactLinks[4] = _helpPage.FindContactInfoFacebookLink();
+      contactLinks[5] = _helpPage.FindContactInfoYoutubeLink();
+      contactLinks[6] = _helpPage.FindContactInfoLinkedinLink();
       return contactLinks;
     }
 
