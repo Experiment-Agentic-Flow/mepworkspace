@@ -49,7 +49,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -168,7 +168,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
         !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl); //TODO: check PDF path to enable navigation tools - HON-19460
       return disabled;
     })
   );
@@ -340,7 +340,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (filterText === '') {
+          if (!filterText) {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
@@ -882,15 +882,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (command.id === 'canvasDrawingCompare' && !command.state) {
       if (this.isSaveOverlaysFeatureEnabled) {
         this.isDrawingComparePanelOpen = true;
-      }
-      else{
+      } else {
         this.showDrawingCompareDrawingListDialog();
       }
-     
     }
   }
 
-  showDrawingCompareDrawingListDialog(){
+  showDrawingCompareDrawingListDialog() {
     this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
 
     this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
@@ -908,7 +906,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       });
   }
 
-  onCompareDrawingClicked(){
+  onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
   }
 
@@ -1672,6 +1670,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   cancelDrawingCompareDialog() {
     this.isDrawingCompareListDialogVisible = false;
     this.revisedDrawingForCompare = undefined;
+    this.canvasManager.setDrawingCompareMode(false);
   }
 
   compareDrawings() {
@@ -1782,7 +1781,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private buildMeasurementReportRequestObject() {
     let layersIdsNames = Object.assign({}, ...this.layers.map((x) => ({ [x.id]: x.nodeName })));
-    let drawingsInfo = Object.assign({}, ...this.allDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } })));
+    let drawingsInfo = Object.assign(
+      {},
+      ...this.allDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } }))
+    );
 
     const measurementReportRequestObject: MeasurementReportRequest = {
       estimateId: this.selectedEstimateId,

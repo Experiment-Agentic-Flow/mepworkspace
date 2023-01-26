@@ -14,6 +14,7 @@ import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -23,7 +24,8 @@ export class LoginOrchestrationEffects {
     private tokenParserService: TokenParserService,
     private aptrinsicService: AptrinsicService,
     private authenticateFacade: MepAuthenticateFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private mepFeatureService: MepFeatureService
   ) {}
 
   setToken$ = createEffect(() =>
@@ -32,10 +34,27 @@ export class LoginOrchestrationEffects {
       mergeMap(() => [CustomerActions.ClearCustomerState(), LicenseActions.clearLicenseState()])
     )
   );
-
+ 
   clearCustomerState$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.ClearCustomerState),
+      map(() => LicenseActions.checkFlagAvailability())
+    )
+  );
+
+  checkFlagAvailability$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.checkFlagAvailability),
+      switchMap(() => this.mepFeatureService.isAvailableFeatureFlag('TruEst_DEV_EMSv4').pipe(
+        map((data) => LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: data })),
+      )
+      )
+    )
+  );
+
+  checkFlagAvailabilitySuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.checkFlagAvailabilitySuccess),
       map(() => LoginOrchestrationActions.navigateToCustomers())
     )
   );

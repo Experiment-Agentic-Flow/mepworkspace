@@ -42,7 +42,7 @@
   overflow-y: hidden; // Required for max-height calc to work
 
   #search-filter-panel {
-    flex: 0 0 240px;
+    flex: 0 0 250px;
     max-height: 100%;
     margin-right: -1px; // Prevent double border from filter and adjacent results component.
   }
