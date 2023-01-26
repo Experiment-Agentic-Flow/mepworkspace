@@ -2,7 +2,7 @@ import { fakeAsync, flush, TestBed } from "@angular/core/testing";
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ActivatedRouteSnapshot, Router } from "@angular/router";
-import { LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {  Observable, of } from "rxjs";
 import { DatabaseResolver } from "./database.resolver";
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -22,6 +22,25 @@ describe('DatabaseResolver', () => {
             get databaseError$() {
                 return;
             },
+
+            get allDatabases$() {
+              return of([]);
+            },
+            get allTrades$() {
+              return of([]);
+            },
+            get allRateTables$() {
+              return of([]);
+            },
+            get allRateTableMembers$() {
+              return of([]);
+            },
+      
+            setSelectedDbId(id: string) {},
+            setSelectedRateTableId(id: string) {},
+            loadAllRateTableMembers(rateTableId: string) {},
+            updateRateTable(table: LabEqRateTableDto) {},
+            updateRateTableMember(member: LabEqRateTableMemberDto) {}            
         };
         const routerStub: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
 
