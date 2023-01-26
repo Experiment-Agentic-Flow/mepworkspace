@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-error",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/error/src",
   "prefix": "hcworkspace",
@@ -18,7 +17,7 @@
         "karmaConfig": "libs/teklamep/shared/error/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-error"]
+      "outputs": ["testreports/teklamep-shared-error"]
     }
   },
   "generators": {

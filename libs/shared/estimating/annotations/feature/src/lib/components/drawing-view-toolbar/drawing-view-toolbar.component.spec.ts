@@ -1,13 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
@@ -15,22 +17,37 @@ import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
 describe('DrawingViewToolbarComponent', () => {
   let component: DrawingViewToolbarComponent;
   let fixture: ComponentFixture<DrawingViewToolbarComponent>;
+  let activeCanvasService: ActiveCanvasService;
   let stateService: StateService;
 
   beforeEach(async () => {
-    stateService = MockService(StateService);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      annotationMode: new BehaviorSubject(MODES.select),
+      activeTool$: new BehaviorSubject(''),
+      polarMode$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
+      toggleAnnotations$: EMPTY,
+      pointText$: EMPTY,
+      takeoffEditingDisabled$: EMPTY,
+    });
+    spyOnAllFunctions(activeCanvasService);
+
+    stateService = MockService(StateService, {
+      featureFlagData$: of({} as FeatureToggleData),
+      enableDetachedWindowSelect$: of(true),
+    });
     spyOnAllFunctions(stateService);
-    stateService.featureFlagData$ = of({} as FeatureToggleData);
-    stateService.enableDetachedWindowSelect$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule],
+      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule)],
       declarations: [
         DrawingViewToolbarComponent,
         MockComponent(ToolbarComponent),
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: ToolsService, useValue: MockService(ToolsService) },
         { provide: StateService, useValue: stateService },
       ],
@@ -113,6 +130,45 @@ describe('DrawingViewToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component.navigationTools.length).toEqual(1);
+    });
+
+    it('should set tool state value depending on active annotation mode (select)', () => {
+      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const navigationTools = [selectTool, panTool, annotationTool];
+
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(navigationTools);
+
+      createComponent();
+
+      component.ngOnInit();
+
+      activeCanvasService.annotationMode.next(MODES.select);
+
+      expect(selectTool.state).toBeTruthy();
+      expect(panTool.state).toBeFalsy();
+      expect(annotationTool.state).toBeFalsy();
+    });
+
+    it('should set tool state value depending on active annotation mode (pan)', () => {
+      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const navigationTools = [selectTool, panTool, annotationTool];
+
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getNavigationTools').and.returnValue(navigationTools);
+
+      createComponent();
+
+      component.ngOnInit();
+      activeCanvasService.annotationMode.next(MODES.pan);
+
+      expect(selectTool.state).toBeFalsy();
+      expect(panTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalsy();
     });
   });
 
@@ -197,11 +253,14 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.viewsSelected, 'emit');
+      
+      component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
 
       component.onViewsSelected();
 
+      expect(component.drawingsActive).toBe(false);
       expect(component.filterActive).toBe(false);
       expect(component.viewsActive).toBe(false);
       expect(emitSpy).toHaveBeenCalledWith(false);
@@ -213,11 +272,33 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.filterSelected, 'emit');
+      
+      component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
 
       component.onFilterSelected();
 
+      expect(component.drawingsActive).toBe(false);
+      expect(component.filterActive).toBe(false);
+      expect(component.viewsActive).toBe(false);
+      expect(emitSpy).toHaveBeenCalledWith(false);
+    });
+  });
+  
+  describe('onDrawingsSelected', () => {
+    it('should toggle the drawingsActive state and emit a drawingsSelected event and set drawingsActive to false', () => {
+      createComponent();
+
+      const emitSpy = spyOn(component.drawingsSelected, 'emit');
+      
+      component.drawingsActive = true;
+      component.filterActive = true;
+      component.viewsActive = true;
+
+      component.onDrawingsSelected();
+
+      expect(component.drawingsActive).toBe(false);
       expect(component.filterActive).toBe(false);
       expect(component.viewsActive).toBe(false);
       expect(emitSpy).toHaveBeenCalledWith(false);
@@ -228,13 +309,32 @@ describe('DrawingViewToolbarComponent', () => {
     it('should deselect both the filter and view button', () => {
       createComponent();
 
+      component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
 
       component.deselectFiltersAndViews();
 
+      expect(component.drawingsActive).toBe(false);
       expect(component.filterActive).toBe(false);
       expect(component.viewsActive).toBe(false);
+    });
+  });
+
+  describe('Toolbar position', () => {
+    [
+      { position: 'center', expectedCssClass: 'vertical-center' },
+      { position: 'top', expectedCssClass: 'vertical-top' },
+    ].forEach((testCase) => {
+      it(`should apply the ${testCase.expectedCssClass} class when toolbar position is set to ${testCase.position}`, () => {
+        createComponent();
+
+        fixture.componentInstance.toolbarPosition = testCase.position;
+        fixture.detectChanges();
+
+        const toolbar = fixture.debugElement.query(By.css('.side-bar'));
+        expect(toolbar.classes[testCase.expectedCssClass]).toBeTruthy();
+      });
     });
   });
 });

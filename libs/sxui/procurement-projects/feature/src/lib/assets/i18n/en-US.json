@@ -27,7 +27,8 @@
       "createdBy": "Created By",
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
-      "dateFormat": "MM/dd/yyyy"
+      "dateFormat": "MM/dd/yyyy",
+      "createNewBom": "Create New BOM"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",
@@ -67,6 +68,9 @@
           "noSupplierSet": "All selected items have no supplier. An order can not be created.",
           "someSupplierNotSet": "You've selected items that have no supplier. They will not be part of an order."
         }
+      },
+      "grouping": {
+        "noSupplier": "No supplier"
       }
     }
   },
@@ -77,5 +81,17 @@
   "internalProjectId": "Internal Project ID",
   "accountProjectId": "Account Project ID",
   "editProjectTooltip": "Edit Project",
-  "orders":"Orders"
+  "orders":"Orders",
+  "order":"Order",
+  "createBomDialog": {
+    "assignToPoject": "Assign to Project",
+    "bomFormat": "BOM Format",
+    "costCode": "Cost Code",
+    "enteringPlaceholder": "Entering...",
+    "typeToFilterPlaceholder": "Type to filter...",
+    "dragFileText": "Drag files or browse to upload.",
+    "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
+    "createBom": "Create BOM",
+    "cancel": "Cancel"
+  }
 }

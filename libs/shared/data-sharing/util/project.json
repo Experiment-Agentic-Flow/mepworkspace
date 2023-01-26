@@ -1,9 +1,14 @@
 {
-  "name": "shared-data-sharing-util",
   "projectType": "library",
   "sourceRoot": "libs/shared/data-sharing/util/src",
   "prefix": "hcworkspace",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/data-sharing/util/**/*.ts", "libs/shared/data-sharing/util/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -13,7 +18,7 @@
         "tsConfig": "libs/shared/data-sharing/util/tsconfig.spec.json",
         "karmaConfig": "libs/shared/data-sharing/util/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-data-sharing-util"]
+      "outputs": ["testreports/shared-data-sharing-util"]
     }
   },
   "tags": ["scope:shared", "type:util"]

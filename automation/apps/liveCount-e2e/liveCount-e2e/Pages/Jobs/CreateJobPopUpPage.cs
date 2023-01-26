@@ -14,28 +14,28 @@ namespace liveCount_e2e.Pages.Jobs
     }
 
     //Elements
-    private IWebElement CreateJobPopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-    private IWebElement JobNameField => WebDriver.FindElement(By.Id("estimateName"));
-    private IWebElement JobNameFieldValidationMessage => WebDriver.FindElement(By.ClassName("theme-input-error-message"));
-    private IReadOnlyCollection<IWebElement> MeasurementUnitsRadioButtons => WebDriver.FindElements(By.ClassName("theme-radio-label"));
-    private IWebElement CreateButton => WebDriver.FindElement(By.Id("btnCreateNewEstimate"));
-    private IWebElement CancelButton => WebDriver.FindElement(By.Id("btnCancelNewEstimate"));
+    private By _byCreateJobPopUpTitle = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
+    private By _byMeasurementUnitsRadioButtons = By.ClassName("theme-radio-label");
+    private By _byCancelButton = By.Id("btnCancelNewEstimate");
+    private By _byCreateButton = By.Id("btnCreateNewEstimate");
+    private By _byJobNameField = By.Id("estimateName");
+    private By _byJobNameFieldValidationMessage = By.ClassName("theme-input-error-message");
 
     //Methods
     public bool IsCreateProjectPopUpDisplayed()
     {
-      ActionsHelper.MoveToElement(CreateJobPopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-      return ActionsHelper.IsElementDisplayed(CreateJobPopUpTitle);
+      ActionsHelper.MoveToElement(_byCreateJobPopUpTitle);
+      return ActionsHelper.IsElementDisplayed(_byCreateJobPopUpTitle);
     }
     public void SendKeysJobName(string JobName)
     {
-      ActionsHelper.SendKeys(JobNameField, JobName);
+      ActionsHelper.SendKeys(_byJobNameField, JobName);
     }
-    public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(JobNameFieldValidationMessage, By.ClassName("theme-input-error-message"));
-    public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickSpecificRecord(MeasurementUnitsRadioButtons, unitOfMeasure);
-    public void ClickCreateButton() => ActionsHelper.Click(CreateButton);
-    public bool WaitforInvisibilityOfCreateJobButton() => ActionsHelper.IsElementInvisible(By.Id("btnCreateNewEstimate"));
-    public void ClickCancelButton() => ActionsHelper.Click(CancelButton);
+    public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(_byJobNameFieldValidationMessage);
+    public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickOnEqualText(_byMeasurementUnitsRadioButtons, unitOfMeasure);
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
+    public void WaitforInvisibilityOfCreateJobButton() => WaitHelper.WaitUntilElementIsInvisible(By.Id("btnCreateNewEstimate"));
+    public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
   }
 }

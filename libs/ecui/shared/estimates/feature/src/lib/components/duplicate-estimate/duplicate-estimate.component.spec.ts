@@ -12,12 +12,12 @@ describe(DuplicateEstimateComponent.name, () => {
     let component: DuplicateEstimateComponent;
     let fixture: ComponentFixture<DuplicateEstimateComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
             declarations:[DuplicateEstimateComponent]
           }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(DuplicateEstimateComponent);

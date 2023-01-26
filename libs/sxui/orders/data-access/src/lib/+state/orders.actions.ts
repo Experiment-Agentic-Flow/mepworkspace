@@ -3,8 +3,10 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
+  OrderSummary,
   OrderViewModel,
-  ResolutionEnum
+  Paginated,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -19,7 +21,7 @@ export const createOrdersFailure = createAction('[Orders] Create Orders Failure'
 
 export const syncOrder = createAction(
   '[Orders] Sync Order',
-  props<{ order: OrderViewModel, orderLines: OrderLineViewModel[] }>()
+  props<{ order: OrderViewModel; orderLines: OrderLineViewModel[] }>()
 );
 
 export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderViewModel }>());
@@ -43,18 +45,24 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
-export const loadOrders = createAction('[Orders] Load Orders');
-
-export const loadOrdersSuccess = createAction(
-  '[Orders] Load Orders Success',
-  props<{ orderViews: OrderViewModel[] }>()
+export const loadOrderSummaries = createAction(
+  '[Orders] Load Order Summaries',
+  props<{ pageNumber: number; pageSize: number }>()
 );
 
-export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
+export const loadOrderSummariesSuccess = createAction(
+  '[Orders] Load Order Summaries Success',
+  props<{ orderSummaries: Paginated<OrderSummary> }>()
+);
 
-export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
+export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summaries Failure');
 
-export const sendOrder = createAction('[Orders] Send Order', props<{ order: OrderViewModel, emailRequest: OrderEmailRequestModel }>());
+export const saveOrder = createAction('[Orders] Save Order');
+
+export const sendOrder = createAction(
+  '[Orders] Send Order',
+  props<{ emailRequest: OrderEmailRequestModel }>()
+);
 
 export const refreshStatus = createAction('[Orders] Refresh Status');
 
@@ -64,17 +72,17 @@ export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
 export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
 
-export const loadOrdersByProjectId = createAction(
-  '[Orders] Load Orders By ProjectId',
-  props<{ projectId: string }>()
-  );
-
-export const loadOrdersByProjectIdSuccess = createAction(
-  '[Orders] Load Orders By ProjectId Success',
-  props<{ orderViews: OrderViewModel[] }>()
+export const loadOrderSummariesByProjectId = createAction(
+  '[Orders] Load Order Summaries By ProjectId',
+  props<{ projectId: string; pageNumber: number; pageSize: number }>()
 );
 
-export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
+export const loadOrderSummariesByProjectIdSuccess = createAction(
+  '[Orders] Load Order Summaries By ProjectId Success',
+  props<{ orderSummaries: Paginated<OrderSummary> }>()
+);
+
+export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');
 
 export const sendOrderSuccess = createAction('[Orders] Send Order Success');
 
@@ -108,3 +116,5 @@ export const setOrdersBreadcrumbs = createAction(
 );
 
 export const confirmOrderSuccess = createAction('[Orders] Confirm Order Success');
+
+export const orderDetailsChanged = createAction('[Orders] Order Details Changed', props<{ order: OrderViewModel }>());

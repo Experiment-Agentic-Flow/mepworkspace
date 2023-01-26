@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
@@ -24,8 +23,8 @@ describe(BsConfirmModalComponent.name, () => {
   let fixture: ComponentFixture<BsConfirmModalComponent>;
   const confirmText = 'remove';
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         BsConfirmModalComponent,
         PrimaryButtonComponent,
@@ -35,9 +34,9 @@ describe(BsConfirmModalComponent.name, () => {
         ErrorMessagesComponent,
         PlusMinusTextInputComponent
       ],
-      imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BsConfirmModalComponent);

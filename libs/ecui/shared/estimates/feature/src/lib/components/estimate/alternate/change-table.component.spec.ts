@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
@@ -14,17 +13,16 @@ describe(ChangeTableComponent.name, () => {
     let fixture: ComponentFixture<ChangeTableComponent>;
     let estimate: Estimate;
 
-    beforeEach(waitForAsync(() => {
-      TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
         imports: [
           FormsModule,
-          MatIconModule,
           RouterTestingModule,
           UiCommonModule
         ],
         declarations: [ChangeTableComponent, ChangeTableComponent]
       }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChangeTableComponent);

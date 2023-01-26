@@ -17,8 +17,9 @@
 */
 
 export class ForecastRequestModel {
-    commodity: string;
+    forecastType: string;
+    forecastValue: string;
     startDate: Date;
     endDate: Date;
-    predictionRange: number;
+    predictionRange: string;
 }

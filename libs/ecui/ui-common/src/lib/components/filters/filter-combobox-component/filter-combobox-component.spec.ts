@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from "@angular/material/icon";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 
@@ -22,16 +21,16 @@ describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
     let fixture: ComponentFixture<FilterComboBoxComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-          imports: [MatIconModule, RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
           declarations: [
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
               FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent
             ]
         })
         .compileComponents();
-      }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(FilterComboBoxComponent);

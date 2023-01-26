@@ -1,5 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -62,6 +64,7 @@ export const environment: IEnvironment = {
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
+    renderPDFOnCanvas: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -113,6 +116,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
+  measurementReportURI: 'https://euservices.trimbleplatform.com/measurementreports',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
@@ -138,6 +142,7 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
+  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',

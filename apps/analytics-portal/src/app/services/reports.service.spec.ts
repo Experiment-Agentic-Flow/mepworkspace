@@ -99,7 +99,7 @@ describe('ReportsService', () => {
     });
 
     const req = httpMock.expectOne(
-      environment.reportServiceUrl + "Forecast/Commodities"
+      environment.reportServiceUrl + "Forecast/RunForecast"
     );
 
     expect(req.request.method).toBe('POST');

@@ -1,5 +1,4 @@
 {
-  "name": "shared-feature-flags-model",
   "projectType": "library",
   "sourceRoot": "libs/shared/feature-flags/model/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/shared/feature-flags/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/feature-flags/model/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-feature-flags-model"]
+      "outputs": ["testreports/shared-feature-flags-model"]
     }
   },
   "generators": {

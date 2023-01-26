@@ -1,5 +1,4 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { Guid } from 'guid-typescript';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { FilterPanelComponent } from './filter-panel.component';
@@ -13,16 +12,16 @@ describe('FilterPanelComponent', () => {
   let component: FilterPanelComponent;
   let fixture: ComponentFixture<FilterPanelComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MatIconModule, UiCommonModule],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, UiCommonModule],
       declarations: [FilterPanelComponent, FilterRowComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FilterPanelComponent);

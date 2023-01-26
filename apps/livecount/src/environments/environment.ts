@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   get autocountURI() {
-    return 'https://dev-portal.mepdevelopment.com/autocount';
+    return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
   get annotationsURI() {
@@ -42,13 +42,17 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
+  get measurementReportURI() {
+    return 'https://dev-services.trimbleplatform.ninja/measurementreports';
+    // return "https://localhost:50020";
+  },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
-    return 'https://dev-portal.mepdevelopment.com/conversion';
+    return 'https://dev-services.trimbleplatform.ninja/conversion';
   },
   get trimbleNotificationsURI() {
     // return 'http://localhost:57009/signalr';
-    return 'https://dev-portal.mepdevelopment.com/signalr';
+    return 'https://dev-services.trimbleplatform.ninja/signalr';
   },
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   notificationsSettings: {
@@ -57,7 +61,7 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
-  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
+  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
@@ -105,6 +109,7 @@ export const environment: IEnvironment = {
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
+    renderPDFOnCanvas: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

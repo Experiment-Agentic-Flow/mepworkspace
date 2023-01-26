@@ -17,7 +17,7 @@ import { KeyboardEventKey } from "../../common/keyboard";
 export class PrimaryButtonComponent extends TextButton {
     // Optional
     @Input() title = "";
-    // E.g. wizard:dateadd
+    // E.g. wizard-button-right-arrow.svg
     @Input() svgIcon: string;
     // E.g. +
     @Input() charIcon: string;

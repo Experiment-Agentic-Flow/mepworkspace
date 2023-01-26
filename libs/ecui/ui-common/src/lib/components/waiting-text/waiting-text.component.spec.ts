@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { WaitingTextComponent } from "./waiting-text.component";
@@ -10,12 +9,12 @@ describe(WaitingTextComponent.name, () => {
   let component: WaitingTextComponent;
   let fixture: ComponentFixture<WaitingTextComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, FormsModule, HttpClientModule],
       declarations: [WaitingTextComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WaitingTextComponent);

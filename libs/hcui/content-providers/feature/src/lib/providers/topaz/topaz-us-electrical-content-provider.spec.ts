@@ -24,9 +24,6 @@ describe('Topaz US Electrical Content Provider', () => {
 
     const stateServiceStub = {
       isFlagsLoaded$: of(true),
-      featureFlagData$: of({
-        TruEst_DEV_PriceLabourUnit: true,
-      }),
     };
 
     TestBed.configureTestingModule({
@@ -46,6 +43,12 @@ describe('Topaz US Electrical Content Provider', () => {
     const subject = TestBed.inject(TopazUsElectricalContentProvider);
 
     expect(subject).toBeDefined();
+  });
+
+  it('should declare the provider key', () => {
+    const subject = TestBed.inject(TopazUsElectricalContentProvider);
+
+    expect(subject.providerKey).toEqual(Catalog.TopazNaElectrical);
   });
 
   describe('Content Search Configuration', () => {
@@ -143,44 +146,6 @@ describe('Topaz US Electrical Content Provider', () => {
         );
       });
 
-      it('should display the pricePerUnit column with caption as Price / Labour Unit when Price Labor Unit feature disabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: false,
-        } as any);
-        const subject = TestBed.inject(TopazUsElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'pricePerUnit',
-              caption: 'contentProviders.topaz.priceLaborUnit',
-              cellTextAlign: 'left',
-              allowSorting: true,
-            },
-          ])
-        );
-      });
-
-      it('should display the priceQuantity column with caption as Price Unit when Price Labor Unit feature enabled', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of({
-          TruEst_DEV_PriceLabourUnit: true,
-        } as any);
-        const subject = TestBed.inject(TopazUsElectricalContentProvider);
-
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-          jasmine.arrayContaining([
-            {
-              dataField: 'priceQuantity',
-              caption: 'contentProviders.topaz.priceUnit',
-              cellTextAlign: 'left',
-              allowSorting: true,
-            },
-          ])
-        );
-      });
-
       it('should display the Price column', () => {
         const subject = TestBed.inject(TopazUsElectricalContentProvider);
 
@@ -252,7 +217,6 @@ describe('Topaz US Electrical Content Provider', () => {
         measureType: ItemMeasureType.Count,
         priceQuantity: 100,
         laborQuantity: 1,
-        priceLaborUnit: 100,
         priceLaborUnitMeasure: '',
         size: 'size',
         unitPrice: 10,
@@ -295,7 +259,6 @@ describe('Topaz US Electrical Content Provider', () => {
         measureType: ItemMeasureType.Length,
         priceQuantity: 1,
         laborQuantity: 1,
-        priceLaborUnit: 1,
         priceLaborUnitMeasure: '',
         size: 'size',
         unitPrice: 10,

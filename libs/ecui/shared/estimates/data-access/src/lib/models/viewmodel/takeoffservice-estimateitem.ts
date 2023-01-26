@@ -29,6 +29,9 @@ export class TakeoffServiceEstimateItem {
         const estimateItemId = dto.id;
         const estimateItem = new EstimateItem(estimateId, estimateItemId);
 
+        //If dto has assemblyHeaderId rather than assemblyMemberId, After creating new instance isNormalItem should be false because item is an assembly header.
+        estimateItem.isNormalItem = !(dto.assemblyHeaderId && !dto.assemblyMemberId);
+
         TakeoffServiceEstimateItem.parsePayload(estimateItem, dto);
 
         return estimateItem;

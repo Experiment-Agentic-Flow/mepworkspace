@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <a href="javascript:;" (click)="navigateToOrders(cell.data.id)">{{cell.data.purchaseOrderNo}}</a>
+    <a href="javascript:;" (click)="navigateToOrders(cell.data.id)">{{cell.data.number}}</a>
     </div>
   `
 })

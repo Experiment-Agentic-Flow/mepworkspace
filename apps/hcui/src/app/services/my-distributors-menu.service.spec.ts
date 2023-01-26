@@ -41,7 +41,11 @@ describe('MyDistributorsMenuService', () => {
         },
         {
           provide: LicenseFacade,
-          useFactory: () => MockService(LicenseFacade, { featureDistributorManagement$: of(false) }),
+          useFactory: () =>
+            MockService(LicenseFacade, {
+              featureDistributorManagement$: of(false),
+              featureDistributorManagementUK$: of(false),
+            }),
         },
         {
           provide: CustomerFacade,
@@ -61,6 +65,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: false,
       expected: false,
@@ -69,6 +74,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: true,
       expected: false,
@@ -77,6 +83,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: false,
       expected: true,
@@ -85,6 +92,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -93,6 +101,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: false,
       expected: false,
@@ -101,6 +110,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -109,6 +119,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
       featureImproveIndustrySelection: true,
       isTrialUser: false,
       expected: false,
@@ -117,6 +128,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -125,6 +137,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: false,
       expected: false,
@@ -133,6 +146,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: true,
       expected: false,
@@ -141,6 +155,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
       featureImproveIndustrySelection: true,
       isTrialUser: false,
       expected: true,
@@ -149,6 +164,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -157,6 +173,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: false,
       expected: false,
@@ -165,6 +182,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: true,
       expected: false,
@@ -173,6 +191,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
       featureImproveIndustrySelection: true,
       isTrialUser: false,
       expected: false,
@@ -181,6 +200,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -189,6 +209,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: false,
       expected: false,
@@ -197,6 +218,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: true,
       expected: false,
@@ -205,6 +227,16 @@ describe('MyDistributorsMenuService', () => {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
+      featureImproveIndustrySelection: true,
+      isTrialUser: false,
+      expected: true,
+    },
+    {
+      region: 'UK',
+      industry: DiscriminatorIndustry.Electrical,
+      featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: false,
       expected: false,
@@ -213,6 +245,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -221,6 +254,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: false,
       expected: false,
@@ -229,6 +263,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: false,
       isTrialUser: true,
       expected: false,
@@ -237,6 +272,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: true,
       featureImproveIndustrySelection: true,
       isTrialUser: false,
       expected: false,
@@ -245,6 +281,7 @@ describe('MyDistributorsMenuService', () => {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
+      featureDistributorManagementUK: false,
       featureImproveIndustrySelection: true,
       isTrialUser: true,
       expected: false,
@@ -254,17 +291,24 @@ describe('MyDistributorsMenuService', () => {
       testCase.expected ? 'show' : 'hide'
     } My Suppliers menu item when CX_Distributor_Management feature flag is ${
       testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
+    }, CX_Distributor_Management_UK feature flag is ${
+      testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
     } and ${testCase.isTrialUser ? 'is a trial customer' : 'is not a trial customer'} for ${testCase.region} ${
       testCase.industry
     }`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const customerFacade = TestBed.inject(CustomerFacade);
       licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
+      licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
       licenseFacade.featureImproveIndustrySelection$ = of(testCase.featureImproveIndustrySelection);
       customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
       const companySettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = <any>{ region: testCase.region, industry: testCase.industry, selectedIndustries: [testCase.industry] };
+      const toReturnData: ApplicationSettings = <any>{
+        region: testCase.region,
+        industry: testCase.industry,
+        selectedIndustries: [testCase.industry],
+      };
       spyOn(companySettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject(MyDistributorsMenuService);

@@ -5,6 +5,7 @@ export enum Catalog {
   BuildingData = "BuildingData",
   Topaz = "Topaz",
   TopazNaElectrical = "TopazNaElectrical",
+  TopazUK = "TopazUK",
   Assemblies = "Assemblies",
   ItemLibrary = "ItemLibrary",
   CustomAssembly = "CustomAssembly",

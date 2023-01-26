@@ -59,22 +59,20 @@
     <!-- Step indicator -->
     <div>
       <div *ngIf="!notVisible" class="wbs-step-indicator">
-        <mat-icon
+        <img
           *ngIf="stepIndicator == 12"
           id="wizard1-step-indicator"
-          svgIcon="wizard:eststep10f2complete"
-          inline="true"
-        ></mat-icon>
-        <mat-icon
+          src="assets/images/est-wizard-steps-1-complete.svg"
+        />
+        <img
           *ngIf="stepIndicator == 22"
           id="wizard2-step-indicator"
-          svgIcon="wizard:eststep20f2complete"
-          inline="true"
-        ></mat-icon>
+          src="assets/images/est-wizard-steps-2-complete.svg"
+        />
         <!--
-          <mat-icon *ngIf="stepIndicator == 13" id="wizard3-step-indicator" svgIcon="wizard:eststep10f3complete" inline="true"></mat-icon>
-          <mat-icon *ngIf="stepIndicator == 23" id="wizard4-step-indicator" svgIcon="wizard:eststep20f3complete" inline="true"></mat-icon>
-          <mat-icon *ngIf="stepIndicator == 33" id="wizard5-step-indicator" svgIcon="wizard:eststep30f3complete" inline="true"></mat-icon>
+          <img *ngIf="stepIndicator == 13" id="wizard3-step-indicator" src=""/>
+          <img *ngIf="stepIndicator == 23" id="wizard4-step-indicator" src=""/>
+          <img *ngIf="stepIndicator == 33" id="wizard5-step-indicator" src=""/>
           -->
       </div>
     </div>
@@ -276,7 +274,7 @@
           id="previous"
           text="{{ tl('previousButton') }}"
           title="{{ tl('previousButton') }}"
-          [svgIcon]="'wizard:leftarrow'"
+          [svgIcon]="'assets/images/wizard-button-left-arrow.svg'"
           [rightIcon]="false"
           (onButton)="previous()"
         >
@@ -323,7 +321,7 @@
           id="next"
           text="{{ tl('nextButton') }}"
           title="{{ tl('nextButton') }}"
-          [svgIcon]="'wizard:rightarrow'"
+          [svgIcon]="'wizard-button-right-arrow.svg'"
           [disabled]="nextButtonDisabled"
           (onButton)="next()"
         >

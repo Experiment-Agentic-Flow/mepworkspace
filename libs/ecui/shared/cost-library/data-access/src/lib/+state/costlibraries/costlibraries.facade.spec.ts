@@ -20,7 +20,7 @@ import {
   CostLibraryUpdated
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
-import { TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '../../config/cost-library.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryService } from '../../services/costlibrary.service';
@@ -217,6 +217,7 @@ export class CostLibrariesFacadeStub {
   // TODO: Finish
   get allCostlibraries$() { return of([]) }
   get costlibrariesWithCostCenters$() { return of([]) }
+  get loadError$() { return of([]) }
   updateCostLibrary() {}
   deleteCostLibrary() {}
   loadAll() {}

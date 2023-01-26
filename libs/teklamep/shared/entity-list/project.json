@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-entity-list",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/entity-list/src",
   "prefix": "mep",
@@ -18,7 +17,7 @@
         "karmaConfig": "libs/teklamep/shared/entity-list/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-entity-list"]
+      "outputs": ["testreports/teklamep-shared-entity-list"]
     }
   },
   "generators": {

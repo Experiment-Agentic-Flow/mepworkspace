@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-filters",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/filters/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/teklamep/shared/filters/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/filters/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-filters"]
+      "outputs": ["testreports/teklamep-shared-filters"]
     }
   },
   "generators": {

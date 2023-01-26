@@ -16,6 +16,7 @@
     "adderValueValidation": "Adder value must be a number greater than or equal to 0",
     "saveUserAppSettingsSuccess": "Saved successfully",
     "saveUserAppSettingsError": "Failed to save user app settings",
+    "updateUserAppSettingsError": "Failed to update user app settings",
     "stylesSettings": "Styles",
     "symbolPointsSettings": "Symbol Points",
     "segmentLength": "Segment Length",

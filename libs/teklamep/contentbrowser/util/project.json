@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-contentbrowser-util",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/contentbrowser/util/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/teklamep/contentbrowser/util/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/contentbrowser/util/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-contentbrowser-util"]
+      "outputs": ["testreports/teklamep-contentbrowser-util"]
     }
   },
   "generators": {

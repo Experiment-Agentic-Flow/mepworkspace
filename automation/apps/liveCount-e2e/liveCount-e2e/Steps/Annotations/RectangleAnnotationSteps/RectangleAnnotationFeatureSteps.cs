@@ -13,6 +13,8 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using System.Threading;
+
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
@@ -53,6 +55,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasToasterPage _canvasToasterPage;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasStyleHelper _canvasStyleHelper;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -67,7 +70,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       HeaderPage headerPage,
       CanvasLayerHelper canvasLayerHelper,
       CanvasToasterPage canvasToasterPage,
-      CanvasContextMenuHelper canvasContextMenuHelper
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasStyleHelper canvasStyleHelper
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -82,6 +86,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasLayerHelper = canvasLayerHelper;
       _canvasToasterPage = canvasToasterPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasStyleHelper = canvasStyleHelper;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
@@ -245,6 +250,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator validates the toaster")]
     public void ThenTheEstimatorValidatesTheToaster()
     {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
@@ -288,6 +294,49 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
     }
+    [When(@"the estimator updates layer and style to new value")]
+    public void WhenTheEstimatorUpdatesLayerAndStyleToNewValue()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel();
+      Thread.Sleep(300);
+      _canvasStyleHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
+      Thread.Sleep(300);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+    }
+
+    [Then(@"the estimator validates the rectangle updated to default layer and style on the Annotation Properties Side Panel for '([^']*)'")]
+    public void ThenTheEstimatorValidatesTheRectangleUpdatedToDefaultLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdownValue());
+          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdownValue());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdownValue());
+          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdownValue());
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+
   }
 }
 

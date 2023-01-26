@@ -43,17 +43,20 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasSnackbarPage _canvasSnackbarPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     public SplitLinkedLengthFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasSnackbarPage canvasSnackbarPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasSnackbarPage = canvasSnackbarPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
@@ -226,6 +229,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
+    }
+
+    [When(@"the estimator launches split mode and cancels split mode")]
+    public void WhenTheEstimatorLaunchesSplitModeAndCancelsSplitMode()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _canvasSnackbarPage.ClickSnackbarCancelButton();
     }
   }
 }

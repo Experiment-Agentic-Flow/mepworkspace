@@ -1,5 +1,4 @@
 {
-  "name": "shared-content-distributor-pricing-data-access",
   "projectType": "library",
   "sourceRoot": "libs/shared/content/distributor/pricing/data-access/src",
   "prefix": "hcworkspace",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/shared/content/distributor/pricing/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content/distributor/pricing/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-pricing-data-access"]
+      "outputs": ["testreports/shared-content-distributor-pricing-data-access"]
     }
   },
   "generators": {

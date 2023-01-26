@@ -9,15 +9,17 @@ export class TradePieceListCheckBox {
   name: string;
   isChecked: boolean; 
 
-  constructor(trade: {id: string, code: string, name: string}) {
+  constructor(trade: {id: string, code: string, name: string}, isChecked = true) {
     this.id = trade.id;
     this.code = trade.code;
     this.name = trade.name;
-    this.isChecked = true;
+    this.isChecked = isChecked;
   }
 }
 
 export class TradePieceListCheckBoxChange {
+  static allCheckBoxId = ""; // static for access outside this component
+
   id: string;
   isChecked: boolean; 
 
@@ -34,11 +36,12 @@ export class TradePieceListCheckBoxChange {
     styleUrls: ["./tradepiecelist-sidepanel.component.css"]
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
-    static allCheckBoxId = ""; // static for access outside this component
-    allCheckBoxId = TradePieceListSidePanelComponent.allCheckBoxId; // non-static property for access insode this component's HTML
+    allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
 
     @Input() tradePieceList: TradePieceListCheckBox[] =  [];
     @Input() labEqType: LabEqType;
+    @Input() includeAllCheck: boolean = true;
+    @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
     @Input() allChecked: boolean = false;
     @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
     private translationLanguageChanged: TranslationLanguageChanged;
@@ -66,7 +69,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     //}
 
     translate(key: string): string {
-        return this.translation.translate("labeqratetable." + key);
+        return this.translation.translate("labEqRateTable." + key);
     }
 
     checkBoxLabel(trade: TradePieceListCheckBox): string {
@@ -74,7 +77,10 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     }
 
     checkBoxClicked(id: string) {
-      if (id == TradePieceListSidePanelComponent.allCheckBoxId) {
+      if (this.isDisabled(id))
+        return;
+
+      if (id == this.allCheckBoxId) {
         if ( ! this.allChecked)
           this.tradePieceList.forEach(t => t.isChecked = true);
 

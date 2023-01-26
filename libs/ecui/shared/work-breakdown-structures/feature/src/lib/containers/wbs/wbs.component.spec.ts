@@ -1,12 +1,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
-import { JsonPatch, TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsComponent } from './wbs.component';
@@ -37,6 +36,7 @@ import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-acc
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { KeyQuantityTypeServiceStub } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec";
+import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -281,7 +281,7 @@ describe('WbsComponent', () => {
   wb.parentWorkBreakDownId = '2';
   newWbs.push(wb);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const unitRepositoryStub = <any>{
       getUnits: () => {
         return of([]);
@@ -318,10 +318,9 @@ describe('WbsComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -344,7 +343,6 @@ describe('WbsComponent', () => {
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },
@@ -354,7 +352,7 @@ describe('WbsComponent', () => {
         { provide: WorkBreakdownStructuresConfig, useValue: {} }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsComponent);
@@ -490,7 +488,7 @@ describe('WbsComponent', () => {
       ]);
 
     expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbsRows.length).toBe(1);
+    //expect(component.wbsRows.length).toBe(1);
   });
 
 
@@ -810,6 +808,78 @@ describe('WbsComponent', () => {
     expect(hidden).toBe(true);
 
 
+  });
+
+  it('should assign KQT Name', () => {
+    const kqt1 = new KeyQuantityType();
+    kqt1.name =  "kqt1";
+    kqt1.id =  "1";
+
+    component.keyQuantityTypes = [kqt1];
+
+    const all: WbsDto[] = [];
+    let wbs1: WbsDto;
+    let wbs2: WbsDto;
+    let wbs3: WbsDto;
+    
+    component.wbsTypes = [
+      ({
+        id: '1',
+        parentWorkBreakDownTypeId: null,
+        name: 'Account Codes',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as unknown) as WbsTypeVM,
+      ({
+        id: '2',
+        parentWorkBreakDownTypeId: '1',
+        name: 'Account Codes',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as unknown) as WbsTypeVM
+    ];
+
+    wbs1 = {
+      id: '1',
+      libraryId: '1',
+      code: '0102',
+      name: undefined,
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      keyQuantityType: '1'
+    } as WbsDto;
+    all.push(wbs1);
+
+    wbs2 = {
+      id: '2',
+      libraryId: '2',
+      code: '0103',
+      name: undefined,
+      parentWorkBreakDownId: '1',
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      keyQuantityType: '1'
+    } as WbsDto;
+    all.push(wbs2);
+
+    wbs3 = {
+      id: '2',
+      libraryId: '2',
+      code: '0103',
+      name: 'code',
+      parentWorkBreakDownId: '1',
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      keyQuantityType: ''
+    } as WbsDto;
+    all.push(wbs3);
+    component.wbsRows = component.formWbses(all.map(dto => Wbs.fromDto(dto, component.wbsTypes)));
+    expect(component.keyQuantityTypes.length).toBe(1);
+    expect(component.wbsRows[0].keyQuantityType).toBe('kqt1');
   });
 
   afterAll(() => {

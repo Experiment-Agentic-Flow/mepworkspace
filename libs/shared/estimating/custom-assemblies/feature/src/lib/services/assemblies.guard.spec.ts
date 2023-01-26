@@ -1,13 +1,16 @@
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { inject, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { AssembliesGuard, StateService } from '../..';
+import { AssembliesFeatureConfig, AssembliesGuard, StateService } from '../..';
+import { MockService } from 'ng-mocks';
 
 describe('AssembliesGuard  Guard', () => {
   let subject: AssembliesGuard;
+  let assembliesFeatureConfig:AssembliesFeatureConfig;
 
   beforeEach(() => {
     const routerStub: Router = <any>{
@@ -19,15 +22,26 @@ describe('AssembliesGuard  Guard', () => {
       applicationSettings$: of({}),
     } as StateService;
 
+    const config: AssembliesFeatureConfig = {
+      regionsIndustriesConfig: {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AssembliesGuard,
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AssembliesFeatureConfig, useValue: () => config },
       ],
     });
 
     subject = TestBed.inject(AssembliesGuard);
+    assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+    assembliesFeatureConfig.regionsIndustriesConfig = config.regionsIndustriesConfig;
+    
   });
 
   it('should inject the guard', inject([AssembliesGuard], (guard: AssembliesGuard) => {
@@ -53,6 +67,12 @@ describe('AssembliesGuard  Guard', () => {
         isEditMode: false,
         selectedIndustries: [testCase.industry],
       });
+
+      assembliesFeatureConfig.regionsIndustriesConfig = {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      };
+
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{};
 
@@ -78,6 +98,12 @@ describe('AssembliesGuard  Guard', () => {
         isEditMode: false,
         selectedIndustries: [testCase.industry],
       });
+
+      assembliesFeatureConfig.regionsIndustriesConfig = {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      };
+
       const emits = [];
       const expected$ = hot('d|', { d: '' });
       const next: ActivatedRouteSnapshot = <any>{

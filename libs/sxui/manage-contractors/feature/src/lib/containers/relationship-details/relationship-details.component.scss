@@ -1,0 +1,65 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#relationship-details-wrapper {
+  .details-header {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+  }
+  .details-header > img {
+    margin-right: 16px;
+  }
+  .details-wrapper {
+    margin-bottom: 12px;
+  }
+
+  .relationship-detail-label {
+    margin-bottom: 0;
+    font-size: $font-size-14;
+  }
+
+  .relationship-detail-value {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+  }
+  .username-wrapper {
+    background: $col_gray_neutral_light;
+    box-shadow: 0px 0px 2px rgb(54 53 69 / 30%);
+    border-radius: 2px;
+    padding: 5px 13px;
+  }
+  .username-outer-wrapper {
+    margin-bottom: 10px;
+  }
+  .company-details{
+    margin: 16px
+  }
+}
+
+:host ::ng-deep .scroll-view-wrapper {
+  border-top: 1px solid #cbcdd6;
+}
+
+:host ::ng-deep .relationship-details-approved .colored-chip {
+  color: #006638 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+}
+
+:host ::ng-deep .relationship-details-pending .colored-chip {
+  color: #e49325 !important;
+  background-color: #fff5e4 !important;
+  border-color: #fff5e4 !important;
+}
+
+:host ::ng-deep .relationship-details-needpricefile .colored-chip {
+  color: #252a2e !important;
+  background-color: #cbcdd6 !important;
+  border-color: #cbcdd6 !important;
+}
+
+:host ::ng-deep .relationship-details-rejected .colored-chip {
+  color: #ab1f26 !important;
+  background-color: #fbd4d7 !important;
+  border-color: #fbd4d7 !important;
+}

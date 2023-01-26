@@ -1,11 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
+import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { TrimbleNotificationsService, signalR } from './trimble-notifications.service';
+import { signalR, TrimbleNotificationsService } from './trimble-notifications.service';
 
 describe('TrimbleNotificationsService', () => {
   let drawingsConfig: DrawingsDataAccessConfig;
@@ -20,10 +22,22 @@ describe('TrimbleNotificationsService', () => {
       trimbleNotificationsURI: 'trimble-notifications-uri',
     } as DrawingsDataAccessConfig;
 
-    stateService = {
-      currentUserId$: of('current-user-id'),
-      authToken$: of('current-auth-token'),
-    } as StateService;
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+
+    const sessionToken: SessionToken = {
+      accessToken: 'current-auth-token',
+      email: 'user-email@trimble.com',
+      expires: now.toISOString(),
+      jwt: 'jwt-token',
+      name: '',
+      uuid: 'current-user-id',
+      idToken: 'idToken',
+      roles: [],
+    };
+    stateService = MockService(StateService, {
+      sessionToken$: of(sessionToken),
+    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -34,6 +48,10 @@ describe('TrimbleNotificationsService', () => {
       ],
     });
     trimbleNotificationsService = TestBed.inject(TrimbleNotificationsService);
+
+    spyOn(trimbleNotificationsService.retryRunner, 'retry').and.callFake((cb) => {
+      cb();
+    });
 
     hubConnection = {
       start: jasmine.createSpy('start').and.callFake(function () {
@@ -92,17 +110,56 @@ describe('TrimbleNotificationsService', () => {
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not build a new connection until current user id and auth token are defined', () => {
-      stateService.currentUserId$ = new BehaviorSubject<string>(undefined);
-      stateService.authToken$ = new BehaviorSubject<string>(undefined);
+    it('should not build a new connection if sessionToken is undefined', () => {
+      stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
+      trimbleNotificationsService.startConnection();
+      expect(hubConnectionBuilder.withUrl).not.toHaveBeenCalled();
+    });
+
+    it('should not build a new connection if sessionToken is expired', () => {
+      const expireDate = new Date();
+      expireDate.setHours(expireDate.getHours() - 1);
+
+      const sessionTokenBehavior = new BehaviorSubject<SessionToken>({} as SessionToken);
+      stateService.sessionToken$ = sessionTokenBehavior;
+      sessionTokenBehavior.next({
+        accessToken: 'current-auth-token',
+        uuid: 'valid-user-id',
+        expires: expireDate.toISOString(),
+      } as SessionToken);
+
+      trimbleNotificationsService.startConnection();
+      expect(hubConnectionBuilder.withUrl).not.toHaveBeenCalled();
+    });
+
+    it('should not build a new connection until current user id and a valid auth token are defined', () => {
+      stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
 
       trimbleNotificationsService.startConnection();
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
 
-      (stateService.currentUserId$ as BehaviorSubject<string>).next('valid-user-id');
+      const expireDate = new Date();
+      expireDate.setHours(expireDate.getHours() + 1);
+
+      (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
+        uuid: 'valid-user-id',
+        expires: expireDate.toISOString(),
+      } as SessionToken);
+
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
 
-      (stateService.authToken$ as BehaviorSubject<string>).next('valid-auth-token');
+      (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
+        accessToken: 'valid-auth-token',
+        expires: expireDate.toISOString(),
+      } as SessionToken);
+      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+
+      (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
+        accessToken: 'valid-auth-token',
+        uuid: 'valid-user-id',
+        expires: expireDate.toISOString(),
+      } as SessionToken);
+
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
         'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token'
       );
@@ -116,7 +173,7 @@ describe('TrimbleNotificationsService', () => {
       expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(2);
     });
 
-    it('should log a connection start error', (done) => {
+    it('should log a connection start error and attempt to reconnect', (done) => {
       (hubConnection.start as jasmine.Spy).and.callFake(() => {
         return Promise.reject('😢');
       });
@@ -124,9 +181,11 @@ describe('TrimbleNotificationsService', () => {
 
       trimbleNotificationsService.startConnection();
 
+      spyOn(trimbleNotificationsService, 'startConnection');
       // queue microtask to assert only after start rejects
       queueMicrotask(() => {
-        expect(console.error).toHaveBeenCalledWith('😢');
+        expect(console.error).toHaveBeenCalledWith('Trimble.Notifications connection failed to start', '😢');
+        expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
         done();
       });
     });

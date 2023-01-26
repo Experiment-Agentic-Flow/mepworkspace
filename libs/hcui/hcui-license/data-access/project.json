@@ -1,5 +1,4 @@
 {
-  "name": "hcui-hcui-license-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/hcui-license/data-access/src",
   "prefix": "mep",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/hcui/hcui-license/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/hcui-license/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui/hcui-license/data-access"]
+      "outputs": ["testreports/hcui-hcui-license-data-access"]
     }
   },
   "generators": {

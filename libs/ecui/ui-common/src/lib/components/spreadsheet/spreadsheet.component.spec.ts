@@ -1,6 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common';
@@ -14,7 +13,7 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { ViewState } from './view/view-state';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
-import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
+import { FormulaDto, Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientModule } from '@angular/common/http';
 import {
   //UiCommonModule, ItemFormCostRowComponent, WbsRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent, KeyboardEventKey,
@@ -40,17 +39,21 @@ import { PrintOptionComponent } from './print-option/print-option.component';
 import {
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
-  ItemFormItemRowComponent
+  ItemFormItemRowComponent,
+  UserAppSettingManager,
+  UserDataModelValue
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
+import { UserAppSettingsGridSettings } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+
 
 class TestItem {
   typeId: string;
@@ -95,7 +98,19 @@ describe(SpreadsheetComponent.name, () => {
     }
   };
 
-  beforeEach(waitForAsync(() => {
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys(key) {
+      return of();
+    },
+
+    setSettingByKeys(value, key) {},
+
+    getSettings() {
+      return of({});
+    },
+  };
+
+  beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
@@ -103,9 +118,8 @@ describe(SpreadsheetComponent.name, () => {
       saveUserSettings: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
-        MatIconModule,
         RouterTestingModule,
         UiCommonModule,
         StoreModule.forRoot({}),
@@ -136,19 +150,11 @@ describe(SpreadsheetComponent.name, () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: FormulaService, useFactory: () => formulaServiceStub },
-        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
+        { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SpreadsheetComponent);
@@ -825,7 +831,7 @@ describe(SpreadsheetComponent.name, () => {
     let disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((a,b,c,d) => component.viewState.applyUserChange(a as ViewRec,b,c,d), undefined);
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
     const save = component.getSelectedColumnInfo;
     component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
@@ -861,7 +867,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   it('should work w/ formulas', () => {
-    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((a,b,c,d) => component.viewState.applyUserChange(a as ViewRec,b,c,d), undefined);
 
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
 
@@ -1117,7 +1123,21 @@ describe(SpreadsheetComponent.name, () => {
     component.editColumnFormat(1);
 
     expect(spy).toHaveBeenCalled();
-  })
+  });
+
+  it('should get userAppData Settings', ()=> {
+    const userDataModelValue = {} as UserDataModelValue;
+    let gridOptions = new GridOptions();
+    gridOptions.rowHeight = RowHeight.medium;    
+
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');  
+    userDataModelValue.gridSettings = { gridOptions };
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
+
+    component.ngOnInit();
+    expect(serviceSpyOn).toHaveBeenCalled();
+  }); 
 
   afterAll(() => {
     TestBed.resetTestingModule();

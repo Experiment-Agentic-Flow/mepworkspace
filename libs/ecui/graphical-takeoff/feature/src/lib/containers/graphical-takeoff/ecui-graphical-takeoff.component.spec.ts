@@ -1,20 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { MultiWindowService } from 'ngx-multi-window';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
+import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -22,7 +23,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
   let multiWindowService: MultiWindowService;
   let canvasManager: CanvasManager;
-  
+
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
   function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -54,17 +55,28 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     multiWindowService = MockService(MultiWindowService);
-    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0, data: new EstimateItem('1', '')}
+    const message = {
+      messageId: '1',
+      sendTime: 1,
+      senderId: '',
+      event: 'estimateItemSelected',
+      recipientId: '12',
+      type: 0,
+      data: new EstimateItem('1', ''),
+    };
     spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
-    
+
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
-      cancelCurrentTakeoff: () => {},
       selectedEstimateItem$: of(new EstimateItem('1', '')),
+      cancelCurrentTakeoff: () => {},
+      selectEstimateItem: (estimateItem: EstimateItem) => {},
+      saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
+      saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
+      clearSelectedAnnotationGroup: () => {},
+      deleteAnnotationGroupById:(id: string) => {}
     });
-
-    const annotationsFacadeStub = MockService(AnnotationsFacade);
 
     const unitRepositoryStub = <any>{
       getRepositoryByKey: () => {
@@ -76,16 +88,18 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     };
 
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
-        MockComponent(EcuiAnnotationPropertiesComponent),
+        MockComponent(EcuiTakeoffCalculatorComponent),
         MockDirective(SpinnerDirective),
+        MockComponent(BsSimpleModalComponent),
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
@@ -106,13 +120,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should receive message from multiwindow service',()=>{
+  it('should receive message from multiwindow service', () => {
     component.selectedEstimateItem = undefined;
     const estimateItem = new EstimateItem('1', '');
     component.ngOnInit();
 
     expect(component.selectedEstimateItem.estimateId).toEqual('1');
-  })
+  });
 
   describe('onCanvasCallback', () => {
     it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
@@ -125,49 +139,49 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');
+    it('should call saveAnnotationGroupsByAction on the state service when the callback is saveAnnotationGroupsCallBack', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveAnnotationGroupsByAction');
       const updateGroup = {
         annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
       } as AnnotationGroupSaveObject;
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
 
-      expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
+      expect(stateService.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
     });
 
-    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');
+    it('should not call saveAnnotationGroupsByAction on the state service when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveAnnotationGroupsByAction');
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [] });
 
-      expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
+      expect(stateService.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
     });
   });
 
   describe('updateAnnotationGroup', () => {
-    it('should call annotationsFacade.saveNonTakeoffAnnotations with the annotationGroup', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+    it('should call saveNonTakeoffAnnotations with the annotationGroup', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveNonTakeoffAnnotations');
       const annotationGroup = {
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       } as AnnotationGroup;
       component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
+      expect(stateService.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
     });
   });
 
   describe('saveAnnotationGroup', () => {
     it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'saveNonTakeoffAnnotations');
       const group = {
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       } as AnnotationGroup;
       component.saveAnnotationGroup(group);
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
+      expect(stateService.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
     });
   });
 
@@ -210,16 +224,70 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   describe('areAnyAnnotationsLoaded$', () => {
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateItem$ = of(new EstimateItem('1', 'estimate-item-id'));
-      
+      const mockEstimateItem = new EstimateItem('1', 'estimate-item-id');
+      mockEstimateItem.takeoffId = 'takeoff-id';
+      stateService.selectedEstimateItem$ = of(mockEstimateItem);
+
       const canvasService = TestBed.inject(ActiveCanvasService);
       canvasService.areAnyAnnotationsLoaded$ = of(true);
-      
+
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['estimate-item-id'], true);
+      expect(canvasManager.selectAllObjectsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], true);
     });
+  });
+
+  it('should show modal if link is invalid and modal defined', () => {
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    const mockModal = new BsSimpleModalComponent();
+    component.annotationCantLinkModal = mockModal;
+    const showOkModalSpy = spyOn(component, 'showOkModal');
+    component.isInvalidLink(true);
+
+    expect(showOkModalSpy).toHaveBeenCalledWith(mockModal);
+  });
+
+  it('should init and show OK modal', () => {
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    const mockModal = new BsSimpleModalComponent();
+    const initSpy = spyOn(mockModal, 'init');
+    const showSpy = spyOn(mockModal, 'show');
+    component.showOkModal(mockModal);
+
+    expect(initSpy).toHaveBeenCalled();
+    expect(showSpy).toHaveBeenCalled();
+  });
+
+  it('should set selected annotation group', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;
+
+    component.onSelectedAnnotationGroup(mockAnnotationGroup);
+
+    expect(component.selectedAnnotationGroup).toEqual(mockAnnotationGroup);
+  });
+
+  it('should delete annotation by group id and assign unlink details', () => {
+    let mockAnnotationGroup = {
+      id: 'ag-123',
+      annotations: [{ id: 'an-123' }],
+    } as AnnotationGroup;
+
+    const stateService = TestBed.inject(StateService);
+    spyOn(stateService, 'deleteAnnotationGroupById');
+
+    component.selectedAnnotationGroup = mockAnnotationGroup;
+    component.onCanvasAnnotationsDeleted({ itemId: 'est-item-1' });
+
+    expect(component.unlinkDetails).toBeDefined();
+    expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(mockAnnotationGroup.id);
   });
 });

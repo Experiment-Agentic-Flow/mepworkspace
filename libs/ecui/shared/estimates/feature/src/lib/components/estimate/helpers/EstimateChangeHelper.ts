@@ -138,7 +138,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     // 1. takeoffQuantity -> Takeoff Quantity
     // 2. wbsItemsByCode.UniFormat_3#UniFormat.code -> UniFormat: UniFormat 3 Code
     private getFieldInfo(fieldName: string, objectTypeId: string): FieldInfo {
-      if (objectTypeId === EstimateItem.typeId) {
+      if (objectTypeId === EstimateItem.typeId && this.estimate) {
         // Just use estimate's for latest change instead of caching it
         let fi = this.estimate.getFieldInfosByTypeId(EstimateItem.typeId).firstOrDefault(fi => fi.fieldName === fieldName);
         // Extra for imageName, memo and notes
@@ -528,6 +528,8 @@ export class EstimateChangeHelper extends ChangeHelper {
     }
 
     static beforeUpdateItem(tcu: TrackableChangeUpdate, estimateItem: EstimateItem) {
+      //const startFrom = JSON.stringify(tcu.fromValues);
+      //const startTo = JSON.stringify(tcu.toValues);
       // DVR: Commented out  this code because we handle formulaId/formulaName elsewhere - the trackableUpdate will always
       // hold both the formulaId and the formulaName, and the service only needs to store the id in the db, but haveing the name
       // as part of the history allows better display for the user.
@@ -559,7 +561,7 @@ export class EstimateChangeHelper extends ChangeHelper {
             delete costItem.flags;
           }
 
-          if ( ! costItem || CostItem.isCostItemEmpty(costItem)) {
+          if ( ! costItem) {
             delete tcu.fromValues.costItemsByCode[ciKey];
           }
         });
@@ -583,13 +585,14 @@ export class EstimateChangeHelper extends ChangeHelper {
       }
 
       // catch empty objects
+      
       if (tcu.fromValues.costItemsByCode && Object.keys(tcu.fromValues.costItemsByCode).length === 0) {
         delete tcu.fromValues.costItemsByCode;
       }
       if (tcu.toValues.costItemsByCode && Object.keys(tcu.toValues.costItemsByCode).length === 0) {
         delete tcu.toValues.costItemsByCode;
       }
-
+      
       if (tcu.fromValues.wbsItemsByCode) {
         Object.keys(tcu.fromValues.wbsItemsByCode).forEach(wbsTypeCode => {
           const wbsItem = tcu.fromValues.wbsItemsByCode[wbsTypeCode];
@@ -613,12 +616,28 @@ export class EstimateChangeHelper extends ChangeHelper {
       }
 
       // catch empty objects
+    
       if (tcu.fromValues.wbsItemsByCode && Object.keys(tcu.fromValues.wbsItemsByCode).length === 0) {
         delete tcu.fromValues.wbsItemsByCode;
       }
       if (tcu.toValues.wbsItemsByCode && Object.keys(tcu.toValues.wbsItemsByCode).length === 0) {
         delete tcu.toValues.wbsItemsByCode;
       }
+    
+      //const endFrom = JSON.stringify(tcu.fromValues);
+      //const endTo = JSON.stringify(tcu.toValues);
+      //
+      // if (startFrom !== endFrom || startTo !== endTo) {
+      //   console.log(" -------- beforeUpdateItem ----------")
+      //   if (startFrom !== endFrom) {
+      //     console.log("start, from: " + startFrom);
+      //     console.log("end, from: " + endFrom);
+      //   }
+      //   if (startTo !== endTo) {
+      //     console.log("start, to: " + startTo);
+      //     console.log("end, to: " + endTo);
+      //   }
+      // }
     }
 
     // TODO: Delete

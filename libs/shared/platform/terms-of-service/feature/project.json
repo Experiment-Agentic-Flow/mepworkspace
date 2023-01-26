@@ -1,5 +1,4 @@
 {
-  "name": "shared-platform-terms-of-service-feature",
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/terms-of-service/feature/src",
   "prefix": "mep",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/shared/platform/terms-of-service/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/terms-of-service/feature/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-terms-of-service-feature"]
+      "outputs": ["testreports/shared-platform-terms-of-service-feature"]
     }
   },
   "generators": {

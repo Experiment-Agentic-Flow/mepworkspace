@@ -1,5 +1,4 @@
 {
-  "name": "shared-canvas-framework-feature",
   "projectType": "library",
   "sourceRoot": "libs/shared/canvas-framework/feature/src",
   "prefix": "mep",
@@ -23,7 +22,7 @@
           "includePaths": ["trimbleThemes/hcui"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-canvas-framework-feature"]
+      "outputs": ["testreports/shared-canvas-framework-feature"]
     }
   },
   "tags": ["scope:shared", "type:feature"]

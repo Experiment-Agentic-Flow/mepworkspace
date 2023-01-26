@@ -1,4 +1,4 @@
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderSummary, OrderViewModel, Paginated } from '@hcworkspace/sxui/orders/model';
 import { OrdersState } from './orders.reducer';
 import * as OrdersSelectors from './orders.selectors';
 
@@ -26,29 +26,44 @@ describe('Orders Selectors', () => {
     totalOrderQuantity: 10
   } as OrderViewModel;
 
-  const mockOrder2 = {
-    accountNo: 'account-no-2',
-    billingAddress: 'billing-address-2',
-    bomName: 'bom-name-2',
-    contactEmails: ['contact-email-2'],
-    id: 'id-2',
-    internalNotes: 'internal-notes-2',
-    isDigital: false,
-    isEmailToSupplier: false,
-    projectName: 'project-name-2',
-    purchaseOrderNo: 'purchase-order-no-2',
+  const mockOrderSummary1 = {
+    id: 'id-1',
+    number: 'number-1',
+    supplier: 'supplier-1',
+    projectId: 'projectId-1',
+    projectName: 'projectName-1',
+    bomId: 'bomId-1',
+    bomName: 'bomName-1',
     requiredByDate: new Date(),
-    shippingAddress: 'shipping-address-2',
-    status: OrderStatusEnum.Draft,
-    supplierName: 'supplier-name-2',
-    totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  } as OrderViewModel;
+    lastModifiedDate: new Date(),
+    totalCost: 1,
+    totalQuantity: 1,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
 
-  const mockOrderViews = [
-    mockOrder1,
-    mockOrder2
-  ] as OrderViewModel[];
+  const mockOrderSummary2 = {
+    id: 'id-2',
+    number: 'number-2',
+    supplier: 'supplier-2',
+    projectId: 'projectId-2',
+    projectName: 'projectName-2',
+    bomId: 'bomId-2',
+    bomName: 'bomName-2',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 2,
+    totalQuantity: 2,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummaries = {
+    items: [mockOrderSummary1, mockOrderSummary2],
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 2
+  } as Paginated<OrderSummary>
 
   const mockOrderLineViews = [
     {
@@ -73,7 +88,7 @@ describe('Orders Selectors', () => {
       orders: {
         orderIds: [],
         order: undefined,
-        orders: [],
+        orderSummaries: undefined,
         orderLines: [],
         ordersBreadcrumbs: []
       },
@@ -108,17 +123,17 @@ describe('Orders Selectors', () => {
     });
   });
 
-  describe('getOrders', () => {
-    it('should return the orders', () => {
+  describe('getOrderSummaries', () => {
+    it('should return the orderSummaries', () => {
       storeState = {
         orders: {
           ...storeState.orders,
-          orders: mockOrderViews
+          orderSummaries: mockOrderSummaries
         }
       };
 
-      const result = OrdersSelectors.getOrders(storeState);
-      expect(result).toEqual(mockOrderViews);
+      const result = OrdersSelectors.getOrderSummaries(storeState);
+      expect(result).toEqual(mockOrderSummaries);
     });
   });
 

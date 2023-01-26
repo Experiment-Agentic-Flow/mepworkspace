@@ -1,5 +1,4 @@
 {
-  "name": "shared-application-settings-feature",
   "projectType": "library",
   "sourceRoot": "libs/shared/application-settings/feature/src",
   "prefix": "mep",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/shared/application-settings/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application-settings/feature/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-application-settings-feature"]
+      "outputs": ["testreports/shared-application-settings-feature"]
     }
   },
   "generators": {

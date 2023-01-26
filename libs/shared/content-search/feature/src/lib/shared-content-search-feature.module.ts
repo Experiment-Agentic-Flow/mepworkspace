@@ -14,7 +14,8 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NgModule } from '@angular/core';
-import { ResultsFilterPanelComponent } from './components/content-panels/results-filter-panel/results-filter-panel.component';
+import { ResultFilterPanelComponent } from './components/content-panels/result-filter-panel/result-filter-panel.component';
+import { AppliedResultFilterPanelComponent } from './components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 
 @NgModule({
   imports: [
@@ -25,7 +26,7 @@ import { ResultsFilterPanelComponent } from './components/content-panels/results
     SharedContentSearchUiModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
@@ -36,7 +37,8 @@ import { ResultsFilterPanelComponent } from './components/content-panels/results
     ResultsPanelComponent,
     ActionPanelComponent,
     ContentHostDirective,
-    ResultsFilterPanelComponent
+    ResultFilterPanelComponent,
+    AppliedResultFilterPanelComponent
   ],
   providers: [
     {

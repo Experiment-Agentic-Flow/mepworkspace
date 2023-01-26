@@ -1,5 +1,4 @@
 {
-  "name": "shared-legacy-utils-common",
   "sourceRoot": "libs/shared/legacy/utils-common/src",
   "projectType": "library",
   "prefix": "mep",
@@ -11,7 +10,7 @@
         "tsConfig": "libs/shared/legacy/utils-common/tsconfig.spec.json",
         "karmaConfig": "libs/shared/legacy/utils-common/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-legacy-utils-common"]
+      "outputs": ["testreports/shared-legacy-utils-common"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

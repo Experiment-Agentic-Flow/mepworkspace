@@ -25,7 +25,7 @@ import {
   EstimateItemUpdateError,
 } from './estimate-items.actions';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { hot, cold } from 'jasmine-marbles';
 
 describe('EstimateItemsEffects', () => {

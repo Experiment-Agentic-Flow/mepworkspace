@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from "@angular/forms";
-import { MatIconModule } from "@angular/material/icon";
 
 import { InvitePersonsLogic } from "./InvitePersonsLogic"
 import { InvitePersonsComponent } from "./InvitePersonsComponent"
@@ -12,12 +11,12 @@ describe(InvitePersonsComponent.name, () => {
     let comp: InvitePersonsComponent;
     let fixture: ComponentFixture<InvitePersonsComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
             declarations: [ InvitePersonsComponent, MockComponent(UserAvatarComponent), MockComponent(BsComboBoxComponent) ],
-            imports: [ FormsModule, MatIconModule ]
-        });
-    }));
+            imports: [ FormsModule ]
+        }).compileComponents();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(InvitePersonsComponent);

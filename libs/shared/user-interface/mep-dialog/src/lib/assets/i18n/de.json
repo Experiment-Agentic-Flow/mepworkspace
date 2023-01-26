@@ -1,0 +1,12 @@
+{
+  "ok": "OK",
+  "permanentlyDeleteItem": "Artikel endgültig löschen?",
+  "yesDelete": "Ja, löschen",
+  "cancelButton": "Abbrechen",
+  "quitEdit": "Bearbeitung beenden?",
+  "warningQuit": "Vorgenommene Änderungen werden nicht gespeichert",
+  "yesQuit": "Ja, beenden",
+  "keepEditing": "Bearbeitung fortsetzen",
+  "quitCreate": "Erstellung beenden?",
+  "keepCreating": "Erstellung fortsetzen"
+}

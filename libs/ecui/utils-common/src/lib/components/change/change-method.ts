@@ -26,6 +26,7 @@ export enum ChangeMethod {
     Redo = "Redo",
     Reprice = "Reprice",
     Duplicate = "Duplicate",
-    CanvasLink = "CanvasLink"
+    CanvasLink = "CanvasLink",
+    TakeoffId = "TakeoffId"
 }
 // DEV: Remember to add translation of new/updated methods to i18n json files

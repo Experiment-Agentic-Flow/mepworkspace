@@ -1,3 +1,4 @@
+import { BomCellTemplateComponent } from './../templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './../templates/purchase-order-cell-template.component';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,14 +16,17 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
-      dataField: 'purchaseOrderNo',
-      name: 'po',
+      dataField: 'number',
+      name: 'number',
       sortOrder: 'asc',
       minWidth: 50,
       allowSearch: true,
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
         component: PurchaseOrderCellTemplateComponent
+      },
+      calculateSortValue: (rowData) => {
+        rowData.number.replace(/\D/g, '')
       }
     });
   }
@@ -31,7 +35,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
-      dataField: 'supplierName',
+      dataField: 'supplier',
       name: 'supplier',
       allowSearch: true
     });
@@ -57,7 +61,11 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
       dataField: 'bomName',
       name: 'bomName',
-      allowSearch: true
+      allowSearch: true,
+      customCellTemplate: {
+        templateName: 'bomTemplate',
+        component: BomCellTemplateComponent
+      }
     });
   }
 
@@ -76,8 +84,8 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.lastModified`),
-      dataField: 'lastModified',
-      name: 'lastModified',
+      dataField: 'lastModifiedDate',
+      name: 'lastModifiedDate',
       dataType: 'date',
       format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
     });
@@ -87,7 +95,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
-      dataField: 'totalOrderCost',
+      dataField: 'totalCost',
       name: 'totalOrderAmount',
       format: 'currency'
     });
@@ -97,7 +105,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
-      dataField: 'totalOrderQuantity',
+      dataField: 'totalQuantity',
       name: 'totalOfItems'
     });
   }

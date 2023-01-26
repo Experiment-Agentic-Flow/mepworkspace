@@ -1,21 +1,21 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 
 @Component({
@@ -37,15 +37,14 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
   drawings$: Observable<any>;
-  drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingAndScale$: Observable<Drawing>;
-  drawingSearchText$ = this.drawingSearchText.asObservable();
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
   isFilterAndViewsPanelOpen = false;
   selectedEstimateId = null;
-  showViews = false;
+  showViewsPanel = false;
+  showDrawingsPanel = false;
   tabs = [
     {
       name: 'tab1',
@@ -54,6 +53,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   ];
   readonly unsubscribe = new Subject();
   displayCanvasToolbar = false;
+  isScaleNotSetOrIso = true;
   activeStyle: any;
 
   constructor(
@@ -104,6 +104,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
       .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
+
+        const scaleType = this.activeDrawing?.scale?.scaleType;
+        this.isScaleNotSetOrIso = scaleType != null ? scaleType == ScaleType.NoScale : true;
 
         if (this.drawingChanged) {
           this.resetAnnotations(drawing.id, this.drawingChanged);
@@ -160,7 +163,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   defineObservables() {
-    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.stateService.drawingsListFilterText$]).pipe(
       map(([allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
@@ -225,10 +228,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
-  onDrawingSearchChanged(searchText: string) {
-    this.drawingSearchText.next(searchText);
-  }
-
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
   };
@@ -236,7 +235,16 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   onViewsSelected(event) {
     this.isFilterAndViewsPanelOpen = event;
     this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViews = true;
+    this.showViewsPanel = event;
+    this.showDrawingsPanel = false;
+  }
+
+  onDrawingsSelected(event) {
+    this.isFilterAndViewsPanelOpen = event;
+    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+
+    this.showDrawingsPanel = event;
+    this.showViewsPanel = false;
   }
 
   onCancelCurrentTakeoff(id) {

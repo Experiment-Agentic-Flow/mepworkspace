@@ -31,6 +31,8 @@
 
 .chip-left-icon {
     color: white;
+    width: 24px;
+    height: 24px;
 }
 
 .chip-right-icon {

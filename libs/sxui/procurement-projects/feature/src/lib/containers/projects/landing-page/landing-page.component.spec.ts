@@ -4,7 +4,7 @@ import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-pr
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { CardComponent } from '../../../components/card/card.component';
@@ -12,6 +12,8 @@ import { ManageProcurementProjectAddressComponent } from '../../../components/ma
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
+import { StateService } from '../../../application-services/state.service';
+import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -36,6 +38,45 @@ describe('LandingPageComponent', () => {
     },
   };
 
+  const mockOrderSummary1 = {
+    id: 'id-1',
+    number: 'number-1',
+    supplier: 'supplier-1',
+    projectId: 'projectId-1',
+    projectName: 'projectName-1',
+    bomId: 'bomId-1',
+    bomName: 'bomName-1',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 1,
+    totalQuantity: 1,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummary2 = {
+    id: 'id-2',
+    number: 'number-2',
+    supplier: 'supplier-2',
+    projectId: 'projectId-2',
+    projectName: 'projectName-2',
+    bomId: 'bomId-2',
+    bomName: 'bomName-2',
+    requiredByDate: new Date(),
+    lastModifiedDate: new Date(),
+    totalCost: 2,
+    totalQuantity: 2,
+    status: OrderStatusEnum.Draft
+  } as OrderSummary;
+
+  const mockOrderSummaries = {
+    items: [mockOrderSummary1, mockOrderSummary2],
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 2
+  } as Paginated<OrderSummary>
+
   beforeEach(
     waitForAsync(() => {
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
@@ -58,6 +99,9 @@ describe('LandingPageComponent', () => {
         },
         langChanges$: of(),
       };
+      const stateServiceStub = MockService(StateService, {
+        orderSummaries$: EMPTY
+      });
 
       TestBed.configureTestingModule({
         declarations: [
@@ -74,6 +118,7 @@ describe('LandingPageComponent', () => {
           },
           { provide: BomService, useFactory: () => bomServiceStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: StateService, useFactory: () => stateServiceStub }
         ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
@@ -164,6 +209,67 @@ describe('LandingPageComponent', () => {
 
       expect(component.bomsCardModel).not.toBeNull();
       expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
+    });
+
+    it('should set totalsText in Order card for more then 1 Order', () => {
+      const totalItems = 6;
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const service = TestBed.inject(StateService);
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Orders');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
+
+      mockOrderSummaries.totalItems = totalItems;
+      service.orderSummaries$ = of(mockOrderSummaries);
+
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.ordersCardModel).not.toBeNull();
+      expect(component.ordersCardModel.totalsText).toEqual(`${totalItems} Orders`);
+    });
+
+    it('should set totalsText in Order card for 0 when no one order was found', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const service = TestBed.inject(StateService);
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
+
+      mockOrderSummaries.totalItems = undefined;
+      service.orderSummaries$ = of(mockOrderSummaries);
+
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.ordersCardModel).not.toBeNull();
+      expect(component.ordersCardModel.totalsText).toEqual('0 Order');
+    });
+
+    it('should set totalsText in Order card for 1 Order', () => {
+      const translocoServiceStub = TestBed.inject(TranslocoService);
+      const service = TestBed.inject(StateService);
+      const projectsFacadeSub = TestBed.inject(SxuiProjectsFacade);
+
+      spyOn(translocoServiceStub, 'translate').and.returnValue('Order');
+      spyOnProperty(projectsFacadeSub, 'selectedProject$').and.returnValue(of(currentProject as any));
+
+      mockOrderSummaries.totalItems = 1;
+      service.orderSummaries$ = of(mockOrderSummaries);
+
+      fixture = TestBed.createComponent(LandingPageComponent);
+      component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(component.ordersCardModel).not.toBeNull();
+      expect(component.ordersCardModel.totalsText).toEqual('1 Order');
     });
 
     it('should create bomsCard component', () => {

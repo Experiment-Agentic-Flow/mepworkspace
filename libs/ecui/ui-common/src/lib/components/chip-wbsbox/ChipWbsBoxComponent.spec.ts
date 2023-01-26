@@ -2,9 +2,8 @@ import { ComponentFixture, TestBed, async, inject } from '@angular/core/testing'
 
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ChipWbsBoxComponent } from './chip-wbsbox.component';
 import { ChangeDetectorRef, Input, ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,8 +20,8 @@ describe(ChipWbsBoxComponent.name, () => {
   let component: ChipWbsBoxComponent;
   let fixture: ComponentFixture<ChipWbsBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         ChipWbsBoxComponent,
         ChipComponent,
@@ -31,19 +30,10 @@ describe(ChipWbsBoxComponent.name, () => {
         ErrorMessagesComponent,
         InputLabelComponent
       ],
-      imports: [FormsModule, HttpClientModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: []
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipWbsBoxComponent);

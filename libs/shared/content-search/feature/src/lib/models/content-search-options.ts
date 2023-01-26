@@ -10,7 +10,7 @@ import { SearchOptions } from '../components/content-panels/search-panel/search-
 export class ContentSearchOptions {
   constructor() {}
 
-  api?: ContentSearchService
+  api?: ContentSearchService;
 
   providers: ContentSearchProviderConfig[] = [];
 

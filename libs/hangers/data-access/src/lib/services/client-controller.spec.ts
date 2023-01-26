@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 import { ClientController } from './client-controller';
 

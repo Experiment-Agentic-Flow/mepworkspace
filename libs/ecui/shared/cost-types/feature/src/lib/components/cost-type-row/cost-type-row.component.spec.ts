@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CostTypeRowComponent } from './cost-type-row.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -10,7 +9,6 @@ import { of, throwError } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
 import { CosttypeService, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -22,9 +20,6 @@ import { MockComponent } from 'ng-mocks';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostTypeTemplates } from '../../cost-type-templates';
 
-@Component({    selector: 'mat-icon',    template: '<span></span>'})
-export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
-
 describe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;
   let fixture: ComponentFixture<CostTypeRowComponent>;
@@ -34,7 +29,7 @@ describe('CostTypeRowComponent', () => {
   let newCostType: EditingCostTypeRow;
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
@@ -67,11 +62,10 @@ describe('CostTypeRowComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [CostTypeRowComponent, CostTypeTableComponent, FormatDatePipe, MockComponent(MoreMenuComponent), BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -85,18 +79,8 @@ describe('CostTypeRowComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     })
-    .compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostTypeRowComponent);

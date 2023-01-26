@@ -22,7 +22,7 @@ export class ToastService {
     });
   }
 
-  public error(message: string) {
+  public error(message: string, autoClose: boolean = false) {
     this.hotToastService.warning(message, {
       className: 'alert alert-danger fade show',
       iconTheme: {
@@ -32,7 +32,7 @@ export class ToastService {
       style: {
         color: '#C81922'
       },
-      autoClose: false
+      autoClose: autoClose
     });
   }
 }

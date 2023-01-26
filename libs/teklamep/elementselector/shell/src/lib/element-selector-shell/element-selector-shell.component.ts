@@ -36,6 +36,7 @@ export class ElementSelectorShellComponent implements OnInit {
   isFlowpathSelector: boolean;
   selectedManufacturerName: string;
   selectedProductLineName: string;
+  selectedDiscipline: string;
   selectedProperties: SelectedItem[];
   private gainsightKey: string;
 
@@ -80,6 +81,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.initialize();
+    this.setDiscipline();
   }
 
   /**
@@ -115,6 +117,15 @@ export class ElementSelectorShellComponent implements OnInit {
   }
 
   /**
+   * Sets discipline and fitting
+   */
+  setDiscipline() {
+    this.storeFilters.pipe(select(fromESState.getDiscipline)).subscribe((data) => {
+      this.selectedDiscipline = data.discipline;
+    });
+  }
+
+  /**
    * Sets selected item
    */
   setSelectedItem() {
@@ -136,6 +147,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.storeSelectedItem.pipe(select(fromESState.getTrimbleId)).subscribe((data) => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId;
+      const openingValuesKeys = this.utilsService.getUnspecifiedOpeningValuesKeys();
       const connectionTypes = this.utilsService.getUnspecifiedPlsConnectionTypes();
       const categoryData = this.utilsService
         .getUnspecifiedPlsCategoryData()
@@ -144,12 +156,25 @@ export class ElementSelectorShellComponent implements OnInit {
             item['type'] ===
             this.selectedProperties.find((selectedItem) => selectedItem.property === 'type').selectedValue.value
         );
-      const parsingObject = { ...connectionTypes, ...categoryData };
-      this.selectedProperties?.forEach((prop) => (parsingObject[prop.property] = prop.selectedValue.value));
+      const parsingObject = {
+        ...connectionTypes,
+        ...categoryData,
+        isGenericElement: this.utilsService.getIsElementGeneric(),
+        category: this.utilsService.getStabiCategory(),
+        discipline: this.selectedDiscipline,
+      };
+      this.selectedProperties?.forEach((prop) => {
+        parsingObject[prop.property] = prop.selectedValue.value;
+        const openingValue = openingValuesKeys.find((value) => prop.property.includes(value));
+        if (openingValue) {
+          parsingObject[openingValue] = prop.selectedValue.sortingValue;
+        }
+      });
       this.parsedValue = JSON.stringify({
         // eslint-disable-next-line
         trimble_id: this.foundTrimbleId,
-        ...parsingObject,
+        // eslint-disable-next-line
+        additional_properties: parsingObject,
       });
     });
   }

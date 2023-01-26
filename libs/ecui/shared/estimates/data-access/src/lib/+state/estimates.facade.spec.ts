@@ -196,4 +196,5 @@ export class EstimatesFacadeStub {
   createEstimate() {}
   selectEstimate () {}
   clearCreatedEstimate() {}
+  clearUpdatedEstimate() {}
 }

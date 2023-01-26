@@ -1,5 +1,0 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
-export declare class WebBrowserBridgeModule {
-}

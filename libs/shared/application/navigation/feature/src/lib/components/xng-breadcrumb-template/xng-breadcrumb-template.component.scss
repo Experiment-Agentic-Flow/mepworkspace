@@ -1,0 +1,30 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+a:not([href]):not([tabindex]) {
+  text-decoration: none;
+  color: #0063a3;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.breadcrumb {
+  font-size: 12px;
+  padding: 8px 8px 0px 8px;
+  display: inline-block;
+  margin: 0;
+}
+
+.first-breadcrumb {
+  padding: 8px 8px 0px 16px;
+}
+
+.last-breadcrumb {
+  font-weight: bold;
+}
+
+.separator {
+  font-size: 12px;
+  display: inline-block;
+}

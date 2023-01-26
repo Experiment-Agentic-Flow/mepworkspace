@@ -8,6 +8,7 @@ import { share } from 'rxjs/operators';
 export class TakeoffCalculatorService implements OnDestroy {
   takeoffQuantityResultKey = 'takeoffQuantityResult';
   variableKey = 'variable';
+  unlinkKey = 'unlink';
   private onSubject = new Subject<{ key: string; value: any }>();
   public changes$ = this.onSubject.asObservable().pipe(share());
 
@@ -33,8 +34,8 @@ export class TakeoffCalculatorService implements OnDestroy {
     window.addEventListener('storage', this.storageEventListener);
   }
 
-  private storageEventListener = (event: { key: string; newValue: string }) => {
-    if (event.key == this.takeoffQuantityResultKey || event.key == this.variableKey) {
+  public storageEventListener = (event: { key: string; newValue: string }) => {
+    if (event.key == this.takeoffQuantityResultKey || event.key == this.variableKey || event.key == this.unlinkKey) {
       let v;
       try {
         v = JSON.parse(event.newValue);

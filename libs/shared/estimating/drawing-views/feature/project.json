@@ -1,5 +1,4 @@
 {
-  "name": "shared-estimating-drawing-views-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/drawing-views/feature/src",
@@ -21,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/drawing-views/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/drawing-views/feature/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-drawings-views-feature"]
+      "outputs": ["testreports/shared-estimating-drawing-views-feature"]
     }
   },
   "generators": {

@@ -16,7 +16,7 @@
             </span>
         </div>
         <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px">
-            <mat-icon *ngIf="isSvgIcon && icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'']"></mat-icon>
+            <img *ngIf="isSvgIcon && icon" [src]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'']"/>
             <div *ngIf="!isSvgIcon" style="font-size: 24px; margin-left: 2px"><i [ngClass]="'ticons ticons-' + icon"></i></div>
         </div>
     </div>

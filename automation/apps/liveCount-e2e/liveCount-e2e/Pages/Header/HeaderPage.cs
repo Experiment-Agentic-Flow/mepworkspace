@@ -16,20 +16,17 @@ namespace liveCount_e2e.Pages.Header
 
     // By Elements
     private By _byGoBackLink => By.Id("goBack");
+    private By _bySignOutButton = By.Id("signOut");
+    private By _bySignOutPromptCancelButton = By.CssSelector("[aria-label='Cancel'] > .dx-button-content");
+    private By _bySignOutPromptSignoutButton = By.CssSelector(".modal-blue-button");
+    private By _byUserProfileButton = By.Id("userSettings");
 
-    //Elements
-    private IWebElement UserProfileButton => WebDriver.FindElement(By.Id("userSettings"));
-    private IWebElement signOutButton => WebDriver.FindElement(By.Id("signOut"));
-    private IWebElement signOutPromptSignoutButton => WebDriver.FindElements(By.CssSelector(".dx-button-text")).Last();
-    private IWebElement signOutPromptCancelButton => WebDriver.FindElement(By.CssSelector("[aria-label='Cancel'] > .dx-button-content"));
-    
     //Methods
-    public void ClickUserProfile() => ActionsHelper.Click(UserProfileButton);
-    public void ClickSignOutButton() => ActionsHelper.Click(signOutButton);
-    public void ClickConfirmSignOutButton() => ActionsHelper.Click(signOutPromptSignoutButton);
-    public void ClickCancelSignOutButton() => ActionsHelper.Click(signOutPromptCancelButton);
+    public void ClickCancelSignOutButton() => ActionsHelper.Click(_bySignOutPromptCancelButton);
+    public void ClickConfirmSignOutButton() => ActionsHelper.Click(_bySignOutPromptSignoutButton);
     public void ClickGoBackLink() => ActionsHelper.Click(_byGoBackLink);
-
+    public void ClickSignOutButton() => ActionsHelper.Click(_bySignOutButton);
+    public void ClickUserProfile() => ActionsHelper.Click(_byUserProfileButton);
   }
 }
 

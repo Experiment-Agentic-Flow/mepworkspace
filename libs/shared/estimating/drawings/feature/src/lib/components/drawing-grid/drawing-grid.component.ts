@@ -331,9 +331,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       const scalesData = this.getScalesData(row.data);
       editorOptions.searchEnabled = false;
       const orphanedScale = this.scalesData.find((drawing) => drawing.id === row.data?.scaleId);
-      if (row.data?.scale?.scaleType === ScaleType.Calibrated) {
-        editorOptions.dataSource = [...scalesData, row.data?.scale];
-      } else if (
+
+      if (
         (row.data?.scale?.scaleType === ScaleType.NoScale && row.data?.hasAnnotations) ||
         (!row.data?.imagePath && !row.data?.pngPath)
       ) {

@@ -1,7 +1,8 @@
 export enum ContentPanelComponentKey {
+  appliedResultFilter = 'appliedResultFilter',
+  resultFilter = 'resultFilter',
   searchBar = 'searchBar',
   searchFilter = 'searchFilter',
-  resultsFilter = 'resultsFilter',
   searchBreadcrumb = 'searchBreadcrumb',
   searchResults = 'searchResults'
 }

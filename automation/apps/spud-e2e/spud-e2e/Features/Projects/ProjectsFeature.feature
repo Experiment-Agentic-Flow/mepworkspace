@@ -16,3 +16,19 @@ Scenario: Edit Project
  Examples:
 		| regionIndustry |
 		| DesktopUser    |
+
+Scenario: Select Project Single Click
+	Given the user for <regionIndustry> has logged in
+  When the user selects a project with single click
+  Then the project information is stored in state
+ Examples:
+		| regionIndustry |
+		| DesktopUser    |
+
+Scenario: Select Project Double Click
+	Given the user for <regionIndustry> has logged in
+  When the user selects a project with double click
+  Then the project information is stored in state
+ Examples:
+		| regionIndustry |
+		| DesktopUser    |

@@ -7,14 +7,12 @@ import { SectionHeaderComponent } from '../section-header/section-header.compone
 import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TotalsPageEditItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { FindState, TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
-import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('TableComponent', () => {
   let component: TableComponent;
@@ -30,26 +28,17 @@ describe('TableComponent', () => {
     translate() { return ""},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), MatIconModule, RouterTestingModule],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Event, useFactory: () => eventStub }
       ]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TableComponent);
@@ -439,6 +428,7 @@ describe('TableComponent', () => {
   });
 
   it('isDisabledRow', () => {
+    const spy = spyOn(component.isRowHasError, 'emit');
     const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
     const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
     component.setRowCollection = [rowData];
@@ -447,7 +437,8 @@ describe('TableComponent', () => {
     component.initializeTextInputRows();
 
     let result = component.isDisabledRow(0);
-    expect(result).toBe(false);    
+    expect(result).toBe(false);  
+    expect(spy).toHaveBeenCalledWith(false);  
   });
 
   it('focusOnTextInput', () => {
@@ -484,20 +475,28 @@ describe('TableComponent', () => {
     const row = { id: "1"};
     const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowClick, 'emit');
-    component.onRowClick(event, row);
+    const index = 1;
+    component.onRowClick(event, row, index);
+    expect(component.isDisabledRow(index)).toBe(false);
     component.notDraggable  = true;
-    component.onRowClick(event, row);
+    component.disabled = true;
+    component.onRowClick(event, row, index);
     expect(spy).toHaveBeenCalled();
+    expect(component.isDisabledRow(index)).toBe(true);
   });
   
   it('onDoubleClick', () => {
     const row = { id: "1"};
     const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowDoubleClick, 'emit');
-    component.onDoubleClick(event, row);
+    const index = 1;
+    component.onDoubleClick(event, row, index);
+    expect(component.isDisabledRow(index)).toBe(false);
     component.notDraggable  = true;
-    component.onDoubleClick(event, row);
+    component.disabled = true;
+    component.onDoubleClick(event, row, index);
     expect(spy).toHaveBeenCalled();
+    expect(component.isDisabledRow(index)).toBe(true);
   });
 
   it('onClickTableDiv', () => {

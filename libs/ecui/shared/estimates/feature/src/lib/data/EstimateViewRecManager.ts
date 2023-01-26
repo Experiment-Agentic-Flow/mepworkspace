@@ -349,7 +349,7 @@ export class EstimateViewRecManager implements ViewRecManager {
       .filter((m) => m.active)
       .sort((a, b) => a.order - b.order);
 
-    this.totalsPageEngine.items = this.estimate.estimateItems.getAll();
+    this.totalsPageEngine.items = this.estimate.estimateItems.filter(item => item.isNormalItem);
 
     // To increase performance of calculation, we only work on costTypes that actually have some non-zero data in them.
     // No point in adding up a whole bunch of zeros
@@ -500,6 +500,11 @@ export class EstimateViewRecManager implements ViewRecManager {
         const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues, 2);
         fieldNamesFromChanges.forEach(fieldName => changedFieldNames.push(fieldName));
       } else {
+        const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
+        if(keyQuantityTypeField){
+          newValue = entity.estimate.keyQuantityTypes.find(item=> item.id === newValue)?.id;
+        }
+
         const oldValue = entity.getFieldValue(fieldName);
         const oldTotal = entity.total ?? 0;
 

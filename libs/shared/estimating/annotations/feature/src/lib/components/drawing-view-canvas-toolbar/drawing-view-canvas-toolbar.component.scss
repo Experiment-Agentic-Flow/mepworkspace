@@ -2,11 +2,22 @@
 
 #canvas-toolbar-controls {
   display: flex;
-  align-items: center;
-  justify-content: space-around;
+  justify-content: center;
   background-color: white;
   border: 1px solid $col_gray_2;
   z-index: 1600;
+
+  .right-separator {
+    display: flex;
+    justify-content: center;
+
+    &::after {
+      content: '|';
+      float: right;
+      color: $col_gray_2;
+      padding: 5px;
+    }
+  }
 }
 
 :host ::ng-deep #canvas-toolbar-controls {

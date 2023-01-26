@@ -1,5 +1,4 @@
 {
-  "name": "hcui-closeout-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/closeout/data-access/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/hcui/closeout/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/closeout/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-closeout-data-access"]
+      "outputs": ["testreports/hcui-closeout-data-access"]
     }
   },
   "generators": {},

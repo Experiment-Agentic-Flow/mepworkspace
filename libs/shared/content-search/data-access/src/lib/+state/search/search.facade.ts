@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { ScopedStore } from '../scope/scoped.store';
 import * as SearchActions from './search.actions';
 import * as SearchQuery from './search.selectors';
-import { SearchState } from './search.reducer';
-import { ContentSearchState } from '../content-search.reducer';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class SearchFacade {
@@ -27,10 +26,6 @@ export class SearchFacade {
 
   updatePageNumber(pageNumber: number, pageSize: number) {
     this.store.dispatch(SearchActions.searchResultsPageChanged({ pageNumber, pageSize }));
-  }
-
-  cancelSearch() {
-    this.store.dispatch(SearchActions.cancelSearch());
   }
 
   clearState() {

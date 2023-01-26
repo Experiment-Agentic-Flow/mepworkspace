@@ -9,7 +9,7 @@ import { DistributionRouter } from '../../distribution-router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SelectionService } from './selection.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Store, StoreModule } from '@ngrx/store';
 import { hangersReducer } from '../../+state/hangers.reducer';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';

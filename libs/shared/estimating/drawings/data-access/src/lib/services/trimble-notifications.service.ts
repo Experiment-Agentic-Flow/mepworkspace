@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { filter, map, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
+import { RetryRunner } from './retry-runner';
 
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
@@ -28,16 +29,31 @@ export class TrimbleNotificationsService {
 
   private readonly hubName = 'Notify';
 
+  readonly retryRunner = new RetryRunner('connect to Trimble.Notifications', 20, [1000, 1000, 2000, 3000, 5000]);
+
   constructor(private drawingsConfig: DrawingsDataAccessConfig, private stateService: StateService) {}
 
   startConnection() {
-    combineLatest([this.stateService.currentUserId$, this.stateService.authToken$])
+    this.stateService.sessionToken$
       .pipe(
-        filter(([userId, authToken]) => Boolean(userId && authToken)),
+        filter((sessionToken) => {
+          if (!sessionToken) {
+            return false;
+          }
+
+          const now = new Date();
+          const expires = new Date(sessionToken.expires);
+
+          if (expires <= now) {
+            return false;
+          }
+
+          return Boolean(sessionToken.uuid && sessionToken.accessToken);
+        }),
         take(1)
       )
-      .subscribe(([userId, authToken]) => {
-        this._startConnection(userId, authToken);
+      .subscribe((session) => {
+        this._startConnection(session.uuid, session.accessToken);
       });
   }
 
@@ -55,15 +71,30 @@ export class TrimbleNotificationsService {
       .configureLogging(LogLevel.Information)
       .build();
 
-    this.connection.start().catch((err) => console.error(err));
+    this.connection.start().catch((err) => {
+      console.error('Trimble.Notifications connection failed to start', err);
+      this.cleanup();
+
+      this.retryConnection();
+    });
 
     this.connection.on(this.hubName, (message) => {
+      // if we receive a message that means connection is successful
+      this.retryRunner.reset();
+
       this.notify(message);
     });
 
-    this.connection.onclose(() => {
-      console.debug('signalR connection closed');
+    this.connection.onclose((err) => {
+      console.error('Trimble.Notifications connection closed', err);
       this.cleanup();
+
+      this.retryConnection();
+    });
+  }
+
+  private retryConnection() {
+    this.retryRunner.retry(() => {
       this.startConnection();
     });
   }

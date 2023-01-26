@@ -27,7 +27,7 @@ import {
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeServiceStub } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
 import { cold, hot } from 'jasmine-marbles';

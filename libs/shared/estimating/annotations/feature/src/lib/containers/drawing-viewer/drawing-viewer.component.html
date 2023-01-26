@@ -3,19 +3,23 @@
     #drawingTab
     *ngFor="let tab of tabs"
     [drawingsAndScales]="drawingAndScale$ | async"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [selectedDrawing]="activeDrawing"
     [detachedMode]="true"
   >
   </mep-drawing-tab>
 
-  <mep-drawing-view-canvas-toolbar (toolSelected)="onToolSelected($event)"> </mep-drawing-view-canvas-toolbar>
+  <mep-drawing-view-canvas-toolbar
+    [disableScaledTools]="isScaleNotSetOrIso"
+    (toolSelected)="onToolSelected($event)"
+  >
+  </mep-drawing-view-canvas-toolbar>
 
   <mep-filters-and-views-panel
     [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"
     [filterAndViewsPanelTitleText]="filterAndViewsPanelTitleText"
-    [showViews]="showViews"
+    [showViews]="showViewsPanel"
+    [showDrawings]="showDrawingsPanel"
     [selectedEstimateId]="selectedEstimateId"
     [activeDrawing]="activeDrawing"
     (cancelTakeoff)="onCancelCurrentTakeoff($event)"
@@ -33,6 +37,7 @@
       (toolSelected)="onToolSelected($event)"
       [detachedMode]="true"
       (viewsSelected)="onViewsSelected($event)"
+      (drawingsSelected)="onDrawingsSelected($event)"
     ></mep-drawing-view-toolbar>
 
     <mep-canvas

@@ -23,7 +23,14 @@
     "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
     "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
     "saveButton": "Speichern",
-    "closeButton": "Schliessen"
+    "closeButton": "Schliessen",
+    "folderMovedSuccess": "Ordner wurde erfolgreich verschoben",
+    "folderMovedFailure": "Ordner wurde nicht verschoben. Zwei übergeordnete Ordner und Geschwisterordner unter demselben übergeordneten Ordner dürfen nicht denselben Namen haben.",
+    "viewAssemblyInFolder": "Anzeigen von Baugruppen im Ordner \"{{folder}}\"",
+    "duplicateButtonTooltip": "Baugruppe duplizieren",
+    "duplicateButtonDisabledTooltip": "Wählen Sie eine zu duplizierende Baugruppe aus",
+    "editButtonDisabledTooltip": "Wählen Sie eine zu bearbeitende Baugrupe aus",
+    "editButtonTooltip": "Eine Baugruppe bearbeiten"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Artikelbeschreibung",
@@ -32,10 +39,17 @@
     "qty": "Menge",
     "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
     "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
+    "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
     "deleteButtonTooltip": "Artikel löschen",
     "deleteButtonDisabledTooltip": "Wählen Sie einen zu löschenden Artikel aus",
     "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",
     "failureDeleteItem": "Artikel wurde nicht aus der Baugruppe gelöscht"
+  },
+  "assembliesBuilder": {
+    "closeDialogTitle": "Verlassen?",
+    "closeDialogMessage": "Ihre Arbeit wird nicht gespeichert",
+    "closeDialogLeaveButton": "Ja, verlassen",
+    "closeDialogStayButton": "Bleiben"
   },
   "assembliesContentSearch": {
     "library": "Bibliothek",
@@ -80,8 +94,7 @@
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
   },
-  "folderTree": {
-    "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"
-  },
-  "noDataText": "Keine Artikel zum Anzeigen vorhanden."
+  "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+  "deleteConfirmButtonText": "Löschen",
+  "deleteCancelButtonText": "Abbrechen"
 }

@@ -1,5 +1,4 @@
 {
-  "name": "shared-platform-terms-of-service-ui",
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/terms-of-service/ui/src",
   "prefix": "mep",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/shared/platform/terms-of-service/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/terms-of-service/ui/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-terms-of-service-ui"]
+      "outputs": ["testreports/shared-platform-terms-of-service-ui"]
     }
   },
   "generators": {

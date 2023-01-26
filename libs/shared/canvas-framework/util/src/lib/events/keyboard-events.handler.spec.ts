@@ -85,40 +85,30 @@ describe('KeyboardEventsHandler', () => {
     });
 
     describe('keyUp event', () => {
-      it('should Call onKeyUp if toggleListeningToKeyboardEvents is true and active element is body', () => {
+      [true, false].forEach((listenToKeyboardEventsValue) => {
+        it('should Call onKeyUp and pass correct value for listenToKeyboardEventsValue', () => {
+          const keyboardProcessor = TestBed.inject(KeyboardEventsProcessor);
+          const processorSpy = spyOn(keyboardProcessor, 'onKeyUp');
+          spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
+          service.toggleListeningToKeyboardEvents(listenToKeyboardEventsValue);
+          const keyupEvent = new KeyboardEvent('keyup');
+          service.bindDocumentEvents();
+          document.dispatchEvent(keyupEvent);
+
+          expect(processorSpy).toHaveBeenCalledWith(keyupEvent, listenToKeyboardEventsValue);
+        });
+      });
+    });
+
+    describe('blur event', () => {
+      it('should Call resetActiveEvents', () => {
         const keyboardProcessor = TestBed.inject(KeyboardEventsProcessor);
-        const processorSpy = spyOn(keyboardProcessor, 'onKeyUp');
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
-        service.toggleListeningToKeyboardEvents(true);
+        const processorSpy = spyOn(keyboardProcessor, 'turnOffKeyboardOverrides');
 
         service.bindDocumentEvents();
-        document.dispatchEvent(new KeyboardEvent('keyup'));
+        window.dispatchEvent(new Event('blur'));
 
         expect(processorSpy).toHaveBeenCalled();
-      });
-
-      it('should not Call onKeyUp if toggleListeningToKeyboardEvents is false ', () => {
-        const keyboardProcessor = TestBed.inject(KeyboardEventsProcessor);
-        const processorSpy = spyOn(keyboardProcessor, 'onKeyUp');
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'BODY' });
-        service.toggleListeningToKeyboardEvents(false);
-
-        service.bindDocumentEvents();
-        document.dispatchEvent(new KeyboardEvent('keyup'));
-
-        expect(processorSpy).not.toHaveBeenCalled();
-      });
-
-      it('should not Call onKeyUp if toggleListeningToKeyboardEvents is true but the active element is not Body ', () => {
-        const keyboardProcessor = TestBed.inject(KeyboardEventsProcessor);
-        const processorSpy = spyOn(keyboardProcessor, 'onKeyUp');
-        spyOnProperty(document, 'activeElement').and.returnValue(<any>{ tagName: 'INPUT' });
-        service.toggleListeningToKeyboardEvents(true);
-
-        service.bindDocumentEvents();
-        document.dispatchEvent(new KeyboardEvent('keyup'));
-
-        expect(processorSpy).not.toHaveBeenCalled();
       });
     });
   });

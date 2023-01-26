@@ -17,7 +17,7 @@
         "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hangers/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hangers-data-access"]
+      "outputs": ["testreports/hangers-data-access"]
     }
   },
   "generators": {

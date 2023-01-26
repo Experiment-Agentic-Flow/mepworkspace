@@ -22,7 +22,7 @@ import {
 } from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitConfig } from '../config/unit.config';
 import { RouterTestingModule } from '@angular/router/testing';

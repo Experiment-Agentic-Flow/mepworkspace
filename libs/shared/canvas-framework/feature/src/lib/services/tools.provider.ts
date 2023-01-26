@@ -4,7 +4,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
@@ -592,14 +592,14 @@ export class ToolsProvider {
   get drawingCompare(): CanvasCommand {
     return {
       id: 'canvasDrawingCompare',
-      type: TOOL_TYPE.drawing,
-      command: null,
+      type: TOOL_TYPE.custom,
+      command: COMMAND.drawingCompare,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
       name: this.translocoService.translate('canvas.drawingCompare'),
       svgIcon: this.assetPath('drawing_compare.svg'),
       enabled: true,
-      active: false,
+      state: false,
     };
   }
 
@@ -612,6 +612,21 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('canvas.renameDrawing'),
       svgIcon: this.assetPath('rename-drawing.svg'),
+      enabled: true,
+      active: false,
+      state: false,
+    };
+  }
+
+  get downloadActiveDrawing(): CanvasCommand {
+    return {
+      id: 'canvasDownloadActiveDrawing',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.downloadActiveDrawing,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.downloadActiveDrawing'),
+      cssIcon: 'ticons ticons-file_download',
       enabled: true,
       active: false,
       state: false,
@@ -853,6 +868,10 @@ export class ToolsProvider {
     };
   }
 
+  private readonly selectNextSelectedDrawing = () => {
+    this.stateService.selectNextSelectedDrawing();
+  };
+
   get toggleAddersAndElevations(): CanvasCommand {
     return {
       id: 'toggleAddersAndElevations',
@@ -869,12 +888,39 @@ export class ToolsProvider {
     };
   }
 
-  private readonly selectNextSelectedDrawing = () => {
-    this.stateService.selectNextSelectedDrawing();
-  };
+  get renderPDFOnCanvas(): CanvasCommand {
+    return {
+      id: 'renderPDFOnCanvas',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.renderPDFOnCanvas,
+      category: TOOL_CATEGORY.debug,
+      executeImmediately: true,
+      name: 'Render PDF On Canvas',
+      cssIcon: 'ticons ticons-transfer_files',
+      enabled: true,
+      active: false,
+    };
+  }
+
+  /** @return a combined tool that makes use of `CanvasCommand.commandsCombo` and `CanvasCommand.hotkeysCombo` */
+  combineTools(tools: [CanvasCommand, CanvasCommand, ...CanvasCommand[]]): CanvasCommand {
+    return {
+      id: `combo_${tools.map((tool) => tool.id).join('_')}`,
+      type: tools[0].type,
+      category: tools[0].category,
+      executeImmediately: tools[0].executeImmediately,
+      name: tools.map((tool) => tool.name).join(' + '),
+      enabled: tools[0].enabled,
+      active: tools[0].active,
+      state: tools[0].state,
+      invisible: tools[0].invisible,
+      commandsCombo: tools.map((tool) => tool.command),
+      hotkeysCombo: tools.map((tool) => tool.hotkey),
+    };
+  }
 
   private assetPath(fileName: string) {
-    // this asset path must be set up to for the app in angular.json
+    // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;
   }
 }

@@ -27,7 +27,7 @@ import {
   LoadCostLibrariesWithCostCenters,
 } from './costlibraries.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 import { CostLibraryService } from '../../services/costlibrary.service';
 import { CostLibraryCreateDto, CostLibraryDto } from '../../models/dto/costlibraries/costlibrary';

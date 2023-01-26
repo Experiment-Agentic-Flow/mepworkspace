@@ -1,5 +1,4 @@
 {
-  "name": "sxui-procurement-projects-model",
   "projectType": "library",
   "sourceRoot": "libs/sxui/procurement-projects/model/src",
   "prefix": "mep",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/sxui/procurement-projects/model/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/procurement-projects/model/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/sxui-procurement-projects-model"]
+      "outputs": ["testreports/sxui-procurement-projects-model"]
     }
   },
   "generators": {

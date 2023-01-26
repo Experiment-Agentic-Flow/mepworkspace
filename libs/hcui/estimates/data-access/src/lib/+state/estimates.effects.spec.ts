@@ -12,6 +12,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { StateService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -49,6 +50,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactor: () => stateServiceStub },
+        { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         {
           provide: HcuiEstimatesFacade,
           useFactory: () =>

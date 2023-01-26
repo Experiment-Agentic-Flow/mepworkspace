@@ -55,6 +55,7 @@
   },
   "topaz": {
     "providerName": "Trade Service",
+    "ukProviderName": "Luckins",
     "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",
@@ -63,7 +64,10 @@
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)",
-    "priceUnit": "Price Unit"
+    "priceUnit": "Price Unit",
+    "rectangular": "Rectangular",
+    "round": "Round",
+    "itemDescription": "Item Description"
   },
   "favorites": {
     "providerName": "Favorites",

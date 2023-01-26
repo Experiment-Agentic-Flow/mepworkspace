@@ -47,8 +47,8 @@ describe('EditMemberComponent', () => {
   };*/
 
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         EditMemberComponent, 
         BsComponentModalComponent, 
@@ -67,7 +67,7 @@ describe('EditMemberComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditMemberComponent);

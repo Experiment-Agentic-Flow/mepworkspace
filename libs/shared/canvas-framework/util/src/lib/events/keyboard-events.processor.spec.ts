@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -62,6 +61,37 @@ describe('KeyboardEventsProcessor', () => {
 
       const e = new KeyboardEvent('test');
       subject.onKeyUp(e);
+
+      expect(PolarUtils.override).toBe(false);
+      expect(DisconnectUtils.isDisconnectIsActive).toBe(false);
+      expect(UncountUtils.isUncountedIsActive).toBe(false);
+    });
+
+    it('should not fire active canvas events if fireActiveCanvasEvents is false', () => {
+      PolarUtils.override = true;
+      DisconnectUtils.isDisconnectIsActive = true;
+      UncountUtils.isUncountedIsActive = true;
+
+      const e = new KeyboardEvent('test');
+      subject.onKeyUp(e, false);
+
+      expect(PolarUtils.override).toBe(false);
+      expect(DisconnectUtils.isDisconnectIsActive).toBe(false);
+      expect(UncountUtils.isUncountedIsActive).toBe(false);
+
+      expect(ActiveCanvas.canvas.fire).not.toHaveBeenCalledWith('key:up', e);
+      expect(ActiveCanvas.foregroundCanvas.fire).not.toHaveBeenCalledWith('key:up', e);
+    });
+  });
+
+  describe('turnOffKeyboardOverrides', () => {
+    it('should turn off keyboard overrides off', () => {
+      PolarUtils.override = true;
+      DisconnectUtils.isDisconnectIsActive = true;
+      UncountUtils.isUncountedIsActive = true;
+
+      const e = new KeyboardEvent('test');
+      subject.turnOffKeyboardOverrides(e);
 
       expect(PolarUtils.override).toBe(false);
       expect(DisconnectUtils.isDisconnectIsActive).toBe(false);

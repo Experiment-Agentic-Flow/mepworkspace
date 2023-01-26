@@ -11,9 +11,8 @@ import { CosttypesFacade } from './costtypes.facade';
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CosttypesLoaded, CreateCostType, CostTypeEdit, CostTypeDelete, RestoreCostType, DuplicateCostType, ClearCostType, ClearCostTypeEditError, ClearDeletedCostType, ClearRestoredCostType, CostTypeHardDelete, ClearCreatedCostType, ClearDuplicatedCostType } from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostTypeDto } from '../models/dto/costtype';
@@ -41,9 +40,9 @@ describe('CosttypesFacade', () => {
       quantityAdjustmentMethod: number,
       costAdjustmentMethod: number,
       displayNameCode: string,
-      displayNameLabEqDatabase: string,
-      displayNameLabEqRateTable: string,
-      displayNameLabEqRateTableColumn: string,
+      displayNameLabEqDatabaseName: string,
+      displayNameLabEqRateTableName: string,
+      displayNameLabEqRateTableColumnName: string,
       displayNameConversion: string,
       displayNameConversionAdjusted: string,
       displayNameConversionUnit: string,
@@ -74,9 +73,9 @@ describe('CosttypesFacade', () => {
       quantityAdjustmentMethod,
       costAdjustmentMethod,
       displayNameCode,
-      displayNameLabEqDatabase,
-      displayNameLabEqRateTable,
-      displayNameLabEqRateTableColumn,
+      displayNameLabEqDatabaseName,
+      displayNameLabEqRateTableName,
+      displayNameLabEqRateTableColumnName,
       displayNameConversion,
       displayNameConversionAdjusted,
       displayNameConversionUnit,

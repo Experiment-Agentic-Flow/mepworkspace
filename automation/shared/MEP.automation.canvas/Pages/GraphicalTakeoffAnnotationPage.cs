@@ -14,12 +14,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // By Elements
     private By _byAnnotationCanvas = By.ClassName("upper-canvas");
+    private By _byAreaAnnotationButton = By.Id("canvasToolArea");
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
+    private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
+    private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
+    private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
@@ -29,12 +33,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     // IWebElement elements
     public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
+    public IWebElement AreaAnnotationButton => WebDriver.FindElement(_byAreaAnnotationButton);
     public IWebElement ArrowAnnotationButton => WebDriver.FindElement(_byArrowAnnotationButton);
     private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
+    private IWebElement DownloadActiveDrawingButton => WebDriver.FindElement(_byDownloadActiveDrawing);
     private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
     private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
-    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
     private IWebElement PolarModeButton => WebDriver.FindElement(_byPolarModeButton);
+    private IWebElement PolygonAnnotationButton => WebDriver.FindElement(_byPolygonAnnotationButton);
+    private IWebElement PolygonWorkspaceAnnotationButton => WebDriver.FindElement(_byPolygonWorkspaceAnnotationButton);
     private IWebElement RectangleAnnotationButton => WebDriver.FindElement(_byRectangleAnnotationButton);
     private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
     private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_byVerticalLengthCommitButton);
@@ -47,31 +54,43 @@ namespace MEP.automation.graphicalTakeoff.Pages
       switch (annotationType)
       {
         case "Arrow":
-          ActionsHelper.Click(ArrowAnnotationButton);
+          ActionsHelper.Click(_byArrowAnnotationButton);
           break;
 
         case "AutoCount":
-          ActionsHelper.Click(AutoCountAnnotationButton);
+          ActionsHelper.Click(_byAutoCountAnnotationButton);
           break;
 
         case "Dimension":
-          ActionsHelper.Click(DimensionAnnotationButton);
+          ActionsHelper.Click(_byDimensionToolButton);
+          break;
+
+        case "Polygon":
+          ActionsHelper.Click(_byPolygonAnnotationButton);
+          break;
+
+        case "PolygonWorkspace":
+          ActionsHelper.Click(_byPolygonWorkspaceAnnotationButton);
           break;
 
         case "Rectangle":
-          ActionsHelper.Click(RectangleAnnotationButton);
+          ActionsHelper.Click(_byRectangleAnnotationButton);
           break;
 
         case "RectangularWorkspace":
-          ActionsHelper.Click(RectangularWorkspaceButton);
+          ActionsHelper.Click(_byRectangularWorkspaceButton);
+          break;
+
+        case "UnlinkedArea":
+          ActionsHelper.Click(_byAreaAnnotationButton);
           break;
 
         case "UnlinkedLength":
-          ActionsHelper.Click(LengthAnnotationButton);
-        break;
+          ActionsHelper.Click(_byLengthAnnotationButton);
+          break;
 
         case "UnlinkedManualCount":
-          ActionsHelper.Click(ManualCountButton);
+          ActionsHelper.Click(_byCanvasToolManualCount);
           break;
 
         default:
@@ -85,7 +104,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       switch (annotationTool)
       {
         case "Polar":
-          ActionsHelper.Click(PolarModeButton);
+          ActionsHelper.Click(_byPolarModeButton);
           break;
         default:
           Console.WriteLine("Annotation Tool is invalid !!!" + annotationTool);
@@ -96,5 +115,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(VerticalLengthTextField);
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextFieldEditable, verticalLengthValue);
+    public void ClickDrawingDownloadButton() => ActionsHelper.Click(DownloadActiveDrawingButton);
   }
 }
