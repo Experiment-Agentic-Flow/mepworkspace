@@ -38,7 +38,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     RouterModule,
     SharedLegacyUiCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     NgSelectModule,
     ReactiveFormsModule,
     DxDataGridModule,

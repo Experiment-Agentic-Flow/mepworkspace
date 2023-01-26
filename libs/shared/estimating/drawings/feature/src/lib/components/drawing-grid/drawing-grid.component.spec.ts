@@ -464,6 +464,43 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('No Data Infographic', () => {
+    it('should set a translate no data infographic title', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('drawingsFeature.noDrawingList.title')
+        .and.returnValue('translated-title');
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('translated-title');
+    });
+
+    it('should set a translate no data infographic message', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('drawingsFeature.noDrawingList.message')
+      .and.returnValue('translated-message');
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
+    });
+
+    it('should configure no data infographic to show always', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+    });
+  });
+
   describe('onRowUpdating & onRowUpdated', () => {
     it('should save the drawing name edit', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);

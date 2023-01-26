@@ -24,6 +24,7 @@ import {
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTextBoxModule,
+  DxListModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -53,6 +54,7 @@ import { FiltersAndViewsPanelComponent } from './components/filters-and-views-pa
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
+import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
@@ -87,6 +89,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxDataGridModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    DxListModule,
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
     SharedLegacyUiModule,
@@ -120,6 +123,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     RenameDrawingComponent,
     AnnotationFlyoutComponent,
     DrawingCompareSidePanelComponent,
+    SavedOverlaysComponent,
     SaveOverlayModalComponent,
     DrawingsListPanelComponent,
   ],

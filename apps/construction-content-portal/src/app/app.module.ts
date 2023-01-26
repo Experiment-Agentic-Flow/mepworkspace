@@ -124,7 +124,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
@@ -133,7 +133,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig)
   ],
 
   bootstrap: [AppComponent],

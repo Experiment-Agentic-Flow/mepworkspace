@@ -10,7 +10,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AppRoutingModule } from './app-routing.module';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { TwinePersistModule } from '@hcworkspace/ecui/twine-persist';
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
 import { UiCommonModule, StateService as EcuiUiCommonStateServiceInterface } from '@hcworkspace/ecui/ui-common';
@@ -323,7 +322,6 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
-    TwinePersistModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -365,7 +363,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationNavigationFeatureModule,
     SharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),

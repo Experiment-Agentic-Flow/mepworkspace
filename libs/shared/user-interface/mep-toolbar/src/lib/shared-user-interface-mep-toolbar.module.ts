@@ -14,7 +14,7 @@ import {RouterModule} from '@angular/router'
     DxTooltipModule,
     TranslocoModule,
     DxPopupModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     RouterModule
   ],
   declarations:[

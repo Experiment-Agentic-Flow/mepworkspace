@@ -47,7 +47,7 @@ describe('LabEqDbTableComponent', () => {
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule,
-                TranslocoLocaleModule.init(),
+                TranslocoLocaleModule.forRoot(),
                 StoreModule.forRoot({})
             ],
             providers: [
@@ -98,7 +98,7 @@ describe('LabEqDbTableComponent', () => {
                 code: 'c3'
             }
         ];
-        component.items = of(items);
+        component.items = items;
 
         component.table.items = items.map(item => new LabEqItemRow(TableType.databases, item));
 
