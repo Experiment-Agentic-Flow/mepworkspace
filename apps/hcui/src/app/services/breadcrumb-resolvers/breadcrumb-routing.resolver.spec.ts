@@ -49,42 +49,6 @@ describe('BreadcrumbRoutingResolver', () => {
 
   [
     {
-      estimateBreadcrumb: undefined,
-      routeTranslationKey: undefined,
-      expectedBreadcrumb: [
-        {
-          path: '/projects',
-          routeTranslationKey: 'projects',
-        },
-        {
-          name: 'My project',
-          path: 'myProjectId/estimates',
-        },
-      ],
-    },
-    {
-      estimateBreadcrumb: undefined,
-      routeTranslationKey: 'takeoff',
-      expectedBreadcrumb: [
-        {
-          path: '/projects',
-          routeTranslationKey: 'projects',
-        },
-        {
-          name: 'My project',
-          path: 'myProjectId/estimates',
-        },
-        {
-          routeTranslationKey: 'takeoff',
-          path: ':projectId/estimates',
-        },
-      ],
-    },
-    {
-      estimateBreadcrumb: {
-        name: 'My estimate',
-        path: 'estimate-takeoff/audit-trail',
-      },
       routeTranslationKey: undefined,
       expectedBreadcrumb: [
         {
@@ -102,10 +66,6 @@ describe('BreadcrumbRoutingResolver', () => {
       ],
     },
     {
-      estimateBreadcrumb: {
-        name: 'My estimate',
-        path: 'estimate-takeoff/audit-trail',
-      },
       routeTranslationKey: 'takeoff',
       expectedBreadcrumb: [
         {
@@ -143,13 +103,17 @@ describe('BreadcrumbRoutingResolver', () => {
         name: 'My project',
         path: 'myProjectId/estimates',
       };
+      const estimateBreadcrumb: BreadcrumbData = {
+        name: 'My estimate',
+        path: 'estimate-takeoff/audit-trail',
+      };
 
       const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
-      spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
+      spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue([projectBreadCrumb, projectNameBreadCrumb]);
 
       const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
         TestBed.inject(EstimateNameBreadcrumbResolver);
-      spyOn(estimateNameBreadcrumbResolver, 'resolve').and.returnValue(of(testcase.estimateBreadcrumb));
+      spyOn(estimateNameBreadcrumbResolver, 'resolve').and.returnValue([estimateBreadcrumb]);
 
       const route: ActivatedRouteSnapshot = <any>{
         routeConfig: {
