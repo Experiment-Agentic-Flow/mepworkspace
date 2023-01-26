@@ -13,6 +13,7 @@ export class ApplicationSettingsFacade {
   region$ = this.store.select(applicationSettingsQuery.getRegion);
   isValidRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
   industry$ = this.store.select(applicationSettingsQuery.getIndustry);
+  selectedIndustries$ = this.store.select(applicationSettingsQuery.getSelectedIndustries);
 
   loadApplicationSettings() {
     this.store.dispatch(ApplicationSettingsActions.loadApplicationSettings());

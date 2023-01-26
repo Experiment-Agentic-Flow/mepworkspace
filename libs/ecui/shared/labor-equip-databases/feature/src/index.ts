@@ -26,3 +26,4 @@ export * from './lib/components/user-rate-column-row/user-rate-column-row.compon
 export * from './lib/containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 export * from './lib/containers/labeqratetable/labeqratetable-viewrec-manager';
 export * from './lib/resolvers/database.resolver';
+export * from './lib/utils/labeq-utils';
