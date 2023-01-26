@@ -30,7 +30,7 @@ export class LicenseEffects {
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
-      withLatestFrom(this.customerFacade.customer$, this.licenseFacade.isEmsV4),
+      withLatestFrom(this.customerFacade.customer$, this.licenseFacade.isEmsV4$),
       concatMap(([action, customer, isEmsV4]) => {
         const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType];

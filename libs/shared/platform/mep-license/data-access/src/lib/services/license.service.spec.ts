@@ -108,7 +108,7 @@ describe('LicenseService', () => {
         email: '',
       };
 
-      service.checkoutLicense(license).subscribe();
+      service.checkoutLicense(license, false).subscribe();
 
       const testRequest = httpTestingController.expectOne(configStub.licenseURI + `/license`);
       expect(testRequest.request.method).toEqual('POST');
@@ -196,7 +196,7 @@ describe('LicenseService', () => {
       productSku: '',
     };
 
-    const result = service.mapLicenseToTrimbleLicenseV3(responseLicense);
+    const result = service.mapLicenseToTrimbleLicense(responseLicense);
 
     expect(result).toEqual(testLicense);
   });
