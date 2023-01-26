@@ -45,8 +45,8 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
     this.annotationFiltersService.updateAnnotationBaseFilters(this.filterState);
   }
 
-  toggleEstimationFilters(enableEstimatingFiltersToggleValue: boolean) {
-    this.annotationsFacade.toggleEstimatingFilters(enableEstimatingFiltersToggleValue);
+  toggleEstimationFilters(enableEstimatingFiltersToggle) {
+    this.annotationsFacade.toggleEstimatingFilters(enableEstimatingFiltersToggle.value);
     this.annotationFiltersService.updateAnnotationBaseFilters(this.filterState);
   }
 }

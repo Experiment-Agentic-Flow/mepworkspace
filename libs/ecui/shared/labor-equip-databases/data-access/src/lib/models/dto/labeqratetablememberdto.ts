@@ -21,8 +21,8 @@ export class LabEqRateTableMemberDto {
     rateTableId: string;
     tradeId: string;  // should we rename "tradeId" to "tradeOrPieceId"
     hidden: boolean;
-    baseRates: MemberBaseRate[]; // In the order of LabEqRateTableDto.baseRateColumns
-    userRates: MemberUserRate[]; // In the order of LabEqRateTableDto.userRateColumns
+    memberBaseRates: MemberBaseRate[]; // In the order of LabEqRateTableDto.baseRateColumns
+    memberUserRates: MemberUserRate[]; // In the order of LabEqRateTableDto.userRateColumns
     isDeleted: boolean;
     lastModified: Date;
   }
@@ -42,17 +42,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t1";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         let baseRate = new MemberBaseRate();
         baseRate.totalRate = 40;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 44;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         let userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;
@@ -67,17 +67,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t2";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 30;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 33;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;
@@ -92,17 +92,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t3";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 30;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 33;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;
@@ -117,17 +117,17 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.tradeId = "t6";
         rateTableMember.hidden = false;
 
-        rateTableMember.baseRates = [];
+        rateTableMember.memberBaseRates = [];
         
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 30;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
         baseRate = new MemberBaseRate();
         baseRate.totalRate = 33;
-        rateTableMember.baseRates.push(baseRate);
+        rateTableMember.memberBaseRates.push(baseRate);
 
-        rateTableMember.userRates = [];
+        rateTableMember.memberUserRates = [];
         userRate = new MemberUserRate();
         userRate.value = 10;
         userRate.amount = 3;

@@ -25,7 +25,7 @@ describe('HttpinterceptService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         HttpinterceptService,
         { provide: WbsConfig, useFactory: () => wbsConfig },

@@ -855,7 +855,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setAutoFittingsToggleValue(true);
+    component.setAutoFittingsToggleValue({value: true});
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
