@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/item-library/feature/src",
   "prefix": "mep",
@@ -7,8 +8,8 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/hcui/content-provider/item-library/feature//**/*.ts",
-          "libs/hcui/content-provider/item-library/feature//**/*.html"
+          "libs/hcui/content-provider/item-library/feature/**/*.ts",
+          "libs/hcui/content-provider/item-library/feature/**/*.html"
         ]
       }
     },
@@ -17,13 +18,17 @@
       "options": {
         "main": "libs/hcui/content-provider/item-library/feature/src/test.ts",
         "tsConfig": "libs/hcui/content-provider/item-library/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/content-provider/item-library/feature/karma.conf.js"
+        "karmaConfig": "libs/hcui/content-provider/item-library/feature/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
       },
       "outputs": ["testreports/hcui-content-provider-item-library-feature"]
     }
   },
   "generators": {
-    "@schematics/angular:component": {
+    "@nrwl/angular:component": {
       "style": "scss"
     }
   },
