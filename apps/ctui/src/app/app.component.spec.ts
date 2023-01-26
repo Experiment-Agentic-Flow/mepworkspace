@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EMPTY, of } from 'rxjs';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -22,12 +21,8 @@ describe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
-  let assembliesFacade: AssembliesFacade;
 
   beforeEach(async () => {
-    assembliesFacade = MockService(AssembliesFacade);
-    spyOnAllFunctions(assembliesFacade);
-
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
       declarations: [LayoutComponent],
@@ -56,10 +51,6 @@ describe('AppComponent', () => {
             MockService(LogRocketService, {
               initLogRocket(): void {},
             }),
-        },
-        {
-          provide: AssembliesFacade,
-          useValue: assembliesFacade,
         },
       ],
     }).compileComponents();
