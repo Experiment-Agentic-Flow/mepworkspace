@@ -32,7 +32,7 @@ describe('RelationshipDetailsComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [RelationshipDetailsComponent, MockComponent(ChipComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, DxScrollViewModule, DxAccordionModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxScrollViewModule, DxAccordionModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
