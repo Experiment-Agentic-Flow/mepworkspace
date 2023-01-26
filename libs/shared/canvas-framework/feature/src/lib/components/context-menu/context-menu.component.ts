@@ -263,7 +263,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.next'),
         disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
         cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
-        callback: () => this.canvasManager.undoInRun(),
+        callback: () => this.canvasManager.nextOnDrawingCompare(),
       });
     }
 

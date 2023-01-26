@@ -1812,6 +1812,10 @@ export class CanvasManager {
     if (anno) this.deleteAnnotation(anno, true);
   }
 
+  nextOnDrawingCompare(){
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
+  }
+
   cancelRun(isExternal: boolean) {
     if (ActiveCanvas.manualAlignStep){
       CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,{manualAlignCancelled: true});
