@@ -1,7 +1,11 @@
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import Config from '../config/config';
 import Calculate from '../core/calculate';
+import CallbackInvoker from '../core/callback-invoker';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 export default class ActiveCanvas {
@@ -107,6 +111,90 @@ export default class ActiveCanvas {
       }
     }
     return zoom;
+  }
+
+  private static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
+    const { a, b, c, d, tx, ty } = transformMatrix;
+
+    return [a, b, c, d, tx, ty];
+  }
+
+  static getCalculatedTransformMatrixOptions(image, transformMatrix: number[]) {
+    // get the current transform matrix, from the image.
+    var currentT = image.calcTransformMatrix();
+
+    // multiply the matrices together to get the combined transform
+    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
+
+    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
+    var options = fabric.util.qrDecompose(mT);
+
+    return options;
+  }
+
+  static applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
+    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
+    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
+
+    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
+      const newCenter = { x: options.translateX, y: options.translateY };
+      delete options.translateX;
+      delete options.translateY;
+
+      image.set(options);
+      image.top = newCenter.y;
+      image.left = newCenter.x;
+    } else {
+      const existingLeft = image.left;
+      const existingTop = image.top;
+
+      //Apply transform when the drawing has been rotated.
+      image.set(options);
+
+      //reset the top and left back to its current position
+      image.left = existingLeft;
+      image.top = existingTop;
+      transformMatrix.tx = 0;
+      transformMatrix.ty = 0;
+    }
+  }
+
+  static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setBackgroundImage(
+        imageOrImageUrl,
+        () => {
+          resolve();
+        },
+        options
+      );
+    });
+  }
+
+  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    const imageOptions = {
+      top: Config.DEFAULT_CENTER_TOP,
+      left: Config.DEFAULT_CENTER_LEFT,
+      stroke: 'red',
+      originX: 'center',
+      originY: 'center',
+      angle,
+    };
+
+    //Set here because the values are required when calculating the translations in applyTransfrom
+    image.top = Config.DEFAULT_CENTER_TOP;
+    image.left = Config.DEFAULT_CENTER_LEFT;
+
+    if (transformMatrix) {
+      this.applyTransform(image, transformMatrix);
+      delete imageOptions.angle;
+      delete imageOptions.top;
+      delete imageOptions.left;
+    }
+
+    image.setOptions(imageOptions);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
 
   static locked = false;
