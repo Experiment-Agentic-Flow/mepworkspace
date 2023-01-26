@@ -60,8 +60,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
   }
 
   endRun() {
-    // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cancelRun, { isExternal: false });
+    this.resetToolState();
   }
 
   canUndo(){
