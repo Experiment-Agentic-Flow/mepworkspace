@@ -18,7 +18,7 @@
         "karmaConfig": "libs/hcui/takeoff/library/feature/karma.conf.js",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
+          "includePaths": ["trimbleThemes/hcui"]
         }
       },
       "outputs": ["testreports/hcui-takeoff-library-feature"]
