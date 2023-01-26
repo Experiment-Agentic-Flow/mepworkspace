@@ -21,7 +21,7 @@
 //       imports: [
 //         FormsModule,
 //         RouterTestingModule,
-//         TranslocoLocaleModule.init(),
+//         TranslocoLocaleModule.forRoot(),
 //         TranslocoTestingModule,
 //         UiCommonModule
 //       ],

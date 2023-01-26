@@ -284,7 +284,7 @@ describe('TakeoffTicksheetComponent', () => {
         DevextremeTestDoublesModule,
         TranslocoTestingModule,
         FeatureToggleModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [
         TakeoffTicksheetComponent,

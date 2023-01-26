@@ -20,7 +20,7 @@ import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembl
     CommonModule,
     FormsModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     HcuiSharedLegacyUiModule,
     HcuiSharedFeatureModule,
     NgSelectModule,

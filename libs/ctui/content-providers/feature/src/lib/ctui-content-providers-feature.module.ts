@@ -11,7 +11,7 @@ import { ModelSourcesTemplateComponent } from './templates/model-sources-templat
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedContentProviderTopazDiscoveryDataAccessModule,
     DxTemplateModule,
   ],
@@ -25,6 +25,4 @@ import { ModelSourcesTemplateComponent } from './templates/model-sources-templat
     },
   ],
 })
-export class CtuiContentProvidersFeatureModule {
-
-}
+export class CtuiContentProvidersFeatureModule {}

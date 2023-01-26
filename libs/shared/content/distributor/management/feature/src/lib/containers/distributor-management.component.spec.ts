@@ -30,7 +30,7 @@ describe('DistributorManagementComponent', () => {
       ];
 
       TestBed.configureTestingModule({
-        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
+        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         declarations: [
           DistributorManagementComponent,
           StubComponent,
