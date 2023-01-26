@@ -168,7 +168,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
         !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl);
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl); //TODO: check PDF path to enable navigation tools - HON-19460
       return disabled;
     })
   );
@@ -340,7 +340,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (filterText === '') {
+          if (!filterText) {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
