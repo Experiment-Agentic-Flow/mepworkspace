@@ -128,10 +128,14 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
 import { MultiWindowService } from 'ngx-multi-window';
-import { ChooseCrewComponent, ChooseCrewState, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqDbsFacade, LabEqDbsFacadeStub, LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/labeqtrade.service";
+import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;
@@ -293,6 +297,7 @@ export async function estCompBeforeEachAsync() {
       WbsCreateComponent,
       EstimateWbsComponent,
       ChooseBoxComponent,
+      ChooseCrewComponent,
       ItemExplorerComponent,
       ItemFormItemRowComponent,
       ItemFormCostRowComponent,
@@ -319,6 +324,8 @@ export async function estCompBeforeEachAsync() {
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+      //{ provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
+      LabEqDbsFacadeStub.provide(),
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -334,7 +341,11 @@ export async function estCompBeforeEachAsync() {
       SystemWbsesFacadeStub.provide(),
       UnitServiceStub.provide(),
       WbsTypeServiceStub.provide(),
-      WbsServiceStub.provide(),
+      WbsServiceStub.provide(),      
+      DatabaseServiceStub.provide(),
+      LabEqTradeServiceStub.provide(),
+      CrewServiceStub.provide(),
+      RateTableServiceStub.provide(),
     ],
   }).compileComponents();
 }

@@ -474,7 +474,7 @@ export class AppComponent implements OnInit {
     } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
       const labEqRateTable = this.titleBarItem as LabEqRateTable;
       if (labEqRateTable && ! this.testing)
-        this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}/estimates`]);
+        this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}`]);
     }
   }
 
