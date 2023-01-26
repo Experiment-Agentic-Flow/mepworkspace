@@ -11,7 +11,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
   imports: [
     CommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     HcuiContentProviderBuildingDataDataAccessModule,
     SharedContentProvidersLuckinsDataAccessModule,
     HcuiContentProvidersTopazComponentDataAccessModule,
