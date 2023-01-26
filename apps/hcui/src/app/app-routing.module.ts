@@ -76,6 +76,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
+import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -226,7 +227,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: BreadcrumbRoutingResolver,
+      breadcrumbData: ProjectNameBreadcrumbResolver,
     },
   },
   {

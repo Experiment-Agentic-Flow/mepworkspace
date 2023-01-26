@@ -40,12 +40,6 @@ describe('ProjectNameBreadcrumbResolver', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProject$ = of(project);
 
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: {
-        path: ':projectId/estimates',
-      },
-    };
-
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
         path: '/projects',
@@ -57,8 +51,6 @@ describe('ProjectNameBreadcrumbResolver', () => {
       },
     ];
 
-    let emit;
-    subject.resolve(route).subscribe((result) => (emit = result));
-    expect(emit).toEqual(expectedBreadcrumbsData);
+    expect(subject.resolve()).toEqual(expectedBreadcrumbsData);
   });
 });

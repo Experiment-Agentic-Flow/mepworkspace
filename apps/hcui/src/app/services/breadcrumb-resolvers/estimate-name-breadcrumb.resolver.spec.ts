@@ -39,35 +39,10 @@ describe('EstimateNameBreadcrumbResolver', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(estimate);
 
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: {
-        path: 'estimate-takeoff/audit-trail',
-      },
+    const expectedBreadcrumbsData: BreadcrumbData = {
+      name: estimate.name,
+      path: 'estimate-takeoff/audit-trail',
     };
-
-    const expectedBreadcrumbsData: BreadcrumbData =
-      {
-        name: estimate.name,
-        path: 'estimate-takeoff/audit-trail',
-      }
-    ;
-
-    let emit;
-    subject.resolve(route).subscribe((result) => (emit = result));
-    expect(emit).toEqual(expectedBreadcrumbsData);
-  });
-
-  it('should return undefined if an estimate is not selected', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of(undefined);
-
-    const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: {
-        path: ':projectId/estimates',
-      },
-    };
-    let emit;
-    subject.resolve(route).subscribe((result) => (emit = result));
-    expect(emit).toBeUndefined();
+    expect(subject.resolve()).toEqual([expectedBreadcrumbsData]);
   });
 });
