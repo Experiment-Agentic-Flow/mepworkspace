@@ -141,7 +141,7 @@ export class ProfileComponent implements OnInit {
 
   public async profileSave() {
     if(!this.isDirty()){
-      this.closeEvent.emit();
+      this.close();
       return;
     }
     const userObj = new UserInformationWrapper();
@@ -154,7 +154,7 @@ export class ProfileComponent implements OnInit {
       () => {
         this.user.jobTitle = this.profileForm.value.jobTitle;
         this.user.phoneNumber = this.profileForm.value.phoneNumber;
-        this.closeEvent.emit();
+        this.close();
       }
     );
   }

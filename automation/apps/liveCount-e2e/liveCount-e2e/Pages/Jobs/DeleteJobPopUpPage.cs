@@ -13,12 +13,12 @@ namespace liveCount_e2e.Pages.Jobs
     }
 
     //Elements
-    private IWebElement ConfirmJobDelete => WebDriver.FindElement(By.Id("modalSubmit"));
-    private IWebElement CancelJobDelete => WebDriver.FindElement(By.Id("modalCancel"));
+    private By _byCancelJobDelete => By.Id("modalCancel");
+    private By _byConfirmJobDelete => By.Id("modalSubmit");
 
     //Methods
-    public void ClickConfirmJobDelete() => ActionsHelper.Click(ConfirmJobDelete);
-    public void ClickCancelJobDelete() => ActionsHelper.Click(CancelJobDelete);
+    public void ClickConfirmJobDelete() => ActionsHelper.Click(_byConfirmJobDelete);
+    public void ClickCancelJobDelete() => ActionsHelper.Click(_byCancelJobDelete);
 
   }
 }

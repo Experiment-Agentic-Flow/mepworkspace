@@ -91,7 +91,10 @@ export const environment: IEnvironment = {
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
+  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
+    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
+    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+  },
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
