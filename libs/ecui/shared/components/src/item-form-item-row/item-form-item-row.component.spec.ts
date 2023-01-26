@@ -59,7 +59,7 @@ describe(ItemFormItemRowComponent.name, () => {
         UiCommonModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         RouterTestingModule.withRoutes([
           { path: 'estimates', component: EstimateComponent }
         ])
@@ -226,6 +226,17 @@ describe(ItemFormItemRowComponent.name, () => {
 
     fieldName = nameof<Item>('formulaId');
     // logic.dataChanged will try to save the data
+    fixture.detectChanges();
+
+    component.dataEntryLogics.forEach(logic => {
+      if (logic.dataEntryInfo.fieldName === fieldName) {
+        const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
+        const newValue = logic.textInputLogic === undefined ? '' : logic.textInputLogic.value + '1'; // change the existing value
+        logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
+      }
+    });
+
+    fieldName = nameof<Item>('keyQuantityType');
     fixture.detectChanges();
 
     component.dataEntryLogics.forEach(logic => {
@@ -560,15 +571,38 @@ describe(ItemFormItemRowComponent.name, () => {
       align: 'left',
       width: '19%',
       dataEntryMode: DataEntryMode.ComboBox,
+      required: true,
+      nonEditable: false
+    };
+
+    const columnInfo4 = {
+      fieldDisplayName: 'keyQuantityType',
+      fieldName: 'keyQuantityType',
+      dataType: DataType.String,
+      format: '',
+      align: 'left',
+      width: '19%',
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true,
-      nonEditable: true
+      nonEditable: false
     };
-    component.columnInfos.push(columnInfo3);
+    component.columnInfos.push(columnInfo4);
 
     component.itemRow.collections.formulas = undefined;
+
+    const keyQuantityType = new KeyQuantityType();
+    keyQuantityType.id = '1';
+    keyQuantityType.name = 'abc';
+    component.itemRow.collections.keyQuantityTypes = [keyQuantityType];
+    
+    component.itemRow.item.keyQuantityType = '5';
     component.initFromInputs();
     expect(component.dataEntryLogics[0].showPlaceHolders).toBe(true);
+    fixture.detectChanges();
+
+    component.itemRow.item.keyQuantityType = '1';
+    component.initFromInputs();
+    fixture.detectChanges();
   });
 
   it('costType Selected Ids', () => {

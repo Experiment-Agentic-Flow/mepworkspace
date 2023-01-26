@@ -21,7 +21,7 @@ describe('SummaryGridSwissConfig', () => {
       isSplitPriceLabourUnitEnabled$: of(false)
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         SummaryGridSwissConfig,
         SummaryGridColumnDefinition,

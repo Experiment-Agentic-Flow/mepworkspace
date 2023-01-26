@@ -104,10 +104,10 @@ describe('DistributorsSelectComponent', () => {
     describe('noDataInfographics', () => {
       it('should set a translate no data infographics title', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
+        translocoService.translateObject = jasmine
+          .createSpy('translateObject')
           .and.returnValue('')
-          .withArgs('en.distributorManagement.distributorsGrid.noDataInfographicTitle', undefined, 'en')
+          .withArgs('distributorManagement.distributorsGrid.noDataInfographicTitle')
           .and.returnValue('translated-title');
 
         const fixture = TestBed.createComponent(DistributorsSelectComponent);
@@ -119,10 +119,10 @@ describe('DistributorsSelectComponent', () => {
 
       it('should set a translate no data infographics message', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
+        translocoService.translateObject = jasmine
+          .createSpy('translateObject')
           .and.returnValue('')
-          .withArgs('en.distributorManagement.distributorsGrid.noDataInfographicMessage', undefined, 'en')
+          .withArgs('distributorManagement.distributorsGrid.noDataInfographicMessage')
           .and.returnValue('translated-message');
 
         const fixture = TestBed.createComponent(DistributorsSelectComponent);

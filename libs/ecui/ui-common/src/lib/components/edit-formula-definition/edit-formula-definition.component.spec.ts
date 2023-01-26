@@ -86,7 +86,7 @@ describe('EditFormulaDefinitionComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [EditFormulaDefinitionComponent, AutoCompleteComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },

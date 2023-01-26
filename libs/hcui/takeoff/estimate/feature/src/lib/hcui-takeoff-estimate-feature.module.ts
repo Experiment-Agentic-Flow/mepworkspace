@@ -165,7 +165,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedLegacyUiCommonModule,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     DxButtonModule,
     HcuiWbsFeatureModule,
     HcuiTakeoffSharedUiModule,

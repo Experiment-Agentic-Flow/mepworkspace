@@ -39,7 +39,7 @@ import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
     ReactiveFormsModule,
     AngularSplitModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
