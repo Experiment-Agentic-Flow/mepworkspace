@@ -1,7 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -15,6 +15,9 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '9eb2b003-271e-4a33-a81e-38ace55de9ae',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
+  features: {
+    useLicenseV4: LicenseV4Using.On
+  },
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',

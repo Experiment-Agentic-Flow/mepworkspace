@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -16,8 +16,12 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '58fb7da0-c19b-4afa-ab92-d1d99a7f76ae',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  features: {
+    useLicenseV4: LicenseV4Using.Off
+  },
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: '',

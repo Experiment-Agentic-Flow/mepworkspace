@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -15,8 +15,12 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: 'c8724c5b-7ef6-455d-89d7-24d5a4c005ff',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
+  features: {
+    useLicenseV4: LicenseV4Using.Off
+  },
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: '',
