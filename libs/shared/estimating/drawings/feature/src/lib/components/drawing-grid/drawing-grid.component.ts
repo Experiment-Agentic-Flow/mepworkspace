@@ -20,6 +20,7 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -175,8 +176,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: 'assets/estimation/images/no-overlays.svg',
-      title: this.translocoService.translate('drawingsFeature.noDrawingList.title'),
-      message: this.translocoService.translate('drawingsFeature.noDrawingList.message'),
+      title: this.translocoService.translate(`${scopeName}.noDrawingList.title`),
+      message: this.translocoService.translate(`${scopeName}.noDrawingList.message`),
       showOnlyOnInitialLoad: false,
     };
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
