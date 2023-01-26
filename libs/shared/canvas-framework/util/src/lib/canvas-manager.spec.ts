@@ -1489,6 +1489,8 @@ describe('CanvasManager', () => {
   describe('cancelRun()', () => {
     [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {
+        ActiveCanvas.manualAlignStep = null;
+
         canvasManager.cancelRun(value);
 
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: value });
@@ -1504,6 +1506,16 @@ describe('CanvasManager', () => {
 
       expect(canvasManager.cancelRun).not.toThrow();
     });
+
+    it(`should invoke cancelDrawingCompareCallBack if in manual align mode`, () => {
+      ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
+     
+      canvasManager.cancelRun(false);
+     
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack, {manualAlignCancelled: true});
+    });
+
+    
   });
 
   describe('endRun()', () => {
@@ -4192,7 +4204,7 @@ describe('CanvasManager', () => {
   });
 
   describe('resetDrawingCompare()', () => {
-    it('should remove canvas annotations and images and reset the manual alignment step on the Active Canvas', () => {
+    it('should remove canvas annotations and images and reset the manual alignment step on the Active Canvas and fire cancel run for each canvas', () => {
       const stepSpy = spyOn(canvasManager, 'setManualAlignStep');
 
       canvasManager.resetDrawingCompare();
@@ -4200,6 +4212,10 @@ describe('CanvasManager', () => {
       expect(drawingCompareProcessor.removeAllAnnotations).toHaveBeenCalled();
       expect(drawingCompareProcessor.removeAllImages).toHaveBeenCalled();
       expect(stepSpy).toHaveBeenCalledWith(null);
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: false });
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, {
+        isExternal: false,
+      });
     });
   });
 

@@ -33,7 +33,7 @@ export class ContextProcessor {
     const group = [];
     let selectedObject;
 
-    if (!activeRun || ActiveTool.tool.name === GROUP_TYPE.pointGroupDrawingCompare) {
+    if (!activeRun){ 
       const object = this.findSelectionObj(pointer, canvas);
       if (object) {
         if (!this.objectAllowsContextMenu(object)) {
@@ -113,6 +113,10 @@ export class ContextProcessor {
   }
 
   canNextInDrawingCompare(contextInfo: ContextInfo){
+    if (!contextInfo.activeRun) {
+      return false;
+    }
+    
     return contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare;
   }
 
@@ -124,6 +128,7 @@ export class ContextProcessor {
     
       return pointsForThisStep.length  < 2;
     }
+    return true;
   }
 
   canCancelRun(contextInfo: ContextInfo) {
