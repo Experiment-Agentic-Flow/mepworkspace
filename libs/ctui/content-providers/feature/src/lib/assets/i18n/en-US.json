@@ -1,6 +1,8 @@
 {
   "topaz": {
-    "providerName": "Trade Service",
+    "naElectricalProviderName": "Trade Service",
+    "ukElectricalProviderName": "Luckins",
+    "ukMechanicalProviderName": "Luckins",
     "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",

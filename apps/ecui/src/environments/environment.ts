@@ -27,7 +27,7 @@ export const environment = {
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',
   laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
-  laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
+  //laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units',
   wbsURI: 'https://dev-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
