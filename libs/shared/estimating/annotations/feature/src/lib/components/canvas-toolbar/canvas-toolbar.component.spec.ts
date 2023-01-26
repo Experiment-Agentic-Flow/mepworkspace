@@ -75,7 +75,7 @@ describe('CanvasToolbarComponent', () => {
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
-      takeoffEditingDisabled$: EMPTY,
+      takeoffEditingDisabled$: of(false),
       drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);
@@ -100,6 +100,7 @@ describe('CanvasToolbarComponent', () => {
 
     stateService = MockService(StateService, {
       featureLayers$: EMPTY,
+      featureSaveOverlays$: of(false),
       selectedDrawing$: of(drawing),
       setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
@@ -147,7 +148,7 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should initialize tools', () => {
-    expect(component.workspaceTools).toEqual([{ id: 'workspace-tool' } as CanvasCommand]);
+    expect(component.workspaceTools).toEqual([{ id: 'workspace-tool', enabled: true } as CanvasCommand]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
     expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
