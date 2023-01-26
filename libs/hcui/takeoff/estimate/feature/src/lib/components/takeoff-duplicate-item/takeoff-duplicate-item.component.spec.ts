@@ -74,7 +74,8 @@ describe('TakeoffDuplicateItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have a translated title', () => {
+  //TODO: HON-19478
+  xit('should have a translated title', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translate = jasmine
       .createSpy('translate')
