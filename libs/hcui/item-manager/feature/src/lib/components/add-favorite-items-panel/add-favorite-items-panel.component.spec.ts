@@ -30,7 +30,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
     }); 
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [ 
         AddFavoriteItemsPanelComponent,
         MockComponent(ContentSearchComponent)

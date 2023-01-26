@@ -20,7 +20,7 @@ describe('FinallabordetailComponent', () => {
       };
 
       TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         declarations: [FinallabordetailComponent],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

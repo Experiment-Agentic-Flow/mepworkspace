@@ -57,6 +57,10 @@
       "feet": "Füße"
     }
   },
+  "noDrawingList": {
+    "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
+    "message": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
+  },
   "newDrawingList": {
     "download": "Herunterladen",
     "name": "Name",

@@ -19,7 +19,7 @@ describe(TitleBarDropdownComponent.name, () => {
       imports: [
         FormsModule,
         RouterTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         TranslocoTestingModule,
         UiCommonModule
       ],
