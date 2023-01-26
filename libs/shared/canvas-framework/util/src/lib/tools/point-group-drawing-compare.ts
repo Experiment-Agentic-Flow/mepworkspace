@@ -50,7 +50,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
     }
   }
 
-  getPointsInCurrentManualAlignStep(){
+  private getPointsInCurrentManualAlignStep(){
     const currentPoints = ActiveCanvas.canvas.getObjects();
     return currentPoints.filter((point) => point.name === ActiveCanvas.manualAlignStep);
   }
@@ -61,10 +61,6 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
 
   endRun() {
     this.resetToolState();
-  }
-
-  canUndo(){
-    return this.getPointsInCurrentManualAlignStep().length > 0;
   }
 
   undoInRun() {
@@ -78,10 +74,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
     if (lastPoint) {
       ActiveCanvas.canvas.remove(lastPoint);    
       ObjectUtils.destroy(lastPoint);
-      this.options.ordinal = this.options.ordinal - 1;
-
       ActiveCanvas.canvas.requestRenderAll();
-      //ActiveRun.run = this.objectsToSave;
 
       CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,

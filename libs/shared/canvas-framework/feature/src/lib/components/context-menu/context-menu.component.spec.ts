@@ -151,17 +151,85 @@ describe('ContextMenuComponent', () => {
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
-        it('should show undo item if run supports undo', () => {
-          (contextProcessor.canUndoInRun as any).and.returnValue(true);
+        describe('undoInRunMenuItem', () => {
+          it('should show undo item if run supports undo and not disabled', () => {
+            (contextProcessor.canUndoInRun as any).and.returnValue(true);
+            (contextProcessor.undoDisabled as any).and.returnValue(false);
 
-          component.onShowing(e);
+            component.onShowing(e);
 
-          const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
+            const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
+            expect(item.disabled).toBeFalse();
 
-          item.callback();
-          expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+            item.callback();
+            expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+          });
+
+          it('should disable undo when run supports undo but undo has been disabled', () => {
+            (contextProcessor.canUndoInRun as any).and.returnValue(true);
+            (contextProcessor.undoDisabled as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
+            expect(item.disabled).toBeTrue();
+          });
+
+          it('should not show undo item if run does not support undo', () => {
+            (contextProcessor.canUndoInRun as any).and.returnValue(false);
+            (contextProcessor.undoDisabled as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+            expect(item).not.toBeDefined();
+            expect(canvasManager.undoInRun).not.toHaveBeenCalled();
+          });
+  
+        });
+
+        describe('nextInDrawingCompareMenuItem', () => {
+          it('should show next item if run supports next and not disabled', () => {
+            (contextProcessor.canNextInDrawingCompare as any).and.returnValue(true);
+            (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.canvas.contextMenu.next');
+            expect(item.disabled).toBeFalse();
+            
+            item.callback();
+            expect(canvasManager.nextOnDrawingCompare).toHaveBeenCalledWith();
+          });
+
+          it('should disable next when run supports next but next has been disabled', () => {
+            (contextProcessor.canNextInDrawingCompare as any).and.returnValue(true);
+            (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.canvas.contextMenu.next');
+            expect(item.disabled).toBeTrue();
+          });
+
+          it('should not show next item if run does not support undo', () => {
+            (contextProcessor.canNextInDrawingCompare as any).and.returnValue(false);
+            (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
+            expect(item).not.toBeDefined();
+            expect(canvasManager.nextOnDrawingCompare).not.toHaveBeenCalled();
+          });
         });
 
         it('should show commit item if run can be ended', () => {
