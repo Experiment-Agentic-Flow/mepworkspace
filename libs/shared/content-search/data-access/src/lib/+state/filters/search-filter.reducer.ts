@@ -32,12 +32,18 @@ const reducer = createReducer<SearchFilterState>(
       isLoadingFilters: false,
     };
   }),
-  on(SearchFilterActions.loadFilterSubCategoriesSuccess, (state, action) => {
+  on(SearchFilterActions.loadFilterSubCategoriesSuccess, (state, action) => {    
+    const filterCategories = updateFilterWithSubcategories(
+      state.filterCategories,
+      action.filters,
+      action.parentFilterId
+    );
     const newState = {
       ...state,
+      filterCategories,
       isLoadingFilters: false,
     };
-    updateFilterWithsubcategories(newState.filterCategories, action.filters, action.parentFilterId);
+
     return newState;
   }),
   on(SearchFilterActions.loadFilterSubCategoriesFailed, (state, action) => {
@@ -83,26 +89,29 @@ const reducer = createReducer<SearchFilterState>(
 /**
  * Find and replace a filter in the tree with a copy that includes the loaded subcategories.
  * */
-export function updateFilterWithsubcategories(
+export function updateFilterWithSubcategories(
   allFilters: SearchFilterCategory[],
   children: SearchFilterCategory[],
   parentFilterId: string
-) {
+): SearchFilterCategory[] {
   const categoryFilters = [...allFilters];
   const parentFilterIndex = categoryFilters.findIndex((filter) => filter.id === parentFilterId);
 
   if (parentFilterIndex > -1) {
-    categoryFilters[parentFilterIndex].children = children;
-    categoryFilters[parentFilterIndex].areChildrenLoaded = true;
+    const categoryFilter = { ...categoryFilters[parentFilterIndex] };
+    categoryFilter.children = children;
+    categoryFilter.areChildrenLoaded = true;
+    categoryFilters[parentFilterIndex] = categoryFilter;
   } else {
-    const childFilters = [];
-    categoryFilters.forEach((filter) => {
-      if (!!filter.children) {
-        childFilters.push(...filter.children);
+    for (let i = 0; i < categoryFilters.length; i++) {
+      if (!!categoryFilters[i].children) {
+        const categoryFilter = { ...categoryFilters[i] };
+        categoryFilter.children = updateFilterWithSubcategories(categoryFilter.children, children, parentFilterId);
+        categoryFilters[i] = categoryFilter;
       }
-    });
-    updateFilterWithsubcategories(childFilters, children, parentFilterId);
+    }
   }
+  return categoryFilters;
 }
 
 export function searchFilterReducer(state: SearchFilterState | undefined, action: Action) {

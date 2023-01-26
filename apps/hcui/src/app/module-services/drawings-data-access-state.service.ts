@@ -13,7 +13,7 @@ import { map } from 'rxjs/operators';
 export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   currentUserId$ = this.mepAuthenticateFacade.userId$;
-  authToken$ = this.mepAuthenticateFacade.token$;
+  sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
   isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;

@@ -26,9 +26,6 @@ describe('ToolsService', () => {
       enableArrowTool$: of(true),
       enableAreaTool$: of(true),
       enableDrawingCompare$: of(true),
-      enableHighlighterTool$: of(true),
-      enableRectangularWorkspaceTool$: of(true),
-      enablePolygonWorkspaceTool$: of(true),
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
@@ -253,7 +250,6 @@ describe('ToolsService', () => {
 
   describe('getNonTakeoffTools()', () => {
     it('should return all non takeoff tools if all features are enabled', () => {
-      stateService.enableHighlighterTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
@@ -273,7 +269,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableHighlighterTool$ = of(true);
       stateService.enableArrowTool$ = of(true);
       stateService.enableLinkedViewTool$ = of(true);
 
@@ -296,18 +291,6 @@ describe('ToolsService', () => {
       expect(tools).not.toContain(toolsProvider.arrow);
     });
 
-    it('should not include highlighter if not enabled', () => {
-      stateService.enableHighlighterTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.highlighter);
-    });
-
-    it('should not include highlighter line if not enabled', () => {
-      stateService.enableHighlighterTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.highlighterLine);
-    });
-
     it('should not include linkedView if not enabled', () => {
       stateService.enableLinkedViewTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
@@ -323,25 +306,10 @@ describe('ToolsService', () => {
   });
 
   describe('getWorkspaceTools()', () => {
-    it('should return all workspace tools if all features are enabled', () => {
-      stateService.enableRectangularWorkspaceTool$ = of(true);
-      stateService.enablePolygonWorkspaceTool$ = of(true);
-
+    it('should return all workspace tools', () => {
       const tools = TestBed.inject(ToolsService).getWorkspaceTools();
 
       expect(tools).toEqual([toolsProvider.rectangleWorkspace, toolsProvider.polygonWorkspace]);
-    });
-
-    it('should not include rectangle workspace if not enabled', () => {
-      stateService.enableRectangularWorkspaceTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-      expect(tools).not.toContain(toolsProvider.rectangleWorkspace);
-    });
-
-    it('should not include polygon workspace if not enabled', () => {
-      stateService.enablePolygonWorkspaceTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-      expect(tools).not.toContain(toolsProvider.polygonWorkspace);
     });
   });
 

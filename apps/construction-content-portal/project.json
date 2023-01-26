@@ -56,12 +56,17 @@
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "apps/construction-content-portal/src/styles.scss"
+          "apps/construction-content-portal/src/styles.scss",
+          "node_modules/@trimbleinc/modus-bootstrap/dist/modus.min.css"
         ],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/construction-content-portal/src/styles"]
         },
-        "scripts": [],
+        "scripts": [
+          "node_modules/jquery/dist/jquery.min.js",
+          "node_modules/popper.js/dist/umd/popper.min.js",
+          "node_modules/bootstrap/dist/js/bootstrap.min.js"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,

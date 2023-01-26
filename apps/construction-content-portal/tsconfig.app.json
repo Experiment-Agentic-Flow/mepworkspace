@@ -1,14 +1,10 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc",
-    "types": []
+    "outDir": "../../dist/out-tsc/apps/construction-content-portal",
+    "types": [],
+    "resolveJsonModule": true
   },
-  "files": [
-    "src/main.ts",
-    "src/polyfills.ts"
-  ],
-  "include": [
-    "src/**/*.d.ts"
-  ]
+  "exclude": ["src/test.ts", "**/*.spec.ts"],
+  "files": ["src/main.ts", "src/polyfills.ts"]
 }
