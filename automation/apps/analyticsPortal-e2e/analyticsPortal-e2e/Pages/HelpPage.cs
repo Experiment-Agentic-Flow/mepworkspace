@@ -9,12 +9,8 @@ namespace analyticsPortal_e2e.Pages
 {
   public class HelpPage : BasePageModel
   {
-    private WebDriverManager _webDriverManager;
-    private WebDriverWait _webDriverWait;
-
     public HelpPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _webDriverManager = webDriverManager;
     }
 
     //   HELP page elements 
@@ -35,10 +31,6 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactInfoModalYoutube = By.CssSelector("a[href= 'https://www.youtube.com/c/TrimbleMEP']");
     private By _byContactInfoModalLinkedin = By.CssSelector("a[href= 'https://www.linkedin.com/showcase/trimble-mep']");
 
-    // By elements needed - MFG:  AnalyticsScoreOverview, ReleaseNotes, MyProfile, Subscriptions, About, TOS
-    // By elements needed - Internal:  CA Overview, Userguide-Distr, AnalyticsScoreOverview, ReleaseNotes-Mfg, ReleaseNotes-Ctr, ReleaseNotes-Distr
-    // By elements needed - Contractor: CA Overview
-
     private IWebElement contactInformationCardTitle => WebDriver.FindElement(_byContactInformationCardTitle);
     private IWebElement licensingCardTitle => WebDriver.FindElement(_byLicensingCardTitle);
     private IWebElement licensingButton => WebDriver.FindElement(_byContactInformationButton);
@@ -47,9 +39,6 @@ namespace analyticsPortal_e2e.Pages
     private IReadOnlyCollection<IWebElement> _allHelpPageTitles => WebDriver.FindElements(By.CssSelector("h3[id ^= 'help-']"));
     private IReadOnlyCollection<IWebElement> _allHelpTextDescriptions => WebDriver.FindElements(By.CssSelector("p[id ^= 'help-']"));
     private IReadOnlyCollection<IWebElement> _allContactInfoLinks => WebDriver.FindElements(_byContactInfoLinks);
-    //private IWebElement _contactInfoModal => WebDriver.FindElement(_byContactInfoModal);
-    //private IWebElement _contactInfoModalTitle => WebDriver.FindElement(_byContactInfoModalTitle);
-
 
     // Methods to access Elements"
     public void ClickContactInfoButton() => ActionsHelper.Click(_byContactInformationButton);
@@ -60,14 +49,10 @@ namespace analyticsPortal_e2e.Pages
     public List<string> GetAllTitles() => ActionsHelper.ReturnTexts(_allHelpPageTitles, _byMfgAllTitles);
     public List<string> GetAllTextDescriptions() => ActionsHelper.ReturnTexts(_allHelpTextDescriptions, _byMfgAllText);  // _byContactInfoLinks
     public List<string> GetAllContactInfoLinks() => ActionsHelper.ReturnTexts(_allContactInfoLinks, _byContactInfoLinks);
-    //public bool FindContactInfoTwitterLink() => ActionsHelper.DoesElementExist(_byContactInfoModalTwitter);
-    //public bool FindContactInfoFacebookLink() => ActionsHelper.DoesElementExist(_byContactInfoModalFacebook);
-    //public bool FindContactInfoYoutubeLink() => ActionsHelper.DoesElementExist(_byContactInfoModalYoutube);
-    //public bool FindContactInfoLinkedinLink() => ActionsHelper.DoesElementExist(_byContactInfoModalLinkedin);
-    public string FindContactInfoTwitterLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalTwitter, "href");
-    public string FindContactInfoFacebookLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalFacebook, "href");
-    public string FindContactInfoYoutubeLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalYoutube, "href");
-    public string FindContactInfoLinkedinLink2() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalLinkedin, "href");
+    public string FindContactInfoTwitterLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalTwitter, "href");
+    public string FindContactInfoFacebookLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalFacebook, "href");
+    public string FindContactInfoYoutubeLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalYoutube, "href");
+    public string FindContactInfoLinkedinLink() => ActionsHelper.ReturnAttributeValue(_byContactInfoModalLinkedin, "href");
     public string ContactInformationModalTitle() => ActionsHelper.ReturnText(_byContactInfoModalTitle);
     public bool ContactInformationModalisDisplayed() => ActionsHelper.IsElementDisplayed(_byContactInfoModal);
 
