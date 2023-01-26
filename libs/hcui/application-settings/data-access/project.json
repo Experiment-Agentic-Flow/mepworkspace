@@ -20,7 +20,7 @@
         "tsConfig": "libs/hcui/application-settings/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/application-settings/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-application-settings-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-application-settings-data-access"]
     }
   },
   "generators": {},

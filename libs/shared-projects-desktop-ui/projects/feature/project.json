@@ -1,4 +1,5 @@
 {
+  "name": "shared-projects-desktop-ui-projects-feature",
   "projectType": "library",
   "sourceRoot": "libs/shared-projects-desktop-ui/projects/feature/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "karmaConfig": "libs/shared-projects-desktop-ui/projects/feature/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/shared-projects-desktop-ui-projects-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-projects-desktop-ui-projects-feature"]
     }
   },
   "generators": {

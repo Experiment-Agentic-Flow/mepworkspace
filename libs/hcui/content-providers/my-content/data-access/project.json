@@ -1,4 +1,5 @@
 {
+  "name": "hcui-content-providers-my-content-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-providers/my-content/data-access/src",
   "prefix": "mep",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/hcui/content-providers/my-content/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-providers/my-content/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-content-providers-my-content-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-content-providers-my-content-data-access"]
     }
   },
   "generators": {

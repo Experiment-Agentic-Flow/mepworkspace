@@ -17,7 +17,7 @@
         "tsConfig": "libs/data-models/estimate-models/tsconfig.spec.json",
         "karmaConfig": "libs/data-models/estimate-models/karma.conf.js"
       },
-      "outputs": ["testreports/estimate-models"]
+      "outputs": ["{workspaceRoot}/testreports/estimate-models"]
     }
   },
   "generators": {
