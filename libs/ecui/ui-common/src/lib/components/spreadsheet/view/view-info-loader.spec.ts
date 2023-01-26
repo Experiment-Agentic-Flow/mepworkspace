@@ -152,5 +152,11 @@ describe('ViewInfoLoader', () => {
         spyOn(stub, 'delete').and.returnValue(throwError('error') as any);
         subject.deleteViewInfo(tv);
     });
+
+    it('should save Reprice Estimate Items Selections',()=>{
+        let spy = spyOn(TestBed.inject(UserAppSettingManager), "setSettingByKeys");
+        subject.saveRepriceEstimateItemsSelections(["id"]);
+        expect(spy).toHaveBeenCalled();
+    })
     // Other tests are covered elsewhere
 });
