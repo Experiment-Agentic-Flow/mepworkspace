@@ -18,8 +18,8 @@ export class OrdersEffects {
       ofType(OrdersActions.createOrders),
       switchMap((action) => {
         return this.orderService.createOrders(action.createOrdersRequest).pipe(
-          map((orderIds) => {
-            return OrdersActions.createOrdersSuccess({ orderIds: orderIds });
+          map((action) => {
+            return OrdersActions.createOrdersSuccess({ orderIds: action.orderIds });
           }),
           catchError(() => {
             return of(OrdersActions.createOrdersFailure());

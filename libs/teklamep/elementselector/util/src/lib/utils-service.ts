@@ -64,13 +64,11 @@ export class UtilsService {
     if (!productLine || !fitting) {
       return of({ components, selectableItems: {} });
     }
-
     if (
-      !productLine.toLocaleLowerCase().includes(this.unspecifiedPLS) &&
-      fitting.toLocaleLowerCase() === ductName.toLocaleLowerCase() &&
+      fitting.toLocaleLowerCase().includes(ductName.toLocaleLowerCase()) &&
       shape.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
     ) {
-      fitting = ductRoundName;
+      fitting = productLine.toLocaleLowerCase().includes(this.unspecifiedPLS) ? ductName : ductRoundName;
     }
 
     this.stabiCategory =

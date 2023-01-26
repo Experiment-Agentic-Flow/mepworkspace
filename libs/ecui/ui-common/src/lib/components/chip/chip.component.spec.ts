@@ -26,7 +26,7 @@ describe(`Filter ${ChipComponent.name}`, () => {
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ]
     }).compileComponents();
   });

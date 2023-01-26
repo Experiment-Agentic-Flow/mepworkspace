@@ -25,7 +25,7 @@ describe('BomListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         RouterTestingModule.withRoutes([{ path: 'bom', component: MockComponent(BomComponent) }]),
       ],
       declarations: [BomListComponent, MockComponent(MepBreadcrumbComponent), MockComponent(BomListGridComponent)],
