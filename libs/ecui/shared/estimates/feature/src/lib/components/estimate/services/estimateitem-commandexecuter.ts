@@ -35,6 +35,7 @@ import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from "./estimateitem-commandnames";
 import { StateService } from '../../../application-services/state.service';
+import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -48,6 +49,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       public undoRedoStack: UndoRedoStack,
       public snackbarService: SnackbarService,
       public translation: TranslocoService,
+      public viewInfoLoader: ViewInfoLoader,
       modalAdapters: ModalAdapter[],
       itemService: CostLibraryItemService,
       costTypeService: CosttypeService,
@@ -121,7 +123,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       return false;
     }
 
-    private processChangedEstimateItem(
+    processChangedEstimateItem(
       estimateItemThatWasEdited: EstimateItem,
       estimateItemBeforeEditing: EstimateItem,
       changeMethod: ChangeMethod
@@ -377,19 +379,16 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       }
     }
     setUserAppData(fieldNames: string[]) {
-      if (!this.userAppData.value)
-        this.userAppData.value = { } as UserDataModelValue;
-
-      this.userAppData.value.repriceEstimateItemsSelections = fieldNames;
-      this.stateService.saveUserSettings(this.userAppData.toDto());
+      let repriceEstimateItemsSelections = fieldNames;
+      this.viewInfoLoader.saveRepriceEstimateItemsSelections(repriceEstimateItemsSelections);
     }
 
     getUserAppData(data: { repriceMode: RepriceMode, selectedFields: string[] }) {
       this.stateService.userSettings$.subscribe((userAppDataDto) => {
         if (userAppDataDto) {
           this.userAppData.loadFromDto(userAppDataDto);
-          if (this.userAppData.value?.repriceEstimateItemsSelections) {
-            data.selectedFields = this.userAppData.value.repriceEstimateItemsSelections;
+          if (this.userAppData.value?.settings?.Views?.repriceEstimateItemsSelections) {
+            data.selectedFields = this.userAppData.value.settings.Views.repriceEstimateItemsSelections;
           }
         }
       });

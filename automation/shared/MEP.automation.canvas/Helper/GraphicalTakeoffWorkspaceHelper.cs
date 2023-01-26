@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -30,8 +31,17 @@ namespace MEP.automation.graphicalTakeoff.Helper
       if (scale != null)
       {
         _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
-        _graphicalTakeoffWorkspacePage.ClickSpecificScaleInWorkspaceDropdown(scale);
+        if (scale == "1/32\" = 1'")
+        {
+          _graphicalTakeoffWorkspacePage.ClickCustomWorkspaceImperialScale();
+        }
+        else
+        {
+          _graphicalTakeoffWorkspacePage.ClickCustomWorkspaceMetricScale();
+        }
       }
+      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCreateWorkspaceSaveButton();
+      Thread.Sleep(500); // temporary solution until the select the workspace name from modal is removed.
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceSaveButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
     }
@@ -41,6 +51,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCreateWorkspaceModal();
       _graphicalTakeoffWorkspacePage.ClickCreateWorkspaceScaleDropdown();
       _actionsHelper.PressDownArrowKey();
+      _actionsHelper.PressPageDownKey();
       _actionsHelper.PressPageDownKey();
       _actionsHelper.PressPageDownKey();
       _graphicalTakeoffWorkspacePage.ClickCalibratedScaleInDropdown("Calibrated");

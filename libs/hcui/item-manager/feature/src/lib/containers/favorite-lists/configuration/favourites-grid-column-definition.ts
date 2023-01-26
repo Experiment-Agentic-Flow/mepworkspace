@@ -17,7 +17,7 @@ export class FavouritesGridColumnDefinition {
 
   industry = createColumnOptions({
     dataField: 'industry',
-    caption: this.translocoService.translate('itemManager.industry'),
+    caption: this.translocoService.translate('itemManagerFeature.itemManager.industry'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width:"50%"

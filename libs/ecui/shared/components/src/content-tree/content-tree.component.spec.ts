@@ -6,11 +6,11 @@ describe('ContentTreeComponent', () => {
   let component: ContentTreeComponent;
   let fixture: ComponentFixture<ContentTreeComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ContentTreeComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ContentTreeComponent);

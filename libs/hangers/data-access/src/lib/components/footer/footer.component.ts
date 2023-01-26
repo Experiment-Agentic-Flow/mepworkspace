@@ -4,7 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
 import {
   getDistributionPreferences,

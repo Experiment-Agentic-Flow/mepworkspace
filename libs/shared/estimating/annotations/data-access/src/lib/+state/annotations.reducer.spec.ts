@@ -10,9 +10,11 @@ import {
   UnlinkTakeoffId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
+  MeasurementReportRequest,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -204,6 +206,15 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
+    });
+  });
+
+  describe('updateCurrentAdderOrElevationValue', () => {
+    it('should set the current adder or elevation value being used in the current estimate', () => {
+      const action = annotationsActions.updateCurrentAdderOrElevationValue(57.89);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.currentAdderOrElevationValue).toEqual(57.89);
     });
   });
 
@@ -508,7 +519,39 @@ describe('Annotations Reducer', () => {
       expect(found.annotations[1].height).toEqual(4242);
     });
 
-    it('should update annotationsSaved', () => {
+    it('should update annotationsSaved with replaced group', () => {
+      spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess({
+        id: 'test-groupId',
+        estimateLineItemId: 'test-takeoffId',
+      } as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(
+        {
+          ...initialState,
+          annotationGroups: [
+            {
+              id: 'test-groupId',
+              estimateLineItemId: null,
+            } as AnnotationGroup,
+          ],
+        },
+        action
+      );
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId'],
+        replacedAnnotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: null,
+          } as AnnotationGroup,
+        ],
+        correlationId: 'new-guid',
+      });
+    });
+
+    it('should update annotationsSaved without replaced group', () => {
       spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
       const mockNewAnnotationGroup = {
         id: 'test-groupId',
@@ -519,6 +562,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -863,6 +907,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'deleted-group-id',
+            estimateLineItemId: 'deleted-takeoff-id',
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -870,6 +915,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group1-id',
+            estimateLineItemId: 'saved-takeoff1-id',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -877,6 +923,7 @@ describe('Annotations Reducer', () => {
         {
           annotationGroup: {
             id: 'saved-group2-id',
+            estimateLineItemId: 'saved-takeoff2-id',
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -884,10 +931,31 @@ describe('Annotations Reducer', () => {
       ] as AnnotationGroupSaveObject[];
 
       const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjects);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const result: AnnotationsState = annotationsReducer(
+        {
+          ...initialState,
+          annotationGroups: [
+            {
+              id: 'deleted-takeoff-id',
+              estimateLineItemId: null,
+            },
+            {
+              id: 'saved-group1-id',
+              estimateLineItemId: null,
+            },
+          ] as AnnotationGroup[],
+        },
+        action
+      );
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        replacedAnnotationGroups: [
+          {
+            id: 'saved-group1-id',
+            estimateLineItemId: null,
+          },
+        ] as AnnotationGroup[],
         correlationId: 'new-guid',
       });
     });
@@ -1106,6 +1174,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -1324,6 +1393,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['saved-group1-id', 'saved-group2-id'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -1375,6 +1445,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
+        replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
     });
@@ -1552,7 +1623,7 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             top: 25,
             left: 274,
-            linkedView: {viewport: {a: 1.5, b: 0,c: 0, d: 1.5, tx: 259.43, ty: -1456.78}},
+            linkedView: { viewport: { a: 1.5, b: 0, c: 0, d: 1.5, tx: 259.43, ty: -1456.78 } },
           },
         ],
         drawingId: '222',
@@ -1578,20 +1649,20 @@ describe('Annotations Reducer', () => {
                 groupId: 'g1',
                 top: 967,
                 left: 412,
-                linkedView: {viewport: {a: 1,b: 0,c: 0,d: 1,tx: 100,ty: -75}},
+                linkedView: { viewport: { a: 1, b: 0, c: 0, d: 1, tx: 100, ty: -75 } },
               },
             ],
           },
         ],
       };
 
-      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView,mockedLinkedViewPartner]);
+      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView, mockedLinkedViewPartner]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[0]).toEqual(mockedLinkedView);
-      expect(result.annotationGroups[1]).toEqual(mockedLinkedViewPartner);    
+      expect(result.annotationGroups[1]).toEqual(mockedLinkedViewPartner);
     });
 
     it('should replace the existing linked view but not its partner if partner is not on teh same drawing', () => {
@@ -1614,7 +1685,7 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             top: 25,
             left: 274,
-            linkedView: {viewport: {a: 1.5, b: 0,c: 0, d: 1.5, tx: 259.43, ty: -1456.78}},
+            linkedView: { viewport: { a: 1.5, b: 0, c: 0, d: 1.5, tx: 259.43, ty: -1456.78 } },
           },
         ],
         drawingId: '222',
@@ -1633,12 +1704,12 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView,mockedLinkedViewPartner]);
+      const action = annotationsActions.updateLinkedViewAnnotationSuccess([mockedLinkedView, mockedLinkedViewPartner]);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
-      expect(result.annotationGroups[0]).toEqual(mockedLinkedView);  
+      expect(result.annotationGroups[0]).toEqual(mockedLinkedView);
     });
   });
 
@@ -1744,28 +1815,6 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.clearSelectedAnnotationIds();
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result.selectedAnnotationIds).toEqual([]);
-    });
-  });
-
-  describe('multiPageRunProperties', () => {
-    it('loadMultiPageRunProperties should set isMultiPageRunPropertiesLoading as true', () => {
-      const action = annotationsActions.loadMultiPageRunProperties('estimate-id', 'multi-page-id-1');
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isMultiPageRunPropertiesLoading).toBeTruthy();
-    });
-
-    it('loadMultiPageRunPropertiesSuccess should set multiPageRunProperties & isMultiPageRunPropertiesLoading as false', () => {
-      const action = annotationsActions.loadMultiPageRunPropertiesSuccess(<any>{ multiPageId: 'multi-page-id-1' });
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.multiPageRunProperties).toEqual(<any>{ multiPageId: 'multi-page-id-1' });
-      expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
-    });
-
-    it('loadMultiPageRunPropertiesError should set multiPageRunProperties as null & isMultiPageRunPropertiesLoading as false', () => {
-      const action = annotationsActions.loadMultiPageRunPropertiesError();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.multiPageRunProperties).toBeNull();
-      expect(result.isMultiPageRunPropertiesLoading).toBeFalsy();
     });
   });
 
@@ -2262,5 +2311,29 @@ describe('Annotations Reducer', () => {
     const action = annotationsActions.toggleEstimatingFilters(false);
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isEstimatingFilteringEnabled).toBe(false);
+  });
+
+  it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
+    const measurementReportRequestObject: MeasurementReportRequest = {
+      estimateId: '1234',
+      drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
+      layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"}
+    };
+
+    const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(true);
+  });
+
+  it('getMeasurementReportDataError should set isMeasurementReportInProgress to false', () => {
+    const action = annotationsActions.getMeasurementReportDataError();
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(false);
+  });
+
+  it('getMeasurementReportDataSuccess should set isMeasurementReportInProgress to false', () => {
+    const action = annotationsActions.getMeasurementReportDataSuccess('fileName');
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isMeasurementReportInProgress).toBe(false);
   });
 });

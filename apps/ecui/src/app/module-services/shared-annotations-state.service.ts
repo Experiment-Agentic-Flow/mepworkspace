@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
@@ -7,8 +7,8 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -22,6 +22,7 @@ import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -33,6 +34,7 @@ export class SharedAnnotationStateService extends StateService {
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
+  selectedEstimate$: Observable<MEPEstimateDto>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>;
@@ -42,6 +44,7 @@ export class SharedAnnotationStateService extends StateService {
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
+  featureSaveOverlays$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
@@ -59,6 +62,8 @@ export class SharedAnnotationStateService extends StateService {
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
+  currentAdderOrElevationValue$: Observable<any>;
+  drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -70,8 +75,8 @@ export class SharedAnnotationStateService extends StateService {
   setSelectedSearchId(searchId: string) {
     this.autocountFacade.setSelectedSearchId(searchId);
   }
-  updateSelectedMatches(selectedMatches: SelectedMatch[]) {
-    this.autocountFacade.updateSelectedMatches(selectedMatches);
+  updateSelectedMatches(matchSelections: MatchSelection[]) {
+    this.autocountFacade.updateSelectedMatches(matchSelections);
   }
   updateCounts(drawingUrl: string, counts: Count[]) {
     this.autocountFacade.updateCounts(drawingUrl, counts);
@@ -90,7 +95,8 @@ export class SharedAnnotationStateService extends StateService {
     private autocountFacade: AutocountFacade,
     private viewsFacade: ViewsFacade,
     private drawingService: DrawingsService,
-    private canvasStyleMapper: CanvasStyleMapper
+    private canvasStyleMapper: CanvasStyleMapper,
+    private annotationsFacade: AnnotationsFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -105,8 +111,10 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+    this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
@@ -129,6 +137,9 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
+    this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SaveOverlays || environmentFeatures.styles)
     );
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
@@ -211,5 +222,13 @@ export class SharedAnnotationStateService extends StateService {
 
   renameDrawing(drawingId: string, newName: string, oldName: string) {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
+  }
+
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+    this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  setDrawingsListFilterText(filteredText: string) {
+    this.drawingsFacade.setDrawingsListFilterText(filteredText);
   }
 }

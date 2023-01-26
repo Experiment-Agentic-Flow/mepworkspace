@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { of, ReplaySubject, throwError } from 'rxjs';
-import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SharedProjectsDesktopUiProjectsEffects } from './projects.effects';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 

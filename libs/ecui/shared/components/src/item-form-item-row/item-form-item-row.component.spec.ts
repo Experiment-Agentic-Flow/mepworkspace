@@ -1,12 +1,11 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 import { Store } from '@ngrx/store';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
@@ -40,7 +39,6 @@ import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
@@ -51,13 +49,12 @@ describe(ItemFormItemRowComponent.name, () => {
   let addSpy;
   let updateSpy;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const createComponentStub = <any>{};
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [ItemFormItemRowComponent],
       imports: [
-        MatIconModule,
         FormsModule,
         UiCommonModule,
         HttpClientTestingModule,
@@ -71,9 +68,9 @@ describe(ItemFormItemRowComponent.name, () => {
         { provide: Store },
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
-      ]
+      ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemFormItemRowComponent);
@@ -102,10 +99,9 @@ describe(ItemFormItemRowComponent.name, () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      crews: [],            
       formulas: formulas,
       units: units
-    };
+    } as ItemRowCollections;
 
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
@@ -230,6 +226,17 @@ describe(ItemFormItemRowComponent.name, () => {
 
     fieldName = nameof<Item>('formulaId');
     // logic.dataChanged will try to save the data
+    fixture.detectChanges();
+
+    component.dataEntryLogics.forEach(logic => {
+      if (logic.dataEntryInfo.fieldName === fieldName) {
+        const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
+        const newValue = logic.textInputLogic === undefined ? '' : logic.textInputLogic.value + '1'; // change the existing value
+        logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
+      }
+    });
+
+    fieldName = nameof<Item>('keyQuantityType');
     fixture.detectChanges();
 
     component.dataEntryLogics.forEach(logic => {
@@ -564,15 +571,38 @@ describe(ItemFormItemRowComponent.name, () => {
       align: 'left',
       width: '19%',
       dataEntryMode: DataEntryMode.ComboBox,
+      required: true,
+      nonEditable: false
+    };
+
+    const columnInfo4 = {
+      fieldDisplayName: 'keyQuantityType',
+      fieldName: 'keyQuantityType',
+      dataType: DataType.String,
+      format: '',
+      align: 'left',
+      width: '19%',
       rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength),
       required: true,
-      nonEditable: true
+      nonEditable: false
     };
-    component.columnInfos.push(columnInfo3);
+    component.columnInfos.push(columnInfo4);
 
     component.itemRow.collections.formulas = undefined;
+
+    const keyQuantityType = new KeyQuantityType();
+    keyQuantityType.id = '1';
+    keyQuantityType.name = 'abc';
+    component.itemRow.collections.keyQuantityTypes = [keyQuantityType];
+    
+    component.itemRow.item.keyQuantityType = '5';
     component.initFromInputs();
     expect(component.dataEntryLogics[0].showPlaceHolders).toBe(true);
+    fixture.detectChanges();
+
+    component.itemRow.item.keyQuantityType = '1';
+    component.initFromInputs();
+    fixture.detectChanges();
   });
 
   it('costType Selected Ids', () => {
@@ -628,8 +658,8 @@ describe(ItemFormItemRowComponent.name, () => {
     const costItem = new CostItem();
     costItem.unit = 'sqft';
     costItem.costType = new CostType();
+    costItem.unitCost = 0;
 
-    component.itemRow.item.costItemsByCode = {"labor": costItem}
     component['valueChanged']('1', 'costItemsByCode.labor.unit', DataType.String, 'cm');
 
   });
@@ -725,4 +755,3 @@ describe(ItemFormItemRowComponent.name, () => {
   });
 
 });
-

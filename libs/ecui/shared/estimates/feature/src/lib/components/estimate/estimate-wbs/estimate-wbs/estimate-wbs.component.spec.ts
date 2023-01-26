@@ -6,7 +6,6 @@ import { TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -25,7 +24,7 @@ describe('EstimateWbsComponent', () => {
   let fixture: ComponentFixture<EstimateWbsComponent>;
   let estimate: Estimate;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -44,10 +43,9 @@ describe('EstimateWbsComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
@@ -67,7 +65,7 @@ describe('EstimateWbsComponent', () => {
         { provide: EstimateTotalsService }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsComponent);

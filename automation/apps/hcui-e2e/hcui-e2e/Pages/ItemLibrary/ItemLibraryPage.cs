@@ -78,24 +78,24 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_itemListNameDisplayed, _byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
 
-    public void WaitForAddButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byAddButton);
+    public void WaitForAddButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_byAddButton);
 
-    public void WaitForAddButtonToBeVisible() => ActionsHelper.IsElementVisible(_byAddButton);
+    public void WaitForAddButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddButton);
 
-    public void WaitForAddNewButtonToBeVisible() => ActionsHelper.IsElementVisible(_byAddNewButton, Times.ONE_SECOND);
+    public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddNewButton);
 
-    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
+    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
 
-    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigOrangerSpinner);
+    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
 
-    public void WaitForDeleteButtonToBeInvisible() => ActionsHelper.IsElementInvisible(_byDeleteButton, Times.ONE_SECOND);
+    public void WaitForDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byDeleteButton);
 
-    public void WaitForSpinnerIconToBeInvisible() => ActionsHelper.IsElementInvisible(_bySpinner);
+    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
 
-    public void WaitForTinyBlueSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byTinyBlueSpinner);
+    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
-    public void WaitForYesDeleteButtonToBeEnabled() => ActionsHelper.IsElementEnabled(_yesDeleteButton);
+    public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
 
-    public void WaitForYesDeleteButtonToBeInvisible() => ActionsHelper.IsElementInvisible(_byYesDeleteButton, Times.ONE_SECOND);
+    public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
   }
 }

@@ -9,7 +9,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderViewModel, 
+  OrderViewModel,
   ResolutionEnum} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
@@ -17,7 +17,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
   order$ = this.store.select(OrdersSelectors.getOrder);
-  orders$ = this.store.select(OrdersSelectors.getOrders);
+  orderSummaries$ = this.store.select(OrdersSelectors.getOrderSummaries);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
@@ -56,12 +56,12 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
 
-  saveOrder(order: OrderViewModel) {
-    this.store.dispatch(OrdersActions.saveOrder({ order }));
+  saveOrder() {
+    this.store.dispatch(OrdersActions.saveOrder());
   }
 
-  sendOrder(order: OrderViewModel, emailRequest: OrderEmailRequestModel) {
-    this.store.dispatch(OrdersActions.sendOrder({order, emailRequest}));
+  sendOrder(emailRequest: OrderEmailRequestModel) {
+    this.store.dispatch(OrdersActions.sendOrder({emailRequest}));
   }
 
   refreshStatus() {
@@ -80,12 +80,12 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
   }
 
-  loadOrders() {
-    this.store.dispatch(OrdersActions.loadOrders());
+  loadOrderSummaries(pageNumber = 1, pageSize= 100) {
+    this.store.dispatch(OrdersActions.loadOrderSummaries({ pageNumber, pageSize }));
   }
 
-  loadOrdersByProjectId(projectId: string) {
-    this.store.dispatch(OrdersActions.loadOrdersByProjectId({ projectId }));
+  loadOrderSummariesByProjectId(projectId = '', pageNumber = 1, pageSize = 100) {
+    this.store.dispatch(OrdersActions.loadOrderSummariesByProjectId({ projectId, pageNumber, pageSize }));
   }
 
   loadOrdersByOrderIds(orderIds: string[]) {
@@ -94,5 +94,9 @@ export class OrdersFacade {
 
   confirmOrderSuccess() {
     this.store.dispatch(OrdersActions.confirmOrderSuccess());
+  }
+
+  orderDetailsChanged(order: OrderViewModel) {
+    this.store.dispatch(OrdersActions.orderDetailsChanged({ order }));
   }
 }

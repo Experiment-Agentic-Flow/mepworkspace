@@ -1,5 +1,4 @@
 {
-  "name": "hcui-wbs-feature",
   "projectType": "library",
   "sourceRoot": "libs/hcui/wbs/feature/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/hcui/wbs/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/wbs/feature/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-wbs-feature"]
+      "outputs": ["testreports/hcui-wbs-feature"]
     }
   },
   "generators": {

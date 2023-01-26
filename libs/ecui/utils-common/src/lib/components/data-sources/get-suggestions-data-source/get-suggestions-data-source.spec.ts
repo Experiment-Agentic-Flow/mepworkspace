@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from "@angular/core";
 import { TextInputValidatorBase } from "../../directives/text-input/text-input-validator-base";
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -16,12 +15,12 @@ describe('GetSuggestionsDataSourceComponent', () => {
   let component: GetSuggestionsDataSourceComponent;
   let fixture: ComponentFixture<GetSuggestionsDataSourceComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [SimpleTextInputWithAutoSuggestOptionsComponent,GetSuggestionsDataSourceComponent,SelectedItemDataSourceComponent,KeysDownDirective],
-      imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
-  }));
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(GetSuggestionsDataSourceComponent);

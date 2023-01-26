@@ -1,30 +1,20 @@
 import { Component, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 import { TabComponent, TabsComponent } from './tabs.component';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 describe(TabsComponent.name, () => {
   let comp: TabsComponent;
   let fixture: ComponentFixture<TabsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [TabComponent, TabsComponent],
-      imports: [MatIconModule]
-    }).overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
-  }));
+      imports: []
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TabsComponent);
@@ -126,7 +116,7 @@ describe(TabsComponent.name, () => {
   selector: 'test-tabs',
   template: `
     <twn-tabs tabWidth="250px" linePadding="2px">
-      <twn-tab id="tab1" tabTitle="Tab1" icon="common:costtypes">
+      <twn-tab id="tab1" tabTitle="Tab1" icon="common-cost-types.svg">
         <input type="text" id="input1"/>
         <input type="text" id="input2"/>
       </twn-tab>
@@ -141,12 +131,12 @@ describe(TestTabsComponent.name, () => {
   let comp: TestTabsComponent;
   let fixture: ComponentFixture<TestTabsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [TestTabsComponent, TabComponent, TabsComponent],
-      imports: [MatIconModule]
-    });
-  }));
+      imports: []
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TestTabsComponent);

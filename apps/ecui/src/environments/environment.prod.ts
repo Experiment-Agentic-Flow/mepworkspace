@@ -13,9 +13,7 @@ export const environment = {
   consumerKey: 'e3e67240-f964-42fd-8121-f3937a426ac0',
   productId: '16045d19-774b-472d-b029-aa5492dc0212',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  logoutRedirectUrl: '&post_logout_redirect_uri=',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  refreshAuthenticationURI: 'https://services.trimbleplatform.com/authentications/v3/Authentication/refresh/',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   licenseURI: 'https://services.trimbleplatform.com/licenses/V3',
   takeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/takeoff',
@@ -25,7 +23,7 @@ export const environment = {
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
   laborEquipDatabasesURI: 'https://services.trimbleplatform.com/ratestable',
-  laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable',
+  //laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable',
   unitURI: 'https://services.trimbleplatform.com/units',
   wbsURI: 'https://services.trimbleplatform.com/workbreakdowns',
   formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
@@ -61,6 +59,7 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
+  measurementReportURI: 'https://services.trimbleplatform.com/measurementreports',
   get estimateDataURI() {
     return 'https://services.trimbleplatform.com/estimatedata/estimate';
   },
@@ -74,8 +73,6 @@ export const environment = {
   autocountURI: 'https://services.trimbleplatform.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
-  coreFeature: 'FEA-SUB-EST-GC-BASE',
-  licenseType: 'EmsNamed',
   useWijmo: true,
   wijmoLIC:
     'trimble|estimationconstruct.trimble.com,945544433573373#B0vBXRyRzdLJ6N45GMKJFRPFzRK5EZ7d7Qnd7YuFFRndVb9xWS9NTdilETKVHWhZ5aIhnZylUexFmQPF4RThjUBhEax3WZX5EbXJ4YQJkUiVlYLxkZvcVbkdlZqVXVCp4QRNzR6VkMQtmUyEDbYZHSnl5dxpmS53WZEh4YnhGMIpkNMFDcqJjcRR7b6ZncVtGVtJXVERHRzYnd4BzaLh7MUZVOHdWdSV6Zy84SUxWOohUWrQzYE3kZzEmYvMTRLlET9ATN7V6Yw3UUGZmUiJTSKlFM5tmN8Q4TNtyQrl6c5kTQI9mULhla7FXUyg7cMtyVt34V8klQVZ7attEdR5kW0BlTiojITJCLiQURyQjQwgTNiojIIJCL9EjMyIDOzcTO0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiIwQzNyYDMggTMwETMyAjMiojI4J7QiwiIt36YuUGbi5WayRnL4NWdyR7cu36Yu3Wa4FWbpR7clxSZsJWbpJHdiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLiMzNzMzN5MzM4QDN5UDN9IiOiQWSiwSfdtlOicGbmJCLiIjdxIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TP73SZ8dkcI5EZwxWdVlWQDh6VqJFa4hDNi3CUIVFclNXW7EzTYRXZxNmUu96bDhEOlR7NZJ5LPFTSjR6L0VlSvF7R64UWC3CWVdXS82SY8RnTZNXc',
@@ -125,6 +122,7 @@ export const environment = {
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
+    renderPDFOnCanvas: false,
   },
 };
 

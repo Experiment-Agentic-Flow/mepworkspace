@@ -7,7 +7,7 @@
     <div class="col" style="margin-right: 40px">
       <section-header>
         <!-- Title -->
-        <div *ngIf=" ! (breadcrumbItems && breadcrumbItems.length)" id="{{id + '-section-title'}}" class="section-title">{{ tableTitle | uppercase }}</div>
+        <div *ngIf=" ! (breadcrumbItems && breadcrumbItems.length)" id="{{id + '-section-title'}}" class="section-title">{{tableTitle}}</div>
         <breadcrumb *ngIf="(breadcrumbItems && breadcrumbItems.length)" class="section-title" [items]="breadcrumbItems"></breadcrumb>        
         <!-- Action buttons -->
 
@@ -69,7 +69,7 @@
           <bs-dropdown
             id="bsdropdown"
             height="dropdownButtonHeight"
-            icon="wizard:chevrondown"
+            icon="wizard-chevron-down.svg"
             [isSvgIcon]="true" 
             [text]="buttonText"
             [toolTipTextForButton]="buttonText"
@@ -84,17 +84,7 @@
       </section-header>
     </div>
   </div>
-  <div *ngIf="emptyStateData">
-    <twineworkspace-empty-state 
-        id="{{id + '-noitems'}}"
-        [icon]="emptyStateData.icon ? emptyStateData.icon : 'empty-cl-item-asm.svg'"
-        [iconWidth]="'154px'"
-        [isHorizontal]="emptyStateData.isHorizontal"
-        [title]="emptyStateData.title"
-        [innerHtml]="emptyStateData.innerHtml">
-    </twineworkspace-empty-state>
-  </div>      
-  <div *ngIf=" ! emptyStateData" class="row table-style" (click)="onClickTableDiv($event)" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
+  <div class="row table-style" (click)="onClickTableDiv($event)" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
     <!--This makes v-scroll visiable: [ngStyle]="{'height': fullSize ? '100%' : '' }"-->
     <table class="table" style="width: 100%; height: 100%;">
       <thead>
@@ -147,17 +137,17 @@
           cdkDrag
 
           [cdkDragDisabled]="!isDraggable(rowIndex)"
-          class="useEllipses"
+          class="ellipses"
           cdkDragLockAxis="y"
-          (click)="onRowClick($event, row)"
-          (dblclick)="onDoubleClick($event, row)"
+          (click)="onRowClick($event, row, rowIndex)"
+          (dblclick)="onDoubleClick($event, row, rowIndex)"
           (keyup)="onRowKeyUp($event, row)"
-          (keydown)="onRowKeyDown($event, row)" 
+          (keydown)="onRowKeyDown($event, row,rowIndex)" 
           (keypress)="onKeyPress($event)"
         >
         <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
           <div *ngIf="isDraggable(rowIndex)">
-            <mat-icon [svgIcon]="'common:drag'" style="color: #6A6E79;"></mat-icon>           
+            <img src="assets/images/drag.svg" style="color: #6A6E79;"/>           
           </div>
         </td>
         <td *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}">
@@ -203,7 +193,7 @@
                 [escapeKeyReverts]="true"
                 [restoreFocusOnError]="false"
                 [inheritBackground]="false"
-                [simulateNextInputControlOnEnter]="false"
+                [simulateNextInputControlOnEnter]="simulateNextInputControlOnEnter"
                 [isBubbleErrorToolTip]="true"
                 (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
                 (focus)="textInputFocus(rowIndex, columnIndex)"
@@ -234,31 +224,37 @@
         </tr>
         <!-- Empty table -->
         <tr *ngIf="columnHeadersLogic.rows.length <= 0" class="empty-row" style="color: #212529;">
-          <td class="empty-icon" [ngStyle]="{ 'padding-bottom': fullSize ? '150px' : '0px' }">
-            <mat-icon
-              *ngIf="!rightIconIsMaterial"
-              inline="true"
-              [svgIcon]="leftIcon"
-              attr.aria-label="Icon"
-              class="empty-mat-icon"
-              inline="true"
-            ></mat-icon>
-            <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" style="color: #BBBAC0; line-height: 0px">
-              <i [ngClass]="'ticons ticons-' + leftIcon" [style.font-size]="iconSize"></i>
-            </div>
-          </td>
-          <td class="empty-message" [ngClass]="fullSize ? 'empty-text-width' : ''">
-            <tr class="empty-table-title">
-              {{
-                emptyTableTitle
-              }}
-            </tr>
-            <tr class="section-message">
-              {{
-                emptyTableMessage
-              }}
-            </tr>
-          </td>
+          <ng-container *ngIf="emptyStateData"> <!-- && emptyStateData.useEmptyStateComponent"> -->
+            <twineworkspace-empty-state  
+              id="{{id + '-noitems'}}"
+              [icon]="emptyStateData.icon ? emptyStateData.icon : 'common-empty-state-item.svg'"
+              [iconWidth]="emptyStateData.iconWidth"
+              [isHorizontal]="emptyStateData.isHorizontal"
+              [title]="emptyStateData.title"
+              [innerHtml]="emptyStateData.innerHtml">
+            </twineworkspace-empty-state>
+          </ng-container>          
+          <!-- <ng-container *ngIf="emptyStateData && ! emptyStateData.useEmptyStateComponent">
+            <td class="empty-icon" [ngStyle]="{ 'padding-bottom': fullSize ? '150px' : '0px' }">
+              <img
+                src="{{'../assets/images/' + emptyStateData.icon }}"
+                attr.aria-label="Icon"
+                class="empty-mat-icon"
+                inline="true"
+              />
+            </td>
+            <td class="empty-message" [ngClass]="fullSize ? 'empty-text-width' : ''">
+              <tr class="empty-table-title">
+                {{
+                  emptyStateData.title
+                }}
+              </tr>
+              <tr class="section-message">
+                <div *ngIf="emptyStateData.innerText">{{emptyStateData.innerText}}</div>
+                <div *ngIf="emptyStateData.innerHtml" [innerHtml]="emptyStateData.innerHtml"></div>
+              </tr>
+            </td>
+          </ng-container>           -->
         </tr>
       </tbody>
     </table>

@@ -40,13 +40,14 @@ import { NotificationsComponent } from './notifications/notifications.component'
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { PopoverModule } from 'ngx-bootstrap/popover';
-import { ProfileComponent } from './home/components/profile/profile.component';
+import { ProfileComponent } from './shared/profile/profile.component';
 import { ProgressbarModule } from 'ngx-bootstrap/progressbar';
 import { RatingModule } from 'ngx-bootstrap/rating';
 import { ReportsComponent } from './reports/reports.component';
 import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/util';
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
+import { SuccessMessageComponent } from './shared/success-message/success-message.component';
 import { SubscriptionsComponent } from './home/components/subscriptions/subscriptions.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { TermsComponent } from './home/components/terms/terms.component';
@@ -73,7 +74,7 @@ import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.comp
 import { ErrorComponent } from './shared/error/error.component';
 import { TermsOfServiceComponent } from './shared/terms-of-service/terms-of-service.component';
 import { SubscriptionShellComponent } from './home/components/subscriptions/subscription-shell/subscription-shell.component';
-import { ChooseCompanyComponent } from './reports/components/choose-company/choose-company.component';
+import { ChooseCompanyComponent } from './shared/profile/choose-company/choose-company.component';
 import { ContactsComponent } from './contacts/contacts.component';
 import { ContactDetailComponent } from './contacts/components/contact-detail/contact-detail.component';
 // eslint-disable-next-line max-len
@@ -93,6 +94,7 @@ import { AlertSetupComponent } from './alerts/alert-setup/alert-setup.component'
 import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-report.component';
 import { ForecastComponent } from './forecast/forecast.component';
 import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
+import { ForecastReportComponent } from './forecast/report/forecast-report.component';
 
 @NgModule({
   declarations: [
@@ -107,6 +109,7 @@ import { ForecastSelectionComponent } from './forecast/selection/forecast-select
     ProfileComponent,
     ReportsComponent,
     SpinnerComponent,
+    SuccessMessageComponent,
     SubscriptionsComponent,
     TermsComponent,
     UnauthenticatedHeaderComponent,
@@ -139,7 +142,8 @@ import { ForecastSelectionComponent } from './forecast/selection/forecast-select
     AlertSetupComponent,
     AlertsReportComponent,
     ForecastComponent,
-    ForecastSelectionComponent
+    ForecastSelectionComponent,
+    ForecastReportComponent
   ],
   imports: [
     AccordionModule.forRoot(),

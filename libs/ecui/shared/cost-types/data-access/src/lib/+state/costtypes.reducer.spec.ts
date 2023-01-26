@@ -15,7 +15,7 @@ import {
   CostTypeEditError
 } from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostTypeDto } from '../models/dto/costtype';
 
@@ -36,9 +36,9 @@ describe('Costtypes Reducer', () => {
       quantityAdjustmentMethod: number,
       costAdjustmentMethod: number,
       displayNameCode: string,
-      displayNameLabEqDatabase: string,
-      displayNameLabEqRateTable: string,
-      displayNameLabEqRateTableColumn: string,
+      displayNameLabEqDatabaseName: string,
+      displayNameLabEqRateTableName: string,
+      displayNameLabEqRateTableColumnName: string,
       displayNameConversion: string,
       displayNameConversionAdjusted: string,
       displayNameConversionUnit: string,
@@ -69,9 +69,9 @@ describe('Costtypes Reducer', () => {
       quantityAdjustmentMethod,
       costAdjustmentMethod,
       displayNameCode,
-      displayNameLabEqDatabase,
-      displayNameLabEqRateTable,
-      displayNameLabEqRateTableColumn,
+      displayNameLabEqDatabaseName,
+      displayNameLabEqRateTableName,
+      displayNameLabEqRateTableColumnName,
       displayNameConversion,
       displayNameConversionAdjusted,
       displayNameConversionUnit,

@@ -67,6 +67,9 @@
           "noSupplierSet": "Tous les articles sélectionnés n'ont pas de fournisseur. Une commande ne peut pas être créée.",
           "someSupplierNotSet": "Vous avez sélectionné des articles qui n'ont pas de fournisseur. Ils ne feront pas partie d'une commande."
         }
+      },
+      "grouping": {
+        "noSupplier": "Aucun fournisseur"
       }
     }
   },
@@ -77,5 +80,17 @@
   "internalProjectId": "ID de projet interne",
   "accountProjectId": "ID de projet de comptabilité",
   "editProjectTooltip": "Modifier le projet",
-  "orders":"Commandes"
+  "orders":"Commandes",
+  "order":"Commande",
+  "createBomDialog": {
+    "assignToPoject": "Assign to Project",
+    "bomFormat": "BOM Format",
+    "costCode": "Cost Code",
+    "enteringPlaceholder": "Entering...",
+    "typeToFilterPlaceholder": "Type to filter...",
+    "dragFileText": "Drag files or browse to upload.",
+    "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
+    "createBom": "Create BOM",
+    "cancel": "Cancel"
+  }
 }

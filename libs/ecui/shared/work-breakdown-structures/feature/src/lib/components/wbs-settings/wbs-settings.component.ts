@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
@@ -89,7 +89,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
         const hierarchyLevel = new HierarchyLevel();
         hierarchyLevel.id = wt.id;
         hierarchyLevel.nameLogic.setInitialValue(wt.name);
-        hierarchyLevel.levelNo = index + 1;
+        hierarchyLevel.levelNumber = index + 1;
         return hierarchyLevel;
       });
     }

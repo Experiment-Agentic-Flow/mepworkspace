@@ -6,7 +6,8 @@
  * Dimension class
  */
 export class Dimension {
-  openings: Record<string, string[]>;
-  connectionTypes: Record<string, string>;
-  categoryData: Record<string, string>[];
+  openingsDescriptions: Record<string, string[]>;
+  openingsValues: Record<string, number[]>;
+  connectionTypes: Record<string, number>;
+  categoryData: Record<string, any>[];
 }

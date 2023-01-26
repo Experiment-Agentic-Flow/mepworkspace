@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -37,7 +37,6 @@ describe('AutomaticFittingsEffects', () => {
 
     const stateServiceStub = <any>{
       featureDevNodeSolver$: of(),
-      splitPriceAndLaborUnitEnabled$: of(false),
     };
 
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
@@ -287,8 +286,7 @@ describe('AutomaticFittingsEffects', () => {
         annotationGroupId: '1',
         annotationId: '123',
         drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        isSplitPriceAndLaborUnitEnabled: false,
+        estimateId: 'estimateId'
       };
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
 
@@ -334,8 +332,7 @@ describe('AutomaticFittingsEffects', () => {
         annotationId: '123',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        bendAngle: 90,
-        isSplitPriceAndLaborUnitEnabled: false,
+        bendAngle: 90
       };
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);

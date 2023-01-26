@@ -1,68 +1,64 @@
-import {
-  Annotation,
-  AnnotationGroup,
-  CrudOperation,
-  MultiPageRunProperties,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Guid } from 'guid-typescript';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   AnnotationActionsUnion,
-  cancelTakeoff,
-  cancelRun,
-  createAnnotationGroup,
-  resetCurrentTakeoff,
-  saveAnnotationGroupSuccess,
-  updateCurrentAnnotationGroup,
-  loadDrawingAnnotationsSuccess,
-  deleteAnnotationGroupByEstimateLineItemId,
-  deleteAnnotationGroupByEstimateLineItemIdError,
-  deleteAnnotationGroupByEstimateLineItemIdSuccess,
-  updateAnnotationGroupSuccess,
-  saveNonTakeoffAnnotationsSuccess,
-  saveAnnotationGroupsSuccess,
-  splitSaveAnnotationGroupsSuccess,
-  mergeSaveAnnotationGroupsSuccess,
   annotationsError,
-  updateAnnotationGroup,
-  deleteAnnotationGroupById,
-  deleteAnnotationGroupByIdError,
-  deleteAnnotationGroupByIdSuccess,
-  setActiveCanvasCommand,
-  clearActiveCanvasCommand,
-  updateAnnotationScaleSuccess,
-  updateAnnotationScaleFailure,
-  updateAnnotationScale,
-  clearSelectedAnnotation,
-  setSelectedAnnotation,
-  setSelectedAnnotationIds,
-  clearSelectedAnnotationIds,
-  loadMultiPageRunProperties,
-  loadMultiPageRunPropertiesSuccess,
-  loadMultiPageRunPropertiesError,
-  setAnnotationsVisibilityByTakeoffIdSuccess,
-  setAnnotationsVisibilityByGroupIdsSuccess,
-  manuallyAlignDrawingsSuccess,
+  automaticallyAlignDrawingsError,
   automaticallyAlignDrawingsSuccess,
-  resetDrawingCompareMatrix,
+  cancelRun,
+  cancelTakeoff,
+  clearActiveCanvasCommand,
+  clearSelectedAnnotation,
+  clearSelectedAnnotationIds,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
-  unlinkTakeoffsSuccess,
-  automaticallyAlignDrawingsError,
-  manuallyAlignDrawingsError,
-  saveLinkedViewAnnotationsSuccess,
+  createAnnotationGroup,
+  deleteAnnotationGroupByEstimateLineItemId,
+  deleteAnnotationGroupByEstimateLineItemIdError,
+  deleteAnnotationGroupByEstimateLineItemIdSuccess,
+  deleteAnnotationGroupById,
+  deleteAnnotationGroupByIdError,
+  deleteAnnotationGroupByIdSuccess,
   deleteLinkedViewAnnotationsSuccess,
-  updateDescriptionsByTakeoffIdsSuccess,
-  saveAnnotationGroupBySagaSuccess,
-  toggleRenameCurrentDrawingForm,
+  loadDrawingAnnotationsSuccess,
+  manuallyAlignDrawingsError,
+  manuallyAlignDrawingsSuccess,
+  mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
+  resetCurrentTakeoff,
+  resetDrawingCompareMatrix,
+  saveAnnotationGroupBySagaSuccess,
+  saveAnnotationGroupsSuccess,
+  saveAnnotationGroupSuccess,
+  saveLinkedViewAnnotationsSuccess,
+  saveNonTakeoffAnnotationsSuccess,
+  setActiveCanvasCommand,
+  setAnnotationsVisibilityByGroupIdsSuccess,
+  setAnnotationsVisibilityByTakeoffIdSuccess,
+  setSelectedAnnotation,
+  setSelectedAnnotationIds,
+  splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
-  updateLinkedViewAnnotationSuccess,
   toggleEstimatingFilters,
+  toggleRenameCurrentDrawingForm,
+  unlinkTakeoffsSuccess,
+  updateAnnotationGroup,
+  updateAnnotationGroupSuccess,
+  updateAnnotationScale,
+  updateAnnotationScaleFailure,
+  updateAnnotationScaleSuccess,
+  updateCurrentAnnotationGroup,
+  updateDescriptionsByTakeoffIdsSuccess,
+  updateLinkedViewAnnotationSuccess,
+  getMeasurementReportData,
+  getMeasurementReportDataSuccess,
+  getMeasurementReportDataError,
+  updateCurrentAdderOrElevationValue,
 } from './annotations.actions';
-import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -75,10 +71,9 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationIds: string[];
-  multiPageRunProperties: MultiPageRunProperties;
-  isMultiPageRunPropertiesLoading: boolean;
   annotationsSaved: {
     annotationGroupIds: string[];
+    replacedAnnotationGroups: AnnotationGroup[];
     correlationId: string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
@@ -88,6 +83,8 @@ export interface AnnotationsState {
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
+  isMeasurementReportInProgress: boolean;
+  currentAdderOrElevationValue?: number;
 }
 
 export const initialState: AnnotationsState = {
@@ -100,10 +97,9 @@ export const initialState: AnnotationsState = {
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
   selectedAnnotationIds: [],
-  multiPageRunProperties: null,
-  isMultiPageRunPropertiesLoading: false,
   annotationsSaved: {
     annotationGroupIds: [],
+    replacedAnnotationGroups: [],
     correlationId: '',
   },
   currentDrawingCompareMatrix: null,
@@ -113,6 +109,8 @@ export const initialState: AnnotationsState = {
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
+  isMeasurementReportInProgress: false,
+  currentAdderOrElevationValue: null,
 };
 
 export interface AnnotationsPartialState {
@@ -169,14 +167,16 @@ export function annotationsReducer(
     case saveNonTakeoffAnnotationsSuccess.type: {
       const newState = { ...state };
       const oldIndex = newState.annotationGroups.findIndex((a) => a.id === action.payload.id);
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
       if (oldIndex > -1) {
-        newState.annotationGroups.splice(oldIndex, 1);
+        const replaced = newState.annotationGroups.splice(oldIndex, 1);
+        replacedAnnotationGroups.push(replaced[0]);
       }
       updateMultiPageGroups(newState.annotationGroups, action.payload);
       state = {
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
-        annotationsSaved: buildAnnotationsSaved([action.payload.id]),
+        annotationsSaved: buildAnnotationsSaved([action.payload.id], replacedAnnotationGroups),
         currentAnnotation: null,
       };
       break;
@@ -184,37 +184,41 @@ export function annotationsReducer(
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
-      const updatedGroups = [...state.annotationGroups];
+      const annotationGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
 
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
+
       action.payload.forEach((saveObject) => {
-        const existingIndex = updatedGroups.findIndex(
+        const existingIndex = annotationGroups.findIndex(
           (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
         );
 
         if (existingIndex > -1) {
           if (saveObject.crudOperation === CrudOperation.delete) {
-            updatedGroups.splice(existingIndex, 1);
+            annotationGroups.splice(existingIndex, 1);
           } else {
-            updatedGroups[existingIndex] = saveObject.annotationGroup;
+            const replaced = annotationGroups[existingIndex];
+            replacedAnnotationGroups.push(replaced);
             savedGroupIds.push(saveObject.annotationGroup.id);
+
+            annotationGroups[existingIndex] = saveObject.annotationGroup;
           }
         } else if (saveObject.crudOperation !== CrudOperation.delete) {
-          updatedGroups.push(saveObject.annotationGroup);
+          annotationGroups.push(saveObject.annotationGroup);
           savedGroupIds.push(saveObject.annotationGroup.id);
         }
       });
 
       state = {
         ...state,
-        annotationGroups: [...updatedGroups],
-        annotationsSaved: buildAnnotationsSaved(savedGroupIds),
+        annotationGroups,
+        annotationsSaved: buildAnnotationsSaved(savedGroupIds, replacedAnnotationGroups),
       };
       break;
     }
     case saveLinkedViewAnnotationsSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-      const savedGroupIds: string[] = [];
 
       action.payload.forEach((saveObject) => {
         const existingIndex = updatedGroups.findIndex(
@@ -316,15 +320,20 @@ export function annotationsReducer(
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
       const updatedList = [...state.annotationGroups];
+
+      const replacedAnnotationGroups: AnnotationGroup[] = [];
       const groupIndex = updatedList.findIndex((x) => x.id === group.id);
       if (groupIndex > -1) {
-        updatedList.splice(groupIndex, 1);
+        const replaced = updatedList.splice(groupIndex, 1);
+        replacedAnnotationGroups.push(replaced[0]);
       }
+
       updateMultiPageGroups(updatedList, action.payload);
+
       state = {
         ...state,
         annotationGroups: [...updatedList, action.payload],
-        annotationsSaved: buildAnnotationsSaved([group.id]),
+        annotationsSaved: buildAnnotationsSaved([group.id], replacedAnnotationGroups),
         isAnnotationGroupUpdated: true,
       };
       break;
@@ -407,7 +416,6 @@ export function annotationsReducer(
       state = {
         ...state,
         selectedAnnotationGroupId: null,
-        multiPageRunProperties: null,
       };
       break;
     }
@@ -422,30 +430,6 @@ export function annotationsReducer(
       state = {
         ...state,
         selectedAnnotationIds: [],
-      };
-      break;
-    }
-    case loadMultiPageRunProperties.type: {
-      state = {
-        ...state,
-        multiPageRunProperties: null,
-        isMultiPageRunPropertiesLoading: true,
-      };
-      break;
-    }
-    case loadMultiPageRunPropertiesSuccess.type: {
-      state = {
-        ...state,
-        multiPageRunProperties: action.multiPageRunProperties,
-        isMultiPageRunPropertiesLoading: false,
-      };
-      break;
-    }
-    case loadMultiPageRunPropertiesError.type: {
-      state = {
-        ...state,
-        multiPageRunProperties: null,
-        isMultiPageRunPropertiesLoading: false,
       };
       break;
     }
@@ -671,13 +655,36 @@ export function annotationsReducer(
       };
       break;
     }
+    case getMeasurementReportData.type: {
+      state = {
+        ...state,
+        isMeasurementReportInProgress: true,
+      };
+      break;
+    }
+    case getMeasurementReportDataError.type:
+    case getMeasurementReportDataSuccess.type: {
+      state = {
+        ...state,
+        isMeasurementReportInProgress: false,
+      };
+      break;
+    }
+    case updateCurrentAdderOrElevationValue.type: {
+      state = {
+        ...state,
+        currentAdderOrElevationValue: action.currentAdderOrElevationValue,
+      };
+      break;
+    }
   }
   return state;
 }
 
-function buildAnnotationsSaved(groupIds: string[]): AnnotationsState['annotationsSaved'] {
+function buildAnnotationsSaved(groupIds: string[], replacedAnnotationGroups: AnnotationGroup[]): AnnotationsState['annotationsSaved'] {
   return {
     annotationGroupIds: groupIds,
+    replacedAnnotationGroups,
     correlationId: Guid.create().toString(),
   };
 }

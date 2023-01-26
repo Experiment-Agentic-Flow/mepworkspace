@@ -1,7 +1,7 @@
 [
   {
     // Scenario : Merge two unlinked lengths - Imperial
-    "annotationType": "LengthUnlinked",
+    "annotationType": "Length",
     "layer": "Default",
     "linkedState": "Unlinked",
     "style": "Default",

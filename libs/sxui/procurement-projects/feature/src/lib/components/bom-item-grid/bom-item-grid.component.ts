@@ -1,6 +1,7 @@
-import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { ofType } from '@ngrx/effects';
+import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomService, SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
@@ -16,16 +17,17 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, merge, Subject } from 'rxjs';
+import { filter, map, mapTo, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
-import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { CreateOrderLineViewModel, ErpSync } from '@hcworkspace/sxui/orders/model';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { Actions } from '@ngrx/effects';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -35,6 +37,7 @@ import { BomOrderCalculationService } from '../../services/bom-order-calculation
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @Input() selectedBom: BomModel;
 
   @Output() createOrdersSuccess = new EventEmitter();
   @Output() createOrdersFailure = new EventEmitter();
@@ -46,7 +49,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.bomGridColumnDefinition.outstandingQuantity.dataField,
   ];
   private applicationName = this.stateService.applicationName;
-  private selectedBom: BomModel;
   private selectedProject: ProjectResponse;
 
   requestOptions: BomRequestOptions = {
@@ -71,12 +73,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomService: BomService,
     private projectsFacade: SxuiProjectsFacade,
-    private confrimationDialog: MepConfirmationDialogService,
-    private bomOrderCalculationService: BomOrderCalculationService
+    private dialogService: MepDialogService,
+    private bomOrderCalculationService: BomOrderCalculationService,
+    private actions$: Actions
   ) {
-    this.projectsFacade.selectedBom$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedBom) => (this.selectedBom = selectedBom));
 
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -293,35 +293,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  private createOrders() {
+  private createOrder(items: CreateOrderLineViewModel[]) {
     this.isBusy = true;
     this.stateService.createOrders({
       projectId: this.selectedProject.id,
       projectName: this.selectedProject.name,
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
-      items: [
-        ...this.selectedRows$.value
-          .filter((row) => !!row.supplierName?.trim())
-          .map(
-            (row) =>
-              <CreateOrderLineViewModel>{
-                bomLineId: row.id,
-                catalogNumber: row.catalogNumber,
-                componentId: row.componentId,
-                currency: 'USD',
-                description: row.description,
-                manufacturer: row.manufacturerName,
-                quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
-                size: row.size,
-                supplierId: row.supplierId,
-                supplierName: row.supplierName,
-                unitPrice: row.unitPrice,
-                uom: row.priceQuantity,
-                isDigital: this.getIsDigitalOrder(row.supplierName),
-              }
-          ),
-      ],
+      items: items,
+      erpSync: new ErpSync(),
+      applicationName: this.selectedBom.applicationName
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -335,11 +316,63 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  getIsDigitalOrder(supplierName) {
-    return (
-      this.isDigitalOrdersEnabled &&
-      (supplierName === 'Trimble Dev Testing - Distributor 4' || supplierName === 'Trimble Dev Testing - Distributor 5')
-    );
+  getIsDigitalOrder() {
+    let isDigital: boolean
+    let items: CreateOrderLineViewModel[] = [];
+    let isOnCache = true;
+
+    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
+      let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
+
+      if(erpRegistration?.supplierId === row.supplierId) {
+        isDigital = erpRegistration.isDigital;
+        items.push(this.createItem(row, isDigital));
+      } else {
+        isOnCache = false;
+        this.hasErpRegistrations(row.supplierId).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+          isDigital = (result && this.isDigitalOrdersEnabled);
+          let erpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
+          sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+          items.push(this.createItem(row, isDigital));
+
+          if(items.length > 0){
+            this.createOrder(items);
+          }
+        });
+      }
+    });
+
+    if(isOnCache){
+      this.createOrder(items);
+    }
+  }
+
+  hasErpRegistrations(supplierId: string) {
+    this.projectsFacade.loadErpRegistrations(supplierId, 'PurchaseOrder');
+
+    const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsSuccess), mapTo(true));
+    const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsFailure), mapTo(false));
+
+    return merge(success$, error$).pipe(take(1));
+  }
+
+  createItem(row: any, isDigital: boolean) {
+    return <CreateOrderLineViewModel>{
+      bomLineId: row.id,
+      catalogNumber: row.catalogNumber,
+      componentId: row.componentId,
+      currency: 'USD',
+      description: row.description,
+      manufacturer: row.manufacturerName,
+      quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
+      size: row.size,
+      supplierId: row.supplierId,
+      supplierName: row.supplierName,
+      unitPrice: row.unitPrice,
+      uom: row.priceQuantity,
+      isDigital: isDigital,
+      costCode: row.costCode
+    }
   }
 
   private checkSuppliersName() {
@@ -348,25 +381,22 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .some((supplierName) => !supplierName);
 
     if (!missingSupplierName) {
-      this.createOrders();
+      this.getIsDigitalOrder();
       return;
     }
 
-    const orderDialogTitle = `${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`;
-    const orderDialogMessage = `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`;
-    const orderDialogContinueButtonText = `${this.bomGridTranslationKey}.orderDialog.continue`;
-    const orderDialogCancelButtonText = `${this.bomGridTranslationKey}.orderDialog.cancel`;
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`),
+      message: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
+      primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
+    });
 
-    const result = this.confrimationDialog.customOkConfirmation(
-      orderDialogTitle,
-      orderDialogMessage,
-      orderDialogContinueButtonText,
-      orderDialogCancelButtonText
-    );
+    const result = this.dialogService.customDialog(dialogOptions);
 
     result.afterClosed$.subscribe((result: boolean) => {
       if (result) {
-        this.createOrders();
+        this.getIsDigitalOrder();
       }
     });
   }

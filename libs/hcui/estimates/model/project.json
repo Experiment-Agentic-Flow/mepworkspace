@@ -1,5 +1,4 @@
 {
-  "name": "hcui-estimates-model",
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimates/model/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/hcui/estimates/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimates/model/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-estimates-model"]
+      "outputs": ["testreports/hcui-estimates-model"]
     }
   },
   "generators": {

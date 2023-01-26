@@ -5,7 +5,6 @@
     [drawingsAndScales]="drawingAndScale$ | async"
     [selectedDrawing]="activeDrawing"
     [isDisabled]="isActiveTakeoff"
-    (drawingSearchChanged)="onDrawingSearchChanged($event)"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
@@ -17,11 +16,10 @@
     #canvasToolbar
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
-    [selectedScale]="selectedScale$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || (takeoffEditingDisabled$ | async)"
+    [disabled]="isNoDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -29,10 +27,13 @@
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
     [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+    [mepSpinner]="isMeasurementReportInProgress$ | async"
+    mepSpinnerSize="large"
   >
   </mep-canvas-toolbar>
 
   <mep-adder-elevation-pane
+    #adderElevationPane
     [paneOpen]="showAdderElevationPane"
     [adderElevationMode]="adderElevationMode"
     [adderOrElevationValue]="adderOrElevationValue"
@@ -111,8 +112,10 @@
     [showCloseButton]="false"
     [visible]="isAutoCountSearchPatternVisible$ | async"
     (onContentReady)="onContentReady($event)"
+    (onShown)="onShown()"
   >
     <mep-autocount-search-popup
+      [shouldSelectNameInput]="isAutoCountSearchPopupShown"
       (editSearchArea)="activateAutoCountTool($event)"
       (close)="onCloseAutoCountSearchPattern($event)"
     >
@@ -121,12 +124,14 @@
   <dx-popup
     id="{{ autoCountSearchResultPopupId }}"
     [visible]="isAutoCountSearchResultVisible$ | async"
-    [width]="'1088px'"
-    [height]="'600px'"
+    [width]="'calc(100% - 56px)'"
+    [height]="'calc(100% - 112px)'"
     [showTitle]="false"
     [closeOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
   >
+    <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
+    <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
     <mep-autocount-search-result
       (close)="onCloseAutoCountSearchResult()"
       (reviewOnDrawing)="onReviewOnDrawing($event)"
@@ -148,7 +153,10 @@
     [visible]="isAutoCountRepeatSearchVisible"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-autocount-repeat-search *ngIf="isAutoCountRepeatSearchVisible" (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
+    <mep-autocount-repeat-search
+      *ngIf="isAutoCountRepeatSearchVisible"
+      (close)="onCloseAutoCountRepeatSearch()"
+    ></mep-autocount-repeat-search>
   </dx-popup>
 
   <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
@@ -167,7 +175,7 @@
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [isOpen]="isFilterAndViewsPanelOpen"
-    [panelHeight]="'calc(100% + 45px)'"
+    [panelHeight]="'100%'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
     [showCloseBtn]="true"
@@ -177,15 +185,17 @@
       <h2 class="title" id="headerTitle">{{ filterAndViewsPanelTitleText }}</h2>
     </ng-template>
     <ng-template #panelContent>
-      <mep-annotation-filters-panel *ngIf="showFilters"> </mep-annotation-filters-panel>
+      <mep-annotation-filters-panel *ngIf="showFiltersPanel"> </mep-annotation-filters-panel>
 
       <mep-views-panel
-        *ngIf="showViews"
+        *ngIf="showViewsPanel"
         [drawingId]="activeDrawing.id"
         [estimateJobId]="selectedEstimateId"
         (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
       >
       </mep-views-panel>
+
+      <mep-drawings-list-panel *ngIf="showDrawingsPanel" [activeDrawing]="activeDrawing"></mep-drawings-list-panel>
     </ng-template>
   </mep-slider-panel>
 
@@ -194,11 +204,13 @@
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
     [canRotate]="canRotate"
+    [toolbarPosition]="drawingViewToolbarPosition"
     [disabled]="navigationToolsDisabled$ | async"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
+    (drawingsSelected)="onDrawingsSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''">
@@ -288,6 +300,7 @@
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
+  [customPanel]="customAnnotationPropertiesPanel"
 >
 </mep-annotation-properties>
 
@@ -299,6 +312,13 @@
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
+
+<mep-drawing-compare-side-panel
+  [isOpen]="isDrawingComparePanelOpen"
+  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+  (compareDrawingClicked)="onCompareDrawingClicked()"
+>
+</mep-drawing-compare-side-panel>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

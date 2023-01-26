@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-content-service",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/content-service/src",
   "prefix": "mep",
@@ -20,7 +19,7 @@
         "tsConfig": "libs/teklamep/shared/content-service/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/content-service/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-content-service"]
+      "outputs": ["testreports/teklamep-shared-content-service"]
     }
   },
   "generators": {

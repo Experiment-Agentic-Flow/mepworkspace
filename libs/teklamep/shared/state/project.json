@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-state",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/state/src",
   "prefix": "hcworkspace",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/teklamep/shared/state/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/state/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-state"]
+      "outputs": ["testreports/teklamep-shared-state"]
     }
   },
   "generators": {

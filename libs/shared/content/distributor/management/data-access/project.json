@@ -1,5 +1,4 @@
 {
-  "name": "shared-content-distributor-management-data-access",
   "projectType": "library",
   "sourceRoot": "libs/shared/content/distributor/management/data-access/src",
   "prefix": "mep",
@@ -21,7 +20,7 @@
         "karmaConfig": "libs/shared/content/distributor/management/data-access/karma.conf.js",
         "codeCoverageExclude": []
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-management-data-access"]
+      "outputs": ["testreports/shared-content-distributor-management-data-access"]
     }
   },
   "generators": {

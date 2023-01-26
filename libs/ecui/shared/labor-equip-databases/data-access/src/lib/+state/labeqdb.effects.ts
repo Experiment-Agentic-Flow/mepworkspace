@@ -1,135 +1,414 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch, pessimisticUpdate } from '@nrwl/angular';
-
-import {
-  LoadLabEqDbs,
-  LabEqDbsLoaded,
-  LabEqDbsLoadError,
-  LabEqDbsActionTypes,
-  CreateLabEqDb,
-  LabEqDbCreated,
-  LabEqDbUpdate,
-  LabEqDbUpdated,
-  LabEqDbDelete,
-  LabEqDbDeleted,
-  LabEqDbDeleteError,
-  LabEqDbDuplicated,
-  DuplicateLabEqDb,
-  LabEqDbDuplicateError,
-  RestoreLabEqDb,
-  LabEqDbRestored,
-  LabEqDbRestoreError,
-  LabEqDbUpdateError,
-  LabEqDbHardDeleted,
-  LabEqDbHardDeleteError
-} from './labeqdb.actions';
-import { map, mapTo, mergeMap } from 'rxjs/operators';
-import { HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbService } from '../services/labeqdb.service';
+import { catchError, map, mapTo, mergeMap, switchMap } from 'rxjs/operators';
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
+import { DatabaseService } from '../services/databases.service';
+import { CrewService } from '../services/crew.service';
+import { BlendedRateTableService } from '../services/blendedRateTable.service';
+import * as LabEqActions from './labeqdb.actions';
+import { of } from 'rxjs';
+import { LabEqTradeService } from '../services/labeqtrade.service';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
+import { RateTableService } from '../services/ratetable.service';
+import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
+import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
+import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 
 @Injectable()
 export class LabEqDbsEffects {
-  loadLabEqDbs$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.LoadLabEqDbs),
-    fetch({
-      run: (action: LoadLabEqDbs) => {
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.labEqDbService.getAllLabEqDbs(action.labEqType).pipe(
-          map(data => {
-            return new LabEqDbsLoaded(data);
+
+  loadLabEqDbs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LoadLabEqDbs),
+      switchMap((_action) => {
+        return this.databaseService.getRateTableDbs().pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbsLoaded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbsLoadError(error));
           })
         );
-      },
+      })
+    )
+  );
 
-      onError: (action: LoadLabEqDbs, error) => {
-        console.error('Error', error);
-        return new LabEqDbsLoadError(error);
-      }
+  createLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateLabEqDb),
+      switchMap((_action) => {
+        return this.databaseService.createRateTableDb(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbCreateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LabEqDbUpdate),
+      switchMap((_action) => {
+        return this.databaseService.updateRateTableDb<LabEqDbDto>(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbUpdated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbUpdateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  deleteLabEqDb$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LabEqDbDelete),
+      switchMap((_action) => {
+        return this.databaseService.deleteRateTableDb(_action.id).pipe(
+          map((data) => {
+            return LabEqActions.LabEqDbDeleted({ id: _action.id });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.LabEqDbDeleteError(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadTrades$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadTrades),
+    switchMap((_action) => {
+      return this.tradeService.getDbTrades(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.TradesLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.TradesLoadError(error));
+        })
+      );
+    })
+  )
+  );
+
+  createTrade$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateTrade),
+      switchMap((_action) => {
+        return this.tradeService.createTrade(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.TradeCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.TradeCreateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateTrade$ = createEffect(()=>
+  this.actions$.pipe(
+    ofType(LabEqActions.TradeUpdate),
+    switchMap((_action)=>{
+      return this.tradeService.updateTrade<LabEqTradeDto>(_action.payload).pipe(
+        map((data)=>{
+          return LabEqActions.TradeUpdated({payload: data});
+        }),
+        catchError((error)=>{
+          return of(LabEqActions.TradeUpdateError(error));
+        })
+      )
+    })
+  ));
+  
+  deleteTrade$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.TradeDelete),
+    switchMap((_action) => {
+      return this.tradeService.deleteTrade(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.TradeDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.TradeDeleteError(error));
+        })
+      );
     })
   ));
 
-  createLabEqDb$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.CreateLabEqDb),
-    pessimisticUpdate({
-      run: (action: CreateLabEqDb) => {
-        return this.labEqDbService.add(action.payload).pipe(mergeMap(data => [new LabEqDbCreated(data)]));
-      },
-      onError: (action: CreateLabEqDb, error) => {
-        console.error('Error', error);
-        return new LabEqDbsLoadError(error);
-      }
+  loadLabEqCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadCrews),
+    switchMap((_action) => {
+      return this.crewService.getDbCrews(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.CrewsLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewLoadError(error));
+        })
+      );
     })
-  ));
+  )
+  );
 
-  updateLabEqDb$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.LabEqDbUpdate),
-    pessimisticUpdate({
-      run: (action: LabEqDbUpdate) => {
-        return this.labEqDbService.update<LabEqDbDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqDbUpdated(data)]));
-      },
-      onError: (action: LabEqDbUpdate, error: HttpErrorResponse) => {
-        console.error('Error', error);
-        return new LabEqDbUpdateError({ id: action.payload.id, error: error });
-      }
+  createCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CreateCrew),
+    switchMap((_action) => {
+      return this.crewService.createCrew(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.CrewCreated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewCreateError(error));
+        })
+      );
     })
-  ));
+  )
+  );
 
-  deleteLabEqDb$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.LabEqDbDelete),
-    fetch({
-      run: (action: LabEqDbDelete) => {
-        return this.labEqDbService.delete(action.id).pipe(mapTo(new LabEqDbDeleted(action.id)));
-      },
-      onError: (action: LabEqDbDelete, error) => {
-        console.error('Error', error);
-        return new LabEqDbDeleteError(error);
-      }
+  updateCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CrewUpdate),
+    switchMap((_action) => {
+      return this.crewService.updateCrew<LabEqCrewDto>(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.CrewUpdated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewUpdateError(error));
+        })
+      );
     })
-  ));
+  )
+  );
 
-  hardDeleteLabEqDb$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.LabEqDbHardDelete),
-    fetch({
-      run: (action: LabEqDbDelete) => {
-        return this.labEqDbService.hardDeleteLabEqDb(action.id).pipe(mapTo(new LabEqDbHardDeleted(action.id)));
-      },
-      onError: (action: LabEqDbDelete, error) => {
-        console.error('Error', error);
-        return new LabEqDbHardDeleteError(error);
-      }
+  deleteCrew$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CrewDelete),
+    switchMap((_action) => {
+      return this.crewService.deleteCrewByID(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.CrewDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.CrewDeleteError(error));
+        })
+      );
     })
-  ));
+  )
+  ); 
 
-  duplicateLabEqDb$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.DuplicateLabEqDb),
-    fetch({
-      run: (action: DuplicateLabEqDb) => {
-        return this.labEqDbService.duplicateLabEqDb(action.payload).pipe(mergeMap(data => [new LabEqDbDuplicated(data)]));
-      },
-      onError: (action: DuplicateLabEqDb, error) => {
-        console.error('Error', error);
-        return new LabEqDbDuplicateError(error);
-      }
+  //BlendedRateTable
+  loadBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadBlendedRateTable),
+    switchMap((_action) => {
+      return this.blendedRateTableService.getDbBlendedRateTables(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTablesLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableLoadError(error));
+        })
+      );
     })
-  ));
+  )
+  );
 
-  restoreLabEqDb$ = createEffect(() => this.actions$.pipe(
-    ofType(LabEqDbsActionTypes.RestoreLabEqDb),
-    fetch({
-      run: (action: RestoreLabEqDb) => {
-        return this.labEqDbService.restore<LabEqDbDto>(action.payload).pipe(mergeMap(data => [new LabEqDbRestored(data)]));
-      },
-      onError: (action: RestoreLabEqDb, error) => {
-        console.error('Error', error);
-        return new LabEqDbRestoreError(error);
-      }
+  createBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CreateBlendedRateTable),
+    switchMap((_action) => {
+      return this.blendedRateTableService.createBlendRateTable(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableCreated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableCreateError(error));
+        })
+      );
     })
-  ));
+  )
+  );
+
+  updateBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.BlendedRateTableUpdate),
+    switchMap((_action) => {
+      return this.blendedRateTableService.updateBlendedRateTable<LabEqBlendedRateTableDto>(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableUpdated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableUpdateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  deleteBlendedRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.BlendedRateTableDelete),
+    switchMap((_action) => {
+      return this.blendedRateTableService.deleteBlendedRateTable(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.BlendedRateTableDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.BlendedRateTableDeleteError(error));
+        })
+      );
+    })
+  )
+  ); 
+
+  //Ratetable
+  loadLabEqRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.LoadRateTables),
+    switchMap((_action) => {
+      return this.rateTableService.getDbRateTables(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.RateTablesLoaded({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RateTablesLoadError(error));
+        })
+      );
+    })
+  )
+  );
+
+  createRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.CreateRateTable),
+    switchMap((_action) => {
+      return this.rateTableService.createRateTable(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.RateTableCreated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RateTableCreateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  updateRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.RateTableUpdate),
+    switchMap((_action) => {
+      return this.rateTableService.updateRateTable<LabEqRateTableDto>(_action.payload).pipe(
+        map((data) => {
+          return LabEqActions.RateTableUpdated({ payload: data });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RateTableUpdateError(error));
+        })
+      );
+    })
+  )
+  );
+
+  deleteRateTable$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LabEqActions.RateTableDelete),
+    switchMap((_action) => {
+      return this.rateTableService.deleteRateTable(_action.id).pipe(
+        map((data) => {
+          return LabEqActions.RateTableDeleted({ id: _action.id });
+        }),
+        catchError((error) => {
+          return of(LabEqActions.RateTableDeleteError(error));
+        })
+      );
+    })
+  )
+  ); 
+
+  //RateTableMembers
+  loadRateTableMembers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.LoadRateTableMembers),
+      switchMap((_action) => {
+        return this.rateTableService.getRateTableMembersByTableId(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.RateTableMembersLoaded({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RateTableMembersLoadError(error));
+          })
+        );
+      })
+    )
+  );
+
+  createRateTableMember$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.CreateRateTableMember),
+      switchMap((_action) => {
+        return this.rateTableService.createRateTableMember(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.RateTableMemberCreated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RateTableMemberCreateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateRateTableMember$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.RateTableMemberUpdate),
+      switchMap((_action) => {
+        return this.rateTableService.updateRateTableMember<LabEqRateTableMemberDto>(_action.payload).pipe(
+          map((data) => {
+            return LabEqActions.RateTableMemberUpdated({ payload: data });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RateTableMemberUpdateError(error));
+          })
+        );
+      })
+    )
+  );
+
+  deleteRateTableMembers$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LabEqActions.RateTableMembersDelete),
+      switchMap((_action) => {
+        return this.rateTableService.deleteRateTableMembers(_action.ids).pipe(
+          map((data) => {
+            return LabEqActions.RateTableMembersDeleted({ ids: _action.ids });
+          }),
+          catchError((error) => {
+            return of(LabEqActions.RateTableMembersDeleteError(error));
+          })
+        );
+      })
+    )
+  );
 
   constructor(
     private actions$: Actions,
-    private labEqDbService: LabEqDbService
+    private databaseService: DatabaseService,
+    private tradeService: LabEqTradeService,
+    private crewService: CrewService,
+    private blendedRateTableService: BlendedRateTableService,
+    private rateTableService: RateTableService
   ) { }
 }

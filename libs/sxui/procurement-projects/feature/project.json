@@ -1,5 +1,4 @@
 {
-  "name": "sxui-procurement-projects-feature",
   "projectType": "library",
   "sourceRoot": "libs/sxui/procurement-projects/feature/src",
   "prefix": "mep",
@@ -21,7 +20,7 @@
         "karmaConfig": "libs/sxui/procurement-projects/feature/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/sxui-procurement-projects-feature"]
+      "outputs": ["testreports/sxui-procurement-projects-feature"]
     }
   },
   "generators": {

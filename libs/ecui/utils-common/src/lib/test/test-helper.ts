@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { DebugElement, DebugNode } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Observable, of } from 'rxjs';
+import { JsonPatch } from '../services/crud-service/CrudService';
 
 // Or use TS extension methods
 export class TestHelper {
@@ -81,19 +81,6 @@ export function createKeyboardEvent(key: string, ctrlKey: boolean = false, shift
     preventDefault: () => {},
     stopPropagation: () => {}
   } as KeyboardEvent;
-}
-
-// Work around for "Error retrieving icon..."
-// https://stackoverflow.com/questions/55472255/how-do-i-add-svg-files-via-maticonregistry-in-unit-tests
-@Component({
-  // tslint:disable-next-line: component-selector
-  selector: 'mat-icon',
-  template: '<span></span>'
-})
-export class MockMatIconComponent {
-  @Input() svgIcon: any;
-  @Input() fontSet: any;
-  @Input() fontIcon: any;
 }
 
 export class CurdServiceStub {

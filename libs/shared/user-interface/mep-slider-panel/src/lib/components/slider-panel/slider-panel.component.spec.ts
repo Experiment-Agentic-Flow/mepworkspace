@@ -253,54 +253,8 @@ describe('SliderPanelComponent', () => {
 
     const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area'))
       .nativeElement as HTMLElement;
-      
+
     expect(additionalButton.style.left).toBe('unset');
     expect(additionalButton.style.right).toBe('300px');
-  });
-
-  describe('Close Button Tooltip', () => {
-    it('should show tooltip when showCloseBtnTooltip is true', () => {
-      const testFixture = TestBed.createComponent(SliderPanelComponent);
-      const component = testFixture.componentInstance;
-      component.showCloseBtnTooltip = true;
-      testFixture.detectChanges();
-
-      component.ngOnChanges({ isOpen: { currentValue: true } });
-      testFixture.detectChanges();
-
-      const toolTip = testFixture.debugElement.query(By.css('#closeBtnTooltip')).nativeElement as HTMLElement;
-
-      expect(toolTip).toBeDefined();
-    });
-
-    it('should not show tooltip when showCloseBtnTooltip is false', () => {
-      const testFixture = TestBed.createComponent(SliderPanelComponent);
-      const component = testFixture.componentInstance;
-      component.showCloseBtnTooltip = false;
-      testFixture.detectChanges();
-
-      component.ngOnChanges({ isOpen: { currentValue: true } });
-      testFixture.detectChanges();
-
-      const toolTip = testFixture.debugElement.query(By.css('#closeBtnTooltip'));
-
-      expect(toolTip).toBeNull();
-    });
-
-    it('should check tooltip attributes', () => {
-      const testFixture = TestBed.createComponent(SliderPanelComponent);
-      const component = testFixture.componentInstance;
-      component.showCloseBtnTooltip = true;
-      testFixture.detectChanges();
-
-      component.ngOnChanges({ isOpen: { currentValue: true } });
-      testFixture.detectChanges();
-
-      const panel = testFixture.debugElement.query(By.css('#closeBtnTooltip')).nativeElement as HTMLElement;
-
-      expect(panel.attributes.getNamedItem('showEvent').value).toContain('dxhoverstart');
-      expect(panel.attributes.getNamedItem('hideEvent').value).toContain('dxhoverend');
-      expect(panel.attributes.getNamedItem('position').value).toContain('bottom');
-    });
   });
 });

@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-utils-nameof",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/utils/nameof/src",
   "prefix": "hcworkspace",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/teklamep/shared/utils/nameof/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/utils/nameof/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-utils-nameof"]
+      "outputs": ["testreports/teklamep-shared-utils-nameof"]
     }
   },
   "generators": {

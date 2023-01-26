@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-utils-error-config",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/utils/error-config/src",
   "prefix": "hcworkspace",
@@ -21,7 +20,7 @@
         "karmaConfig": "libs/teklamep/shared/utils/error-config/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-utils-error-config"]
+      "outputs": ["testreports/teklamep-shared-utils-error-config"]
     }
   },
   "generators": {

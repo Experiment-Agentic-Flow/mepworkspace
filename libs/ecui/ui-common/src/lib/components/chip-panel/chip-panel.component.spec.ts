@@ -1,7 +1,6 @@
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { ChipPanelComponent } from "./chip-panel.component"
 import { ChipComponent, ChipItem, ChipTypes, BaseChipConfig, InputChipConfig } from "../chip/chip.component"
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -11,41 +10,31 @@ import { RouterTestingModule } from "@angular/router/testing"
 import { EventEmitter, SimpleChange } from "@angular/core"
 import { ChipPanelService } from "./chip-panel-service"
 import { UiCommonModule } from "../../ui-common.module"
-import { MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
 describe(ChipPanelComponent.name,
   () => {
     let component: ChipPanelComponent;
     let fixture: ComponentFixture<ChipPanelComponent>;
 
-    beforeEach(async(() => {
+    beforeEach(async() => {
       const panelServiceStub = <any>{
         // chipAdded : new EventEmitter(true)
         // doneAdding () {return undefined},
         // chipRemoved () {return undefined},
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         declarations: [
           ChipPanelComponent,
           ChipComponent
         ],
-        imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, UiCommonModule,
+        imports: [RouterTestingModule, FormsModule, HttpClientModule, TranslocoTestingModule, UiCommonModule,
           TranslocoLocaleModule.init(),],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ]
-      }).overrideModule(MatIconModule, {
-        remove: {
-           declarations: [MatIcon],
-           exports: [MatIcon]
-        },
-        add: {
-            declarations: [MockMatIconComponent],
-            exports: [MockMatIconComponent]
-       }
-       }).compileComponents();
-    }));
+      }).compileComponents();
+    });
 
     beforeEach(() => {
       fixture = TestBed.createComponent(ChipPanelComponent);

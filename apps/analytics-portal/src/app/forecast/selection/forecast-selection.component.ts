@@ -19,7 +19,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import moment from "moment";
-import { EmbedReportViewModel } from "../../models/embed-report-view-model";
 import { ForecastRequestModel } from "../../models/requests/forecast-request";
 import { ErrorService } from "../../services/error.service";
 import { ReportsService } from "../../services/reports.service";
@@ -33,7 +32,7 @@ import { CommodityList } from "./temp-commodity-list";
 })
 
 export class ForecastSelectionComponent implements OnInit, OnDestroy {
-    @Output() embedReport: EventEmitter<EmbedReportViewModel> = new EventEmitter();
+    @Output() embedReport: EventEmitter<ForecastRequestModel> = new EventEmitter();
 
     public forecastReq: ForecastRequestModel = new ForecastRequestModel();
     public forecastForm: FormGroup;
@@ -64,15 +63,13 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
     }
 
     submit(): void {
-        // this.forecastReq.userInputType = this.forecastForm.value.forecastAggregation;
-        this.forecastReq.commodity = this.forecastForm.value.forecastProductOrCommodity;
+        this.forecastReq.forecastType = "COMMODITY";
+        this.forecastReq.forecastValue = this.forecastForm.value.forecastProductOrCommodity;
         this.forecastReq.startDate = this.forecastForm.value.forecastDateRange[0];
         this.forecastReq.endDate = this.forecastForm.value.forecastDateRange[1];
-        this.forecastReq.predictionRange = Number(this.forecastForm.value.forecastPredictionRange);
+        this.forecastReq.predictionRange = this.forecastForm.value.forecastPredictionRange;
 
-        this.reportService.getCommodityForecast(this.forecastReq).subscribe((res: EmbedReportViewModel) => {
-            this.embedReport.emit(res);
-        });
+        this.embedReport.emit(this.forecastReq);
     }
 
     validateDateRange(event: Date[]): void {

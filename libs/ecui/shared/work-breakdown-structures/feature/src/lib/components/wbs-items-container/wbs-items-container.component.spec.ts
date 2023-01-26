@@ -1,10 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access'
 import { WbsItemsContainerComponent } from './wbs-items-container.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
@@ -35,7 +33,7 @@ describe('WbsItemsContainerComponent', () => {
     }
   };  
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
         return of(undefined);
@@ -50,10 +48,9 @@ describe('WbsItemsContainerComponent', () => {
       clearUpdatedWbsItem: () => {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -75,15 +72,13 @@ describe('WbsItemsContainerComponent', () => {
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         WbsServiceStub.provide(),
         { provide: SystemwbsesFacade },
-        { provide: TwinePersistConfigService, useValue: { } },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
-        { provide: TwinePersistConfigService, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
         { provide: EstimatesConfig, useFactory: () => config }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemsContainerComponent);

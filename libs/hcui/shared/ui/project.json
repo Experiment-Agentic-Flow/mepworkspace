@@ -1,5 +1,4 @@
 {
-  "name": "hcui-shared-ui",
   "projectType": "library",
   "sourceRoot": "libs/hcui/shared/ui/src",
   "prefix": "mep",
@@ -21,7 +20,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-shared-ui"]
+      "outputs": ["testreports/hcui-shared-ui"]
     }
   },
   "generators": {

@@ -1,6 +1,6 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'keyQuantityTypes'">
   <!--Title-->
-  <div id="libraries-title" class="row w-100 m-0">
+  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
     <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
   </div>
 
@@ -15,12 +15,13 @@
     <div *ngIf="keyQuantityTypesLoaded" class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
       <twineworkspace-table
         id="keyquantitytype-table"
+        [isDisableButton]="disableCreateButton"
         [emptyStateData]="emptyStateData"
         tableTitle=""
         buttonText="+ {{ tl('addButton') }}"
         [columnInfos]="keyQuantityTypeColumnInfos"
         [rowCollection]="allKeyQuantityTypes"
-        [textInputFieldNames]="['name']"
+        [textInputFieldNames]="textInputFieldNames"
         [moreMenuItems]= "moreMenuItems"        
         (onMoreMenuItem)="invokeCommandOnRow($event)"
         [moreMenuAsToolbarButtons]="true"
@@ -34,12 +35,11 @@
         (rowClick)="onRowClick($event)"
         (nonRowClick)="onNonRowClick()"
         (textEditChanged)="onTextEditChanged($event)"
-        iconSize="120px"
-        leftIcon="common:emptystatevariableandmember"
         [validateInputField]="validateInputField"
         [initialSortFieldName]="initialSortFieldName"
         [findState]="findState"
         [breadcrumbItems]="breadcrumbItems"
+        (isRowHasError)="disableTableCreateButton($event)"
       ></twineworkspace-table>
 
       <!-- <div *ngIf="showSpace" style="height: 70px;"></div> -->

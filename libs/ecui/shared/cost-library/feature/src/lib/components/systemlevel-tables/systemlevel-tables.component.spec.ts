@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/te
 
 import { SystemlevelTablesComponent, LibraryType, LibraryElement } from './systemlevel-tables.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
 
 import { of, Observable, throwError } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
@@ -11,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Router, ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -19,7 +18,7 @@ import { UiCommonModule, BsConfirmModalComponent, ConfirmModalData, BaseModalDat
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { WbsComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
+import { WbsComponent } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export const systemWbsesFacadeStub = <any>{
@@ -169,8 +168,8 @@ describe('SystemlevelTablesComponent', () => {
     },
 
   ]
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
         MockComponent(BsDropdownComponent),
@@ -183,7 +182,6 @@ describe('SystemlevelTablesComponent', () => {
       ],
       imports: [
         RouterTestingModule,
-        MatIconModule,
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
@@ -201,7 +199,7 @@ describe('SystemlevelTablesComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemlevelTablesComponent);

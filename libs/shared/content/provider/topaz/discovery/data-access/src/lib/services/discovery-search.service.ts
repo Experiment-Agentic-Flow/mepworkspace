@@ -10,14 +10,20 @@ import {
   TraserData,
   DiscoveryItemViewModel,
   DiscoverySearchFilter,
+  DiscoveryResultFilterResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DiscoverySearchService {
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
+
+  componentClassifications(classification: string, searchOptions: DiscoverySearchFilter) {
+    const url = `${this.config.topazDiscoveryURI}/productClassifications?classifyBy=${classification}`;
+    return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
+  }
 
   search(
     pageNumber: number,
@@ -27,6 +33,14 @@ export class DiscoverySearchService {
     pageSize = pageSize > 100 ? 100 : pageSize;
     const url = `${this.config.topazDiscoveryURI}/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
+  }
+
+  getResultFilters(
+    fields: Array<string>,
+    searchOptions: DiscoverySearchFilter
+  ): Observable<DiscoveryResultFilterResponse> {
+    const url = `${this.config.topazDiscoveryURI}/componentFilters?fields=${fields}`;
+    return this.httpClient.post<DiscoveryResultFilterResponse>(url, searchOptions);
   }
 
   getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {

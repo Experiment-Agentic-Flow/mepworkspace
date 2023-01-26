@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
-  ResultsFilterFacade,
+  ResultFilterEffects,
+  ResultFilterFacade,
   ScopedStore,
   ScopeService,
   SearchEffects,
@@ -17,9 +18,10 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
+import { AppliedResultFilterPanelComponent } from '../../components/content-panels/applied-result-filter-panel/applied-result-filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
-import { ResultsFilterPanelComponent } from '../../components/content-panels/results-filter-panel/results-filter-panel.component';
+import { ResultFilterPanelComponent } from '../../components/content-panels/result-filter-panel/result-filter-panel.component';
 import { ResultsPanelComponent } from '../../components/content-panels/results-panel/results-panel.component';
 import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -52,14 +54,16 @@ describe('ContentSearchComponent', () => {
       selectedSearchResults$: of([]),
     });
 
-    const resultsFilterFacadeStub = MockService(ResultsFilterFacade, {
+    const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
+      selectedFilterCategories$: EMPTY,
     });
 
     const scopedStoreStub = MockService(ScopedStore);
     const scopeServiceStub = MockService(ScopeService);
     const searchEffectsStub = MockService(SearchEffects);
     const filterEffectsStub = MockService(SearchFilterEffects);
+    const resultFilterEffectsStub = MockService(ResultFilterEffects);
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
@@ -67,11 +71,12 @@ describe('ContentSearchComponent', () => {
         ContentSearchComponent,
         MockComponent(SearchPanelComponent),
         MockComponent(FilterPanelComponent),
-        MockComponent(ResultsFilterPanelComponent),
+        MockComponent(ResultFilterPanelComponent),
         MockComponent(ResultsPanelComponent),
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
         MockComponent(BeginYourSearchComponent),
+        MockComponent(AppliedResultFilterPanelComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
@@ -82,11 +87,12 @@ describe('ContentSearchComponent', () => {
     TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
     TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
     TestBed.overrideProvider(SearchFacade, { useFactory: () => searchFacadeStub });
-    TestBed.overrideProvider(ResultsFilterFacade, { useFactory: () => resultsFilterFacadeStub });
+    TestBed.overrideProvider(ResultFilterFacade, { useFactory: () => resultFilterFacadeStub });
     TestBed.overrideProvider(ScopedStore, { useFactory: () => scopedStoreStub });
     TestBed.overrideProvider(ScopeService, { useFactory: () => scopeServiceStub });
     TestBed.overrideProvider(SearchEffects, { useFactory: () => searchEffectsStub });
     TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
+    TestBed.overrideProvider(ResultFilterEffects, { useFactory: () => resultFilterEffectsStub });
   }));
 
   beforeEach(() => {
@@ -103,11 +109,12 @@ describe('ContentSearchComponent', () => {
     const scopeService = TestBed.inject(ScopeService);
     const searchEffects = TestBed.inject(SearchEffects);
     const filterEffects = TestBed.inject(SearchFilterEffects);
+    const resultFilterEffects = TestBed.inject(ResultFilterEffects);
     scopeService.addFeatureScope = jasmine.createSpy('addFeatureScope');
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     testFixture.detectChanges();
 
-    expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects]);
+    expect(scopeService.addFeatureScope).toHaveBeenCalledWith([searchEffects, filterEffects, resultFilterEffects]);
   });
 
   it('should register the configured search providers including any default selected provider', () => {
@@ -185,9 +192,12 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('Filter Panel', () => {
-    it('should display the filter panel when filter search is supported by the current provider', () => {
+    it('should display the filter panel when filter search is supported by the current provider and return result filter panel is closed', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
+
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -197,48 +207,101 @@ describe('ContentSearchComponent', () => {
       expect(filterPanelComponent).not.toBe(null);
     });
 
-    it('should NOT display the filter panel when filter search is not supported', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
+    [
+      { isFilterCategoriesSupported: false, isPanelOpen: false },
+      { isFilterCategoriesSupported: false, isPanelOpen: true },
+      { isFilterCategoriesSupported: true, isPanelOpen: true },
+    ].forEach((testCase) => {
+      it(`should NOT display the filter panel when filter search is ${
+        testCase.isFilterCategoriesSupported ? 'supported' : 'not supported'
+      } and return result filter panel is ${testCase.isPanelOpen ? 'open' : 'closed'}`, () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+        searchProviderFacade.selectedSearchProvider$ = <any>(
+          of({ searchAdapter: { filterCategoriesSupported: testCase.isFilterCategoriesSupported } })
+        );
 
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
+        const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultsFilterFacade.isPanelOpen$ = of(testCase.isPanelOpen);
 
-      const filterPanelComponent = testFixture.debugElement.query(By.directive(FilterPanelComponent));
-      expect(filterPanelComponent).toBe(null);
+        const testFixture = TestBed.createComponent(ContentSearchComponent);
+        component = testFixture.componentInstance;
+        testFixture.detectChanges();
+
+        const filterPanelComponent = testFixture.debugElement.query(By.directive(FilterPanelComponent));
+        expect(filterPanelComponent).toBe(null);
+      });
     });
   });
 
-  describe('Results Filter Panel', () => {
-    it('should display the return results filter panel when results filter search is supported by the current provider and results filter panel is open', () => {
+  describe('Result Filter Panel', () => {
+    it('should display the return result filter panel when result filter search is supported by the current provider and result filter panel is open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultsFilterFacade);
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
       resultsFilterFacade.isPanelOpen$ = of(true);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultsFilterPanelComponent));
+      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultFilterPanelComponent));
       expect(resultsFilterPanelComponent).not.toBeNull();
     });
 
-    it('should not display the return results filter panel when results filter panel is not open', () => {
+    it('should not display the return result filter panel when result filter panel is not open', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultsFilterFacade);
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
       resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultsFilterPanelComponent));
+      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultFilterPanelComponent));
       expect(resultsFilterPanelComponent).toBeNull();
     });
-  })
+  });
+
+  describe('Applied Result Filter Panel', () => {
+    it('should display the applied result filter panel when result filter categories are selected', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.selectedFilterCategories$ = of([
+        {
+          filterKey: 'manufacturerName',
+          filterTitle: 'Manufacturer',
+          filterItems: ['manufacturer1', 'manufacturer2'],
+        },
+      ]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
+        By.directive(AppliedResultFilterPanelComponent)
+      );
+      expect(appliedResultsFilterPanelComponent).not.toBeNull();
+    });
+
+    it('should not display the return result filter panel when filter categories are not selected', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.selectedFilterCategories$ = of();
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const appliedResultsFilterPanelComponent = testFixture.debugElement.query(
+        By.directive(AppliedResultFilterPanelComponent)
+      );
+      expect(appliedResultsFilterPanelComponent).toBeNull();
+    });
+  });
 
   describe('Action Panel', () => {
     it('should display the actions panel', () => {
@@ -320,6 +383,33 @@ describe('ContentSearchComponent', () => {
   });
 
   describe('onAddItem', () => {
+    it('should publish an event when click takeoff', () => {
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+      eventService.publishEvent = jasmine.createSpy('publishEvent');
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
+
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        key: 'provider-key',
+        searchAdapter: { keywordSearchSupported: true },
+      });
+
+      const fixture = TestBed.createComponent(ContentSearchComponent);
+      fixture.detectChanges();
+
+      const searchActionPanelComponent = fixture.debugElement
+        .query(By.directive(ActionPanelComponent))
+        .injector.get(ActionPanelComponent);
+      searchActionPanelComponent.addItem.emit();
+
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+        providerKey: 'provider-key',
+        data: {},
+      });
+    });
+
     it('should publish an event when item has been double clicked', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jasmine.createSpy('publishEvent');
@@ -399,6 +489,9 @@ describe('ContentSearchComponent', () => {
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
 
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
+
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       testFixture.detectChanges();
 
@@ -413,6 +506,9 @@ describe('ContentSearchComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of(undefined);
+
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -430,6 +526,9 @@ describe('ContentSearchComponent', () => {
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
 
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
+
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       testFixture.componentInstance.options.breadcrumbsEnabled = true;
       testFixture.detectChanges();
@@ -445,6 +544,9 @@ describe('ContentSearchComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
+
+      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
+      resultsFilterFacade.isPanelOpen$ = of(false);
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       testFixture.componentInstance.options.breadcrumbsEnabled = false;

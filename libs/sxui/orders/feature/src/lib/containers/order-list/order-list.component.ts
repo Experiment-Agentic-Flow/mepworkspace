@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { Observable, of, Subject } from 'rxjs';
+import { map, takeUntil, tap } from 'rxjs/operators';
+import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -14,14 +14,15 @@ import { StateService } from '../../application-services/state.service';
 export class OrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
-  orders$: Observable<OrderViewModel[]>;
+  orderSummaries$: Observable<OrderSummary[]>;
   breadCrumbs$: Observable<Breadcrumb[]>;
   readonly translationBaseSelector = 'orders';
 
   constructor(
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private ordersFacade: OrdersFacade
+    private ordersFacade: OrdersFacade,
+    private orderSerice: OrderService
   ) {}
 
   ngOnInit(): void {
@@ -30,10 +31,36 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    this.orders$ = this.ordersFacade.orders$;
+    let results: OrderSummary[] = [];
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.ordersFacade.loadOrdersByProjectId(project?.id);
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      this.ordersFacade.loadOrderSummariesByProjectId(selectedProject?.id);
+
+      this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderSummaries) => {
+        if(orderSummaries !== undefined) {
+          results = [...orderSummaries?.items]
+        }
+
+        for(let index = 2; index <= orderSummaries?.totalPages; index++)
+        {
+          this.orderSerice.getOrderSummaries(index, 100, selectedProject?.id).pipe(
+            map(
+              (pageResult) =>
+                <Paginated<OrderSummary>>{
+                  ...pageResult,
+                  items: [...pageResult?.items].map(
+                    (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                  ),
+                }
+            )).subscribe((order) => {
+              order.items.forEach((item) => {
+                results.push(item);
+              });
+          });
+        }
+
+        this.orderSummaries$ = of(results);
+      });
     });
   }
 

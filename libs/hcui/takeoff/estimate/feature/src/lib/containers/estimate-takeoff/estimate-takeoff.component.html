@@ -1,0 +1,20 @@
+<div class="estimate-takeoff" id="estimateTakeoff">
+  <div class="col-12">
+    <mep-takeoff-toolbar
+      (searchClicked)="onTakeoffToolbarSearch()"
+      (favoritesTakeoffClicked)="onTakeOffToolbarFavoritesTakeoff()"
+      (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
+      (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
+      (hvacTakeoffClicked)="onTakeoffToolbarHvac()"
+      (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
+      [(activeToolbarItem)]="activeToolbarItem"
+      [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
+      [nextButtonRouterLink]="'/summary'"
+      [showHvacTakeoff]="showHvacTakeoff$ | async"
+      [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
+    ></mep-takeoff-toolbar>
+  </div>
+  <div class="col-12">
+    <router-outlet></router-outlet>
+  </div>
+</div>

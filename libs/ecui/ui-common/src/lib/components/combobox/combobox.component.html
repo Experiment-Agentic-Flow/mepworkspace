@@ -6,7 +6,7 @@
     <!-- <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="[(changeStyle)?'align-items':'align-item', (isCssNoBorder) ? 'no-border' : ''] " style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}"> -->
 
         <div [ngClass]="(textStyle)?'combo-icon-medium':'svg-size'" class="flex-column" *ngIf="iconLeft">
-            <mat-icon [ngClass]="(textStyle)?'svg-icon-medium':''" [svgIcon]="iconLeft" inline="true"></mat-icon>
+            <img [ngClass]="(textStyle)?'svg-icon-medium':''" src="{{'../assets/images/' + iconLeft}}"/>
         </div>
         <div class="flex-column useEllipses w-100 d-flex justify-content-between"><!-- style="padding-left: 1em"-->
             <!-- (ED - 121918) Not sure about using integer comparison here.  What if combobox works off something other than an int id?  Not generic enough. -->
@@ -16,13 +16,12 @@
             <span *ngIf="selectedValue != undefined  && !isIconItemList" class="selected-text" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
             <span *ngIf="selectedValue != undefined && isIconItemList" class="selectedText-Dropdwn">
                 <!-- TODO: Switch to font icons instead of mat icon -->
-                <mat-icon *ngIf="isSelected && selectedItem" [svgIcon]="selectedItem.icon" class="roleIcon" style="vertical-align: text-top;"></mat-icon>
+                <img *ngIf="isSelected && selectedItem" src="{{'../assets/images/' + selectedItem.icon}}" class="roleIcon" style="vertical-align: text-top;"/>
                 <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
             </span>
         </div>
         <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px;"
             tabindex="0" (click)="onClickIcon()" click-on-enter-or-space> <!-- Focus on divCombo for vscroll to work -->
-            <!-- <mat-icon *ngIf="!fontIcon && icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></mat-icon> -->
             <!-- WTF? -->
             <i *ngIf="isSvgIcon && icon" style="font-size: 24px;" class="ticons ticons-arrow_drop_down" [style.color]="setArrowDropdownIconColor" [ngClass]="[(textStyle)?'svg-icon-medium':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></i>
             <div *ngIf="!isSvgIcon" style="font-size: 24px; margin-left: 2px"><i [ngClass]="'ticons ticons-' + icon"></i></div>
@@ -36,13 +35,13 @@
     </div>
     <div *ngIf="userOption && !isIconItemList" id="{{id}}SuggestionsWithIcon" class="dropdown-userList flex-row w-100" [hidden]="!visible">
         <div class="dropdown-optionRow flexColumnContainer" *ngFor="let option of source" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)" [style.background-color]="bgColor(option)">
-            <span class="flexColumnStatic" style="height:20px; width: 25px;"><mat-icon *ngIf="userOption && selectedItem === option" svgIcon="wizard:tickmark" style="height:20px; width: 25px;"></mat-icon></span>
+            <span class="flexColumnStatic" style="height:20px; width: 25px;"><img *ngIf="userOption && selectedItem === option" src="assets/images/wizard-tick-icon.svg" style="height:20px; width: 25px;"/></span>
             <span class="flexColumnFill" style="text-align: center;">{{option.name}}</span>
         </div>
     </div>
     <div *ngIf="userOption && isIconItemList" id="{{id}}SuggestionsWithIcon" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:4px; max-height: 201px;">
         <div class="dropdown-Row flexColumnContainer" [ngClass]="{'isSelected':dropdown-Row}" style="align-items:center" *ngFor="let option of source" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)" [style.background-color]="bgColor(option)">
-            <span *ngIf="isSelected" class="flexColumnStatic role" style="height:20px; width: 25px; padding-left:4px;"><mat-icon *ngIf="userOption && isSelected" [svgIcon]="option.icon" class="roleIcon" inline="true"></mat-icon></span>
+            <span *ngIf="isSelected" class="flexColumnStatic role" style="height:20px; width: 25px; padding-left:4px;"><img *ngIf="userOption && isSelected" [src]="option.icon" class="roleIcon"/></span>
             <span class="flexColumnFill dropdown-optionName" title="{{option.name}}" data-placement="top">{{option.name}}</span>
         </div>
     </div>

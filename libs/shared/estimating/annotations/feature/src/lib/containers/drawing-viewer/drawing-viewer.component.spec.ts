@@ -1,11 +1,7 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -14,6 +10,12 @@ import {
   CANVAS_CALLBACK_NAME,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -21,14 +23,14 @@ import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { EMPTY, NEVER, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;
@@ -55,13 +57,14 @@ describe('DrawingViewerComponent', () => {
     stateService.allScales$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
     stateService.enableDetachedWindowSelect$ = of(true);
-    stateService.selectedOrDefaultStyle$ = EMPTY;
     stateService.allDrawings$ = EMPTY;
+    stateService.drawingsListFilterText$ = EMPTY;
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
 
     annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade.annotationGroups$ = EMPTY;
     spyOnAllFunctions(annotationsFacade);
 
     toastService = MockService(ToastService);
@@ -96,6 +99,8 @@ describe('DrawingViewerComponent', () => {
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(DrawingViewCanvasToolbarComponent),
+        MockComponent(FiltersAndViewsPanelComponent),
+        MockComponent(DrawingTabComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -108,7 +113,6 @@ describe('DrawingViewerComponent', () => {
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   }));
 
@@ -227,8 +231,8 @@ describe('DrawingViewerComponent', () => {
   describe('defineObservables', () => {
     it('should get list of drawings when no drawingSearchText', () => {
       createComponent();
-      component.drawingSearchText.next('');
       const stateService = TestBed.inject(StateService);
+      stateService.drawingsListFilterText$ = of('');
       const drawings = <any>[
         { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
@@ -242,15 +246,15 @@ describe('DrawingViewerComponent', () => {
       expect(component.drawings$).toBeObservable(hot('a', { a: drawings }));
     });
 
-    it('should get list of drawings when it have drawingSearchText', () => {
+    it('drawings$ should only contains the drawings where the name contains the filter text', () => {
       createComponent();
-      component.drawingSearchText.next('ABC');
       const drawings = <any>[
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
       ];
       const stateService = TestBed.inject(StateService);
+      stateService.drawingsListFilterText$ = of('ABC');
       stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
       fixture.detectChanges();
@@ -268,7 +272,7 @@ describe('DrawingViewerComponent', () => {
     it('should not return drawings when no drawings in state', () => {
       const stateService = TestBed.inject(StateService);
       createComponent();
-      component.drawingSearchText.next('');
+      stateService.drawingsListFilterText$ = of('');
       stateService.allDrawings$ = hot('a', { a: [] });
       component.defineObservables();
       fixture.detectChanges();
@@ -279,7 +283,7 @@ describe('DrawingViewerComponent', () => {
     it('should return drawing when no scale and scaleId ', () => {
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       createComponent();
-      component.drawingSearchText.next('drawing1');
+      stateService.drawingsListFilterText$ = of('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: undefined }];
       stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
@@ -293,7 +297,7 @@ describe('DrawingViewerComponent', () => {
     it('should return drawing when its having scale and scaleId ', () => {
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       createComponent();
-      component.drawingSearchText.next('drawing1');
+      stateService.drawingsListFilterText$ = of('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
       stateService.allDrawings$ = hot('a', { a: drawings });
 
@@ -305,18 +309,39 @@ describe('DrawingViewerComponent', () => {
     });
   });
 
-  describe('onDrawingSearchChanged', () => {
-    it('should update the observable containing the search text', () => {
-      const searchText = 'search123';
+  describe('isScaleNotSetOrIso', () => {
+    it('should be false if selected drawing scale is metric', () => {
+      drawingViewerStore.selectedDrawing$ = of({
+        scale: {
+          scaleType: ScaleType.Metric,
+        } as Scale,
+      } as Drawing);
 
       createComponent();
-      component.onDrawingSearchChanged(searchText);
 
-      const emits = [];
-      component.drawingSearchText$.subscribe((searchText) => {
-        emits.push(searchText);
-      });
-      expect(emits[0]).toEqual(searchText);
+      expect(component.isScaleNotSetOrIso).toBe(false);
+    });
+
+    it('should be true if selected drawing scale is not set', () => {
+      drawingViewerStore.selectedDrawing$ = of({
+        scale: null,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.isScaleNotSetOrIso).toBe(true);
+    });
+
+    it('should be true if selected drawing scale is isometric', () => {
+      drawingViewerStore.selectedDrawing$ = of({
+        scale: {
+          scaleType: ScaleType.NoScale,
+        } as Scale,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.isScaleNotSetOrIso).toBe(true);
     });
   });
 
@@ -509,17 +534,37 @@ describe('DrawingViewerComponent', () => {
 
   describe('onViewsSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showViews to true`, () => {
+    and set the panel title to views and set showViewsPanel to true`, () => {
       createComponent();
-      component.showViews = false;
+      component.showDrawingsPanel = true;
+      component.showViewsPanel = false;
       component.isFilterAndViewsPanelOpen = false;
       component.filterAndViewsPanelTitleText = '';
 
       component.onViewsSelected(true);
 
       expect(component.isFilterAndViewsPanelOpen).toBe(true);
-      expect(component.showViews).toBe(true);
+      expect(component.showViewsPanel).toBe(true);
+      expect(component.showDrawingsPanel).toBe(false);
       expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.views.views');
+    });
+  });
+
+  describe('onDrawingsSelected', () => {
+    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
+    and set the panel title to views and set showDrawingsPanel to true`, () => {
+      createComponent();
+      component.showDrawingsPanel = false;
+      component.showViewsPanel = true;
+      component.isFilterAndViewsPanelOpen = false;
+      component.filterAndViewsPanelTitleText = '';
+
+      component.onDrawingsSelected(true);
+
+      expect(component.isFilterAndViewsPanelOpen).toBe(true);
+      expect(component.showViewsPanel).toBe(false);
+      expect(component.showDrawingsPanel).toBe(true);
+      expect(component.filterAndViewsPanelTitleText).toBe('en.sharedAnnotations.drawingsPanel.drawings');
     });
   });
 

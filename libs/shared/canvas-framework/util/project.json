@@ -1,5 +1,4 @@
 {
-  "name": "shared-canvas-framework-util",
   "projectType": "library",
   "sourceRoot": "libs/shared/canvas-framework/util/src",
   "prefix": "mep",
@@ -18,7 +17,7 @@
         "karmaConfig": "libs/shared/canvas-framework/util/karma.conf.js",
         "scripts": ["node_modules/jquery/dist/jquery.js"]
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-canvas-framework-util"]
+      "outputs": ["testreports/shared-canvas-framework-util"]
     }
   },
   "generators": {

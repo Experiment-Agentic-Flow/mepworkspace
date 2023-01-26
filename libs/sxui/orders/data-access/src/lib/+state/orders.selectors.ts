@@ -7,7 +7,7 @@ export const getOrderIds = createSelector(getOrdersState, (state: OrdersState) =
 
 export const getOrder = createSelector(getOrdersState, (state: OrdersState) => state.order);
 
-export const getOrders = createSelector(getOrdersState, (state: OrdersState) => state.orders);
+export const getOrderSummaries = createSelector(getOrdersState, (state: OrdersState) => state.orderSummaries);
 
 export const getOrderLines = createSelector(getOrdersState, (state: OrdersState) => state.orderLines);
 

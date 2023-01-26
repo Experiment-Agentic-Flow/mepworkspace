@@ -12,12 +12,15 @@ import {
   SnackbarService,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  BreadcrumbItem
+  BreadcrumbItem,
+  TitleBarService,
+  TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -31,9 +34,10 @@ class CostTypeQueueElement {
 @Component({
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
-  styleUrls: ['./cost-type.component.scss']
+  styleUrls: ['./cost-type.component.scss'],
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
+  private translationLanguageChanged: TranslationLanguageChanged;
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
@@ -46,6 +50,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   showSettingsPanel = false;
   showSpace = false;
   costTypeIndex: number;
+  showTitleInTitleBar = true;
 
   duplicatedCostTypeId: string;
   loadDataOnlyForTheFirstTime: Subscription;
@@ -61,18 +66,31 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   constructor(
     public costTypeService: CosttypeService,
     public costtypefacade: CosttypesFacade,
+    public titleBarService: TitleBarService,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService
   ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
+    this.setupTitleBarItem();
+  }
+
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("costTypes.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
   }
 
   ngOnInit() {
     this.loadDataOnlyForTheFirstTime = this.costtypefacade.allCosttypes$.subscribe((allCostTypes) => {
       this.setUpCostTypes([...allCostTypes]);
-      this.allCostTypes.sort((a, b) => {return a.costType?.order - b.costType?.order;});
+      this.allCostTypes.sort((a, b) => {
+        return a.costType?.order - b.costType?.order;
+      });
       this.allCostTypes = [...this.allCostTypes];
       if (allCostTypes && allCostTypes.length > 0) {
         this.loadDataOnlyForTheFirstTime.unsubscribe();
@@ -120,11 +138,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         const costType = this.allCostTypes.find((ct) => ct.costType.id === this.duplicatedCostTypeId);
         if (costType) {
           const localizationMessage = this.translation.translate('costTypes.duplicateSuccess');
-          this.showSnackbar(
-            localizationMessage,
-            SnackbarEntryMessageType.Success,
-            SnackbarEntryActionType.None
-          );
+          this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
           setTimeout(() => {
             if (costType.nameInput && costType.nameInput.input) {
               const element = costType.nameInput.input.nativeElement;
@@ -185,23 +199,28 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
+    this.navigationFacade.isSidebarExpanded$.subscribe((isMenuExpand) => {
       this.isLeftMenuExpand = isMenuExpand;
     });
 
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
 
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.setBreadcrumbs();
-    });
+    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    //   this.setBreadcrumbs();
+    // });
 
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.setBreadcrumbs();
-      });
+    // this.translation.events$
+    //   .pipe(filter((e) => e.type === 'translationLoadSuccess'))
+    //   .pipe(takeUntil(this.unsubscribe))
+    //   .subscribe(() => {
+    //     this.setBreadcrumbs();
+    //   });
+  }
+
+  languageChanged() {
+    this.setBreadcrumbs();
+    this.setupTitleBarItem();
   }
 
   ngOnDestroy(): void {
@@ -209,6 +228,8 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
     this.unsubscribe.complete();
     this._snackbarService.clearEntry();
+    this.titleBarService.clear();
+    this.translationLanguageChanged.destroy();
   }
 
   get hasCostTypeError(): boolean {
@@ -238,38 +259,39 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
     //this.costtypefacade.editCostType(costTypeDto, patch);
     if (this.costTypeService) {
-      this.costTypeService.update(costTypeDto.id, patch)
-        .subscribe(
-          data => {
-            if (data) {
-              // apply changes
-              const costType = data as CostTypeDto;
-              console.log("Cost Type order changed:", costType.name, row.costType.order, costType.order);
-              row.costType.order = costType.order;
+      this.costTypeService.update(costTypeDto.id, patch).subscribe(
+        (data) => {
+          if (data) {
+            // apply changes
+            const costType = data as CostTypeDto;
+            console.log('Cost Type order changed:', costType.name, row.costType.order, costType.order);
+            row.costType.order = costType.order;
 
-              // do another one
-              this.processCostTypeQueue();
+            // do another one
+            this.processCostTypeQueue();
 
-              //refresh
-              // this.allCostTypes.sort((a, b) => {return a.costType.order - b.costType.order;});
-              // this.allCostTypes = [...this.allCostTypes];
-            }
-          },
-          error => {
-            if (error) {
-              const localizationMessage = this.translation.translate('costTypes.reorderError');
-              this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
-              return;
-            }
+            //refresh
+            // this.allCostTypes.sort((a, b) => {return a.costType.order - b.costType.order;});
+            // this.allCostTypes = [...this.allCostTypes];
           }
-        );
+        },
+        (error) => {
+          if (error) {
+            const localizationMessage = this.translation.translate('costTypes.reorderError');
+            this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+            return;
+          }
+        }
+      );
     }
   }
 
   dropRow(event: CdkDragDrop<any[]>) {
     if (event.currentIndex != event.previousIndex) {
-      let nonDeleted = this.allCostTypes.filter(row => !row.costType.isDeleted);
-      nonDeleted.sort((a, b) => {return a.costType.order - b.costType.order;});
+      let nonDeleted = this.allCostTypes.filter((row) => !row.costType.isDeleted);
+      nonDeleted.sort((a, b) => {
+        return a.costType.order - b.costType.order;
+      });
       moveItemInArray(nonDeleted, event.previousIndex, event.currentIndex);
 
       // Just renumber all of them.
@@ -291,7 +313,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.processCostTypeQueue();
 
       // optimistic refresh
-      this.allCostTypes.sort((a, b) => {return a.costType.order - b.costType.order;});
+      this.allCostTypes.sort((a, b) => {
+        return a.costType.order - b.costType.order;
+      });
       this.allCostTypes = [...this.allCostTypes];
 
       //const orderEvent = { previousIndex: event.previousIndex, currentIndex: event.currentIndex, updatedTableRows: this.allCostTypes };
@@ -333,15 +357,15 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   setUpCostTypes(costTypes: CostTypeDto[]) {
     if (costTypes && costTypes.length > 0) {
       // fix old cost types for crews and equipment
-      costTypes.forEach(ct => {
+      costTypes.forEach((ct) => {
         if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
           ct.displayNameCode = "Crew";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabase) 
-          ct.displayNameLabEqDatabase = "Database";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTable) 
-          ct.displayNameLabEqRateTable = "Rate Table";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumn) 
-          ct.displayNameLabEqRateTableColumn = "Rate Table Column";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName)
+          ct.displayNameLabEqDatabaseName = "Database Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName)
+          ct.displayNameLabEqRateTableName = "Rate Table Name";
+        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName)
+          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
         if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
           ct.displayNameCode = "Equipment Code";
       });
@@ -448,12 +472,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   cdkDragStarted(event: any) {
-    const preview = new ElementRef<HTMLElement>(document.querySelector(".cdk-drag.cdk-drag-preview"));
-    if (this.isLeftMenuExpand) { 
-      preview?.nativeElement?.classList?.add("side-panel-open"); 
-    }
-    else {
-      preview?.nativeElement?.classList?.add("side-panel-collapse"); 
+    const preview = new ElementRef<HTMLElement>(document.querySelector('.cdk-drag.cdk-drag-preview'));
+    if (this.isLeftMenuExpand) {
+      preview?.nativeElement?.classList?.add('side-panel-open');
+    } else {
+      preview?.nativeElement?.classList?.add('side-panel-collapse');
     }
   }
 

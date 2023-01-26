@@ -1,5 +1,4 @@
 {
-  "name": "hcui-wbs-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/wbs/data-access/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/hcui/wbs/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/wbs/data-access/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-wbs-data-access"]
+      "outputs": ["testreports/hcui-wbs-data-access"]
     }
   },
   "generators": {

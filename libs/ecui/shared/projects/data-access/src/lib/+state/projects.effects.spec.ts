@@ -36,7 +36,7 @@ import { ProjectService } from '../services/project.service';
 import { ProjectTypeService } from '../services/project-type.service';
 import { ProjectDto, UpdateItemDesc } from '../models/dto/project';
 import { ProjectConfig } from '../config/project.config';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RouterTestingModule } from '@angular/router/testing';
 import { hot, cold } from 'jasmine-marbles';
 

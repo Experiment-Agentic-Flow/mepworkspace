@@ -1,5 +1,5 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AnnotationsState, ANNOTATIONS_FEATURE_KEY } from './annotations.reducer';
 
@@ -49,32 +49,9 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
   return state.annotationGroups?.find((x) => x.id === state.selectedAnnotationGroupId);
 });
 
-const getIsMultiPageRunAnnotationSelected = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  return currentAnnotation?.multiPageId ? true : false;
-});
-
 const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
-
-const getActiveMultiRunProperties = createSelector(
-  getAnnotationsState,
-  (state: AnnotationsState) => state.multiPageRunProperties
-);
-
-const getSelectedAnnotationGroupWithProperties = createSelector(
-  getSelectedAnnotationGroup,
-  getActiveMultiRunProperties,
-  (selectedAnnotationGroup, activeMultiRunProperties) => {
-    return {
-      group: selectedAnnotationGroup,
-      properties:
-        selectedAnnotationGroup?.multiPageId === activeMultiRunProperties?.multiPageId
-          ? activeMultiRunProperties
-          : null,
-    };
-  }
-);
 
 const getSelectedAnnotationStyleId = createSelector(
   getSelectedAnnotationGroup,
@@ -195,7 +172,7 @@ const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,
   ];
 });
 
-const getselectedAnnotationSegmentDetails = createSelector(
+const getSelectedAnnotationSegmentDetails = createSelector(
   getSelectedAnnotationGroup,
   getSelectedAnnotationId,
   (selectedAnnotation, selectedAnnotationId) => {
@@ -236,6 +213,16 @@ const getIsEstimatingFilteringEnabled = createSelector(
   (state) => state.isEstimatingFilteringEnabled
 );
 
+const getIsMeasurementReportInProgress = createSelector(
+  getAnnotationsState,
+  (state) => state.isMeasurementReportInProgress
+);
+
+const getcurrentAdderOrElevationValue = createSelector(
+  getAnnotationsState,
+  (state) => state.currentAdderOrElevationValue
+);
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -266,15 +253,14 @@ export const annotationsQuery = {
   getSelectedConnectedLineCircleAnnotation,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationsAdderElevation,
-  getIsMultiPageRunAnnotationSelected,
-  getActiveMultiRunProperties,
-  getSelectedAnnotationGroupWithProperties,
   getDrawingCompareMatrix,
-  getselectedAnnotationSegmentDetails,
+  getSelectedAnnotationSegmentDetails,
   getIsCloneAndUnlinkAnnotationsComplete,
   getIsCloneAndUnlinkAnnotationsError,
   getShowRenameCurrentDrawingForm,
   getIsAnnotationDetailsPanelPinned,
   getShowAnnotationDetailsPanel,
   getIsEstimatingFilteringEnabled,
+  getIsMeasurementReportInProgress,
+  getcurrentAdderOrElevationValue
 };

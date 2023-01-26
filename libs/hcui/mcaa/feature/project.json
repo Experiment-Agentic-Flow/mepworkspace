@@ -1,5 +1,4 @@
 {
-  "name": "hcui-mcaa-feature",
   "projectType": "library",
   "sourceRoot": "libs/hcui/mcaa/feature/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/hcui/mcaa/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/mcaa/feature/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-mcaa-feature"]
+      "outputs": ["testreports/hcui-mcaa-feature"]
     }
   },
   "generators": {

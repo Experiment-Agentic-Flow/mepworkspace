@@ -1,5 +1,4 @@
 {
-  "name": "hcui-projects-model",
   "projectType": "library",
   "sourceRoot": "libs/hcui/projects/model/src",
   "prefix": "mep",
@@ -17,7 +16,7 @@
         "tsConfig": "libs/hcui/projects/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/projects/model/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-projects-model"]
+      "outputs": ["testreports/hcui-projects-model"]
     }
   },
   "generators": {

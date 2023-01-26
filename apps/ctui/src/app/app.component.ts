@@ -1,12 +1,12 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { Subject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-root',
@@ -23,6 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade,
     private logRocketService: LogRocketService,
+    private assembliesFacade: AssembliesFacade
   ) {}
 
   ngOnInit(): void {
@@ -39,7 +40,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.translocoService.events$
+    this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
         takeUntil(this.unsubscribe$)
@@ -54,9 +55,13 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
+
+    //we have to call clearInMemoryDatabase to ensure isCreatorInitialized is one false and is not loaded from local storage
+    //on the case we duplicate the application tab
+    this.assembliesFacade.clearInMemoryDatabase();
   }
 
-  logout(){
+  logout() {
     this.mepAuthenticateFacade.logout();
   }
 

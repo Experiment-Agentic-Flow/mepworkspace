@@ -16,7 +16,7 @@
         </div>
         <div *ngIf="isEditing">
           <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
-            pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subGroup.name" #nameEdit="ngModel">
+            pattern=".*\S+.*" mepAutoSelect [(ngModel)]="subGroup.name" #nameEdit="ngModel">
         <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">{{ t('subcontractorsTab.nameRequired') }}</div>
         </div>
       </div>

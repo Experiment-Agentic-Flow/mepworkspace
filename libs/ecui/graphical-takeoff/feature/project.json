@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/graphical-takeoff/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/graphical-takeoff/feature/karma.conf.js"
       },
-      "outputs": ["{workspaceRoot}/testreports/ecui-graphical-takeoff-feature"]
+      "outputs": ["testreports/ecui-graphical-takeoff-feature"]
     }
   },
   "generators": {

@@ -6,20 +6,22 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import * as $ from 'jquery';
 
 import { DataType } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '../../..';
+import { EstimateItem, StateService } from '../../..';
 import { TypeId } from '../../data/TypeId';
 import { 
     MoreKeys, ViewConditionInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData, 
     ViewSortInfo, GroupMode, GroupOverrideDescripOrName, ColumnOperationData, ColumnInfoOperations
 } from '@hcworkspace/ecui/ui-common';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { of } from 'rxjs';
 
 describe('EstimateComponent View Tests', () => {
     let component: EstimateComponent;
     let fixture: ComponentFixture<EstimateComponent>;
 
-    beforeEach(waitForAsync(() => {
-        estCompBeforeEachAsync();
-    }));
+    beforeEach(async() => {
+        await estCompBeforeEachAsync();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(EstimateComponent);
@@ -217,6 +219,32 @@ describe('EstimateComponent View Tests', () => {
           component.onViewMenu(MoreKeys.Duplicate);
           expect($('#view-modal').hasClass('show')).toBeTruthy();
         });
+      it(MoreKeys.Pin, () => {
+        const PinnedViews = [{ type: ViewInfoType.User, name: 'My Takeoff' }];
+        const userAppData = new UserAppDataViewModel();
+        userAppData.value = {
+          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+          settings: { dontAskClipboardFF: false, Views: { PinnedViews } },
+          itemsOrAssembliesSelections: [],
+        };
+        component.userAppData = userAppData;
+
+        component.onViewMenu(MoreKeys.Pin);
+        expect(component.userAppData.value.settings.Views.PinnedViews).toBe(PinnedViews);
+      });
+      it(MoreKeys.UnPin, () => {
+        const PinnedViews = [{ type: ViewInfoType.User, name: 'My Takeoff' }];
+        const userAppData = new UserAppDataViewModel();
+        userAppData.value = {
+          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+          settings: { dontAskClipboardFF: false, Views: { PinnedViews } },
+          itemsOrAssembliesSelections: [],
+        };
+        component.userAppData = userAppData;
+
+        component.onViewMenu(MoreKeys.UnPin);
+        expect(component.userAppData.value.settings.Views.PinnedViews).toBe(PinnedViews);
+      });
     });
 
     describe('closeViewModal', () => {

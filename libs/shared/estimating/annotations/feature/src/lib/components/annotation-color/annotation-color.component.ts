@@ -1,7 +1,9 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
 import { combineLatest, Subject } from 'rxjs';
-import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-color',
@@ -15,6 +17,9 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
   colorPickerOpen = false;
   annotationColor = '#009AD9';
   newColor = '#009AD9';
+
+  selectedAnnotationIds: string[];
+  groupId: string;
 
   private readonly unsubscribe$ = new Subject();
   private readonly colorChanged$ = new Subject<string>();
@@ -42,30 +47,57 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     '#f0f',
   ];
 
-  constructor(private annotationFacade: AnnotationsFacade) {}
+  constructor(private annotationsFacade: AnnotationsFacade) {}
 
   ngOnInit(): void {
-    combineLatest([this.annotationFacade.selectedAnnotationGroup$, this.annotationFacade.selectedAnnotationIds$])
+    combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([annotationGroup, selectedAnnotationIds]) => {
-        const selectedAnnotations = annotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
+      .subscribe(([annotationsGroup, selectedAnnotationIds]) => {
+        this.groupId = annotationsGroup?.id;
+        this.selectedAnnotationIds = selectedAnnotationIds;
 
-        if (selectedAnnotations && selectedAnnotations.length > 0) {
-          const value = selectedAnnotations[0][this.annotationProperty] as string;
+        let selectedAnnotation = annotationsGroup?.annotations.find((a) => selectedAnnotationIds.includes(a.id));
 
-          if (value) {
-            this.annotationColor = this.newColor = value;
+        // we have multi selection on canvas
+        if (selectedAnnotationIds.length > 1) {
+          if (
+            selectedAnnotation &&
+            selectedAnnotation.groupType === CANVAS_OBJECT_GROUP_TYPE.highlighterLine &&
+            selectedAnnotation.type === CANVAS_OBJECT_TYPE.circle
+          ) {
+            const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
+
+            if (lineId) {
+              selectedAnnotation = annotationsGroup?.annotations.find((a) => a.id === lineId);
+            }
           }
+        }
+
+        const value = selectedAnnotation?.[this.annotationProperty] as string;
+
+        if (value) {
+          this.annotationColor = this.newColor = value;
         }
       });
 
     this.colorChanged$
-      .pipe(takeUntil(this.unsubscribe$), debounceTime(1500), distinctUntilChanged())
-      .subscribe((newColor) => {
-        if (newColor.toLowerCase() !== this.annotationColor.toLowerCase()) {
-          this.colorPickerOpen = false;
-          this.annotationFacade.selectedAnnotationColorChanged(this.annotationProperty, newColor);
-        }
+      .pipe(
+        distinctUntilChanged(),
+        filter((newColor) => newColor.toLowerCase() !== this.annotationColor.toLowerCase()),
+        map((newColor) => {
+          const props: AnnotationPropertiesToUpdate = {
+            groupId: this.groupId,
+            selectedAnnotationIds: [...this.selectedAnnotationIds],
+            [this.annotationProperty]: newColor,
+          };
+          return props;
+        }),
+        takeUntil(this.unsubscribe$),
+        debounceTime(1000)
+      )
+      .subscribe((props) => {
+        this.colorPickerOpen = false;
+        this.annotationsFacade.updateAnnotationProperties(props);
       });
   }
 

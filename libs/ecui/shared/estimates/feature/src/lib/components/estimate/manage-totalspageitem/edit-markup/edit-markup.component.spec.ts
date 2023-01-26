@@ -14,8 +14,8 @@ describe('EditMarkupComponent', () => {
   let component: EditMarkupComponent;
   let fixture: ComponentFixture<EditMarkupComponent>;
 
-  beforeEach(waitForAsync(() => {    
-    TestBed.configureTestingModule({
+  beforeEach(async() => {    
+    await TestBed.configureTestingModule({
       imports: [       
         HttpClientTestingModule,
         TranslocoTestingModule,
@@ -27,7 +27,7 @@ describe('EditMarkupComponent', () => {
       ]
     })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditMarkupComponent);

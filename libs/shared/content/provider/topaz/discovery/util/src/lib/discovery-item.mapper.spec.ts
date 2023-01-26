@@ -1,4 +1,4 @@
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { Contributor, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 
 describe('Discovery Item Mapper', () => {
@@ -35,7 +35,7 @@ describe('Discovery Item Mapper', () => {
       ],
     };
 
-    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
       jasmine.objectContaining({
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
@@ -46,9 +46,43 @@ describe('Discovery Item Mapper', () => {
         manufacturerName: 'manufacturer-name-1',
         measureType: 'measure-type-1',
         size: 'No Size',
-        priceLaborUnit: 0,
         priceQuantity: 100,
         unitPrice: 1000,
+      })
+    );
+  });
+
+  it(`should handle undefined contributors from discovery item response`, () => {
+    const discoveryItemResponse = <DiscoveryItemResponse>{
+      componentId: 'component-id-1',
+      componentName: 'NULL',
+      references: {
+        catalogNumber: 'catalog-number-1',
+      },
+      product: {
+        class: 'class-1',
+        description: 'description-1',
+        manufacturerName: 'manufacturer-name-1',
+      },
+      attributes: {
+        measureType: 'measure-type-1',
+      },
+      contributors: undefined,
+    };
+
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+      jasmine.objectContaining({
+        catalogNumber: 'catalog-number-1',
+        id: 'component-id-1',
+        itemDescription: 'description-1',
+        itemType: 'class-1',
+        laborHours: undefined,
+        laborQuantity: undefined,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: 'measure-type-1',
+        size: 'No Size',
+        priceQuantity: undefined,
+        unitPrice: undefined,
       })
     );
   });
@@ -87,7 +121,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, true)).toEqual(
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
         jasmine.objectContaining({
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
@@ -98,7 +132,6 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 0,
           priceQuantity: 100,
           unitPrice: 1000,
         })
@@ -106,8 +139,45 @@ describe('Discovery Item Mapper', () => {
     });
   });
 
-  describe('Price Labor Unit is not enabled', () => {
-    it('should adjust price and labor if price unit is greater than labor unit', () => {
+  // This behavior is trying to standardize the response but some of the transformations may not be wanted
+  // by all consumers. Additionally the approach isn't very extensible e.g when more contributors are added.
+  // Raised ticket HON-19504 to review this and decide on what approach to take going forward.
+  describe('Price and Labor Quantity', () => {
+    describe('luckins', () => {
+      it('should map the price and labor values when they exist', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [
+            {
+              provider: Contributor.Luckins,
+              data: {
+                labor: "0.150",
+                uomQuantity: 100,
+                listPrice: "20"
+              },
+            }
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ laborHours: 0.150, laborQuantity: 100, unitPrice: 20, priceQuantity: 100  }));
+      });
+
+      it('should NOT map missing price and labor values', () => {
+        const discoveryItemResponse = {
+          attributes: {},
+          contributors: [
+          ],
+          product: {},
+          references: {},
+        } as DiscoveryItemResponse
+        expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+          jasmine.objectContaining({ laborHours: undefined, laborQuantity: 1, unitPrice: undefined, priceQuantity: 1  }));
+      });
+    });
+
+    it('should set price and labor if no price unit than set price unit same as labor unit', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -127,7 +197,7 @@ describe('Discovery Item Mapper', () => {
             provider: 'traser',
             data: {
               column3Price: 1000,
-              uomQuantity: 100,
+              uomQuantity: null,
             },
           },
           {
@@ -146,19 +216,18 @@ describe('Discovery Item Mapper', () => {
           id: 'component-id-1',
           itemDescription: 'description-1',
           itemType: 'class-1',
-          laborHours: 1000,
+          laborHours: 100,
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 100,
-          priceQuantity: 100,
+          priceQuantity: 10,
           unitPrice: 1000,
         })
       );
     });
 
-    it('should adjust price and labor if labor unit is greater than price unit', () => {
+    it('should set price and labor if no labor unit than set labor unit same as price unit ', () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'component-name-1',
@@ -185,7 +254,7 @@ describe('Discovery Item Mapper', () => {
             provider: 'accubid',
             data: {
               accubidLabor: 1000,
-              uomQuantity: 100,
+              uomQuantity: null,
             },
           },
         ],
@@ -198,13 +267,62 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'description-1',
           itemType: 'class-1',
           laborHours: 1000,
-          laborQuantity: 100,
+          laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 100,
           priceQuantity: 10,
-          unitPrice: 1000,
+          unitPrice: 100,
+        })
+      );
+    });
+
+    it('should set price and labor as 1 if no labor unit and no labor unit', () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'component-name-1',
+        references: {
+          catalogNumber: 'catalog-number-1',
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'traser',
+            data: {
+              column3Price: 100,
+              uomQuantity: null,
+            },
+          },
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 1000,
+              uomQuantity: null,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse)).toEqual(
+        jasmine.objectContaining({
+          catalogNumber: 'catalog-number-1',
+          id: 'component-id-1',
+          itemDescription: 'description-1',
+          itemType: 'class-1',
+          laborHours: 1000,
+          laborQuantity: 1,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: 'measure-type-1',
+          size: 'component-name-1',
+          priceQuantity: 1,
+          unitPrice: 100,
         })
       );
     });
@@ -241,12 +359,11 @@ describe('Discovery Item Mapper', () => {
           id: 'component-id-1',
           itemDescription: 'description-1',
           itemType: 'class-1',
-          laborHours: 0,
-          laborQuantity: 0,
+          laborHours: undefined,
+          laborQuantity: 100,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 100,
           priceQuantity: 100,
           unitPrice: 1000,
         })
@@ -290,26 +407,21 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
           size: 'component-name-1',
-          priceLaborUnit: 10,
-          priceQuantity: 0,
-          unitPrice: 0,
+          priceQuantity: 10,
+          unitPrice: undefined,
         })
       );
     });
   });
 
-  describe("Model sources", () => {
+  describe('Model sources', () => {
     it("should add 'buildingData' as a source if data contains 'BuildingData' as references.internalSources", () => {
       const discoveryItemResponse = <DiscoveryItemResponse>{
         componentId: 'component-id-1',
         componentName: 'NULL',
         references: {
           catalogNumber: 'catalog-number-1',
-          internalSources: [
-            'RandomStuff',
-            'BuildingData',
-            'BuildingDataId',
-          ]
+          internalSources: ['RandomStuff', 'BuildingData', 'BuildingDataId'],
         },
         product: {
           class: 'class-1',
@@ -330,7 +442,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain("buildingData");
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain('buildingData');
     });
 
     it("should add 'materia' as a source if data has a contributor with provider 'materia'", () => {
@@ -339,11 +451,7 @@ describe('Discovery Item Mapper', () => {
         componentName: 'NULL',
         references: {
           catalogNumber: 'catalog-number-1',
-          internalSources: [
-            'RandomStuff',
-            'BuildingData',
-            'BuildingDataId',
-          ]
+          internalSources: ['RandomStuff', 'BuildingData', 'BuildingDataId'],
         },
         product: {
           class: 'class-1',
@@ -364,7 +472,7 @@ describe('Discovery Item Mapper', () => {
         ],
       };
 
-      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain("materia");
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain('materia');
     });
   });
 });

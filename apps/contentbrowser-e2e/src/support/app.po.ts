@@ -97,6 +97,9 @@ export class AppPage {
   async getAllButtons() {
     return await this.waitForLocator('.container-selector-buttons .dx-widget');
   }
+  async getFilterButton() {
+    return await this.waitForLocator('.filters-button');
+  }
 
   async getPlaceButton() {
     return await this.waitForLocator('.container-selector-buttons .ok_button');

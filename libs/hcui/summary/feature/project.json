@@ -1,5 +1,4 @@
 {
-  "name": "hcui-summary-feature",
   "sourceRoot": "libs/hcui/summary/feature/src",
   "projectType": "library",
   "prefix": "mep",
@@ -15,7 +14,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-summary-feature"]
+      "outputs": ["testreports/hcui-summary-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

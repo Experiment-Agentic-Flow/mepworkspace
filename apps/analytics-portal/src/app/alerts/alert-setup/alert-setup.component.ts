@@ -10,11 +10,9 @@ import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
 import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
-import { CompanyViewModel } from '../../models/company-view-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 import { CommodityViewModel } from '../../models/commodity-view-model';
-import { CompanyRole } from '../../models/company-role';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
 import { Subscription } from 'rxjs';
@@ -44,7 +42,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
-  public companySelect: CompanyViewModel[] = [];
+  public companySelect = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
   public hideCatalogs: CatalogViewModel[] = [];
@@ -57,6 +55,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public largeSelectAll = false;
   public filtersLoaded = false;
   public subscriptions: Subscription[] = [];
+  public noAds: boolean = false;
 
 
   constructor(
@@ -64,7 +63,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     public alertsService: AlertsService,
     public errorService: ErrorService,
     public filtersService: FiltersService,
-    public lifeCycleService: LifeCycleService,) {
+    public lifeCycleService: LifeCycleService)
+  {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
@@ -192,10 +192,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     return selectedCatalogs;
   }
 
-  public getRoleName(role: CompanyRole) {
-    return CompanyRole[role];
-  }
-
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
       this.alertForm.disable();
@@ -215,6 +211,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
         this.subscriptions.push(this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response? response.data : [];
+          this.noAds = response? false : true;
         },
         (err) => this.errorService.navigateToErrorPage()));
       }
@@ -349,12 +346,17 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
 
   notificationDateValidation(count: boolean, futureDays: number, minDate: number){
     if(this.adjustedDate){
+      // setting date in datepicker to existing end date
       this.alertForm.get('notificationEndDate').patchValue(new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')));
     }
+    //to prevent that exisitng date from overriding ones that are set
     this.adjustedDate = false;
+    //set form validators (datepicker) with minimum date
     this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(futureDays)]);
     this.alertForm.get('notificationEndDate').updateValueAndValidity();
     this.minDate = new Date(moment().add(minDate, 'days').format('YYYY-MM-DD z'));
+
+    //data start date and end date
     if(count){
       this.alertForm.controls['start'].enable();
       if(this.alert.dataStartDate === undefined || this.alert.trigger !== AlertTrigger.COUNT){
@@ -371,13 +373,21 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       this.dateRangeRequired = false;
     }
 
+    //if the end date was set before but it is too far back
     if(this.alert.notificationEndDate !== undefined &&
        (new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))) < this.minDate){
         this.adjustedDate = true;
     }
-
+    // if this is a new alert or the end date needed to be moved forward
     if(this.alert.notificationEndDate === undefined || this.adjustedDate){
-      this.alertForm.get('notificationEndDate').patchValue(this.minDate);
+      // most alert types are 6 month out
+      let defaultDate = new Date(moment().add(6, 'months').format('YYYY-MM-DD z'));
+      //daily is only one month out
+      if(futureDays === 1 && !count){
+        defaultDate = new Date(moment().add(1, 'months').format('YYYY-MM-DD z'));
+      }
+
+      this.alertForm.get('notificationEndDate').patchValue(defaultDate);
     }
   }
 
@@ -450,12 +460,18 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     const processedEmails: EmailSharingModel[] = [];
     const existingEmails: EmailSharingModel[] = this.alert.emailSharing;
     let enteredEmails: string[] = this.alertForm.value.alertsEmailSharing;
-    if(enteredEmails.length === 0) { return null; }
-    enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
-    enteredEmails = [...new Set(enteredEmails)];
 
     const deletedEmails: EmailSharingModel[] = [];
     const keptEmails: EmailSharingModel[] = [];
+
+    if(enteredEmails.length !== 0) {
+      enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
+      enteredEmails = [...new Set(enteredEmails)];
+    }
+    else{
+      enteredEmails = [];
+    }
+
     const newEmails: string[] = enteredEmails;
     if(this.alert.emailSharing !== undefined &&
         this.alert.emailSharing !== null){

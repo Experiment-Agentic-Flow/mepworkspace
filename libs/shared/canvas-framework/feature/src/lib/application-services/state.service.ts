@@ -12,17 +12,9 @@ export abstract class StateService {
 
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
 
-  abstract enableDimensionTool$: Observable<boolean>;
-
   abstract enableArrowTool$: Observable<boolean>;
 
   abstract enableDrawingCompare$: Observable<boolean>;
-
-  abstract enableHighlighterTool$: Observable<boolean>;
-
-  abstract enableRectangularWorkspaceTool$: Observable<boolean>;
-
-  abstract enablePolygonWorkspaceTool$: Observable<boolean>;
 
   abstract enableManualCountTool$: Observable<boolean>;
 
@@ -62,6 +54,7 @@ export abstract class StateService {
   abstract enableLinkedViewTool$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
+  abstract enableRenderPDFOnCanvas$: Observable<boolean>;
 
   abstract saveLegend(drawingId: string, legend: Legend): void;
   abstract selectNextDrawing(): void;

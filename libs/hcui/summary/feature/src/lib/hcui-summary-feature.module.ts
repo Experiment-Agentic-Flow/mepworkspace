@@ -26,7 +26,7 @@ import { ApplyDiscountComponent } from './components/apply-discount/apply-discou
 import { PricedItemsOrderService } from './services/priced-items-order.service';
 import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
 import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -52,7 +52,9 @@ import { SummaryDrawingGroupingTemplateComponent } from './components/summary-gr
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
-import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
+import { SendToProcurementComponent } from './components/send-to-procurement/send-to-procurement.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -75,6 +77,7 @@ export const summaryRoutes: Route[] = [
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     FormsModule,
+    ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiCommonModule,
     CommonModule,
@@ -100,7 +103,7 @@ export const summaryRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
-    SharedUserInterfaceMepDialogUiModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [
     SummaryComponent,
@@ -110,6 +113,7 @@ export const summaryRoutes: Route[] = [
     MissingInformationWarningBoxComponent,
     GroupingComponent,
     PriceUpdateInformationBoxComponent,
+    SendToProcurementComponent,
     SendQuoteComponent,
     UniqueQuoteNameValidatorDirective,
     SummaryNewComponent,
@@ -120,6 +124,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
+    SummarySupplierGroupingTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -131,6 +136,7 @@ export const summaryRoutes: Route[] = [
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
+    SummarySupplierGroupingTemplateComponent
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })

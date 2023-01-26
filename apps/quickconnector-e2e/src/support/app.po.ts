@@ -204,10 +204,6 @@ export class AppPage {
     return await this.waitForLocator('.qc-solution-details img');
   }
 
-  async getLoadingPanel(){
-    return await this.waitForLocator('.dx-loadpanel-wrapper');
-  }
-
   async getLoadingPanelHidden(){
     await this.page.waitForSelector('.dx-loadpanel-wrapper', {state: 'hidden'});
   }

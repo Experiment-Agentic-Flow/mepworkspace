@@ -250,7 +250,7 @@ describe('CanvasComponent', () => {
       });
 
       fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalled();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, false);
     });
 
     describe('activeAnnotations', () => {
@@ -902,6 +902,115 @@ describe('CanvasComponent', () => {
     });
   });
 
+  describe('process renderPDFOnCanvas command', () => {
+    it('should call canvasmanager.loadDrawing with the active drawing and pdfRendering enabled ', () => {
+      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+      } as CanvasCommand);
+
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, true);
+    });
+  });
+
+  it('should process a toggle polar and uncount commands combo', () => {
+    const command: CanvasCommand = {
+      category: TOOL_CATEGORY.modes,
+      type: TOOL_TYPE.toggle,
+      commandsCombo: [COMMAND.togglePolarOverride, COMMAND.toggleUncounted],
+    };
+
+    component.processCommand(command);
+
+    expect(component.canvasManager.togglePolarModeOverride).toHaveBeenCalled();
+    expect(component.canvasManager.toggleDisconnect).not.toHaveBeenCalled();
+    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  });
+
+  it('should process a toggle disconnect and uncount commands combo', () => {
+    const command: CanvasCommand = {
+      category: TOOL_CATEGORY.modes,
+      type: TOOL_TYPE.toggle,
+      commandsCombo: [COMMAND.toggleDisconnect, COMMAND.toggleUncounted],
+    };
+
+    component.processCommand(command);
+
+    expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
+    expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
+    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  });
+
+  describe('Drawing compare command', () => {
+    it('should turn on drawing compare mode if commandArgs is true', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        commandArgs: true,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+
+    it('should turn off drawing compare mode if commandArgs is false', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        commandArgs: false,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should turn on drawing compare mode if commandArgs is undefined and drawing compare mode is off', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+
+    it('should turn off drawing compare mode if commandArgs is undefined and drawing compare mode is on', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        state: true,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit cancelDrawingCompareCallBack notification when cancelling drawing compare', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        commandArgs: false,
+      };
+
+      component.processCommand(command);
+
+      expect(component.notificationEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack })
+      );
+    });
+  });
+
   it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.state,
@@ -1039,7 +1148,7 @@ describe('CanvasComponent', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
       const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
       const commandTool = { tool: { name: 'groupType' } };
       (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
       const mockModeCommand: CanvasCommand = {
@@ -1067,7 +1176,7 @@ describe('CanvasComponent', () => {
     it('should not change tool on add to run if there is no selected annotation', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(undefined);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.custom,
         command: COMMAND.addToRun,
@@ -1082,7 +1191,7 @@ describe('CanvasComponent', () => {
       const activeCanvas = FabricCanvasMock.getCanvas();
       (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
       const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObject as jasmine.Spy).and.returnValue(activeObject);
+      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
       (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
       const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.custom,

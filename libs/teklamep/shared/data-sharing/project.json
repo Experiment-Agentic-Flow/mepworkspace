@@ -1,5 +1,4 @@
 {
-  "name": "teklamep-shared-data-sharing",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/data-sharing/src",
   "prefix": "hcworkspace",
@@ -18,7 +17,7 @@
         "karmaConfig": "libs/teklamep/shared/data-sharing/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-data-sharing"]
+      "outputs": ["testreports/teklamep-shared-data-sharing"]
     }
   },
   "generators": {

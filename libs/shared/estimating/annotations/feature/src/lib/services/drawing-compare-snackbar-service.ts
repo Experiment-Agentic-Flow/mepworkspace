@@ -21,8 +21,6 @@ export class DrawingCompareSnackbarService {
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.firstManualAlignToastMsg'),
         type: 'snack-info',
         icon: 'fa fa-check-circle',
-        okBtnText: this.translocoService.translate('sharedAnnotations.drawingCompare.next'),
-        cancelBtnText: this.translocoService.translate('sharedAnnotations.drawingCompare.cancelButton'),
       };
     } else {
       this.manualAlignStepOneConfig = null;
@@ -36,8 +34,6 @@ export class DrawingCompareSnackbarService {
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.secondManualAlignToastMsg'),
         type: 'snack-info',
         icon: 'fa fa-check-circle',
-        okBtnText: this.translocoService.translate('sharedAnnotations.drawingCompare.next'),
-        cancelBtnText: this.translocoService.translate('sharedAnnotations.drawingCompare.cancelButton'),
       };
     } else {
       this.manualAlignStepTwoConfig = null;

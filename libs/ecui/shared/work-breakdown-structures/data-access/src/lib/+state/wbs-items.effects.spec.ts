@@ -1,7 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -23,7 +21,7 @@ import {
 } from './wbs-items.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsDto } from '../models/dto/wbs';
 import { WbsService } from '../services/wbs.service';
 import { hot, cold } from 'jasmine-marbles';
@@ -63,7 +61,6 @@ describe('WbsItemsEffects', () => {
         WbsItemsEffects,
         provideMockActions(() => actions),
         { provide: WbsService, useFactory: () => wbsServiceStub },
-        { provide: TwinePersistConfigService, useValue: {} },
       ],
     });
 

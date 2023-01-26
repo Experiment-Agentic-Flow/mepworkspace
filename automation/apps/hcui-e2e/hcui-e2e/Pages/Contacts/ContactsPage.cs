@@ -15,41 +15,46 @@ namespace hcui_e2e.Pages.Contacts
     {
     }
 
+    // By Locators
+
+    private By _byAddressLine1Textbox = By.Name("addressLine1");
+    private By _byAddressLine2Textbox = By.Name("addressLine2");
+    private By _byCancelDeleteButton = By.Id("modalCancel");
+    private By _byCityTextbox = By.Name("city");
+    private By _byCompanyTextbox = By.Name("company");
+    private By _byCreateContact = By.Id("sidePanelButton");
+    private By _byEmailTextbox = By.Name("email");
+    private By _byFirstNameTextbox = By.Name("firstName");
+    private By _byLastNameTextbox = By.Name("lastName");
+    private By _byMenuContacts = By.Id("menuContacts");
+    private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _bySaveButton = By.Id("createNewContact");
+    private By _byStateProvinceRegionTextbox = By.Name("stateProvince");
+    private By _byTelephoneNumberTextbox = By.Name("phoneNumber");
+    private By _byZipPostalCodeTextbox = By.Name("postalCode");
+
     // Elements
 
-    private By _byMenuContacts = By.Id("menuContacts");
-    private By _byCreateContact = By.Id("sidePanelButton");
-    private IWebElement _addressLine1Textbox => WebDriver.FindElement(By.Name("addressLine1"));
-    private IWebElement _addressLine2Textbox => WebDriver.FindElement(By.Name("addressLine2"));
-    private IReadOnlyCollection<IWebElement> _allContactNames => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
-    private IWebElement _cancelDeleteButton => WebDriver.FindElement(By.Id("modalCancel"));
+    private IReadOnlyCollection<IWebElement> _allContactNames => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));   
     private IWebElement _cancelEditButton => WebDriver.FindElement(By.Id("cancelCreateNewContact"));    
-    private IWebElement _cityTextbox => WebDriver.FindElement(By.Name("city"));
-    private IWebElement _companylDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"company\"]"));
-    private IWebElement _companyTextbox => WebDriver.FindElement(By.Name("company"));
+    private IWebElement _companylDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"company\"]"));    
     private IWebElement _countryDropdownArrow => WebDriver.FindElement(By.ClassName("ng-arrow-wrapper"));    
     private IReadOnlyCollection<IWebElement> _countryToSelect => WebDriver.FindElements(By.ClassName("country-dropdown"));
     private IWebElement _createButton => WebDriver.FindElement(By.Id("createNewContact"));
-    private IWebElement _createContactButton => WebDriver.FindElement(By.Id("sidePanelButton"));
+    private IWebElement _createContactButton => WebDriver.FindElement(_byCreateContact);
     private IWebElement _deleteButton => WebDriver.FindElement(By.Id("deleteContact"));
     private IWebElement _editButton => WebDriver.FindElement(By.Id("editButton"));
-    private IWebElement _emailDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"email\"]"));
-    private IWebElement _emailTextbox => WebDriver.FindElement(By.Name("email"));
-    private IWebElement _firstNameTextbox => WebDriver.FindElement(By.Name("firstName"));
-    private IWebElement _lastNameTextbox => WebDriver.FindElement(By.Name("lastName"));
-    private IWebElement _menuContacts => WebDriver.FindElement(By.Id("menuContacts"));
+    private IWebElement _emailDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"email\"]"));    
+    private IWebElement _menuContacts => WebDriver.FindElement(_byMenuContacts);
     private IWebElement _menuProjects => WebDriver.FindElement(By.Id("menuProjects"));
     private IWebElement _nameDisplayed => WebDriver.FindElement(By.CssSelector("[data-test-field=\"name\"]"));
-    private IWebElement _noItemsMessage => WebDriver.FindElement(By.Id("noItemsMessage"));
-    private IWebElement _saveButton => WebDriver.FindElement(By.Id("createNewContact"));
-    private IWebElement _stateProvinceRegionTextbox => WebDriver.FindElement(By.Name("stateProvince"));
-    private IWebElement _telephoneNumberTextbox => WebDriver.FindElement(By.Name("phoneNumber"));
-    private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
-    private IWebElement _zipPostalCodeTextbox => WebDriver.FindElement(By.Name("postalCode"));
+    private IWebElement _noItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
+    private IWebElement _saveButton => WebDriver.FindElement(_bySaveButton);   
+    private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));    
 
     // methods
 
-    public void ClickCancelDeleteButton() => ActionsHelper.Click(_cancelDeleteButton);
+    public void ClickCancelDeleteButton() => ActionsHelper.Click(_byCancelDeleteButton);
     public void ClickCancelEditButton() => ActionsHelper.Click(_cancelEditButton);    
     public void ClickCountryDropdownArrow() => ActionsHelper.Click(_countryDropdownArrow);
     public void ClickCreateButton() => ActionsHelper.Click(_createButton);
@@ -64,28 +69,68 @@ namespace hcui_e2e.Pages.Contacts
     public string CompanyDisplayedValue() => ActionsHelper.ReturnText(_companylDisplayed, By.CssSelector("[data-test-field=\"company\"]"));
     public int CountOfAllContactsDisplayed() => ActionsHelper.ReturnCount(_allContactNames, By.CssSelector("[data-test-field=\"name\"]"), Times.THIRTY_SECONDS);
     public string EmailDisplayedValue() => ActionsHelper.ReturnText(_emailDisplayed, By.CssSelector("[data-test-field=\"email\"]"));
-    public void EnterAddressLine1(string addressLine1) => ActionsHelper.ClearAndSendKeys(_addressLine1Textbox, addressLine1);
-    public void EnterAddressLine2(string addressLine2) => ActionsHelper.ClearAndSendKeys(_addressLine2Textbox, addressLine2);
-    public void EnterCity(string city) => ActionsHelper.ClearAndSendKeys(_cityTextbox, city);
-    public void EnterCompany(string company) => ActionsHelper.ClearAndSendKeys(_companyTextbox, company);
-    public void EnterEmail(string email) => ActionsHelper.ClearAndSendKeys(_emailTextbox, email);
-    public void EnterFirstName(string firstName) => ActionsHelper.ClearAndSendKeys(_firstNameTextbox, firstName);
-    public void EnterLastName(string lastName) => ActionsHelper.ClearAndSendKeys(_lastNameTextbox, lastName);
-    public void EnterStateProvinceRegion(string stateProvinceRegion) => ActionsHelper.ClearAndSendKeys(_stateProvinceRegionTextbox, stateProvinceRegion);
-    public void EnterTelephoneNumber(string telephoneNumber) => ActionsHelper.ClearAndSendKeys(_telephoneNumberTextbox, telephoneNumber);
-    public void EnterZipPostalCode(string zipPostalCode) => ActionsHelper.ClearAndSendKeys(_zipPostalCodeTextbox, zipPostalCode);
-    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, By.Id("noItemsMessage"));
+    public void EnterAddressLine1(string addressLine1)
+    {      
+      ActionsHelper.Clear(_byAddressLine1Textbox);
+      ActionsHelper.SendKeys(_byAddressLine1Textbox, addressLine1);   
+    }
+    public void EnterAddressLine2(string addressLine2)
+    {      
+      ActionsHelper.Clear(_byAddressLine2Textbox);
+      ActionsHelper.SendKeys(_byAddressLine2Textbox, addressLine2);      
+    }
+    public void EnterCity(string city)
+    {      
+      ActionsHelper.Clear(_byCityTextbox);
+      ActionsHelper.SendKeys(_byCityTextbox, city);      
+    }
+    public void EnterCompany(string company)
+    {    
+      ActionsHelper.Clear(_byCompanyTextbox);
+      ActionsHelper.SendKeys(_byCompanyTextbox, company);      
+    }
+    public void EnterEmail(string email)
+    {     
+      ActionsHelper.Clear(_byEmailTextbox);
+      ActionsHelper.SendKeys(_byEmailTextbox, email);      
+    }
+    public void EnterFirstName(string firstName)
+    {      
+      ActionsHelper.Clear(_byFirstNameTextbox);
+      ActionsHelper.SendKeys(_byFirstNameTextbox, firstName);     
+    }
+    public void EnterLastName(string lastName)
+    {     
+      ActionsHelper.Clear(_byLastNameTextbox);
+      ActionsHelper.SendKeys(_byLastNameTextbox, lastName);    
+    }
+    public void EnterStateProvinceRegion(string stateProvinceRegion)
+    {      
+      ActionsHelper.Clear(_byStateProvinceRegionTextbox);
+      ActionsHelper.SendKeys(_byStateProvinceRegionTextbox, stateProvinceRegion);      
+    }
+    public void EnterTelephoneNumber(string telephoneNumber)
+    {    
+      ActionsHelper.Clear(_byTelephoneNumberTextbox);
+      ActionsHelper.SendKeys(_byTelephoneNumberTextbox, telephoneNumber);      
+    }
+    public void EnterZipPostalCode(string zipPostalCode)
+    {      
+      ActionsHelper.Clear(_byZipPostalCodeTextbox);
+      ActionsHelper.SendKeys(_byZipPostalCodeTextbox, zipPostalCode);      
+    }
+    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
     public void SelectCountry(string country) => ActionsHelper.ClickSpecificRecord(_countryToSelect, country);
-    public void WaitForCreateButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(By.Id("noItemsMessage"), Times.ONE_SECOND);
-    public void WaitForSaveButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("createNewContact"));
-    public void WaitForYesDeleteButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(By.Id("modalSubmit"));
+    public void WaitForCreateButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_bySaveButton);
+    public bool WaitForNoItemsToBeVisibile() => ActionsHelper.IsElementVisible(_byNoItemsMessage, Times.ONE_SECOND);
+    public void WaitForSaveButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_bySaveButton);
+    public void WaitForYesDeleteButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(By.Id("modalSubmit"));
     public string NameDisplayedValue()
     {
-      ActionsHelper.IsElementVisible(By.CssSelector("[data-test-field=\"name\"]"));
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-field=\"name\"]"));
       return ActionsHelper.ReturnText(_nameDisplayed, By.CssSelector("[data-test-field=\"name\"]"));
     }
-    public void WaitForCreateContactToBeVisible() => ActionsHelper.IsElementVisible(_byCreateContact);
-    public void WaitForMenuContactsIsVisible() => ActionsHelper.IsElementVisible(_byMenuContacts);
+    public void WaitForCreateContactToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateContact);
+    public void WaitForMenuContactsIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuContacts);
   }
 }

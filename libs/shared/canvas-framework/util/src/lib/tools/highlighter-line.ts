@@ -71,6 +71,7 @@ export default class HighlighterLineTool extends AnnotationTool {
       line.opacity = 0;
     } else {
       line.counted = true;
+      line.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
     }
 
     this.canvas.requestRenderAll();

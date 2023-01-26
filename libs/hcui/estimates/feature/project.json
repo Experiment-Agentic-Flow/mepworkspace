@@ -1,5 +1,4 @@
 {
-  "name": "hcui-estimates-feature",
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimates/feature/src",
   "prefix": "mep",
@@ -21,7 +20,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/hcui-estimates-feature"]
+      "outputs": ["testreports/hcui-estimates-feature"]
     }
   },
   "generators": {},

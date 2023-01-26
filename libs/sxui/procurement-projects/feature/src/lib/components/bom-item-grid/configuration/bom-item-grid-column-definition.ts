@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
 import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
@@ -72,6 +73,11 @@ export class BomGridColumnDefinition {
     name: 'supplierName',
     allowEditing: true,
     allowGrouping: true,
+    calculateDisplayValue: this.calculateSupplierNameValue.bind(this),
+    customGroupCellTemplate: {
+      templateName: 'customBomGroupCellTemplate',
+      component: BomSupplierGroupingTemplateComponent,
+    },
   });
 
   supplierPrice = createColumnOptions({
@@ -143,4 +149,8 @@ export class BomGridColumnDefinition {
       minimumFractionDigits,
       maximumFractionDigits,
     });
+
+  calculateSupplierNameValue(bomLineModel: any) {
+    return bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+  }
 }
