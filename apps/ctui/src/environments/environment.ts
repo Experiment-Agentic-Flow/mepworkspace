@@ -24,10 +24,7 @@ export const environment: IEnvironment = {
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  regionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-  },
+  regionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries: [DiscriminatorIndustry.Electrical] },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices';
