@@ -31,6 +31,8 @@ export class ViewInfoLoader {
     readonly settingsKey = "UserViews";
     readonly defaultViewKey = "DefaultView";
     readonly pinnedViews = "PinnedViews";
+    readonly repriceEstimateItemsSelections = "repriceEstimateItemsSelections";
+
     public projectViewService: ProjectViewService;
     // can set a new method here tpo do fixup on lad
     public upgradeOnLoad = (vi: ViewInfo) => { /* do nothing*/ };
@@ -336,6 +338,10 @@ export class ViewInfoLoader {
 
     savePinnedViews(value: any[]) {
         this.setUserSetting(this.settingsSection, this.pinnedViews, value);
+    }
+
+    saveRepriceEstimateItemsSelections(value: any[]) {
+        this.setUserSetting(this.settingsSection, this.repriceEstimateItemsSelections, value);
     }
 
     private setUserSetting(section: string, key: string, value: any) {

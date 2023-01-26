@@ -62,7 +62,11 @@
         "stylePreprocessorOptions": {
           "includePaths": ["apps/construction-content-portal/src/styles"]
         },
-        "scripts": [],
+        "scripts": [
+          "node_modules/jquery/dist/jquery.min.js",
+          "node_modules/popper.js/dist/umd/popper.min.js",
+          "node_modules/bootstrap/dist/js/bootstrap.min.js"
+        ],
         "vendorChunk": true,
         "extractLicenses": false,
         "buildOptimizer": false,

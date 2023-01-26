@@ -19,8 +19,9 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byDrawingScaleDiffersOkButton = By.Id("okButton");
     private By _byDrawingCompareSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byManualAlignmentButton = By.CssSelector("[class=\"t-button secondary-color manual-align-button\"]");
-    private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
     private By _byManualAlignmentNextButton = By.CssSelector("[class=\"t-button primary-button\"]");
+    private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
+    
 
     // IWebElement elements
     private IWebElement CanvasDrawingCompareButton => WebDriver.FindElement(_byCanvasDrawingCompareButton);
@@ -28,20 +29,20 @@ namespace MEP.automation.drawingCompare.Pages
     private IWebElement DrawingScaleDiffersOkButton => WebDriver.FindElement(_byDrawingScaleDiffersOkButton);
     private IWebElement DrawingCompareSpinner => WebDriver.FindElement(_byDrawingCompareSpinner);
     private IWebElement ManualAlignmentButton => WebDriver.FindElement(_byManualAlignmentButton);
-    private IWebElement ModalCompareDrawingButton => WebDriver.FindElement(_byModalCompareDrawingButton);
     private IWebElement ManualAlignmentNextButton => WebDriver.FindElement(_byManualAlignmentNextButton);
-
+    private IWebElement ModalCompareDrawingButton => WebDriver.FindElement(_byModalCompareDrawingButton);
+   
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> CompareToDrawingList => WebDriver.FindElements(_byCompareToDrawingList);
 
     // Methods
-    public void ClickCanvasDrawingCompareButton() => ActionsHelper.Click(CanvasDrawingCompareButton);
+    public void ClickCanvasDrawingCompareButton() => ActionsHelper.Click(_byCanvasDrawingCompareButton);
     public void ClickCompareToDrawingByIndex(int index) => ActionsHelper.Click(CompareToDrawingList.ElementAt(index));
-    public void ClickCopyAllAnnotationsButton() => ActionsHelper.Click(CopyAllAnnotationsButton);
-    public void ClickDrawingScaleDiffersOkButton() => ActionsHelper.Click(DrawingScaleDiffersOkButton);
-    public void ClickManualAlignmentButton() => ActionsHelper.Click(ManualAlignmentButton);
-    public void ClickManualAlignmentNextButton() => ActionsHelper.Click(ManualAlignmentNextButton);
-    public void ClickModalCompareDrawingButton() => ActionsHelper.Click(ModalCompareDrawingButton);
+    public void ClickCopyAllAnnotationsButton() => ActionsHelper.Click(_byCopyAllAnnotationsButton);
+    public void ClickDrawingScaleDiffersOkButton() => ActionsHelper.Click(_byDrawingScaleDiffersOkButton);
+    public void ClickManualAlignmentButton() => ActionsHelper.Click(_byManualAlignmentButton);
+    public void ClickManualAlignmentNextButton() => ActionsHelper.Click(_byManualAlignmentNextButton);
+    public void ClickModalCompareDrawingButton() => ActionsHelper.Click(_byModalCompareDrawingButton);
     public void WaitForInvisibilityOfDrawingCompareSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byDrawingCompareSpinner);
     public void WaitForVisibilityOfDrawingCompareSpinner() => WaitHelper.WaitUntilElementIsVisible(_byDrawingCompareSpinner);
   }

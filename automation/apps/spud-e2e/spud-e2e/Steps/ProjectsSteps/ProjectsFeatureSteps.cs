@@ -205,7 +205,7 @@ namespace spud_e2e.Steps.ProjectsSteps
 
     private void ProjectSetup(ProjectFields projectFields)
     {
-      _projectHelper.CreateProject(_originalProjectName, _projectFieldsJsonData.URLContains, projectFields);
+      _projectHelper.CreateProject(_originalProjectName, projectFields);
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();     
     }    
   }
