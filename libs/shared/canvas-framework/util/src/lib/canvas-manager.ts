@@ -572,8 +572,6 @@ export class CanvasManager {
   }
 
   async loadDrawing(drawing: Drawing, switchRender: boolean) {
-    this.setActualSize();
-
     if (!drawing) {
       return;
     }
