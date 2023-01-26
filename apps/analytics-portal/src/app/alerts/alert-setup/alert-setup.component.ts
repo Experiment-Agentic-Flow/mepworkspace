@@ -112,7 +112,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @readonly
    * @memberof AlertSetupComponent
    */
-  public get catalogsSelected(): string {
+  public get catalogsSelected() {
     if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
       return 'all';
     }
