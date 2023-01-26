@@ -1,7 +1,6 @@
 import { BomDetailsResolverService } from './services/bom-details-resolver.service';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -82,7 +81,6 @@ export const projectRoutes: Route[] = [
     CommonModule,
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
-    FlexLayoutModule,
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
