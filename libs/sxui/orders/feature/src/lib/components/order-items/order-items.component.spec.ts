@@ -183,7 +183,7 @@ describe('OrderItemsComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
         OrderItemsComponent,
         MockComponent(MEPGridComponent),

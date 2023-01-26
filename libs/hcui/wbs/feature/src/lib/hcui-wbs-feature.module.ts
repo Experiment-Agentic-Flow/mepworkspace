@@ -29,7 +29,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
     SharedUserInterfaceMepToolbarModule,
     DxButtonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     DxDropDownBoxModule,
     HcuiWbsUiModule,
     DxTooltipModule,
