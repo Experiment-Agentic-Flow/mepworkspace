@@ -1,6 +1,6 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { BuildingDataDataAccessConfig } from './config/building-data-access.config';
-import { HcuiContentProviderBuildingDataDataAccessModule } from './shared-content-providers-building-data-data-access.module';
+import { HcuiContentProviderBuildingDataDataAccessModule } from './hcui-content-provider-building-data-data-access.module';
 
 describe('HcuiContentProviderBuildingDataDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
