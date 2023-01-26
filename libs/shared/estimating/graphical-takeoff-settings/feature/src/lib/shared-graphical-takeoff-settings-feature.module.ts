@@ -62,7 +62,7 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     ColorPickerModule,
     SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [
     SettingsManagementComponent,
