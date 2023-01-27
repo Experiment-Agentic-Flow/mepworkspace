@@ -22,7 +22,6 @@ import { DrawingViewerStore } from './store/drawing-viewer.component.store';
   selector: 'mep-drawing-viewer',
   templateUrl: './drawing-viewer.component.html',
   styleUrls: ['./drawing-viewer.component.scss'],
-  providers: [DrawingViewerStore],
 })
 export class DrawingViewerComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
