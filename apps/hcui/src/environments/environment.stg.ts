@@ -88,7 +88,7 @@ export const environment: IEnvironment = {
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
- 
+
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://stg-services.trimbleplatform.ninja/autocount',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
@@ -106,7 +106,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
+  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
@@ -163,7 +163,7 @@ export const environment: IEnvironment = {
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
-  
+
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',

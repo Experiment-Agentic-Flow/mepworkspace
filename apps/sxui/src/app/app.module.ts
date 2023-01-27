@@ -206,7 +206,7 @@ import { ManageContractorsStateService } from './module-services/manage-contract
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,

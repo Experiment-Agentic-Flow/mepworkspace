@@ -14,7 +14,7 @@ describe('SearchFilterComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SearchFilterComponent, MockComponent(CategorySelectorComponent)],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
