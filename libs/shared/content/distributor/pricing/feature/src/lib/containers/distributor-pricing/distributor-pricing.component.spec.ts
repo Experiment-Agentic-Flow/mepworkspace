@@ -39,6 +39,7 @@ describe('DistributorPricingComponent', () => {
         ]),
         pricingRoute: '/summary/pricing',
         priceResultsRoute: '/summary/pricing/pricing-results',
+        featureDevBreadcrumbs$: of(false),
       });
 
       const mockPricingFacade = MockService(DistributorPricingFacade, {
@@ -270,6 +271,71 @@ describe('DistributorPricingComponent', () => {
 
       // assert
       expect(router.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  it('distributor-pricing-container should not have hasBreadcrumbs class if featureDevBreadcrumbs is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(false);
+
+    const fixture = TestBed.createComponent(DistributorPricingComponent);
+    fixture.detectChanges();
+
+    const container = fixture.debugElement.query(By.css('.hasBreadcrumbs'));
+
+    expect(container).toBeNull();
+  });
+
+  it('distributor-pricing-container should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(DistributorPricingComponent);
+    fixture.detectChanges();
+
+    const container = fixture.debugElement.query(By.css('.hasBreadcrumbs')).nativeElement as HTMLDivElement;
+
+    expect(container).toBeDefined();
+  });
+
+  it('mep-breadcrumb should be displayed if featureDevBreadcrumbs is false and breadcrumbList.length > 0', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(false);
+    stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
+
+    const fixture = TestBed.createComponent(DistributorPricingComponent);
+    fixture.detectChanges();
+
+    const mepBreadcrumb = fixture.debugElement.query(By.directive(MepBreadcrumbComponent));
+
+    expect(mepBreadcrumb).toBeDefined();
+  });
+
+  [
+    {
+      featureDevBreadcrumbs: false,
+      startingBreadcrumb: [],
+    },
+    {
+      featureDevBreadcrumbs: true,
+      startingBreadcrumb: [{ name: 'start-route-name', path: 'start-path' }],
+    },
+    {
+      featureDevBreadcrumbs: true,
+      startingBreadcrumb: [],
+    },
+  ].forEach((testcase) => {
+    it('mep-breadcrumb should NOT be displayed if featureDevBreadcrumbs is false and breadcrumbList.length > 0', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureDevBreadcrumbs$ = of(testcase.featureDevBreadcrumbs);
+      stateService.startingBreadcrumb$ = of(testcase.startingBreadcrumb);
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      const mepBreadcrumb = fixture.debugElement.query(By.directive(MepBreadcrumbComponent));
+
+      expect(mepBreadcrumb).toBeNull();
     });
   });
 });

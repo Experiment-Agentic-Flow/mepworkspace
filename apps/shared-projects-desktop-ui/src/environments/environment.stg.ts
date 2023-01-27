@@ -15,4 +15,7 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
   type: 'stg',
+  features: {
+    showBreadcrumbs: false,
+  }
 };
