@@ -13,7 +13,7 @@ import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys'
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
 })
-export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDestroy {
+export class CompareDrawingsToolbarComponent implements OnInit, OnDestroy {
   @Input() originalDrawingName: string;
   @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
@@ -21,7 +21,6 @@ export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDes
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() saveOverlaysEnabled = false;
-  @Input() filter: TOOL_CATEGORY = null;
   @Input() readOnly: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
@@ -42,11 +41,11 @@ export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDes
     private stateService: StateService,
     private toolHotkeyService: ToolHotkeyService,
     private translocoService: TranslocoService,
-    private toolsProvider: ToolsProvider,
+    private toolsProvider: ToolsProvider
   ) {
     this.tools.push(this.toolsProvider.undo);
   }
-  
+
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
       this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
@@ -55,17 +54,6 @@ export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDes
     this.stateService.keyboardShortcuts$.pipe(take(1)).subscribe((keybindings) => {
       this.bindKeys(this.tools, keybindings);
     });
-  }
-
-  ngOnChanges() {
-    if (this.filter) {
-      this.tools = this.filterTools(this.filter);
-    }
-  }
-
-  filterTools(filter: TOOL_CATEGORY) {
-    const filtered = this.tools.filter((tool) => tool.category === filter);
-    return filtered;
   }
 
   activateTool(tool: CanvasCommand) {
@@ -88,13 +76,13 @@ export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDes
         binding,
         (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
           const e: ExtendedKeyboardEvent = event;
-            e.returnValue = false; // Prevent bubbling
+          e.returnValue = false; // Prevent bubbling
 
-            if (tool.enabled && !this.readOnly) {
-              this.activateTool(tool);
-            }
+          if (tool.enabled && !this.readOnly) {
+            this.activateTool(tool);
+          }
 
-            return e;
+          return e;
         },
         undefined,
         tool.name
@@ -107,8 +95,7 @@ export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDes
   onCancel(): void {
     if (this.isInManualAlignMode) {
       this.manualAlignCancel.emit();
-    }
-    else {
+    } else {
       this.cancelDrawingCompareMode.emit();
     }
   }
@@ -129,7 +116,7 @@ export class CompareDrawingsToolbarComponent implements OnInit, OnChanges, OnDes
     this.copyAllAnnotations.emit();
   }
 
-  onSaveOverlay(){
+  onSaveOverlay() {
     this.saveOverlay.emit();
   }
 
