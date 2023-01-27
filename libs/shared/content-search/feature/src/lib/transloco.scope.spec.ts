@@ -142,7 +142,7 @@ describe('Content search transloco scope', () => {
               clear: 'Supprimer',
               searchTermRequired: 'Le terme recherché est requis',
               filterIconTooltip: 'Filtrer les résultats',
-              filterIconDisabledTooltip: "Les filtres ne sont pas disponibles pour les résultats de recherche par catégorie"
+              filterIconDisabledTooltip: "Les filtres ne sont pas disponibles pour les résultats de la recherche par catégorie"
             },
             searchResults: {
               noResultsText: 'Aucun résultat trouvé',
