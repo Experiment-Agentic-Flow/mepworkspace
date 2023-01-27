@@ -262,13 +262,19 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.canvasManager.activateStep2ManualAlignmentMode();
   }
 
-  onDeactivateManualAlignMode() {
+  cancelManualAlignMode() {
     this.toggleSpinner.emit(true);
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
     this.drawingCompareMode = DrawingCompareMode.auto;
     this.automaticallyAlignDrawings();
+  }
+
+  onManualAlignCancel(){
+    //call cancel run to make sure the run is cancelled correctly.
+    //the call back will then call cancelManualAlignMode
+    this.canvasManager.cancelRun(false);
   }
 
   onToolSelected(command: CanvasCommand): void {
@@ -302,14 +308,14 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.toggleSpinner.emit(false);
     }
 
-    if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
-      if (event.data.manualAlignCancelled){
-        this.onDeactivateManualAlignMode();
-      }
-      else{
-        this.onCancelDrawingCompareMode();
-      }
+    if (event?.name === CANVAS_CALLBACK_NAME.cancelRunCallBack) {
+        this.cancelManualAlignMode();
     }
+
+    if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
+      this.onCancelDrawingCompareMode();
+    }
+
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
       this.onManualAlignNextClick();
     }

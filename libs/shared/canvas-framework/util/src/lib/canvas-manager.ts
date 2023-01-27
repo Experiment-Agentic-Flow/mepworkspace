@@ -662,9 +662,6 @@ export class CanvasManager {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
     this.setManualAlignStep(null);
-    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
-    ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal: false });
-    ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal: false });
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
@@ -1833,14 +1830,9 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    if (ActiveCanvas.manualAlignStep){
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,{manualAlignCancelled: true});
-    }
-    else{
-      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
-      ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
-      ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
-    }
+    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
+    ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
+    ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
