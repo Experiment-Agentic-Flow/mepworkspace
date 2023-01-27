@@ -24,7 +24,7 @@ import { MEPFormTemplateDirective } from './directives/mep-form-template.directi
     DxNumberBoxModule,
     SharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent, MEPFormTemplateDirective],
   providers: [

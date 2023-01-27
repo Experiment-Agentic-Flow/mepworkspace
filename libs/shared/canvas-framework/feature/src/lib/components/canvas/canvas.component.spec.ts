@@ -250,7 +250,7 @@ describe('CanvasComponent', () => {
       });
 
       fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalled();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, false);
     });
 
     describe('activeAnnotations', () => {
@@ -899,6 +899,19 @@ describe('CanvasComponent', () => {
       expect(legendProcessor.toggleLegend).toHaveBeenCalled();
       const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
       expect(annotationsArg).toBeFalsy();
+    });
+  });
+
+  describe('process renderPDFOnCanvas command', () => {
+    it('should call canvasmanager.loadDrawing with the active drawing and pdfRendering enabled ', () => {
+      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+      } as CanvasCommand);
+
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, true);
     });
   });
 

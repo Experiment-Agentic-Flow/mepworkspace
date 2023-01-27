@@ -52,7 +52,7 @@ describe(LabEqFleetContainerComponent.name, () => {
                 FormsModule,
                 HttpClientModule,
                 TranslocoTestingModule,
-                TranslocoLocaleModule.init(),
+                TranslocoLocaleModule.forRoot(),
                 RouterTestingModule.withRoutes([{ path: "labor/crews/c1", component: LabEqFleetContainerComponent }]),
                 StoreModule.forRoot({})
             ],
