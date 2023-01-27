@@ -35,7 +35,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
       declarations: [PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
