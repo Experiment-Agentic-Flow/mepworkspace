@@ -24,7 +24,7 @@ describe('FinalmaterialdetailComponent', () => {
   }
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule,TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      imports: [ RouterTestingModule,TranslocoTestingModule, TranslocoLocaleModule.forRoot() ],
       declarations: [ FinalmaterialdetailComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},

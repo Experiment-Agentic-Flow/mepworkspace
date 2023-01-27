@@ -26,7 +26,7 @@ describe('TicksheetTotalsComponent', () => {
       };
       TestBed.configureTestingModule({
         declarations: [TicksheetTotalsComponent],
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         providers: [
           { provide: Store, useValue: storeStub },
           { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },

@@ -20,15 +20,15 @@ export class MepLoginAuthenticateGuard implements CanActivate {
     const clientId = this.mepCredentialService.consumerKey;
     const productId = this.mepCredentialService.productId;
     const isAutomation = new URL(this.window.location.href).searchParams.get('automation');
-    const { code, accesstoken: accessToken } = route.queryParams;
+    const { code, accesstoken, token } = route.queryParams;
 
-    const tpaasUrl = isAutomation
-      ? this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
-      : this.mepCredentialService.tpaasUrl;
-
+    const accessToken = accesstoken || token;
     if (accessToken) {
       this.mepAuthenticateFacade.authorize(accessToken);
     } else if (code === undefined) {
+      const tpaasUrl = isAutomation
+        ? this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
+        : this.mepCredentialService.tpaasUrl;
       this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
     } else {
       this.mepAuthenticateFacade.login(code, productId);

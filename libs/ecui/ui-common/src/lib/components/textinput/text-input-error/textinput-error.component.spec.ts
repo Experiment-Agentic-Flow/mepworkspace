@@ -20,7 +20,7 @@
 //   beforeEach(async(() => {
 //       TestBed.configureTestingModule({
 //           declarations: [TextInputErrorComponent,TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-//           imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+//           imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
 //       });
 //   }));
 

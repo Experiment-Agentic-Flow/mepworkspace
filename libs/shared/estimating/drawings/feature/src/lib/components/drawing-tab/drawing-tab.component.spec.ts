@@ -31,7 +31,7 @@ describe('DrawingTabComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         NgSelectModule,
         DevextremeTestDoublesModule,
         FormsModule,
