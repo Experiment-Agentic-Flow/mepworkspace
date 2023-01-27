@@ -251,7 +251,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
       revisedDrawingPath: this.drawingCompareConfig.revisedDrawing.pngPath,
       revisedDrawingMatrix: this.currentMatrix,
-    }
+    };
     this.stateService.saveDrawingOverlay(overlay);
     this.modal.instance.hide();
   }
