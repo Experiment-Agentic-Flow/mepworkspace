@@ -18,7 +18,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),    
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,    
     AppRoutingModule,
   ],

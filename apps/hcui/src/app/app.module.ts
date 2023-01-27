@@ -533,7 +533,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     DragDropModule,
     SharedContactsFeatureModule,
     SharedContactsDataAccessModule.forRoot(contactsConfig),
