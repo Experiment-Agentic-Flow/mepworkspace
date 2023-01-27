@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -11,8 +11,6 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   styleUrls: ['./library-takeoff.component.scss'],
 })
 export class LibraryTakeoffComponent implements OnInit {
-  @Input() panelHeight = 'calc(100vh - 86px)';
-
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
