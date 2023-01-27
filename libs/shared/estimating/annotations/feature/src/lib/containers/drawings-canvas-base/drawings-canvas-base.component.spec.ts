@@ -1069,20 +1069,23 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('list of drawings in dropdown', () => {
-    it('should contain all drawings if search text is empty string', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
-      ] as Drawing[]);
+    ['', null, undefined].forEach((value) => {
+      it(`should contain all drawings if search text is ${value === '' ? 'empty string' : value}`, (done) => {
+        stateService.allDrawings$ = of([
+          { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
+          { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
+          { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
+        ] as Drawing[]);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        stateService.drawingsListFilterText$ = of(value);
+        fixture.detectChanges();
 
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings.length).toEqual(3);
+        component.drawings$.subscribe((drawings) => {
+          expect(drawings.length).toEqual(3);
+          done();
+        });
       });
     });
 

@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship/v3',
+  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://services.trimbleplatform.com/extendedprojects',

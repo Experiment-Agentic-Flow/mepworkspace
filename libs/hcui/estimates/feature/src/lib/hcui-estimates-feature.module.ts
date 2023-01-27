@@ -56,7 +56,7 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
     SharedLegacyUtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     NgSelectModule,
     DxDateBoxModule,
     SharedLegacyUiModule,
