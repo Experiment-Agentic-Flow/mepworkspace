@@ -32,7 +32,7 @@ export class LicenseService {
   }
 
   checkoutLicense(license: License, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
-    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
+    const licenseUrl = (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
 
     return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
       map((license) => {
@@ -96,7 +96,7 @@ export class LicenseService {
     };
   }
 
-  getUseLicenseV4(isLicenseV4Enabled: boolean) {
+  private getUseLicenseV4(isLicenseV4Enabled: boolean) {
     switch (this.env.useLicenseV4) {
       case LicenseV4Using.Off:
         return false;
