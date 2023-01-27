@@ -48,7 +48,7 @@ describe(CostLibrariesComponent.name, () => {
         FormsModule,
         BrowserModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
       ],
       providers: [
