@@ -127,7 +127,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     expect(component.selectedRateColumn).toBe(undefined);
 
     component.applyToRateColumnChanged(component.allBaseRateColumnRows[0].id);
-    expect(component.selectedType).toEqual(component.allBaseRateColumnRows[0]);
+    expect(component.selectedRateColumn).toEqual(component.allBaseRateColumnRows[0]);
   });
 
   afterAll(() => {
