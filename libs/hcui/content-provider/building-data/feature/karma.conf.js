@@ -4,13 +4,13 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
-module.exports = function(config) {
+
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig('hcui/content-provider/building-data/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/hcui-content-provider-building-data-feature/coverage'),
       check: {
         emitWarning: false,
         global: {
@@ -19,7 +19,7 @@ module.exports = function(config) {
           functions: 85,
           lines: 98
         }
-      }
-    }
+      },
+    },
   });
 };
