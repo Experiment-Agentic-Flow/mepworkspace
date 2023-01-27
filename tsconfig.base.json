@@ -271,6 +271,9 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
         "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff/feature": [
+        "libs/shared/estimating/graphical-takeoff/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
