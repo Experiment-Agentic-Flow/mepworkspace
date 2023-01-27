@@ -6,6 +6,7 @@ import {
 } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
 
+
 describe('ManageContractors Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getManageContractorsId = (it: ManageContractorsEntity) => it.id;
@@ -30,6 +31,7 @@ describe('ManageContractors Selectors', () => {
           selectedId: 'PRODUCT-BBB',
           error: ERROR_MSG,
           loaded: true,
+          assignPopupVisible: false
         }
       ),
     };
@@ -61,6 +63,19 @@ describe('ManageContractors Selectors', () => {
       const result = ManageContractorsSelectors.getManageContractorsError(state);
 
       expect(result).toBe(ERROR_MSG);
+    });
+  });
+
+  describe('isAssignPopupVisible', () => {
+    it('should return popup visibleflag', () => {
+      state = {
+        manageContractors: {
+          ...initialManageContractorsState,
+          assignPopupVisible: true
+        }
+      }
+      const result = ManageContractorsSelectors.isAssignPopupVisible(state);
+      expect(result).toEqual(true);
     });
   });
 });
