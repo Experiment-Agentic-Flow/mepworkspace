@@ -150,7 +150,7 @@ describe('ProjectComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
   }));
 
-  it('onTcEmbed', fakeAsync(() => {
+  it('messageController', fakeAsync(() => {
     setup();
     component.ngOnInit();
 
@@ -158,20 +158,19 @@ describe('ProjectComponent', () => {
     spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
     const navigateSpy = spyOn(router, 'navigate');
 
-    const me = { data: { action: 'TC_FOLDER_ITEM_CLICKED' } };
-    me.data['data'] = { items: [projectDetails.items[1].id] };
-    component.onTcEmbed(<any>me);
+    const event = { action: 'folder.selected', data: [projectDetails.items[1].id] };
+    component.messageController(<any>event);
     tick(250);
 
     expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
 
-    me.data['data'] = { items: [{ id: projectDetails.items[1].id }] };
-    component.onTcEmbed(<any>me);
+    const event1 = { action: 'folder.selected', data: [ {id: projectDetails.items[1].id}] };
+    component.messageController(<any>event1);
     tick(250);
 
     // else path
-    me.data['data'] = { items: [1] };
-    component.onTcEmbed(<any>me);
+    const event2 = { action: 'folder.selected', data: [1] };
+    component.messageController(<any>event2);
     tick(250);
   }));
 
