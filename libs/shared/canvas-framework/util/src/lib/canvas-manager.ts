@@ -561,20 +561,17 @@ export class CanvasManager {
     pageNumber: number,
     timeLabel: string,
     transforMatrix: TransformMatrix,
-    angle: number,
-    loadedDrawingUrl: string
+    angle: number
   ) {
     ActiveCanvas.backgroundCanvas.clear();
 
     const image = await this.pdfLoader.loadPdf(pdfFilePath, pageNumber);
     await ActiveCanvas.setBackgroundImageAsync(image);
 
-    this.applyBackgroundImage(transforMatrix, angle, timeLabel, loadedDrawingUrl);
+    this.applyBackgroundImage(transforMatrix, angle, timeLabel);
   }
 
   async loadDrawing(drawing: Drawing, switchRender: boolean) {
-    this.setActualSize();
-
     if (!drawing) {
       return;
     }
@@ -590,9 +587,10 @@ export class CanvasManager {
 
     drawing.rotation ||= 0;
 
+    let drawingUrl: string;
+
     if (this.renderPdf) {
-      const path = drawing.pngPath.substring(0, 91);
-      // TODO: get actual pdf path and page index - HON-19460
+      const path = drawing.pngPath.substring(0, 91); // TODO: get actual pdf path and page index - HON-19460
 
       const pageNumber = (() => {
         const pageString = drawing.name.split(' Page ')[1];
@@ -603,23 +601,36 @@ export class CanvasManager {
         }
       })();
 
-      const loadedDrawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
-      await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation, loadedDrawingUrl);
+      drawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
+      await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation);
     } else {
-      let backgroundUrl: string;
       if (drawing.imagePath) {
-        backgroundUrl = drawing.imagePath;
+        drawingUrl = drawing.imagePath;
         this.setDrawingDPI(Config.SVG_IMAGE_DPI);
       } else {
-        backgroundUrl = drawing.pngPath;
+        drawingUrl = drawing.pngPath;
         this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       }
-      await this.setBackgroundImageByUrl(backgroundUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
 
     this.setActiveRevisionId(drawing.id);
     this.setActiveRevisionName(drawing.name);
     this.setDrawingScale(drawing.scale);
+
+    if (this.nextView) {
+      this.setView(this.nextView);
+      this.nextView = null;
+    } else {
+      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
+      if (shouldChangeZoom) {
+        this.fitToViewport();
+      }
+    }
+
+    this.loadedDrawingUrl.next(drawingUrl);
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
 
   activateManualAlignmentMode() {
@@ -1924,23 +1935,12 @@ export class CanvasManager {
   ) {
     ActiveCanvas.backgroundCanvas.clear();
     await ActiveCanvas.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
-    this.applyBackgroundImage(transformMatrix, rotation, timeLabel, imageUrl);
+    this.applyBackgroundImage(transformMatrix, rotation, timeLabel);
   }
 
-  private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string, imageUrl: string) {
+  private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
     ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
     console.timeEnd(timeLabel);
-    if (this.nextView) {
-      this.setView(this.nextView);
-      this.nextView = null;
-    } else {
-      const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
-      if (shouldChangeZoom) {
-        this.fitToViewport();
-      }
-    }
-
-    this.loadedDrawingUrl.next(imageUrl);
   }
 
   drawPaths(paths: any) {
