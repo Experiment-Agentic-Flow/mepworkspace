@@ -78,6 +78,7 @@ describe('SharedAnnotationStateService', () => {
     swapDrawings() {},
     drawingNameExists() {},
     setDrawingsListFilterText() {},
+    saveDrawingOverlay() {},
   };
 
   const scalesFacadeStub = {
