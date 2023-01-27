@@ -169,7 +169,10 @@
     "drawing": "Dessin",
     "noSavedOverlays": "Aucune superposition enregistrée",
     "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
-    "compareDrawings": "Comparer les dessins"
+    "compareDrawings": "Comparer les dessins",
+    "useAsBackground": "Utiliser comme arrière-plan",
+    "exportOverlay": "Exporter la superposition",
+    "selectOverlayToDelete": "Sélectionner une superposition à supprimer"
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

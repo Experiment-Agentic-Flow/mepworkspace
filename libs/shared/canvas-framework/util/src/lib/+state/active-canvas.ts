@@ -194,7 +194,6 @@ export default class ActiveCanvas {
     }
 
     image.setOptions(imageOptions);
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
 
   static locked = false;
