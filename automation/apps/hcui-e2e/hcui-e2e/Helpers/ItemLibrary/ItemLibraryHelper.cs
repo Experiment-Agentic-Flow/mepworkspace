@@ -72,18 +72,8 @@ namespace hcui_e2e.Helpers.ItemLibrary
       {
         _itemLibraryPage.ClickFirstFolderName();
         _itemLibraryPage.ClickDeleteButton();
-        _itemLibraryPage.YesDeleteButtonIsClickable();
-        //_itemLibraryPage.WaitForDeleteButtonToBeInvisible();
-        //Thread.Sleep(5000);
-        //  _itemLibraryPage.WaitForYesDeleteButtonToBeEnabled();
-        //  _itemLibraryPage.ClickYesDeleteButton();
-        WaitForAllThreeSpinnersToBeInvisible();
-        //_itemLibraryPage.HitTabKey();
-        _itemLibraryPage.HitTabKey();
-        _itemLibraryPage.HitEnterKey();
-        //_itemLibraryPage.ClickYesDeleteButton();
-        //_itemLibraryPage.HitTabKey();
-        //_itemLibraryPage.HitEnterKey();
+        _waitHelper.PowerNap("medium");
+        _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
     }
@@ -102,10 +92,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       {
         _itemLibraryPage.ClickFirstItemListName();
         _itemLibraryPage.ClickDeleteButton();
-        //_itemLibraryPage.YesDeleteButtonIsClickable();
-        //_itemLibraryPage.WaitForDeleteButtonToBeInvisible();
-        //_itemLibraryPage.WaitForYesDeleteButtonToBeEnabled();
-        Thread.Sleep(5000);
+        _waitHelper.PowerNap("medium");
         _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
@@ -125,8 +112,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      //_itemLibraryPage.WaitForAddNewButtonToBeVisible();
-      Thread.Sleep(5000);
+      //Thread.Sleep(5000);
     }
 
     public void EditItemList(string itemListName)
@@ -143,7 +129,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.EnterUpdatedItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
       //_itemLibraryPage.WaitForAddNewButtonToBeVisible();
-      Thread.Sleep(5000);
+      //Thread.Sleep(5000);
     }
 
       public void WaitForAllThreeSpinnersToBeInvisible()
