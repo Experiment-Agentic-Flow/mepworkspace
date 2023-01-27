@@ -84,4 +84,24 @@ describe('ManageContractorsFacade', () => {
       );
     });
   });
+
+
+  describe('open assign popup: ', () => {
+    it('should dispatch an action to open assign popup', () => {
+      const assignPopupRequest = <AssignPopupRequest> {
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openAssignPopUp(assignPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openAssignPopUp({
+          assignPopupRequest
+        })
+      );
+    });
+  });
 });

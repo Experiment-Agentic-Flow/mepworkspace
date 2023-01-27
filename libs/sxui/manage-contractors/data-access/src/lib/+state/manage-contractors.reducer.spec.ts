@@ -24,6 +24,15 @@ describe('ManageContractors Reducer', () => {
 
       expect(result.error).toEqual('error message')
     });
+
+    it('loadManageContractorsFailure should return error', () => {
+      const error = 'error message'
+      const action = ManageContractorsActions.loadManageContractorsFailure({ error });
+
+      const result: ManageContractorsState = manageContractorsReducer(initialManageContractorsState, action);
+
+      expect(result.error).toEqual('error message')
+    });
   });
 
   describe('open assign popup', () => {
