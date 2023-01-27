@@ -12,7 +12,7 @@ describe('LandingComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, ],
       declarations: [ LandingComponent ]
     })
     .compileComponents();
