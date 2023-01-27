@@ -170,7 +170,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     RouterModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
     SharedUserInterfaceAutoSelectModule

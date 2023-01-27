@@ -369,7 +369,7 @@ describe(CostLibraryComponent.name, () => {
         HttpClientTestingModule,
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         UiCommonModule,
         UtilsCommonModule,
       ],
