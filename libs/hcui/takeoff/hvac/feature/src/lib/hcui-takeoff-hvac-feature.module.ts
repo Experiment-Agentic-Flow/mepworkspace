@@ -4,6 +4,7 @@ import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.com
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { Route, RouterModule } from '@angular/router';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
@@ -19,6 +20,7 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     TranslocoModule,
     SharedContentSearchFeatureModule,
     HcuiTakeoffSharedFeatureModule,
+    SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffHvacFeatureRoutes)
   ],
   declarations: [

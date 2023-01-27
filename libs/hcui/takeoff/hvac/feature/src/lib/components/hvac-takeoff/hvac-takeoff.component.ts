@@ -1,19 +1,28 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { take } from 'rxjs/operators';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { Subject } from 'rxjs';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 
 @Component({
   selector: 'mep-hvac-takeoff',
   templateUrl: './hvac-takeoff.component.html',
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
-export class HvacTakeoffComponent implements OnInit {
+export class HvacTakeoffComponent implements OnInit, OnDestroy {
   @Input() panelHeight = 'calc(100vh - 86px)';
 
   contentSearchOptions = new ContentSearchOptions();
+  activeTakeoff: ActiveTakeoff;
+  
+  private unsubscribe$ = new Subject();
+
+  get description() {
+    return this.activeTakeoff.description;
+  }
 
   constructor(
     private stateService: StateService,
@@ -26,6 +35,9 @@ export class HvacTakeoffComponent implements OnInit {
       this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.hvacContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+    });
+    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+      this.activeTakeoff = activeTakeoff;
     });
   }
 
@@ -41,5 +53,9 @@ export class HvacTakeoffComponent implements OnInit {
         searchedItem.measureType.toLowerCase()
       );
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
