@@ -15,10 +15,6 @@ export class ManageContractorsEffects {
           // Your custom service 'load' logic goes here. For now just return a success action...
           return ManageContractorsActions.loadManageContractorsSuccess({ manageContractors: [] });
         },
-        onError: (action, error) => {
-          console.error('Error', error);
-          return ManageContractorsActions.loadManageContractorsFailure({ error });
-        },
       })
     )
   );
