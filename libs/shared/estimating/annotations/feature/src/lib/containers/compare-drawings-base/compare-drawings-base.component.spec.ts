@@ -1,9 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -51,6 +52,8 @@ describe('CompareDrawingsBaseComponent', () => {
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
+        DxPopupTestDoubleComponent,
+        DxTemplateTestDoubleDirective,
       ],
       providers: [
         DrawingCompareSnackbarService,
@@ -447,6 +450,20 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onToolSelected', () => {
+    it('should call undo on the canvas manager if command is undo set the activeCommand on tool selection', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+      spyOn(canvasManager,"undo");
+      const command = <any>{ id: 'undo123', executeImmediately: true, command: COMMAND.undo };
+      component.activeCommand = null;
+      
+      component.onToolSelected(command);
+
+      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(canvasManager.undo).toHaveBeenCalled();
+      expect(component.activeCommand).toBeNull();
+    });
+
     it('should set the activeCommand on tool selection', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
@@ -622,7 +639,31 @@ describe('CompareDrawingsBaseComponent', () => {
 
         expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
       });
+
+      it('should call deactivate onCancelDrawingCompareMode if event data is is set to manualAlignCancelled true', () => {
+        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack;
+        mockNotifyEvent.data = {manualAlignCancelled: true};
+        spyOn(component, 'onCancelDrawingCompareMode');
+        spyOn(component, 'onDeactivateManualAlignMode');
+
+        component.onNotifyUser(mockNotifyEvent);
+
+        expect(component.onCancelDrawingCompareMode).not.toHaveBeenCalled();
+        expect(component.onDeactivateManualAlignMode).toHaveBeenCalled();
+      });
     });
+
+    describe('when next it selected using the contact menu', () => {
+      it('should call onManualAlignNextClick ', () => {
+        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack;
+        spyOn(component, 'onManualAlignNextClick');
+
+        component.onNotifyUser(mockNotifyEvent);
+
+        expect(component.onManualAlignNextClick).toHaveBeenCalledWith();
+      });
+    });
+
   });
 
   describe('onManualAlignmentComplete()', () => {
