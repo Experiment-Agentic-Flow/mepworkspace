@@ -8,7 +8,6 @@ import { readFirst } from '@nrwl/angular/testing';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { ManageContractorsEffects } from './manage-contractors.effects';
 import { ManageContractorsFacade } from './manage-contractors.facade';
-import { ManageContractorsEntity } from './manage-contractors.models';
 import {
   MANAGE_CONTRACTORS_FEATURE_KEY,
   ManageContractorsState,
@@ -16,7 +15,8 @@ import {
   manageContractorsReducer,
 } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
-
+import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 interface TestSchema {
   manageContractors: ManageContractorsState;
 }
@@ -27,6 +27,16 @@ describe('ManageContractorsFacade', () => {
   const createManageContractorsEntity = (id: string, name = ''): ManageContractorsEntity => ({
     id,
     name: name || `name-${id}`,
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [ManageContractorsFacade, provideMockStore({  })],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('used in NgModule', () => {
@@ -90,6 +100,26 @@ describe('ManageContractorsFacade', () => {
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
+    });
+  });
+
+
+  describe('open assign popup: ', () => {
+    it('should dispatch an action to open assign popup', () => {
+      const assignPopupRequest = <AssignPopupRequest> {
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openAssignPopUp(assignPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openAssignPopUp({
+          assignPopupRequest
+        })
+      );
     });
   });
 });
