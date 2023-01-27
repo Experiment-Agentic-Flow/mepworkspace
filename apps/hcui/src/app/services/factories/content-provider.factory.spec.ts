@@ -3,8 +3,10 @@ import {
   Catalog,
   ContentProvider,
   Discriminator,
-  DiscriminatorIndustry
+  DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
+import { BuildingDataContentSearchConfig } from '@hcworkspace/hcui/content-provider/building-data/feature';
+import { ItemLibrarySearchConfig } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import {
   AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
@@ -19,7 +21,7 @@ import {
   LuckinsContentProvider,
   LuckinsIghContentProvider,
   TopazCaElectricalContentProvider,
-  TopazUsElectricalContentProvider
+  TopazUsElectricalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -38,6 +40,7 @@ describe('ContentProviderFactory ', () => {
       featureCraftTableAssembly$: of(false),
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
+      featureDevRefactorTakeoff$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -62,6 +65,8 @@ describe('ContentProviderFactory ', () => {
     };
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
+    const buildingDataContentSearchProviderConfig = {};
+    const itemLibrarySearchProviderConfig = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -84,6 +89,8 @@ describe('ContentProviderFactory ', () => {
         { provide: AssemblyLibraryContentProvider, useFactory: () => assemblyLibraryContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
+        { provide: BuildingDataContentSearchConfig, useFactory: () => buildingDataContentSearchProviderConfig },
+        { provide: ItemLibrarySearchConfig, useFactory: () => itemLibrarySearchProviderConfig },
       ],
     });
 
@@ -162,7 +169,7 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('hvacContentProviders$', () => {
-    it('should return both HVAC content providers if the HVAC Industry feature is enabled ', () => {
+    it('should return both HVAC content providers if the HVAC Industry feature is enabled', () => {
       const hvacRectangularProvider = TestBed.inject(DiscoveryHvacRectangularProvider);
       hvacRectangularProvider.providerKey = 'rectangular';
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
@@ -172,13 +179,13 @@ describe('ContentProviderFactory ', () => {
 
       const subject = TestBed.inject(ContentProviderFactory);
 
-      let hvacroviders;
-      subject.hvacContentProviders$.subscribe((providers) => (hvacroviders = providers));
+      let hvacProviders;
+      subject.hvacContentProviders$.subscribe((providers) => (hvacProviders = providers));
 
-      expect(hvacroviders).toEqual([hvacRectangularProvider, hvacRoundProvider]);
+      expect(hvacProviders).toEqual([hvacRectangularProvider, hvacRoundProvider]);
     });
 
-    it('should return no HVAC content providers if the HVAC Industry feature is NOT enabled ', () => {
+    it('should return no HVAC content providers if the HVAC Industry feature is NOT enabled', () => {
       const hvacRectangularProvider = TestBed.inject(DiscoveryHvacRectangularProvider);
       hvacRectangularProvider.providerKey = 'rectangular';
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
@@ -188,10 +195,44 @@ describe('ContentProviderFactory ', () => {
 
       const subject = TestBed.inject(ContentProviderFactory);
 
-      let hvacroviders;
-      subject.hvacContentProviders$.subscribe((providers) => (hvacroviders = providers));
+      let hvacProviders;
+      subject.hvacContentProviders$.subscribe((providers) => (hvacProviders = providers));
 
-      expect(hvacroviders).toEqual([]);
+      expect(hvacProviders).toEqual([]);
+    });
+  });
+
+  describe('searchProviderConfigs', () => {
+    it('should return both search provider configs if the Takeoff Refactor feature is enabled', () => {
+      const buildingDataContentSearchProviderConfig = TestBed.inject(BuildingDataContentSearchConfig);
+      buildingDataContentSearchProviderConfig.providerKey = Catalog.BuildingData;
+      const itemLibrarySearchProviderConfig = TestBed.inject(ItemLibrarySearchConfig);
+      itemLibrarySearchProviderConfig.providerKey = Catalog.ItemLibrary;
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providerConfigs;
+      subject.searchProviderConfigs$.subscribe((configs) => (providerConfigs = configs));
+
+      expect(providerConfigs).toEqual([buildingDataContentSearchProviderConfig, itemLibrarySearchProviderConfig]);
+    });
+
+    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
+      const buildingDataContentSearchProviderConfig = TestBed.inject(BuildingDataContentSearchConfig);
+      buildingDataContentSearchProviderConfig.providerKey = Catalog.BuildingData;
+      const itemLibrarySearchProviderConfig = TestBed.inject(ItemLibrarySearchConfig);
+      itemLibrarySearchProviderConfig.providerKey = Catalog.ItemLibrary;
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(false);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providerConfigs;
+      subject.searchProviderConfigs$.subscribe((configs) => (providerConfigs = configs));
+
+      expect(providerConfigs).toEqual([]);
     });
   });
 
@@ -229,7 +270,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
-      discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -252,7 +293,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
-      luckinsIghContentProvider.providerKey = Catalog.LuckinsIGH;;
+      luckinsIghContentProvider.providerKey = Catalog.LuckinsIGH;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -285,7 +326,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -322,7 +363,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -364,7 +405,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -402,7 +443,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -561,7 +602,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
-      luckinsIghContentProvider.providerKey = Catalog.LuckinsIGH;;
+      luckinsIghContentProvider.providerKey = Catalog.LuckinsIGH;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -593,7 +634,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -628,7 +669,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -663,7 +704,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -678,10 +719,7 @@ describe('ContentProviderFactory ', () => {
       subject.libraryContentProviders$.subscribe((p) => (provider = p));
 
       // Assert
-      expect(provider).toEqual([
-        topazElecContentProvider,
-        mockItemLibraryContentProvider,
-      ]);
+      expect(provider).toEqual([topazElecContentProvider, mockItemLibraryContentProvider]);
     });
 
     it(`should return the
@@ -751,9 +789,7 @@ describe('ContentProviderFactory ', () => {
       subject.libraryContentProviders$.subscribe((p) => (provider = p));
 
       // Assert
-      expect(provider).toEqual([
-        discoveryNAElectricalProvider, mockItemLibraryContentProvider,
-      ]);
+      expect(provider).toEqual([discoveryNAElectricalProvider, mockItemLibraryContentProvider]);
     });
 
     it('should return the Building Data provider and Item Library Provider when the license is non-eu and the estimate industry is Mechanical', () => {
@@ -812,7 +848,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureImproveFavorites$ = of(false);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
-      discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -836,7 +872,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureImproveFavorites$ = of(false);
 
       const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
-      luckinsIghContentProvider.providerKey = Catalog.LuckinsIGH;;
+      luckinsIghContentProvider.providerKey = Catalog.LuckinsIGH;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -870,7 +906,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = Catalog.AssemblyLibrary;
 
       const topazElecContentProvider = TestBed.inject(TopazCaElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -905,7 +941,7 @@ describe('ContentProviderFactory ', () => {
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
-      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;;
+      topazElecContentProvider.providerKey = Catalog.TopazNaElectrical;
 
       const subject = TestBed.inject(ContentProviderFactory);
 
