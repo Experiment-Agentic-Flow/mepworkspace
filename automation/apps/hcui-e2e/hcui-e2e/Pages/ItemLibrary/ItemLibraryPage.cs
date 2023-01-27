@@ -21,7 +21,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
-    //private By _byAddButton = By.Id("_modalSubmit");
     private By _byAddNewButton = By.Id("itemMgrAddNewDropDown");
     private By _byAddNewFolder = By.Id("addNewFolderOption");
     private By _byAddNewItemList = By.Id("addNewItemListOption");
@@ -43,23 +42,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     private IReadOnlyCollection<IWebElement> _allItemListNames => WebDriver.FindElements(_byAllItemListNames);
 
     // IWebElement elements
-    private IWebElement _addFolderButton => WebDriver.FindElement(By.Id("modalSubmit"));
-    private IWebElement _addItemListButton => WebDriver.FindElement(By.Id("modalSubmit"));
-    private IWebElement _addNewButton => WebDriver.FindElement(By.Id("itemMgrAddNewDropDown"));
-    private IWebElement _addNewFolder => WebDriver.FindElement(By.Id("addNewFolderOption"));
-    private IWebElement _addNewItemList => WebDriver.FindElement(By.Id("addNewItemListOption"));
-    private IWebElement _deleteButton => WebDriver.FindElement(By.Id("deleteButton"));
-    private IWebElement _editNameButton => WebDriver.FindElement(By.Id("editNameButton"));
-    private IWebElement _folderNameDisplayed => WebDriver.FindElement(_byFirstFolder);
     private IWebElement _folderTextbox => WebDriver.FindElement(By.Id("itemMgrInput"));
-    private IWebElement _itemListNameDisplayed => WebDriver.FindElement(_byItemListNameDisplayed);
-    private IWebElement _menuMyContent => WebDriver.FindElement(By.Id("menuMycontent"));
-    private IWebElement _menuProjects => WebDriver.FindElement(By.Id("menuProjects"));
-    private IWebElement _noItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
-    //private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("[aria-label='Delete']"));
-    private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("div[aria-label='Delete'] span[class='dx-button-text']"));
 
-    private IWebElement _firstFolder => WebDriver.FindElement(By.CssSelector("[class=\"list-text no-selection sort-order-1\"]"));
 
     // methods
     public void YesDeleteButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byYesDeleteButton);
@@ -86,14 +70,10 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void HitEnterKey() => ActionsHelper.HitEnterKey();
     public void HitTabKey() => ActionsHelper.HitTabKey();
-    public string FolderDisplayedValue() => ActionsHelper.ReturnText(_folderNameDisplayed, _byFirstFolder);
+    public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
 
-    public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_itemListNameDisplayed, _byItemListNameDisplayed);
-    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
-
-    //public void WaitForAddButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_byAddButton);
-
-    //public void WaitForAddButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddButton);
+    public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_byItemListNameDisplayed);
+    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
     public void WaitForAddNewButtonToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byAddNewButton);
 
@@ -107,7 +87,6 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
 
-    //public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
     public void WaitForYesDeleteButtonToBeEnabled() => WaitHelper.WaitUntilElementExists(_byEnabledYesDeleteButton);
 
     public void WaitForYesDeleteButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
