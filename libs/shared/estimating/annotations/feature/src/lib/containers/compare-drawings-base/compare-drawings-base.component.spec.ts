@@ -4,7 +4,7 @@ import { CANVAS_CALLBACK_NAME, COMMAND } from '@hcworkspace/shared/canvas-framew
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
-import { DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -46,14 +46,12 @@ describe('CompareDrawingsBaseComponent', () => {
     spyOnAllFunctions(drawingCompareSnackbarService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [
         CompareDrawingsBaseComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
-        DxPopupTestDoubleComponent,
-        DxTemplateTestDoubleDirective,
       ],
       providers: [
         DrawingCompareSnackbarService,
