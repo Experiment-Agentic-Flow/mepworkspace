@@ -17,6 +17,7 @@ describe('DrawingViewCanvasToolbarComponent', () => {
   beforeEach(async () => {
     stateService = MockService(StateService);
     stateService.enableDetachedWindowSelect$ = of(true);
+    stateService.featureSaveOverlays$ = of(true);
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
