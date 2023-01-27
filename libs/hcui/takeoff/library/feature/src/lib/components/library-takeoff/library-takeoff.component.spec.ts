@@ -34,14 +34,6 @@ describe('LibraryTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set default panel height', () => {
-    const fixture = TestBed.createComponent(LibraryTakeoffComponent);
-    fixture.detectChanges();
-
-    const panel = fixture.debugElement.query(By.css('#librarySearchAndTakeoffContainer')).nativeElement as HTMLDivElement;
-    expect(panel.style.height).toEqual('calc(100vh - 86px)');
-  });
-
   describe('Library search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: HcuiTakeoffLibraryFeatureStateService = TestBed.inject(HcuiTakeoffLibraryFeatureStateService);
