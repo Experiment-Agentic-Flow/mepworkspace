@@ -17,7 +17,7 @@ import { LandingComponent } from './components/landing/landing.component';
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
     FlexLayoutModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,

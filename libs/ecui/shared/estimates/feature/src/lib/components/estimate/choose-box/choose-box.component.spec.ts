@@ -23,7 +23,7 @@
 //         UiCommonModule,
 //         TranslocoModule,
 //         StoreModule.forRoot({}),
-//         TranslocoLocaleModule.init()
+//         TranslocoLocaleModule.forRoot()
 //       ],
 //       declarations: [ChooseBoxComponent, BsComboBoxComponent],
 //       providers: [

@@ -67,7 +67,7 @@ describe('CreateEstimateComponent', () => {
           HttpClientTestingModule,
           UiCommonModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [CreateEstimateComponent],
         providers: [
