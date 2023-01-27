@@ -10,7 +10,6 @@ import { HcuiTakeoffSharedDataAccessModule } from '@hcworkspace/hcui/takeoff/sha
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffMeasureComponent } from './components/takeoff-measure/takeoff-measure.component';
-import { TakeoffItemDescriptionComponent } from './components/takeoff-item-description/takeoff-item-description.component';
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 import { MEPFormTemplateDirective } from './directives/mep-form-template.directive';
 
@@ -26,7 +25,7 @@ import { MEPFormTemplateDirective } from './directives/mep-form-template.directi
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
   ],
-  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent, MEPFormTemplateDirective],
+  declarations: [TakeoffPanelComponent, TakeoffMeasureComponent, MEPFormTemplateDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -37,6 +36,6 @@ import { MEPFormTemplateDirective } from './directives/mep-form-template.directi
       multi: true,
     },
   ],
-  exports: [TakeoffPanelComponent, TakeoffMeasureComponent, TakeoffItemDescriptionComponent, MEPFormTemplateDirective],
+  exports: [TakeoffPanelComponent, TakeoffMeasureComponent, MEPFormTemplateDirective],
 })
 export class HcuiTakeoffSharedFeatureModule {}

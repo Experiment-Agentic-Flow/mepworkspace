@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/user-interface/content/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/user-interface/content/src/test.ts",
+        "tsConfig": "libs/shared/estimating/user-interface/content/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/user-interface/content/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:estimating", "type:ui"]
+}
