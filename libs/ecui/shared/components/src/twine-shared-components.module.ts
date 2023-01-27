@@ -26,7 +26,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     FormsModule,
     ScrollingModule
   ],

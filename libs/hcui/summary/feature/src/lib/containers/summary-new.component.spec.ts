@@ -43,7 +43,7 @@ describe('SummaryNewComponent', () => {
       };
       TestBed.configureTestingModule({
         declarations: [SummaryNewComponent, MockComponent(SummaryGridComponent)],
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SummaryFacade, useFactory: () => summaryFacadeStub },

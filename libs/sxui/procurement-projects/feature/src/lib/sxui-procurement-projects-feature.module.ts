@@ -83,7 +83,7 @@ export const projectRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
     FlexLayoutModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
