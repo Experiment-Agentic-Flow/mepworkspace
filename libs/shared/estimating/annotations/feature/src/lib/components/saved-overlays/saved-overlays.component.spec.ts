@@ -15,8 +15,7 @@ describe('SavedOverlaysComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoTestingModule,        
         FormsModule,
         ReactiveFormsModule,
         DxTooltipModule,
