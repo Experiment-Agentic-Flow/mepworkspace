@@ -432,7 +432,7 @@ describe('CompareDrawingsBaseComponent', () => {
       component.isNextBtnDisabled = false;
       component.manualAlignStep = ManualAlignStep.step2;
 
-      component.onDeactivateManualAlignMode();
+      component.cancelManualAlignMode();
 
       expect(component.automaticallyAlignDrawings).toHaveBeenCalled();
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
@@ -647,7 +647,7 @@ describe('CompareDrawingsBaseComponent', () => {
         component.onNotifyUser(mockNotifyEvent);
 
         expect(component.onCancelDrawingCompareMode).not.toHaveBeenCalled();
-        expect(component.onDeactivateManualAlignMode).toHaveBeenCalled();
+        expect(component.cancelManualAlignMode).toHaveBeenCalled();
       });
     });
 
