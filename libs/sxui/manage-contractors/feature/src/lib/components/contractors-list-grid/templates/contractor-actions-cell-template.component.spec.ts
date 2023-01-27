@@ -21,7 +21,7 @@ class WrapperComponent {
   ];
 }
 
-describe('ContractorActions WrapperComponent', () => {
+describe('ContractorActionsWrapperComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
