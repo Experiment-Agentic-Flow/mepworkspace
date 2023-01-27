@@ -9,8 +9,9 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingViewerStore } from '../../containers/drawing-viewer/store/drawing-viewer.component.store';
 
 import { DrawingsListPanelComponent } from './drawings-list-panel.component';
 
@@ -18,6 +19,7 @@ describe('DrawingsListPanelComponent', () => {
   let component: DrawingsListPanelComponent;
   let fixture: ComponentFixture<DrawingsListPanelComponent>;
 
+  let drawingViewerStore: DrawingViewerStore;
   let stateService: StateService;
   let router: Router;
   let allDrawings: Drawing[];
@@ -55,6 +57,13 @@ describe('DrawingsListPanelComponent', () => {
         status: 0,
       } as Drawing,
     ];
+
+    drawingViewerStore = MockService(DrawingViewerStore, {
+      selectedDrawingId$: EMPTY,
+      selectedDrawing$: EMPTY,
+      updateSelectedDrawing: jasmine.createSpy('componentStore.updateSelectedDrawing'),
+    });
+
     stateService = MockService(StateService, {
       featureFlagData$: of({} as FeatureToggleData),
       enableDetachedWindowSelect$: of(true),
@@ -79,6 +88,7 @@ describe('DrawingsListPanelComponent', () => {
       declarations: [DrawingsListPanelComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DrawingViewerStore, useValue: drawingViewerStore },
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
       ],
@@ -185,14 +195,6 @@ describe('DrawingsListPanelComponent', () => {
   });
 
   describe('setActiveDrawing', () => {
-    it('should not set active drawing on detached window', () => {
-      component.detachedMode = true;
-
-      component.setActiveDrawing('drawing-Id');
-
-      expect(stateService.selectDrawing).not.toHaveBeenCalled();
-    });
-
     it('should not set active drawing for the same active drawing', () => {
       component.activeDrawing = {
         id: 'drawing-Id',
@@ -200,10 +202,25 @@ describe('DrawingsListPanelComponent', () => {
 
       component.setActiveDrawing('drawing-Id');
 
+      expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalled();
       expect(stateService.selectDrawing).not.toHaveBeenCalled();
     });
 
-    it('should set active drawing', () => {
+    it('should set active drawing on detached window', () => {
+      component.activeDrawing = {
+        id: 'other-drawing-Id',
+      } as Drawing;
+
+      component.detachedMode = true;
+
+      const drawingId = 'drawing-Id';
+      component.setActiveDrawing(drawingId);
+
+      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith(drawingId);
+      expect(stateService.selectDrawing).not.toHaveBeenCalled();
+    });
+
+    it('should set active drawing on main window', () => {
       component.activeDrawing = {
         id: 'other-drawing-Id',
       } as Drawing;
@@ -211,6 +228,7 @@ describe('DrawingsListPanelComponent', () => {
       component.setActiveDrawing('drawing-Id');
 
       expect(stateService.selectDrawing).toHaveBeenCalledOnceWith('drawing-Id');
+      expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalled();
     });
   });
 });
