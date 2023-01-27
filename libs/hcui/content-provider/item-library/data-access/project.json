@@ -20,7 +20,7 @@
         "tsConfig": "libs/hcui/content-provider/item-library/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-provider/item-library/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-content-providers-my-content-data-access"]
+      "outputs": ["testreports/hcui-content-provider-item-library-data-access"]
     }
   },
   "generators": {
