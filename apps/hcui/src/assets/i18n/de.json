@@ -1576,5 +1576,13 @@
       "nextButton": "Weiter",
       "cancelButton": "Abbrechen"
     }
+  },
+  "breadcrumb": {
+    "estimates": "Offerten",
+    "takeoff": "Stückliste",
+    "summary": "Zusammenfassung",
+    "projects": "Projekte",
+    "pickSuppliers": "Lieferanten auswählen",
+    "priceResults": "Preisfindungsergebnisse"
   }
 }

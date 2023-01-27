@@ -2,7 +2,7 @@
 export interface IEnvironment {
   readonly authenticationURI: string;
   readonly authorizationURI: string;
-  readonly clientIdQ: string;  
+  readonly clientIdQ: string;
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly extendedProjectsURI: string;
@@ -13,6 +13,7 @@ export interface IEnvironment {
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly type: string;
+  readonly features: IEnvironmentFeatures;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -31,4 +32,9 @@ export class IEnvironmentTest implements IEnvironment {
   showToasts = null;
   tpaasUrl = null;
   type = null;
+  features = null;
+}
+
+interface IEnvironmentFeatures {
+  showBreadcrumbs: boolean;
 }
