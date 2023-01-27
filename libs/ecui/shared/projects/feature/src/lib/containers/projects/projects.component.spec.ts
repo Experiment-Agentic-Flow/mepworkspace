@@ -63,7 +63,7 @@ describe('ProjectsComponent', () => {
           HttpClientTestingModule,
           FormsModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [
           FormatDatePipe,

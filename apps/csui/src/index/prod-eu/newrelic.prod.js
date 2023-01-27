@@ -6,17 +6,17 @@ NREUM.init = {
 };
 
 NREUM.loader_config = {
-  accountID: '3061195',
+  accountID: '3062819',
   trustKey: '2320350',
-  agentID: '1103185294',
-  licenseKey: 'NRJS-5215cec26ff4b1392ea',
-  applicationID: '1103185294',
+  agentID: '1103210924',
+  licenseKey: 'NRJS-120241fa22cc750a731',
+  applicationID: '1103210924',
 };
 NREUM.info = {
   beacon: 'bam.nr-data.net',
   errorBeacon: 'bam.nr-data.net',
-  licenseKey: 'NRJS-5215cec26ff4b1392ea',
-  applicationID: '1103185294',
+  licenseKey: 'NRJS-120241fa22cc750a731',
+  applicationID: '1103210924',
   sa: 1,
 };
 window.NREUM || (NREUM = {}),

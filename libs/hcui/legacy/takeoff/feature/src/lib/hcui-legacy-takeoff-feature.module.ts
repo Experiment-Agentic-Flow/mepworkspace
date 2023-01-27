@@ -73,7 +73,7 @@ export const ticksheetRoutes: Route[] = [
     SharedContentSearchFeatureModule,
     TranslocoModule,
     FeatureToggleModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     HcuiContentProvidersFeatureModule,
     SharedDrawingsFeatureModule,
     SharedLegacyUiModule
