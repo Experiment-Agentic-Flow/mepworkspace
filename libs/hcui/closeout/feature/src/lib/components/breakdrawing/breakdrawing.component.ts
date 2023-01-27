@@ -38,7 +38,6 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
   currentColumnWidths;
   drawingAdjHours: string;
   globalAdjHours: string;
-  drawingBreakdownNamesLoaded = false;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -53,18 +52,21 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
       withLatestFrom(this.stateService.allDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
       map(
-        (data) => {
+        // This code changes the state directly
+        // While incorrect it would require a full refactor
+        // As such the code was maintained as close to the original
+        ([breakdown, allDrawings, physicalDrawings]) => {
           let drawing: Drawing;
           let physicalDrawing: PhysicalDrawing;
-          const clonedData = cloneDeep(data[0]);
+          const clonedData = cloneDeep(breakdown);
           clonedData.drawingBreakdowns.forEach((drawingBreakdown) => {
-            if (data[2].length > 0) {
+            if (physicalDrawings.length > 0) {
               //get drawings from physical drawings when line item has 3D Model origin
-              physicalDrawing = data[2].find(
+              physicalDrawing = physicalDrawings.find(
                 (physicalDrawing) => physicalDrawing.id === drawingBreakdown.drawingId
               );
             }
-            drawing = data[1].find((drawing) => drawing.id === drawingBreakdown.drawingId);
+            drawing = allDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
 
             // set No Drawingname if the drawing was deleted
             drawingBreakdown.name = physicalDrawing
@@ -73,11 +75,11 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
               ? drawing.name
               : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
           });
-          this.updatedBreakdownPayload = cloneDeep(clonedData);
-          data[0] = cloneDeep(this.updatedBreakdownPayload);
+          this.updatedBreakdownPayload = clonedData;
+          breakdown = { ...this.updatedBreakdownPayload };
           return new DataSource({
             store: new ArrayStore({
-              data: this.sortBreakdownsByName(data[0].drawingBreakdowns).map(
+              data: this.sortBreakdownsByName(breakdown.drawingBreakdowns).map(
                 (drawingBreakdownItem) => new NewSystemBreakdownViewModel(drawingBreakdownItem)
               ),
               key: this.keyFieldName,
