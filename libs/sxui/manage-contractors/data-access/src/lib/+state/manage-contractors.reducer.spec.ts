@@ -16,4 +16,15 @@ describe('ManageContractors Reducer', () => {
       expect(result).toBeTruthy();
     });
   });
+
+  describe('open assign popup', () => {
+    it('should open assign popup', () => {
+      const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: <AssignPopupRequest>{} });
+
+      const result = manageContractorsReducer({ assignPopupVisible: true } as ManageContractorsState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
 });
