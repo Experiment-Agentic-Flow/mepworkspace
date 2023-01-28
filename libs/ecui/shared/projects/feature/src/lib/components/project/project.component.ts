@@ -155,10 +155,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
           (typeof item === 'string' && item === this.estimatesFolderId) ||
           (typeof item === 'object' && item.id === this.estimatesFolderId)
         ) {
-          // timeout to avoid ngZone problem
-          //setTimeout(() => 
           this.router.navigate([`${this.router.url}/estimates`])
-          //, 250);
         }
       }
     }
