@@ -54,7 +54,7 @@ describe('ContractorsListGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxTemplateModule, DxDrawerModule, DxPopupModule],
+      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule],
       declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

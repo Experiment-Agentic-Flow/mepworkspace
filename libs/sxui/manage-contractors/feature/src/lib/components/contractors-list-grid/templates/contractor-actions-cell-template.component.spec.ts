@@ -33,7 +33,6 @@ describe('ContractorActionsWrapperComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
         DxDataGridModule,
         DxTemplateModule,
         DxTooltipModule,
