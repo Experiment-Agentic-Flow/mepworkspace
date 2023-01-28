@@ -11,6 +11,7 @@ export interface ManageContractorsState extends EntityState<ManageContractorsEnt
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
+  uploadPopupVisible: boolean;
 }
 
 export interface ManageContractorsPartialState {
@@ -23,7 +24,8 @@ export const manageContractorsAdapter: EntityAdapter<ManageContractorsEntity> =
 export const initialManageContractorsState: ManageContractorsState = manageContractorsAdapter.getInitialState({
   // set initial required properties
   loaded: false,
-  assignPopupVisible: false
+  assignPopupVisible: false,
+  uploadPopupVisible: false
 });
 
 const reducer = createReducer(
@@ -32,6 +34,13 @@ const reducer = createReducer(
     return {
       ...state,
       assignPopupVisible: action.assignPopupRequest.flag,
+    };
+  }),
+
+  on(ManageContractorsActions.openUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.uploadPopupRequest.flag,
     };
   }),
 );
