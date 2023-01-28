@@ -5,7 +5,7 @@ import { ManageContractorsFacade } from './manage-contractors.facade';
 import {
   ManageContractorsState,
 } from './manage-contractors.reducer';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 interface TestSchema {
@@ -26,7 +26,7 @@ describe('ManageContractorsFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('open assign popup: ', () => {
+  describe('open popup: ', () => {
     it('should dispatch an action to open assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest> {
         flag: true
@@ -40,6 +40,23 @@ describe('ManageContractorsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.openAssignPopUp({
           assignPopupRequest
+        })
+      );
+    });
+
+    it('should dispatch an action to open uploa popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openUploadPopUp({
+          uploadPopupRequest
         })
       );
     });
