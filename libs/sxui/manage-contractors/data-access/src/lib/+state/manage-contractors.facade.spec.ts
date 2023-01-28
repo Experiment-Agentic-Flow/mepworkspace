@@ -5,7 +5,7 @@ import { ManageContractorsFacade } from './manage-contractors.facade';
 import {
   ManageContractorsState,
 } from './manage-contractors.reducer';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 interface TestSchema {

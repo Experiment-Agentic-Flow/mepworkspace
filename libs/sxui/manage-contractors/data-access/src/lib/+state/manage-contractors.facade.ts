@@ -4,7 +4,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as ManageContractorsActions from './manage-contractors.actions';
 import * as ManageContractorsFeature from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Injectable()
 export class ManageContractorsFacade {
@@ -13,6 +13,7 @@ export class ManageContractorsFacade {
    * and expose them as observables through the facade.
    */
   isAssignPopupVisible$ = this.store.select(ManageContractorsSelectors.isAssignPopupVisible);
+  isUploadPopupVisible$ = this.store.select(ManageContractorsSelectors.isUploadPopupVisible);
 
   constructor(private readonly store: Store) {}
 

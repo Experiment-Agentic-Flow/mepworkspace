@@ -51,6 +51,7 @@ describe('ContractorsListGridComponent', () => {
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openAssignPopUp: () => {},
+      openUploadPopUp: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -61,7 +62,7 @@ describe('ContractorsListGridComponent', () => {
         { provide: ContractorsListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
         { provide: ContractorsListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
-        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
     }).compileComponents();
 
