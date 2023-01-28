@@ -100,4 +100,14 @@ describe('ContractorActionsTemplateComponent', () => {
         component.onAssignClick();
       });
   });
+
+  describe('onUploadClick', () => {
+    it(`should open upload popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onUploadClick();
+    });
+});
+
 });
