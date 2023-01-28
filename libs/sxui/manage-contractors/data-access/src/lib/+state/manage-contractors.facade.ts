@@ -12,20 +12,9 @@ export class ManageContractorsFacade {
    * Combine pieces of state using createSelector,
    * and expose them as observables through the facade.
    */
-  loaded$ = this.store.pipe(select(ManageContractorsSelectors.getManageContractorsLoaded));
-  allManageContractors$ = this.store.pipe(select(ManageContractorsSelectors.getAllManageContractors));
-  selectedManageContractors$ = this.store.pipe(select(ManageContractorsSelectors.getSelected));
   isAssignPopupVisible$ = this.store.select(ManageContractorsSelectors.isAssignPopupVisible);
 
   constructor(private readonly store: Store) {}
-
-  /**
-   * Use the initialization action to perform one
-   * or more tasks in your Effects.
-   */
-  init() {
-    this.store.dispatch(ManageContractorsActions.initManageContractors());
-  }
 
   openAssignPopUp = (assignPopupRequest : AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.openAssignPopUp({assignPopupRequest}));
 }

@@ -28,11 +28,6 @@ export const initialManageContractorsState: ManageContractorsState = manageContr
 
 const reducer = createReducer(
   initialManageContractorsState,
-  on(ManageContractorsActions.initManageContractors, (state) => ({ ...state, loaded: false, error: null })),
-  on(ManageContractorsActions.loadManageContractorsSuccess, (state, { manageContractors }) =>
-    manageContractorsAdapter.setAll(manageContractors, { ...state, loaded: true })
-  ),
-  on(ManageContractorsActions.loadManageContractorsFailure, (state, { error }) => ({ ...state, error })),
   on(ManageContractorsActions.openAssignPopUp, (state, action) => {
     return {
       ...state,
