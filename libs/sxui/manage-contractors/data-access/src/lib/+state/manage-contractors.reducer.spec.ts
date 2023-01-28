@@ -44,5 +44,4 @@ describe('ManageContractors Reducer', () => {
       expect(result).toBeTruthy();
     });
   });
-
 });
