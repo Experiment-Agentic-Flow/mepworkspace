@@ -54,8 +54,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickAddNewItemList() => ActionsHelper.Click(_byAddNewItemList);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
     public void ClickEditNameButton() => ActionsHelper.Click(_byEditNameButton);
-    public void ClickFirstFolderName() => ActionsHelper.Click(_allFolderNames.ElementAt(0));
-    public void ClickFirstItemListName() => ActionsHelper.Click(_allItemListNames.ElementAt(0));
+    public void ClickFirstFolderName() => ActionsHelper.Click(_byAllFolderNames);
+    public void ClickFirstItemListName() => ActionsHelper.Click(_byAllItemListNames);
     public void ClickFolderDisplayed() => ActionsHelper.Click(_byFirstFolder);
     public void ClickItemListDisplayed() => ActionsHelper.Click(_byItemListNameDisplayed);
     public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
