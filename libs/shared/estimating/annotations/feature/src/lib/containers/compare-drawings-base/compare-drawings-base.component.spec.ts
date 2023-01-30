@@ -637,16 +637,15 @@ describe('CompareDrawingsBaseComponent', () => {
 
         expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
       });
+    });
 
-      it('should call deactivate onCancelDrawingCompareMode if event data is is set to manualAlignCancelled true', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack;
-        mockNotifyEvent.data = {manualAlignCancelled: true};
-        spyOn(component, 'onCancelDrawingCompareMode');
-        spyOn(component, 'onDeactivateManualAlignMode');
+    describe('when manual align is cancelled', () => {
+      it('should call cancelManualAlignMode', () => {
+        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelRunCallBack;
+        spyOn(component, 'cancelManualAlignMode');
 
         component.onNotifyUser(mockNotifyEvent);
 
-        expect(component.onCancelDrawingCompareMode).not.toHaveBeenCalled();
         expect(component.cancelManualAlignMode).toHaveBeenCalled();
       });
     });

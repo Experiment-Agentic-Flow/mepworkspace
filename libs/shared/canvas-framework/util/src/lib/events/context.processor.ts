@@ -122,7 +122,7 @@ export class ContextProcessor {
 
   nextDisabledInDrawingCompare(contextInfo: ContextInfo){
     if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
-     return ActiveRun.run.length < 2
+     return contextInfo.runLength < 2
     }
     return true;
   }
@@ -165,7 +165,7 @@ export class ContextProcessor {
 
   undoDisabled(contextInfo: ContextInfo) {
     if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
-      return ActiveRun.run.length < 1
+      return contextInfo.runLength < 1
     }
 
     return false;
