@@ -14,3 +14,4 @@ export * from './lib/components/accordion/accordion.component';
 export * from './lib/models/takeoff-identifier';
 export * from './lib/components/item-details/item-details.component';
 export * from './lib/components/length-count-assembly/length-count-assembly.component';
+export * from './lib/models/breadcrumb-data';

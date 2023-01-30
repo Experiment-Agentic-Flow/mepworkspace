@@ -19,6 +19,7 @@ import { EMPTY, of } from 'rxjs';
 import { LeftNavigationComponent } from './../../components/left-navigation/left-navigation.component';
 import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
 import { LayoutComponent } from './layout.component';
+import { BreadcrumbComponent } from 'libs/shared/user-interface/xng-breadcrumb/src/lib/breadcrumb.component';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -83,6 +84,7 @@ describe('LayoutComponent', () => {
         MockComponent(TopNavigationComponent),
         MockComponent(LeftNavigationComponent),
         MockComponent(HotkeysCheatsheetComponent),
+        MockComponent(BreadcrumbComponent),
         StubComponent,
       ],
       providers: [
@@ -262,12 +264,21 @@ describe('LayoutComponent', () => {
     });
   });
 
-  it('should show a breadcrumbs when featureDevBreadcrumbs is true', () => {
+  it('should show breadcrumbs when featureDevBreadcrumbs$ is true', () => {
     subject.featureDevBreadcrumbs = true;
     fixture.detectChanges();
 
     const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb')).nativeElement;
 
     expect(breadcrumbs).not.toBeNull();
+  });
+
+  it('should not show breadcrumbs when featureDevBreadcrumbs$ is false', () => {
+    subject.featureDevBreadcrumbs = false;
+    fixture.detectChanges();
+
+    const breadcrumbs = fixture.debugElement.query(By.css('xng-breadcrumb'));
+
+    expect(breadcrumbs).toBeNull();
   });
 });

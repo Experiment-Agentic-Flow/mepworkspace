@@ -14,9 +14,6 @@ export enum LicenseActionTypes {
   ValidateLicense = '[License] ValidateLicense',
   ValidationError = '[License] ValidationError',
   LicenseValid = '[License] LicenseValid',
-  RequestTrial = '[License] Request Trial',
-  TrialRequestSuccess = '[License] Trial Request Success',
-  TrialRequestError = '[License] Trial Request Error',
   RequestInitialFeatureFlags = '[License] Request Initial Feature Flags',
   FeatureFlagsByGroupSuccess = '[License] Feature Flag By Group Success',
   InitialFeatureFlagSuccess = '[License] Initial Feature Flags Success',
@@ -73,19 +70,6 @@ export class LicenseValid implements Action {
   readonly type = LicenseActionTypes.LicenseValid;
 }
 
-export class RequestTrial implements Action {
-  readonly type = LicenseActionTypes.RequestTrial;
-}
-
-export class TrialRequestSuccess implements Action {
-  readonly type = LicenseActionTypes.TrialRequestSuccess;
-}
-
-export class TrialRequestError implements Action {
-  readonly type = LicenseActionTypes.TrialRequestError;
-  constructor(public payload: any) {}
-}
-
 export class RequestInitialFeatureFlags implements Action {
   readonly type = LicenseActionTypes.RequestInitialFeatureFlags;
 }
@@ -132,9 +116,6 @@ export type LicenseAction =
   | ValidateLicense
   | ValidationError
   | LicenseValid
-  | RequestTrial
-  | TrialRequestSuccess
-  | TrialRequestError
   | RequestInitialFeatureFlags
   | FeatureFlagsByGroupSuccess
   | InitialFeatureFlagSuccess
@@ -155,9 +136,6 @@ export const fromLicenseActions = {
   ValidateLicense,
   ValidationError,
   LicenseValid,
-  RequestTrial,
-  TrialRequestSuccess,
-  TrialRequestError,
   RequestInitialFeatureFlags,
   InitialFeatureFlagSuccess,
   FeatureFlagError,

@@ -1,7 +1,7 @@
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { License } from '@hcworkspace/shared/platform/mep-license/model';
 import {
-    CustomerClaimAdded, FeatureFlagsByGroupSuccess, InitialFeatureFlagSuccess, LicenseCheckedOut, LicenseSelected, LicenseValid, NewCustomerSelection, TrialRequestError, TrialRequestSuccess, ValidateLicense, ValidationError
+    CustomerClaimAdded, FeatureFlagsByGroupSuccess, InitialFeatureFlagSuccess, LicenseCheckedOut, LicenseSelected, LicenseValid, NewCustomerSelection, ValidateLicense, ValidationError
 } from './license.actions';
 import { initialStateLicense, licenseReducer, LicenseState } from './license.reducer';
 
@@ -74,26 +74,6 @@ describe('License Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.customerClaimAcquired).toBe(true);
-    });
-  });
-
-  describe('trial request actions ', () => {
-    it('should return TrialRequestSuccesed', () => {
-      const action = new TrialRequestSuccess();
-      const result: LicenseState = licenseReducer(initialStateLicense, action);
-
-      expect(result).toBeDefined();
-      expect(result.trialRequestSucceeded).toBe(true);
-      expect(result.trialExpired).toBe(false);
-    });
-
-    it('should return TrialRequestError', () => {
-      const action = new TrialRequestError('error');
-      const result: LicenseState = licenseReducer(initialStateLicense, action);
-
-      expect(result).toBeDefined();
-      expect(result.trialRequestSucceeded).toBe(false);
-      expect(result.trialExpired).toBe(true);
     });
   });
 

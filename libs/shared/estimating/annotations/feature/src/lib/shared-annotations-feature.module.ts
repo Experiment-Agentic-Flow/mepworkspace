@@ -59,6 +59,7 @@ import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
+import { DrawingViewerStore } from './containers/drawing-viewer/store/drawing-viewer.component.store';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -150,6 +151,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       },
       multi: true,
     },
+    DrawingViewerStore,
   ],
 })
 export class SharedAnnotationsFeatureModule {}
