@@ -12,7 +12,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   ItemLibrarySearchResultsViewModel,
   ItemLibrarySearchService,
-} from '@hcworkspace/hcui/content-providers/my-content/data-access';
+} from '@hcworkspace/hcui/content-provider/item-library/data-access';
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {

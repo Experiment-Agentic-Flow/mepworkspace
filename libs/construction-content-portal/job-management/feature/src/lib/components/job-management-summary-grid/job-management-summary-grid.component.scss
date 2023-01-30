@@ -83,4 +83,26 @@
   .dx-sort-none {
     display: inline-block !important;
   }
+
+  .dx-treelist-table .dx-header-row td{
+    background-color: #E0E1E9;
+    border-bottom: 1px solid #B7B9C3;
+  }
+
+}
+
+:host ::ng-deep .job-management-grid {
+  .dx-treelist .dx-column-lines > td {
+    border-right: 1px solid #B7B9C3;
+    border-left: 1px solid #B7B9C3;
+  }
+
+  .dx-treelist .dx-column-lines > td:nth-child(6) {
+    border-right: none;
+    border-left: none;
+  }
+
+  .dx-treelist .dx-row-lines > td {
+    border-bottom: 1px solid #B7B9C3;
+  }
 }

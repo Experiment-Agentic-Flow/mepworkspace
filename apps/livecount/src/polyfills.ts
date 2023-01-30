@@ -24,6 +24,7 @@
  *  as Accubid Classic 16 uses an older version of Chromium (86)*/
 import 'core-js/actual/array/at';
 import 'core-js/actual/structured-clone';
+import 'core-js/actual/global-this';
 
 /** IE10 and IE11 requires the following for NgClass support on SVG elements */
 // import 'classlist.js';  // Run `npm install --save classlist.js`.

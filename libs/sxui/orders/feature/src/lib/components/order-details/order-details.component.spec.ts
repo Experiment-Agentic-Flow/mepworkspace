@@ -6,7 +6,6 @@ import { MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
@@ -57,7 +56,6 @@ describe('OrderDetailsComponent', () => {
         FormsModule,
         TranslocoTestingModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
-        MockModule(FlexLayoutModule),
         MockModule(NgSelectModule),
         MockModule(DxCheckBoxModule),
         MockModule(DxDateBoxModule),
@@ -880,7 +878,7 @@ describe('OrderDetailsComponent', () => {
 
     expect(component.contactSelectComponent.showRequiredValidatorError).toBeFalsy();
   });
-  
+
   [{ control: { value: new Date() }, result: null }].forEach((data) => {
     it('requiredValidator should validate dates', () => {
       expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
