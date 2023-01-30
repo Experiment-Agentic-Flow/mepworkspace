@@ -37,7 +37,7 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/hcui/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -272,7 +272,7 @@ export class OrchestrationEffects {
       filter(([action, layersFeature]) => layersFeature),
       mergeMap((action) => [
         LayersActions.initializeEstimateTree(),
-        AnnotationsActions.updateCurrentAdderOrElevationValue(null)
+        AnnotationsActions.updateCurrentAdderOrElevationValue(null),
       ])
     )
   );

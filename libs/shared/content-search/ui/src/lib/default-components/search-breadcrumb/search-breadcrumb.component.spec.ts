@@ -14,7 +14,7 @@ describe('SearchBreadcrumbComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [SearchBreadcrumbComponent, MockComponent(MepBreadcrumbComponent)],
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule],
+        imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
     })
