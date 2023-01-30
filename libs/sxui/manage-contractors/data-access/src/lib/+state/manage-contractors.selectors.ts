@@ -8,4 +8,4 @@ import {
 export const getManageContractorsState = createFeatureSelector<ManageContractorsState>(MANAGE_CONTRACTORS_FEATURE_KEY);
 
 
-export const isAssignPopupVisible = createSelector(getManageContractorsState, (state) => state['assignPopupVisible']);
+export const isAssignPopupVisible = createSelector(getManageContractorsState, (state) => state.assignPopupVisible);
