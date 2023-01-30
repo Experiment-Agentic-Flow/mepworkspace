@@ -858,6 +858,9 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('Slider drag', () => {
     it('should store the bottom panel size in local storage when dragging the slider', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      const userId = 'userId1';
+      stateService.userId$ = of(userId);
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = spyOn(localStorageService, 'set');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -865,7 +868,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       component.onDragEnd({ sizes: [35, 65] });
-      expect(localStorageSpy).toHaveBeenCalledOnceWith('splitSize', 65);
+      expect(localStorageSpy).toHaveBeenCalledOnceWith(`graphical-takeoff-slider-user-state-${userId}`, 65);
     });
   });
 
