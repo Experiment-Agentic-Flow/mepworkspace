@@ -458,13 +458,9 @@ describe('ContextProcessor', () => {
       GROUP_TYPE.searchResults,
       GROUP_TYPE.polygonWorkspace,
     ].forEach((groupType) =>
-      it(`should retrn true if group type is "${groupType}" and points added for the current manual align step is greater than 1`, () => {
+      it(`should return true if group type is "${groupType}" and points added in the active run is greater than 1`, () => {
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-        (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
-          { name: ManualAlignStep.step1 },
-          { name: ManualAlignStep.step2 },
-          { name: ManualAlignStep.step1 },
-        ]);
+       
         const result = contextProcessor.nextDisabledInDrawingCompare({
           activeRun: true,
           runType: groupType,
@@ -473,31 +469,23 @@ describe('ContextProcessor', () => {
       })
     );
 
-    it(`should retrn false if group type is "pointGroupDrawingCompare" and points added for the current manual align step is greater than 1`, () => {
-      ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
-        { name: ManualAlignStep.step1 },
-        { name: ManualAlignStep.step2 },
-        { name: ManualAlignStep.step1 },
-      ]);
+    it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 1`, () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 2
       } as ContextInfo);
+
       expect(result).toBe(false);
     });
 
     it(`should return true if group type is "pointGroupDrawingCompare" and points added for the current manual align step is less than 2`, () => {
-      ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
-        { name: ManualAlignStep.step1 },
-        { name: ManualAlignStep.step2 },
-        { name: ManualAlignStep.step2 },
-      ]);
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 1
       } as ContextInfo);
+
       expect(result).toBe(true);
     });
   });
@@ -534,30 +522,24 @@ describe('ContextProcessor', () => {
       })
     );
 
-    it(`should return true if group type is "pointGroupDrawingCompare" and points added for the current manual align step is 0`, () => {
-      ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
-        { name: ManualAlignStep.step2 },
-        { name: ManualAlignStep.step2 },
-      ]);
+    it(`should return true if group type is "pointGroupDrawingCompare" and points added in the active run is less than 1`, () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 0
       } as ContextInfo);
+
       expect(result).toBe(true);
     });
 
-    it(`should return true if group type is "pointGroupDrawingCompare" and points added for the current manual align step is 0`, () => {
-      ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
-        { name: ManualAlignStep.step2 },
-        { name: ManualAlignStep.step2 },
-      ]);
+    it(`should return false if group type is "pointGroupDrawingCompare" and points added in the active run is greater than 0`, () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
+        runLength: 1
       } as ContextInfo);
-      expect(result).toBe(true);
+
+      expect(result).toBe(false);
     });
   });
 
