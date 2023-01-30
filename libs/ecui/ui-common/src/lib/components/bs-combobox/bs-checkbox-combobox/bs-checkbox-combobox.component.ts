@@ -1,7 +1,18 @@
-import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core"
+import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
 import { Key } from "@grapecity/wijmo";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../../common/keyboard';
+
+export class SelectAllCheckbox {
+    id: string;
+    name: string; 
+  
+    constructor(name: string) {
+      this.id = FieldUtils.createGuidString();
+      this.name = name;
+    }
+  }
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -29,11 +40,21 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
     @Input() checkedItemIds: string[];
     @Input() includeOkCancel: boolean;
+    // @Input() includeSelectAllOption: boolean;
     // Still needed?
     @Input() required = false;
 
+    @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: string) {
+        if(value) {
+            console.log('includeSelectAllOption', value);
+            this.selectAllItem = new SelectAllCheckbox(value);
+            this.itemsSource.splice(0, 0, this.selectAllItem);
+        }
+    }
+
     @Output() focusOut = new EventEmitter();
     @Output() checkBoxChanged = new EventEmitter<string>();
+    @Output() allOptionCheckBoxChanged = new EventEmitter<{ newValue: string[], allSelected: boolean}>();
     @Output() buttonClicked = new EventEmitter<boolean>();
 
     // Copied from combo-box
@@ -41,7 +62,8 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     isError = false;
     errorArgs: object | string[];
     selectedText: string;
-
+    selectAllItem: SelectAllCheckbox;
+    isSelectAllOptionSelected= false;
     get hasError() { return this.isError }
 
     // May follow simple-text-input's
@@ -157,18 +179,22 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     loadSelectedText() {
         let commaTextList = "";
         if (this.itemsSource) {
-            this.itemsSource.forEach(item => {
-                if (this.checkedItemIds.any(id => id === item.id)) {
-                    commaTextList += ", " + item.name;
-                }
-            });
-
+            if(this.checkedItemIds.includes(this.selectAllItem?.id)) {
+                commaTextList += ", " + this.selectAllItem.name;
+            } else {
+                this.itemsSource.forEach(item => {
+                    if (this.checkedItemIds.any(id => id === item.id)) {
+                        commaTextList += ", " + item.name;
+                    }
+                });
+            }
             this.selectedText = commaTextList.substring(2);
         }
     }
 
     checkBoxClicked(key: string) {
-        if (this.checkedItemIds) {
+        if (this.checkedItemIds && !this.selectAllItem) {
+            console.log('!selectAllItem', this.checkedItemIds)
             const index = this.checkedItemIds.indexOf(key);
             if (index < 0)
                 this.checkedItemIds.push(key);
@@ -177,6 +203,48 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
             this.loadSelectedText();
             this.checkBoxChanged.emit(key);
+        }
+        if (this.selectAllItem) {
+            const index = this.checkedItemIds.indexOf(key);
+            const selectAllOptionIndex = this.checkedItemIds.indexOf(this.selectAllItem.id);
+
+            if (!this.checkedItemIds.any(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
+                this.checkedItemIds = [];
+                this.isSelectAllOptionSelected = true;
+                this.itemsSource.forEach(item => {
+                    if (item) {
+                        this.checkedItemIds.push(item.id);
+                    }
+                });
+            }
+            else if (this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id === key) {
+                this.checkedItemIds = [];
+                this.isSelectAllOptionSelected = false;
+            }
+            else if (this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id !== key) {
+                this.checkedItemIds.splice(index, 1);
+                this.checkedItemIds.splice(selectAllOptionIndex, 1);
+                this.isSelectAllOptionSelected = false;
+            }
+            else if (!this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id !== key && index < 0) {
+                this.checkedItemIds.push(key);
+                if (this.checkedItemIds.length === this.itemsSource.length - 1) {
+                    this.checkedItemIds = [];
+                    this.isSelectAllOptionSelected = true;
+                    this.itemsSource.forEach(item => {
+                        if (item) {
+                            this.checkedItemIds.push(item.id);
+                        }
+                    });
+                }
+            }
+            else {
+                this.isSelectAllOptionSelected = false;
+                this.checkedItemIds.splice(index, 1);
+            }
+
+            this.loadSelectedText();
+            this.allOptionCheckBoxChanged.emit({newValue: this.checkedItemIds,allSelected: this.isSelectAllOptionSelected});
         }
     }
 

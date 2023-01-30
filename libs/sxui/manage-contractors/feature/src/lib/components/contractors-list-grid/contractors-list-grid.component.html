@@ -15,13 +15,13 @@
       class="side-drawer-template"
     >
       <div *ngIf="isDrawerOpen">
-        <div fxLayout="row" fxLayoutGap="13px" class="side-drawer-header">
-          <div fxFlex="85" fxLayoutAlign="start">
+        <div class="side-drawer-header fx-layout-row">
+          <div class="fx-flex-85 margin-right-13 fx-layout-align-start">
             <span class="header">
               {{ t('relationshipDetails') }}
             </span>
           </div>
-          <div fxFlex="15" fxLayoutAlign="end">
+          <div  class="fx-flex-15 fx-layout-align-end">
             <a class="close-icon" (click)="isDrawerOpen = false"><img src="/assets/images/close.svg" /></a>
           </div>
         </div>

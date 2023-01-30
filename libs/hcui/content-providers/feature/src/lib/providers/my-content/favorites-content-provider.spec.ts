@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { FavoritesSearchAdapter, FavoritesSearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import {
+  FavoritesSearchAdapter,
+  FavoritesSearchService,
+} from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -8,28 +11,27 @@ import { scopeName } from '../../transloco.scope';
 import { FavoritesContentProvider } from './favorites-content-provider';
 
 describe('Favorites Content Provider', () => {
-
   beforeEach(() => {
     const favoritesSearchAdapterStub = {};
     const favoritesSearchServiceStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
-      translate(item) { return item; },
+      translate(item) {
+        return item;
+      },
     };
 
     const stateServiceStub = {
       selectedEstimate$: of(<any>{ industry: DiscriminatorIndustry.Mechanical }),
       featureFlagData$: of({
         TruEst_UKLicense: false,
-        TruEst_SwissLicense: false
-      })
+        TruEst_SwissLicense: false,
+      }),
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule
-      ],
+      imports: [TranslocoTestingModule],
       providers: [
         FavoritesContentProvider,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -37,7 +39,7 @@ describe('Favorites Content Provider', () => {
         { provide: FavoritesSearchAdapter, useFactory: () => favoritesSearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FavoritesSearchService, useFactory: () => favoritesSearchServiceStub },
-      ]
+      ],
     });
   });
 
@@ -77,10 +79,12 @@ describe('Favorites Content Provider', () => {
       it('should set the beforeYouSearch text on the content search results component config using translations', () => {
         const subject = TestBed.inject(FavoritesContentProvider);
 
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle)
-        .toBe('contentProviders.favorites.beginYourSearchTextTitle');
-        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage)
-        .toBe('contentProviders.favorites.beginYourSearchTextMessage');
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.beginYourSearchTextTitle).toBe(
+          'contentProviders.favorites.beginYourSearchTextTitle'
+        );
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.beginYourSearchTextMessage).toBe(
+          'contentProviders.favorites.beginYourSearchTextMessage'
+        );
       });
     });
   });
@@ -116,14 +120,14 @@ describe('Favorites Content Provider', () => {
       const subject = TestBed.inject(FavoritesContentProvider);
       const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
       expect(columnDefs.length).toEqual(6);
-    })
+    });
   });
 
   describe('getContentDetails()', () => {
     it('should return null', () => {
       const subject = TestBed.inject(FavoritesContentProvider);
 
-      expect(subject.getContentDetails("123456")).toBeNull();
+      expect(subject.getContentDetails('123456')).toBeNull();
     });
 
     it('should not translate the input string if is not a member of Catalog enum', () => {
@@ -134,5 +138,4 @@ describe('Favorites Content Provider', () => {
       expect(result).toEqual('Grogu');
     });
   });
-
 });

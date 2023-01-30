@@ -3,7 +3,7 @@ import { LuckinsSearchService } from '@hcworkspace/hcui/content-providers/luckin
 import { Injectable } from '@angular/core';
 import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({

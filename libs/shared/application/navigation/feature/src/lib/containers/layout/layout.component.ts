@@ -18,6 +18,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
 import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
+
 @Component({
   selector: 'mep-layout',
   templateUrl: './layout.component.html',

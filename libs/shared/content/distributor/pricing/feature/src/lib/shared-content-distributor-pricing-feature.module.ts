@@ -31,6 +31,17 @@ export const distributorsPricingFeatureRoutes: Route[] = [
       {
         path: 'pricing-results',
         component: PricingResultsComponent,
+        data: {
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return [
+                {
+                  routeTranslationKey: 'priceResults',
+                },
+              ];
+            },
+          },
+        },
         resolve: {
           menuType: MenuTypeResolverService,
         },
