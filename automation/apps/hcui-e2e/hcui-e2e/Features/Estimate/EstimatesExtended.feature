@@ -1,5 +1,3 @@
-Feature: EstimatesExtended
-
 Feature: EstimatesExtendedFeature
 
 @Ignore
