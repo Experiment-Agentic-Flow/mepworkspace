@@ -23,6 +23,7 @@ describe('SummaryNewComponent', () => {
         isPublishItemsForDistributorPricingFailure$: EMPTY,
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         publishItemsForDistributorPricing: () => {},
+        featureDevBreadcrumbs$: EMPTY,
       });
 
       const summaryFacadeStub = {
@@ -149,5 +150,29 @@ describe('SummaryNewComponent', () => {
 
       expect(fixture.componentInstance.canDeactivateChanged.emit).toHaveBeenCalledWith({});
     });
+  });
+
+  it('summary-container should not have hasBreadcrumbs class if featureDevBreadcrumbs is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(false);
+
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const container = fixture.debugElement.query(By.css('.hasBreadcrumbs'));
+
+    expect(container).toBeNull();
+  });
+
+  it('summary-container should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureDevBreadcrumbs$ = of(true);
+
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const container = fixture.debugElement.query(By.css('.hasBreadcrumbs')).nativeElement as HTMLDivElement;
+
+    expect(container).toBeDefined();
   });
 });
