@@ -15,9 +15,6 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'afe7527a-f0ca-423a-811e-6ea70e998386',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  features: {
-    useLicenseV4: LicenseV4Using.On
-  },
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
@@ -42,5 +39,6 @@ export const environment: IEnvironment = {
   topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
   features: {
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   }
 };
