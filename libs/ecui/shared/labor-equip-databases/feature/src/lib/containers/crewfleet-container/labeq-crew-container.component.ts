@@ -104,10 +104,6 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     return { databaseId: databaseId, labEqType: labEqType };
   }
 
-  setDatabase(database: LabEqDbDto) {
-    this.database = database;
-  }    
-
   setBreadcrumbs() {
     const routeToTables = '/labor/tables';
     this.breadcrumbItems.clear();
@@ -118,10 +114,10 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
       BreadcrumbItem.createRouteItem(this.translation.translate('labeq.databases.title'), '/labor/databases')
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew.databaseId)
+      BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew?.databaseId)
     );
     this.breadcrumbItems.push(
-      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew.name))
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew?.name))
     );
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
@@ -158,9 +154,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     if (this.allRateTable && this.crew)
       this.rateTables = this.allRateTable.filter(t => t.databaseId == this.crew.databaseId);    
     else
-      this.rateTables = [];
-
-     
+      this.rateTables = [];     
   }
 
   onUpdateCrew(crew: LabEqCrewDto) {
@@ -175,11 +169,12 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   onUpdateCrewCode(code: string) {
     this.crew.code = code;
-    this.labEqDbsFacade.updateCrew(this.crew);
+    this.onUpdateCrew(this.crew);
   }
 
   onUpdateCrewName(name: string) {
     this.crew.name = name;
-    this.labEqDbsFacade.updateCrew(this.crew);
+    this.onUpdateCrew(this.crew);
   }
+  
 }
