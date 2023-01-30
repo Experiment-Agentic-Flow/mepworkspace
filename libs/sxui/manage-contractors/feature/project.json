@@ -6,7 +6,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/sxui/manage-contractors/feature/**/*.ts", "libs/sxui/manage-contractors/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/sxui/manage-contractors/feature/**/*.ts",
+          "libs/sxui/manage-contractors/feature/**/*.html"
+        ]
       }
     },
     "test": {
