@@ -33,4 +33,7 @@ export const environment: IEnvironment = {
   type: 'stg',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
+  features: {
+    showBreadcrumbs: false,
+  }
 };

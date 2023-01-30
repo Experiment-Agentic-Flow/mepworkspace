@@ -65,7 +65,7 @@ describe('AssembliesContainerComponent', () => {
         RouterTestingModule,
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         UiCommonModule
       ],
       declarations: [
