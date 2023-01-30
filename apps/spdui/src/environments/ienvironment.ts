@@ -1,3 +1,5 @@
+import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
+
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly authenticationURI: string;
@@ -14,6 +16,8 @@ export interface IEnvironment {
   readonly tpaasUrl: string;
   readonly type: string;
   readonly features: IEnvironmentFeatures;
+  readonly licenseFeatures: Array<Feature>;
+  readonly featureFlagURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -33,6 +37,8 @@ export class IEnvironmentTest implements IEnvironment {
   tpaasUrl = null;
   type = null;
   features = null;
+  licenseFeatures = null;
+  featureFlagURI = null;
 }
 
 interface IEnvironmentFeatures {
