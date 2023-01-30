@@ -8,4 +8,7 @@ export const closeAssignPopUp = createAction('[ManageContractors/API] Close Assi
 
 export const openUploadPopUp = createAction('[ManageContractors/API] Open Upload Price File Popup', props<{ uploadPopupRequest: UploadPopupRequest }>());
 
+export const closeUploadPopUp = createAction('[ManageContractors/API] Open Upload Price File Popup', props<{ uploadPopupRequest: UploadPopupRequest }>());
+
+
 
