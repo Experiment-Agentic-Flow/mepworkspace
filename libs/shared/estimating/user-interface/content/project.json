@@ -1,16 +1,27 @@
 {
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/user-interface/content/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/user-interface/content/**/*.ts",
+          "libs/shared/estimating/user-interface/content/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/shared/estimating/user-interface/content/src/test.ts",
         "tsConfig": "libs/shared/estimating/user-interface/content/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/user-interface/content/karma.conf.js"
-      }
+      },
+      "outputs": ["testreports/shared-estimating-user-interface-content"]
     }
   },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:estimating", "type:ui"]
 }

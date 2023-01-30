@@ -2,8 +2,7 @@
   "takeoffPanel": {
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
-    "commit": "Commit",
-    "itemDescription": "Item Description"
+    "commit": "Commit"
   },
   "takeoffMeasure": {
     "countBased": "Count Based",

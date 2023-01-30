@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TakeoffItemDescriptionComponent } from './components/takeoff-item-description/takeoff-item-description.component';
+import { ItemDescriptionComponent } from './components/item-description/item-description.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
@@ -11,7 +11,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
   ],
-  declarations: [TakeoffItemDescriptionComponent],
+  declarations: [ItemDescriptionComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -22,6 +22,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       multi: true,
     },
   ],
-  exports: [TakeoffItemDescriptionComponent]
+  exports: [ItemDescriptionComponent]
 })
 export class SharedEstimatingUserInterfaceContentModule {}
