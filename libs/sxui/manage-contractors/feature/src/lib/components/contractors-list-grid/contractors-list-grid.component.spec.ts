@@ -51,7 +51,9 @@ describe('ContractorsListGridComponent', () => {
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
       openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -152,6 +154,15 @@ describe('ContractorsListGridComponent', () => {
       const component = fixture.componentInstance;
 
       component.onAssignPopUpClose();
+    });
+  });
+
+  describe('onUploadPopUpClose', () => {
+    it(`should close upload popup`, () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+
+      component.onUploadPopUpClose();
     });
   });
 });

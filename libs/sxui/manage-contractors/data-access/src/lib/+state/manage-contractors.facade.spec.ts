@@ -59,4 +59,40 @@ describe('ManageContractorsFacade', () => {
       );
     });
   });
+
+  describe('upload price file popup: ', () => {
+    it('should dispatch an action to open upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: true
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openUploadPopUp({
+          uploadPopupRequest
+        })
+      );
+    });
+
+    it('should dispatch an action to close upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: false
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeUploadPopUp({
+          uploadPopupRequest
+        })
+      );
+    })
+  })
 });

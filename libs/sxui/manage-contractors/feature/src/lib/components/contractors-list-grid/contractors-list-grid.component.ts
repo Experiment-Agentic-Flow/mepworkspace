@@ -82,6 +82,6 @@ export class ContractorsListGridComponent implements OnInit {
     const uploadPopupRequest: UploadPopupRequest = {
       flag: false
     };
-    this.manageContractorsFacade.openUploadPopUp(uploadPopupRequest);
+    this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
   }
 }
