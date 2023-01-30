@@ -1,0 +1,182 @@
+.create-job-container {
+  height: 100%;
+
+  &__zone {
+    background: white;
+    width: 600px;
+    margin: 0 auto;
+  }
+
+  label{
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: 0.005em;
+    color: #464B52;
+  }
+  
+  .select-mfr{
+      width: 50%;
+  }
+
+  .dropContainer{
+    font-size: 20px;
+    width: 600px;
+    height: 200px;
+    border: 2px dashed #6A6E79;
+    position: relative;
+    text-align: center;
+    margin: 20px auto;
+    .dropzone{
+        width: 80%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      input{
+        height: 25px; 
+        width: 120px;
+        position: absolute;
+        opacity: 0;
+        z-index: 2;
+        top: 41px;
+        left: 126px;
+        cursor: pointer;
+        margin-left: 88px;
+      }
+      label{
+        color: blue;
+        border-radius: 5px;
+      }
+    }
+    .supported-docs{
+      margin-top: 20px;
+      font-size: 14px;
+      font-weight: 300;
+      font-family: 'Open Sans';
+      font-style: normal;
+    }
+  }
+  
+  .file-info{
+    border: 1px solid #F1F1F6;
+    &-name{
+      width: 50%;
+      height: 16px;
+      margin: 10px;
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 16px;
+      letter-spacing: 0.15px;
+      color: #464B52;
+    }
+    &-icon{
+      width: 50%;
+      margin-left: -28px;
+      margin-top: 11px;
+      display: flex;
+      flex-direction: row-reverse;
+      .fa-times{
+        margin-top: -5px;
+        color: #6A6976;
+      }
+    }
+    .fa-check-circle{
+      color: #1E8A44;
+      font-size: 26px;
+      margin-right: 10px;
+      margin-top: -5px;
+    }
+  }
+
+  .upload-container-btns{
+    text-align: end;
+    padding: 15px 0px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 21px;
+    .btn-primary{
+        margin-left: 20px;
+    }
+    .btn-outline-primary{
+      background: #E2E2E7;
+    }
+  }
+
+  .row-column-excel{
+    display: flex;
+    margin-top: 20px;
+    &__row{
+      width: 48%;
+    }
+    &__column{
+      width: 48%;
+      margin-left: 24px;
+    }
+  }
+  
+  .row-column-txt{
+    display: flex;
+    margin-top: 20px;
+    &__row{
+      width: 48%;
+    }
+    &__column{
+      width: 48%;
+      margin-left: 24px;
+    }
+  }
+  
+  .row-column-csv{
+    display: flex;
+    margin-top: 20px;
+    &__row{
+      width: 48%;
+    }
+    &__column{
+      width: 48%;
+      margin-left: 24px;
+    }
+  }
+  
+  .additional-details{
+    &__row1, &__row2{
+      display: flex;
+      &__d1{
+        width: 48%;
+      }
+      &__d2{
+        width: 48%;
+        margin-left: 24px;
+      }
+    }
+  }
+
+  .error {
+    padding: 10px;
+    width: 100%;
+    color: white;
+    background-color: red;
+  }
+  
+  button{
+    font-weight: 400 !important;
+  }
+  
+  .modus-icons{
+    color: #6A6E79;
+    font-size: 40px;
+  }
+  
+  .fa-check, .fa-times{
+    font-size: 22px;
+    color: #252A2E;
+  }
+  
+}
