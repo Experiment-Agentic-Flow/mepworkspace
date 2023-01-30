@@ -19,8 +19,12 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   savedOverlays: DrawingOverlay[] = [];
 
   constructor(private stateService: StateService) {
+    stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.stateService.getDrawingOverlays(estimateId);
+    });
+
     stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe)).subscribe((overlays) => {
-      this.savedOverlays = overlays
+      this.savedOverlays = overlays      
     });
   }
 

@@ -651,6 +651,13 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       }
       break;
     }
+    case DrawingsActionTypes.GetDrawingOverlaysSuccess: {
+      state = {
+        ...state,
+        drawingOverlayList: action.overlays,
+      }
+      break;
+    }
   }
   return state;
 }

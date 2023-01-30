@@ -106,6 +106,9 @@ import {
   SaveDrawingOverlay,
   SaveDrawingOverlaySuccess,
   SaveDrawingOverlayError,
+  GetDrawingOverlays,
+  GetDrawingOverlaysSuccess,
+  GetDrawingOverlaysError
 } from './drawings.actions';
 import { DrawingsState } from './drawings.reducer';
 
@@ -640,4 +643,21 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
+
+  getDrawingOverlays$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType<GetDrawingOverlays>(DrawingsActionTypes.GetDrawingOverlays),
+      switchMap((action) => {
+        return this.drawingService.getDrawingOverlays(action.estimateId).pipe(
+          map((data) => {
+            return new GetDrawingOverlaysSuccess(data)}),
+          catchError((err) => {
+            return of(new GetDrawingOverlaysError(err));                
+          })
+        );
+      })
+    )
+  );
+
+
 }
