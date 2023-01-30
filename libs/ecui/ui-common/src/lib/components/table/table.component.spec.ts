@@ -30,7 +30,7 @@ describe('TableComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

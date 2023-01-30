@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { HcuiLicenseConfigService } from '../config/hcui-license-config-service';
 import { HcuiLicenseConfig } from '../config/hcui-license.config';
 
@@ -48,12 +47,6 @@ export class RestLicenseService {
 
   validateLicense(): Observable<any> {
     return this.httpClient.get<any>(this.env.licenseURIv2 + '/license/validate').pipe();
-  }
-
-  requestTrial(): Observable<any> {
-    return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', {
-      trialSku: this.trialProductSku,
-    });
   }
 
   updateAccessToken(oldAccessToken: string): Observable<any> {

@@ -36,4 +36,7 @@ export const environment: IEnvironment = {
   type: 'dev',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
+  features: {
+    showBreadcrumbs: false,
+  }
 };

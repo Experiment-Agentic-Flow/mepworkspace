@@ -76,7 +76,7 @@ describe(ViewCostLibrariesComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       providers: [

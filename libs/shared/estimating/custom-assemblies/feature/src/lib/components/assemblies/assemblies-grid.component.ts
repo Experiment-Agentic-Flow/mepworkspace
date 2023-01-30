@@ -125,22 +125,25 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   duplicateSelectedAssembly(assemblyId: string) {
     this.isSpinnerVisible = true;
-    this.assembliesService.duplicateAssembly(assemblyId).pipe(take(1)).subscribe(
-      (item) => {
-        let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
-        let assembliesNew = [item];
-        let assembliesDataSource = assembliesNew.concat(assembliesOld);
-        this.gridOptions.dataSource = assembliesDataSource;
-        setTimeout(() => {
-          this.mepGrid.dxGrid.instance.selectRows([item.id], false);
-        }, 500);
+    this.assembliesService
+      .duplicateAssembly(assemblyId)
+      .pipe(take(1))
+      .subscribe(
+        (item) => {
+          let assembliesOld = this.mepGrid.dxGrid.instance.getDataSource().items();
+          let assembliesNew = [item];
+          let assembliesDataSource = assembliesNew.concat(assembliesOld);
+          this.gridOptions.dataSource = assembliesDataSource;
+          setTimeout(() => {
+            this.mepGrid.dxGrid.instance.selectRows([item.id], false);
+          }, 500);
 
-        this.isSpinnerVisible = false;
-      },
-      () => {
-        this.isSpinnerVisible = false;
-      }
-    );
+          this.isSpinnerVisible = false;
+        },
+        () => {
+          this.isSpinnerVisible = false;
+        }
+      );
   }
 
   setupDataSource(folderId) {
@@ -183,6 +186,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       showScrollbar: 'onHover',
       columnRenderingMode: 'virtual',
     });
+    this.gridOptions.stateStoring.enabled = false;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
