@@ -7,124 +7,57 @@
             <breadcrumb [items]="breadcrumbItems"></breadcrumb>
           </div>
         </div>
-        <div class="row setPadding mb-3" style="align-items: flex-end">
+        <div *ngIf="isCrew" class="row setPadding ml-1 mb-3" style="align-items: flex-end">
           <div class="col-2 mr-3">
             <label class="text-area-label" for="crewTextInput"> Code </label>
-            <text-input
-              #crewCodeTextInput
-              [id]="'crew-text-input'"
-              [textInput]="crewCodeLogic"
-              placeHolder=""
-              [isCssMedium]="true"
-              [inheritBackground]="false"
-              [isCssNoBorder]="false"
-              [isBubbleErrorToolTip]="true"
-              [maxLength]="undefined"
-              [restoreFocusOnError]="false"
-              [escapeKeyReverts]="false"
-              [backgroundColor]="'white'"
-              [divWidth]="'300px'"
-              (editingComplete)="onCrewCodeChanged()"
-            ></text-input>
+            <text-input #crewCodeTextInput [id]="'crew-text-input'" [textInput]="crewCodeLogic" placeHolder=""
+              [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [isBubbleErrorToolTip]="true"
+              [maxLength]="undefined" [restoreFocusOnError]="false" [escapeKeyReverts]="false"
+              [backgroundColor]="'white'" [divWidth]="'300px'" (editingComplete)="onCrewCodeChanged()"></text-input>
           </div>
           <div class="col-3 mr-3">
             <label class="text-area-label" for="crewTextInput"> Name </label>
-            <text-input
-              #crewNameTextInput
-              [id]="'crew-text-input'"
-              [textInput]="crewNameLogic"
-              placeHolder=""
-              [isCssMedium]="true"
-              [inheritBackground]="false"
-              [isCssNoBorder]="false"
-              [isBubbleErrorToolTip]="true"
-              [maxLength]="undefined"
-              [restoreFocusOnError]="false"
-              [escapeKeyReverts]="false"
-              [backgroundColor]="'white'"
-              [divWidth]="'300px'"
-              (editingComplete)="onCrewNameChanged()"
-            ></text-input>
+            <text-input #crewNameTextInput [id]="'crew-text-input'" [textInput]="crewNameLogic" placeHolder=""
+              [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [isBubbleErrorToolTip]="true"
+              [maxLength]="undefined" [restoreFocusOnError]="false" [escapeKeyReverts]="false"
+              [backgroundColor]="'white'" [divWidth]="'300px'" (editingComplete)="onCrewNameChanged()"></text-input>
           </div>
           <div class="col-3 mr-3">
             <label class="text-area-label" for="crewTextInput"> Show Rates Based On </label>
-            <auto-complete
-              rightIconIsMaterial="true"
-              [rightIcon]="'arrow_drop_down'"
-              iconSize="24px"
-              height="38px"
-              width="100%"
-              menuWidth="100%"
-              [id]="'rateTable-combo'"
-              label=""
-              includeMagicLabel="true"
-              placeHolder=""
-              [textInput]="rateTableLogic"
-              [title]="rateTableLogic.value"
-              [isBubbleErrorToolTip]="true"
-              [searchProvider]="rateTableSearchProvider"
-              [overrideCss]="true"
-              [escapeKeyReverts]="rateTableEscapeKeyReverts"
-              (suggestionSelected)="onRateTableSelected($event)"
-              (suggestionEntered)="onRateTableLogicEntered()"
-            >
+            <auto-complete rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px" height="38px"
+              width="100%" menuWidth="100%" [id]="'rateTable-combo'" label="" includeMagicLabel="true" placeHolder=""
+              [textInput]="rateTableLogic" [title]="rateTableLogic.value" [isBubbleErrorToolTip]="true"
+              [searchProvider]="rateTableSearchProvider" [overrideCss]="true"
+              [escapeKeyReverts]="rateTableEscapeKeyReverts" (suggestionSelected)="onRateTableSelected($event)"
+              (suggestionEntered)="onRateTableLogicEntered()">
             </auto-complete>
           </div>
           <div class="col-3 mr-3">
             <label class="text-area-label" for="crewTextInput"> Labor Rate Column </label>
-            <auto-complete
-              rightIconIsMaterial="true"
-              [rightIcon]="'arrow_drop_down'"
-              iconSize="24px"
-              height="38px"
-              width="100%"
-              menuWidth="100%"
-              [id]="'rateTableColumn-combo'"
-              label=""
-              includeMagicLabel="true"
-              placeHolder=""
-              [textInput]="baseRateTableLogic"
-              [title]="baseRateTableLogic.value"
-              [isBubbleErrorToolTip]="true"
-              [searchProvider]="baseRateSearchProvider"
-              [overrideCss]="true"
-              [escapeKeyReverts]="rateTableEscapeKeyReverts"
-              (suggestionSelected)="onRateTableSelected($event)"
-              (suggestionEntered)="onRateTableLogicEntered()"
-            >
+            <auto-complete rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px" height="38px"
+              width="100%" menuWidth="100%" [id]="'rateTableColumn-combo'" label="" includeMagicLabel="true"
+              placeHolder="" [textInput]="baseRateTableLogic" [title]="baseRateTableLogic.value"
+              [isBubbleErrorToolTip]="true" [searchProvider]="baseRateSearchProvider" [overrideCss]="true"
+              [escapeKeyReverts]="rateTableEscapeKeyReverts" (suggestionSelected)="onRateTableSelected($event)"
+              (suggestionEntered)="onRateTableLogicEntered()">
             </auto-complete>
           </div>
         </div>
 
         <div class="row h-100">
           <div class="col">
-            <twineworkspace-table
-              [id]="'table-' + 'crew'"
-              [emptyStateData]="emptyStateData"
-              [tableTitle]="membersLabel"
-              [columnInfos]="columnInfos"
-              [rowCollection]="memberRows"
-              [textInputFieldNames]="textInputFieldNames"
-              [moreMenuItems]="moreMenuItems"
-              (onMoreMenuItem)="invokeCommandOnRow($event)"
-              [moreMenuAsToolbarButtons]="true"
-              [border]="true"
-              [notDraggable]="true"
-              [selectedRow]="selectedRow"
-              [validateInputField]="validateInputField"
-              [notSortable]="true"
-              [findState]="findState"
-              (newEntryEvent)="createLabEqItemRow()"
-              (rowClick)="onRowClick($event)"
-              (rowDoubleClick)="onRowDoubleClick($event)"
-              (nonRowClick)="onNonRowClick()"
-              (textEditChanged)="onTextEditChanged($event)"
-              buttonType="None"
-            ></twineworkspace-table>
+            <twineworkspace-table [id]="'table-' + 'crew'" [emptyStateData]="emptyStateData" [tableTitle]="membersLabel"
+              [columnInfos]="columnInfos" [rowCollection]="memberRows" [textInputFieldNames]="textInputFieldNames"
+              [moreMenuItems]="moreMenuItems" (onMoreMenuItem)="invokeCommandOnRow($event)"
+              [moreMenuAsToolbarButtons]="true" [border]="true" [notDraggable]="true" [selectedRow]="selectedRow"
+              [validateInputField]="validateInputField" [notSortable]="true" [findState]="findState"
+              (newEntryEvent)="createLabEqItemRow()" (rowClick)="onRowClick($event)"
+              (rowDoubleClick)="onRowDoubleClick($event)" (nonRowClick)="onNonRowClick()"
+              (textEditChanged)="onTextEditChanged($event)" buttonType="None"></twineworkspace-table>
           </div>
         </div>
 
-        <div class="row">
+        <div *ngIf="isCrew" class="row">
           <div class="col">
             <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>
           </div>
@@ -137,99 +70,10 @@
     <div class="col-3 pl-3">
       <div class="card h-100">
         <div class="panel-title mt-3 mb-3 ml-3">Trades</div>
-
-        <tradepiecelist-sidepanel
-          [tradePieceList]="tradeOrPieceCheckboxes"
-          [labEqType]="labEqType"
-          [includeAllCheck]="false"
+        <tradepiecelist-sidepanel [tradePieceList]="tradesList" [labEqType]="labEqType" [includeAllCheck]="false"
           (checkBoxChanged)="onTradeOrPieceChecked($event)"
-        ></tradepiecelist-sidepanel>
+          (searchTextChanged)="onSearchTextChanged($event)"></tradepiecelist-sidepanel>
       </div>
     </div>
   </div>
 </div>
-<!-- <div *transloco="let tl;" style="padding-bottom:16px">
-
-  <div style.font-size="24px">{{title}}</div>
-  <div style.font-size="20px">{{crewOrFleetCodeAndName}}</div>
-
-  <div> 
-    <tradepiecelist-sidepanel 
-      [tradePieceList]="tradeOrPieceCheckboxes"
-      [labEqType]="labEqType"
-      [includeAllCheck]="false"
-      (checkBoxChanged)="onTradeOrPieceChecked($event)"
-    ></tradepiecelist-sidepanel>  
-  </div>
-
-  <div class="container-fluid w-100s m-0 p-0 table"
-  (keyup)="onTableKeyUp($event, table)" (keydown)="onTableKeyDown($event)">
-    <div class="box-system" tabindex="-1">
-      <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
-        (click)="$event.stopPropagation()">
-      </div>
-      <div 
-        [ngClass]="['container', 'table-card-fullscreen' ]"
-        [style.height]="'500px'">
-
-        <twineworkspace-table [id]="'table-' + 'crew'"
-
-          [emptyStateData]="emptyStateData"
-          [tableTitle]="membersLabel" 
-          [columnInfos]="columnInfos"
-          [rowCollection]="memberRows" 
-          [textInputFieldNames]="textInputFieldNames"
-          [moreMenuItems]="moreMenuItems" 
-          (onMoreMenuItem)="invokeCommandOnRow($event)"
-          [moreMenuAsToolbarButtons]="true" 
-          [border]="true" 
-          [notDraggable]="true" 
-          [selectedRow]="selectedRow"
-          [validateInputField]="validateInputField"
-          [notSortable]="true" 
-          [findState]="findState"
-          (newEntryEvent)="createLabEqItemRow()"
-          (rowClick)="onRowClick($event)" 
-          (rowDoubleClick)="onRowDoubleClick($event)"
-          (nonRowClick)="onNonRowClick()" 
-          (textEditChanged)="onTextEditChanged($event)" 
-          buttonType="None" 
-          ></twineworkspace-table>
-          
-        </div>
-      </div>
-    </div>
-    
-  </div> -->
-
-<!-- <div class="container-fluid w-100s m-0 p-0 table"
-    (keyup)="onTableKeyUp($event)" (keydown)="onTableKeyDown($event)">
-    <div class="box-system" tabindex="-1">
-      <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;"
-        (click)="$event.stopPropagation()">
-      </div>
-      <div class="container table-card-fullscreen">
-
-        <twineworkspace-table 
-          [id]="'table-crew'"
-          [disabled]="false" 
-          [emptyStateData]="emptyStateData"
-          [tableTitle]="title" 
-          [columnInfos]="columnInfos"
-          [rowCollection]="memberRows" 
-          [textInputFieldNames]="textInputFieldNames"
-          [border]="true" 
-          [notSortable]="false" 
-          [notDraggable]="true" 
-          [selectedRow]="selectedRow"
-          [validateInputField]="validateInputField"
-          [findState]="findState"
-          (rowClick)="onRowClick($event)" 
-          (rowDoubleClick)="onRowDoubleClick($event)"
-          (nonRowClick)="onNonRowClick()" 
-          (textEditChanged)="onTextEditChanged($event)"
-        ></twineworkspace-table>
-
-      </div>
-    </div>
-  </div> -->

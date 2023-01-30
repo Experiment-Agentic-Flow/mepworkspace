@@ -1,7 +1,3 @@
-<!-- <div class="container-fluid mt-3">
-  <breadcrumb [items]="breadcrumbItems"></breadcrumb>
-</div> -->
-
 <div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews"> 
   <twineworkspace-labeq-creworfleet 
   [crewOrFleet]="crew"
@@ -9,6 +5,7 @@
   [tradesOrPieces]="trades"
   [rateTables]="rateTables"
   [breadcrumbItems]="breadcrumbItems"
+  [isCrew]="true"
   (selectedRateTable)="rateTableSelected($event)"
   (updateCrewFleet)="onUpdateCrew($event)"
   (codeUpdated) ="onUpdateCrewCode($event)"
