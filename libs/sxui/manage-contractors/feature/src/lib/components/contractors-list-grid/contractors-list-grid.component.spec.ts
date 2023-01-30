@@ -145,12 +145,12 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-  describe('onAssignClick', () => {
-    it(`should open assign popup`, () => {
+  describe('onAssignPopUpClose', () => {
+    it(`should close assign popup`, () => {
       const fixture = TestBed.createComponent(ContractorsListGridComponent);
       const component = fixture.componentInstance;
 
       component.onAssignPopUpClose();
     });
-});
+  });
 });
