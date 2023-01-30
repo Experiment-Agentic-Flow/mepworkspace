@@ -67,11 +67,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterItemListName(string itemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, itemListName);
     public void EnterUpdatedFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
     public void EnterUpdatedItemListName(string editedItemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, editedItemListName);
-
-    public void HitEnterKey() => ActionsHelper.HitEnterKey();
-    public void HitTabKey() => ActionsHelper.HitTabKey();
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
-
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 

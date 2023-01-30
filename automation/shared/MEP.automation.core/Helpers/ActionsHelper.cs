@@ -138,7 +138,6 @@ namespace MEP.automation.core.Helpers
    
     public string GetUrl() => _webDriverManager.WebDriver.Url;
 
-    public void HitEnterKey() => _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Enter);
     public void HitTabKey() => _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
