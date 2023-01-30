@@ -28,6 +28,7 @@ export class JobManagementSummaryGridComponent implements OnInit {
   ];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
+  public popupVisible: boolean = false;
 
   constructor() {}
 
@@ -39,5 +40,9 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public getJobs() {
     this.jobs = jobsList;
     this.assigneeList = assigneeMockData;
+  }
+
+  public onJobImport(){
+    this.popupVisible = true;
   }
 }
