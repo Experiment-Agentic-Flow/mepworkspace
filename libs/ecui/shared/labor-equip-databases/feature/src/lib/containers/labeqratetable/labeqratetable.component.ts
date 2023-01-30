@@ -655,20 +655,46 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const columns: ViewColumnInfo[] = [this.tradeCodeColumn, this.tradeNameColumn];
 
     this.numberOfTradeColumns = columns.length;
+    //These changes are temporary code, so once they are persisted, will change the code and cover the UT.  
+    if (labEqRateTable.baseRateColumns.length > 0) {
+      labEqRateTable.baseRateColumns.forEach((br, index) => {
+        const colInfoTotalRate = this.createTotalRateColumnInfo(index, br.name ?? "");
+        const colInfoBaseRate = this.createBaseRateColumnInfo(index, br.name);
 
-    labEqRateTable.baseRateColumns.forEach((br, index) => {
-      const colInfoTotalRate = this.createTotalRateColumnInfo(index, br.name ?? "");
-      const colInfoBaseRate = this.createBaseRateColumnInfo(index, br.name);
+        columns.push(colInfoTotalRate);
+        columns.push(colInfoBaseRate);
+      });
+    } else {
+      for (let i = 0; i < 2; i++) {
+        const br = new BaseRateColumn();
+        br.name = this.defaultColumnDisplayName("baseRate", i);
+        labEqRateTable.baseRateColumns.push(br);
 
-      columns.push(colInfoTotalRate);
-      columns.push(colInfoBaseRate);
-    });
+        const colInfoTotalRate = this.createTotalRateColumnInfo(i, br.name ?? "");
+        const colInfoBaseRate = this.createBaseRateColumnInfo(i, br.name);
 
-    labEqRateTable.userRateColumns.forEach((ur, index) => {
-      let colInfoUserRate = this.createUserRateColumnInfo(index, ur.name);
+        columns.push(colInfoTotalRate);
+        columns.push(colInfoBaseRate);
+      }
+    }
 
-      columns.push(colInfoUserRate);
-    });
+    if (labEqRateTable.userRateColumns.length > 0) {
+      labEqRateTable.userRateColumns.forEach((ur, index) => {
+        let colInfoUserRate = this.createUserRateColumnInfo(index, ur.name);
+
+        columns.push(colInfoUserRate);
+      });
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const ur = new UserRateColumn();
+        ur.name = this.defaultColumnDisplayName("userRate", i);
+        labEqRateTable.userRateColumns.push(ur);
+
+        const colInfoBaseRate = this.createBaseRateColumnInfo(i, ur.name);
+
+        columns.push(colInfoBaseRate);
+      }
+    }
 
     this.viewInfo = new ViewInfo(LabEqTypeId.RateTableMemberRowTypeId, "Rate Table", "", undefined, columns);
 
@@ -1785,11 +1811,13 @@ export class BaseRateColumnRow {
   public isExpanded = true;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
+  public name: string;
 
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
     this.id = FieldUtils.createGuidString(); // this is just used for unique element ids, the record has no id of its own
+    this.name = baseRateColumn.name;
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
     this.nameLogic.setInitialValue(baseRateColumn.name);
@@ -1808,13 +1836,6 @@ export class BaseRateColumnRow {
   get label(): string {
     return this.baseRateColumn.name;
   }
-
-  get name(): string {
-    return this.baseRateColumn.name;
-  }
-  set name(value: string) {
-    this.baseRateColumn.name = value;
-  }
 }
 
 export class UserRateColumnRow {
@@ -1822,14 +1843,16 @@ export class UserRateColumnRow {
   public memberUserRate: MemberUserRate;
   public minLengthName = UserRateColumn.constraints.name.minLength;
   public maxLengthName = UserRateColumn.constraints.name.maxLength;
-  public isExpanded = true;
+  public isExpanded = false;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
+  public name: string;
 
   public nameLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
     this.id = FieldUtils.createGuidString(); // this is just used for unique element ids, the record has no id of its own
+    this.name = userRateColumn.name;
     this.userRateColumn = userRateColumn;
     this.memberUserRate = memberUserRate;
     this.nameLogic = new TextInputLogic();
@@ -1864,12 +1887,5 @@ export class UserRateColumnRow {
   }
   set isPercent(value: boolean) {
     this.userRateColumn.valueType = value ? LabEqUserRateColumnType.Percent : LabEqUserRateColumnType.Amount;
-  }
-
-  get name(): string {
-    return this.userRateColumn.name;
-  }
-  set name(value: string) {
-    this.userRateColumn.name = value;
   }
 }

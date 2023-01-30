@@ -20,6 +20,7 @@ import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 import { CommodityViewModel } from './commodity-view-model';
 import { EmailSharingModel } from './email-sharing-model';
+import { RegionalViewModel } from './regional-view-model';
 
 export class AlertViewModel {
   public alertDefinitionId: string;
@@ -29,6 +30,7 @@ export class AlertViewModel {
   public ads: string[];
   public companies: any[];
   public commodities: CommodityViewModel[];
+  public regionalFilters: RegionalViewModel[];
   public name: string;
   public dataStartDate: string;
   public dataEndDate: string;

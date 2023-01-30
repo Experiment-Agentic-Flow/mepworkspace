@@ -18,6 +18,8 @@ import { BomBreadcrumbsService } from '../../services/bom-breadcrumbs.service';
 describe('BomComponent', () => {
   let component: BomComponent;
   let fixture: ComponentFixture<BomComponent>;
+  let router: Router;
+
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = {
       selectedBom$: EMPTY,
@@ -52,13 +54,21 @@ describe('BomComponent', () => {
   };
 
   it('should create', () => {
+    router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras>{
+        finalUrl: 'test-router',
+      },
+    });
+
     initComponent();
+
     expect(component).toBeTruthy();
   });
 
   ['/orders/myorders', '/orders/orderlist', '/ORDERS/MYORDERS', '/ORDERS/ORDERLIST'].forEach((route) => {
     it(`should set displayBreadcrumb to false when route is ${route}`, () => {
-      const router = TestBed.inject(Router);
+      router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
           previousNavigation: <NavigationExtras>{
             finalUrl: route,
@@ -73,7 +83,7 @@ describe('BomComponent', () => {
 
   describe('Create Orders Success', () => {
     it('should navigate to the orders page when create orders got success', () => {
-      const router = TestBed.inject(Router);
+      router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
         previousNavigation: <NavigationExtras>{
           finalUrl: '/testRoute',
@@ -108,7 +118,7 @@ describe('BomComponent', () => {
 
   describe('Create Orders Failure', () => {
     it('should show red toast when create orders got failure', () => {
-      const router = TestBed.inject(Router);
+      router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
         previousNavigation: <NavigationExtras>{
           finalUrl: '/testRoute',
