@@ -1,7 +1,17 @@
+@import 'trimbleThemes/hcui/theme.scss';
 .cards-container {
   padding: 41px 102px 41px 102px;
 }
 
 #projectDetails {
   width: 418px;
+}
+
+.fx-layout-gap-margin-41{
+  @include fx-layout-gap-margin(-41px);
+}
+
+.fx-layout-gap-padding-41
+{
+  @include fx-layout-gap-padding(41px);
 }
