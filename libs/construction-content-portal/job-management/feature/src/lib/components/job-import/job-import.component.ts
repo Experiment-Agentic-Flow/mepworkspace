@@ -49,10 +49,10 @@ export class JobImportComponent implements OnInit {
   public fileHandler(event: any): void {
     this.fileTypeFlag = false;
     const file: File = event.target.files[0];
-    this.fileType = file.name.substring(file.name.lastIndexOf('.') + 1);
+    this.fileType = file.name.split('.').pop();
 
     if (
-      this.fileType == 'xlsx'||
+      this.fileType == 'xlsx' ||
       this.fileType == 'csv' ||
       this.fileType == 'xls' ||
       this.fileType == 'txt' ||
@@ -69,27 +69,31 @@ export class JobImportComponent implements OnInit {
     } else this.enableUpload = false;
   }
 
-  public onFileDropped(event: any): void {
-    this.fileTypeFlag = false;
-    this.uploadedFile = [];
+  // public onFileDropped(event: any): void {
+  //   this.fileTypeFlag = false;
+  //   this.uploadedFile = [];
+  //   const file: File = event[0];
+  //   this.fileType = file.name.split('.').pop();
 
-    for (let i = 0; i < event.length; i++) {
-      const file: File = event[i];
-      const fileType = file.name.substring(file.name.lastIndexOf('.') + 1);
-      this.fileType = fileType;
+  //   if (
+  //     this.fileType == 'xlsx' ||
+  //     this.fileType == 'csv' ||
+  //     this.fileType == 'xls' ||
+  //     this.fileType == 'txt' ||
+  //     this.fileType == 'tsv' ||
+  //     this.fileType == 'xml'
+  //   ) {
+  //     this.uploadedFile.push(file);
+  //   } else {
+  //     this.fileTypeFlag = true;
+  //   }
 
-      if (fileType == 'xlsx' || fileType == 'csv' || fileType == 'xls' || fileType == 'txt' || fileType == 'tsv') {
-        this.uploadedFile.push(file);
-      } else {
-        this.fileTypeFlag = true;
-      }
-    }
-    if (this.uploadedFile.length > 0) {
-      this.enableUpload = true;
-    } else this.enableUpload = false;
-  }
+  //   if (this.uploadedFile.length > 0) {
+  //     this.enableUpload = true;
+  //   } else this.enableUpload = false;
+  // }
 
-  public onClear(event: any): void {
+  public onClear(): void {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
@@ -104,8 +108,6 @@ export class JobImportComponent implements OnInit {
       this.enableUpload = false;
     } else this.mfrSelected = true;
   }
-
-  public uploadFile(event: any): void {}
 
   public closeDialog(): void {
     this.mfrSelected = false;
