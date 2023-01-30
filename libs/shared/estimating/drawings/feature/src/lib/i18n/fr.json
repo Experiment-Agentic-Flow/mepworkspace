@@ -57,6 +57,10 @@
       "feet": "Pieds"
     }
   },
+  "noDrawingList": {
+    "title": "Il n'y a aucun dessin à afficher!",
+    "message": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
+  },
   "newDrawingList": {
     "download": "Télécharger",
     "name": "Nom",

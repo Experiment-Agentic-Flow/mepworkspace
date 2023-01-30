@@ -114,7 +114,7 @@ describe('EstimatesComponent', () => {
           UiCommonModule,
           UtilsCommonModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
         providers: [

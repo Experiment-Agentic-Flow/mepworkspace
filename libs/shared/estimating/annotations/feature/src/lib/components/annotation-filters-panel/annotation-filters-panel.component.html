@@ -4,7 +4,7 @@
     id="estimating-filters-toggle"
     [value]="isEstimatingFilteringToggled"
     [labelValue]="t('estimatingFilters')"
-    (toggleClicked)="toggleEstimationFilters($event)"
+    (valueChanged)="toggleEstimationFilters($event)"
   >
   </mep-toggle-button>
   <div id="filter-container" [ngClass]="{ 'disabled-text': filterState.isDisabled && isEstimatingFilteringToggled }">

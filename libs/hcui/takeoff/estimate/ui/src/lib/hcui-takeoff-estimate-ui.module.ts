@@ -27,7 +27,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     DxNumberBoxModule,
     RouterModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule,
     NgbTooltipModule,
     FormsModule,

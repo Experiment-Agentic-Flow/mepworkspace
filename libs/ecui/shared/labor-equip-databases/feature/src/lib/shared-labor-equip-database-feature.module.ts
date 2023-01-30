@@ -31,7 +31,7 @@ import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewf
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.forRoot()
   ],
   declarations: [
     

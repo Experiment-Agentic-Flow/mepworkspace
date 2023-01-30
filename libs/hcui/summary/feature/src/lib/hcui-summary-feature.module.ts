@@ -62,7 +62,9 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     canDeactivate: [CanDeactivateGuard],
     component: SummaryComponent,
-    resolve: [SummaryResolverService],
+    resolve: {
+      SummaryResolverService,
+    },
   },
   {
     path: 'pricing',
@@ -70,6 +72,17 @@ export const summaryRoutes: Route[] = [
       import('@hcworkspace/shared/content/distributor/pricing/feature').then(
         (m) => m.SharedContentDistributorPricingFeatureModule
       ),
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return [
+            {
+              routeTranslationKey: 'pickSuppliers',
+            },
+          ];
+        },
+      },
+    },
   },
 ];
 @NgModule({
@@ -99,7 +112,7 @@ export const summaryRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContactsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
