@@ -60,7 +60,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
-  private readonly SPLIT_SIZE_KEY = 'splitSize';
+  private splitSizeStorageKey: string;
   isSpinnerVisible: boolean;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
@@ -90,8 +90,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.getLatestSplitSize();
     this.createRunOnTakeoffStarted();
+
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `graphical-takeoff-slider-user-state-${userId}`)
+      )
+      .subscribe((storageKey) => (this.splitSizeStorageKey = storageKey));
+
+    this.getLatestSplitSize();
+
     combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
         filter(
@@ -526,13 +535,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private getLatestSplitSize() {
-    const previousSplitSize = this.localStorageService.get<number>(this.SPLIT_SIZE_KEY);
+    const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
     this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
   }
 
   onDragEnd(e: { sizes: number[] }) {
-    this.localStorageService.set(this.SPLIT_SIZE_KEY, e.sizes[1]);
+    this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
   }
 
   private createAnnotationGroup(estimateLineItemId: string, measureType: ItemMeasureType) {
