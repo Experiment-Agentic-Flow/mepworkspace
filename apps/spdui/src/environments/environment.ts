@@ -9,6 +9,8 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
   productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  licenseFeatures: [null],
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention

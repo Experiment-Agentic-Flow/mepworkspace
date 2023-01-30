@@ -9,6 +9,8 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
   productId: 'f2971797-fb80-4d73-af0e-5b151438bd5d',
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  licenseFeatures: [null],
   production: true,
   redirectUrl: "https://shared-projects-desktop-ui.trimbleplatform.com/login",
   showToasts: false,
