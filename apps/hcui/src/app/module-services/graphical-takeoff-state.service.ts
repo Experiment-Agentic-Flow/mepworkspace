@@ -11,6 +11,7 @@ import { map, takeWhile } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -32,6 +33,7 @@ export class GraphicalTakeoffStateService extends StateService {
   userId$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
+  featureDevRefactorTakeoff$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -49,6 +51,8 @@ export class GraphicalTakeoffStateService extends StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade
   ) {
     super();
+    const featureFlagData$ = licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -67,7 +71,10 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
-    this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
+    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
+    );
+    this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {

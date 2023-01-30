@@ -52,7 +52,7 @@ export const librariesRoutes: Route[] = [
     UtilsCommonModule,
     HttpClientModule,
     SharedWorkBreakdownStructuresFeatureModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     TwineSharedComponentsModule,
     SharedApplicationNavigationFeatureModule,
   ],

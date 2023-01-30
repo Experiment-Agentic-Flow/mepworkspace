@@ -34,7 +34,7 @@ describe(BsConfirmModalComponent.name, () => {
         ErrorMessagesComponent,
         PlusMinusTextInputComponent
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
     }).compileComponents();
   });
 
