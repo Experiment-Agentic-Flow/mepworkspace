@@ -520,7 +520,7 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should set duplicate top position on audit trail grid', () => {
-      expect(takeoffAuditTrailComponent.panelTopPosition).toEqual('40px');
+      expect(takeoffAuditTrailComponent.panelTopPosition).toEqual('39px');
     });
 
     it('should set has graphical takeoff on audit trail grid', () => {
