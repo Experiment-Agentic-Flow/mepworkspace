@@ -22,6 +22,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     public  By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -31,7 +32,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
-    private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
+
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(_byAssignedDrawingScale);
@@ -42,12 +43,8 @@ namespace MEP.automation.drawingUpload.Pages
     private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(_byUploadedDate);
 
     // IWebElement elements
-    private IWebElement DownloadDrawingsButton => WebDriver.FindElement(_byDownloadDrawingsButton);
-    private IWebElement SelectAllDrawingsCheckBox => WebDriver.FindElements(_bySelectAllDrawingsCheckBox).ElementAt(0);
-    private IWebElement SetMultipleDrawingScaleButton => WebDriver.FindElement(_bySetMultipleDrawingScaleButton);
-    private IWebElement SetScaleButtonDisabled => WebDriver.FindElement(_bySetScaleButtonDisabled);
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
-    private IWebElement NonActivatedScalesComboBox => WebDriver.FindElement(_byNonActivatedScalesComboBox);
+
 
     //IList<IWebElement> elements
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
@@ -74,15 +71,15 @@ namespace MEP.automation.drawingUpload.Pages
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions);
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), _byScaleOptions);
     public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
-    public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(SelectAllDrawingsCheckBox);
-    public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(SetMultipleDrawingScaleButton);
+    public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
+    public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(_bySetMultipleDrawingScaleButton);
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElement(ScalesFlyout.ElementAt(index), _byScalesFlyout);
     public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(ScalesFlyout.ElementAt(index));
     public string ReturnTextAssignedDrawingScale(int index) => AssignedDrawingScale.ElementAt(index).Text;
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
-    public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(NonActivatedScalesComboBox);
+    public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(_byNonActivatedScalesComboBox);
     public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScalesCombobox.Last(), _byScalesCombobox);
-    public void ClickDownloadDrawingsButton() => ActionsHelper.Click(DownloadDrawingsButton);
+    public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
   }
 }
 

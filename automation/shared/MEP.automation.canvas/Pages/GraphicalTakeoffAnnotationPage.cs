@@ -30,23 +30,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
 
-
     // IWebElement elements
     public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
-    public IWebElement AreaAnnotationButton => WebDriver.FindElement(_byAreaAnnotationButton);
-    public IWebElement ArrowAnnotationButton => WebDriver.FindElement(_byArrowAnnotationButton);
-    private IWebElement AutoCountAnnotationButton => WebDriver.FindElement(_byAutoCountAnnotationButton);
-    private IWebElement DownloadActiveDrawingButton => WebDriver.FindElement(_byDownloadActiveDrawing);
-    private IWebElement DimensionAnnotationButton => WebDriver.FindElement(_byDimensionToolButton);
-    private IWebElement LengthAnnotationButton => WebDriver.FindElement(_byLengthAnnotationButton);
-    private IWebElement PolarModeButton => WebDriver.FindElement(_byPolarModeButton);
-    private IWebElement PolygonAnnotationButton => WebDriver.FindElement(_byPolygonAnnotationButton);
-    private IWebElement PolygonWorkspaceAnnotationButton => WebDriver.FindElement(_byPolygonWorkspaceAnnotationButton);
-    private IWebElement RectangleAnnotationButton => WebDriver.FindElement(_byRectangleAnnotationButton);
-    private IWebElement RectangularWorkspaceButton => WebDriver.FindElement(_byRectangularWorkspaceButton);
-    private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_byVerticalLengthCommitButton);
-    private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
-    private IWebElement VerticalLengthTextFieldEditable => WebDriver.FindElement(_byVerticalLengthTextFieldEditable);
 
     // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
@@ -112,9 +97,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
-    public void ClickVerticalLengthTextField() => ActionsHelper.Click(VerticalLengthTextField);
-    public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextFieldEditable, verticalLengthValue);
-    public void ClickDrawingDownloadButton() => ActionsHelper.Click(DownloadActiveDrawingButton);
+    public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
+    public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
+    public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
+    public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
   }
 }
