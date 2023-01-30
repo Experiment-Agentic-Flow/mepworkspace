@@ -1,6 +1,7 @@
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import exp from 'constants';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -9,6 +10,7 @@ import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
+import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import PointGroupDrawingCompareTool from './point-group-drawing-compare';
 
@@ -108,31 +110,73 @@ describe('PointGroupDrawingCompareTool', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
         ActiveTool.tool.drawingCompare = true;
-        spyOn(fabric, 'loadSVGFromURL');
+        ActiveRun.run = null;       
+        const pointGroup = <any>[{ id: '3', name: '', top: 12, left: 15.56 }];
+
+        const point = <any>{
+          id: "3",
+          name: "", 
+          scaleToWidth(){},
+          scaleToHeight(){},
+        };
+
+        spyOn(ObjectFactory,"buildPathGroup").and.returnValue(point);
+        const pointerCoords = {x: 45,y: 23};
+        (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue(pointerCoords);
+        
+        spyOn(fabric, 'loadSVGFromURL').and.callFake((url, callback) => {
+          callback(pointGroup, {});
+        });
+
         const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
         getObjectsSpy.and.returnValue(<any>[
           { id: '1', name: ManualAlignStep.step1 },
           { id: '2', name: 'not step 1' },
         ]);
 
+        const expectedResult = <any>[
+          jasmine.objectContaining({ id: '1', name: ManualAlignStep.step1 }),
+          jasmine.objectContaining({ id: '3', name: ManualAlignStep.step1 })
+        ];
+
         pointGroupDrawingCompareTool.onMouseUp({ e: event });
 
+        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+          data: { manualAlignStep: ManualAlignStep.step1, currentRun: expectedResult },
+        });
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
+        expect(ActiveRun.run).toEqual(expectedResult)
+        expect(ObjectFactory.buildPathGroup).toHaveBeenCalledWith({
+          groupId: '',
+          groupType: AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare,
+          ordinal: 0,
+          counted: true,
+          decorationText: null,
+          takeoffId: null,
+          pointText: null,
+        },
+        pointGroup,
+        pointerCoords);
       });
     });
   });
 
   describe('endRun', () => {
-    it('should reset the tool state', () => {
+    it('should call cancelRun', () => {
+      spyOn(pointGroupDrawingCompareTool,"cancelRun");
+
       pointGroupDrawingCompareTool.endRun();
 
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(pointGroupDrawingCompareTool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
     });
   });
 
   describe('undoInRun', () => {
     it('should remove the last added point in the current manual align step from the canvas', () => {
+      ActiveRun.run = null;
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
       const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
       getObjectsSpy.and.returnValue(<any>[
@@ -153,6 +197,7 @@ describe('PointGroupDrawingCompareTool', () => {
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(<any>{ id: '2', name: ManualAlignStep.step1 });
       expect(ObjectUtils.destroy).toHaveBeenCalled();
+      expect(ActiveRun.run).toEqual( [{ id: '1', name: ManualAlignStep.step1 }]);
     });
 
     it('should not remove the last added point if there are no points added in the current step', () => {
