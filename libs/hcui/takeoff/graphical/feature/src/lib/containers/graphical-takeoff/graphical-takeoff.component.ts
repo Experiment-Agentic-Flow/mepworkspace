@@ -23,6 +23,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -43,6 +44,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultCanvasSplit = 70;
   defaultBottomPanelSplit = 30;
   defaultCollapsedBottomPanelSplitPixel = 46;
+  canvasSplitSize: number;
+  bottomPanelSplitSize: number;
   drawingViewToolbarPosition = 'top';
   isDrawingCompareMode = false;
   isScaleSet = false;
@@ -57,6 +60,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
+  private readonly SPLIT_SIZE_KEY = 'splitSize';
   isSpinnerVisible: boolean;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
@@ -77,7 +81,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private toastService: ToastService,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private localStorageService: LocalStorageService
   ) {
     this.stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -85,6 +90,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.getLatestSplitSize();
     this.createRunOnTakeoffStarted();
     combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
@@ -506,7 +512,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private collapseBottomPanel() {
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
-      this.splitArea.last.size = this.defaultCollapsedBottomPanelSplitPixel;
+      this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
     }
   }
@@ -514,10 +520,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private expandBottomPanel() {
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'percent';
-      this.splitArea.first.size = this.defaultCanvasSplit;
-      this.splitArea.last.size = this.defaultBottomPanelSplit;
+      this.getLatestSplitSize();
       this.isSplitDisabled = false;
     }
+  }
+
+  private getLatestSplitSize() {
+    const previousSplitSize = this.localStorageService.get<number>(this.SPLIT_SIZE_KEY);
+    this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
+    this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
+  }
+
+  onDragEnd(e: { sizes: number[] }) {
+    this.localStorageService.set(this.SPLIT_SIZE_KEY, e.sizes[1]);
   }
 
   private createAnnotationGroup(estimateLineItemId: string, measureType: ItemMeasureType) {
