@@ -92,7 +92,7 @@
               [isDisabled]="estimateLineItem?.measureType === 'count'"
               [value]="isAutoFittingsToggled$ | async"
               [labelValue]="tr('automaticFittingsLabel')"
-              (toggleClicked)="setIsAutoFittingsToggled($event)"
+              (valueChanged)="setIsAutoFittingsToggled($event)"
             >
             </mep-toggle-button>
           </div>

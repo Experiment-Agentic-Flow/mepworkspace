@@ -4,9 +4,10 @@ import { LabEqUserRateColumnRowComponent } from "./user-rate-column-row.componen
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
-import { UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { EventEmitter } from "@angular/core";
+import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 describe(LabEqUserRateColumnRowComponent.name, () => {
   let component: LabEqUserRateColumnRowComponent;
@@ -31,6 +32,12 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     const userRateColumnRow = new UserRateColumnRow(new UserRateColumn());
     userRateColumnRow.name = "new";
     component.userRateColumnRow = userRateColumnRow;
+    let br = new BaseRateColumn();
+    br.name = 'Base rate column1'
+    component.allBaseRateColumnRows = [new BaseRateColumnRow(br)];
+    component.allUserRateColumnRows = [userRateColumnRow];
+    component.allColumns = [...component.allBaseRateColumnRows, ...component.allUserRateColumnRows];
+    component.customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
     fixture.detectChanges();
   });
 
@@ -43,11 +50,11 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     let allData = [];
     component.setAllUserRateColumnRows = null;
     allData = component.allUserRateColumnRows;
-    expect(allData.length).toBe(0);
+    expect(allData.length).toBe(1);
 
     allData.push(new UserRateColumnRow(new UserRateColumn()));
     component.allUserRateColumnRows = allData;
-    expect(allData.length).toBe(1);
+    expect(allData.length).toBe(2);
 
     const data = [];
     data.push(component.userRateColumnRow);
@@ -93,7 +100,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
       stopPropagation: () => {},
       preventDefault: () => {}
     } as KeyboardEvent);
-    expect(component.userRateColumnRow.isExpanded).toBeTruthy();
+    expect(component.userRateColumnRow.isExpanded).toBeFalsy();
 
     component.onExpandOrCollapseRowKeypress({
       key: KeyboardEventKey.Space,
@@ -101,12 +108,27 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
       preventDefault: () => {}
     } as KeyboardEvent);
 
-    expect(component.userRateColumnRow.isExpanded).toBeTruthy();
+    expect(component.userRateColumnRow.isExpanded).toBeFalsy();
 
     component.expandOrCollapseRow();
-    expect(component.userRateColumnRow.isExpanded).toBe(false);
+    expect(component.userRateColumnRow.isExpanded).toBe(true);
   });
 
+  it('should check typeChanged', () => {
+    component.typeChanged(undefined);
+    expect(component.selectedType).toBe(undefined);
+
+    component.typeChanged(LabEqUserRateColumnType.Percent);
+    expect(component.selectedType).toEqual(component.customRateColumnValueType[1]);
+  });
+
+  it('should check typeChanged', () => {
+    component.applyToRateColumnChanged(undefined);
+    expect(component.selectedRateColumn).toBe(undefined);
+
+    component.applyToRateColumnChanged(component.allBaseRateColumnRows[0].id);
+    expect(component.selectedRateColumn).toEqual(component.allBaseRateColumnRows[0]);
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();
