@@ -47,7 +47,7 @@ import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule,
     TranslocoRootModule,
     StoreModule.forRoot(reducers, {
       metaReducers,

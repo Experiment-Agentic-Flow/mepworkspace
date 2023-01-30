@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   consumerKey: '',
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
   contentPricingSignalrURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship/v3',
+  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://euservices.trimbleplatform.com/extendedprojects',
@@ -43,4 +43,7 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'tod_moore@trimble.com',
   requestSupplierToName: 'Tod Moore',
+  features: {
+    showBreadcrumbs: false,
+  }
 };

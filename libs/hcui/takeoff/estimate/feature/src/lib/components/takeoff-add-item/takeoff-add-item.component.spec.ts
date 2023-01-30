@@ -78,7 +78,7 @@ describe('TakeoffAddItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
         MockModule(NgSelectModule),
@@ -1028,7 +1028,7 @@ describe('TakeoffAddItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setIsAutoFittingsToggled(true);
+    component.setIsAutoFittingsToggled({value: true});
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });

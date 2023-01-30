@@ -1,0 +1,9 @@
+:host ::ng-deep #additional-button-area {
+    z-index: 1041;
+}
+
+:host ::ng-deep .annotationPropertiesContainer #annotationPropertiesSlider {
+    #sidePanel {
+        z-index: 1041 !important;
+    }
+}
