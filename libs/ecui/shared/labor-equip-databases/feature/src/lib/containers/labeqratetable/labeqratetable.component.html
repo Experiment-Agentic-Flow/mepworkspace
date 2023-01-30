@@ -215,6 +215,7 @@
                             [isDisabled]="isDisabledUserRateRow(indexOfRow)"
                             (rowUpdated)="updateUserRateColumnRow($event)"
                             (rowDeleted)="deleteUserRateColumnRow($event)"
+                            [allBaseRateRows]="baseRateColumnRows"
                           ></twineworkspace-labeq-user-rate-column-row>
                           <!-- <text-input
                             [id]="userRateNameInputIdPrefix + userRateColumnRow.indexOfRow"
