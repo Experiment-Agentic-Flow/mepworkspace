@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FavoritesTakeoffComponent } from './favorites-takeoff.component';
 import { EMPTY, of, Subject } from 'rxjs';
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -24,7 +24,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('FavoritesTakeoffComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const takeoffContentServiceStub = MockService(TakeoffContentService);
 
     const stateServiceStub = MockService(StateService, {
@@ -38,7 +38,7 @@ describe('FavoritesTakeoffComponent', () => {
       selectedLineItem$: of(<any>{}),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffEstimateUiModule.forRoot(), TranslocoTestingModule],
       declarations: [
         FavoritesTakeoffComponent,
@@ -55,7 +55,7 @@ describe('FavoritesTakeoffComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
@@ -332,7 +332,7 @@ describe('FavoritesTakeoffComponent', () => {
       addItemSubject.next({ data: { id: 'item-id' }, providerKey: Catalog.Custom });
       fixture.detectChanges();
 
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom );
+      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom);
     });
 
     it('should update the panel open status when the panel closes', () => {

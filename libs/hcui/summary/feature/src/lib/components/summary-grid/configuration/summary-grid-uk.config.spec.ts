@@ -22,7 +22,7 @@ describe('SummaryGridUkConfig', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         SummaryGridUkConfig,
         SummaryGridColumnDefinition,

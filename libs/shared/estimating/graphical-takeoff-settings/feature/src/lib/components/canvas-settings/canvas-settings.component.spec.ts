@@ -154,11 +154,13 @@ describe('CanvasSettingsComponent', () => {
   });
 
   it('should set stroke width value based on form if strokeWidth control has no error', () => {
+    component.isShowOutline = false;
     spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
     component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
     component.canvasSettingsForm.controls['strokeWidth'].setValue(5);
 
-    component.setIsShowOutlineToggled(true);
+    component.setIsShowOutlineToggled({value: true});
+    expect(component.isShowOutline).toEqual(true);
     expect(component.canvasSettingsForm.value.strokeWidth).toBe(5);
     expect(component.canvasSettingsChangedEmitter).toHaveBeenCalled();
   });
