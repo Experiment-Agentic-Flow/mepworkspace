@@ -186,20 +186,6 @@ describe('RestLicenseService', () => {
     expect(restService.queryString).toEqual(query.toString());
   });
 
-  describe('requestTrial', () => {
-    it('should create trial by calling license service with the trial sku', () => {
-      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      restService.requestTrial().subscribe();
-
-      const testRequest = httpTestingController.expectOne(configStub.licenseURIv2 + '/license/createtrial');
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(configStub.licenseURIv2 + '/license/createtrial');
-      expect(testRequest.request.body).toEqual({ trialSku: configStub.trialproductSKUs[0].sku });
-    });
-  });
-
   describe('updateToken', () => {
     it('should make a request to force an update of the old token', () => {
       const restService: RestLicenseService = TestBed.inject(RestLicenseService);

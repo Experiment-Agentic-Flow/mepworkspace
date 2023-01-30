@@ -21,7 +21,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       isSplitPriceLabourUnitEnabled$: of(false)
     };
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         SummaryGridNaElectricalConfig,
         SummaryGridColumnDefinition,

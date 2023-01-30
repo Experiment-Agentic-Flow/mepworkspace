@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
@@ -184,7 +183,6 @@ import { ManageContractorsStateService } from './module-services/manage-contract
   imports: [
     BrowserModule,
     CommonModule,
-    FlexLayoutModule,
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
@@ -206,7 +204,7 @@ import { ManageContractorsStateService } from './module-services/manage-contract
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,

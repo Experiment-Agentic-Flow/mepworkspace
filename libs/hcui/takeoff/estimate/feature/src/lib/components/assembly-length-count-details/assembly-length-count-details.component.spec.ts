@@ -35,7 +35,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
         AssemblyLengthCountDetailsComponent,
         MockComponent(MEPGridComponent),

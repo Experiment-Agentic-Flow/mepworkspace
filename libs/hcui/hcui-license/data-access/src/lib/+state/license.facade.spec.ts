@@ -8,7 +8,6 @@ import {
   CheckoutLicense,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
-  RequestTrial,
   SameCustomerSelection,
   ValidateLicense,
 } from './license.actions';
@@ -332,17 +331,6 @@ describe('LicenseFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(ValidateLicense));
-  });
-
-  it('requestTrial() should dispatch a RequestTrial action', () => {
-    const facade = TestBed.inject(LicenseFacade);
-    const store = TestBed.inject(Store);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade.requestTrial();
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(RequestTrial));
   });
 
   it('sameCustomerSelection() should dispatch a SameCustomerSelection action', () => {

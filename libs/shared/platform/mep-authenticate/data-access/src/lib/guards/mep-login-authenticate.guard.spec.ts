@@ -123,12 +123,24 @@ describe('MepLoginAuthenticateGuard', () => {
       expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
     });
 
-    it('should authorize with accessToken from query params if it exists', () => {
+    it('should authorize with accessToken ("accesstoken") from query params if it exists', () => {
       const accesstoken = 'test-access-token';
 
+      // Accubid Anywhere sends "accesstoken" as query param (lowercase "t"!)
       guard.canActivate({ queryParams: { accesstoken } } as any);
 
       expect(mepAuthenticateFacade.authorize).toHaveBeenCalledWith(accesstoken);
+      expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
+      expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
+    });
+
+    it('should authorize with accessToken ("token") from query params if it exists', () => {
+      const token = 'test-access-token';
+
+      // Accubid Classic 15 sends "token" as query param instead of "accesstoken"
+      guard.canActivate({ queryParams: { token } } as any);
+
+      expect(mepAuthenticateFacade.authorize).toHaveBeenCalledWith(token);
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
       expect(guard.window.location.href).toEqual('http://localhost/curentUrl');
     });

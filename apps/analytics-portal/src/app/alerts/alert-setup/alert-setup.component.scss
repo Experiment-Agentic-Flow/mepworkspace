@@ -67,6 +67,9 @@ input{
     border: 1px;
     display: inline-block;
 }
+.regional{
+  margin-left: 40px;
+}
 
 .form-border{
   display: flex;
@@ -92,5 +95,7 @@ input{
 }
 
 .summary-input{
-  width:  200px;
+  width: max;
+  max-width: 700px;
+  text-overflow: ellipsis;
 }
