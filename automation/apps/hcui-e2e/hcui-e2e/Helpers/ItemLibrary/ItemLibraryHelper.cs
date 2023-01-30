@@ -37,7 +37,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      //Thread.Sleep(5000);
       _itemLibraryPage.WaitForFolderToBeVisible();
     }
 
@@ -54,7 +53,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      //Thread.Sleep(5000);
       _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
@@ -112,7 +110,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      //Thread.Sleep(5000);
     }
 
     public void EditItemList(string itemListName)
@@ -128,8 +125,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      //_itemLibraryPage.WaitForAddNewButtonToBeVisible();
-      //Thread.Sleep(5000);
     }
 
       public void WaitForAllThreeSpinnersToBeInvisible()
