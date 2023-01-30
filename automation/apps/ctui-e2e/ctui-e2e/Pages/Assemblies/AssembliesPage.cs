@@ -15,7 +15,7 @@ namespace ctui_e2e.Pages.Assemblies
     //By Elements
     private By _byCreateButton = By.Id("addButton");
     private By _byEditButton = By.Id("editButton");
-    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDeleteButton = By.Id("deleteFolderButton");
     private By _byDeleteFolderButton = By.Id("modalSubmit");
     private By _byCancelDeleteFolderButton = By.Id("modalCancel");
     private By _byCreateFolderButton = By.Id("btnCreateFolder");

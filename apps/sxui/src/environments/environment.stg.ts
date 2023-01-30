@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship/v3',
+  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
@@ -44,4 +44,7 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
   requestSupplierToName: 'Supplier To Name',
+  features: {
+    showBreadcrumbs: false,
+  }
 };

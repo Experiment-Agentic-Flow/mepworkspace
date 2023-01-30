@@ -17,6 +17,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
@@ -26,6 +27,7 @@ describe('SummaryFeatureStateService', () => {
       isCHLicenseFlag$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
       featureTruEstCXSupplierPricingUK$: EMPTY,
+      featureFlagData$: EMPTY
     };
 
     const hideSystemsServiceStub = <any>{
@@ -535,5 +537,19 @@ describe('SummaryFeatureStateService', () => {
     subject.isTrialCustomer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
+      const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
+
+      const emits = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(testcase);
+    });
   });
 });

@@ -14,5 +14,8 @@ export const environment: IEnvironment = {
   showToasts: false,
   tpaasUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI&response_type=code&redirect_uri=',
-  type: 'prod'
+  type: 'prod',
+  features: {
+    showBreadcrumbs: false,
+  }
 };

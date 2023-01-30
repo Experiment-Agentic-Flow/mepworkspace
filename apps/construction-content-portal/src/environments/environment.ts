@@ -30,5 +30,8 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',
-  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails'
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+  features: {
+   showBreadcrumbs: false,
+ }
 };

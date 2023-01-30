@@ -18,7 +18,7 @@ After building your library with `ng build summary`, go to the dist folder `cd d
 
 ## Running unit tests
 
-Run `ng test summary` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `ng test hcui-summary-feature` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Further help
 
