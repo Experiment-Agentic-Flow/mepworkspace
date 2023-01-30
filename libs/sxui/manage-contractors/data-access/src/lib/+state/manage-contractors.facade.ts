@@ -19,5 +19,8 @@ export class ManageContractorsFacade {
 
   openAssignPopUp = (assignPopupRequest : AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.openAssignPopUp({assignPopupRequest}));
 
+  closeAssignPopUp = (assignPopupRequest : AssignPopupRequest) => this.store.dispatch(ManageContractorsActions.closeAssignPopUp({assignPopupRequest}));
+  
   openUploadPopUp = (uploadPopupRequest : UploadPopupRequest) => this.store.dispatch(ManageContractorsActions.openUploadPopUp({uploadPopupRequest}));
+
 }
