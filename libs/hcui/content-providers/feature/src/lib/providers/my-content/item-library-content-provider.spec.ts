@@ -3,7 +3,7 @@ import { Catalog, ContentItem, DiscriminatorIndustry, ItemMeasureType } from '@h
 import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
-} from '@hcworkspace/hcui/content-providers/my-content/data-access';
+} from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

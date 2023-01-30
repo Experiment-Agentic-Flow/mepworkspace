@@ -125,4 +125,11 @@ div{
   margin-right: auto;
  }
 
+.fx-flex-50{
+  @include fx-flex-width(50%);
+}
+
+.fx-flex-100{
+  @include fx-flex-width(100%);
+}
 
