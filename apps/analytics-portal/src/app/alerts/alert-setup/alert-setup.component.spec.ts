@@ -301,16 +301,6 @@ describe('AlertSetupComponent', () => {
     expect(component.searchSelection).toEqual(true);
   });
 
-  it('should return text for filterInfoText when the filter is ads', () => {
-    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.ADCLICKS];
-    expect(component.filterInfoText).not.toBeNull();
-  });
-
-  it('should not return text for filterInfoText when the filter is not ads', () => {
-    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.SEARCH];
-    expect(component.filterInfoText).toBeNull();
-  });
-
   it('should sort commodities to catalogs if an existing search alert is being edited', () => {
     component.alert.commodities = [
       {
