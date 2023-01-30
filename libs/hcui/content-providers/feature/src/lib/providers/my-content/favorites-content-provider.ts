@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import {
-  FavoritesSearchAdapter
-} from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { FavoritesSearchAdapter } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
@@ -22,12 +20,15 @@ export class FavoritesContentProvider implements ContentProvider {
     private stateService: StateService
   ) {
     const translationsLoaded$ = this.translocoService.events$.pipe(
-      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName ),
+      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
       take(1)
     );
 
-    combineLatest([translationsLoaded$, this.stateService.featureFlagData$, this.stateService.selectedEstimate$])
-    .subscribe(([_, featureFlags, selectedEstimate]) => {
+    combineLatest([
+      translationsLoaded$,
+      this.stateService.featureFlagData$,
+      this.stateService.selectedEstimate$,
+    ]).subscribe(([_, featureFlags, selectedEstimate]) => {
       this.contentSearchConfig = {
         providerName: this.translocoService.translate(`${scopeName}.favorites.providerName`),
         providerKey: this.providerKey,
@@ -40,8 +41,12 @@ export class FavoritesContentProvider implements ContentProvider {
                 featureFlags.TruEst_SwissLicense,
                 selectedEstimate?.industry
               ),
-              beginYourSearchTextTitle: this.translocoService.translate(`${scopeName}.favorites.beginYourSearchTextTitle`),
-              beginYourSearchTextMessage: this.translocoService.translate(`${scopeName}.favorites.beginYourSearchTextMessage`)
+              beginYourSearchTextTitle: this.translocoService.translate(
+                `${scopeName}.favorites.beginYourSearchTextTitle`
+              ),
+              beginYourSearchTextMessage: this.translocoService.translate(
+                `${scopeName}.favorites.beginYourSearchTextMessage`
+              ),
             },
           },
         },
@@ -54,11 +59,11 @@ export class FavoritesContentProvider implements ContentProvider {
   }
 
   getTranslatedFavoriteSource = (cellText: string) => {
-    if ( cellText in Catalog ) {
+    if (cellText in Catalog) {
       return this.translocoService.translate(`source.${cellText}`);
     }
     return cellText;
-  }
+  };
 
   private getGridColumns(isUKLicence, isCHLicense, selectedEstimateIndustry) {
     const allColumns = <any>[
@@ -88,7 +93,7 @@ export class FavoritesContentProvider implements ContentProvider {
         dataField: 'source',
         caption: this.translocoService.translate(`${scopeName}.favorites.source`),
         allowFiltering: true,
-        translateCellText: this.getTranslatedFavoriteSource
+        translateCellText: this.getTranslatedFavoriteSource,
       },
     ];
 

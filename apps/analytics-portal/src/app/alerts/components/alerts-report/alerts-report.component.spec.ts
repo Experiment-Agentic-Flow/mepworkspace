@@ -54,6 +54,7 @@ describe('AlertsReportComponent', () => {
       ads: ['anad'],
       companies: [],
       commodities: [],
+      regionalFilters: [],
       notificationEndDate: new Date(2025, 5, 17).toISOString(),
       dataStartDate: new Date(2020, 2, 3).toISOString(),
       dataEndDate: new Date(2022, 4, 15).toISOString(),
