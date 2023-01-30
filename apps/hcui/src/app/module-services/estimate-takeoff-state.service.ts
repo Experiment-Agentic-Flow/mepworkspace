@@ -1,28 +1,27 @@
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { StateService } from '@hcworkspace/takeoff/estimate/feature';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -31,7 +30,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   accessToken$: Observable<string>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   assemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
-  hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   contentProviders$: Observable<ContentProvider[]>;
@@ -65,6 +63,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   featureDevBreadcrumbs$: Observable<boolean>;
+  featureDevRefactorTakeoff$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -150,6 +149,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
+    this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

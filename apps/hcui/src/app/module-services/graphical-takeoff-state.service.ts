@@ -32,6 +32,7 @@ export class GraphicalTakeoffStateService extends StateService {
   userId$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
+  featureDevRefactorTakeoff$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -68,6 +69,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.featureDevBreadcrumbs$ = this.licenseFacade.featureDevBreadcrumbs$;
+    this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
