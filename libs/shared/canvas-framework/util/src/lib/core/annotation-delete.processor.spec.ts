@@ -27,6 +27,7 @@ describe('AnnotationDeleteProcessor', () => {
   let annotationReverter: AnnotationReverter;
   let connection: Connection;
   let dataSerializer: DataSerializer;
+  let utilities: Utilities;
   let destroySpy;
 
   let spyResults;
@@ -42,6 +43,9 @@ describe('AnnotationDeleteProcessor', () => {
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.setTool({ name: '' } as CanvasTool);
@@ -81,6 +85,10 @@ describe('AnnotationDeleteProcessor', () => {
         {
           provide: DataSerializer,
           useValue: dataSerializer,
+        },
+        {
+          provide: Utilities,
+          useValue: utilities,
         },
       ],
     }).inject(AnnotationDeleteProcessor);

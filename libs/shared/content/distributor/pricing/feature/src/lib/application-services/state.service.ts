@@ -16,4 +16,5 @@ export abstract class StateService {
   abstract priceResultsRoute: string;
 
   abstract sessionToken$: Observable<SessionToken>;
+  abstract featureDevBreadcrumbs$: Observable<boolean>;
 }

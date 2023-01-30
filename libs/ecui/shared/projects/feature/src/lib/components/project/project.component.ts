@@ -20,7 +20,7 @@ import {
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 //import { environment } from "apps/ecui/src/environments/environment";
-import { ConnectEmbed, destroyListeners } from '@twebcomponents/tc-emb-api';
+import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
@@ -118,39 +118,54 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
   private connectTc() {
     const environment_env = localStorage.getItem("environment_env");
+    const env = environment_env === 'prod' ? 'prod' : 'stage';
 
-    ConnectEmbed(
-      {
-        embed: 'filemgmt',
-        dimensions: { width: '100%', height: '100%' },
+    var currentIframe = document.getElementById('tcExplorerIframe') as HTMLIFrameElement;
+    currentIframe.src = WorkspaceAPI.getConnectEmbedUrl(env);
+    currentIframe.hidden = false;
+
+    const tokenConfig = {
         accessToken: this.accessToken,
-        projectId: this.project.connectId,
-        rootId: this.project.rootFolderId,
-        env: environment_env === 'prod' ? 'prod' : 'stage',
-        controller: (me: MessageEvent) => this.onTcEmbed(me),
-      },
-      document.getElementById('tcEmbedDiv')
-    )
-    .catch(()=>{});
-  }
+    };
 
-  onTcEmbed(me: MessageEvent) {
-    if (me.data.action === "TC_FOLDER_ITEM_CLICKED" && me.data.data.items.length > 0) {
-      // items[0] is string in table mode but object (ConnectFolder) in grid mode
-      const item = me.data.data.items[0];
-      if (typeof(item) === 'string' && item === this.estimatesFolderId || typeof(item) === 'object' && item.id === this.estimatesFolderId) {
-        // timeout to avoid ngZone problem
-        setTimeout(() => this.router.navigate([`${this.router.url}/estimates`]), 250);
+    const projectId = this.project.connectId;
+    const folderId = this.project.rootFolderId;
+    const explorerConfig = {
+      projectId,
+      folderId,
+    };
+
+    WorkspaceAPI.connect(
+      currentIframe,
+      (event, args) => {
+        this.messageController(args)
+      },
+      30000
+    ).then(async (API) => {
+      await API.embed.setTokens({ ...tokenConfig });
+      await API.embed.initFileExplorer({ ...explorerConfig });
+    });
+  }
+  
+  messageController(event) {
+    if (event && event.data && event.action) {
+      if (event.action === 'folder.selected') {
+        const item = event.data[0];
+        if (
+          (typeof item === 'string' && item === this.estimatesFolderId) ||
+          (typeof item === 'object' && item.id === this.estimatesFolderId)
+        ) {
+          this.router.navigate([`${this.router.url}/estimates`])
+        }
       }
     }
-  }
+  };
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.projectsFacade.clearProject();
-    destroyListeners();
   }
 
   private setBreadcrumbs(projectName: string) {
