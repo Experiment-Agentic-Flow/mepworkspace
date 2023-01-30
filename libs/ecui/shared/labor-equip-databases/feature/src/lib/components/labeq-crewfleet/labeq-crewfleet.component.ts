@@ -34,7 +34,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   @Input() labEqType: LabEqType;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
-  @Input() isCrew: boolean = false;
+  @Input() isCrew = false;
   
   @Input('breadcrumbItems') set setBreadcrumbItems(breadcrumbItems: BreadcrumbItem[]) {
     if (breadcrumbItems) {
@@ -109,6 +109,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
+    // TODO: Yet to Implement the calculation
     this.statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
       let text = "$0";  
     if (columnInfo) {
