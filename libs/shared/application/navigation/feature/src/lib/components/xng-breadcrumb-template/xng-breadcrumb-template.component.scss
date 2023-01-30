@@ -6,6 +6,13 @@ a:not([href]):not([tabindex]) {
 
   &:hover {
     text-decoration: underline;
+    pointer-events: auto;
+  }
+
+  &.last-breadcrumb {
+    font-weight: bold;
+    pointer-events: none;
+    color: black;
   }
 }
 
@@ -20,11 +27,25 @@ a:not([href]):not([tabindex]) {
   padding: 8px 8px 0px 16px;
 }
 
-.last-breadcrumb {
-  font-weight: bold;
-}
-
 .separator {
   font-size: 12px;
   display: inline-block;
+}
+
+::ng-deep .xng-breadcrumb-link {
+  margin-bottom: 0.5rem;
+
+  a:not([href]):not([tabindex]) {
+    &.last-breadcrumb {
+      font-weight: normal;
+      color: #0063a3;
+      pointer-events: auto;
+    }
+  }
+}
+
+::ng-deep .xng-breadcrumb-separator {
+  margin-left: 0;
+  margin-right: 0;
+  font-size: 12px;
 }
