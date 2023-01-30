@@ -21,6 +21,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -49,6 +50,7 @@ describe('EstimateTakeoffStateService', () => {
     get featureDevAddTakeoffSaga$() {
       return EMPTY;
     },
+    featureFlagData$: EMPTY
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -587,9 +589,10 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+    it('should set featureDevBreadcrumbs$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
+
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
       const emit = [];
