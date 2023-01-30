@@ -37,7 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
   ) {}
 
   ngOnInit(): void {
