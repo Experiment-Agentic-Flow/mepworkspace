@@ -29,7 +29,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     UiCommonModule,
     TwineSharedComponentsModule
   ],

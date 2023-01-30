@@ -268,8 +268,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     }
   }
 
-  setAutoFittingsToggleValue(event: boolean) {
-    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
+  setAutoFittingsToggleValue(event) {
+    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event.value);
   }
 
   private cancelTakeoff() {

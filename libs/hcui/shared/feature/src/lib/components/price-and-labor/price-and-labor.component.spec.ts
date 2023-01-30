@@ -34,7 +34,7 @@ describe('PriceAndLaborComponent', () => {
         imports: [
           TranslocoTestingModule,
           DevextremeTestDoublesModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
           ReactiveFormsModule,
           HttpClientTestingModule,
         ],
