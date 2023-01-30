@@ -13,8 +13,6 @@ interface TestSchema {
 }
 
 describe('ManageContractorsFacade', () => {
-  let facade: ManageContractorsFacade;
-  let store: Store<TestSchema>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -26,7 +24,8 @@ describe('ManageContractorsFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('open popup: ', () => {
+
+  describe('assign point of contact popup: ', () => {
     it('should dispatch an action to open assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest> {
         flag: true
@@ -44,13 +43,33 @@ describe('ManageContractorsFacade', () => {
       );
     });
 
-    it('should dispatch an action to open uploa popup', () => {
-      const uploadPopupRequest = <UploadPopupRequest> {
-        flag: true
+
+    it('should dispatch an action to close assign popup', () => {
+      const assignPopupRequest = <AssignPopupRequest> {
+        flag: false
       };
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeAssignPopUp(assignPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeAssignPopUp({
+          assignPopupRequest
+        })
+      );
+    });
+  });
+
+  describe('upload price file popup: ', () => {
+    it('should dispatch an action to open upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: true
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(ManageContractorsFacade);
       subject.openUploadPopUp(uploadPopupRequest);
 
@@ -59,6 +78,6 @@ describe('ManageContractorsFacade', () => {
           uploadPopupRequest
         })
       );
-    });
-  });
+    })
+  })
 });

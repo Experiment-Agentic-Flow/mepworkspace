@@ -41,7 +41,7 @@ describe('ProjectComponent', () => {
         return of(projectDetails);
       },
       get getProjectDetailsError$() {
-        return of(undefined);
+        return of();
       },
       loadAll() {},
       selectProject() {},
@@ -126,7 +126,7 @@ describe('ProjectComponent', () => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
     spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
 
-    //environment.env = 'prod';
+    localStorage.setItem('environment_env', 'prod');
     component.ngOnInit();
     expect(component.breadcrumbItems.length).toBeGreaterThan(1);
 
@@ -139,18 +139,22 @@ describe('ProjectComponent', () => {
 
   it('getProjectDetails error', fakeAsync(() => {
     const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$').and.returnValue(of({ message: 'error' }) as any);
+    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$', 'get').and.returnValue(of({ message: 'error' }) as any);
+    spyOnProperty(projectsFacadeStub, 'getProjectDetails$', 'get').and.returnValue(of(undefined));
 
     const routerStub = TestBed.inject(Router);
     const navigateSpy = spyOn(routerStub, 'navigate');
 
-    component.ngOnInit();
+    fixture = TestBed.createComponent(ProjectComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     tick(1200);
     expect(component.showSnackbar).toBeTruthy();
     expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
   }));
 
-  it('onTcEmbed', fakeAsync(() => {
+  it('messageController', () => {
     setup();
     component.ngOnInit();
 
@@ -158,22 +162,16 @@ describe('ProjectComponent', () => {
     spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
     const navigateSpy = spyOn(router, 'navigate');
 
-    const me = { data: { action: 'TC_FOLDER_ITEM_CLICKED' } };
-    me.data['data'] = { items: [projectDetails.items[1].id] };
-    component.onTcEmbed(<any>me);
-    tick(250);
+    const event = { action: 'folder.selected', data: [projectDetails.items[1].id] };
+    component.messageController(<any>event);
 
     expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
 
-    me.data['data'] = { items: [{ id: projectDetails.items[1].id }] };
-    component.onTcEmbed(<any>me);
-    tick(250);
+    const event1 = { action: 'folder.selected', data: [ {id: projectDetails.items[1].id}] };
+    component.messageController(<any>event1);
 
-    // else path
-    me.data['data'] = { items: [1] };
-    component.onTcEmbed(<any>me);
-    tick(250);
-  }));
+    expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
+  });
 
   function setup() {
     const project = new ProjectDto();
