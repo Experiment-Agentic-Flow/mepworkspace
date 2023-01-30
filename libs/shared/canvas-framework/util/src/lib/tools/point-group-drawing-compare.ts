@@ -7,6 +7,7 @@ import Constants, { MODES } from '../config/constants';
 import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import { AnnotationTool } from './tool.annotation';
+import ActiveRun from '../+state/active-run';
 
 /* To be refactored as a part of https://jira.trimble.tools/browse/HON-14546 */
 export default class PointGroupDrawingCompareTool extends AnnotationTool {
@@ -17,18 +18,13 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
     if (!ActiveCanvas.manualAlignStep){
       return;
     }
-
-    const currentPoints = ActiveCanvas.canvas.getObjects();
-    const pointsForThisStep = currentPoints
-      .filter((point) => point.name === ActiveCanvas.manualAlignStep)
-      .map((annotation) => {
-        return { name: annotation.name, left: annotation.left, top: annotation.top };
-      });
+   
+    const pointsForThisStep = this.getPointsInCurrentManualAlignStep();
 
     if (pointsForThisStep.length < 2) {
       let pCoords: { x: number; y: number };
 
-      pCoords = ActiveCanvas.canvas.getPointer(event.e);
+      pCoords = this.canvas.getPointer(event.e);
 
       const svgPath = ActiveTool.tool.pointStyleSVG;
 
@@ -37,21 +33,24 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
         point.scaleToWidth(25);
         point.scaleToHeight(25);
         point.name = ActiveCanvas.manualAlignStep;
-        ActiveCanvas.canvas.add(point);
-        pointsForThisStep.push({ name: point.name, top: point.top, left: point.left });
+        this.canvas.add(point);
+        pointsForThisStep.push(point);       
+
+        //Only set active run to the current points on the current manual align step, this is so activerun.run.length can be used on undo
+        ActiveRun.run = pointsForThisStep;
         
         CallbackInvoker.invoke({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
-          data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },
+          data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: ActiveRun.run },
         });
-        ActiveCanvas.canvas.requestRenderAll();
+        this.canvas.requestRenderAll();
       });
     }
   }
 
   private getPointsInCurrentManualAlignStep(){
-    const currentPoints = ActiveCanvas.canvas.getObjects();
+    const currentPoints = this.canvas.getObjects();
     return currentPoints.filter((point) => point.name === ActiveCanvas.manualAlignStep);
   }
 
@@ -60,7 +59,7 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
   }
 
   endRun() {
-    this.resetToolState();
+    this.cancelRun({ isExternal: false });
   }
 
   undoInRun() {
@@ -72,20 +71,21 @@ export default class PointGroupDrawingCompareTool extends AnnotationTool {
 
     const lastPoint = pointsForThisStep.pop();
     if (lastPoint) {
-      ActiveCanvas.canvas.remove(lastPoint);    
+      this.canvas.remove(lastPoint);    
       ObjectUtils.destroy(lastPoint);
-      ActiveCanvas.canvas.requestRenderAll();
+      this.canvas.requestRenderAll();
+      ActiveRun.run = pointsForThisStep;
 
       CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
-        data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },
+        data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: ActiveRun.run  },
       });
     }
   }
 
   cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
-    ActiveCanvas.canvas.requestRenderAll();
+    this.canvas.requestRenderAll();
 
     const data = {
       isExternal: args.isExternal,

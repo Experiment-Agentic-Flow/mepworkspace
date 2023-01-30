@@ -122,11 +122,7 @@ export class ContextProcessor {
 
   nextDisabledInDrawingCompare(contextInfo: ContextInfo){
     if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
-      const currentPoints = ActiveCanvas.canvas.getObjects();
-      const pointsForThisStep = currentPoints
-        .filter((point) => point.name === ActiveCanvas.manualAlignStep)
-    
-      return pointsForThisStep.length  < 2;
+     return ActiveRun.run.length < 2
     }
     return true;
   }
@@ -169,11 +165,7 @@ export class ContextProcessor {
 
   undoDisabled(contextInfo: ContextInfo) {
     if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
-      const currentPoints = ActiveCanvas.canvas.getObjects();
-      const pointsForThisStep = currentPoints
-        .filter((point) => point.name === ActiveCanvas.manualAlignStep)
-    
-      return pointsForThisStep.length < 1;
+      return ActiveRun.run.length < 1
     }
 
     return false;
