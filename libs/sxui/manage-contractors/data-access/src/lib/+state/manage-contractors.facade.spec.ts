@@ -78,6 +78,23 @@ describe('ManageContractorsFacade', () => {
           uploadPopupRequest
         })
       );
+    });
+
+    it('should dispatch an action to close upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: false
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeUploadPopUp({
+          uploadPopupRequest
+        })
+      );
     })
   })
 });

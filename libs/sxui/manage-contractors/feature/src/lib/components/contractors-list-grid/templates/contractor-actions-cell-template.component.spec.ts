@@ -29,8 +29,9 @@ describe('ContractorActionsWrapperComponent', () => {
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openAssignPopUp: () => {},
-      openUploadPopUp: () => {},
       closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
     });
     TestBed.configureTestingModule({
       imports: [
@@ -77,8 +78,9 @@ describe('ContractorActionsTemplateComponent', () => {
     waitForAsync(() => {
       const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
         openAssignPopUp: () => {},
-        openUploadPopUp: () => {},
         closeAssignPopUp: () => {},
+        openUploadPopUp: () => {},
+        closeUploadPopUp: () => {},
       });
 
       TestBed.configureTestingModule({
