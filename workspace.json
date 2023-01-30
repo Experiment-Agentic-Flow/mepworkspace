@@ -9,6 +9,7 @@
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
     "csui": "apps/csui",
+    "csui-landing-feature": "libs/csui/landing/feature",
     "ctui": "apps/ctui",
     "ctui-content-providers-feature": "libs/ctui/content-providers/feature",
     "ctui-e2e": "apps/ctui-e2e",
