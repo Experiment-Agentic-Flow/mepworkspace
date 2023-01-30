@@ -86,6 +86,7 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off
   },
   logRocketKey: 'nrtgow/truest',
@@ -108,7 +109,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   trimbleConversionURI: 'https://dev-services.trimbleplatform.ninja/conversion',

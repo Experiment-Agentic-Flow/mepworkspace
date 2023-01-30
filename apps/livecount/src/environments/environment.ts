@@ -111,6 +111,7 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',

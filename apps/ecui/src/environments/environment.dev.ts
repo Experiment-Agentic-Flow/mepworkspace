@@ -125,6 +125,7 @@ export const environment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off
   },
 };

@@ -95,6 +95,7 @@ interface IEnvironmentFeatures {
   detachedWindowSelect: boolean;
   measurementSummary: boolean;
   renderPDFOnCanvas: boolean;
+  showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
 }
 

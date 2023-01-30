@@ -6,7 +6,7 @@ import { FormatParse } from './formatparse';
 describe('FormatParse', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
     }).compileComponents();
   });
 

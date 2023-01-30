@@ -88,6 +88,7 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off
   },
   logRocketKey: 'nrtgow/truest',
@@ -160,8 +161,8 @@ export const environment: IEnvironment = {
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get distributorManagementURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
-    //return "https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship";
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
+    //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';

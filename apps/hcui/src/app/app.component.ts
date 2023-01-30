@@ -115,7 +115,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.logRocketService.initLogRocket();
     this.licenseFacade.featureDevBreadcrumbs$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs || environment.features.showBreadcrumbs));
 
     const license$ = this.licenseFacade.license$;
     this.licenseFacade.featureFlagData$
