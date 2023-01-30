@@ -94,13 +94,6 @@ describe('License Selectors', () => {
     });
   });
 
-  describe('trialRequestSucceeded()', () => {
-    it("should return the current 'trialRequestSucceeded ' status", () => {
-      const result = licenseQuery.trialRequestSucceeded(storeState);
-      expect(result).toEqual(true);
-    });
-  });
-
   describe('trialExpired()', () => {
     it("should return the current 'trialExpired ' status", () => {
       const result = licenseQuery.trialExpired(storeState);

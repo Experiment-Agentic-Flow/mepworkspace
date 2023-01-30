@@ -1,6 +1,6 @@
 import { 
   SystemwbsesLoaded, WbsTypeDeleted, ClearWbsTypeError, ClearSelectedWbsTypes, ClearDeletedWbsType, WbsTypeUpdated, WbsTypeCreateError, WbsTypesSelected, 
-  WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError, ClearUpdatedWbsType, ClearSystemwbsesState, ItemsImported, ItemsImportError, ClearImportedItems
+  WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError, ClearUpdatedWbsType, ClearSystemwbsesState, ItemsImported, ItemsImportError, ClearImportedItems, LoadSystemwbses
 } from './systemwbses.actions';
 import { SystemwbsesState,  initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
 import { WbsDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -54,6 +54,12 @@ describe('Systemwbses Reducer', () => {
   });
 
   describe('valid Systemwbses actions ', () => {
+    it('should set the loading to false', () => {
+      const action = new LoadSystemwbses("Parent");
+      const result: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
+      expect(result.loaded).toBe(false);
+    });
+
     it('should return set the list of known Systemwbses', () => {
       const systemWbses = [createSystemwbses('PRODUCT-AAA'), createSystemwbses('PRODUCT-zzz')];
       const action = new SystemwbsesLoaded(systemWbses);
