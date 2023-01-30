@@ -1,8 +1,18 @@
-import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core"
+import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
 import { Key } from "@grapecity/wijmo";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../../common/keyboard';
+
+export class SelectAllCheckbox {
+    id: string;
+    name: string; 
+  
+    constructor(name: string) {
+      this.id = FieldUtils.createGuidString();
+      this.name = name;
+    }
+  }
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -37,7 +47,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: string) {
         if(value) {
             console.log('includeSelectAllOption', value);
-            this.selectAllItem = {id : FieldUtils.createGuidString(), name: value};
+            this.selectAllItem = new SelectAllCheckbox(value);
             this.itemsSource.splice(0, 0, this.selectAllItem);
         }
     }
@@ -52,7 +62,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     isError = false;
     errorArgs: object | string[];
     selectedText: string;
-    selectAllItem: {id: string, name: string};
+    selectAllItem: SelectAllCheckbox;
     isSelectAllOptionSelected= false;
     get hasError() { return this.isError }
 
@@ -200,33 +210,36 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
             if (!this.checkedItemIds.any(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
                 this.checkedItemIds = [];
+                this.isSelectAllOptionSelected = true;
                 this.itemsSource.forEach(item => {
                     if (item) {
                         this.checkedItemIds.push(item.id);
                     }
-                    this.isSelectAllOptionSelected = true;
                 });
             }
             else if (this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id === key) {
                 this.checkedItemIds = [];
+                this.isSelectAllOptionSelected = false;
             }
             else if (this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id !== key) {
                 this.checkedItemIds.splice(index, 1);
                 this.checkedItemIds.splice(selectAllOptionIndex, 1);
+                this.isSelectAllOptionSelected = false;
             }
             else if (!this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id !== key && index < 0) {
                 this.checkedItemIds.push(key);
                 if (this.checkedItemIds.length === this.itemsSource.length - 1) {
                     this.checkedItemIds = [];
+                    this.isSelectAllOptionSelected = true;
                     this.itemsSource.forEach(item => {
                         if (item) {
                             this.checkedItemIds.push(item.id);
                         }
-                        this.isSelectAllOptionSelected = true;
                     });
                 }
             }
             else {
+                this.isSelectAllOptionSelected = false;
                 this.checkedItemIds.splice(index, 1);
             }
 
