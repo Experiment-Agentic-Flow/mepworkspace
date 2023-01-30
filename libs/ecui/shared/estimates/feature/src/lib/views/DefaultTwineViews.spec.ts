@@ -50,7 +50,7 @@ describe('DefaultTwineViews', () => {
         imports: [
             RouterTestingModule,
             TranslocoTestingModule,
-            TranslocoLocaleModule.init(),
+            TranslocoLocaleModule.forRoot(),
             FormulasModule
         ],
         providers: [TranslocoHelper.provide(),

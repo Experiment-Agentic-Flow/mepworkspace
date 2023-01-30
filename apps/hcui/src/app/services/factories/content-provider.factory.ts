@@ -1,34 +1,37 @@
-import { map, filter, takeUntil } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Observable, combineLatest, of, Subject } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { BuildingDataContentSearchConfig } from '@hcworkspace/hcui/content-provider/building-data/feature';
+import { ItemLibrarySearchConfig } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import {
-  BuildingDataContentProvider,
-  LuckinsContentProvider,
-  LuckinsIghContentProvider,
-  TopazUsElectricalContentProvider,
-  TopazCaElectricalContentProvider,
-  ItemLibraryContentProvider,
-  FavoritesContentProvider,
-  AssemblyFavoritesContentProvider,
-  DiscoveryNAElectricalContentProvider,
-  DiscoveryUKElectricalContentProvider,
   AssembliesContentProvider,
+  AssemblyFavoritesContentProvider,
   AssemblyLibraryContentProvider,
+  BuildingDataContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
+  DiscoveryNAElectricalContentProvider,
+  DiscoveryUKElectricalContentProvider,
+  FavoritesContentProvider,
+  ItemLibraryContentProvider,
+  LuckinsContentProvider,
+  LuckinsIghContentProvider,
+  TopazCaElectricalContentProvider,
+  TopazUsElectricalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -43,6 +46,7 @@ export class ContentProviderFactory {
   hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
+  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -62,7 +66,9 @@ export class ContentProviderFactory {
     private assembliesProvider: AssembliesContentProvider,
     private assemblyLibraryProvider: AssemblyLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
-    private hvacRoundProvider: DiscoveryHvacRoundProvider
+    private hvacRoundProvider: DiscoveryHvacRoundProvider,
+    private buildingDataContentSearchConfig: BuildingDataContentSearchConfig,
+    private itemLibrarySearchConfig: ItemLibrarySearchConfig
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -70,6 +76,15 @@ export class ContentProviderFactory {
       takeUntil(this.unsubscribe$),
       map((isHvacFeatureEnabled) => {
         return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
+      })
+    );
+
+    this.searchProviderConfigs$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((isRefactorTakeoffFeatureEnabled) => {
+        return isRefactorTakeoffFeatureEnabled
+          ? [this.buildingDataContentSearchConfig, this.itemLibrarySearchConfig]
+          : [];
       })
     );
 

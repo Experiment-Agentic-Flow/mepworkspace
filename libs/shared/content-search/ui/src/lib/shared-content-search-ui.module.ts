@@ -30,7 +30,7 @@ import { SearchFilterTreeComponent } from './default-components/search-filter-tr
     DxTooltipModule,
     DxTreeListModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     FormsModule,
     SharedLegacyUiModule,
     NgbTooltipModule,
