@@ -10,22 +10,23 @@
                 [searchEnabled]="true"
                 formControlName="selectMfr"
                 (onValueChanged)="selectedMfr($event)"
+                ngDefaultControl
               ></dx-select-box>
           </div>
           <div *ngIf="mfrSelected" class="container dropContainer">
               <div class="dropzone">
                 <div><i class="modus-icons">cloud_upload</i></div>
                   Drag file here or
-                  <input multiple #fileDropFef type="file" (change)="fileHandler($event)" (click)="clearEvent($event)">
-                  <label style="font-size: 20px;" for="fileDropFef">Browse</label>
+                  <input type="file" (change)="fileHandler($event)" (click)="clearEvent($event)">
+                  <label>Browse</label>
                   to upload
                 <div class="supported-docs">
-                    Supported File Types: Microsoft Excel™ (.xlsx or .xls), 
+                    Supported File Types: Microsoft Excel™ (.xlsx or .xls),
                     Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)
                 </div>
               </div>
           </div>
-          
+
           <div *ngIf="mfrSelected && uploadedFile.length > 0">
               <div class="file-info" *ngFor="let file of uploadedFile; let i = index">
                   <div class='d-flex'>
@@ -33,10 +34,10 @@
                           <div><i class="fa fa-check-circle"></i></div>
                           <div>{{file.name}}</div>
                       </div>
-                      <div class="file-info-icon" (click)="onClear($event)"><i class="fa fa-times" aria-hidden="true"></i>
+                      <div class="file-info-icon" (click)="onClear()"><i class="fa fa-times" aria-hidden="true"></i>
                       </div>
                   </div>
-              </div>               
+              </div>
           </div>
 
           <!-- If file is .xlsx, .xls -->
