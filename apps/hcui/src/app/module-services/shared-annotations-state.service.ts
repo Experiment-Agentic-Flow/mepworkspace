@@ -65,7 +65,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+  drawingOverlays$: Observable<DrawingOverlay[]>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -199,6 +199,10 @@ export class SharedAnnotationStateService extends StateService {
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
+
+    this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+
+
     //end of constructor
   }
 
@@ -229,7 +233,7 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   getDrawingsForEstimate(estimateId: string) {
-    return this.drawingService.getDrawingsForEstimate(estimateId);
+    return this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 
   checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
@@ -249,5 +253,9 @@ export class SharedAnnotationStateService extends StateService {
 
   saveDrawingOverlay(overlay: DrawingOverlay) {
       this.drawingsFacade.saveDrawingOverlay(overlay);
+  }
+
+  public getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 }
