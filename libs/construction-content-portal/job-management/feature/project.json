@@ -6,7 +6,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/construction-content-portal/job-management/feature/**/*.ts", "libs/construction-content-portal/job-management/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/construction-content-portal/job-management/feature/**/*.ts",
+          "libs/construction-content-portal/job-management/feature/**/*.html"
+        ]
       }
     },
     "test": {

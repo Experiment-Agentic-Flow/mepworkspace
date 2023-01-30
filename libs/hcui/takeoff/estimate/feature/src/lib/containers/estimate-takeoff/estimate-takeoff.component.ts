@@ -1,7 +1,7 @@
 import { DoCheck } from '@angular/core';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { StateService } from '../../application-services/state.service';
@@ -47,7 +47,13 @@ export class EstimateTakeoffComponent implements OnInit, DoCheck {
   }
 
   onTakeoffToolbarSearch() {
-    this.router.navigateByUrl(`${this.URL_ROOT}/search`);
+    this.stateService.featureDevRefactorTakeoff$.pipe(take(1)).subscribe((featureDevRefactorTakeoff) => {
+      if (featureDevRefactorTakeoff) {
+        this.router.navigateByUrl(`${this.URL_ROOT}/library/takeoff`);
+      } else {
+        this.router.navigateByUrl(`${this.URL_ROOT}/search`);
+      }
+    });
   }
 
   onTakeoffToolbarCustomItem() {
