@@ -13,30 +13,22 @@ import { Takeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 
 
 @Component({
-  selector: 'mep-takeoff-item-description',
-  templateUrl: './takeoff-item-description.component.html',
-  styleUrls: ['./takeoff-item-description.component.scss'],
+  selector: 'mep-item-description',
+  templateUrl: './item-description.component.html',
+  styleUrls: ['./item-description.component.scss'],
 })
-export class TakeoffItemDescriptionComponent implements OnInit, OnDestroy {
-  //@Input() takeoffForm: FormGroup;
+export class ItemDescriptionComponent implements OnInit, OnDestroy {
   @Input() description: string = "";
 
   private unsubscribe$ = new Subject();
-  //readonly formControlName = 'takeoffItem';
 
   constructor() {
   }
 
   ngOnInit(): void {
-    // let itemForm = this.formBuilder.group({
-    //   description: new FormControl<string>(this.description, Validators.required),
-    // });
-
-    // this.takeoffForm.addControl(this.formControlName, itemForm, { emitEvent: false });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    //this.takeoffForm.removeControl(this.formControlName);
   }
 }

@@ -9,5 +9,5 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
-import { TakeoffItemDescriptionComponent } from './takeoff-item-description.component';
+import { ItemDescriptionComponent } from './item-description.component';
 
