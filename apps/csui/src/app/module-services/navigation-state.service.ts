@@ -14,6 +14,7 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(private readonly mepAuthenticationFacade: MepAuthenticateFacade) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
