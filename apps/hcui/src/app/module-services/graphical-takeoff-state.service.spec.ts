@@ -16,6 +16,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -297,9 +298,9 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with licenseFacade.featureDevBreadcrumbs$', () => {
+    it('should set featureDevBreadcrumbs$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevBreadcrumbs$ = of(testcase);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
       const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 
       const emit = [];
