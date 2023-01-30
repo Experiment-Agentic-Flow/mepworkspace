@@ -21,9 +21,6 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  features: {
-    useLicenseV4: LicenseV4Using.On
-  },
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
@@ -50,5 +47,6 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Supplier To Name',
   features: {
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   }
 };

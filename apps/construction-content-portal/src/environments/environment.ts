@@ -15,9 +15,6 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: 'cb3c44dd-4ed8-4cc5-b76d-2e1a8b92863d',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  features: {
-    useLicenseV4: LicenseV4Using.Off
-  },
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
@@ -36,6 +33,7 @@ export const environment: IEnvironment = {
   type: 'dev',
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
-   showBreadcrumbs: false,
- }
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
+  }
 };

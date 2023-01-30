@@ -14,7 +14,6 @@ export interface IEnvironment {
   readonly clientIdQ: string;
   readonly consumerKey: string;
   readonly featureFlagURI: string;
-  readonly features: IEnvironmentFeatures;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly licenseURIv4: string;
@@ -49,7 +48,6 @@ export class IEnvironmentTest implements IEnvironment {
   clientIdQ = null;
   consumerKey = null;
   featureFlagURI = null;
-  features = null;
   licenseFeatures = null;
   licenseURI = null;
   licenseURIv4 = null;
@@ -73,8 +71,5 @@ export class IEnvironmentTest implements IEnvironment {
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
-}
-
-interface IEnvironmentFeatures {
   useLicenseV4: LicenseV4Using
 }

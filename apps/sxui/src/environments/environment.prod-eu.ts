@@ -21,9 +21,6 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://euservices.trimbleplatform.com/extendedprojects',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  features: {
-    useLicenseV4: LicenseV4Using.On
-  },
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
@@ -49,5 +46,6 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Tod Moore',
   features: {
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   }
 };
