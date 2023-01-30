@@ -1,4 +1,3 @@
-import { JobManagementSummaryComponent } from './../../../../libs/construction-content-portal/job-management/feature/src/lib/components/job-management-summary/job-management-summary.component';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';

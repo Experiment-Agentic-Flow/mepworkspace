@@ -8,15 +8,15 @@ NREUM.init = {
 NREUM.loader_config = {
   accountID: '3061195',
   trustKey: '2320350',
-  agentID: '1103185294',
+  agentID: '1103210922',
   licenseKey: 'NRJS-5215cec26ff4b1392ea',
-  applicationID: '1103185294',
+  applicationID: '1103210922',
 };
 NREUM.info = {
   beacon: 'bam.nr-data.net',
   errorBeacon: 'bam.nr-data.net',
   licenseKey: 'NRJS-5215cec26ff4b1392ea',
-  applicationID: '1103185294',
+  applicationID: '1103210922',
   sa: 1,
 };
 window.NREUM || (NREUM = {}),

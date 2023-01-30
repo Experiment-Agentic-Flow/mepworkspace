@@ -41,7 +41,7 @@ describe('ExportEstimateEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule.init(), TranslocoTestingModule],
+      imports: [TranslocoLocaleModule.forRoot(), TranslocoTestingModule],
       providers: [
         ExportEstimateEffects,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

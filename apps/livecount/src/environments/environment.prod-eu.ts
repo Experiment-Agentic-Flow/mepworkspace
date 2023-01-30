@@ -88,6 +88,7 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',

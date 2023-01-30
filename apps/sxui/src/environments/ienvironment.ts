@@ -44,6 +44,7 @@ export interface IEnvironment {
   readonly requestSupplierFromName: string;
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
+  readonly features: IEnvironmentFeatures;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -90,6 +91,11 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierFromName = null;
   requestSupplierToAddress = null;
   requestSupplierToName = null;
+  features = null;
+}
+
+interface IEnvironmentFeatures {
+  showBreadcrumbs: boolean;
 }
 
 interface IEnvironmentFeatures {

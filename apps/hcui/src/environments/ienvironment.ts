@@ -135,9 +135,10 @@ interface IEnvironmentFeatures {
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
-  measurementSummary: boolean,
-  renderPDFOnCanvas: boolean,
-  useLicenseV4: LicenseV4Using
+  measurementSummary: boolean;
+  renderPDFOnCanvas: boolean;
+  showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

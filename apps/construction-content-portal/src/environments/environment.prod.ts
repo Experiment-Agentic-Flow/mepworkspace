@@ -34,4 +34,7 @@ export const environment: IEnvironment = {
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_construction-content_prod&response_type=code&redirect_uri=',
   type: 'prod',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+  features: {
+   showBreadcrumbs: false,
+ }
 };
