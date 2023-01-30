@@ -1,10 +1,11 @@
 /* tslint:disable:no-unused-variable */
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 import { LandingComponent } from './landing.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 
 describe('LandingComponent', () => {
   let component: LandingComponent;
@@ -12,7 +13,10 @@ describe('LandingComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule ],
       declarations: [ LandingComponent ]
     })
     .compileComponents();
