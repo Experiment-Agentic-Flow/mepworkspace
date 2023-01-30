@@ -24,6 +24,7 @@ export class AssembliesTakeoffComponent {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
 
