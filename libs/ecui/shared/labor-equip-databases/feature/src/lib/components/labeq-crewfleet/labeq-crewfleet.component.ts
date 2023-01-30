@@ -34,14 +34,14 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   @Input() labEqType: LabEqType;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
-  breadcrumbItems: BreadcrumbItem[] = [];
-
+  @Input() isCrew: boolean = false;
+  
   @Input('breadcrumbItems') set setBreadcrumbItems(breadcrumbItems: BreadcrumbItem[]) {
     if (breadcrumbItems) {
       this.breadcrumbItems = breadcrumbItems;
     }
   }
-
+  
   @Output() updateCrewFleet = new EventEmitter<LabEqCrewDto>();
   @Output() selectedRateTable = new EventEmitter<any>();
   @Output() codeUpdated = new EventEmitter<string>();
@@ -50,6 +50,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   public memberRows: LabEqCrewMemberRow[] = [];
   public selectedRow: LabEqCrewMemberRow | undefined;
   public tradeOrPieceCheckboxes: TradePieceListCheckBox[] = [];
+  public tradesList: TradePieceListCheckBox[] = [];
   
   public columnInfos: SimpleColumnInfo[] = [];
 
@@ -68,6 +69,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   emptyStateData: EmptyStateData;
   textInputFieldNames = [FieldPath.nameof<LabEqCrewMemberRow>("quantity")];
   moreMenuItems: DropdownItem[] = [];
+  breadcrumbItems: BreadcrumbItem[] = [];
 
   crewNameLogic: TextInputLogic = new TextInputLogic();
   crewCodeLogic: TextInputLogic = new TextInputLogic();
@@ -77,13 +79,16 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   rateTableSearchProvider = new NameSearchProvider();
   baseRateSearchProvider = new NameSearchProvider();
 
-  public statusbarEntries: ViewColumnInfo[] = [];
+  public prefixCrewMembers = "CrewMembers";
+  public prefixCompositeRate = "CompositeRate";
+  public prefixCrewRate = "CrewRate";
+
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
-  // statusbarEntryTextGetter = '2';
-  defaultStatusbarEntries: ViewColumnInfo[] = [
-    {label: "Total Crew Members", fieldName:FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Composite Rate", fieldName:FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Crew Rate", fieldName:FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "", dataType: DataType.Number} as ViewColumnInfo
+  
+  statusbarEntries: ViewColumnInfo[] = [
+    {label: "Total Crew Members", fieldName: this.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
+    {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
+    {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "", dataType: DataType.Number} as ViewColumnInfo
 ];  
 
   // this is just temporary
@@ -104,7 +109,34 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
-    this.statusbarEntryTextGetter = undefined;
+    this.statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
+      let text = "$0";  
+    if (columnInfo) {
+        const parts = columnInfo.fieldName.split(".");
+        if (parts.length > 1) {
+            const prefix = parts[0];
+            const prefixLength = prefix.length+1;
+            const fieldName = columnInfo.fieldName.substring(prefixLength);
+
+            switch (prefix) {
+                case this.prefixCrewMembers: {
+                   // TODO:
+                    break;
+                }
+                case this.prefixCompositeRate: {
+                   // TODO:
+                    break;
+                }
+                case this.prefixCrewRate: {
+                  // TODO:
+                  break;
+                }
+            }
+        }
+    }
+    return text;
+    }
+
   }
 
   languageChanged() {
@@ -125,30 +157,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       });
 
       this.tradeOrPieceCheckboxes = this.tradesOrPieces.map(trade => new TradePieceListCheckBox(trade, this.memberRows.any(m => m.tradeId === trade.id)));
+      this.tradesList = this.tradeOrPieceCheckboxes;
     }
   }
-
-//   private loadEntries() {
-//     const entries: ViewColumnInfo[] = [];      
-//     this.statusbarEntries = [];
-//     this.defaultStatusbarEntries.forEach(entry => {
-//         const copied = {} as ViewColumnInfo;
-//         Object.assign(copied, entry);
-//         if (this.showCaptionLabels == true || ! this.isSectionLabel(entry)) {
-//             entries.push(copied);
-//         }
-
-//         if (this.showCaptionLabels == false) {
-//             if (copied.fieldName.startsWith(this.prefixLabEqRateTable + "."))
-//                 copied.label = "Table " + copied.label;
-//             if (copied.fieldName.startsWith(this.prefixMember + "."))
-//                 copied.label = "Row " + copied.label;
-//         }
-//     });
-
-//     this.statusbarEntries = entries; 
-//     this.statusbarEntriesWithoutItem = entries.filter(ci => ci.fieldName.startsWith(this.prefixLabEqRateTable));               
-// }
 
   validateFieldChange(row: LabEqCrewMemberRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
     const value = newValue.trim();
@@ -192,6 +203,10 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   onCrewNameChanged() {
     if (!this.crewNameLogic.hasError)
     this.nameUpdated.emit(this.crewNameLogic.value);
+  }
+
+  onSearchTextChanged(searchText: string) {
+    this.tradesList = this.tradeOrPieceCheckboxes.filter(trade => trade.name.includes(searchText) || trade.code.includes(searchText));
   }
 
   ngOnDestroy(): void {

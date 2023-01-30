@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, A
 import { TranslocoService } from '@ngneat/transloco';
 import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 
 export class TradePieceListCheckBox {
   id: string;
@@ -45,6 +45,8 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
     @Input() allChecked: boolean = false;
     @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
+    @Output() searchTextChanged = new EventEmitter<string>();
+
     private translationLanguageChanged: TranslationLanguageChanged;
     //private focusHelper = new FocusHelper();
     public allCheckBoxLabel: string = "All";
@@ -121,7 +123,14 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       return isDisabled;
     }
 
-    onKeyUp(value) {
+  onKeyUp(event: KeyboardEvent) {
+    if (event.key === KeyboardEventKey.Enter) {
+      this.onSearchTextChanged();
     }
+  }
+
+  onSearchTextChanged() {
+    this.searchTextChanged.emit(this.searchTextLogic.value);
+  }
 
 }
