@@ -3,7 +3,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import {
   AssemblyFavoritesSearchAdaper,
   FavoritesSearchService,
-} from '@hcworkspace/hcui/content-providers/my-content/data-access';
+} from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

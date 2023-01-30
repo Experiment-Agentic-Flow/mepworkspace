@@ -85,6 +85,7 @@ describe('AlertsComponent', () => {
       ads: undefined,
       companies: undefined,
       commodities: undefined,
+      regionalFilters: undefined,
       name: undefined,
       dataStartDate: undefined,
       dataEndDate: undefined,
