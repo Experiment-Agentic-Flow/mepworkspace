@@ -63,11 +63,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement DeleteAutoCountButton => WebDriver.FindElement(_byDeleteAutoCountButton);
 
     // Methods
-    public void ClickDeleteAutoCountButton() => ActionsHelper.Click(DeleteAutoCountButton);
-    public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(NewSearchAutoCountButton);
-    public void ClickRepeatSearchSidePanelButton() => ActionsHelper.Click(RepeatSearchAutoCountButton);
-    public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(CreateSearchNameAutoCount, searchNameAutoCount);
-    public void ClickRotationOptionAutoCountModal() => ActionsHelper.Click(RotationOptions);
+    public void ClickDeleteAutoCountButton() => ActionsHelper.Click(_byDeleteAutoCountButton);
+    public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(_byNewSearchAutoCountButton);
+    public void ClickRepeatSearchSidePanelButton() => ActionsHelper.Click(_byRepeatSearchAutoCountButton);
+    public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
+    public void ClickRotationOptionAutoCountModal() => ActionsHelper.Click(_byRotationOptions);
     public void SelectItemFromRotationOptionDropdown(RotationOption rotationOption)
     {
       string rotationOptionText;
@@ -93,7 +93,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
       ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown.FirstOrDefault(), rotationOptionText, elementNames: itemToSelectInRotationOptionDropdown);
     }
-    public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(CreateSearchButtonModalAutoCount);
+    public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount);
     public string ReturnTextAutoCountSearchName(int autoCountPrimarySearchNameIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName.ElementAt(autoCountPrimarySearchNameIndex), _byAutoCountSidePanelPrimarySearchName);
     public string ReturTextAutoCountSearchCount(int autoCountPrimarySearchCountIndex) => ActionsHelper.ReturnText(GetAutoCountSidePanelPrimarySearchCount().ElementAt(autoCountPrimarySearchCountIndex), _byAutoCountSidePanelPrimarySearchCount);
     public string WaitForReturnedAutoCountSearchResult(int index) => ActionsHelper.ReturnText(GetAutoCountSidePanelPrimarySearchCount().ElementAt(index), _byAutoCountSidePanelPrimarySearchCount);

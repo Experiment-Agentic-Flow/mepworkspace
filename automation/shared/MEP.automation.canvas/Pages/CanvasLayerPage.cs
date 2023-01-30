@@ -25,29 +25,21 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byManageLayers = By.CssSelector("#manage-layers");
     private By _byNewLayerNameField = By.CssSelector("[formcontrolname='name']");
 
-    // IWebElement elements
-    private IWebElement AddNewLayerButton => WebDriver.FindElement(_byAddNewLayerButton);
-    private IWebElement CreateLayerButton => WebDriver.FindElement(_byCreateLayerButton);
-    private IWebElement CloseLayerSliderButton => WebDriver.FindElement(_byCloseLayerSliderButton);
-    private IWebElement DefaultStyleDropdown => WebDriver.FindElement(_byDefaultStyleDropdown);
-    private IWebElement ManageLayers => WebDriver.FindElement(_byManageLayers);
-    private IWebElement NewLayerNameField => WebDriver.FindElement(_byNewLayerNameField);
-
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> DefaultStyleComboBox => WebDriver.FindElements(_byDefaultStyleComboBox);
     private IReadOnlyCollection<IWebElement> LayerComboBox => WebDriver.FindElements(_byLayerComboBox);
     private IReadOnlyCollection<IWebElement> LayerDropdown => WebDriver.FindElements(_byLayerDropdown);
 
     // Methods
-    public void ClickAddNewLayerButton() => ActionsHelper.MoveToElementAtOffsetClick(AddNewLayerButton, _byAddNewLayerButton, 5, 5);
+    public void ClickAddNewLayerButton() => ActionsHelper.Click(_byAddNewLayerButton);
     public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(LayerDropdown.ElementAt(6));
-    public void ClickCreateLayerButton() => ActionsHelper.Click(CreateLayerButton);
-    public void ClickCloseLayerSliderButton() => ActionsHelper.Click(CloseLayerSliderButton);
-    public void ClickDefaultStyleDropdown() => ActionsHelper.Click(DefaultStyleDropdown);
+    public void ClickCreateLayerButton() => ActionsHelper.Click(_byCreateLayerButton);
+    public void ClickCloseLayerSliderButton() => ActionsHelper.Click(_byCloseLayerSliderButton);
+    public void ClickDefaultStyleDropdown() => ActionsHelper.Click(_byDefaultStyleDropdown);
     public void ClickSpecificRecordDefaultStyleDropdown(string defaultStyle) => ActionsHelper.ClickSpecificRecord(DefaultStyleComboBox, defaultStyle);
     public void ClickSpecificRecordLayerComboBox(string layerName) => ActionsHelper.ClickSpecificRecord(LayerComboBox, layerName);
     public void ClickLayerDropdown() => ActionsHelper.Click(LayerDropdown.ElementAt(2));
-    public void ClickManageLayers() => ActionsHelper.Click(ManageLayers);
-    public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(NewLayerNameField, newLayerNameField);
+    public void ClickManageLayers() => ActionsHelper.Click(_byManageLayers);
+    public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
   }
 }

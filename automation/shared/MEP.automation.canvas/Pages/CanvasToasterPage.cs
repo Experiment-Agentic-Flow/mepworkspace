@@ -14,13 +14,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     // By Elements
     private By _byToasterMessageBox = By.CssSelector("[class= \"dx-toast-message\"]");
 
-    // IWebElement elements
-    private IWebElement ToasterMessageBox => WebDriver.FindElement(_byToasterMessageBox);
-
     // Methods
     public string ReturnTextToasterMessageBox()
     {
-      var greenToasterMessage = ActionsHelper.ReturnText(ToasterMessageBox, _byToasterMessageBox);
+      var greenToasterMessage = ActionsHelper.ReturnText(_byToasterMessageBox);
       return greenToasterMessage;
     }
     public void WaitForVisibilityOfToasterMessageBox() => WaitHelper.WaitUntilElementIsVisible(_byToasterMessageBox);
