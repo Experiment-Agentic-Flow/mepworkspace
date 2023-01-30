@@ -32,7 +32,7 @@ describe('MyOrdersComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [MyOrdersComponent, MockComponent(OrderListGridComponent)],
       providers: [
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },

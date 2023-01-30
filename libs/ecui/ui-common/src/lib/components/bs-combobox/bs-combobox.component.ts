@@ -96,9 +96,12 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   // May follow simple-text-input's
   get borderBottom() {
     //console.log("BsComboBoxComponent borderBottom called");    
-    if (this.hasError) return '2px solid #E72B2D';
-    else if (this.focused) return '2px solid #009AD9';
-    else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
+    if (this.hasError) 
+        return '2px solid #E72B2D';
+    else if (this.focused) 
+        return '2px solid #009AD9';
+    else if (!this.isCssNoBorder) 
+        return '1px solid #EAEAEF';
 
     return 'none';
   }

@@ -1,18 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { StateService } from '../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
@@ -28,6 +31,7 @@ describe('Utilities', () => {
   let decoration: Decoration;
   let connection: Connection;
   let utilities: Utilities;
+  let stateService: StateService;
 
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -38,6 +42,11 @@ describe('Utilities', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+
+    stateService = MockService(StateService);
+    spyOnAllFunctions(stateService);
+
+    stateService.canvasSettings$ = EMPTY;
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
@@ -63,6 +72,7 @@ describe('Utilities', () => {
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: Connection, useValue: connection },
         { provide: Decoration, useValue: decoration },
+        { provide: StateService, useValue: stateService },
       ],
     }).inject(Utilities);
   });
@@ -144,7 +154,6 @@ describe('Utilities', () => {
       });
     });
   });
-
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {
@@ -393,6 +402,62 @@ describe('Utilities', () => {
         expect(object.lockScalingY).toBe(true);
         expect(object.hasRotatingPoint).toBe(false);
       });
+    });
+
+    it('should set object borderColor and borderScaleFactor properties with the values from user settings if toggle is active', () => {
+      const object = {
+        borderColor: 'green',
+        borderScaleFactor: 2,
+        set: jasmine.createSpy('object.set').and.callFake(function (props) {
+          return Object.assign(this, props);
+        }),
+      } as any;
+      stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
+      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+
+      Utilities.setObjectSelectionBehavior(object);
+
+      expect(object.borderColor).toBe('red');
+      expect(object.borderScaleFactor).toBe(3);
+    });
+
+    it('should NOT set object borderColor and borderScaleFactor properties with the values from user settings if toggle is inactive', () => {
+      const object = {
+        borderColor: 'green',
+        borderScaleFactor: 2,
+        set: jasmine.createSpy('object.set').and.callFake(function (props) {
+          return Object.assign(this, props);
+        }),
+      } as any;
+      stateService.canvasSettings$ = of(null);
+      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+
+      Utilities.setObjectSelectionBehavior(object);
+
+      expect(object.borderColor).toBe('rgba(255, 190, 0, 0.8)');
+      expect(object.borderScaleFactor).toBe(3);
+    });
+
+    it('should NOT set object borderColor and borderScaleFactor properties with the values from user settings, even if toggle is active, for circles in highlighter line', () => {
+      const object = {
+        type: AnnotationsConstants.TYPE.circle,
+        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        set: jasmine.createSpy('object.set').and.callFake(function (props) {
+          return Object.assign(this, props);
+        }),
+      } as any;
+      stateService.canvasSettings$ = of({
+        showOutline: true,
+        outlineColor: 'red',
+        strokeWidth: 4,
+      } as CanvasSettings);
+      const yellowCode = 'rgba(255, 190, 0, 0.8)';
+      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+
+      Utilities.setObjectSelectionBehavior(object);
+
+      expect(object.borderColor).toBe(yellowCode);
+      expect(object.borderScaleFactor).toBe(3);
     });
   });
 

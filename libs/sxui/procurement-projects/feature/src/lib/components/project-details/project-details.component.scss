@@ -1,6 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 #projectDetailsPanel {
+  height: calc(100vh - 40px);
   background-color: $col_white;
   padding: 20px;
   font-family: $primary-font;
@@ -52,4 +53,12 @@
     width: 32px;
     height: 32px;
   }
+}
+
+.fx-flex-90{
+  @include fx-flex-width(90%);
+}
+
+.fx-flex-46{
+  @include  fx-flex-width(46%);
 }
