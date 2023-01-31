@@ -17,12 +17,11 @@
 
 .additional-button-area {
   position: fixed;
-  top: 0;
+  top: 80px;
   z-index: 1501;
   background-color: $col_white;
   overflow-x: hidden;
   transition: 0.3s;
-  margin-top: 119px !important;
   border-radius: 2px 0 0 2px;
   box-shadow: 0 0 4px rgb(54 53 69 / 40%);
 }
