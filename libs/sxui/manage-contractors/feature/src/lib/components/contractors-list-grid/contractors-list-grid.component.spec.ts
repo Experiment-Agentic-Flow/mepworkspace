@@ -37,11 +37,8 @@ describe('ContractorsListGridComponent', () => {
         columns: [{ dataField: 'contractorName' }, { dataField: 'user' }, { dataField: 'companyAddress' }],
       },
       relationship: {
-        columns: [{ dataField: 'status' }, { dataField: 'statusDate' }, { dataField: 'priceColumn' }],
-      },
-      actionHeader: {
-        columns: [{ dataField: 'actions' }],
-      },
+        columns: [{ dataField: 'status' }, { dataField: 'statusDate' }, { dataField: 'priceColumn' }, { dataField: 'actions' }],
+      }
     });
 
     const manageContractorsTranslocoLoadServiceStub = MockService(ManageContractorsTranslocoLoadService, {
