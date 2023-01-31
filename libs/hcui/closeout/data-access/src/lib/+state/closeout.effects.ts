@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@nrwl/angular';
@@ -10,7 +11,6 @@ import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
-import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable()
 export class CloseoutEffects {
@@ -111,7 +111,7 @@ export class CloseoutEffects {
   startReview$ = createEffect(() => this.actions$.pipe(
     ofType(CloseoutActions.CloseoutActionTypes.StartLabor),
     withLatestFrom(this.closeoutPartialStateStore$),
-    pessimisticUpdate({
+    pessimisticUpdate({  
       run: (action: CloseoutActions.StartLabor, state: any) => {
         const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
         const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
@@ -736,8 +736,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.createBreakdownPayloadModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.breakdown$),
       switchMap(([action, breakdown]) => {
-        breakdown.selectedBreakdown = action.data.selectedBreakdown;
-        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+        const newBreakdown = { ...breakdown };
+        newBreakdown.selectedBreakdown = action.data.selectedBreakdown;
+        return this.closeoutService.saveBreakdownUsingLineItemData(newBreakdown).pipe(
           concatMap((data) => [
             CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
             CloseoutActions.createLineItemPayload({ estimateId: action.estimateId }),
@@ -757,8 +758,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateGlobalFactorsModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.breakdown$),
       switchMap(([action, breakdown]) => {
-        breakdown.globalFactors = action.data;
-        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+        const newBreakdown = { ...breakdown };
+        newBreakdown.globalFactors = action.data;
+        return this.closeoutService.saveBreakdownUsingLineItemData(newBreakdown).pipe(
           concatMap((data) => [
             CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
             CloseoutActions.createLineItemPayload({ estimateId: action.estimateId }),
@@ -778,8 +780,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateDrawingsBreakdownsModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.breakdown$),
       switchMap(([action, breakdown]) => {
-        breakdown.drawingBreakdowns = action.data;
-        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+        const newBreakdown = { ...breakdown };
+        newBreakdown.drawingBreakdowns = action.data;
+        return this.closeoutService.saveBreakdownUsingLineItemData(newBreakdown).pipe(
           concatMap((data) => [
             CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
             CloseoutActions.createLineItemPayload({ estimateId: action.estimateId }),
@@ -799,8 +802,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateWbsBreakdownsModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.breakdown$),
       switchMap(([action, breakdown]) => {
-        breakdown.wbsBreakdowns = action.data;
-        return this.closeoutService.saveBreakdownUsingLineItemData(breakdown).pipe(
+        const newBreakdown = { ...breakdown };
+        newBreakdown.wbsBreakdowns = action.data;
+        return this.closeoutService.saveBreakdownUsingLineItemData(newBreakdown).pipe(
           concatMap((data) => [
             CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data }),
             CloseoutActions.createLineItemPayload({ estimateId: action.estimateId }),
@@ -879,12 +883,15 @@ export class CloseoutEffects {
       withLatestFrom(this.closeoutFacade.sub$),
       switchMap(([action, payload]) => {
         const idx = payload.groups.findIndex((x) => x.id === action.data.id);
+        const newPayload = { ...payload };
+        const newPayloadGroups = [...newPayload.groups];
         if (idx !== -1) {
-          payload.groups[idx] = action.data;
+          newPayloadGroups[idx] = action.data;
         } else {
-          payload.groups.push(action.data);
+          newPayloadGroups.push(action.data);
         }
-        return this.closeoutService.saveSub(payload).pipe(
+        newPayload.groups = newPayloadGroups;
+        return this.closeoutService.saveSub(newPayload).pipe(
           concatMap((data) => [
             CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data }),
             CloseoutActions.createLineItemPayload({ estimateId: action.estimateId }),
@@ -904,14 +911,21 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateQuoteSubPayloadModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.sub$),
       switchMap(([action, payload]) => {
+        const newPayload = { ...payload };
         for (let i = 0; i < payload.groups.length; i++) {
-          const idx = payload.groups[i].subContractors.findIndex((x) => x.id === action.data.id);
+          const idx = newPayload.groups[i].subContractors.findIndex((x) => x.id === action.data.id);
           if (idx !== -1) {
-            payload.groups[i].subContractors[idx] = action.data;
+            const newGroups = [...newPayload.groups];
+            const newGroup = { ...newGroups[i] };
+            const newSubContractors = [...newGroup.subContractors];
+            newSubContractors[idx] = action.data;
+            newGroup.subContractors = newSubContractors;
+            newGroups[i] = newGroup;
+            newPayload.groups = newGroups;
             break;
           }
         }
-        return this.closeoutService.saveSub(payload).pipe(
+        return this.closeoutService.saveSub(newPayload).pipe(
           concatMap((data) => [
             CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data }),
             CloseoutActions.createLineItemPayload({ estimateId: action.estimateId }),
@@ -951,8 +965,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateMaterialPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.materialPricing = action.data;
-        return this.closeoutService.updateMaterialPricingUsingLineItemData(payload).pipe(
+        const newPayload = { ...payload };
+        newPayload.materialPricing = action.data;
+        return this.closeoutService.updateMaterialPricingUsingLineItemData(newPayload).pipe(
           map((data) => {
             return CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess({ data });
           }),
@@ -971,8 +986,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateLaborPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.laborPricing = action.data;
-        return this.closeoutService.updateLaborPricingUsingLineItemData(payload).pipe(
+        const newPayload = { ...payload };
+        newPayload.laborPricing = action.data;
+        return this.closeoutService.updateLaborPricingUsingLineItemData(newPayload).pipe(
           map((data) => {
             return CloseoutActions.updateLaborPricingModelUsingLineItemSuccess({ data });
           }),
@@ -991,8 +1007,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.rentalEquipmentPricing = action.data;
-        return this.closeoutService.adjustRentalEquipmentUsingLineItemData(payload).pipe(
+        const newPayload = { ...payload };
+        newPayload.rentalEquipmentPricing = action.data;
+        return this.closeoutService.adjustRentalEquipmentUsingLineItemData(newPayload).pipe(
           map((data) => {
             return CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess({ data });
           }),
@@ -1011,8 +1028,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateGeneralExpensePricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.generalExpensePricing = action.data;
-        return this.closeoutService.adjustGeneralExpenseUsingLineItemData(payload).pipe(
+        const newPayload = { ...payload };
+        newPayload.generalExpensePricing = action.data;
+        return this.closeoutService.adjustGeneralExpenseUsingLineItemData(newPayload).pipe(
           map((data) => {
             return CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess({ data });
           }),
@@ -1031,8 +1049,9 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateSubContractorsPricingModelUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.subContractorsPricing = action.data;
-        return this.closeoutService.adjustSubContractorUsingLineItemData(payload).pipe(
+        const newPayload = { ...payload };
+        newPayload.subContractorsPricing = action.data;
+        return this.closeoutService.adjustSubContractorUsingLineItemData(newPayload).pipe(
           map((data) => {
             return CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess({ data });
           }),
@@ -1051,11 +1070,11 @@ export class CloseoutEffects {
       ofType(CloseoutActions.updateTotalsUsingLineItem),
       withLatestFrom(this.closeoutFacade.finalPricing$),
       switchMap(([action, payload]) => {
-        payload.footerTax = action.data.footerTax;
-        payload.footerOverhead = action.data.footerOverhead;
-        payload.footerMarkup = action.data.footerMarkup;
-
-        return this.closeoutService.updateFinalPricingTotalsUsingLineItemData(payload).pipe(
+        const newPayload = { ...payload };
+        newPayload.footerTax = action.data.footerTax;
+        newPayload.footerOverhead = action.data.footerOverhead;
+        newPayload.footerMarkup = action.data.footerMarkup;
+        return this.closeoutService.updateFinalPricingTotalsUsingLineItemData(newPayload).pipe(
           concatMap((data) => [CloseoutActions.updateTotalsUsingLineItemSuccess({ data })]),
           catchError((error) => {
             console.error('Error', error);
@@ -1072,22 +1091,23 @@ export class CloseoutEffects {
       ofType(CloseoutActions.startLaborUsingLineItem),
       withLatestFrom(this.closeoutFacade.labor$),
       switchMap(([action, payload]) => {
-        payload.estimateId = action.estimateId;
+        const newPayload = { ...payload };
+        newPayload.estimateId = action.estimateId;
         switch (action.data) {
           case LaborSection.Direct: {
-            payload.directStarted = true;
+            newPayload.directStarted = true;
             break;
           }
           case LaborSection.Breakdown: {
-            payload.breakdownStarted = true;
+            newPayload.breakdownStarted = true;
             break;
           }
           case LaborSection.Indirect: {
-            payload.indirectStarted = true;
+            newPayload.indirectStarted = true;
             break;
           }
         }
-        return this.closeoutService.saveLaborUsingLineItemData(payload).pipe(
+        return this.closeoutService.saveLaborUsingLineItemData(newPayload).pipe(
           map(() => {
             return CloseoutActions.startLaborUsingLineItemSuccess({ data: action.data });
           }),

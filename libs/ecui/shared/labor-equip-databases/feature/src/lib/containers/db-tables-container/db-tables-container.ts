@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { BreadcrumbItem, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -226,12 +226,42 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.router.navigate([laborOrEquip + "/crews/" + id]);
   }
 
-  onRateTableCreateItem(item: LabEqItem) {
-    const updatedItem = item as LabEqRateTableDto;
-    updatedItem.databaseId = this.databaseId;
+  defaultColumnDisplayName(translocoKey: string, index: number) {
+    return this.translation
+      .translate("fieldDisplayNames.labEqRateTable." + translocoKey)
+      .replace("[[index]]", (index + 1).toString());
+  }
 
-    this.labEqDbsFacade.createRateTable(updatedItem);
+  onRateTableCreateItem(item: LabEqItem) {
+    const rateTable = item as LabEqRateTableDto;
+    rateTable.databaseId = this.databaseId;
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
+    
+    this.createDefaultCustomRateColumns(rateTable, 3);
+    this.createDefaultBaseRateColumns(rateTable, 2);
+
+    this.labEqDbsFacade.createRateTable(rateTable);
     this.updateLastModifiedDate();
+  }
+
+  createDefaultCustomRateColumns(rateTable: LabEqRateTableDto, defaultColumns: number) {
+    for (let index = 0; index < defaultColumns; index++) {
+      const ur = new UserRateColumn();
+      ur.name = this.defaultColumnDisplayName("userRate", index);
+      //applyTo and valueType is mandatory 
+      ur.applyTo = '';
+      ur.valueType =  LabEqUserRateColumnType.Amount;
+      rateTable.userRateColumns.push(ur);
+    }
+  }
+
+  createDefaultBaseRateColumns(rateTable: LabEqRateTableDto, defaultColumns: number) {
+    for (let index = 0; index < defaultColumns; index++) {
+      const br = new BaseRateColumn();
+      br.name = this.defaultColumnDisplayName("baseRate", index);
+      rateTable.baseRateColumns.push(br);
+    }
   }
 
   onRateTableUpdateItem(item: LabEqItem) {
