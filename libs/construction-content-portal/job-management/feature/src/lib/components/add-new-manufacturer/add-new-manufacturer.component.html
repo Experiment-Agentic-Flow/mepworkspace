@@ -1,0 +1,52 @@
+<form [formGroup]="addNewMfrForm">
+    <div class="add-new-mfr">
+        <div class="form-group">
+          <label for="Input1">Manufacturer Name*</label>
+          <input class="form-control" id="Input1" placeholder="Enter Name" formControlName="mfrName">
+        </div>
+        <div class="form-group">
+          <label for="Input1">URL*</label>
+          <input class="form-control" id="Input1" placeholder="Enter Url" formControlName="url">
+        </div>
+        <div class="form-group">
+          <label for="Input1">Address</label>
+          <input class="form-control" id="Input1" placeholder="Enter Adress" formControlName="address">
+        </div>
+        <div class="add-new-mfr-details">
+          <div class="form-group add-new-mfr-zip">
+            <label for="Input1">Zip Code</label>
+            <input class="form-control" id="Input1" placeholder="Enter Zip code" formControlName="zip">
+          </div>
+          <div class="form-group add-new-mfr-city">
+            <label for="Input1">City</label>
+            <input class="form-control" id="Input1" placeholder="Enter City" formControlName="city">
+          </div>
+          <div class="form-group add-new-mfr-state">
+            <label for="Input1">State</label>
+            <div class="form-group">
+              <dx-select-box
+                [dataSource]="states"
+                [searchEnabled]="true"
+                formControlName="state"
+                ngDefaultControl
+              ></dx-select-box>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="Input1">Parent Manufacturer*</label>
+          <dx-select-box
+            [dataSource]="manufacturersList"
+            displayExpr="name"
+            valueExpr="name"
+            [searchEnabled]="true"
+            formControlName="parentMfr"
+            ngDefaultControl
+        ></dx-select-box>
+        </div>
+    </div>
+    <div class="add-new-mfr-btns">
+      <button type="button" [disabled]="!addNewMfrForm.valid" class="btn btn-primary">Submit for Approval</button>
+      <button type="button" (click)="closeModal()" class="btn btn-tertiary">Cancel</button>
+    </div>
+</form>
