@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { BreadcrumbItem, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -226,10 +226,32 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.router.navigate([laborOrEquip + "/crews/" + id]);
   }
 
+  defaultColumnDisplayName(translocoKey: string, index: number) {
+    return this.translation
+      .translate("fieldDisplayNames.labEqRateTable." + translocoKey)
+      .replace("[[index]]", (index + 1).toString());
+  }
+
   onRateTableCreateItem(item: LabEqItem) {
     const updatedItem = item as LabEqRateTableDto;
     updatedItem.databaseId = this.databaseId;
+    updatedItem.baseRateColumns = [];
+    updatedItem.userRateColumns = [];
+    for (let i = 0; i < 3; i++) {
+      const ur = new UserRateColumn();
+      ur.name = this.defaultColumnDisplayName("userRate", i);
+      //applyTo and valueType is mandatory 
+      ur.applyTo = '';
+      ur.valueType =  LabEqUserRateColumnType.Amount;
+      updatedItem.userRateColumns.push(ur);
+    }
 
+    for (let i = 0; i < 2; i++) {
+      const br = new BaseRateColumn();
+      br.name = this.defaultColumnDisplayName("baseRate", i);
+      updatedItem.baseRateColumns.push(br);
+    }
+    
     this.labEqDbsFacade.createRateTable(updatedItem);
     this.updateLastModifiedDate();
   }
