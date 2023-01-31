@@ -181,7 +181,7 @@ describe('LayersFacade', () => {
         },
       ];
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(layersQuery.getAllLayers, mockLayers);
+      store.overrideSelector(layersQuery.getAllSortedLayers, mockLayers);
 
       const subject = TestBed.inject(LayersFacade);
 
