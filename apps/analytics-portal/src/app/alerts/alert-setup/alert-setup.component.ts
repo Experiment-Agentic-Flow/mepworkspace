@@ -114,7 +114,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   public get catalogsSelected() {
     if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
-      return 'all';
+      return 'All';
     }
     else{
       return this.alertForm.value.catalogNumbers.length;
@@ -218,7 +218,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       end: new FormControl(this.alert.dataEndDate),
       selectedAds: new FormControl((this.alert.ads !== undefined && this.alert.ads !== null)
        ? this.alert.ads : []),
-      companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
       catalogNumbers: new FormControl([]),
       states: new FormControl([]),
       counties: new FormControl([]),
@@ -637,7 +636,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
 
     return ((vals.selectedAds.length < 1) &&
-            (vals.catalogNumbers.length < 1)) || this.missingCountyMessage;
+            (vals.catalogNumbers.length < 1)) ||
+            this.missingCountyMessage;
   }
 
   /**
@@ -995,12 +995,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.loadInitialCatalogBuffer();
   }
 
-  selectAllCompanies() {
-    this.alertForm.patchValue({
-      companies: this.companySelect
-    });
-  }
-
   /**
    * Make state selections available in the county dropdown.
    *
@@ -1053,6 +1047,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.selectedStates = this.selectedStates.filter(
       s => s.stateCode !== selection.value.stateCode
     );
+    const remainingCounties = this.alertForm.value.counties.filter(
+      s => s.stateCode !== selection.value.stateCode
+    );
+    this.alertForm.patchValue({
+      counties: remainingCounties
+    });
   }
 
   onScrollToEnd(){
