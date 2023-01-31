@@ -27,7 +27,7 @@
     "ecui-shared-estimates-feature": "libs/ecui/shared/estimates/feature",
     "ecui-shared-formulas-data-access": "libs/ecui/shared/formulas/data-access",
     "ecui-shared-formulas-feature": "libs/ecui/shared/formulas/feature",
-    "ecui-shared-formulas-model": "libs/ecui/shared/formulas/model",    
+    "ecui-shared-formulas-model": "libs/ecui/shared/formulas/model",
     "ecui-shared-keyquantitytypes-data-access": "libs/ecui/shared/keyquantitytypes/data-access",
     "ecui-shared-keyquantitytypes-feature": "libs/ecui/shared/keyquantitytypes/feature",
     "ecui-shared-labor-equip-databases-data-access": "libs/ecui/shared/labor-equip-databases/data-access",
