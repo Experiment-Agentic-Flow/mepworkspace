@@ -99,7 +99,7 @@ export class DistributorsGridComponent implements OnInit {
 
   private setupDatasource() {
     let myDistributors: MyDistributor[] = [];
-    let index = 1;
+    let index = 2;
 
     this.distributorManagementFacade.loadDistributors();
     this.distributorManagementFacade.distributors$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
