@@ -1,18 +1,1 @@
 @import 'trimbleThemes/hcui/theme.scss';
-
-  .item-description {
-    padding: 0 15px 8px 15px;
-    &#itemDescription {
-      padding-top: 6px;
-    }
-    .item-description-title {
-      font-size: 10px;
-      line-height: 15px;
-      color: $col_gray_8;
-    }
-    .item-description-content {
-      font-size: 14px;
-      font-weight: bold;
-      line-height: 21px;
-    }
-  }
