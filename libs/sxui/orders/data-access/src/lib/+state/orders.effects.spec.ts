@@ -181,7 +181,7 @@ describe('OrdersEffects', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
           },
         ],
       };
@@ -220,7 +220,7 @@ describe('OrdersEffects', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
           },
         ],
       };

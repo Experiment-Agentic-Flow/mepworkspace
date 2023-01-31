@@ -16,7 +16,6 @@ import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({
   selector: 'mep-app',
@@ -38,8 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService,
-    private licenseFacade: LicenseFacade,
-    private assembliesFacade: AssembliesFacade
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -115,18 +113,10 @@ export class AppComponent implements OnInit, OnDestroy {
     this.logRocketService.initLogRocket();
     this.licenseFacade.featureDevBreadcrumbs$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs || environment.features.showBreadcrumbs));
-
-    const license$ = this.licenseFacade.license$;
-    this.licenseFacade.featureFlagData$
-      .pipe(withLatestFrom(license$), takeUntil(this.unsubscribe$))
-      .subscribe(([featureData, license]) => {
-        if (featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1) {
-          //we have to call clearInMemoryDatabase to ensure isCreatorInitialized is one false and is not loaded from local storage
-          //on the case we duplicate the application tab
-          this.assembliesFacade.clearInMemoryDatabase();
-        }
-      });
+      .subscribe(
+        (featureDevBreadcrumbs) =>
+          (this.featureDevBreadcrumbs = featureDevBreadcrumbs || environment.features.showBreadcrumbs)
+      );
   }
 
   ngOnDestroy(): void {

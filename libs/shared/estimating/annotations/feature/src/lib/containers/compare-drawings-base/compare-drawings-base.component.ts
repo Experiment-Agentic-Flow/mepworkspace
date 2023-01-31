@@ -9,7 +9,7 @@ import {
   DrawingCompareMode,
   ManualAlignStep,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { combineLatest, Subject } from 'rxjs';
@@ -31,6 +31,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
   activeCommand: CanvasCommand = null;
+  estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
   isInManualAlignMode = false;
@@ -62,6 +63,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     });
 
     this.undoToolAsArray.push(this.toolsProvider.undo);
+    
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+      this.estimateId = selectedEstimateId;
+    });
   }
 
   ngOnInit(): void {
@@ -238,7 +243,19 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   modalCallback(data) {
-    console.log('Save overlay button clicked'); // Drop once saving overlay
+    var name = data.input;
+    const overlay: DrawingOverlay = {
+      id: null,
+      name: name,
+      estimateId: this.estimateId,
+      initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
+      initialDrawingPath: this.drawingCompareConfig.originalDrawing.pngPath,
+      initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+      revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
+      revisedDrawingPath: this.drawingCompareConfig.revisedDrawing.pngPath,
+      revisedDrawingMatrix: this.currentMatrix,
+    };
+    this.stateService.saveDrawingOverlay(overlay);
     this.modal.instance.hide();
   }
 
