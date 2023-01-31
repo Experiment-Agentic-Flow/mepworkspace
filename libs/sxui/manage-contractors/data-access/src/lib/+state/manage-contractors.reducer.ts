@@ -1,12 +1,10 @@
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
-import { ManageContractorsEntity } from './manage-contractors.models';
 
 export const MANAGE_CONTRACTORS_FEATURE_KEY = 'manageContractors';
 
-export interface ManageContractorsState extends EntityState<ManageContractorsEntity> {
+export interface ManageContractorsState {
   selectedId?: string | number; // which ManageContractors record has been selected
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
@@ -17,14 +15,11 @@ export interface ManageContractorsPartialState {
   readonly [MANAGE_CONTRACTORS_FEATURE_KEY]: ManageContractorsState;
 }
 
-export const manageContractorsAdapter: EntityAdapter<ManageContractorsEntity> =
-  createEntityAdapter<ManageContractorsEntity>();
-
-export const initialManageContractorsState: ManageContractorsState = manageContractorsAdapter.getInitialState({
+export const initialManageContractorsState: ManageContractorsState = {
   // set initial required properties
   loaded: false,
   assignPopupVisible: false
-});
+};
 
 const reducer = createReducer(
   initialManageContractorsState,
