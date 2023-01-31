@@ -4209,7 +4209,7 @@ describe('CanvasManager', () => {
   });
 
   describe('nextOnDrawingCompare()', () => {
-    it('should invoke notfify of "nextOnDrawingCompareCallBack"', () => {
+    it('should invoke notify of "nextOnDrawingCompareCallBack"', () => {
       canvasManager.nextOnDrawingCompare();
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
