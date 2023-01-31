@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/
 import {
   ResultFilterCategory,
   ResultFilterFacade,
+  SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { AppliedResultFilter, IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -22,10 +23,13 @@ export class AppliedResultFilterPanelComponent
   implements OnInit, OnDestroy
 {
   private readonly unsubscribe = new Subject<void>();
+  private readonly defaultPageNumber = 1;
+  private readonly defaultPageSize = 49;
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
     private resultFilterFacade: ResultFilterFacade,
+    private searchFacade : SearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -55,7 +59,9 @@ export class AppliedResultFilterPanelComponent
   };
 
   bindComponentOutputs(component: IAppliedResultFilterPanelComponent) {
-    component.filterSelected.pipe(takeUntil(this.unsubscribe)).subscribe((id) => {
+    component.filterSelected
+    .pipe(takeUntil(this.unsubscribe)).subscribe((id) => {
+      this.searchFacade.updatePageNumber(this.defaultPageNumber, this.defaultPageSize);
       const selectedFilter = component.appliedResultFilters.find(
         (appliedResultFilters) => appliedResultFilters.id == id
       );
@@ -69,6 +75,7 @@ export class AppliedResultFilterPanelComponent
       });
 
     component.clearAllFilters.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.searchFacade.updatePageNumber(this.defaultPageNumber, this.defaultPageSize);
       this.resultFilterFacade.clearFiltersApplied();
     });
   }
