@@ -636,7 +636,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     }
 
     return ((vals.selectedAds.length < 1) &&
-            (vals.catalogNumbers.length < 1)) || this.missingCountyMessage;
+            (vals.catalogNumbers.length < 1)) ||
+            this.missingCountyMessage;
   }
 
   /**
@@ -1046,6 +1047,12 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.selectedStates = this.selectedStates.filter(
       s => s.stateCode !== selection.value.stateCode
     );
+    const remainingCounties = this.alertForm.value.counties.filter(
+      s => s.stateCode !== selection.value.stateCode
+    );
+    this.alertForm.patchValue({
+      counties: remainingCounties
+    });
   }
 
   onScrollToEnd(){
