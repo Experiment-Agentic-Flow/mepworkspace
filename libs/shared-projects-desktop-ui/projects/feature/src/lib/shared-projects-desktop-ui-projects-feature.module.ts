@@ -1,6 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -30,7 +29,6 @@ export const projectRoutes: Route[] = [
     CommonModule,
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
-    FlexLayoutModule,
     TranslocoLocaleModule.init(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,

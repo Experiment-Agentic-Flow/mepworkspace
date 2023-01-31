@@ -45,7 +45,6 @@
     "@angular/compiler": "14.2.2",
     "@angular/core": "14.2.2",
     "@angular/elements": "14.2.2",
-    "@angular/flex-layout": "13.0.0-beta.36",
     "@angular/forms": "14.2.2",
     "@angular/localize": "14.2.2",
     "@angular/material": "14.2.2",
@@ -239,4 +238,4 @@
       "eventsource": "2.0.2"
     }
   }
-} 
+}
