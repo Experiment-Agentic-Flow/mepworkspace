@@ -21,7 +21,7 @@ export const initialManageContractorsState: ManageContractorsState = {
   loaded: false,
   assignPopupVisible: false,
   uploadPopupVisible: false
-});
+};
 
 const reducer = createReducer(
   initialManageContractorsState,
