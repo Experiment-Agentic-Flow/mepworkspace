@@ -233,27 +233,35 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   onRateTableCreateItem(item: LabEqItem) {
-    const updatedItem = item as LabEqRateTableDto;
-    updatedItem.databaseId = this.databaseId;
-    updatedItem.baseRateColumns = [];
-    updatedItem.userRateColumns = [];
-    for (let i = 0; i < 3; i++) {
+    const rateTable = item as LabEqRateTableDto;
+    rateTable.databaseId = this.databaseId;
+    rateTable.baseRateColumns = [];
+    rateTable.userRateColumns = [];
+    
+    this.createDefaultCustomRateColumns(rateTable, 3);
+    this.createDefaultBaseRateColumns(rateTable, 2);
+
+    this.labEqDbsFacade.createRateTable(rateTable);
+    this.updateLastModifiedDate();
+  }
+
+  createDefaultCustomRateColumns(rateTable: LabEqRateTableDto, defaultColumns: number) {
+    for (let index = 0; index < defaultColumns; index++) {
       const ur = new UserRateColumn();
-      ur.name = this.defaultColumnDisplayName("userRate", i);
+      ur.name = this.defaultColumnDisplayName("userRate", index);
       //applyTo and valueType is mandatory 
       ur.applyTo = '';
       ur.valueType =  LabEqUserRateColumnType.Amount;
-      updatedItem.userRateColumns.push(ur);
+      rateTable.userRateColumns.push(ur);
     }
+  }
 
-    for (let i = 0; i < 2; i++) {
+  createDefaultBaseRateColumns(rateTable: LabEqRateTableDto, defaultColumns: number) {
+    for (let index = 0; index < defaultColumns; index++) {
       const br = new BaseRateColumn();
-      br.name = this.defaultColumnDisplayName("baseRate", i);
-      updatedItem.baseRateColumns.push(br);
+      br.name = this.defaultColumnDisplayName("baseRate", index);
+      rateTable.baseRateColumns.push(br);
     }
-    
-    this.labEqDbsFacade.createRateTable(updatedItem);
-    this.updateLastModifiedDate();
   }
 
   onRateTableUpdateItem(item: LabEqItem) {
