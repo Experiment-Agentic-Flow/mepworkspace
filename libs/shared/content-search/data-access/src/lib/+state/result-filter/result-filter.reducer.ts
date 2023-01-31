@@ -4,6 +4,7 @@ import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface ResultFilterState {
   isPanelOpen: boolean;
@@ -97,7 +98,8 @@ const reducer = createReducer<ResultFilterState>(
   }),
 
   on(ResultFilterActions.clearSelectedFilter, (state, { selectedFilter }) => {
-    const selectedFilterCategories = clearSelectedFilter(state.selectedFilterCategories, selectedFilter);
+    const selectedFilterCategoriesClone = cloneDeep(state.selectedFilterCategories);
+    const selectedFilterCategories = clearSelectedFilter(selectedFilterCategoriesClone, selectedFilter);
     if (isEmptySelectedFilters(selectedFilterCategories))
       return {
         ...initialResultFilterState,

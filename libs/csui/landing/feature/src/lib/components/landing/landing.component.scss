@@ -1,6 +1,18 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 // TODO: Remove this once the layout needs a header
 ::ng-deep .fx-layout-align-start-center {
   display: none !important;
+}
+
+::ng-deep #centralContainer {
+  max-height: 100% !important;
+}
+
+.landing-page {
+  background-color: white;
+  height: 100%;
+  width: 100%;
 }
 
 .hvac-section {
@@ -10,39 +22,60 @@
   align-items: flex-start;
   gap: 8px;
 
-  & .title {
+  & .text {
+    color: $col_trimble_gray;
     font-family: 'Open Sans';
     font-style: normal;
-    font-weight: 700;
     font-size: 12px;
     line-height: 18px;
 
     padding: 0px 8px;
-  
-    letter-spacing: 0.15px;
-  
-    color: #363545;
-  
-    flex: none;
-    order: 0;
-    flex-grow: 0;
   }
 
-  & .text {
-    font-family: 'Open Sans';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 18px;
+  & .title {
+    font-weight: 700;
+    letter-spacing: 0.15px;
+  }
 
-    padding: 0px 8px;
-  
+  & .summary {
+    font-weight: 400;
     letter-spacing: 0.0025em;
-  
-    color: #363545;
-  
-    flex: none;
-    order: 1;
-    flex-grow: 0;
+  }
+
+  & mep-card {
+    padding: 8px;
+  }
+
+  & .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    
+    width: 223px;
+    height: 126px;
+  }
+
+  & .card-non-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  & .card-header-text {
+    line-height: 21px;
+    padding: 12px 16px;
+
+    align-items: center;
+    letter-spacing: 0.0015em;
+  }
+
+  & .card-footer-text {
+    justify-content: center;
+    line-height: 19px;
+    padding: 12px 16px;
+    gap: 16px;
+    color: $col_blue_light_1;
   }
 }
