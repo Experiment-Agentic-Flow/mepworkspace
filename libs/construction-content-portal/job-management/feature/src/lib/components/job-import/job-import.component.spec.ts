@@ -33,9 +33,9 @@ describe('JobImportComponent', () => {
    });
 
    it('Clear selected details of mfr', ()=>{
-    spyOn(component, 'onClear').and.callThrough();
-    component.onClear();
-    expect(component.onClear).toHaveBeenCalled();
+    spyOn(component, 'onRemoveFile').and.callThrough();
+    component.onRemoveFile();
+    expect(component.onRemoveFile).toHaveBeenCalled();
   });
 
   it('Close dialog and clear all values', ()=>{
@@ -76,6 +76,24 @@ describe('JobImportComponent', () => {
       spyOn(component, 'fileHandler').and.callThrough();
       component.fileHandler(event);
       expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(0);
+    });
+  });
+
+  describe('Should check for acceptable file types', () => {
+    it('Should push if file type is acceptable', ()=>{
+      let event = [ { name: 'abc.xml', size: 500001 } ];
+      spyOn(component, 'onFileDropped').and.callThrough();
+      component.onFileDropped(event);
+      expect(component.onFileDropped).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should not push if file type is acceptable', ()=>{
+      let event = [ { name: 'abc.pdf', size: 500001 } ];
+      spyOn(component, 'onFileDropped').and.callThrough();
+      component.onFileDropped(event);
+      expect(component.onFileDropped).toHaveBeenCalled();
       expect(component.uploadedFile.length).toEqual(0);
     });
   })

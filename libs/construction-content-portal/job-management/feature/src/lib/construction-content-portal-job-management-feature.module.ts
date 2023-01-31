@@ -5,11 +5,21 @@ import { Route, RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxTreeListModule, DxTemplateModule, DxButtonModule, DxPopoverModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule } from 'devextreme-angular';
+import {
+  DxTooltipModule,
+  DxTreeListModule,
+  DxTemplateModule,
+  DxButtonModule,
+  DxPopoverModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+} from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 import { JobManagementSummaryGridComponent } from './components/job-management-summary-grid/job-management-summary-grid.component';
 import { JobImportComponent } from './components/job-import/job-import.component';
+import { DndDirective } from './directives/dnd.directive';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -34,9 +44,9 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxPopupModule,
     DxPopoverModule,
     DxScrollViewModule,
-    DxSelectBoxModule
+    DxSelectBoxModule,
   ],
-  declarations: [JobManagementSummaryGridComponent,JobImportComponent],
+  declarations: [JobManagementSummaryGridComponent, JobImportComponent, DndDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
