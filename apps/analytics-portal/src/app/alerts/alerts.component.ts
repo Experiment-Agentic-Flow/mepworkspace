@@ -140,6 +140,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
             ads: alert.ads,
             companies: alert.searchFilters.companies,
             commodities: alert.searchFilters.commodities,
+            regionalFilters: alert.searchFilters.regionalFilters,
             name: alert.name,
             dataStartDate: alert.dataStartDate,
             dataEndDate: alert.dataEndDate,

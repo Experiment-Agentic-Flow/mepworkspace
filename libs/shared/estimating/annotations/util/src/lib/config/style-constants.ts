@@ -1,30 +1,38 @@
 export class StyleConstants {
-  static SELECT_STYLE = {
-    apprentice: {
-      border: '#a94442',
-      borderDashArray: [4, 2],
-      corner: '#a94442',
-      cornerSize: 6,
-      borderScaleFactor: 2,
-      padding: 2,
-    },
-    unlinked: {
-      border: 'rgba(255, 190, 0, 0.8)',
-      borderDashArray: [4, 2],
-      corner: '#31708f',
-      cornerSize: 6,
-      borderScaleFactor: 3,
-      padding: 2,
-    },
-    linked: {
-      border: 'rgba(255, 190, 0, 0.8)',
-      borderDashArray: [4, 2],
-      corner: '#3c763d',
-      cornerSize: 6,
-      borderScaleFactor: 2,
-      padding: 2,
-    },
+  private static readonly unlinked_Style = {
+    border: 'rgba(255, 190, 0, 0.8)',
+    borderDashArray: [4, 2],
+    corner: '#31708f',
+    cornerSize: 6,
+    borderScaleFactor: 3,
+    padding: 2,
   };
+
+  private static readonly linked_Style = {
+    border: 'rgba(255, 190, 0, 0.8)',
+    borderDashArray: [4, 2],
+    corner: '#3c763d',
+    cornerSize: 6,
+    borderScaleFactor: 2,
+    padding: 2,
+  };
+
+  private static readonly apprentice_Style = {
+    border: '#a94442',
+    borderDashArray: [4, 2],
+    corner: '#a94442',
+    cornerSize: 6,
+    borderScaleFactor: 2,
+    padding: 2,
+  };
+
+  static get SELECT_STYLE() {
+    return {
+      apprentice: { ...this.apprentice_Style },
+      unlinked: { ...this.unlinked_Style },
+      linked: { ...this.linked_Style },
+    };
+  }
 
   static readonly SELECT_SHADOW = {
     color: 'rgba(0, 67, 123, 0.9)',
@@ -42,7 +50,7 @@ export class StyleConstants {
     affectStroke: true,
   };
 
-  static STYLE_OPTIONS = {
+  static readonly STYLE_OPTIONS = {
     highlighterOpacity: 40 / 100,
     unlinkedOpacity: 40 / 100,
     circleOpacity: 10 / 100,

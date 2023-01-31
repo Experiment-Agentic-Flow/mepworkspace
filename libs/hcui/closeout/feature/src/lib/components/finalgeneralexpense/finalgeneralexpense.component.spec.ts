@@ -25,7 +25,7 @@ describe('FinalgeneralexpenseComponent', () => {
         DevextremeTestDoublesModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [FinalgeneralexpenseComponent],
       providers: [

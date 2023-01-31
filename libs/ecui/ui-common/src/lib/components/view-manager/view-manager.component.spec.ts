@@ -54,7 +54,7 @@ describe(ViewManagerComponent.name, () => {
       imports: [
         FormsModule,
         RouterTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         TranslocoTestingModule,
         UiCommonModule,
         //FormulasModule

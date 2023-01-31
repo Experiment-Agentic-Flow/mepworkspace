@@ -87,7 +87,7 @@ describe('OrdersComponent', () => {
     const orderTemplateService = MockService(OrderTemplateService);
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [
         OrdersComponent,
         MockComponent(OrderDetailsComponent),
