@@ -4208,6 +4208,14 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('nextOnDrawingCompare()', () => {
+    it('should invoke notify of "nextOnDrawingCompareCallBack"', () => {
+      canvasManager.nextOnDrawingCompare();
+
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
+    });
+  });
+
   describe('filterAnnotationsByTakeoffIds()', () => {
     it('should invoke CallbackInvoker with name = "filterAnnotationByTakeoffIds" and type="notify"', () => {
       const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
