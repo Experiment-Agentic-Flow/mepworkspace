@@ -9,7 +9,7 @@ import {
   DistributorManagementFacade,
   DistributorManagementService,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -37,7 +37,6 @@ export class DistributorsGridComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.distributorManagementFacade.loadMyDistributors();
     this.gridOptions = this.setupGridOptions();
     this.setupDatasource();
   }
@@ -99,7 +98,33 @@ export class DistributorsGridComponent implements OnInit {
   }
 
   private setupDatasource() {
-    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
+    let myDistributors: MyDistributor[] = [];
+    let index = 1;
+
+    this.distributorManagementFacade.loadDistributors();
+    this.distributorManagementFacade.distributors$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
+      if(result) {
+        myDistributors = [...result?.items];
+      }
+
+      while(result?.totalItems > myDistributors.length)
+      {
+        this.distributorManagementService.getDistributors(index++).pipe(
+          map(
+            (pageResult) =>
+              <Paginated<MyDistributor>>{
+                ...pageResult,
+                items: [...pageResult?.items].map(
+                  (myDistributors) => <MyDistributor>{ ...myDistributors }
+                ),
+              }
+          )).subscribe((order) => {
+            order.items.forEach((item) => {
+              myDistributors.push(item);
+            });
+          });
+      }
+
       this.gridOptions.dataSource = myDistributors;
     });
   }
