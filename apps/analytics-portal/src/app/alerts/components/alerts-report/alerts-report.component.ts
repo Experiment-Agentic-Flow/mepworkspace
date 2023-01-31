@@ -151,26 +151,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.regionsAll = [];
     this.emails = [];
     if(this.alert.commodities !== null){
-      for(let i = 0; i < this.alert.commodities.length; i++) {
-        this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
-      }
-
-      for(let i = 0; i < this.alert.regionalFilters.length; i++){
-        const thisState = this.alert.regionalFilters[i];
-        const detailedState = this.regionFilters.find(a => a.stateCode === thisState.state);
-        if(detailedState.counties.length === thisState.counties.length){
-          this.regionsAll = [thisState.state + ' - ' + 'All Counties', ...this.regionsAll];
-        }
-        else{
-          const detailedCounties = detailedState.counties.filter(a => thisState.counties.indexOf(a.countyId) > -1);
-
-          detailedCounties.forEach(county => {
-            this.regions = [...this.regions, thisState.state + ' - ' + county.countyName];
-          });
-        }
-      }
-      this.regionsAll.sort((a, b)=> a > b ? 1 : -1);
-      this.regions.sort((a, b)=> a > b ? 1 : -1);
+      this.formatEmailRegionsAndCatalogs();
     }
 
     if(this.alert.emailSharing !== null) {
@@ -183,6 +164,39 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
       this.reportService.resetHtmlElement(this.report.nativeElement);
      }
     this.initReportsExternal();
+  }
+  /**
+   * Formatting list of search filters for dropdown.
+   *
+   * @memberof AlertsReportComponent
+   */
+  public formatEmailRegionsAndCatalogs(){
+    // Turn Catalog Keys into a string list
+    for(let i = 0; i < this.alert.commodities.length; i++) {
+      this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
+    }
+
+    for(let i = 0; i < this.alert.regionalFilters.length; i++){
+      //State by state
+      const thisState = this.alert.regionalFilters[i];
+      // Match state to the one in the complete filter list
+      const detailedState = this.regionFilters.find(a => a.stateCode === thisState.state);
+      // States where all counties are selected
+      if(detailedState.counties.length === thisState.counties.length){
+        this.regionsAll = [thisState.state + ' - ' + 'All Counties', ...this.regionsAll];
+      }
+      // States where specific counties are selected
+      else{
+        const detailedCounties = detailedState.counties.filter(a => thisState.counties.indexOf(a.countyId) > -1);
+
+        detailedCounties.forEach(county => {
+          this.regions = [...this.regions, thisState.state + ' - ' + county.countyName];
+        });
+      }
+    }
+    // Sort alphabetically
+    this.regionsAll.sort((a, b)=> a > b ? 1 : -1);
+    this.regions.sort((a, b)=> a > b ? 1 : -1);
   }
 
   public formatDate(inputDate: string) {
