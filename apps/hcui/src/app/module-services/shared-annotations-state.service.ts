@@ -233,7 +233,7 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   getDrawingsForEstimate(estimateId: string) {
-    return this.drawingsFacade.getDrawingOverlays(estimateId);
+    return this.drawingService.getDrawingsForEstimate(estimateId);
   }
 
   checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
@@ -255,7 +255,7 @@ export class SharedAnnotationStateService extends StateService {
       this.drawingsFacade.saveDrawingOverlay(overlay);
   }
 
-  public getDrawingOverlays(estimateId: string) {
+  getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 }

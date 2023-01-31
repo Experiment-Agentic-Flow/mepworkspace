@@ -79,6 +79,7 @@ describe('SharedAnnotationStateService', () => {
     drawingNameExists() {},
     setDrawingsListFilterText() {},
     saveDrawingOverlay() {},
+    getDrawingOverlays() {},
   };
 
   const scalesFacadeStub = {
@@ -853,7 +854,7 @@ describe('SharedAnnotationStateService', () => {
 
   describe('saveDrawingOverlay', () => {
     it('should call saveDrawingOverlay from DrawingsFacade', () => {
-      const overlayMock = { name: "Test Overlay"} as DrawingOverlay;
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
 
       const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
       const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
@@ -862,6 +863,22 @@ describe('SharedAnnotationStateService', () => {
       subject.saveDrawingOverlay(overlayMock);
 
       expect(spy).toHaveBeenCalledOnceWith(overlayMock);
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should call getDrawingOverlays from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
+      const getDrawingOverlaysSpy = spyOn(drawingsFacadeStub, 'getDrawingOverlays');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.getDrawingOverlays(estimateId);
+
+      expect(getDrawingOverlaysSpy).toHaveBeenCalled();
     });
   });
 });
