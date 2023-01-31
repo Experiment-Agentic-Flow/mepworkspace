@@ -20,43 +20,4 @@ describe('ManageContractors Selectors', () => {
       expect(result).toEqual(true);
     });
   });
-
-  describe('isAssignPopupVisible', () => {
-    it('should return popup visibleflag', () => {
-      state = {
-        manageContractors: {
-          ...initialManageContractorsState,
-          assignPopupVisible: true
-        }
-      }
-      const result = ManageContractorsSelectors.isAssignPopupVisible(state);
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isAssignPopupVisible', () => {
-    it('should return popup visibleflag', () => {
-      state = {
-        manageContractors: {
-          ...initialManageContractorsState,
-          assignPopupVisible: true
-        }
-      }
-      const result = ManageContractorsSelectors.isAssignPopupVisible(state);
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isAssignPopupVisible', () => {
-    it('should return popup visibleflag', () => {
-      state = {
-        manageContractors: {
-          ...initialManageContractorsState,
-          assignPopupVisible: true
-        }
-      }
-      const result = ManageContractorsSelectors.isAssignPopupVisible(state);
-      expect(result).toEqual(true);
-    });
-  });
 });
