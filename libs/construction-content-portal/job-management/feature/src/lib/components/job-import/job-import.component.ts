@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import manufacturersList from './../../assets/json/manufacturersList.json';
-
 @Component({
   selector: 'mep-job-import',
   templateUrl: './job-import.component.html',
@@ -16,6 +15,8 @@ export class JobImportComponent implements OnInit {
   public enableUpload: boolean = false;
   public mfrSelected: boolean = false;
   public fileType: string;
+  readonly translationBaseSelector = 'jobManagement.jobImport';
+
   public rowOptions = ['Row1', 'Row2', 'Row3'];
   public columnOptions = ['Column1', 'Column2', 'Column3'];
   public encodingList = ['utf-8', 'ANSI'];
@@ -48,6 +49,7 @@ export class JobImportComponent implements OnInit {
 
   public fileHandler(event: any): void {
     this.fileTypeFlag = false;
+    this.uploadedFile = [];
     const file: File = event.target.files[0];
     this.fileType = file.name.split('.').pop();
 
@@ -63,37 +65,35 @@ export class JobImportComponent implements OnInit {
     } else {
       this.fileTypeFlag = true;
     }
-    this.clearEvent(event);
     if (this.uploadedFile.length > 0) {
       this.enableUpload = true;
     } else this.enableUpload = false;
   }
 
-  // public onFileDropped(event: any): void {
-  //   this.fileTypeFlag = false;
-  //   this.uploadedFile = [];
-  //   const file: File = event[0];
-  //   this.fileType = file.name.split('.').pop();
+  public onFileDropped(event: any): void {
+    this.fileTypeFlag = false;
+    this.uploadedFile = [];
+    const file: File = event[0];
+    this.fileType = file.name.split('.').pop();
 
-  //   if (
-  //     this.fileType == 'xlsx' ||
-  //     this.fileType == 'csv' ||
-  //     this.fileType == 'xls' ||
-  //     this.fileType == 'txt' ||
-  //     this.fileType == 'tsv' ||
-  //     this.fileType == 'xml'
-  //   ) {
-  //     this.uploadedFile.push(file);
-  //   } else {
-  //     this.fileTypeFlag = true;
-  //   }
+    if (
+      this.fileType == 'xlsx' ||
+      this.fileType == 'csv' ||
+      this.fileType == 'xls' ||
+      this.fileType == 'txt' ||
+      this.fileType == 'tsv' ||
+      this.fileType == 'xml'
+    ) {
+      this.uploadedFile.push(file);
+    } else {
+      this.fileTypeFlag = true;
+    }
+    if (this.uploadedFile.length > 0) {
+      this.enableUpload = true;
+    } else this.enableUpload = false;
+  }
 
-  //   if (this.uploadedFile.length > 0) {
-  //     this.enableUpload = true;
-  //   } else this.enableUpload = false;
-  // }
-
-  public onClear(): void {
+  public onRemoveFile(): void {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
