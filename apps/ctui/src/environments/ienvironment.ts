@@ -31,6 +31,7 @@ export interface IEnvironment {
   readonly type: string;
   readonly topazURI: string;
   readonly topazDiscoveryURI: string;
+  readonly features: IEnvironmentFeatures;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -63,4 +64,9 @@ export class IEnvironmentTest implements IEnvironment {
   type = null;
   topazURI = null;
   topazDiscoveryURI = null;
+  features = null;
+}
+
+interface IEnvironmentFeatures {
+  showBreadcrumbs: boolean;
 }

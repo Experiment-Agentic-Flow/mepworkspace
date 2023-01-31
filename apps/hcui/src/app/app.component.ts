@@ -37,7 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -113,7 +113,10 @@ export class AppComponent implements OnInit, OnDestroy {
     this.logRocketService.initLogRocket();
     this.licenseFacade.featureDevBreadcrumbs$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+      .subscribe(
+        (featureDevBreadcrumbs) =>
+          (this.featureDevBreadcrumbs = featureDevBreadcrumbs || environment.features.showBreadcrumbs)
+      );
   }
 
   ngOnDestroy(): void {

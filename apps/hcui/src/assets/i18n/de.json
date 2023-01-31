@@ -1576,5 +1576,18 @@
       "nextButton": "Weiter",
       "cancelButton": "Abbrechen"
     }
+  },
+  "invalidLicense": {
+    "title": "[Uh-oh. No license was found.]",
+    "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
+    "logOut": "Ausloggen"
+  },
+  "breadcrumb": {
+    "estimates": "Offerten",
+    "takeoff": "Stückliste",
+    "summary": "Zusammenfassung",
+    "projects": "Projekte",
+    "pickSuppliers": "Lieferanten auswählen",
+    "priceResults": "Preisfindungsergebnisse"
   }
 }

@@ -31,7 +31,7 @@ describe('BreakglobalComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [BreakglobalComponent, SignedDecimalPipe],
-      imports: [DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, TranslocoLocaleModule.forRoot(), TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }

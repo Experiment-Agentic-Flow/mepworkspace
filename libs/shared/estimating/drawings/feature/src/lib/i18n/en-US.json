@@ -57,6 +57,10 @@
       "feet": "Feet"
     }
   },
+  "noDrawingList": {
+    "title": "There are no drawings to display!",
+    "message": "Click Upload Drawings to add your first drawing to this list."
+  },
   "newDrawingList": {
     "download": "Download",
     "name": "Name",

@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/spdui/projects/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/spdui/projects/feature/**/*.ts",
+          "libs/spdui/projects/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/spdui/projects/feature/src/test.ts",
+        "tsConfig": "libs/spdui/projects/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/spdui/projects/feature/karma.conf.js",
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+      },
+      "outputs": ["testreports/spdui-projects-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:spdui", "type:feature"]
+}

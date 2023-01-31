@@ -29,7 +29,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/hcui/content-providers/building-data/data-access';
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -822,20 +822,24 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
-        a: LayersActions.initializeEstimateTree(),
-        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-      }));
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(ab)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        })
+      );
     });
 
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
-      
-      expect(subject.selectOrCreateEstimate$).toBeObservable( cold('(ab)', {
-        a: LayersActions.initializeEstimateTree(),
-        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
-      }));
+
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(ab)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        })
+      );
     });
   });
 
