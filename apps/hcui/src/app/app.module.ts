@@ -167,6 +167,7 @@ import {
   SharedAssembliesFeatureModule,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { StateService as SharedAssemblyLibrarySearchStateServiceInterface} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -216,6 +217,7 @@ import {
   HcuiTakeoffGraphicalDataAccessModule,
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/graphical/data-access';
+import { AssemblyLibrarySearchStateService } from './module-services/assembly-library-search-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/feature';
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -493,6 +495,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService},
     {
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
