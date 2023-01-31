@@ -17,12 +17,12 @@
           displayExpr="name"
           [(value)]="branchesListRef.selectedItemKeys"
           [(opened)]="isBranchDropdownOpened"
-          class="custom-dropdownbox"
         >
           <dxo-drop-down-options
             width="250"
             [closeOnOutsideClick]="true"
             [showTitle]="false"
+            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
           >
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
@@ -65,7 +65,7 @@
           [(value)]="companiesListRef.selectedItemKeys"
           [(opened)]="isCompanyDropdownOpened"
         >
-          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false">
+          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false" [wrapperAttr]="{ class: 'dropdown-options-wrapper' }">
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
                 stylingMode="outlined"
@@ -106,7 +106,7 @@
           [(value)]="statusListRef.selectedItemKeys"
           [(opened)]="isStatusDropdownOpened"
         >
-          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false">
+          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false" [wrapperAttr]="{ class: 'dropdown-options-wrapper' }">
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
                 stylingMode="outlined"
@@ -147,7 +147,7 @@
           [(value)]="priceColumnsListRef.selectedItemKeys"
           [(opened)]="isPriceColumnDropdownOpened"
         >
-          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false">
+          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false" [wrapperAttr]="{ class: 'dropdown-options-wrapper' }">
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
                 stylingMode="outlined"
