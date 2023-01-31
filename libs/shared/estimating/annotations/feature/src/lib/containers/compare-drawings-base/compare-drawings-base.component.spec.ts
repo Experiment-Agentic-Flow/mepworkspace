@@ -1,9 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CANVAS_CALLBACK_NAME, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasComponent, ToolbarComponent, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -34,7 +35,23 @@ describe('CompareDrawingsBaseComponent', () => {
         drawingCompareFeaturePercent: 2,
       },
     };
-    toolsProvider = MockService(ToolsProvider);
+    toolsProvider = toolsProvider = <any>{
+      get undo(): CanvasCommand {
+        return {
+          id: 'undo',
+          type: TOOL_TYPE.simple,
+          category: TOOL_CATEGORY.modes,
+          command: COMMAND.undo,
+          executeImmediately: true,
+          name: 'undo',
+          enabled: true,
+          active: false,
+          state: false,
+          invisible: true,
+          hotkey: KEY_BINDING_ACTION.undo,
+        };
+      }
+    }
     stateServiceMock = <any>{
       swapDrawings() {},
       selectDrawing() {},
@@ -52,6 +69,7 @@ describe('CompareDrawingsBaseComponent', () => {
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(DrawingViewToolbarComponent),
+        MockComponent(ToolbarComponent)
       ],
       providers: [
         DrawingCompareSnackbarService,
@@ -85,6 +103,24 @@ describe('CompareDrawingsBaseComponent', () => {
 
     it('should set the drawing compare mode to automatic', () => {
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
+    });
+
+    it('should set the toolbar to listen for the undo key shortcut ', () => {
+      expect(component.undoToolAsArray).toEqual([
+        {
+          id: 'undo',
+          type: TOOL_TYPE.simple,
+          category: TOOL_CATEGORY.modes,
+          command: COMMAND.undo,
+          executeImmediately: true,
+          name: 'undo',
+          enabled: true,
+          active: false,
+          state: false,
+          invisible: true,
+          hotkey: KEY_BINDING_ACTION.undo,
+        }
+      ]);
     });
   });
 

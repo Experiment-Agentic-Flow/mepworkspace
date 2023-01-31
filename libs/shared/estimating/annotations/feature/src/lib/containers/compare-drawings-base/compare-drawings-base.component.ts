@@ -43,6 +43,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   isNextBtnDisabled = true;
   saveOverlaysEnabled = false;
   modalParameters: any;
+  undoToolAsArray = [];
 
   constructor(
     private canvasManager: CanvasManager,
@@ -59,6 +60,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureSaveOverlays$.pipe(takeUntil(this.unsubscribe$)).subscribe((saveOverlays: boolean) => {
       this.saveOverlaysEnabled = saveOverlays;
     });
+
+    this.undoToolAsArray.push(this.toolsProvider.undo);
   }
 
   ngOnInit(): void {

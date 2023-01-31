@@ -1,3 +1,11 @@
+<!-- Required for binding the undo key -->
+<canvas-toolbar 
+  [tools]="undoToolAsArray" 
+  style="display: none;"
+  (toolSelectedEvent)="onToolSelected($event)" 
+>
+</canvas-toolbar>
+
 <mep-compare-drawings-toolbar
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
