@@ -25,7 +25,6 @@ import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-st
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -71,7 +70,6 @@ const keys = [
   STYLES_FEATURE_KEY,
   PROJECTS_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
-  ASSEMBLIES_FEATURE_KEY,
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
