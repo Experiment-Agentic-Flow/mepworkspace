@@ -38,6 +38,12 @@ describe('SubaddgroupComponent', () => {
     deleted: false,
   };
 
+  const expectedContractPayload: ContractPayloadModel = {
+    id: null,
+    estimateId: '123',
+    groups: [dummySubContractorGroupSingle],
+  };
+
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
     config: {
@@ -151,6 +157,7 @@ describe('SubaddgroupComponent', () => {
       // Arrange
       component.contractPayloadModel = dummyContractPayload;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
+      component.estimateId = '123';
       component.isV2Estimate = false;
       const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
       const saveSpy = spyOn(closeoutFacadeStub, 'saveSub');
@@ -160,7 +167,7 @@ describe('SubaddgroupComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(saveSpy).toHaveBeenCalledWith(dummyContractPayload);
+      expect(saveSpy).toHaveBeenCalledWith(expectedContractPayload);
     });
 
     it('should call saveSubUsingLineItemData for isV2Estimate=true ', () => {
@@ -176,8 +183,6 @@ describe('SubaddgroupComponent', () => {
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
-      const expectedContractPayload = dummyContractPayload;
-      expectedContractPayload.estimateId = '123';
       // Assert
       expect(saveSpy).toHaveBeenCalledWith(expectedContractPayload);
     });

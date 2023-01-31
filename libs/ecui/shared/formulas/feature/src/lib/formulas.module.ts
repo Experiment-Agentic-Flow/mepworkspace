@@ -19,7 +19,7 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
     UiCommonModule,
     UtilsCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedCostLibraryFeatureModule
   ],
   declarations: [

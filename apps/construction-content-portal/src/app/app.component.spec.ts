@@ -21,10 +21,10 @@ describe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let router: Router;
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

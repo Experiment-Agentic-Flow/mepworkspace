@@ -22,7 +22,7 @@ class InfoBoxTestDoubleComponent {
 describe('MissingInformationWarningBoxComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
       declarations: [MissingInformationWarningBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
