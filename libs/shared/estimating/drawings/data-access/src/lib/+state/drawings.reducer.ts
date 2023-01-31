@@ -1,5 +1,5 @@
 import { Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ConversionResult, Drawing, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConversionResult, Drawing, DrawingOverlay, Page, UploadRequestResponse } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
@@ -33,6 +33,8 @@ export interface DrawingsState {
   isLoadDrawingsWithAnnotationsSuccess: boolean;
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
   drawingsListFilterText: string;
+
+  drawingOverlayList: DrawingOverlay[];
 }
 
 export const initialState: DrawingsState = {
@@ -59,6 +61,8 @@ export const initialState: DrawingsState = {
   isLoadDrawingsWithAnnotationsSuccess: false,
   activeSort: { sortBy: 'name', sortOrder: 'asc' },
   drawingsListFilterText: '',
+
+  drawingOverlayList: [],
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -508,8 +512,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
     case DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess: {
       const updatedDrawings = [...state.drawingsList].map((currentDrawing) => {
-        currentDrawing.hasAnnotations = action.payload.includes(currentDrawing.id);
-        return currentDrawing;
+        const newDrawingItem = { ...currentDrawing };
+        newDrawingItem.hasAnnotations = action.payload.includes(currentDrawing.id);
+        return newDrawingItem;
       });
 
       state = {
@@ -638,6 +643,15 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.SaveDrawingOverlaySuccess: {
+      const overlayList = [...state.drawingOverlayList, action.overlay];
+
+      state = {
+        ...state, 
+        drawingOverlayList: overlayList,
+      }
+      break;
+    }
   }
   return state;
 }
@@ -677,12 +691,13 @@ export function getDigitalDrawingIdOrDefault(drawingList: Drawing[]): string {
 
 //Sets one property on one drawing and returns the updated list.
 function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {
-  const i = items.findIndex((d) => d.id === id);
-  const newItem = { ...items[i] };
+  const newItems = [...items];
+  const i = newItems.findIndex((d) => d.id === id);
+  const newItem = { ...newItems[i] };
   newItem[property] = value;
-  items[i] = newItem;
+  newItems[i] = newItem;
 
-  return [...items];
+  return [...newItems];
 }
 
 //Sets one or more properties on one or more drawings and returns the updated list.

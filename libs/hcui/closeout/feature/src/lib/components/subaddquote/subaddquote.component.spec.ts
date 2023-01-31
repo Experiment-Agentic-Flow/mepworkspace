@@ -18,6 +18,7 @@ describe('SubaddquoteComponent', () => {
     updateQuote() {},
     updateQuoteUsingLineItemData() {},
     saveSubUsingLineItemData() {},
+    updateSubPayloadState() {},
   };
 
   const dummyContractPayload: NewContractPayloadModel = {

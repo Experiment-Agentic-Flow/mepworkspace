@@ -56,6 +56,8 @@ describe('CompareDrawingsBaseComponent', () => {
       swapDrawings() {},
       selectDrawing() {},
       featureSaveOverlays$: of(false),
+      selectedEstimateId$: of("selectedEstimate"),
+      saveDrawingOverlay() {},
     };
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
@@ -993,6 +995,27 @@ describe('CompareDrawingsBaseComponent', () => {
         component.modalCallback(dataSub);
 
         expect(hideSpy).toHaveBeenCalled();
+      });
+
+      it('should call saveDrawingOverlay from stateService', () => {
+        const stateService = TestBed.inject(StateService);
+        
+        component.modal = <any>{
+          instance: {
+            hide() {},
+          },
+        };
+        const hideSpy = spyOn(component.modal.instance, 'hide');
+        const saveSpy = spyOn(stateService, 'saveDrawingOverlay');
+        const dataSub = {
+          type: 'test type',
+          input: 'test Input',
+          action: 'not edit',
+        };
+
+        component.modalCallback(dataSub);
+
+        expect(saveSpy).toHaveBeenCalled();
       });
     });
 
