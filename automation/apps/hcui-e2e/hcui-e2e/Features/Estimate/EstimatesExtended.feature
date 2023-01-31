@@ -73,7 +73,7 @@ Scenario: Verify edit icon state without selecting an estimate
 Scenario: Verify edit icon state after selecting an estimate
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator created a project and created an estimate
-	When the estimator click on the estimate in the grid
+	When the estimator clicks on the estimate in the grid
 	Then Edit icon is in enabled state
 
   Examples:
@@ -110,7 +110,7 @@ Scenario: Validate estimate name field with blank value while editing an estimat
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator created a project and created an estimate
 	When the estimator click on the estimate in the grid and click on edit icon
-	And the estimator clears the estimate name and click on save button
+	And the estimator clears the estimate name and clicks on save button
 	Then the correct validation error message is shown
 
   Examples:
@@ -145,7 +145,7 @@ Scenario: Verify delete icon state without selecting an estimate
 Scenario: Verify delete icon state after selecting an estimate
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator created a project and created an estimate
-	When the estimator click on the estimate in the grid
+	When the estimator clicks on the estimate in the grid
 	Then Delete icon is in enabled state
 
   Examples:
