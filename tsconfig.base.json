@@ -146,14 +146,14 @@
       "@hcworkspace/shared-platform-mep-sites-data-access": ["libs/shared/platform/mep-sites/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
-      "@hcworkspace/shared-projects-desktop-ui/projects/data-access": [
-        "libs/shared-projects-desktop-ui/projects/data-access/src/index.ts"
+      "@hcworkspace/spdui/projects/data-access": [
+        "libs/spdui/projects/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared-projects-desktop-ui/projects/feature": [
-        "libs/shared-projects-desktop-ui/projects/feature/src/index.ts"
+      "@hcworkspace/spdui/projects/feature": [
+        "libs/spdui/projects/feature/src/index.ts"
       ],
-      "@hcworkspace/shared-projects-desktop-ui/projects/model": [
-        "libs/shared-projects-desktop-ui/projects/model/src/index.ts"
+      "@hcworkspace/spdui/projects/model": [
+        "libs/spdui/projects/model/src/index.ts"
       ],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
@@ -321,6 +321,7 @@
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-card": ["libs/shared/user-interface/mep-card/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-chips": ["libs/shared/user-interface/mep-chips/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],

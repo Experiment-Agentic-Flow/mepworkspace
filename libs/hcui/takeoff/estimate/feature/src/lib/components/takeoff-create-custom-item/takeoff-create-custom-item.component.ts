@@ -8,7 +8,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren,
+  ViewChildren
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Catalog, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -27,7 +27,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffCommittedEventArgs,
+  TakeoffCommittedEventArgs
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
@@ -64,9 +64,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   public get isSubmitDisabled() {
     return Boolean(
       !this.quantityControl ||
-        (!this.quantityControl.value && this.quantityControl.value !== 0) ||
-        this.quantityControl.invalid ||
-        this.quantityControl.errors
+      (!this.quantityControl.value && this.quantityControl.value !== 0) ||
+      this.quantityControl.invalid ||
+      this.quantityControl.errors
     );
   }
 
@@ -104,7 +104,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     private stateService: StateService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private takeoffWbsService: TakeoffWbsBuilderService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.initPriceLaborQuantity();
@@ -236,10 +236,12 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
 
     if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {
-        this.currentAnnotation.user = {
+        const newUserData = { ...this.currentAnnotation };
+        newUserData.user = {
           id: this.userId,
           name: this.userName,
         };
+        this.currentAnnotation = newUserData;
       }
       //when the takeoff by SAGA is started, state properties should be re-initialized
       //the properties set by these actions are used for showing/hiding the slider and the grid during takeoff
