@@ -19,7 +19,7 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
         SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
     }).compileComponents();
   });
 
