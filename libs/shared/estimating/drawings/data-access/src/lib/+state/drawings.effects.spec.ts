@@ -1556,12 +1556,12 @@ describe('DrawingsEffects', () => {
     it('should handle errors by returning a GetDrawingOverlaysError action', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const expected = 'error saving drawing scales';
+      const expected = 'error gettting drawing overlays';
       drawingService.getDrawingOverlays = () => throwError(expected);
 
       actions$ = hot('a', { a: new GetDrawingOverlays('test-id') });
 
-      expect(subject.saveDrawingOverlay$).toBeObservable(
+      expect(subject.getDrawingOverlays$).toBeObservable(
         hot('a', { a: new GetDrawingOverlaysError(expected) })
       );
     });
