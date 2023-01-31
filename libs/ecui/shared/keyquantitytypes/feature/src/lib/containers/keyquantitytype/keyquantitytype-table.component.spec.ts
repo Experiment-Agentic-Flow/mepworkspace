@@ -25,10 +25,8 @@ import {
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { KeyQuantityTypeRow } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row';
-import { KeyQuantityTypeDto } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype';
-import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
+import { KeyQuantityTypeDto, KeyQuantityTypeServiceStub, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { KeyQuantityTypeRow } from '../../editing-keyquantitytype-row';
 
 describe('KeyQuantityTypeTableComponent', () => {
   let component: KeyQuantityTypeTableComponent;

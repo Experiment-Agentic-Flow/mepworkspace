@@ -38,7 +38,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { TypeId } from '../../data/TypeId';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({

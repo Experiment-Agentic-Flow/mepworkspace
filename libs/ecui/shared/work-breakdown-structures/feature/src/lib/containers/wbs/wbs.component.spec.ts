@@ -33,10 +33,8 @@ import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModa
 import { ActivatedRoute } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { KeyQuantityTypeDto, KeyQuantityTypeServiceStub, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { KeyQuantityTypeServiceStub } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec";
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
