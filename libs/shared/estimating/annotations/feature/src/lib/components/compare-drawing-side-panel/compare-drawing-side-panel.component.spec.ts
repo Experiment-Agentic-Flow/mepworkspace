@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 
@@ -24,7 +27,13 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 }
 
 describe('DrawingCompareSidePanelComponent', () => {
+  let stateServiceMock: StateService;
+  
   beforeEach(async () => {
+    stateServiceMock = <any>{
+      drawingOverlays$: of([]),
+    };
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -33,7 +42,10 @@ describe('DrawingCompareSidePanelComponent', () => {
         SliderPanelMockComponent,
         MockComponent(SavedOverlaysComponent)
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceMock }
+      ],
     }).compileComponents();
   });
 
@@ -71,7 +83,7 @@ describe('DrawingCompareSidePanelComponent', () => {
     it('should show the saved overlays list if there are overlays saved', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      component.savedOverlays = [{id: "123", name: "Test1", useAsBackground: true}];
+      component.savedOverlays = [{id: "123", name: "Test1"} as DrawingOverlay];
       component.isOpen = true;
       
       fixture.detectChanges();
@@ -109,7 +121,7 @@ describe('DrawingCompareSidePanelComponent', () => {
     it('should not show the Infographic if there are overlays saved', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      component.savedOverlays = [{id: "123", name: "Test1", useAsBackground: true}];
+      component.savedOverlays = [{id: "123", name: "Test1"} as DrawingOverlay];
       component.isOpen = true;
       
       fixture.detectChanges();

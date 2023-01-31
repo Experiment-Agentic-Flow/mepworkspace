@@ -33,8 +33,9 @@ describe('styles Reducer', () => {
         lineColor: '#084a91',
         highlighterColor: '#ffff00',
         transparency: 0,
+        opacity: 1,
       };
-      const allStyles = [defaultStyle, ...mockPayload];
+      const allStyles = [defaultStyle, ...mockPayload].sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
       const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
       const result: StylesState = reducer(initialState, action);
       expect(result).toBeDefined();
@@ -91,6 +92,193 @@ describe('styles Reducer', () => {
       expect(result.styles).not.toEqual(allStyles);
       expect(result.styles).toEqual(withoutDefaultStyle);
     });
+
+    [
+      {
+        transparencyValue: null,
+        expectedOpacity: 1
+      },
+      {
+        transparencyValue: 110,
+        expectedOpacity: 1
+      },
+      {
+        transparencyValue: -50,
+        expectedOpacity: 1
+      },
+      {
+        transparencyValue: 60,
+        expectedOpacity: 0.40
+      },
+    ].forEach((testCase) => {
+      it('should set the correct opacity value', () => {
+        const mockPayload: Style[] = <any>[
+          {
+            id: 'some-id',
+            name: 'Default',
+            pointStyle: CIRCLE_STYLES.circle,
+            linePattern: LinePatternType.Solid,
+            pointSize: 3,
+            strokeWidth: 3,
+            highlighterWidth: 20,
+            pointColor: '#084a91',
+            fillColor: '#084a91',
+            lineColor: '#084a91',
+            highlighterColor: '#ffff00',
+            transparency: testCase.transparencyValue,
+          },
+        ];
+        const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
+        const result: StylesState = reducer(initialState, action);
+        expect(result).toBeDefined();
+        expect(result.styles).toEqual(mockPayload);
+        expect(result.styles[0].opacity).toEqual(testCase.expectedOpacity);
+      });
+    });
+
+    it('should order styles based on the style name', () => {
+      const mockPayload: Style[] = <any>[
+        {
+          id: '132556',
+          name: 'Rank Z',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: 'Rank A',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: null,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: 'Rank B',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+        {
+          id: '132556',
+          name: undefined,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+        },
+      ];
+
+      const defaultStyle: Style = {
+        id: 'default',
+        name: 'Default',
+        pointStyle: CIRCLE_STYLES.circle,
+        linePattern: LinePatternType.Solid,
+        pointSize: 3,
+        strokeWidth: 3,
+        highlighterWidth: 20,
+        pointColor: '#084a91',
+        fillColor: '#084a91',
+        lineColor: '#084a91',
+        highlighterColor: '#ffff00',
+        transparency: 0,
+        opacity: 1,
+      };
+
+      const expectedStyles: Style[] = <any>[
+        defaultStyle,
+        {
+          id: '132556',
+          name: 'Rank A',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: 'Rank B',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: 'Rank Z',
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: null,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+        {
+          id: '132556',
+          name: undefined,
+          pointStyle: '',
+          strokeWidth: 25,
+          highlighterWidth: 8,
+          linePattern: 'Solid',
+          pointSize: 15,
+          lineColor: '',
+          highlighterColor: '',
+          opacity: 1,
+        },
+      ];
+      const action = stylesActions.loadStylesSuccess({ payload: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual(expectedStyles);
+    })
   });
 
   describe('loadStylesError', () => {
@@ -173,6 +361,7 @@ describe('styles Reducer', () => {
   describe('createStyleSuccess', () => {
     it('should set styles payload and isStyleSaving to true', () => {
       const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
+      const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1 };
       const action = stylesActions.createStyleSuccess({ style: mockPayload });
       const result: StylesState = reducer(initialState, action);
 
@@ -180,6 +369,16 @@ describe('styles Reducer', () => {
       expect(result.styles).toEqual([mockPayload]);
       expect(result.popupVisible).toBeFalsy();
       expect(result.isStyleSaving).toBeFalsy();
+    });
+
+    it('should set opacity for new style', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: 'new style', transparency: 20 };
+      const expectedResult: Style = <any>{ id: 132557, name: 'new style', transparency: 20, opacity: 0.80 };
+      const action = stylesActions.createStyleSuccess({ style: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([expectedResult]);
     });
   });
 
@@ -197,6 +396,7 @@ describe('styles Reducer', () => {
   describe('createStyleForNewLayerSuccess', () => {
     it('should set styles payload and isStyleSaving to true, reset layerId and layerName', () => {
       const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
+      const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1 };
       const action = stylesActions.createStyleForNewLayerSuccess({
         style: mockPayload,
         layerId: 'layer-id',
@@ -205,11 +405,25 @@ describe('styles Reducer', () => {
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.styles).toEqual([mockPayload]);
+      expect(result.styles).toEqual([expectedPayload]);
       expect(result.popupVisible).toBeFalsy();
       expect(result.isStyleSaving).toBeFalsy();
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
+    });
+
+    it('should set opacity for new style', () => {
+      const mockPayload: Style = <any>{ id: 132557, name: 'test', transparency: 20 };
+      const expectedResult: Style = <any>{ id: 132557, name: 'test', transparency: 20, opacity: 0.80 };
+      const action = stylesActions.createStyleForNewLayerSuccess({
+        style: mockPayload,
+        layerId: 'layer-id',
+        layerName: 'layer-name',
+      });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([expectedResult]);
     });
   });
 
@@ -267,6 +481,20 @@ describe('styles Reducer', () => {
       expect(result).toBeDefined();
       expect(result.popupVisible).toBeFalsy();
       expect(result.isStyleSaving).toBeFalsy();
+    });
+
+    it('should set opacity when editing style', () => {
+      const state = {
+        styles: [
+          { id: 12345, name: 'style', transparency: 50, opacity: 0.50 },
+        ],
+      };
+      const mockPayload: Style = <any>{ id: 12345, name: 'Test edit',transparency: 70  };
+      const expectedResult: Style = <any>{ id: 12345, name: 'Test edit',transparency: 70, opacity: 0.30 };
+      const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([expectedResult]);
     });
   });
 
