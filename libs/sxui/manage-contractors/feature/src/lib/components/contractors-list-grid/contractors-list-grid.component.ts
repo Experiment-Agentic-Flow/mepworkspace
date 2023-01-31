@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-import { ContractorList, ContractorStatusEnum, DropdownList } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorList, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';

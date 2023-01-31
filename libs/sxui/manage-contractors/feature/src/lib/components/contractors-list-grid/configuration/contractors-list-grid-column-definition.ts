@@ -50,18 +50,7 @@ export class ContractorsListGridColumnDefinition {
       columns : [
         this.status, 
         this.statusDate, 
-        this.priceColumn
-      ]
-    })
-  }
-
-  get actionHeader() {
-    return createColumnOptions({
-      allowResizing: true,
-      allowReordering: false,
-      allowSorting: false,
-      caption: '',
-      columns : [
+        this.priceColumn,
         this.actions
       ]
     })
@@ -75,6 +64,7 @@ export class ContractorsListGridColumnDefinition {
       dataField: 'branch',
       name: 'branch',
       sortOrder: 'asc',
+      sortIndex: 0,
       customCellTemplate: {
         templateName: 'branchTemplate',
         component: ContractorBranchCellTemplateComponent
@@ -88,7 +78,9 @@ export class ContractorsListGridColumnDefinition {
       allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.address`),
       dataField: 'address',
-      name: 'address'
+      name: 'address',
+      sortOrder: 'asc',
+      sortIndex: 1
     });
   }
 
@@ -99,6 +91,8 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.contractorName`),
       dataField: 'contractorName',
       name: 'contractorName',
+      sortOrder: 'asc',
+      sortIndex: 2,
       customCellTemplate : {
         templateName: 'contractorNameTemplate',
         component: ContractorNameCellTemplateComponent
@@ -112,7 +106,9 @@ export class ContractorsListGridColumnDefinition {
       allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.user`),
       dataField: 'user',
-      name: 'user'
+      name: 'user',
+      sortOrder: 'asc',
+      sortIndex: 3
     });
   }
 
@@ -122,7 +118,9 @@ export class ContractorsListGridColumnDefinition {
       allowReordering: false,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.companyAddress`),
       dataField: 'companyAddress',
-      name: 'companyAddress'
+      name: 'companyAddress',
+      sortOrder: 'asc',
+      sortIndex: 4
     });
   }
 
@@ -133,6 +131,8 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
       name: 'status',
+      sortOrder: 'asc',
+      sortIndex: 5,
       minWidth: 180,
       customCellTemplate : {
         templateName: 'statusTemplate',
@@ -148,6 +148,8 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.statusDate`),
       dataField: 'statusDate',
       name: 'statusDate',
+      sortOrder: 'asc',
+      sortIndex: 6,
       minWidth: 150,
       customCellTemplate : {
         templateName: 'statusDateTemplate',
@@ -168,6 +170,8 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.priceColumn`),
       dataField: 'priceColumn',
       name: 'priceColumn',
+      sortOrder: 'asc',
+      sortIndex: 7,
       minWidth: 150,
     });
   }
