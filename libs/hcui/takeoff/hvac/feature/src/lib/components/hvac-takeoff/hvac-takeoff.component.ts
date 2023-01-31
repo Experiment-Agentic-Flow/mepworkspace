@@ -1,6 +1,6 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Inject } from '@angular/core';
 import { take } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '../../application-services/state.service';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
@@ -18,12 +18,17 @@ export class HvacTakeoffComponent implements OnInit {
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade
-  ) {}
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
+    const featureScope = scopes.find((x) => x.scope === 'sharedTakeoffFeature');
+    this.translocoService
+    .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
+    .pipe(take(1))
+    .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
+  }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.hvacContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });

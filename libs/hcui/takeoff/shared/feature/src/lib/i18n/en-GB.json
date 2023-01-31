@@ -1,4 +1,7 @@
 {
+  "takeoff": {
+    "addTakeoffButton": "Takeoff"
+  },
   "takeoffPanel": {
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
