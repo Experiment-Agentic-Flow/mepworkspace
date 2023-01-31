@@ -36,7 +36,8 @@
       <p>Create and manage alerts to receive an email notification for alerts-related activity.</p>
       <hr>
     </div>
-    <app-alerts-report [alert]="selectedItem" *ngIf="!isCreating && selectedItem" [class.invisible]="!showSelectedItem"
+    <app-alerts-report [alert]="selectedItem" [regionFilters]="regions"
+      *ngIf="!isCreating && selectedItem" [class.invisible]="!showSelectedItem"
       (deleteEvent)="deleteAlert()" (editEvent)="editAlert()" (closeEvent)="closeAlert()"></app-alerts-report>
     <div *ngIf="isCreating" class="alert-setup-container">
       <app-alert-setup [alert]="selectedItem" (returnEvent)="disableEditorComponent($event)"></app-alert-setup>
