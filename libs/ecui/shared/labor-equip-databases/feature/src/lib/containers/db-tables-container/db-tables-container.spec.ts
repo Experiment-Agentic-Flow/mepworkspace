@@ -278,8 +278,11 @@ describe(LabEqDatabaseTablesContainer.name, () => {
             name: 'test-item-name',
             code: 'item-code'
         }
+        const updatedItem= item as LabEqRateTableDto;
         component.onRateTableCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqRateTableDto>item);
+        expect(updatedItem.baseRateColumns.length).toBe(2);
+        expect(updatedItem.userRateColumns.length).toBe(3);
     });
 
 
