@@ -20,23 +20,25 @@ export class SymbolPointsManagementComponent implements OnInit {
   ngOnInit() {
     this.selectedSymbolPointIds$ = this.stateService.selectedSymbolPointIds$;
     this.dataSource$ = this.stateService.allSymbolPoints$.pipe(
-      map(
-        (points) =>
-          new DataSource({
-            store: new ArrayStore({
-              key: 'id',
-              data: points,
-            }),
-            sort: this.sortByName(points),
-            paginate: true,
-            pageSize: 100,
-          })
-      )
+      map((points) => {
+        const sortedPoints = this.sortByName(points);
+
+        return new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: sortedPoints,
+          }),
+          sort: this.sortByName(points),
+          paginate: true,
+          pageSize: 100,
+        });
+      })
     );
   }
 
   sortByName(points) {
-    return points.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+    const pointsList = [...points];
+    return pointsList.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
   }
 
   onUpdateSymbolPoints = (IDs: string[]) => this.stateService.updateSelectedSymbolPointIds(IDs);

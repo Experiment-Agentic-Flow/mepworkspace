@@ -26,6 +26,7 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -76,6 +77,7 @@ describe('SharedAnnotationStateService', () => {
     swapDrawings() {},
     drawingNameExists() {},
     setDrawingsListFilterText() {},
+    saveDrawingOverlay() {},
   };
 
   const scalesFacadeStub = {
@@ -749,6 +751,20 @@ describe('SharedAnnotationStateService', () => {
     subject.drawingsListFilterText$.subscribe((text) => {
       expect(text).toEqual(searchText);
       done();
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should call saveDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: "Test Overlay"} as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.saveDrawingOverlay(overlayMock);
+
+      expect(spy).toHaveBeenCalledOnceWith(overlayMock);
     });
   });
 });

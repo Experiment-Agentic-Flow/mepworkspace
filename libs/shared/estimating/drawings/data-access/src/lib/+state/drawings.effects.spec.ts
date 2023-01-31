@@ -18,7 +18,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
@@ -90,6 +90,8 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
+  SaveDrawingOverlay,
+  SaveDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { ExportService } from '../services/export.service';
@@ -1503,6 +1505,35 @@ describe('DrawingsEffects', () => {
         hot('a', {
           a: new PreviousDrawingSuccess('drawing-3'),
         })
+      );
+    });
+  });
+
+  describe('saveDrawingOverlay$', () => {
+    it('should call saveDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const saveSpy = spyOn(drawingService, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: new SaveDrawingOverlay(mockOverlay) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.saveDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith(mockOverlay);
+      expect(subject.saveDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a SaveDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const expected = 'error saving drawing scales';
+      drawingService.saveDrawingOverlay = () => throwError(expected);
+
+      actions$ = hot('a', { a: new SaveDrawingOverlay(mockOverlay) });
+
+      expect(subject.saveDrawingOverlay$).toBeObservable(
+        hot('a', { a: new SaveDrawingOverlayError(expected) })
       );
     });
   });
