@@ -294,7 +294,9 @@
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
-    "drawingExportSuccess": "The drawing has been successfully downloaded."
+    "drawingExportSuccess": "The drawing has been successfully downloaded.",
+    "saveDrawingOverlaySuccess": "Overlay was successfully saved",
+    "saveDrawingOverlayError": "Overlay was not saved"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
