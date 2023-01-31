@@ -18,7 +18,7 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   activeTakeoff: ActiveTakeoff;
   
-  private unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject();
 
   get description() {
     return this.activeTakeoff.description;
