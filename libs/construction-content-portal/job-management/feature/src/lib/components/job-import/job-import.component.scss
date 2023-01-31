@@ -1,8 +1,10 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 .create-job-container {
   height: 100%;
 
-  &__zone {
-    background: white;
+  &-zone {
+    background: $col_white;
     width: 600px;
     margin: 0 auto;
   }
@@ -14,7 +16,7 @@
     font-size: 12px;
     line-height: 15px;
     letter-spacing: 0.005em;
-    color: #464B52;
+    color: $col_gray_14;
   }
 
   .select-mfr{
@@ -25,7 +27,7 @@
     font-size: 20px;
     width: 600px;
     height: 200px;
-    border: 2px dashed #6A6E79;
+    border: 2px dashed $col_gray_16;
     position: relative;
     text-align: center;
     margin: 20px auto;
@@ -36,18 +38,18 @@
         left: 50%;
         transform: translate(-50%, -50%);
       input{
-        height: 25px;
+        height: 40px;
         width: 120px;
         position: absolute;
         opacity: 0;
         z-index: 2;
         top: 41px;
         left: 126px;
-        cursor: pointer;
+        cursor: pointer !important;
         margin-left: 88px;
       }
       label{
-        color: blue;
+        color: $col_blue;
         border-radius: 5px;
         font-size: 20px;
       }
@@ -62,7 +64,7 @@
   }
 
   .file-info{
-    border: 1px solid #F1F1F6;
+    border: 1px solid $col_gray_17;
     &-name{
       width: 50%;
       height: 16px;
@@ -73,7 +75,7 @@
       font-size: 14px;
       line-height: 16px;
       letter-spacing: 0.15px;
-      color: #464B52;
+      color: $col_gray_14;
     }
     &-icon{
       width: 50%;
@@ -83,11 +85,12 @@
       flex-direction: row-reverse;
       .fa-times{
         margin-top: -5px;
-        color: #6A6976;
+        color: $col_gray_8;
+        cursor: pointer;
       }
     }
     .fa-check-circle{
-      color: #1E8A44;
+      color: $col_green_2;
       font-size: 26px;
       margin-right: 10px;
       margin-top: -5px;
@@ -106,17 +109,17 @@
         margin-left: 20px;
     }
     .btn-outline-primary{
-      background: #E2E2E7;
+      background: $col_gray_1;
     }
   }
 
   .row-column-excel{
     display: flex;
     margin-top: 20px;
-    &__row{
+    &-row{
       width: 48%;
     }
-    &__column{
+    &-column{
       width: 48%;
       margin-left: 24px;
     }
@@ -125,10 +128,10 @@
   .row-column-txt{
     display: flex;
     margin-top: 20px;
-    &__row{
+    &-row{
       width: 48%;
     }
-    &__column{
+    &-column{
       width: 48%;
       margin-left: 24px;
     }
@@ -137,22 +140,22 @@
   .row-column-csv{
     display: flex;
     margin-top: 20px;
-    &__row{
+    &-row{
       width: 48%;
     }
-    &__column{
+    &-column{
       width: 48%;
       margin-left: 24px;
     }
   }
 
   .additional-details{
-    &__row1, &__row2{
+    &-row1, &-row2{
       display: flex;
-      &__d1{
+      &-d1{
         width: 48%;
       }
-      &__d2{
+      &-d2{
         width: 48%;
         margin-left: 24px;
       }
@@ -162,8 +165,8 @@
   .error {
     padding: 10px;
     width: 100%;
-    color: white;
-    background-color: red;
+    color: $col_white;
+    background-color: $col_red;
   }
 
   button{
@@ -171,13 +174,13 @@
   }
 
   .modus-icons{
-    color: #6A6E79;
+    color: $col_gray_16;
     font-size: 40px;
   }
 
   .fa-check, .fa-times{
     font-size: 22px;
-    color: #252A2E;
+    color: $col_gray_13;
   }
 
 }
