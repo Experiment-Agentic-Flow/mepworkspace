@@ -114,7 +114,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   public get catalogsSelected() {
     if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
-      return 'all';
+      return 'All';
     }
     else{
       return this.alertForm.value.catalogNumbers.length;
@@ -218,7 +218,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       end: new FormControl(this.alert.dataEndDate),
       selectedAds: new FormControl((this.alert.ads !== undefined && this.alert.ads !== null)
        ? this.alert.ads : []),
-      companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
       catalogNumbers: new FormControl([]),
       states: new FormControl([]),
       counties: new FormControl([]),
@@ -993,12 +992,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     this.largeSelectAll = false;
     this.catalogNumberSelect = this.hideCatalogs;
     this.loadInitialCatalogBuffer();
-  }
-
-  selectAllCompanies() {
-    this.alertForm.patchValue({
-      companies: this.companySelect
-    });
   }
 
   /**
