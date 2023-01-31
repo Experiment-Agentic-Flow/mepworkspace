@@ -19,7 +19,8 @@ export interface ManageContractorsPartialState {
 export const initialManageContractorsState: ManageContractorsState = {
   // set initial required properties
   loaded: false,
-  assignPopupVisible: false
+  assignPopupVisible: false,
+  uploadPopupVisible: false
 };
 
 const reducer = createReducer(
