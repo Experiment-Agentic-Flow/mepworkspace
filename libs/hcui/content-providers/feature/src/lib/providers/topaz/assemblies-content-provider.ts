@@ -29,7 +29,6 @@ export class AssembliesContentProvider implements ContentProvider {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
-
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
     private translocoService: TranslocoService,
     private stateService: StateService

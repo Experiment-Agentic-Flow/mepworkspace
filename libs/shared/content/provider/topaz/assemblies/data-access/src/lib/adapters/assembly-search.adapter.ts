@@ -89,14 +89,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
-      },
-      // {
-      //   filterKey: 'subGroup',
-      //   filterHeading: 'Subgroup',
-      //   filterValue: undefined,
-      //   id: Guid.create().toString(),
-      //   hasChildren: true,
-      // },
+      }
     ];
     return of(drilldownFilters);
   }
