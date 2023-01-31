@@ -74,7 +74,7 @@ export interface IFeatureToggle {
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
-  DEV_TruEst_LC_DiffLevelsStyles: boolean;
+  TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -163,7 +163,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
-  DEV_TruEst_LC_DiffLevelsStyles: boolean;
+  TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -252,5 +252,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
   TruEst_DEV_RefactorTakeoff: false,
-  DEV_TruEst_LC_DiffLevelsStyles: false,
+  TruEst_LC_DEV_DiffLevelsStyles: false,
 };
