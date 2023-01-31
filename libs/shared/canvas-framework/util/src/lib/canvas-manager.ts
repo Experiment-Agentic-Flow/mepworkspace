@@ -1825,6 +1825,10 @@ export class CanvasManager {
     if (anno) this.deleteAnnotation(anno, true);
   }
 
+  nextOnDrawingCompare(){
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
+  }
+
   cancelRun(isExternal: boolean) {
     CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
