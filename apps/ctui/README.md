@@ -4,7 +4,7 @@
 ## Workbench addresses Contractor Challenges
 
 
-![why workbench](../../apps/ctui/assets/why-workbench.png)
+![why workbench](../../apps/ctui/assets/why-workbench.png?at=refs%2Fheads%2Ffeature%2FHON-19962)
 
 # Workbench
 
@@ -14,7 +14,7 @@
 
 ## 2023.Q1
 
-[![2023.Q1](../../apps/ctui/assets/2023.q1-demo.png)](https://drive.google.com/file/d/1Qw9ZYOoEhVEERiOYWOWS6GQlrxTp-kR3/view?usp=share_link)
+[![2023.Q1](../../apps/ctui/assets/2023.q1-demo.png?at=refs%2Fheads%2Ffeature%2FHON-19962)](https://drive.google.com/file/d/1Qw9ZYOoEhVEERiOYWOWS6GQlrxTp-kR3/view?usp=share_link)
 
 # Architecture
 
