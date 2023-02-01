@@ -32,5 +32,17 @@
       "cancel": "Cancel",
       "uploadJob": "Upload Job",
       "fileNotSupported": "File not supported"
+    },
+    "addNewManufacturer": {
+      "create": "Create New Manufacturer",
+      "manufacturerName": "Manufacturer Name",
+      "url": "URL",
+      "address": "Address",
+      "zip": "Zip Code",
+      "city": "City",
+      "state": "State",
+      "parentMfr": "Parent Manufacturer",
+      "cancel": "Cancel",
+      "submit": "Submit for Approval"
     }
 }
