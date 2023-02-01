@@ -115,7 +115,7 @@ describe('DistributorManagementService', () => {
       const errors = [];
       distributorManagementService.getMyDistributors().subscribe({
         error: (result) => {
-          errors.push(result);  
+          errors.push(result);
         },
       });
 
@@ -154,6 +154,40 @@ describe('DistributorManagementService', () => {
       expect(errors.length).toEqual(1);
     }));
   });
+
+  // describe('Get Distributors', () => {
+  //   it('should return paginated distributors', () => {
+  //     const dummyDistributors: Paginated<MyDistributor> = <any>{
+  //       items: [
+  //         {
+  //           distributorId: '1',
+  //           name: 'Distributor one',
+  //         },
+  //         {
+  //           distributorId: '2',
+  //           name: 'Distributor two',
+  //         },
+  //       ],
+  //       pageNumber: 1,
+  //       pageSize: 1
+  //     };
+
+  //     const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+  //     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+  //     let emits = {} as any;
+  //     distributorManagementService.getDistributors().subscribe((data) => {
+  //       emits = data;
+  //     });
+
+  //     const req = httpTestingController.expectOne(uri + '/v3/relationships?PageNumber=1&PageSize=100');
+  //     req.flush(dummyDistributors);
+  //     expect(emits.length).toBe(2);
+  //     expect(emits).toEqual(dummyDistributors.items);
+  //     httpTestingController.verify();
+
+  //   })
+  // })
 
   describe('Search Distributors', () => {
     const searchUri = uri + '/v3/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
