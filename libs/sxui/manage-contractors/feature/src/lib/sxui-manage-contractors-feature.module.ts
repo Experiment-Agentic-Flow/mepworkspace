@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ContractorsListGridComponent } from './components/contractors-list-grid/contractors-list-grid.component';
 import { Route, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxAccordionModule, DxCheckBoxModule, DxDrawerModule, DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { DxAccordionModule, DxCheckBoxModule, DxDrawerModule, DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxButtonModule, DxListModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -18,6 +18,8 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ContractorStatusDateCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-status-date-cell-template.component';
 import { RelationshipDetailsComponent } from './containers/relationship-details/relationship-details.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { AssignPointOfContactComponent } from './components/assign-point-of-contact/assign-point-of-contact.component';
+import { DxTagBoxModule } from 'devextreme-angular/ui/tag-box';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -45,7 +47,13 @@ export const manageContractorsFeatureRoutes: Route[] = [
     DxScrollViewModule,
     DxTemplateModule,
     SharedUserInterfaceMepChipsModule,
-    DxPopupModule
+    DxPopupModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxDropDownBoxModule,
+    DxButtonModule,
+    DxListModule,
+    DxTagBoxModule
   ],
   declarations: [
     ContractorsListGridComponent,
@@ -55,6 +63,7 @@ export const manageContractorsFeatureRoutes: Route[] = [
     ContractorActionsCellTemplateComponent,
     ContractorStatusDateCellTemplateComponent,
     RelationshipDetailsComponent,
+    AssignPointOfContactComponent
   ],
   providers: [
     {
@@ -64,4 +73,4 @@ export const manageContractorsFeatureRoutes: Route[] = [
     },
   ],
 })
-export class SxuiManageContractorsFeatureModule {}
+export class SxuiManageContractorsFeatureModule { }
