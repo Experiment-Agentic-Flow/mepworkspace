@@ -152,7 +152,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     if (this.tradesOrPieces && this.crewOrFleet) {
       this.crewCodeLogic.value = this.crewOrFleet.code;
       this.crewNameLogic.value = this.crewOrFleet.name;
-      this.crewOrFleet.crewMembers.forEach(member => {
+      this.crewOrFleet?.crewMembers.forEach(member => {
         const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces);
         this.memberRows.push(memberRow);
       });

@@ -1984,7 +1984,8 @@
       },
       "tradeList": {
         "itemCaption": "Trades",
-        "panelTitle": "Trades"
+        "panelTitle": "Trades",
+        "selectTradesPlaceholder": "Select the trades you would like to include in this crew"
       },
       "pieceList": {
         "itemCaption": "Equipment",

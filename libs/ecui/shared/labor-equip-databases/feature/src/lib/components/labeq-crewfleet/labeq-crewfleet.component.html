@@ -51,7 +51,7 @@
               [moreMenuItems]="moreMenuItems" (onMoreMenuItem)="invokeCommandOnRow($event)"
               [moreMenuAsToolbarButtons]="true" [border]="true" [notDraggable]="true" [selectedRow]="selectedRow"
               [validateInputField]="validateInputField" [notSortable]="true" [findState]="findState"
-              (newEntryEvent)="createLabEqItemRow()" (rowClick)="onRowClick($event)"
+              (rowClick)="onRowClick($event)"
               (rowDoubleClick)="onRowDoubleClick($event)" (nonRowClick)="onNonRowClick()"
               (textEditChanged)="onTextEditChanged($event)" buttonType="None"></twineworkspace-table>
           </div>

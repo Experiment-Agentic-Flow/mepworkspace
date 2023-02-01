@@ -1967,7 +1967,8 @@
       }, 
       "tradeList": {
         "itemCaption": "nl - Trades",
-        "panelTitle": "nl - Trades"
+        "panelTitle": "nl - Trades",
+        "selectTradesPlaceholder": "nl - Select the trades you would like to include in this crew"
       }, 
       "pieceList": {
         "itemCaption": "nl - Equipment",
