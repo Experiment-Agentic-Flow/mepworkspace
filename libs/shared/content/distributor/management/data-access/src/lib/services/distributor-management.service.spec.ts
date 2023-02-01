@@ -115,7 +115,7 @@ describe('DistributorManagementService', () => {
       const errors = [];
       distributorManagementService.getMyDistributors().subscribe({
         error: (result) => {
-          errors.push(result);
+          errors.push(result);  
         },
       });
 

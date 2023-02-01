@@ -1,6 +1,7 @@
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
+  DrawingOverlay,
   Legend,
   Page,
   TransformMatrix,
@@ -125,6 +126,10 @@ export enum DrawingsActionTypes {
   DownloadActiveDrawingError = '[Drawings] Download Drawing With Annotations Error',
 
   SetDrawingsListFilterText = '[Drawings] Set Drawing List Filter Text',
+
+  SaveDrawingOverlay = '[Drawings] Save Drawing Overlay',
+  SaveDrawingOverlaySuccess = '[Drawings] Save Drawing Overlay Success',
+  SaveDrawingOverlayError = '[Drawings] Save Drawing Overlay Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -570,6 +575,21 @@ export class SetDrawingsListFilterText implements Action {
   constructor(public text: string) {}
 }
 
+export class SaveDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.SaveDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class SaveDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.SaveDrawingOverlaySuccess;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class SaveDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.SaveDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -659,7 +679,10 @@ export type DrawingsAction =
   | DownloadDrawingWithAnnotations
   | DownloadDrawingWithAnnotationsSuccess
   | DownloadDrawingWithAnnotationsError
-  | SetDrawingsListFilterText;
+  | SetDrawingsListFilterText
+  | SaveDrawingOverlay
+  | SaveDrawingOverlaySuccess
+  | SaveDrawingOverlayError;
 
 export const fromDrawingsActions = {
   LoadDrawings,

@@ -91,7 +91,7 @@ describe('SettingsManagementComponent', () => {
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), DevextremeTestDoublesModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DevextremeTestDoublesModule],
       declarations: [
         SettingsManagementComponent,
         MockUserSettingsManagementComponent,

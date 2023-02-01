@@ -153,10 +153,22 @@
     font-weight: $font-weight-semi-bold;
     color: $col_gray_13;
   }
-  .close-icon{
+  .close-icon {
     cursor: pointer;
   }
-  .side-drawer-header{
-    padding: 12px 16px
+  .side-drawer-header {
+    padding: 12px 16px;
   }
+}
+
+.fx-flex-15 {
+  @include fx-flex-width(15%);
+}
+
+.fx-flex-85 {
+  @include fx-flex-width(85%);
+}
+
+.margin-right-13 {
+  margin-right: 13px;
 }

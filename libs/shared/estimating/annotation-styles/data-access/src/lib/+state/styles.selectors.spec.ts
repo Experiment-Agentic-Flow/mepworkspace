@@ -56,6 +56,23 @@ describe('Styles Selectors', () => {
         styles: {
           ...initialState,
           styles: [
+            defaultStyle,
+            {
+              id: '1',
+              name: 'test',
+              pointStyle: CIRCLE_STYLES.circle,
+              strokeWidth: 12,
+              highlighterWidth: 23,
+              linePattern: LinePatternType.Dashed,
+              pointSize: 11,
+              lineColor: '134',
+              highlighterColor: '213',
+              pointText: 'text',
+              transparency: 23,
+              pointColor: '124',
+              fillColor: '123',
+              opacity: 0.77,
+            },
             {
               id: '0',
               name: '',
@@ -72,7 +89,6 @@ describe('Styles Selectors', () => {
               fillColor: '123',
               opacity: 0.77,
             },
-            ...mockStyles,
             {
               id: '2',
               name: '',
