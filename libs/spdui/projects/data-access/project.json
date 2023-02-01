@@ -6,10 +6,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/spdui/projects/data-access/**/*.ts",
-          "libs/spdui/projects/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/spdui/projects/data-access/**/*.ts", "libs/spdui/projects/data-access/**/*.html"]
       }
     },
     "test": {
