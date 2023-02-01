@@ -40,7 +40,7 @@ import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;

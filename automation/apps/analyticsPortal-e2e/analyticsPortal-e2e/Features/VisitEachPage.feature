@@ -13,8 +13,8 @@ Scenario: Visit each CA page : Manufacturer user
   Then Assert all expected pages are displayed
 
     Examples:
-		| UserRole         | 
-		| Manufacturer     |
+		| UserRole            |
+    | Manufacturer        |
 
 
   Scenario: Visit each CA page : Contractor user
@@ -38,5 +38,5 @@ Scenario: Visit each CA page : Manufacturer user
   Then Assert all expected pages are displayed
 
     Examples:
-		| UserRole     | 
-		| Internal     |
+		| UserRole      | 
+		| InternalUser  |

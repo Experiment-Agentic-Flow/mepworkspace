@@ -1,0 +1,171 @@
+{
+  "sourceRoot": "apps/spdui/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/spdui",
+        "index": "apps/spdui/src/index/index.default.html",
+        "main": "apps/spdui/src/main.ts",
+        "polyfills": "apps/spdui/src/polyfills.ts",
+        "tsConfig": "apps/spdui/tsconfig.app.json",
+        "assets": [
+          "apps/spdui/src/favicon.ico",
+          "apps/spdui/src/assets",
+          "apps/spdui/src/index",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/spdui/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/spdui/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/spdui/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/spdui/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/spdui/src/environments/environment.ts",
+              "with": "apps/spdui/src/environments/environment.prod.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/spdui/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "spdui:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "spdui:build:dev"
+        },
+        "stg": {
+          "browserTarget": "spdui:build:stg"
+        },
+        "prod": {
+          "browserTarget": "spdui:build:prod"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "spdui:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/spdui/src/test.ts",
+        "polyfills": "apps/spdui/src/polyfills.ts",
+        "tsConfig": "apps/spdui/tsconfig.spec.json",
+        "karmaConfig": "apps/spdui/karma.conf.js",
+        "styles": [],
+        "scripts": [],
+        "assets": ["apps/spdui/src/favicon.ico", "apps/spdui/src/assets"]
+      },
+      "outputs": ["testreports/spdui"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/spdui/**/*.ts", "apps/spdui/**/*.html"]
+      }
+    }
+  },
+  "tags": []
+}

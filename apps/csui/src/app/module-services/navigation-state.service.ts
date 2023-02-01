@@ -1,0 +1,33 @@
+import { Injectable } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { StateService } from '@hcworkspace/shared/application/navigation/feature';
+import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { Observable, of } from 'rxjs';
+
+@Injectable({ providedIn: 'root' })
+export class NavigationStateService implements StateService {
+  isAuthenticated$: Observable<boolean>;
+  canSignOut$: Observable<boolean>;
+  userName$: Observable<string>;
+  companyName$: Observable<string>;
+  showMyTrimbleAccountMenuLink$: Observable<boolean>;
+  myTrimbleAccountURI$: Observable<string>;
+  menuOptions$: Observable<MenuOptions>;
+  headerText$: Observable<string>;
+  featureDevBreadcrumbs$: Observable<boolean>;
+
+  constructor(private readonly mepAuthenticationFacade: MepAuthenticateFacade) {
+    this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.userName$ = this.mepAuthenticationFacade.userName$;
+
+    this.headerText$ = of();
+  }
+
+  logout() {
+    // We don't have the logout functionality, but we still need "Navigation" and have to implement this method
+  }
+
+  getHeaderIcon() {
+    return null;
+  }
+}
