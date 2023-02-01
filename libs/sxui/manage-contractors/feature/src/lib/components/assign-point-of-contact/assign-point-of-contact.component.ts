@@ -3,7 +3,8 @@ import { OnInit } from '@angular/core';
 import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
 import { ContractorList } from '../../../../../model/src/lib/models/contractors-list.model';
 import mockData from './../../assets/json/mockdata.json';
-
+import { Observable} from 'rxjs';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
   templateUrl: './assign-point-of-contact.component.html',
@@ -13,19 +14,19 @@ export class AssignPointOfContactComponent implements OnInit {
   statusList = ContractorStatusEnum;
   selectedStatus = 'Approved';
   contractors: ContractorList[] = mockData.contractorsMockData;
+  assignPopupData$: Observable<ContractorList>;
   users = [];
 
-  constructor() {
-    console.log(this.contractors)
+  constructor(private manageContractorsFacade: ManageContractorsFacade) {
     this.users = this.contractors[3].users;
     this.users.forEach((user, index) => {
       user['id'] = index + 1;
       user['imageSrc'] = '/assets/images/profile.svg'
     })
-    console.log(this.users)
   };
 
   ngOnInit() {
+    this.assignPopupData$ = this.manageContractorsFacade.assignPopupData$;
   };
 
 }

@@ -1,16 +1,16 @@
-<div id="point-of-contact-div">
+<div id="point-of-contact-div" *ngIf="assignPopupData$ | async as data">
     <div class="fx-layout-column">
         <div class="fx-layout-row">
             <div class="fx-flex">
                 <div class="details-wrapper margin-right-10">
                     <label class="contact-detail-label">My Company Branch</label>
-                    <div class="contact-detail-value">Innominds Distributor1</div>
+                    <div class="contact-detail-value">{{data.branch}}</div>
                 </div>
             </div>
             <div class="fx-flex fx-layout-align-start">
                 <div class="details-wrapper">
                     <label class="contact-detail-label">Contractor</label>
-                    <div class="contact-detail-value">Innominds Contractors1</div>
+                    <div class="contact-detail-value">{{data.contractorName}}</div>
                 </div>
             </div>
         </div>
@@ -20,11 +20,11 @@
                     <label class="contact-detail-label">Status</label>
                     <div class="contact-detail-value status-wrapper">
                         <ng-select [searchable]="false" [clearable]="false" [ngModelOptions]="{ standalone: true }"
-                            [(ngModel)]="selectedStatus" [ngClass]="{
-                                rejected: selectedStatus === 'Rejected',
-                                approved: selectedStatus === 'Approved',
-                                pending: selectedStatus === 'Pending',
-                                pricefile: selectedStatus === 'Need Price File'
+                            [(ngModel)]="data.status" [ngClass]="{
+                                rejected: data.status === 'Rejected',
+                                approved: data.status === 'Approved',
+                                pending: data.status === 'Pending',
+                                pricefile: data.status === 'Need Price File'
                               }">
                             <ng-option *ngFor="let enum of statusList | keyvalue" [value]="enum.value">{{ enum.value
                                 }}</ng-option>
@@ -35,7 +35,7 @@
             <div class="fx-flex fx-layout-align-start">
                 <div class="details-wrapper">
                     <label class="contact-detail-label">Status Date</label>
-                    <div class="contact-detail-value">31 Jan 2023</div>
+                    <div class="contact-detail-value">{{data.statusDate | translocoDate}}</div>
                 </div>
             </div>
         </div>

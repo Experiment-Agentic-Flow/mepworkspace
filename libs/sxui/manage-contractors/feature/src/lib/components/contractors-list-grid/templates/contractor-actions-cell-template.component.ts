@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
   selector: 'mep-contractor-actions-cell-template',
   template: `
@@ -15,7 +15,7 @@ import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
         <a><img src="/assets/images/edit.svg" /></a>
       </div>
       <div class="icon-wrapper">
-        <a id="assign{{ cell.rowIndex }}" (click)="onAssignClick()"><img src="/assets/images/assign.svg" /></a>
+        <a id="assign{{ cell.rowIndex }}" (click)="onAssignClick(cell.data)"><img src="/assets/images/assign.svg" /></a>
         <dx-tooltip target="#assign{{ cell.rowIndex }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('pointofContact') }}</p>
@@ -32,9 +32,10 @@ import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) {}
 
-  onAssignClick() {
+  onAssignClick(data: ContractorList) {
     const assignPopupRequest: AssignPopupRequest = {
-      flag: true
+      flag: true,
+      data
     };
     this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
