@@ -22,7 +22,6 @@ import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ConversationViewModel } from '../../../src/app/models/conversation-view-model';
-import { NotificationViewModel } from '../../../src/app/models/notification-view-model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { CustomerModel } from '../../app/models/customer-model';
 import { CustomerRole } from '../../app/models/customer-role';
@@ -40,7 +39,6 @@ export class MockStateService {
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
-  public readonly notifications$: Observable<NotificationViewModel[]>;
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
@@ -62,7 +60,6 @@ export class MockStateService {
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
-  private readonly subjectNotifications = new BehaviorSubject<NotificationViewModel[]>([]);
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
@@ -78,7 +75,6 @@ export class MockStateService {
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
-    this.notifications$ = this.subjectNotifications.asObservable();
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
@@ -131,16 +127,8 @@ export class MockStateService {
     return this.subjectAlerts.getValue();
   }
 
-  public get notifications(): NotificationViewModel[] {
-    return this.subjectNotifications.getValue();
-  }
-
   public get tokenTimeout(): moment.Moment {
     return this.subjectTokenTimeout.getValue();
-  }
-
-  public get unreadNotificationCount(): number {
-    return this.subjectUnreadNotificationCount.getValue();
   }
 
   public get unreadConversationCount(): number {
@@ -182,13 +170,7 @@ export class MockStateService {
   public updateConversationReadStatus(): void {
   }
 
-  public updateNotificationReadStatus(): void {
-  }
-
   public refreshConversations(): void {
-  }
-
-  public refreshNotifications(): void {
   }
 
   public showModalProgress(): void {

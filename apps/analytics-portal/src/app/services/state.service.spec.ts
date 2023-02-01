@@ -6,16 +6,14 @@ import { ModalModule } from 'ngx-bootstrap/modal';
 import { of } from 'rxjs';
 import { ConversationViewModel } from '../models/conversation-view-model';
 import { CustomerRole } from '../models/customer-role';
-import { NotificationDisplayStatus } from '../models/notification-display-status';
-import { NotificationViewModel } from '../models/notification-view-model';
 import { UserViewModel } from '../models/user-view-model';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { MessageService } from './message.service';
 import { ModalService } from './modal.service';
-import { NotificationService } from './notification.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { MockStorageService } from '../../testing/mocks/mock-storage.service';
+import { NotificationDisplayStatus } from '../models/notification-display-status';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import { MockProvider } from 'ng-mocks';
 import { CustomerService } from './customer.service';
@@ -25,28 +23,6 @@ import { environment } from '../../environments/environment';
 describe('StateService', () => {
   class MockNotificationService { }
   class MockMessageService { }
-
-  const fakeNotifications: NotificationViewModel[] = [{
-    body: 'body1',
-    displaySentDate: '02/11/1973',
-    displayStatus: NotificationDisplayStatus.unread,
-    isRead: false,
-    notificationLogId: 'notificationLogId1',
-    sentDate: '1973-02-11',
-    shortSubject: 'subject1',
-    subject: 'subject1',
-    userNotificationId: 1
-  } as NotificationViewModel, {
-    body: 'body2',
-    displaySentDate: '02/11/1973',
-    displayStatus: NotificationDisplayStatus.read,
-    isRead: true,
-    notificationLogId: 'notificationLogId2',
-    sentDate: '1973-02-11',
-    shortSubject: 'subject2',
-    subject: 'subject2',
-    userNotificationId: 2
-  } as NotificationViewModel];
 
   const fakeConversations: ConversationViewModel[] = [{
     conversationId: 999,
@@ -70,7 +46,6 @@ describe('StateService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ModalService, asClass: MockModalService },
-        { provide: NotificationService, asClass: MockNotificationService },
         { provide: MessageService, asClass: MockMessageService },
         { provide: StorageService, asClass: MockStorageService},
         MockProvider(CustomerService)
@@ -97,15 +72,6 @@ describe('StateService', () => {
     expect(actualValue).toBe(expectedValue);
   });
 
-  it('should update unreadNotificationCount after seeding with refreshNotifications()', () => {
-    const expectedValue = 1;
-    const mock = TestBed.inject(NotificationService);
-    mock.getNotifications = () => of([...fakeNotifications]);
-    service.refreshNotifications();
-    const actualValue = service.unreadNotificationCount;
-    expect(actualValue).toBe(expectedValue);
-  });
-
   it('should update unreadConversationCount after seeding with refreshConversations()', () => {
     const expectedValue = 2;
     const mock = TestBed.inject(MessageService);
@@ -113,24 +79,6 @@ describe('StateService', () => {
     service.refreshConversations();
     const actualValue = service.unreadConversationCount;
     expect(actualValue).toBe(expectedValue);
-  });
-
-  it('should return the expected notifications after seeding with refreshNotifications()', () => {
-    const mock = TestBed.inject(NotificationService);
-    mock.getNotifications = () => of([...fakeNotifications]);
-    service.refreshNotifications();
-
-    for (let i = 0; i < service.notifications.length; i++) {
-      expect(service.notifications[i].body).toBe(fakeNotifications[i].body);
-      expect(service.notifications[i].displaySentDate).toBe(fakeNotifications[i].displaySentDate);
-      expect(service.notifications[i].displayStatus).toBe(fakeNotifications[i].displayStatus);
-      expect(service.notifications[i].isRead).toBe(fakeNotifications[i].isRead);
-      expect(service.notifications[i].notificationLogId).toBe(fakeNotifications[i].notificationLogId);
-      expect(service.notifications[i].sentDate).toBe(fakeNotifications[i].sentDate);
-      expect(service.notifications[i].shortSubject).toBe(fakeNotifications[i].shortSubject);
-      expect(service.notifications[i].subject).toBe(fakeNotifications[i].subject);
-      expect(service.notifications[i].userNotificationId).toBe(fakeNotifications[i].userNotificationId);
-    }
   });
 
   it('should return the expected conversations after seeding with refreshConversations()', () => {
@@ -205,36 +153,6 @@ describe('StateService', () => {
     service.updateConversationReadStatus(conversationId);
 
     const actualOutput = service.conversations.filter(x => x.conversationId === conversationId);
-    expect(actualOutput.length).toEqual(0);
-  });
-
-  it('should mark a notification as read after calling updateNotificationReadStatus', () => {
-    const mock = TestBed.inject(NotificationService);
-    mock.getNotifications = () => of([...fakeNotifications]);
-    service.refreshNotifications();
-
-    const notificationLogId = fakeNotifications[0].notificationLogId;
-    const userNotificationId = fakeNotifications[0].userNotificationId;
-    service.updateNotificationReadStatus(notificationLogId, userNotificationId);
-
-    const actualOutput = service.notifications.filter(x => x.notificationLogId === notificationLogId);
-    expect(actualOutput).toBeTruthy();
-    expect(actualOutput.length).toEqual(1);
-    expect(actualOutput[0].isRead).toEqual(true);
-
-    actualOutput[0].isRead = false;
-  });
-
-  it('should gracefully handle a call to updateNotificationReadStatus with an unknown notificationLogId', () => {
-    const mock = TestBed.inject(NotificationService);
-    mock.getNotifications = () => of([...fakeNotifications]);
-    service.refreshNotifications();
-
-    const notificationLogId = '123456789';
-    const userNotificationId = 123456789;
-    service.updateNotificationReadStatus(notificationLogId, userNotificationId);
-
-    const actualOutput = service.notifications.filter(x => x.notificationLogId === notificationLogId);
     expect(actualOutput.length).toEqual(0);
   });
 

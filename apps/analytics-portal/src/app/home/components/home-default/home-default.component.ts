@@ -24,7 +24,6 @@ import { StateService } from '../../../services/state.service';
 import { TermsOfServiceComponent } from '../../../shared/terms-of-service/terms-of-service.component';
 import { AboutComponent } from '../../components/about/about.component';
 import { ProfileComponent } from '../../../shared/profile/profile.component';
-import { SubscriptionsComponent } from '../../components/subscriptions/subscriptions.component';
 import { environment } from '../../../../environments/environment';
 import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
@@ -80,14 +79,6 @@ export class HomeDefaultComponent implements OnInit, OnDestroy {
     });
 
     this.bsModalRef.content.agreeEvent.subscribe(() => {
-      this.closeModal();
-    });
-  }
-
-  public openModalSubscriptions(): void {
-    this.bsModalRef = this.modalService.show(SubscriptionsComponent, ModalSize.medium);
-
-    this.bsModalRef.content.closeEvent.subscribe(() => {
       this.closeModal();
     });
   }
