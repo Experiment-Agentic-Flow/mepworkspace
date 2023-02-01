@@ -121,14 +121,4 @@ export class JobImportComponent implements OnInit {
   public onAddNewMfrDialogClose(): void {
     this.jobManagamentFacade.handleJobImportDialog(false);
   }
-
-  public onAddNewMfrDialogOpen(){
-    this.jobManagamentFacade.handleAddNewMfrDialog(true);
-  }
-
-  public onAddNewMfrDialogClose() {
-    this.jobManagamentFacade.handleAddNewMfrDialog(false);
-    this.jobManagamentFacade.handleJobImportDialog(false);
-  }
-  
 }
