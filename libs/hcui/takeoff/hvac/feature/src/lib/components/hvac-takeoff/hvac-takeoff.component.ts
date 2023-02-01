@@ -1,5 +1,6 @@
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -31,7 +32,7 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
     private sharedTakeoffFacade: SharedTakeoffFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-    const featureScope = scopes.find((x) => x.scope === 'sharedTakeoffFeature');
+    const featureScope = scopes.find((x) => x.scope === featureScopeName);
     this.translocoService
       .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
       .pipe(take(1))
