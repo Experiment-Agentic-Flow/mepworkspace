@@ -46,7 +46,7 @@
                     <div class="contact-detail-value">
                         <div>
                             <dx-tag-box [showDropDownButton]="true" [multiline]="true" [dataSource]="users"
-                                [searchEnabled]="true" [selectedItems]="[]" #usersList displayExpr="userName"
+                                [searchEnabled]="true" [value]="seletedUsers" #usersList displayExpr="userName"
                                 valueExpr="id" itemTemplate="userItem" placeholder="Type or Select">
                                 <div *dxTemplate="let user of 'userItem'">
                                     <div class="user-item fx-layout-row">
@@ -73,6 +73,7 @@
                             <div class="fx-flex-width-40 fx-layout-align-space-between-center">
                                 <img src="/assets/images/notification.svg" width="12" />
                                 <img src="/assets/images/attachment.svg" width="14" />
+                                <img src="/assets/images/close.svg" width="12" (click)="deleteUser()" />
                             </div>
                         </div>
                     </div>
