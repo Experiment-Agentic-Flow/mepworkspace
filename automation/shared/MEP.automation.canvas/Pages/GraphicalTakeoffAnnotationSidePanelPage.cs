@@ -11,7 +11,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
@@ -34,12 +34,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
+    #endregion
 
     // IWebElement elements
     private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
     private IWebElement IncludeInCheckBox => WebDriver.FindElement(_byIncludeInCheckBox);
 
-    // Methods
+    #region Methods
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
     public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(_byAreaQuantity);
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(_byAdderValueField, "value");
@@ -64,5 +65,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
     public void SendKeysVerticalTakeoffValueField(string verticalValue) => ActionsHelper.ClearAndSendKeys(AdderValueField, verticalValue);
+    #endregion
   }
 }

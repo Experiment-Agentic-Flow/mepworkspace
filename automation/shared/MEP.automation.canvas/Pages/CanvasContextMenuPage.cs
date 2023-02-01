@@ -12,7 +12,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
     private By _byAddersContextMenu = By.Id("toggleAddersMenuItem");
     private By _byAddPointContextMenu = By.Id("addPointMenuItem");
     private By _byAddToRunContextMenu = By.Id("addToRunMenuItem");
@@ -26,8 +26,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPasteContextMenu = By.Id("pasteMenuItem");
     private By _bySplitContextMenu = By.Id("splitMenuItem");
     private By _byUndoContextMenu = By.Id("undoInRunMenuItem");
-    
-    // Methods
+    #endregion
+
+    #region Methods
     public void ClickAddersContextMenu() => ActionsHelper.Click(_byAddersContextMenu);
     public void ClickAddPointContextMenu() => ActionsHelper.Click(_byAddPointContextMenu);
     public void ClickAddToRunContextMenu() => ActionsHelper.Click(_byAddToRunContextMenu);
@@ -41,6 +42,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSplitContextMenu() => ActionsHelper.Click(_bySplitContextMenu);
     public void ClickUndoContextMenu() => ActionsHelper.Click(_byUndoContextMenu);
     public void WaitForVisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsVisible(_byCanvasContextMenu);
-    
+    #endregion
   }
 }

@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _waitHelper = waitHelper;
     }
 
-    // By Elements
+    #region By Locators
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
@@ -39,6 +39,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
+    #endregion
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_byAutoCountSidePanelPrimarySearchName);
@@ -51,18 +52,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IReadOnlyCollection<IWebElement> itemToSelectInRotationOptionDropdown => WebDriver.FindElements(_byItemToSelectInRotationOptionDropdown);
 
     // IWebElement elements
-    private IWebElement NewSearchAutoCountButton => WebDriver.FindElement(_byNewSearchAutoCountButton);
-    private IWebElement RepeatSearchAutoCountButton => WebDriver.FindElement(_byRepeatSearchAutoCountButton);
-    private IWebElement CreateSearchNameAutoCount => WebDriver.FindElement(_byCreateSearchNameAutoCount);
     private IWebElement ConfidenceSlider => WebDriver.FindElement(_byConfidenceSlider);
-    private IWebElement RotationOptions => WebDriver.FindElement(_byRotationOptions);
     private IWebElement CustomRotationEndSlider => WebDriver.FindElement(_byCustomRotationEndSlider);
     private IWebElement CustomRotationStartSlider => WebDriver.FindElement(_byCustomRotationStartSlider);
     private IWebElement IntervalSlider => WebDriver.FindElement(_byIntervalSlider);
-    private IWebElement CreateSearchButtonModalAutoCount => WebDriver.FindElement(_byCreateSearchButtonModalAutoCount);
-    private IWebElement DeleteAutoCountButton => WebDriver.FindElement(_byDeleteAutoCountButton);
 
-    // Methods
+    #region Methods
     public void ClickDeleteAutoCountButton() => ActionsHelper.Click(_byDeleteAutoCountButton);
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(_byNewSearchAutoCountButton);
     public void ClickRepeatSearchSidePanelButton() => ActionsHelper.Click(_byRepeatSearchAutoCountButton);
@@ -125,5 +120,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
       actions.MoveToElement(IntervalSlider, 0, 0).ClickAndHold()
         .MoveToElement(IntervalSlider, intervalSliderValue, 0).Release().Perform();
     }
+    #endregion
   }
 }

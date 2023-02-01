@@ -12,7 +12,7 @@ namespace MEP.automation.drawingCompare.Pages
     {
       _webDriverManager = WebDriverManager;
     }
-    // By Elements
+    #region By Locators
     private By _byCanvasDrawingCompareButton = By.Id("canvasDrawingCompare");
     private By _byCompareToDrawingList = By.CssSelector("[class=\"dx-row dx-data-row dx-row-lines\"]");
     private By _byCopyAllAnnotationsButton = By.Id("copyAllAnnotationsButton");
@@ -21,11 +21,12 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byManualAlignmentButton = By.CssSelector("[class=\"t-button secondary-color manual-align-button\"]");
     private By _byManualAlignmentNextButton = By.CssSelector("[class=\"t-button primary-button\"]");
     private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
-   
+    #endregion
+
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> CompareToDrawingList => WebDriver.FindElements(_byCompareToDrawingList);
 
-    // Methods
+    #region Methods
     public void ClickCanvasDrawingCompareButton() => ActionsHelper.Click(_byCanvasDrawingCompareButton);
     public void ClickCompareToDrawingByIndex(int index) => ActionsHelper.Click(CompareToDrawingList.ElementAt(index));
     public void ClickCopyAllAnnotationsButton() => ActionsHelper.Click(_byCopyAllAnnotationsButton);
@@ -35,5 +36,6 @@ namespace MEP.automation.drawingCompare.Pages
     public void ClickModalCompareDrawingButton() => ActionsHelper.Click(_byModalCompareDrawingButton);
     public void WaitForInvisibilityOfDrawingCompareSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byDrawingCompareSpinner);
     public void WaitForVisibilityOfDrawingCompareSpinner() => WaitHelper.WaitUntilElementIsVisible(_byDrawingCompareSpinner);
+    #endregion
   }
 }

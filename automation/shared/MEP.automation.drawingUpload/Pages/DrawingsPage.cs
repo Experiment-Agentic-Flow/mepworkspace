@@ -18,7 +18,7 @@ namespace MEP.automation.drawingUpload.Pages
       _webDriverManager =  WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
@@ -32,7 +32,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
-
+    #endregion
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(_byAssignedDrawingScale);
@@ -45,11 +45,10 @@ namespace MEP.automation.drawingUpload.Pages
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
 
-
     //IList<IWebElement> elements
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
-    //Methods
+    #region Methods
     public void UploadPdfDrawing(string drawing)
     {
       WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
@@ -80,6 +79,7 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(_byNonActivatedScalesComboBox);
     public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScalesCombobox.Last(), _byScalesCombobox);
     public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
+    #endregion
   }
 }
 
