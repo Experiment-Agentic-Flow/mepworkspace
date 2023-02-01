@@ -13,7 +13,6 @@ namespace analyticsPortal_e2e.Helper
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly TidPage _tidPage;
-    private readonly ModusNavHelper _modusNavHelper;
     private ITestOutputHelper _output;
     private readonly LoginHelper _loginHelper;
 
@@ -25,7 +24,6 @@ namespace analyticsPortal_e2e.Helper
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _tidPage = new TidPage(_webDriverManager);
-      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _output = output;
       _loginHelper = new LoginHelper(_webDriverManager);
     }
@@ -34,6 +32,7 @@ namespace analyticsPortal_e2e.Helper
 
     public void WaitForLoginToFinish()
     {
+      _publicHomePage.WaitForSignInLogoToBeInvisible();
       _uICommonPage.MenuBtnClickableWait();
 
       if (_webDriverManager.WebDriver.Url.Contains("reports"))
