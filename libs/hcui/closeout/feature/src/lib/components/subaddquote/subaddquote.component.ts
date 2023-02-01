@@ -1,9 +1,8 @@
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { NewContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { CloseoutFacade, NewContractPayloadModel, SubContractor, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-subaddquote',
@@ -36,7 +35,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
     private estimatesFacade: HcuiEstimatesFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     //fetch the existing model in state
@@ -60,11 +59,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
 
   addSubContractor() {
     this.subContractorGroupModel.subContractors.push(this.subContractorsSingle);
-    const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(
-      (x) => x.id === this.subContractorGroupModel.id
-    );
-    this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
-    this.contractPayloadModel.estimateId = this.estimateId;
+    this.closeoutFacade.updateSubPayloadState(this.contractPayloadModel, this.subContractorGroupModel, this.estimateId);
 
     //if only one subContractor, we're creating a subContractor
     //and need context to which subcontractorgroup to add

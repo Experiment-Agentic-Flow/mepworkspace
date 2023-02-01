@@ -8,22 +8,21 @@ namespace analyticsPortal_e2e.Pages
     private WebDriverManager _webDriverManager;
     public ContactsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _webDriverManager = webDriverManager;
     }
 
-    //  Elements
+    // Elements
     private By _byLoadingContactsModal = By.CssSelector("div.modal-content > app-spinner");
     private By _byContactsPageDefaultText = By.CssSelector("div.lead-text > span");
     private By _byContactsPageTitleText = By.CssSelector("div > h4");
-    private By _pCardCaption = By.CssSelector("p.card-caption");
+    private By _byPCardCaption = By.CssSelector("p.card-caption");
 
-    private IWebElement ContactsPageTitleText => WebDriver.FindElement(_byContactsPageTitleText);
-    private IWebElement GettingContactInformationModal => WebDriver.FindElement(_pCardCaption);
+    private IWebElement ContactsPageTitleText => WebDriver.FindElement(_byContactsPageTitleText);  
+    private IWebElement GettingContactInformationModal => WebDriver.FindElement(_byPCardCaption);
 
 
     // Methods to access Elements
     public void WaitForGettingContactsModalToBeVisible() => ActionsHelper.IsElementTextPresent(GettingContactInformationModal, "Getting contact information...");
-    public bool WaitForGettingContactsModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingContactsModal, 5000);
+    public bool WaitForGettingContactsModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingContactsModal);
     public bool IsContactsPageDisplayed()
     {
       bool isDisplayed;
