@@ -10,6 +10,7 @@ import {
   UploadRequest,
   Legend,
   StatusType,
+  DrawingOverlay,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -177,5 +178,9 @@ export class DrawingsService {
 
   restoreDrawing(drawingId: string) {
     return this.httpClient.post<boolean>(`${this.drawingsConfig.drawingsURI}/drawing/restore/${drawingId}`, {});
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay) {
+    return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay`, overlay);
   }
 }

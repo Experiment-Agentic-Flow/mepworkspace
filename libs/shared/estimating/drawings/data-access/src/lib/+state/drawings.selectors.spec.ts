@@ -3,7 +3,7 @@ import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-sca
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('Drawings Selectors', () => {
@@ -66,6 +66,7 @@ describe('Drawings Selectors', () => {
         isDrawingSwapError: false,
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
+        drawingOverlayList: [],
       },
       busy: false,
     };
@@ -440,6 +441,16 @@ describe('Drawings Selectors', () => {
       const result = drawingsQuery.getDrawingsListFilterText(storeState);
 
       expect(result).toEqual('searchText');
+    });
+  });
+
+  describe('getDrawingOverlayList', () => {
+    it('should return the drawingOverlayList from state', () => {
+      storeState.drawings.drawingOverlayList = [{ name: "Test"} as DrawingOverlay];
+
+      const result = drawingsQuery.getDrawingOverlayList(storeState);
+
+      expect(result).toEqual([{ name: "Test"} as DrawingOverlay]);
     });
   });
 });

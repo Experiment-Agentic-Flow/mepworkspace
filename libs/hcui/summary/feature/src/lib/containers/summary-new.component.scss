@@ -7,3 +7,7 @@
   background-color: $col_white;
   position: relative;
 }
+
+.hasBreadcrumbs {
+  height: calc(100% - 33px);
+}

@@ -10,7 +10,7 @@ export interface CreateOrderLineViewModel {
   supplierId: string;
   supplierName: string;
   unitPrice: number;
-  uom: number;
+  uomQuantity: number;
   isDigital: boolean;
   costCode: string;
 }

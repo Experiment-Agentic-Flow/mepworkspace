@@ -48,5 +48,8 @@ export const environment: IEnvironment = {
    requestSupplierFromAddress: 'noreply@trimble.com',
    requestSupplierFromName:  'Trade Service',
    requestSupplierToAddress:'suppliertoaddress_local@mailinator.com',
-   requestSupplierToName:'Supplier To Name'
+   requestSupplierToName:'Supplier To Name',
+   features: {
+    showBreadcrumbs: false,
+  }
 };
