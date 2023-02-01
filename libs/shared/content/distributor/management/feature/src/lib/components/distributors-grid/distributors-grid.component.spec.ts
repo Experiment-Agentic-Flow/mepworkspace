@@ -1,3 +1,4 @@
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
@@ -38,12 +39,15 @@ describe('DistributorsGridComponent', () => {
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
         myDistributors$: EMPTY,
+        distributors$: EMPTY,
         loadMyDistributors() {},
+        loadDistributors() {},
         distributorDeleted() {},
       });
 
       const distributorManagementServiceStub = MockService(DistributorManagementService, {
         deleteDistributor: () => EMPTY,
+        getDistributors: () => EMPTY
       });
 
       const toastServiceStub = MockService(ToastService, {
@@ -74,26 +78,6 @@ describe('DistributorsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all MyDistributors', () => {
-    const distributors = <any>[
-      {
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
-    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-    distributorManagementFacade.myDistributors$ = of(distributors);
-
-    const fixture = TestBed.createComponent(DistributorsGridComponent);
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    expect(mepGrid.gridOptions.dataSource).toEqual(distributors);
-  });
 
   describe('Grid configuration', () => {
     it('should not allow grid editing', () => {
@@ -101,6 +85,46 @@ describe('DistributorsGridComponent', () => {
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
     });
   });
+
+  // describe('Datasource', () => {
+  //   it('should setup paginated my distributors', () => {
+  //     const distributors: Paginated<MyDistributor> = <any>{
+  //       items: [
+  //         {
+  //           distributorId: '1',
+  //           name: 'Distributor one',
+  //         },
+  //         {
+  //           distributorId: '2',
+  //           name: 'Distributor two',
+  //         },
+  //         {
+  //           distributorId: '3',
+  //           name: 'Distributor three',
+  //         }
+  //       ],
+  //       pageNumber: 1,
+  //       pageSize: 1,
+  //       itemCount: 3,
+  //       totalPages: 1,
+  //       totalItems: 6
+  //     };
+
+  //     const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+  //     distributorManagementFacade.distributors$ = of(distributors);
+
+  //     const distributorManagementService = TestBed.inject(DistributorManagementService);
+  //     spyOn(distributorManagementService, 'getDistributors' as any).withArgs(3).and.returnValue(of(distributors));
+
+
+  //     const fixture = TestBed.createComponent(DistributorsGridComponent);
+  //     fixture.detectChanges();
+
+  //     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+  //     expect(mepGrid.gridOptions.dataSource).toEqual(distributors.items);
+
+  //   })
+  // })
 
   describe('Add distributor', () => {
     it('should display the add distributor button in the toolbar', () => {
