@@ -1,4 +1,5 @@
 @import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleStyles/colors.scss';
 
 // TODO: Remove this once the layout needs a header
 ::ng-deep .fx-layout-align-start-center {
@@ -40,6 +41,10 @@
   & .summary {
     font-weight: 400;
     letter-spacing: 0.0025em;
+  }
+
+  & .cardholder {
+    display: inline-flex;
   }
 
   & mep-card {
