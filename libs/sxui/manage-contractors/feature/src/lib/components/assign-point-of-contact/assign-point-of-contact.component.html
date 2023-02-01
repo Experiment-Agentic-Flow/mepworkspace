@@ -2,7 +2,7 @@
     <div class="fx-layout-column">
         <div class="fx-layout-row">
             <div class="fx-flex">
-                <div class="details-wrapper">
+                <div class="details-wrapper margin-right-10">
                     <label class="contact-detail-label">My Company Branch</label>
                     <div class="contact-detail-value">Innominds Distributor1</div>
                 </div>
@@ -16,7 +16,7 @@
         </div>
         <div class="fx-layout-row">
             <div class="fx-flex">
-                <div class="details-wrapper">
+                <div class="details-wrapper margin-right-10">
                     <label class="contact-detail-label">Status</label>
                     <div class="contact-detail-value status-wrapper">
                         <ng-select [searchable]="false" [clearable]="false" [ngModelOptions]="{ standalone: true }"
@@ -39,9 +39,9 @@
                 </div>
             </div>
         </div>
-        <div class="fx-layout-row" fxLayoutGap=”10px”>
+        <div class="fx-layout-row">
             <div class="fx-flex">
-                <div class="details-wrapper">
+                <div class="details-wrapper margin-right-10">
                     <label class="contact-detail-label">Select User to Assign</label>
                     <div class="contact-detail-value">
                         <div>
@@ -63,13 +63,14 @@
                                     </div>
                                 </div>
                             </dx-select-box> -->
-                            <dx-tag-box [dataSource]="products" [selectedItems]="[]" #contractorList displayExpr="Name"
-                                valueExpr="ID" itemTemplate="customItem">
-                                <div *dxTemplate="let product of 'customItem'">
-                                    <div class="custom-item">
-                                        <img [src]="product.ImageSrc" />
-                                        <div class="product-name">
-                                            {{ product.Name }}
+                            <dx-tag-box [showDropDownButton]="true" [multiline]="true" [dataSource]="users"
+                                [searchEnabled]="true" [selectedItems]="[]" #usersList displayExpr="userName"
+                                valueExpr="id" itemTemplate="userItem" placeholder="Type or Select">
+                                <div *dxTemplate="let user of 'userItem'">
+                                    <div class="user-item fx-layout-row">
+                                        <img [src]="user.imageSrc" />
+                                        <div class="user-name">
+                                            {{ user.userName }}
                                         </div>
                                     </div>
                                 </div>
@@ -79,13 +80,13 @@
                 </div>
             </div>
             <div class="fx-flex">
-                <div class="details-wrapper">
-                    <div class="username-wrapper fx-flex-85" *ngFor="let user of contractorList.selectedItems">
+                <div class="details-wrapper margin-top-25">
+                    <div class="username-wrapper fx-flex-85" *ngFor="let user of usersList.selectedItems">
                         <div class="fx-layout-row fx-layout-align-space-between-center margin-left-10">
                             <div class="fx-flex-width-40 fx-layout-align-start">
                                 <img src="/assets/images/profile.svg" width="22" />
                             </div>
-                            <div class="fx-flex-username fx-layout-align-start">{{user.Name}}
+                            <div class="fx-flex-username fx-layout-align-start">{{user.userName}}
                             </div>
                             <div class="fx-flex-width-40 fx-layout-align-space-between-center">
                                 <img src="/assets/images/notification.svg" width="12" />
@@ -96,3 +97,5 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
