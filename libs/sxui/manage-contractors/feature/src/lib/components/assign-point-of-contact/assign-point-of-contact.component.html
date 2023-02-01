@@ -1,84 +1,102 @@
 <div id="point-of-contact-div" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
-    <div class="fx-layout-column" *ngIf="assignPopupData$ | async as data">
-        <div class="fx-layout-row">
-            <div class="fx-flex">
-                <div class="details-wrapper margin-right-10">
-                    <label class="contact-detail-label">{{ t('myCompanyBranch') }}</label>
-                    <div class="contact-detail-value">{{data.branch}}</div>
-                </div>
-            </div>
-            <div class="fx-flex fx-layout-align-start">
-                <div class="details-wrapper">
-                    <label class="contact-detail-label">{{ t('contractor') }}</label>
-                    <div class="contact-detail-value">{{data.contractorName}}</div>
-                </div>
-            </div>
+  <div class="fx-layout-column">
+    <div class="fx-layout-row">
+      <div class="fx-flex">
+        <div class="details-wrapper margin-right-10">
+          <label class="contact-detail-label">{{ t('myCompanyBranch') }}</label>
+          <div class="contact-detail-value">{{ assignPopupData.branch }}</div>
         </div>
-        <div class="fx-layout-row">
-            <div class="fx-flex">
-                <div class="details-wrapper margin-right-10">
-                    <label class="contact-detail-label">{{ t('status') }}</label>
-                    <div class="contact-detail-value status-wrapper">
-                        <ng-select [searchable]="false" [clearable]="false" [ngModelOptions]="{ standalone: true }"
-                            [(ngModel)]="data.status" [ngClass]="{
-                                rejected: data.status === 'Rejected',
-                                approved: data.status === 'Approved',
-                                pending: data.status === 'Pending',
-                                pricefile: data.status === 'Need Price File'
-                              }">
-                            <ng-option *ngFor="let enum of statusList | keyvalue" [value]="enum.value">{{ enum.value
-                                }}</ng-option>
-                        </ng-select>
-                    </div>
-                </div>
-            </div>
-            <div class="fx-flex fx-layout-align-start">
-                <div class="details-wrapper">
-                    <label class="contact-detail-label">{{ t('statusDate') }}</label>
-                    <div class="contact-detail-value">{{data.statusDate | translocoDate}}</div>
-                </div>
-            </div>
+      </div>
+      <div class="fx-flex fx-layout-align-start">
+        <div class="details-wrapper">
+          <label class="contact-detail-label">{{ t('contractor') }}</label>
+          <div class="contact-detail-value">{{ assignPopupData.contractorName }}</div>
         </div>
-        <div class="fx-layout-row">
-            <div class="fx-flex">
-                <div class="details-wrapper margin-right-10">
-                    <label class="contact-detail-label">{{ t('userToAssign') }}</label>
-                    <div class="contact-detail-value">
-                        <div>
-                            <dx-tag-box [showDropDownButton]="true" [multiline]="true" [dataSource]="users"
-                                [searchEnabled]="true" [value]="seletedUsers" #usersList displayExpr="userName"
-                                valueExpr="id" itemTemplate="userItem" placeholder="{{ t('typeOrSelect') }}">
-                                <div *dxTemplate="let user of 'userItem'">
-                                    <div class="user-item fx-layout-row">
-                                        <img [src]="user.imageSrc" />
-                                        <div class="user-name">
-                                            {{ user.userName }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </dx-tag-box>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="fx-flex">
-                <div class="details-wrapper margin-top-25">
-                    <div class="username-wrapper fx-flex-85" *ngFor="let user of usersList.selectedItems">
-                        <div class="fx-layout-row fx-layout-align-space-between-center margin-left-10">
-                            <div class="fx-flex-width-40 fx-layout-align-start">
-                                <img src="/assets/images/profile.svg" width="22" />
-                            </div>
-                            <div class="fx-flex-username fx-layout-align-start">{{user.userName}}
-                            </div>
-                            <div class="fx-flex-width-40 fx-layout-align-space-between-center">
-                                <img src="/assets/images/notification.svg" width="12" />
-                                <img src="/assets/images/attachment.svg" width="14" />
-                                <img src="/assets/images/close.svg" width="12" (click)="deleteUser()" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+    <div class="fx-layout-row">
+      <div class="fx-flex">
+        <div class="details-wrapper margin-right-10">
+          <label class="contact-detail-label">{{ t('status') }}</label>
+          <div class="contact-detail-value status-wrapper">
+            <ng-select
+              [searchable]="false"
+              [clearable]="false"
+              [ngModelOptions]="{ standalone: true }"
+              [(ngModel)]="assignPopupData.status"
+              [ngClass]="{
+                rejected: assignPopupData.status === 'Rejected',
+                approved: assignPopupData.status === 'Approved',
+                pending: assignPopupData.status === 'Pending',
+                pricefile: assignPopupData.status === 'Need Price File'
+              }"
+            >
+              <ng-option *ngFor="let enum of statusList | keyvalue" [value]="enum.value">{{ enum.value }}</ng-option>
+            </ng-select>
+          </div>
+        </div>
+      </div>
+      <div class="fx-flex fx-layout-align-start">
+        <div class="details-wrapper">
+          <label class="contact-detail-label">{{ t('statusDate') }}</label>
+          <div class="contact-detail-value">{{ assignPopupData.statusDate | translocoDate }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="fx-layout-row">
+      <div class="fx-flex">
+        <div class="details-wrapper margin-right-10">
+          <label class="contact-detail-label">{{ t('userToAssign') }}</label>
+          <div class="contact-detail-value">
+            <div>
+              <dx-tag-box
+                [showDropDownButton]="true"
+                [multiline]="false"
+                [dataSource]="users"
+                [searchEnabled]="true"
+                [value]="seletedUsers"
+                #usersList
+                displayExpr="userName"
+                valueExpr="id"
+                itemTemplate="userItem"
+                placeholder="{{ t('typeOrSelect') }}"
+              >
+                <div *dxTemplate="let user of 'userItem'">
+                  <div class="user-item fx-layout-row">
+                    <img [src]="user.imageSrc" />
+                    <div class="user-name">
+                      {{ user.userName }}
+                    </div>
+                  </div>
+                </div>
+              </dx-tag-box>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fx-flex">
+        <div class="details-wrapper margin-top-25">
+          <div class="username-wrapper fx-flex-85" *ngFor="let user of usersList.selectedItems">
+            <div class="fx-layout-row fx-layout-align-space-between-center margin-left-10">
+              <div class="fx-flex-width-40 fx-layout-align-start">
+                <img src="/assets/images/profile.svg" width="22" />
+              </div>
+              <div class="fx-flex-username fx-layout-align-start">{{ user.userName }}</div>
+              <div class="fx-flex-width-40 fx-layout-align-space-between-center">
+                <a>
+                  <img src="/assets/images/notification.svg" width="12" />
+                </a>
+                <a>
+                  <img src="/assets/images/attachment.svg" width="14" />
+                </a>
+                <a (click)="deleteUser(user.id)">
+                  <img src="/assets/images/close.svg" width="12" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
