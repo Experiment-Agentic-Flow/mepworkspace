@@ -49,7 +49,7 @@
     [showTitle]="true"
     title="{{ !layer ? t('createLayer') : t('editLayer') }}"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showCloseButton]="true"
     (onHiding)="onCreateLayerCanceled()"
     [visible]="isPopupVisible$ | async"
