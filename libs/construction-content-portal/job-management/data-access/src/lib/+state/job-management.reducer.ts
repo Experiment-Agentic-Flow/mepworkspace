@@ -7,8 +7,8 @@ export interface JobManagementState {
   selectedId?: string | number; // which JobManagement record has been selected
   loaded: boolean; // has the JobManagement list been loaded
   error?: string | null; // last known error (if any)
-  jobImportPopupFlag: boolean;
-  adddNewMfrPopuoFlag: boolean;
+  jobImportDialogFlag: boolean;
+  adddNewMfrDialogFlag: boolean;
 }
 
 export interface JobManagementPartialState {
@@ -17,14 +17,14 @@ export interface JobManagementPartialState {
 
 export const initialJobManagementState: JobManagementState = {
   loaded: false,
-  jobImportPopupFlag: false,
-  adddNewMfrPopuoFlag: false
+  jobImportDialogFlag: false,
+  adddNewMfrDialogFlag: false
 };
 
 const reducer = createReducer(
   initialJobManagementState,
-  on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportPopupFlag: action.flag })),
-  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, adddNewMfrPopuoFlag: action.flag }))
+  on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
+  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, adddNewMfrDialogFlag: action.flag }))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {

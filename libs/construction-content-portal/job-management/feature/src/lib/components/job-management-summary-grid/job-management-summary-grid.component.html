@@ -70,8 +70,8 @@
 <dx-popup
   [position]="'top'"
   [width]="660"
-  [dragEnabled]="false"
   [height]="'auto'"
+  [dragEnabled]="false"
   [maxHeight]="600"
   [showTitle]="true"
   [title]="'Create Job'"
@@ -80,5 +80,20 @@
   >
   <dx-scroll-view width="100%" height="100%">
     <mep-job-import *ngIf="isJobImportDialogVisible$ | async"></mep-job-import>
+  </dx-scroll-view>
+</dx-popup>
+
+<dx-popup
+  [position]="'top'"
+  [width]="400"
+  [height]="'auto'"
+  [dragEnabled]="false"
+  [showTitle]="true"
+  [title]="'Create New Manufacturer'"
+  [visible]="isAddNewMfrDialogVisible$ | async"
+  (onHiding)="onAddNewMfrDialogClose()"
+  >
+  <dx-scroll-view width="100%" height="100%">
+    <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
   </dx-scroll-view>
 </dx-popup>
