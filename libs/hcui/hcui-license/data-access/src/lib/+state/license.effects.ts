@@ -13,9 +13,6 @@ import {
   ValidateLicense,
   LicenseValid,
   ValidationError,
-  RequestTrial,
-  TrialRequestSuccess,
-  TrialRequestError,
   InitialFeatureFlagSuccess,
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
@@ -79,19 +76,6 @@ export class LicenseEffects {
           })
         );
       })
-    )
-  );
-
-  requestTrial$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActionTypes.RequestTrial),
-      map((action: RequestTrial) => action),
-      switchMap(() =>
-        this.restLicenseService.requestTrial().pipe(
-          map(() => new TrialRequestSuccess()),
-          catchError((error) => of(new TrialRequestError(error)))
-        )
-      )
     )
   );
 

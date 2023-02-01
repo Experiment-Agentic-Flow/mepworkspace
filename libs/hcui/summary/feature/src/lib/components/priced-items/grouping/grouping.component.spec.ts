@@ -24,7 +24,7 @@ describe('GroupingComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
-      imports: [FormsModule, NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [GroupingComponent]
     })
       .compileComponents();

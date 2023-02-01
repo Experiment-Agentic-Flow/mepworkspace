@@ -1,5 +1,5 @@
-<div id="landing-container" fxFlexFill>
-  <div id="landingPage" fxFlex fxLayout="row" fxLayoutAlign="none">
+<div id="landing-container" class="fx-flex-fill">
+  <div id="landingPage" class="fx-layout-row fx-flex fx-layout-align-none">
     <div id="projectDetails">
       <mep-project-details
         [projectDetails]="projectDetails"
@@ -7,11 +7,11 @@
       ></mep-project-details>
     </div>
 
-    <div class="cards-container" fxFlex>
-      <div id="featureCards" fxLayout="row wrap" fxLayoutGap="41px grid">
+    <div class="cards-container fx-flex">
+      <div id="featureCards" class="fx-layout-row-wrap fx-layout-gap-margin-41">
         <!-- *ngFor="let num of [1,2,3,4,5,6,7]" > -->
-        <mep-card [cardModel]="bomsCardModel" [route]="'/bomlist'"></mep-card>
-        <mep-card [cardModel]="ordersCardModel" [route]="'orders/orderlist'"></mep-card>
+        <mep-card class="fx-layout-gap-padding-41" [cardModel]="bomsCardModel" [route]="'/bomlist'"></mep-card>
+        <mep-card   class="fx-layout-gap-padding-41" [cardModel]="ordersCardModel" [route]="'orders/orderlist'"></mep-card>
       </div>
     </div>
   </div>

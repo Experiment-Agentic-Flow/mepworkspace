@@ -1,7 +1,7 @@
 [
   {
     // Drawings
-    "singlePageDrawing": "singlePage",
+    "singlePageDrawing": "SinglePage",
     "fourPageDrawing": "4Page"
   }
 ]

@@ -10,13 +10,12 @@
     id="hvacTakeoffPanel"
     [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
     [panelHeight]="panelHeight"
-    [panelTopPosition]="'39px'"
-    [showBusy]="false"    
+    [panelTopPosition]="panelTopPosition"
+    [showBusy]="false"
   >
-      <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
-      <div *mepFormTemplate="let form of 'details'">
-        <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
-      </div>
-   
+    <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
+    <div *mepFormTemplate="let form of 'details'">
+      <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
+    </div>
   </mep-takeoff-panel>
 </div>

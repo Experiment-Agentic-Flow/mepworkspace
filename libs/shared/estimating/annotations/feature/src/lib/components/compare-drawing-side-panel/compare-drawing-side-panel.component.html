@@ -4,7 +4,7 @@
     [canTrapFocus]="false"
     [panelWidth]="382"
     [panelHeight]="'calc(100% - 86px)'"
-    [panelTopPosition]="'39px'"
+    [panelTopPosition]="'102px'"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
@@ -19,7 +19,13 @@
     <ng-template #panelContent>
       <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
 
-      <div id="noSavedOverlays" *ngIf="!savedOverlays">
+      <mep-saved-overlays *ngIf="savedOverlays.length > 0"
+        id="savedOverlaysList"
+        [savedOverlays]="savedOverlays"
+        (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
+      ></mep-saved-overlays>
+
+      <div id="noSavedOverlays" *ngIf="savedOverlays.length < 1">
         <mep-infographic
           id="noSavedOverlaysInfographic"
           [title]="t('noSavedOverlays')"
