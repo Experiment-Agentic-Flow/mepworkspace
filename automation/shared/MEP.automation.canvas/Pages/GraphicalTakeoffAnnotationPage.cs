@@ -12,7 +12,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
     private By _byAnnotationCanvas = By.ClassName("upper-canvas");
     private By _byAreaAnnotationButton = By.Id("canvasToolArea");
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
@@ -29,11 +29,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
+    #endregion
 
     // IWebElement elements
     public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
 
-    // Methods
+    #region Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
     {
       switch (annotationType)
@@ -101,5 +102,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
+    #endregion
   }
 }

@@ -15,7 +15,7 @@ namespace MEP.automation.settings.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
     private By _byConfirmStyleDeletionButton = By.Id("modalSubmit");
     private By _byCreateDefinedStyleButton = By.CssSelector("button:nth-of-type(2)");
     private By _byCreateNewStyleButton = By.XPath("//button[contains(.,'Create Style')]");
@@ -42,6 +42,7 @@ namespace MEP.automation.settings.Pages
     private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
+    #endregion
 
     // IWebElement elements
     private IWebElement HighlighterWidthField => WebDriver.FindElement(_byHighlighterWidth);
@@ -56,7 +57,7 @@ namespace MEP.automation.settings.Pages
     private IReadOnlyCollection<IWebElement> StrokeWidthField => WebDriver.FindElements(_byStrokeWidthField);
     private IReadOnlyCollection<IWebElement> StylesListRow => WebDriver.FindElements(_byStylesListRow);
 
-    // Methods
+    #region Methods
     public void ClickCreateDefinedStyleButton() => ActionsHelper.Click(_byCreateDefinedStyleButton);
     public void ClickCreateNewStyleButton() => ActionsHelper.Click(_byCreateNewStyleButton);
     public void SendKeysHighlighterWidth(string highlighterWidth) => ActionsHelper.ClearAndSendKeys(HighlighterWidthField, highlighterWidth);
@@ -94,5 +95,6 @@ namespace MEP.automation.settings.Pages
     {
       WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
     }
+    #endregion
   }
 }
