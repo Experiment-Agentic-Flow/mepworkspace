@@ -26,6 +26,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
+import { of } from 'rxjs';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -1027,7 +1028,7 @@ describe('MEPGridComponent', () => {
 
       fixture.detectChanges();
       fixture.componentInstance.gridOptions.dataSource = [];
-      fixture.componentInstance.gridOptions.onOptionChanged(<any>{
+      fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
         fullName: 'Other than datasource change',
         value: fixture.componentInstance.gridOptions.dataSource,
       });
@@ -1231,7 +1232,7 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
-        fixture.componentInstance.gridOptions.onOptionChanged(<any>{
+        fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
           value: fixture.componentInstance.gridOptions.dataSource,
         });
@@ -1260,7 +1261,7 @@ describe('MEPGridComponent', () => {
         };
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
-        fixture.componentInstance.gridOptions.onOptionChanged(<any>{
+        fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
           value: fixture.componentInstance.gridOptions.dataSource,
         });
@@ -1466,7 +1467,7 @@ describe('MEPGridComponent', () => {
 
       it('should set the maximum height of the picker based on the current size of the grid when clicking on the column picker button, that takes into account a static toolbar offset of 45px', () => {
         fixture.detectChanges();
-        
+
         const grid = queryDxGrid();
         fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };
 
