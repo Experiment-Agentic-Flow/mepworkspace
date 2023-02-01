@@ -1,15 +1,15 @@
-<div id="point-of-contact-div" *ngIf="assignPopupData$ | async as data">
-    <div class="fx-layout-column">
+<div id="point-of-contact-div" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+    <div class="fx-layout-column" *ngIf="assignPopupData$ | async as data">
         <div class="fx-layout-row">
             <div class="fx-flex">
                 <div class="details-wrapper margin-right-10">
-                    <label class="contact-detail-label">My Company Branch</label>
+                    <label class="contact-detail-label">{{ t('myCompanyBranch') }}</label>
                     <div class="contact-detail-value">{{data.branch}}</div>
                 </div>
             </div>
             <div class="fx-flex fx-layout-align-start">
                 <div class="details-wrapper">
-                    <label class="contact-detail-label">Contractor</label>
+                    <label class="contact-detail-label">{{ t('contractor') }}</label>
                     <div class="contact-detail-value">{{data.contractorName}}</div>
                 </div>
             </div>
@@ -17,7 +17,7 @@
         <div class="fx-layout-row">
             <div class="fx-flex">
                 <div class="details-wrapper margin-right-10">
-                    <label class="contact-detail-label">Status</label>
+                    <label class="contact-detail-label">{{ t('status') }}</label>
                     <div class="contact-detail-value status-wrapper">
                         <ng-select [searchable]="false" [clearable]="false" [ngModelOptions]="{ standalone: true }"
                             [(ngModel)]="data.status" [ngClass]="{
@@ -34,7 +34,7 @@
             </div>
             <div class="fx-flex fx-layout-align-start">
                 <div class="details-wrapper">
-                    <label class="contact-detail-label">Status Date</label>
+                    <label class="contact-detail-label">{{ t('statusDate') }}</label>
                     <div class="contact-detail-value">{{data.statusDate | translocoDate}}</div>
                 </div>
             </div>
@@ -42,12 +42,12 @@
         <div class="fx-layout-row">
             <div class="fx-flex">
                 <div class="details-wrapper margin-right-10">
-                    <label class="contact-detail-label">Select User to Assign</label>
+                    <label class="contact-detail-label">{{ t('userToAssign') }}</label>
                     <div class="contact-detail-value">
                         <div>
                             <dx-tag-box [showDropDownButton]="true" [multiline]="true" [dataSource]="users"
                                 [searchEnabled]="true" [value]="seletedUsers" #usersList displayExpr="userName"
-                                valueExpr="id" itemTemplate="userItem" placeholder="Type or Select">
+                                valueExpr="id" itemTemplate="userItem" placeholder="{{ t('typeOrSelect') }}">
                                 <div *dxTemplate="let user of 'userItem'">
                                     <div class="user-item fx-layout-row">
                                         <img [src]="user.imageSrc" />
