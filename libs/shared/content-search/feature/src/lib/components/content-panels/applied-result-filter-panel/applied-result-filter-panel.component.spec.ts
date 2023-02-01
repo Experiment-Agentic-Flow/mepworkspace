@@ -3,7 +3,6 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import {
   ResultFilterCategory,
   ResultFilterFacade,
-  SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
@@ -37,15 +36,12 @@ describe('AppliedResultFilterPanelComponent', () => {
       selectedFilterCategories$: EMPTY
     });
 
-    const searchFacadeStub = MockService(SearchFacade, {});
-
     TestBed.configureTestingModule({
       declarations: [AppliedResultFilterPanelComponent, ContentHostDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
-        { provide: SearchFacade, useFactory: () => searchFacadeStub },
       ],
     }).compileComponents();
   }));
@@ -110,7 +106,7 @@ describe('AppliedResultFilterPanelComponent', () => {
   });
 
   describe('Applied Result Filter Panel Component Outputs', () => {
-    it('should clear the selected filter and reset to first results page', () => {
+    it('should clear the selected filter', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
@@ -121,23 +117,17 @@ describe('AppliedResultFilterPanelComponent', () => {
       resultFilterFacade.selectedFilterCategories$ = of([
         { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
       ] as ResultFilterCategory[]);
-
-      const searchFacade = TestBed.inject(SearchFacade);
    
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
-
-      const spyUpdatePageNumber = spyOn(searchFacade, 'updatePageNumber');
       const spyFilters = spyOn(resultFilterFacade, 'clearSelectedFilter');
-    
       fixture.detectChanges();
 
       appliedResultFilterComponentMock.filterSelected.emit('1');
 
-      expect(spyUpdatePageNumber).toHaveBeenCalledWith(1,49);
       expect(spyFilters).toHaveBeenCalled;
     });
 
-    it('should clear all the filters and reset to first results page', () => {
+    it('should clear all the filters', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
@@ -149,18 +139,12 @@ describe('AppliedResultFilterPanelComponent', () => {
         { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
       ]);
 
-      const searchFacade = TestBed.inject(SearchFacade);
-
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
-
-      const spyUpdatePageNumber = spyOn(searchFacade, 'updatePageNumber');
       const spy = spyOn(resultFilterFacade, 'clearFiltersApplied');
-
       fixture.detectChanges();
 
       appliedResultFilterComponentMock.clearAllFilters.emit();
 
-      expect(spyUpdatePageNumber).toHaveBeenCalledWith(1,49);
       expect(spy).toHaveBeenCalled;
     });
   });
