@@ -5,7 +5,7 @@ import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
 import { Store } from "@ngrx/store";
 import { of } from "rxjs";
-import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -153,7 +153,11 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.crewsLoaded("123", []);
       expect(component.crew).toBeFalsy();
 
+      const router = TestBed.inject(Router); 
+      const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/equip/crews/test-id' as any);
+
       component.ngOnInit();
+      expect(routeSpy).toHaveBeenCalled();
       component.ngOnDestroy();
 
       component.initData("");
@@ -162,8 +166,15 @@ describe(LabEqCrewContainerComponent.name, () => {
 
       let crew = new LabEqCrewDto();
       crew.id = "123";
+      crew.databaseId = "123"
+      let rateTable = new LabEqRateTableDto();
+      rateTable.id = '1';
+      rateTable.databaseId = '123'
+      rateTable.name = 'rate_table_1'
+      component.allRateTable = [rateTable];
       component.crewsLoaded("123", [crew]);
       expect(component.crew).toBe(crew);
+      expect(component.rateTables).toEqual([rateTable]);
 
     });
 
@@ -178,7 +189,7 @@ describe(LabEqCrewContainerComponent.name, () => {
         component.crew = crew;
 
         const router = TestBed.inject(Router); 
-        const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('labor/crews/test-id' as any);
+        const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/labor/crews/test-id' as any);
         
         const labEqDbsFacade = TestBed.inject(LabEqDbsFacade)
         const spy = spyOnProperty(labEqDbsFacade, 'selectedDb$').and.returnValue(of(selectedDb));

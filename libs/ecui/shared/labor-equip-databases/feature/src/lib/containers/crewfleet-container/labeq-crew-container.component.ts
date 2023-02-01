@@ -54,19 +54,18 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit(): void {
-    this.labEqDbsFacade.allTrades$.pipe(take(1)).subscribe((allTrades) => {
+    this.labEqDbsFacade.allTrades$.pipe(takeUntil(this.unsubscribe)).subscribe((allTrades) => {
       this.allTrades = allTrades;
       this.filterTrades();
     });
 
-    this.labEqDbsFacade.allRateTables$.pipe(take(1)).subscribe((allRateTables) => {
+    this.labEqDbsFacade.allRateTables$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTables) => {
       this.allRateTable = allRateTables;
       this.filterRateTable();
     });
 
-    this.labEqDbsFacade.allRateTableMembers$.pipe(take(1)).subscribe((allRateTableMembers) => {
+    this.labEqDbsFacade.allRateTableMembers$.pipe(takeUntil(this.unsubscribe)).subscribe((allRateTableMembers) => {
       this.allRateTableMembers = allRateTableMembers;
-      // this.filterRateTable();
     });
     
     this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
@@ -83,7 +82,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
         this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
             let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
-            this.database = currentDb;
+            this.database = database;
           }
         });
       }
@@ -162,6 +161,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   rateTableSelected(rateTable) {    
+    //TODO:    
     if(this.allRateTableMembers) {
       this.allRateTableMembers.find(rateTableMember => rateTableMember.databaseId === rateTable)
     }

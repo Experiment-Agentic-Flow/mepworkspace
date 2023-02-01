@@ -1,5 +1,5 @@
-<div style="padding: 0 8px">
-  <div class="ml-2 mb-2"> select the trades you would like to include in this crew</div>
+<div style="padding: 0 8px" *transloco="let tl;">
+  <div class="ml-2 mb-2"> {{ tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
   <div class="ml-1">
     <text-input
     #searchTextInput
@@ -13,7 +13,6 @@
     [simulateNextInputControlOnEnter]="false"
     leftIcon="search"
     [leftIconFontSize]="15"  
-    [rightIcon]="search"
     [iconSize]="'25px'"
     [rightIconIsMaterial]="true"
     [rightIconTabIndex]="0"
