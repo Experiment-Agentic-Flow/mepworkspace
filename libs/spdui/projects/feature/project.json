@@ -6,10 +6,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/spdui/projects/feature/**/*.ts",
-          "libs/spdui/projects/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/spdui/projects/feature/**/*.ts", "libs/spdui/projects/feature/**/*.html"]
       }
     },
     "test": {
