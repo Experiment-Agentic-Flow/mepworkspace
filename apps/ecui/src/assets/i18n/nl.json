@@ -1968,7 +1968,7 @@
       "tradeList": {
         "itemCaption": "nl - Trades",
         "panelTitle": "nl - Trades",
-        "selectTradesPlaceholder": "nl - Select the trades you would like to include in this crew"
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew"
       }, 
       "pieceList": {
         "itemCaption": "nl - Equipment",
