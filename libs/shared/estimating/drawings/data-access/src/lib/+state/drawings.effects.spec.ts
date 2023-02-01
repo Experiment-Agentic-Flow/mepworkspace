@@ -92,6 +92,8 @@ import {
   UploadDrawingSuccess,
   SaveDrawingOverlay,
   SaveDrawingOverlayError,
+  GetDrawingOverlays,
+  GetDrawingOverlaysError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { ExportService } from '../services/export.service';
@@ -1534,6 +1536,33 @@ describe('DrawingsEffects', () => {
 
       expect(subject.saveDrawingOverlay$).toBeObservable(
         hot('a', { a: new SaveDrawingOverlayError(expected) })
+      );
+    });
+  });
+
+  describe('getDrawingOverlays$', () => {
+    it('should call getDrawingOverlays() with estimateId from action', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const saveSpy = spyOn(drawingService, 'getDrawingOverlays').and.returnValue(cold('a|', []));
+      actions$ = hot('a', { a: new GetDrawingOverlays('test-id') });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.getDrawingOverlays$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith('test-id');
+      expect(subject.getDrawingOverlays$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a GetDrawingOverlaysError action', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const expected = 'error gettting drawing overlays';
+      drawingService.getDrawingOverlays = () => throwError(expected);
+
+      actions$ = hot('a', { a: new GetDrawingOverlays('test-id') });
+
+      expect(subject.getDrawingOverlays$).toBeObservable(
+        hot('a', { a: new GetDrawingOverlaysError(expected) })
       );
     });
   });
