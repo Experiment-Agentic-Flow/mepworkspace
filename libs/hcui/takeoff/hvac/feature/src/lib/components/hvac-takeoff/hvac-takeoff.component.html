@@ -13,9 +13,10 @@
     [panelTopPosition]="panelTopPosition"
     [showBusy]="false"
   >
-    <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
-    <div *mepFormTemplate="let form of 'details'">
-      <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
-    </div>
+      <!-- Could create a takeoffPanelDetails directive / wrapper component rather than use named templates -->
+      <div *mepFormTemplate="let form of 'details'">
+        <mep-item-description [description]="description"></mep-item-description>
+        <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
+      </div>
   </mep-takeoff-panel>
 </div>
