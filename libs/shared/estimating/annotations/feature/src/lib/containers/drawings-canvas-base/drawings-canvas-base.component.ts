@@ -340,7 +340,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         let sortedFiltered: Drawing[] = [];
         this.allDrawings = allDrawings;
         if (allDrawings && allDrawings.length > 0) {
-          if (filterText === '') {
+          if (!filterText) {
             sortedFiltered = allDrawings;
           } else {
             sortedFiltered = allDrawings.filter((drawing) =>
