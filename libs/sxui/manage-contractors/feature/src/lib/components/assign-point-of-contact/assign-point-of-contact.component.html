@@ -45,24 +45,6 @@
                     <label class="contact-detail-label">Select User to Assign</label>
                     <div class="contact-detail-value">
                         <div>
-                            <!-- <dx-select-box id="custom-templates" [dataSource]="products" displayExpr="Name"
-                                valueExpr="ID" [value]="products[1].ID" fieldTemplate="field">
-                                <div *dxTemplate="let data of 'field'">
-                                    <div class="custom-item">
-                                        <img src="{{ data && data.ImageSrc }}" />
-                                        <dx-text-box class="product-name" [value]="data && data.Name"
-                                            [readOnly]="true"></dx-text-box>
-                                    </div>
-                                </div>
-                                <div *dxTemplate="let data of 'item'">
-                                    <div class="custom-item">
-                                        <img src="{{ data.ImageSrc }}" />
-                                        <div class="product-name">
-                                            {{ data.Name }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </dx-select-box> -->
                             <dx-tag-box [showDropDownButton]="true" [multiline]="true" [dataSource]="users"
                                 [searchEnabled]="true" [selectedItems]="[]" #usersList displayExpr="userName"
                                 valueExpr="id" itemTemplate="userItem" placeholder="Type or Select">
