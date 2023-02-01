@@ -12,6 +12,7 @@
     "lock": "Lock",
     "unlock": "Unlock",
     "addToRun": "Add to Run",
+    "next": "Next",
     "undoInRun": "Undo",
     "deleteAnnotation": "Delete",
     "copy": "Copy",

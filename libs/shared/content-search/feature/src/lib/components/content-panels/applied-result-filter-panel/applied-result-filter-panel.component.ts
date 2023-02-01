@@ -55,14 +55,16 @@ export class AppliedResultFilterPanelComponent
   };
 
   bindComponentOutputs(component: IAppliedResultFilterPanelComponent) {
-    component.filterSelected
-      .pipe(takeUntil(this.unsubscribe), withLatestFrom(this.resultFilterFacade.selectedFilterCategories$))
-      .subscribe(([id, selectedFilterCategories]) => {
-        const selectedFilter = component.appliedResultFilters.find(
-          (appliedResultFilters) => appliedResultFilters.id == id
-        );
-        this.resultFilterFacade.clearSelectedFilter(selectedFilter.filterText);
+    component.filterSelected.pipe(takeUntil(this.unsubscribe)).subscribe((id) => {
+      const selectedFilter = component.appliedResultFilters.find(
+        (appliedResultFilters) => appliedResultFilters.id == id
+      );
+      this.resultFilterFacade.clearSelectedFilter(selectedFilter.filterText);
+    });
 
+    this.resultFilterFacade.selectedFilterCategories$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedFilterCategories) => {
         this.appliedFilters(selectedFilterCategories, component);
       });
 
