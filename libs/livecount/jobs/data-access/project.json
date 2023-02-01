@@ -1,4 +1,5 @@
 {
+  "name": "livecount-jobs-data-access",
   "projectType": "library",
   "sourceRoot": "libs/livecount/jobs/data-access/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/livecount/jobs/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/jobs/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/livecount-jobs-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/livecount-jobs-data-access"]
     }
   },
   "generators": {
