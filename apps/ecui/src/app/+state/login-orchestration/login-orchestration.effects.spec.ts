@@ -31,7 +31,6 @@ import * as OrchestrationActions from '../orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { DataPersistence } from '@nrwl/angular';
 import { provideMockStore } from '@ngrx/store/testing';
 
 describe('LoginOrchestrationEffects', () => {
@@ -78,7 +77,6 @@ describe('LoginOrchestrationEffects', () => {
       providers: [
         LoginOrchestrationEffects,
         MepAuthenticateEffects,
-        DataPersistence,
         provideMockStore({ initialState }),
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },

@@ -1,4 +1,5 @@
 {
+  "name": "teklamep-systemmanager-shell",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/systemmanager/shell/src",
   "prefix": "hcworkspace",
@@ -17,7 +18,7 @@
         "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/teklamep-systemmanager-shell"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-systemmanager-shell"]
     }
   },
   "generators": {
