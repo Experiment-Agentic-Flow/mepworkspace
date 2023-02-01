@@ -1,4 +1,5 @@
 {
+  "name": "shared-estimating-autocount-data-access",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/autocount/data-access/src",
   "prefix": "hcworkspace",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/autocount/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/autocount/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-autocount-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-autocount-data-access"]
     }
   },
   "generators": {
