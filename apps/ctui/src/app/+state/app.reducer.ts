@@ -7,7 +7,6 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
-import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 export interface AppState {
@@ -39,7 +38,6 @@ const keys = [
   LICENSE_FEATURE_KEY,
   APPLICATION_SETTINGS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
-  ASSEMBLIES_FEATURE_KEY,
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

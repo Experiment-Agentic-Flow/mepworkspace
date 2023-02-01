@@ -23,6 +23,8 @@ import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role
 import { ResponseModel } from '../models/responses/response-model';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
+import { FiltersService } from '../services/filters.service';
+import { MockFiltersService } from '../../testing/mocks/mock-filters.service';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -47,6 +49,7 @@ describe('AlertsComponent', () => {
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: AlertsService, useClass: MockAlertsService },
+        { provide: FiltersService, useClass: MockFiltersService},
         { provide: ToastService, useClass: MockToastService},
         { provide: CustomerService, useClass: MockCustomerService},
         { provide: ErrorService, useClass: MockErrorService},
@@ -123,7 +126,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should call deleteAlert and delete the alert when a delete event is received', fakeAsync(() => {
-    const alertSpy = spyOn(component.alertsService, 'deleteAlert').and.returnValue(of(''));
+    const alertSpy = spyOn(component.alertsService, 'deleteAlert').and.callThrough();
     const stateSpy = spyOn(component.stateService, 'deleteAlert');
     component.selectedItem = fakeAlert;
     component.deleteAlert();
@@ -164,7 +167,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should call requestPremium in sendMarketingEmail', () => {
-    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
+    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.callThrough();
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalledWith('Alerts');
   });

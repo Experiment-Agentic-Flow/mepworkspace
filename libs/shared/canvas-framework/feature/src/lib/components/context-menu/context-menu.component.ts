@@ -257,10 +257,21 @@ export class ContextMenuComponent implements OnDestroy {
       }
     }
 
+    if (this.contextProcessor.canNextInDrawingCompare(contextInfo)) {
+      this.items.push({
+        id: 'nextInDrawingCompareMenuItem',
+        text: this.translocoService.translate('canvas.contextMenu.next'),
+        disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
+        callback: () => this.canvasManager.nextOnDrawingCompare(),
+      });
+    }
+
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
       this.items.push({
         id: 'undoInRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.undoInRun'),
+        disabled: this.contextProcessor.undoDisabled(contextInfo),
         cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
         callback: () => this.canvasManager.undoInRun(),
       });
