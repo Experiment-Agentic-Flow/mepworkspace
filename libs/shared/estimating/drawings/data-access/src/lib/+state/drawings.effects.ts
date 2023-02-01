@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -102,6 +103,9 @@ import {
   UploadDrawing,
   UploadDrawingError,
   UploadDrawingSuccess,
+  SaveDrawingOverlay,
+  SaveDrawingOverlaySuccess,
+  SaveDrawingOverlayError,
 } from './drawings.actions';
 import { DrawingsState } from './drawings.reducer';
 
@@ -616,6 +620,23 @@ export class DrawingsEffects implements OnInitEffects {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
         const previousDrawingId = drawingIndex == 0 ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
         return of(new PreviousDrawingSuccess(previousDrawingId));
+      })
+    )
+  );
+
+  saveDrawingOverlay$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType<SaveDrawingOverlay>(DrawingsActionTypes.SaveDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.saveDrawingOverlay(action.overlay).pipe(
+          map((data) => {
+            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            return new SaveDrawingOverlaySuccess(data)}),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(new SaveDrawingOverlayError(err));
+          })
+        );
       })
     )
   );

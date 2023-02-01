@@ -22,7 +22,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private translocoService: TranslocoService,
-    private stateService: StateService,
+    protected stateService: StateService,
     private distributorPricingFacade: DistributorPricingFacade
   ) {
     stateService.startingBreadcrumb$

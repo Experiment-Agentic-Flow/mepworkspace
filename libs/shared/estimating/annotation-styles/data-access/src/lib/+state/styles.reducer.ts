@@ -50,9 +50,16 @@ const stylesReducer = createReducer(
   initialState,
   on(stylesActions.loadStylesSuccess, (state, action) => {
     const existingDefaultStyle = action.payload.find(
-      (style) => style.name.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
+      (style) => style.name?.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
     );
     const allStyles = !existingDefaultStyle ? [defaultStyle, ...action.payload] : [...action.payload];
+
+    allStyles.forEach((style) => {
+      style.opacity = transparencyToOpacity(style.transparency);
+      return style;
+    });
+
+    allStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
 
     return {
       ...state,
@@ -95,6 +102,7 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createStyleSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       styles: [...state.styles, action.style],
@@ -111,6 +119,7 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createStyleForNewLayerSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       styles: [...state.styles, action.style],
@@ -180,6 +189,7 @@ const stylesReducer = createReducer(
       ...style,
       ...action.style,
     };
+    updatedStyle.opacity = transparencyToOpacity(updatedStyle.transparency);
 
     const stylesList = [...state.styles];
     stylesList[targetStyleIndex] = updatedStyle;
@@ -201,3 +211,6 @@ const stylesReducer = createReducer(
 export function reducer(state: StylesState | undefined, action: Action) {
   return stylesReducer(state, action);
 }
+
+const transparencyToOpacity = (transparency: number) =>
+  transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
