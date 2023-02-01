@@ -7,12 +7,11 @@
 @import './core/mixins.scss';
 @import './core/inputs.scss';
 @import './core/buttons.scss';
+@import './core/forms.scss';
 
 @import './core/table.scss';
 
-// !! THESE SHOULD BE REMOVED
-@import '../../trimbleStyles/ngselect-overrides/ng-select-filterable.scss';
-// !! THESE SHOULD BE REMOVED
+@import './libraries/ngselect-overrides/ng-select-filterable.scss';
 
 @import './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
 @import './libraries/devextreme-overrides/dx-common-grid-overrides.scss';

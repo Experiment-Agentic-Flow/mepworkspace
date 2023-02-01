@@ -1,19 +1,29 @@
-import { Component, OnInit, Input, Inject } from '@angular/core';
-import { take } from 'rxjs/operators';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { StateService } from '../../application-services/state.service';
+import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-hvac-takeoff',
   templateUrl: './hvac-takeoff.component.html',
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
-export class HvacTakeoffComponent implements OnInit {
+export class HvacTakeoffComponent implements OnInit, OnDestroy {
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
 
   contentSearchOptions = new ContentSearchOptions();
+  activeTakeoff: ActiveTakeoff;
+
+  unsubscribe$ = new Subject();
+
+  get description() {
+    return this.activeTakeoff.description;
+  }
 
   constructor(
     private stateService: StateService,
@@ -23,14 +33,17 @@ export class HvacTakeoffComponent implements OnInit {
   ) {
     const featureScope = scopes.find((x) => x.scope === 'sharedTakeoffFeature');
     this.translocoService
-    .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
-    .pipe(take(1))
-    .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
+      .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
+      .pipe(take(1))
+      .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
   }
 
   ngOnInit() {
     this.stateService.hvacContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
+    });
+    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+      this.activeTakeoff = activeTakeoff;
     });
   }
 
@@ -46,5 +59,9 @@ export class HvacTakeoffComponent implements OnInit {
         searchedItem.measureType.toLowerCase()
       );
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

@@ -26,7 +26,12 @@ describe('HvacTakeoffComponent', () => {
       hvacContentProviders$: EMPTY,
     });
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+      activeTakeoff$: of(<any>{
+        id: 'takeoff_123',
+        description: 'Test_description',
+      }),
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -59,6 +64,49 @@ describe('HvacTakeoffComponent', () => {
 
     const panel = fixture.debugElement.query(By.css('#hvacSearchAndTakeoffContainer')).nativeElement as HTMLDivElement;
     expect(panel.style.height).toEqual('calc(100vh - 86px)');
+  });
+
+  describe('ngOnInit', () => {
+    it('should set the active takeoff', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.activeTakeoff = null;
+
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.activeTakeoff).toEqual(<any>{
+        id: 'takeoff_123',
+        description: 'Test_description',
+      });
+    });
+  });
+
+  describe('get description', () => {
+    it('should return the activeTakeoff description', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.activeTakeoff = <any>{ description: 'Test_description' };
+
+      const result = component.description;
+
+      expect(result).toEqual('Test_description');
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from observables', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(unsubscribeSpy).toHaveBeenCalled();
+    });
   });
 
   describe('HVAC search configuration', () => {
