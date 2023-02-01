@@ -1,0 +1,212 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#point-of-contact-div {
+    .details-wrapper {
+        margin-bottom: 12px;
+    }
+
+    .contact-detail-label {
+        margin-bottom: 0;
+        font-size: $font-size-14;
+    }
+
+    .contact-detail-value {
+        font-size: $font-size-16;
+        font-weight: $font-weight-semi-bold;
+    }
+
+}
+
+.username-wrapper {
+    background: $col_gray_neutral_light;
+    box-shadow: 0px 0px 2px rgb(54 53 69 / 30%);
+    border-radius: 2px;
+    padding: 5px 13px;
+}
+
+::ng-deep .assign-contact-wrapper .dx-overlay-content .status-wrapper {
+    display: flex;
+    align-items: center;
+
+    ng-select {
+        min-width: 130px;
+        border-radius: 60px;
+        height: 24px;
+    }
+
+    ng-select>div {
+        border: none !important;
+        border-radius: 60px;
+    }
+
+    .ng-select.ng-select-single .ng-select-container {
+        height: 24px;
+    }
+
+    .ng-select.ng-select-single .ng-select-container .ng-value-container .ng-input {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .ng-select>.ng-select-container {
+        min-height: 24px;
+
+        .ng-value {
+            font-weight: 600;
+        }
+    }
+
+    .ng-select .ng-arrow-wrapper .ng-arrow {
+        border-style: solid;
+        border-width: 5px 5px 2.5px;
+    }
+
+    .ng-select.ng-select-opened>.ng-select-container .ng-arrow {
+        top: -2px;
+        border-width: 0 5px 5px;
+    }
+
+    .ng-select.rejected>.ng-select-container {
+        background-color: #fbd4d7;
+
+        .ng-value {
+            color: $col_red_1;
+        }
+    }
+
+    .ng-select.rejected .ng-arrow-wrapper .ng-arrow {
+        border-color: $col_red_1 transparent transparent;
+    }
+
+    .ng-select.rejected.ng-select-opened>.ng-select-container .ng-arrow {
+        border-color: transparent transparent $col_red_1 !important;
+    }
+
+    .ng-select.approved>.ng-select-container {
+        background-color: #e0eccf;
+
+        .ng-value {
+            color: $col_green_1;
+        }
+    }
+
+    .ng-select.approved .ng-arrow-wrapper .ng-arrow {
+        border-color: $col_green_1 transparent transparent;
+    }
+
+    .ng-select.approved.ng-select-opened>.ng-select-container .ng-arrow {
+        border-color: transparent transparent $col_green_1 !important;
+    }
+
+    .ng-select.pending>.ng-select-container {
+        background-color: #fff5e4;
+
+        .ng-value {
+            color: $col_yellow_1;
+        }
+    }
+
+    .ng-select.pending .ng-arrow-wrapper .ng-arrow {
+        border-color: $col_yellow_1 transparent transparent;
+    }
+
+    .ng-select.pending.ng-select-opened>.ng-select-container .ng-arrow {
+        border-color: transparent transparent $col_yellow_1 !important;
+    }
+
+    .ng-select.pricefile>.ng-select-container {
+        background-color: $col_gray_11;
+
+        .ng-value {
+            color: $col_gray_13;
+        }
+    }
+
+    .ng-select.pricefile .ng-arrow-wrapper .ng-arrow {
+        border-color: $col_gray_13 transparent transparent;
+    }
+
+    .ng-select.pricefile.ng-select-opened>.ng-select-container .ng-arrow {
+        border-color: transparent transparent $col_gray_13 !important;
+    }
+}
+
+::ng-deep .dx-dropdownlist-popup-wrapper .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
+    padding-left: 7px;
+    padding-right: 7px;
+}
+
+::ng-deep .custom-item {
+    position: relative;
+    min-height: 30px;
+}
+
+::ng-deep .dx-dropdowneditor-input-wrapper .custom-item>img {
+    padding-left: 8px;
+}
+
+::ng-deep .custom-item .product-name {
+    display: inline-block;
+    padding-left: 50px;
+    text-indent: 0;
+    line-height: 30px;
+    font-size: 15px;
+    width: 100%;
+}
+
+::ng-deep .custom-item>img {
+    left: 1px;
+    position: absolute;
+    top: 50%;
+    margin-top: -15px;
+}
+
+::ng-deep .dx-theme-material #custom-templates .dx-texteditor-buttons-container {
+    display: none;
+}
+
+::ng-deep .current-value {
+    padding: 10px 0;
+}
+
+::ng-deep .current-value>span {
+    font-weight: bold;
+}
+
+::ng-deep .dx-theme-material .dx-selectbox-container .product-name {
+    padding-left: 58px;
+}
+
+body .custom-item {
+    padding-left: 7px;
+    padding-right: 7px;
+}
+
+::ng-deep .custom-item>img {
+    height: 30px;
+    width: 40px;
+    float: left;
+    margin-top: 2px;
+}
+
+::ng-deep .custom-item>div.product-name {
+    margin-left: 40px;
+    line-height: 34px;
+    font-size: 14px;
+}
+
+body .custom-item input {
+    background-color: transparent;
+}
+
+body .dx-popup-content .custom-item {
+    padding-top: 7px;
+    padding-bottom: 8px;
+}
+
+::ng-deep .dx-popup-content .custom-item>div {
+    padding-left: 8px;
+    text-indent: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
