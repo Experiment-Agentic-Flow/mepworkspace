@@ -28,15 +28,12 @@ import { environment } from '../../../src/environments/environment';
 import { ConversationViewModel } from '../models/conversation-view-model';
 import { CustomerModel } from '../models/customer-model';
 import { CustomerRole } from '../models/customer-role';
-import { CustomerViewModel } from '../models/customer-view-model';
-import { NotificationViewModel } from '../models/notification-view-model';
 import { UserViewModel } from '../models/user-view-model';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { CustomerService } from './customer.service';
 import { ErrorService } from './error.service';
 import { MessageService } from './message.service';
 import { ModalService, ModalSize } from './modal.service';
-import { NotificationService } from './notification.service';
 import { StorageService } from './storage.service';
 
 @Injectable({
@@ -51,7 +48,6 @@ export class StateService {
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
-  public readonly notifications$: Observable<NotificationViewModel[]>;
   public readonly alerts$: Observable<AlertViewModel[]>;
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
@@ -77,13 +73,12 @@ export class StateService {
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
-  private readonly subjectNotifications = new BehaviorSubject<NotificationViewModel[]>([]);
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
-  constructor(private messageService: MessageService, private notificationService: NotificationService,
+  constructor(private messageService: MessageService,
     public modalService: ModalService, public customerService: CustomerService, private router: Router,
     public storageService: StorageService) {
     this.accessToken$ = this.subjectAccessToken.asObservable();
@@ -94,7 +89,6 @@ export class StateService {
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
-    this.notifications$ = this.subjectNotifications.asObservable();
     this.alerts$ = this.subjectAlerts.asObservable();
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
@@ -143,10 +137,6 @@ export class StateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
-  }
-
-  public get notifications(): NotificationViewModel[] {
-    return this.subjectNotifications.getValue();
   }
 
   public get alerts(): AlertViewModel[] {
@@ -288,35 +278,10 @@ private get childCustomerFromStorage(): CustomerModel{
     }
   }
 
-  public updateNotificationReadStatus(notificationLogId: string, userNotificationId: number): void {
-    const selectedNotification = this.notifications.filter(x => x.notificationLogId === notificationLogId);
-
-    if (selectedNotification.length === 0) {
-      return;
-    }
-
-    if (!selectedNotification[0].isRead) {
-      selectedNotification[0].isRead = true;
-      this.notificationService.setNotificationReadStatus(notificationLogId, userNotificationId).subscribe(() => {
-        this.setUnreadNotificationCount(this.notifications);
-      });
-    }
-  }
-
   public refreshConversations(): void {
     const list: ConversationViewModel[] = this.messageService.getConversations();
     this.subjectConversations.next(list);
     this.setUnreadConversationCount(list);
-  }
-
-  public refreshNotifications(): void {
-    this.notificationService.getNotifications().subscribe((list: NotificationViewModel[]) => {
-      list = this.notificationService.getDisplayNotifications(list);
-      this.subjectNotifications.next(list);
-      this.setUnreadNotificationCount(list);
-    }, (error: HttpErrorResponse) => {
-      ErrorService.handleHttpErrorResponse(error);
-    });
   }
 
   public showModalProgress(loadingText: string = ''): void {
@@ -449,10 +414,6 @@ public setSettingClaims(settingClaims: boolean) {
     this.subjectUnreadConversationCount.next(unreadCount);
   }
 
-  private setUnreadNotificationCount(list: NotificationViewModel[]) {
-    const unreadCount = list.filter(x => x.isRead === false).length;
-    this.subjectUnreadNotificationCount.next(unreadCount);
-  }
  /**
   *Reset storage if the customer choice doesn't make sense for the current user.
   *
