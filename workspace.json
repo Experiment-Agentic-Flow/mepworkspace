@@ -30,7 +30,6 @@
     "ecui-shared-formulas-model": "libs/ecui/shared/formulas/model",
     "ecui-shared-keyquantitytypes-data-access": "libs/ecui/shared/keyquantitytypes/data-access",
     "ecui-shared-keyquantitytypes-feature": "libs/ecui/shared/keyquantitytypes/feature",
-    "ecui-shared-keyquantitytypes-data-access": "libs/ecui/shared/keyquantitytypes/data-access",
     "ecui-shared-labor-equip-databases-data-access": "libs/ecui/shared/labor-equip-databases/data-access",
     "ecui-shared-labor-equip-databases-feature": "libs/ecui/shared/labor-equip-databases/feature",
     "ecui-shared-projects-data-access": "libs/ecui/shared/projects/data-access",
