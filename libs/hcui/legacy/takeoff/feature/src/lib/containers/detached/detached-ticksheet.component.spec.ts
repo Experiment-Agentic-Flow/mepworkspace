@@ -96,48 +96,46 @@ describe('DetachedTicksheetComponent', () => {
     isEUContent$: of(false),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      const routes: Routes = [{ path: 'summary', component: FakeComponent }];
+  beforeEach(async () => {
+    const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
-      const estimatesFacadeStub = <any>{
-        selectedEstimateId$: of(),
-        selectedEstimate$: of(['123']),
-        selectedPhysicalDrawing$: of(),
-        currency$: of(null),
-      };
+    const estimatesFacadeStub = <any>{
+      selectedEstimateId$: of(),
+      selectedEstimate$: of(['123']),
+      selectedPhysicalDrawing$: of(),
+      currency$: of(null),
+    };
 
-      const toolsService = MockService(ToolsService);
+    const toolsService = MockService(ToolsService);
 
-      TestBed.configureTestingModule({
-        imports: [
-          HttpClientTestingModule,
-          DevextremeTestDoublesModule,
-          RouterTestingModule.withRoutes(routes),
-          TranslocoTestingModule,
-        ],
-        declarations: [
-          DetachedTicksheetComponent,
-          MepDrawingSelectTestDoubleComponent,
-          MepTicksheetTotalsTestDoubleComponent,
-          MockComponent(TakeoffTicksheetComponent),
-          FakeComponent,
-          MepSpinnerDirectiveStub,
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
-          { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-          { provide: DomSanitizer, useClass: SanitizerStub },
-          { provide: ToolsService, useFactory: () => toolsService },
-          { provide: InstructionsService, useFactory: () => instructionsServiceStub },
-          { provide: PicklistsFacade, useFactory: () => picklistsStub },
-          { provide: StateService, useValue: takeoffStateServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    await TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule,
+        DevextremeTestDoublesModule,
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule,
+      ],
+      declarations: [
+        DetachedTicksheetComponent,
+        MepDrawingSelectTestDoubleComponent,
+        MepTicksheetTotalsTestDoubleComponent,
+        MockComponent(TakeoffTicksheetComponent),
+        FakeComponent,
+        MepSpinnerDirectiveStub,
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: DomSanitizer, useClass: SanitizerStub },
+        { provide: ToolsService, useFactory: () => toolsService },
+        { provide: InstructionsService, useFactory: () => instructionsServiceStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsStub },
+        { provide: StateService, useValue: takeoffStateServiceStub },
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {});
 
