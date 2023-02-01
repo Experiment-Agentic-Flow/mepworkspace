@@ -11,7 +11,7 @@ import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
