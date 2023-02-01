@@ -36,7 +36,7 @@ import {
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 export class Expanded {
   itemRow: ItemRow = null;
