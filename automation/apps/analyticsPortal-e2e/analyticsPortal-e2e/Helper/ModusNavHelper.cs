@@ -20,6 +20,8 @@ namespace analyticsPortal_e2e.Helper
     private readonly HelpPage _helpPage;
     private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
+    private readonly DataHelper _dataHelper;
+    private readonly CALoginHelper _caLoginHelper;
 
     public ModusNavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -33,6 +35,8 @@ namespace analyticsPortal_e2e.Helper
       _alertsPage = new AlertsPage(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
       _tidPage = new TidPage(_webDriverManager);
+      _dataHelper = new DataHelper(output);
+      _caLoginHelper = new CALoginHelper(_webDriverManager, output);
       _output = output;
     }
 
@@ -73,6 +77,7 @@ namespace analyticsPortal_e2e.Helper
           _waitHelper.WaitUntilUrlContains("alerts");
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
+        case "Help":
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
@@ -137,14 +142,37 @@ namespace analyticsPortal_e2e.Helper
 
       switch (userRole)
       {
-        case "Internal":
+        case "InternalUser":
         case "Contractor":
           _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
-          _output.WriteLine("~~~ Internal or Contractor user - Reports page");
+          _reportsPage.WaitForLoadingDataModalToClose();
+          _output.WriteLine("~~~ Wait for default page - Reports");
           break;
         case "Manufacturer":
           _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
-          _output.WriteLine("~~~ Manufacturer user - Home page");
+          _output.WriteLine("~~~ Wait for default page - Home");
+          break;
+        default:
+          _output.WriteLine("~~~ Invalid page");
+          break;
+      }
+    }
+
+    public void NavigateToDefaultPage(string testRole)
+    {
+      string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
+      _uICommonPage.MenuBtnClickableWait();
+      NavigateToPage(defaultpage);
+      WaitForDefaultPageLoaded(testRole);
+
+      switch (testRole)
+      {
+        case "InternalUser":
+        case "Contractor":
+          _waitHelper.WaitUntilUrlContains("reports", Times.MINUTE);
+          break;
+        case "Manufacturer":
+          _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
           break;
         default:
           _output.WriteLine("~~~ Invalid page");
