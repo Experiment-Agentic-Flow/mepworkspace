@@ -58,6 +58,17 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
+  describe('loadDistributors', () => {
+    it('should dispatch an action to load distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.loadDistributors(1,1);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.loadDistributors({pageNumber: 1, pageSize: 1}));
+    })
+  })
+
   describe('distributorDeleted', () => {
     it('should dispatch an action to distributor deleted', () => {
       const storeMock = TestBed.inject(Store);
