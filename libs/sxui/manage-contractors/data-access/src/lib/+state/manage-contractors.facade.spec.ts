@@ -24,6 +24,7 @@ describe('ManageContractorsFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
+
   describe('assign point of contact popup: ', () => {
     it('should dispatch an action to open assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest> {
@@ -41,6 +42,7 @@ describe('ManageContractorsFacade', () => {
         })
       );
     });
+
 
     it('should dispatch an action to close assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest> {
