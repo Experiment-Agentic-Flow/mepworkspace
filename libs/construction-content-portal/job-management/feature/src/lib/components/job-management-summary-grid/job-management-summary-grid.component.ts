@@ -30,13 +30,15 @@ export class JobManagementSummaryGridComponent implements OnInit {
   ];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
-  isJobImportDialogVisible$: Observable<boolean>;
+  public isJobImportDialogVisible$: Observable<boolean>;
+  public isAddNewMfrDialogVisible$: Observable<boolean>;
 
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
+    this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -51,5 +53,9 @@ export class JobManagementSummaryGridComponent implements OnInit {
 
   public onJobImportDialogClose() {
     this.jobManagamentFacade.handleJobImportDialog(false);
+  }
+
+  public onAddNewMfrDialogClose(){
+    this.jobManagamentFacade.handleAddNewMfrDialog(false);
   }
 }
