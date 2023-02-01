@@ -52,7 +52,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
+  @Input() panelTopPosition = '39px';
   @Input() showBusy = false;
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;

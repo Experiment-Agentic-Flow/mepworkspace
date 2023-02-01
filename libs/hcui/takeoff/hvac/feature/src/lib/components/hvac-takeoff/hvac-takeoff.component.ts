@@ -12,6 +12,7 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 })
 export class HvacTakeoffComponent implements OnInit {
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
 
   contentSearchOptions = new ContentSearchOptions();
 
