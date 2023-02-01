@@ -1,0 +1,40 @@
+
+# Why Workbench?
+
+## Workbench addresses Contractor Challenges
+
+
+![why workbench](../ctui/assets/why-workbench.png)
+
+# Workbench
+
+> Is an application to create and manage assembly libraries, allowing you to access to the same assemblies for use throughout Estimating, Project Management, Modeling and Fabrication and improve the collaboration between key stakeholders -- such as estimators, detailers, and project managers
+
+# Demo 
+
+## 2023.Q1
+
+![2023.Q1](../ctui/assets/2023.q1-demo.png)
+
+# Architecture
+
+* [Overview](https://miro.com/app/board/uXjVOBpH8V4=/)
+* [Workflow](https://miro.com/app/board/uXjVO3Wqy2s=/)
+
+# Team responsible
+
+[Beethoven](https://confluence.trimble.tools/display/MEPT/Team+Beethoven)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
