@@ -1,6 +1,6 @@
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Observable } from 'rxjs';
@@ -46,12 +46,14 @@ export abstract class StateService {
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
+  abstract drawingOverlays$: Observable<DrawingOverlay[]>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
   abstract loadAllScales();
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+  abstract saveDrawingOverlay(overlay: DrawingOverlay);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);

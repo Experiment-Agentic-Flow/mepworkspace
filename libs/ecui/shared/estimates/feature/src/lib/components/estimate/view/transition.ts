@@ -32,7 +32,7 @@ import { TotalsPageItemDto } from "../../../data/totalspageitemdto";
 import { CostType } from "../../../data/CostType";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { EstimatingEntity } from "../../../data/TwineRec";
 
 //=DVR===================

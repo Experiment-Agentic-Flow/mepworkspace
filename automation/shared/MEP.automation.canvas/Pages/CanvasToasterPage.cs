@@ -11,20 +11,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
     private By _byToasterMessageBox = By.CssSelector("[class= \"dx-toast-message\"]");
+    #endregion
 
-    // IWebElement elements
-    private IWebElement ToasterMessageBox => WebDriver.FindElement(_byToasterMessageBox);
-
-    // Methods
+    #region Methods
     public string ReturnTextToasterMessageBox()
     {
-      var greenToasterMessage = ActionsHelper.ReturnText(ToasterMessageBox, _byToasterMessageBox);
+      var greenToasterMessage = ActionsHelper.ReturnText(_byToasterMessageBox);
       return greenToasterMessage;
     }
     public void WaitForVisibilityOfToasterMessageBox() => WaitHelper.WaitUntilElementIsVisible(_byToasterMessageBox);
     public void WaitForInvisibilityOfToasterMessageBox() => WaitHelper.WaitUntilElementIsInvisible(_byToasterMessageBox);
+    #endregion
   }
 }
 

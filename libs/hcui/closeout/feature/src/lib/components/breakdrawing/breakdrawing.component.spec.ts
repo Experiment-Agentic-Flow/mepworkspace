@@ -1,15 +1,12 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Breakdown, BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { BreakdrawingComponent } from './breakdrawing.component';
-import { of } from 'rxjs';
-import { Breakdown, BreakdownPayloadModel, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { BreakdrawingComponent } from './breakdrawing.component';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
