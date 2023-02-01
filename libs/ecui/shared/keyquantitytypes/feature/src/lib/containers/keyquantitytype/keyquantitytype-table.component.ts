@@ -16,10 +16,8 @@ import {
   TitleBarMode
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { KeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
-import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
-import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeService, KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
 
 @Component({
   selector: "twineworkspace-keyquantitytypetable",

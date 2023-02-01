@@ -15,8 +15,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byDefaultTitlePBI = By.CssSelector("h2#defaultTitle");
     private By _byAboutInfoCloseButton = By.CssSelector("div > app-about > div.modal-footer > button");
     private By _byMfgModusContent = By.CssSelector("div.modus-content");
-    private IWebElement myProfileCard => WebDriver.FindElement(_byMyProfileCard);
-    private IWebElement gotoReportsButton => WebDriver.FindElement(By.Id("reportsLink"));                // Internal, Contractor users
+    private By _byGoToReportButton = By.Id("reportsLink");                          // Internal, Contractor users
+
     private IWebElement gotoContactsButton => WebDriver.FindElement(By.CssSelector("div > a[href='/contacts']"));    // Contractor user
     private IWebElement gotoNotificationsButton => WebDriver.FindElement(By.CssSelector("div > a[href='/notifications']"));    // Internal, Contractor users
     private IWebElement gotoHelpButton => WebDriver.FindElement(By.CssSelector("div > a[href='/help']"));  // "div > a[routerLink='/help']"         // Internal, Contractor users
@@ -38,8 +38,7 @@ namespace analyticsPortal_e2e.Pages
 
 
     // Methods to access elements
-    public bool WaitForMyProfileCardToDisplay() => ActionsHelper.IsElementDisplayed(myProfileCard);
-    public void ClickGoToReportsButton() => ActionsHelper.Click(gotoReportsButton);
+    public bool WaitForMyProfileCardToDisplay() => ActionsHelper.IsElementDisplayed(_byMyProfileCard);
     public void ClickShowAboutInfoButton() => ActionsHelper.Click(showAboutInfoButton);
     public void ClickTileMyProfile() => ActionsHelper.Click(showMyProfileButton);
     public void PressEscapeKeyShowMyProfile() => ActionsHelper.SendKeys(showMyProfileButton, Keys.Escape);
@@ -54,7 +53,7 @@ namespace analyticsPortal_e2e.Pages
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(gotoReportsButton);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byGoToReportButton);
       }
       catch
       {
