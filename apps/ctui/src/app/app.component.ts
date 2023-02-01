@@ -1,5 +1,4 @@
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -22,8 +21,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade,
-    private logRocketService: LogRocketService,
-    private assembliesFacade: AssembliesFacade
+    private logRocketService: LogRocketService
   ) {}
 
   ngOnInit(): void {
@@ -55,10 +53,6 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
-
-    //we have to call clearInMemoryDatabase to ensure isCreatorInitialized is one false and is not loaded from local storage
-    //on the case we duplicate the application tab
-    this.assembliesFacade.clearInMemoryDatabase();
   }
 
   logout() {

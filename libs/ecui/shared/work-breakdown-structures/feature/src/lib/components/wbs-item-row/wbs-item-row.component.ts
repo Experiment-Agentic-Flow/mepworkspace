@@ -35,7 +35,7 @@ import { EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/WbsItem';
 import { EstimateChangeHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 @Component({
   // tslint:disable-next-line: component-selector

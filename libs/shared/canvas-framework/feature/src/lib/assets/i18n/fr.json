@@ -12,6 +12,7 @@
     "lock": "Verrouiller",
     "unlock": "Déverrouiller",
     "addToRun": "Ajouter à l'exécution",
+    "next": "Suivant",
     "undoInRun": "Annuler",
     "deleteAnnotation": "Supprimer",
     "copy": "Copier",
