@@ -3,7 +3,7 @@ import { OnInit } from '@angular/core';
 import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
 import { ContractorList } from '../../../../../model/src/lib/models/contractors-list.model';
 import mockData from './../../assets/json/mockdata.json';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -16,6 +16,7 @@ export class AssignPointOfContactComponent implements OnInit {
   contractors: ContractorList[] = mockData.contractorsMockData;
   assignPopupData$: Observable<ContractorList>;
   users = [];
+  seletedUsers = [];
 
   constructor(private manageContractorsFacade: ManageContractorsFacade) {
     this.users = this.contractors[3].users;
@@ -27,6 +28,10 @@ export class AssignPointOfContactComponent implements OnInit {
 
   ngOnInit() {
     this.assignPopupData$ = this.manageContractorsFacade.assignPopupData$;
+    this.assignPopupData$.subscribe((res: ContractorList) => {
+      this.seletedUsers = res.users.map(data => data.id)
+    })
   };
 
+  deleteUser() { }
 }
