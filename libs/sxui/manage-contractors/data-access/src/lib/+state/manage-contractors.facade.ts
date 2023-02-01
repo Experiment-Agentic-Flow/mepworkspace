@@ -13,6 +13,7 @@ export class ManageContractorsFacade {
    * and expose them as observables through the facade.
    */
   isAssignPopupVisible$ = this.store.select(ManageContractorsSelectors.isAssignPopupVisible);
+  assignPopupData$ = this.store.select(ManageContractorsSelectors.getAssignPopupData);
 
   constructor(private readonly store: Store) {}
 

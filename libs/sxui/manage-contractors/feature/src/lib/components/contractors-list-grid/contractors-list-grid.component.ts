@@ -71,7 +71,8 @@ export class ContractorsListGridComponent implements OnInit {
 
   onAssignPopUpClose() {
     const assignPopupRequest: AssignPopupRequest = {
-      flag: false
+      flag: false,
+      data: null
     };
     this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
