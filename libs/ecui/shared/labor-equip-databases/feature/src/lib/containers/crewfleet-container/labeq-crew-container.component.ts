@@ -73,36 +73,14 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
         this.initData(crewId);
     });
 
-    this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
-      let idAndType = this.parseDatabaseFromUrl(this.router.url);
-
-      if (currentDb && idAndType.databaseId == currentDb.id)
+    this.labEqDbsFacade.selectedDb$.pipe(takeUntil(this.unsubscribe)).subscribe(currentDb => {
+      if (currentDb) {
         this.database = currentDb;
-      else {
-        this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
-          if (databases) {
-            let database = databases.firstOrDefault(db => db.id === idAndType.databaseId);
-            this.database = database;
-          }
-        });
+        this.setBreadcrumbs();
       }
-      this.setBreadcrumbs();
-    });     
+    });
   }
-
-  parseDatabaseFromUrl(url: string): { databaseId: string; labEqType: LabEqType } {
-    let databaseId: string;
-    const parts = url.substring(1).split('/');
-    let labEqType: LabEqType;
-    if (parts[0].startsWith('labor')) 
-      labEqType = LabEqType.Labor;
-    else if (parts[0].startsWith('equip')) 
-      labEqType = LabEqType.Equipment;
-
-    databaseId = parts[2];
-    return { databaseId: databaseId, labEqType: labEqType };
-  }
-
+  
   setBreadcrumbs() {
     const routeToTables = '/labor/tables';
     this.breadcrumbItems.clear();
