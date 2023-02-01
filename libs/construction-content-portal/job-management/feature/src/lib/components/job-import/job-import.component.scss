@@ -99,7 +99,7 @@
 
   .upload-container-btns{
     text-align: end;
-    padding: 15px 0px;
+    margin-top: 30px;
     font-family: 'Open Sans';
     font-style: normal;
     font-weight: 600;
@@ -111,6 +111,10 @@
     .btn-outline-primary{
       background: $col_gray_1;
     }
+  }
+
+  .add-new-mfr {
+    margin-left: 20px;
   }
 
   .row-column-excel{

@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Observable } from 'rxjs';
 import manufacturersList from './../../assets/json/manufacturersList.json';
 @Component({
   selector: 'mep-job-import',
@@ -16,6 +18,7 @@ export class JobImportComponent implements OnInit {
   public mfrSelected: boolean = false;
   public fileType: string;
   readonly translationBaseSelector = 'jobManagement.jobImport';
+  isAddNewMfrDialogVisible$: Observable<boolean>;
 
   public rowOptions = ['Row1', 'Row2', 'Row3'];
   public columnOptions = ['Column1', 'Column2', 'Column3'];
@@ -24,7 +27,7 @@ export class JobImportComponent implements OnInit {
   public languageList = ['en-us'];
   public countryList = ['USA'];
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
@@ -41,6 +44,7 @@ export class JobImportComponent implements OnInit {
       language: ['en-us', Validators.required],
       country: ['USA', Validators.required],
     });
+    this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
   }
 
   public clearEvent(event: any): void {
@@ -116,4 +120,14 @@ export class JobImportComponent implements OnInit {
     this.enableUpload = false;
     this.manufacturerForm.patchValue({ selectMfr: '' });
   }
+
+  public onAddNewMfrDialogOpen(){
+    this.jobManagamentFacade.handleAddNewMfrDialog(true);
+  }
+
+  public onAddNewMfrDialogClose() {
+    this.jobManagamentFacade.handleAddNewMfrDialog(false);
+    this.jobManagamentFacade.handleJobImportDialog(false);
+  }
+  
 }
