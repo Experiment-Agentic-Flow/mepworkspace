@@ -365,7 +365,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
               const keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
               if (keyQuantityType) {
                 value = keyQuantityType.name;
-              } else {
+              } 
+              else if (this.itemRow.collections.keyQuantityTypes.find(f => f.name === this.itemRow.item.keyQuantityType)){
+                value = this.itemRow.item.keyQuantityType;
+              }
+              else {
                 this.updateItem(entry.fieldName, value);
               }
             }

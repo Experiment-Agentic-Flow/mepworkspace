@@ -66,6 +66,9 @@ export class EstimateItemBase extends EstimatingEntity {
         if (this.estimate && this.estimate.keyQuantityTypes){
             keyQuantityType = this.estimate.keyQuantityTypes.find(kq => kq.id === this._keyQuantityType);
         }
+        if(!keyQuantityType){
+            keyQuantityType = this.estimate.keyQuantityTypes.find(kq => kq.name === this._keyQuantityType);
+        }
         return keyQuantityType? keyQuantityType.name: ''; 
     }
     set keyQuantityType(value: string) { this._keyQuantityType = value; }
