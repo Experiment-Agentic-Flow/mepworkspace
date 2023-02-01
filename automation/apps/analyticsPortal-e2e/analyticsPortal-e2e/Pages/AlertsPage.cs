@@ -5,11 +5,8 @@ namespace analyticsPortal_e2e.Pages
 {
   class AlertsPage : BasePageModel
   {
-    private WebDriverManager _webDriverManager;
-
     public AlertsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _webDriverManager = webDriverManager;
     }
 
     //  Elements
