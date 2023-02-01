@@ -1,4 +1,5 @@
 {
+  "name": "sxui-orders-feature",
   "projectType": "library",
   "sourceRoot": "libs/sxui/orders/feature/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/sxui/orders/feature/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/orders/feature/karma.conf.js"
       },
-      "outputs": ["testreports/sxui-orders-feature"]
+      "outputs": ["{workspaceRoot}/testreports/sxui-orders-feature"]
     }
   },
   "generators": {

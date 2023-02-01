@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-hvac-model",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/hvac/model/src",
@@ -17,7 +18,7 @@
         "tsConfig": "libs/hcui/takeoff/hvac/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/hvac/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-hvac-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-hvac-model"]
     }
   },
   "generators": {
