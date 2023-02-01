@@ -14,7 +14,7 @@
     [showTitle]="true"
     title="{{ !style ? t('style.createStyle') : t('style.editStyle') }}"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showCloseButton]="true"
     (onHiding)="onCreateStyleCanceled()"
     [visible]="isPopupVisible$ | async"

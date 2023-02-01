@@ -65,7 +65,7 @@
     [showTitle]="true"
     title="{{ 'drawingsFeature.takeoff.manageDrawingList' | transloco }}"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="showManageDrawings$ | async"
     (onHidden)="showManageDrawings$.next(false)"
