@@ -142,6 +142,7 @@
           <!-- Footer -->
           <div class="upload-container-btns">
               <button type="submit" (click)="closeDialog()" class="btn btn-tertiary">{{t('cancel')}}</button>
+              <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">Add New Manufacturer</button>
               <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
                 {{t('uploadJob')}}
               </button>
@@ -154,3 +155,17 @@
       </div>
   </form>
 </div>
+
+<dx-popup
+  [position]="'top'"
+  [width]="400"
+  [height]="'auto'"
+  [showTitle]="true"
+  [title]="'Create New Manufacturer'"
+  [visible]="isAddNewMfrDialogVisible$ | async"
+  (onHiding)="onAddNewMfrDialogClose()"
+  >
+  <dx-scroll-view width="100%" height="100%">
+    <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
+  </dx-scroll-view>
+</dx-popup>

@@ -4,6 +4,7 @@
   "projects": {
     "analytics-portal": "apps/analytics-portal",
     "construction-content-portal": "apps/construction-content-portal",
+    "construction-content-portal-job-management-data-access": "libs/construction-content-portal/job-management/data-access",
     "construction-content-portal-job-management-feature": "libs/construction-content-portal/job-management/feature",
     "construction-content-portal-job-management-model": "libs/construction-content-portal/job-management/model",
     "contentbrowser": "apps/contentbrowser",
@@ -171,9 +172,9 @@
     "shared-estimating-estimates-data-access": "libs/shared/estimating/estimates/data-access",
     "shared-estimating-estimates-feature": "libs/shared/estimating/estimates/feature",
     "shared-estimating-estimates-model": "libs/shared/estimating/estimates/model",
+    "shared-estimating-graphical-takeoff-settings-feature": "libs/shared/estimating/graphical-takeoff-settings/feature",
     "shared-estimating-symbol-points-data-access": "libs/shared/estimating/symbol-points/data-access",
     "shared-estimating-symbol-points-model": "libs/shared/estimating/symbol-points/model",
-    "shared-estimating-graphical-takeoff-settings-feature": "libs/shared/estimating/graphical-takeoff-settings/feature",
     "shared-feature-flags-data-access": "libs/shared/feature-flags/data-access",
     "shared-feature-flags-model": "libs/shared/feature-flags/model",
     "shared-gainsight-data-access": "libs/shared/gainsight/data-access",

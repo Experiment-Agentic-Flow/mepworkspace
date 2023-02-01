@@ -68,6 +68,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { ConstructionContentPortalJobManagementDataAccessModule } from '@hcworkspace/construction-content-portal/job-management/data-access';
 
 @NgModule({
   declarations: [
@@ -133,7 +134,8 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig)
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    ConstructionContentPortalJobManagementDataAccessModule
   ],
 
   bootstrap: [AppComponent],
