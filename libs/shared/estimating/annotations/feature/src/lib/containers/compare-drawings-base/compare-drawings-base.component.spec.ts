@@ -148,10 +148,19 @@ describe('CompareDrawingsBaseComponent', () => {
 
         component.drawingCompareMode = DrawingCompareMode.manual;
 
-        const returnedMatrix = {
+        const drawingCompareMatrix = {
           a: 5.456,
           b: -0.09864,
           c: 0.09864,
+          d: 5.456,
+          tx: 78.123456,
+          ty: 52.789123,
+        };
+
+        const resultMatrix = {
+          a: 5.456,
+          b: 0.09864,
+          c: -0.09864,
           d: 5.456,
           tx: 78.123456,
           ty: 52.789123,
@@ -162,13 +171,13 @@ describe('CompareDrawingsBaseComponent', () => {
           revisedDrawing: { id: '5779877' },
         };
 
-        annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{}, drawingCompareMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
 
         component.ngOnInit();
 
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
-        expect(component.currentMatrix).toEqual(returnedMatrix);
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
+        expect(component.currentMatrix).toEqual(resultMatrix);
       });
 
       it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
