@@ -1,8 +1,8 @@
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
-import manufacturersList from './../../assets/json/manufacturersList.json';
 import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
-
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import manufacturersList from './../../assets/json/manufacturersList.json';
 @Component({
   selector: 'mep-add-new-manufacturer',
   templateUrl: './add-new-manufacturer.component.html',
@@ -12,9 +12,10 @@ export class AddNewManufacturerComponent implements OnInit {
 
   public addNewMfrForm: FormGroup;
   public manufacturersList: ManufacturerModel[];
-  public states = ["USA", "INDIA"]
+  public states = ["USA", "INDIA"];
+  readonly translationBaseSelector = 'jobManagement.addNewManufacturer';
 
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
@@ -33,8 +34,8 @@ export class AddNewManufacturerComponent implements OnInit {
     })
   }
 
-  closeModal(){
-    this.initForm();
+  public onAddNewMfrDialogClose(){
+    this.jobManagamentFacade.handleAddNewMfrDialog(false);
   }
 
 }

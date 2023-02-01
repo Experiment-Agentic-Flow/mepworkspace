@@ -113,21 +113,12 @@ export class JobImportComponent implements OnInit {
     } else this.mfrSelected = true;
   }
 
-  public closeDialog(): void {
-    this.mfrSelected = false;
-    this.uploadedFile = [];
-    this.fileTypeFlag = false;
-    this.enableUpload = false;
-    this.manufacturerForm.patchValue({ selectMfr: '' });
-  }
-
   public onAddNewMfrDialogOpen(){
+    this.jobManagamentFacade.handleJobImportDialog(false);
     this.jobManagamentFacade.handleAddNewMfrDialog(true);
   }
 
-  public onAddNewMfrDialogClose() {
-    this.jobManagamentFacade.handleAddNewMfrDialog(false);
+  public onAddNewMfrDialogClose(): void {
     this.jobManagamentFacade.handleJobImportDialog(false);
   }
-  
 }
