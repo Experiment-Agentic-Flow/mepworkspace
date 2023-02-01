@@ -1,10 +1,10 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
 import { ContractorList } from '../../../../../model/src/lib/models/contractors-list.model';
 import mockData from './../../assets/json/mockdata.json';
-import { Observable } from 'rxjs';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { UserName } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
   templateUrl: './assign-point-of-contact.component.html',
@@ -12,26 +12,20 @@ import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/da
 })
 export class AssignPointOfContactComponent implements OnInit {
   statusList = ContractorStatusEnum;
-  selectedStatus = 'Approved';
-  contractors: ContractorList[] = mockData.contractorsMockData;
-  assignPopupData$: Observable<ContractorList>;
-  users = [];
+  assignPopupData: ContractorList;
+  users: UserName[] = mockData.userList;
   seletedUsers = [];
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade) {
-    this.users = this.contractors[3].users;
-    this.users.forEach((user, index) => {
-      user['id'] = index + 1;
-      user['imageSrc'] = '/assets/images/profile.svg'
-    })
-  };
+  constructor(private manageContractorsFacade: ManageContractorsFacade) {}
 
   ngOnInit() {
-    this.assignPopupData$ = this.manageContractorsFacade.assignPopupData$;
-    this.assignPopupData$.subscribe((res: ContractorList) => {
-      this.seletedUsers = res.users.map(data => data.id)
-    })
-  };
+    this.manageContractorsFacade.assignPopupData$.subscribe((res: ContractorList) => {
+      this.assignPopupData = res;
+      this.seletedUsers = res.users.map((data) => data.id);
+    });
+  }
 
-  deleteUser() { }
+  deleteUser(id: number) {
+    this.seletedUsers = this.seletedUsers.filter((data) => data != id);
+  }
 }

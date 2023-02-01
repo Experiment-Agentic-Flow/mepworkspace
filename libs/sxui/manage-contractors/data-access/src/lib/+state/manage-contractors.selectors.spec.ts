@@ -1,9 +1,5 @@
-import {
-  ManageContractorsPartialState,
-  initialManageContractorsState,
-} from './manage-contractors.reducer';
+import { ManageContractorsPartialState, initialManageContractorsState } from './manage-contractors.reducer';
 import * as ManageContractorsSelectors from './manage-contractors.selectors';
-
 
 describe('ManageContractors Selectors', () => {
   let state: ManageContractorsPartialState;
@@ -13,11 +9,52 @@ describe('ManageContractors Selectors', () => {
       state = {
         manageContractors: {
           ...initialManageContractorsState,
-          assignPopupVisible: true
-        }
-      }
+          assignPopupVisible: true,
+        },
+      };
       const result = ManageContractorsSelectors.isAssignPopupVisible(state);
       expect(result).toEqual(true);
+    });
+  });
+
+  describe('getAssignPopupData', () => {
+    it('should return assign popup data', () => {
+      const data = {
+        branch: 'Branch Name',
+        address: 'Address',
+        contractorName: 'Trade Service Contract',
+        user: 'Peter Smith',
+        companyAddress: 'Rancho Bernard',
+        status: 'Rejected',
+        statusDate: '2012-04-30T02:15:12.356Z',
+        priceColumn: 'Test YE',
+        requestedDate: '2012-04-30T02:15:12.356Z',
+        companyCode: 5535,
+        accountNumber: 83473873334,
+        contractorEmail: 'hwagnertsc@mail.com',
+        contractorPhone: '9843843344',
+        phone: '(608) 698-9077',
+        companyName: 'Trade Service',
+        contactPerson: 'Hunter Wagner',
+        supplierCompanyName: 'Innominds Distributor 1',
+        users: [
+          {
+            userName: 'User Name 1',
+            notificationFlag: true,
+            attachmentFlag: true,
+            id: 1,
+            imageSrc: '/assets/images/profile.svg',
+          },
+        ],
+      };
+      state = {
+        manageContractors: {
+          ...initialManageContractorsState,
+          assignPopupData: data,
+        },
+      };
+      const result = ManageContractorsSelectors.getAssignPopupData(state);
+      expect(result).toEqual(data);
     });
   });
 });
