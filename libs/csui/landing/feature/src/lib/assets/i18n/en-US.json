@@ -10,5 +10,9 @@
   "specifications": {
     "title": "Specifications",
     "link": "Manage Specifications"
+  },
+  "materials": {
+    "title": "Materials",
+    "link": "Manage Materials"
   }
 }
