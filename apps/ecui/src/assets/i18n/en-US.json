@@ -1985,7 +1985,7 @@
       "tradeList": {
         "itemCaption": "Trades",
         "panelTitle": "Trades",
-        "selectTradesPlaceholder": "Select the trades you would like to include in this crew"
+        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew"
       },
       "pieceList": {
         "itemCaption": "Equipment",
