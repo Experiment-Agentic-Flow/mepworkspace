@@ -2,12 +2,11 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/
 import {
   ResultFilterCategory,
   ResultFilterFacade,
-  SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { AppliedResultFilter, IAppliedResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { Subject } from 'rxjs';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
