@@ -1,7 +1,8 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
-import ArrayStore from 'devextreme/data/array_store';
+import { ContractorList } from '../../../../../model/src/lib/models/contractors-list.model';
+import mockData from './../../assets/json/mockdata.json';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
@@ -11,50 +12,17 @@ import ArrayStore from 'devextreme/data/array_store';
 export class AssignPointOfContactComponent implements OnInit {
   statusList = ContractorStatusEnum;
   selectedStatus = 'Approved';
-  products: any = [{
-    ID: 1,
-    Name: 'HD Video Player',
-    Price: 330,
-    Current_Inventory: 225,
-    Backorder: 0,
-    Manufacturing: 10,
-    Category: 'Video Players',
-    ImageSrc: '/assets/images/profile.svg',
-  }, {
-    ID: 2,
-    Name: 'SuperHD Player',
-    Price: 400,
-    Current_Inventory: 150,
-    Backorder: 0,
-    Manufacturing: 25,
-    Category: 'Video Players',
-    ImageSrc: '/assets/images/profile.svg',
-  }, {
-    ID: 3,
-    Name: 'SuperPlasma 50',
-    Price: 2400,
-    Current_Inventory: 0,
-    Backorder: 0,
-    Manufacturing: 0,
-    Category: 'Televisions',
-    ImageSrc: '/assets/images/profile.svg',
-  }];
-
-  branchesList =
-    [
-      {
-        "id": 1,
-        "name": "Branch Name"
-      },
-      {
-        "id": 2,
-        "name": "TSC"
-      }
-    ]
-  isBranchDropdownOpened = false;
-  dataSource: any
+  contractors: ContractorList[] = mockData.contractorsMockData;
+  users = [];
 
   constructor() {
+    console.log(this.contractors)
+    this.users = this.contractors[3].users;
+    this.users.forEach((user, index) => {
+      user['id'] = index + 1;
+      user['imageSrc'] = '/assets/images/profile.svg'
+    })
+    console.log(this.users)
   };
 
   ngOnInit() {
