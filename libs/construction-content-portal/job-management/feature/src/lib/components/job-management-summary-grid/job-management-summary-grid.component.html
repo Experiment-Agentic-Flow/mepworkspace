@@ -28,12 +28,12 @@
     <dxo-paging [enabled]="true" [pageSize]="10"> </dxo-paging>
     <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]" [showInfo]="true"> </dxo-pager>
 
-    <dxi-column dataField="name" caption="Job Name"></dxi-column>
-    <dxi-column dataField="mfrName" caption="MFR Name"></dxi-column>
-    <dxi-column dataField="status" caption="Status"></dxi-column>
-    <dxi-column dataField="priority" caption="Priority" cellTemplate="priorityCellTemplate"></dxi-column>
-    <dxi-column dataField="assignee" caption="Assignee" cellTemplate="assigneeCellTemplate"></dxi-column>
-    <dxi-column dataField="lastUpdated" caption="Uploaded Date" dataType="date"></dxi-column>
+    <dxi-column dataField="name" caption="{{t('jobName')}}"></dxi-column>
+    <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
+    <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
+    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate"></dxi-column>
+    <dxi-column dataField="assignee" caption="{{t('assignee')}}" cellTemplate="assigneeCellTemplate"></dxi-column>
+    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date"></dxi-column>
 
     <div *dxTemplate="let cell of 'assigneeCellTemplate'">
       <ng-select
