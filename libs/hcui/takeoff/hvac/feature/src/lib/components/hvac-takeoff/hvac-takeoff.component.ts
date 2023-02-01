@@ -14,6 +14,7 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 })
 export class HvacTakeoffComponent implements OnInit, OnDestroy {
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
 
   contentSearchOptions = new ContentSearchOptions();
   activeTakeoff: ActiveTakeoff;
