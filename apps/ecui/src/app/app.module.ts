@@ -196,7 +196,7 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
-import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
+import { SharedKeyQuantityTypesFeatureModule } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
 import {
   EcuiSharedTakeoffCalculatorFeatureModule,
   StateService as EcuiSharedTakeoffCalculatorStateServiceInterface,

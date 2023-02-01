@@ -21,20 +21,18 @@ namespace analyticsPortal_e2e.Pages
     private By _byTrimbleReportPBI = By.CssSelector("explore-canvas div.displayArea");
     private By _byLoadingDataModal = By.CssSelector("div.modal-progress");
     private By _byReportsTitleElement = By.CssSelector("div.modus-toolbar");
-    private By _pCardCaption = By.CssSelector("p.card-caption");
+    private By _byReportPageTitle = By.XPath("//h4[text()='Reports']");
+    private By _byPCardCaption = By.CssSelector("p.card-caption");
+    private By _byInternalComponentsReport = By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Trimble Compone']");
+    private By _byContractorSysqueReport = By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']");
+    private By _byAdsReport = By.CssSelector("span[ng-reflect-tooltip= 'Search to Ads']");
 
-    private IWebElement loadingDataLogo => WebDriver.FindElement(_pCardCaption);
-    private IWebElement reportsPageTitle => WebDriver.FindElement(By.XPath("//h4[text()='Reports']"));
+    private IWebElement loadingDataLogo => WebDriver.FindElement(_byPCardCaption);
     private IWebElement trimbleLoadingDataModal => WebDriver.FindElement(By.CssSelector("div.modal-progress"));
     private IWebElement trimbleReportPBI => WebDriver.FindElement(By.CssSelector("explore-canvas div.displayArea"));
-    private string defaultTitlePBI => WebDriver.FindElement(By.CssSelector("h2#defaultTitle")).Text;
-    private IWebElement internalComponentsReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Trimble Compone']"));   // Internal user
-    private IWebElement accountUtilityReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Account Utility']"));      // Internal user
-    private IWebElement adsReport => WebDriver.FindElement(By.CssSelector("span[ng-reflect-tooltip= 'Search to Ads']"));                                // Mfg user
-    private IWebElement itemSearchReport => WebDriver.FindElement(By.CssSelector("span[ng-reflect-tooltip= 'Search for Trade Service Item ']"));       // Mfg user
-
-    private IWebElement contractorSysQueReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to SysQue Data']"));  // Contractor user
-    private IWebElement contractorSysQueReport2 => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']"));
+    private string defaultTitlePBI => WebDriver.FindElement(By.CssSelector("h2#defaultTitle")).Text;   // Internal user
+    private IWebElement accountUtilityReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Account Utility']"));      // Internal user                               // Mfg user
+    private IWebElement itemSearchReport => WebDriver.FindElement(By.CssSelector("span[ng-reflect-tooltip= 'Search for Trade Service Item ']"));       // Mfg user   
     private IWebElement contractorMepContentReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to MEPcontent Data']"));  // Contractor user
     private IWebElement reportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'"));
 
@@ -42,8 +40,8 @@ namespace analyticsPortal_e2e.Pages
     // Methods to access Elements
     public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(loadingDataLogo, "Loading data...");
     public bool WaitForLoadingDataModalToOpen() => ActionsHelper.IsElementVisible(_byLoadingDataModal, 9000);
-    public bool WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal, 9000);
-    public bool WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(reportsPageTitle, 5000);
+    public bool WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
+    public bool WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(_byReportPageTitle, 5000);
     public void WaitForReportsTitleToDisplay() => WaitHelper.WaitUntilElementIsVisible(_byReportsTitleElement, 9000);
 
     public bool IsTrimbleComponentsReportsTabDisplayed()        // Internal user
@@ -52,7 +50,7 @@ namespace analyticsPortal_e2e.Pages
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(internalComponentsReport, Times.MINUTE);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byInternalComponentsReport);
       }
       catch
       {
@@ -68,7 +66,7 @@ namespace analyticsPortal_e2e.Pages
       bool combinedResult;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(contractorSysQueReport2);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byContractorSysqueReport);
       }
       catch
       {
@@ -95,7 +93,7 @@ namespace analyticsPortal_e2e.Pages
       bool combinedResult;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(adsReport);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byAdsReport);
       }
       catch
       {
