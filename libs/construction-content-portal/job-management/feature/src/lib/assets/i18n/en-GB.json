@@ -25,6 +25,7 @@
       "selectColumn": "Select Column",
       "rowDelimeter": "Row Delimiter",
       "columnDelimeter": "Column Delimiter",
+      "rowNumber": "Enter Starting point of Row",
       "encoding": "Encoding",
       "locale": "Locale",
       "language": "Language",

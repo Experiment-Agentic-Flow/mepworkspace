@@ -61,13 +61,19 @@
 
           <!-- If file is .txt, .tsv -->
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'txt' || this.fileType ==='tsv')" class="row-column-txt">
-            <div class="form-group row-column-txt-row">
+              <div class="form-group row-column-txt-rowNumber">
+                <div class="form-group">
+                  <label>Enter Starting point of Row*</label>
+                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                </div>
+              </div>
+              <div class="form-group row-column-txt-row">
                 <label for="Input1">{{t('rowDelimeter')}}*</label>
                 <dx-select-box
                   [dataSource]="rowOptions"
                   [searchEnabled]="false"
                   formControlName="rowRange"
-              ></dx-select-box>
+                ></dx-select-box>
               </div>
               <div class="form-group row-column-txt-column">
                 <label for="Input1">{{t('columnDelimeter')}}*</label>
@@ -81,7 +87,13 @@
 
           <!-- If file is .CSV -->
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (fileType==='csv')" class="row-column-csv">
-            <div class="form-group row-column-csv-row">
+            <div class="form-group row-column-txt-rowNumber">
+                <div class="form-group">
+                  <label>{{ t('rowNumber')}}*</label>
+                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                </div>
+              </div>
+              <div class="form-group row-column-csv-row">
                 <label for="Input1">{{t('rowDelimeter')}}*</label>
                 <dx-select-box
                   [dataSource]="rowOptions"
