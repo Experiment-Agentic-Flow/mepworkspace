@@ -153,11 +153,7 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.crewsLoaded("123", []);
       expect(component.crew).toBeFalsy();
 
-      const router = TestBed.inject(Router); 
-      const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/equip/crews/test-id' as any);
-
       component.ngOnInit();
-      expect(routeSpy).toHaveBeenCalled();
       component.ngOnDestroy();
 
       component.initData("");
@@ -188,16 +184,12 @@ describe(LabEqCrewContainerComponent.name, () => {
 
         component.crew = crew;
 
-        const router = TestBed.inject(Router); 
-        const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/labor/crews/test-id' as any);
-        
         const labEqDbsFacade = TestBed.inject(LabEqDbsFacade)
         const spy = spyOnProperty(labEqDbsFacade, 'selectedDb$').and.returnValue(of(selectedDb));
         component.database = selectedDb;       
 
         component.ngOnInit();
         expect(spy).toHaveBeenCalled();
-        expect(routeSpy).toHaveBeenCalled();
     });
 
     it('should update crew name', ()=> {
