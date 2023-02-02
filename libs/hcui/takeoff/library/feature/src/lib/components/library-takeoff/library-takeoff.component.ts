@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -11,6 +11,9 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   styleUrls: ['./library-takeoff.component.scss'],
 })
 export class LibraryTakeoffComponent implements OnInit {
+  @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
+
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
@@ -30,13 +33,10 @@ export class LibraryTakeoffComponent implements OnInit {
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
       const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffStarted(
+      this.sharedTakeoffFacade.takeoffContentSelected(
         searchedItem.catalog,
         searchedItem.itemDescription,
-        searchedItem.itemId,
-        searchedItem.itemType,
-        searchedItem.manufacturerName,
-        searchedItem.measureType.toLowerCase()
+        searchedItem.itemId
       );
     });
   }

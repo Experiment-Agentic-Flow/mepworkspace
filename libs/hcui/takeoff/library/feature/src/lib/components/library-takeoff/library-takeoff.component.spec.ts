@@ -1,20 +1,20 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { LibraryTakeoffComponent } from './library-takeoff.component';
-import { EMPTY, of } from 'rxjs';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
     });
-  
+
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
 
     TestBed.configureTestingModule({
@@ -67,9 +67,9 @@ describe('LibraryTakeoffComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call takeoffStarted when a search item is added', () => {
+    it('should call takeoffContentSelected when a search item is added', () => {
       const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'takeoffStarted');
+      spyOn(sharedTakeoffFacade, 'takeoffContentSelected');
       const options = {
         api: {
           events: {
@@ -78,9 +78,6 @@ describe('LibraryTakeoffComponent', () => {
                 catalog: Catalog.Topaz,
                 itemDescription: '',
                 itemId: '',
-                itemType: '',
-                manufacturerName: '',
-                measureType: ItemMeasureType.Count,
               },
             }),
           },
@@ -90,7 +87,7 @@ describe('LibraryTakeoffComponent', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.takeoffStarted).toHaveBeenCalled();
+      expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
     });
   });
 });

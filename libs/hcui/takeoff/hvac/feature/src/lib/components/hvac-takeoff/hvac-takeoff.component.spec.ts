@@ -1,25 +1,25 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { HvacTakeoffComponent } from './hvac-takeoff.component';
-import { EMPTY, of } from 'rxjs';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { StateService } from '../../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
       hvacContentProviders$: EMPTY,
     });
-  
+
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
       activeTakeoff$: of(<any>{
         id: 'takeoff_123',
-        description: 'Test_description'
-      })
+        description: 'Test_description',
+      }),
     });
 
     TestBed.configureTestingModule({
@@ -56,10 +56,10 @@ describe('HvacTakeoffComponent', () => {
       fixture.detectChanges();
 
       component.ngOnInit();
-      
+
       expect(component.activeTakeoff).toEqual(<any>{
         id: 'takeoff_123',
-        description: 'Test_description'
+        description: 'Test_description',
       });
     });
   });
@@ -70,10 +70,10 @@ describe('HvacTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      component.activeTakeoff = <any>{description: 'Test_description'};
+      component.activeTakeoff = <any>{ description: 'Test_description' };
 
       const result = component.description;
-      
+
       expect(result).toEqual('Test_description');
     });
   });
@@ -123,9 +123,9 @@ describe('HvacTakeoffComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call takeoffStarted when a search item is added', () => {
+    it('should call takeoffContentSelected when a search item is added', () => {
       const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'takeoffStarted');
+      spyOn(sharedTakeoffFacade, 'takeoffContentSelected');
       const options = {
         api: {
           events: {
@@ -134,9 +134,6 @@ describe('HvacTakeoffComponent', () => {
                 catalog: Catalog.Topaz,
                 itemDescription: '',
                 itemId: '',
-                itemType: '',
-                manufacturerName: '',
-                measureType: ItemMeasureType.Count,
               },
             }),
           },
@@ -146,7 +143,7 @@ describe('HvacTakeoffComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.takeoffStarted).toHaveBeenCalled();
+      expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
     });
   });
 });

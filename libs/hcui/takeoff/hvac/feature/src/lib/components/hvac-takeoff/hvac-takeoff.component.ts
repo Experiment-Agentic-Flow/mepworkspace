@@ -1,11 +1,11 @@
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { take, takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { StateService } from '../../application-services/state.service';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Subject } from 'rxjs';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-hvac-takeoff',
@@ -18,7 +18,7 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
 
   contentSearchOptions = new ContentSearchOptions();
   activeTakeoff: ActiveTakeoff;
-  
+
   unsubscribe$ = new Subject();
 
   get description() {
@@ -45,13 +45,10 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
       const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffStarted(
+      this.sharedTakeoffFacade.takeoffContentSelected(
         searchedItem.catalog,
         searchedItem.itemDescription,
-        searchedItem.itemId,
-        searchedItem.itemType,
-        searchedItem.manufacturerName,
-        searchedItem.measureType.toLowerCase()
+        searchedItem.itemId
       );
     });
   }
