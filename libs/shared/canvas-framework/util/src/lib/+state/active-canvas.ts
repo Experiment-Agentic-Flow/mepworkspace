@@ -154,8 +154,6 @@ export default class ActiveCanvas {
       //reset the top and left back to its current position
       image.left = existingLeft;
       image.top = existingTop;
-      transformMatrix.tx = 0;
-      transformMatrix.ty = 0;
     }
   }
 

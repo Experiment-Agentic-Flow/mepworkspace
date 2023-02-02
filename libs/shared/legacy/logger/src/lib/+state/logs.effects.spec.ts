@@ -7,8 +7,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 
 import { LogsEffects } from './logs.effects';
@@ -31,10 +29,9 @@ describe('LogsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LogsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: LoggerService, useFactory: () => mockLoggerService },
         { provide: LoggerConfigService, useValue: {} },

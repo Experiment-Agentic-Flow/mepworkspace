@@ -1,17 +1,8 @@
-import * as CloseoutActions from './closeout.actions';
 import {
-  LaborPricingModel,
+  GeneralExpensePricingModel, LaborPricingModel,
   MaterialPricingModel,
-  RentalEquipmentPricingModel,
-  SubContractorsPricingModel,
-  GeneralExpensePricingModel,
+  RentalEquipmentPricingModel, SubContractor, SubContractorGroup, SubContractorsPricingModel
 } from '@hcworkspace/hcui/closeout/data-access';
-import {
-  CloseoutState,
-  LaborSection,
-  closeoutReducer,
-  initialCloseoutState,
-} from './closeout.reducer';
 import {
   BreakdownPayloadModel,
   ContractPayloadModel,
@@ -20,8 +11,12 @@ import {
   FinalPricingPayloadModel,
   FinalPricingTOMmodel,
   GeneralExpensePayloadModel,
-  LaborPayloadModel,
+  LaborPayloadModel
 } from '../models';
+import * as CloseoutActions from './closeout.actions';
+import {
+  closeoutReducer, CloseoutState, initialCloseoutState, LaborSection
+} from './closeout.reducer';
 
 describe('Closeout Reducer', () => {
   let createLabor;
@@ -288,6 +283,62 @@ describe('Closeout Reducer', () => {
       const action = new CloseoutActions.CreateSubPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(false);
+    });
+
+    it('UpdateSubPayloadState should update the state of the sub payload', () => {
+      const expectedSub: ContractPayloadModel = {
+        id: '123',
+        estimateId: '',
+        groups: [
+          <SubContractorGroup>{
+            id: 'new',
+            name: 'existing',
+            subtotal: 0,
+            tax: 0,
+            markup: 0,
+            overhead: 0,
+            calculated: false,
+            subContractors: [
+              <SubContractor>{
+                id: null,
+                name: 'empty',
+                using: false,
+                lumpSum: 0,
+                deleted: false,
+                active: false,
+              }
+            ],
+            total: 0,
+            deleted: false
+          }]
+      };
+      const subContractorsGroup: SubContractorGroup = {
+        id: 'new',
+        name: 'existing',
+        subtotal: 0,
+        tax: 0,
+        markup: 0,
+        overhead: 0,
+        calculated: false,
+        subContractors: [
+          <SubContractor>{
+            id: 'update',
+            name: 'empty',
+            using: false,
+            lumpSum: 0,
+            deleted: false,
+            active: false,
+          }
+        ],
+        total: 0,
+        deleted: false
+      };
+      const estimateId = 'estimate';
+
+      const action = CloseoutActions.updateSubPayloadState({ contractPayload: expectedSub, subContractorGroup: subContractorsGroup, estimateId: estimateId });
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.sub.estimateId).toEqual(estimateId);
+      expect(result.sub.groups[0].subContractors[0].id).toEqual('update');
     });
 
     // Final pricing

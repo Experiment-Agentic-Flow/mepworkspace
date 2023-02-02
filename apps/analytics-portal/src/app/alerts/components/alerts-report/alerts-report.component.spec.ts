@@ -54,6 +54,7 @@ describe('AlertsReportComponent', () => {
       ads: ['anad'],
       companies: [],
       commodities: [],
+      regionalFilters: [],
       notificationEndDate: new Date(2025, 5, 17).toISOString(),
       dataStartDate: new Date(2020, 2, 3).toISOString(),
       dataEndDate: new Date(2022, 4, 15).toISOString(),
@@ -85,6 +86,36 @@ describe('AlertsReportComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should create the email list in ngOnChanges', () => {
+    component.alert.emailSharing = [{
+      email: 'test1@test.com',
+      alertSharingGuid: 'guid',
+      isDeleted: false,
+      sendWelcomeNotification: false
+    },
+    {
+      email: 'test2@test.com',
+      alertSharingGuid: 'guid',
+      isDeleted: false,
+      sendWelcomeNotification: false
+    },
+    {
+      email: 'test2@test.com',
+      alertSharingGuid: 'guid',
+      isDeleted: true,
+      sendWelcomeNotification: false
+    }];
+    component.ngOnChanges({
+      alert: {
+        currentValue: component.alert,
+        isFirstChange: () => true,
+        firstChange: true,
+        previousValue: null
+      }
+    });
+    expect(component.emails.length).toEqual(2);
+  });
+
   it('should reset powerBI embed from ngOnChanges after first change', () => {
     const spy = spyOn(component.reportService, 'resetHtmlElement');
     component.ngOnChanges({
@@ -98,9 +129,18 @@ describe('AlertsReportComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should return true from isAdType if monitor is Ad Impressions', () => {
+    expect(component.isAdType(AlertMonitor.ADIMPRESSIONS)).toEqual(true);
+  });
+
   it('should return frequency from triggerType when they trigger is daily', () => {
     component.alert.trigger = AlertTrigger.DAILY;
     expect(component.triggerType).toEqual('frequency');
+  });
+
+  it('should return count from triggerType when they trigger is count', () => {
+    component.alert.trigger = AlertTrigger.COUNT;
+    expect(component.triggerType).toEqual('count');
   });
 
   it('should return null from triggerType when they trigger is invalid', () => {
@@ -175,11 +215,82 @@ describe('AlertsReportComponent', () => {
     expect(component.reportLink).toEqual('/reports/ads');
   });
 
+  it('should return /reports/itemSearch for reportLink if monitor is search', () => {
+    component.alert.monitor = AlertMonitor.SEARCH;
+    expect(component.reportLink).toEqual('/reports/itemSearch');
+  });
+
   it('should return /reports for reportLink if monitor is not for ads', () => {
     component.alert.monitor = AlertMonitor.PRODUCTDOWNLOADS;
     expect(component.reportLink).toEqual('/reports');
   });
 
+  it('should create a list of catalog numbers in formatRegionsAndCatalogs', () => {
+    component.catalogKeys = [];
+    component.regions = [];
+    component.regionsAll = [];
+    component.alert.commodities = [
+      {
+        name: 'First',
+        catalogKeys: ['a1', 'a2', 'a3']
+      },
+      {
+        name: 'Second',
+        catalogKeys: ['b1', 'b2', 'b3']
+      }
+    ];
+    component.formatEmailRegionsAndCatalogs();
+    expect(component.catalogKeys.length).toEqual(6);
+  });
+
+  it('should create a list of regions in formatRegionsAndCatalogs', () => {
+    component.catalogKeys = [];
+    component.regions = [];
+    component.regionsAll = [];
+    component.regionFilters = [
+      {stateCode: 'OH', stateName: 'Ohio', counties: [
+        {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
+        {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'},
+      ]},
+      {stateCode: 'MI', stateName: 'Michigan', counties: [
+        {countyId: 3, countyName: 'Clark', stateName: 'Michigan', stateCode: 'MI'},
+        {countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI'},
+        {countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI'},
+        {countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI'}
+      ]}
+    ];
+    component.alert.regionalFilters = [
+      {state: 'OH', counties: [1, 2]},
+      {state: 'MI', counties:[3, 6, 5]}
+    ];
+    component.formatEmailRegionsAndCatalogs();
+    expect(component.regionsAll.length).toEqual(1);
+    expect(component.regions.length).toEqual(3);
+  });
+
+  it('should create a list of regions selected all in formatRegionsAndCatalogs', () => {
+    component.catalogKeys = [];
+    component.regions = [];
+    component.regionsAll = [];
+    component.regionFilters = [
+      {stateCode: 'OH', stateName: 'Ohio', counties: [
+        {countyId: 1, countyName: 'Athens', stateName: 'Ohio', stateCode: 'OH'},
+        {countyId: 2, countyName: 'Portage', stateName: 'Ohio', stateCode: 'OH'},
+      ]},
+      {stateCode: 'MI', stateName: 'Michigan', counties: [
+        {countyId: 3, countyName: 'Clark', stateName: 'Michigan', stateCode: 'MI'},
+        {countyId: 4, countyName: 'Bay', stateName: 'Michigan', stateCode: 'MI'},
+        {countyId: 5, countyName: 'Clare', stateName: 'Michigan', stateCode: 'MI'},
+        {countyId: 6, countyName: 'Delta', stateName: 'Michigan', stateCode: 'MI'}
+      ]}
+    ];
+    component.alert.regionalFilters = [
+      {state: 'OH', counties: [1, 2]},
+      {state: 'MI', counties:[4, 3, 6, 5]}
+    ];
+    component.formatEmailRegionsAndCatalogs();
+    expect(component.regionsAll.length).toEqual(2);
+  });
 
   it('should call embedReport() when calling initReportsExternal()', ()=> {
     const spy = spyOn(component, 'embedReport',);

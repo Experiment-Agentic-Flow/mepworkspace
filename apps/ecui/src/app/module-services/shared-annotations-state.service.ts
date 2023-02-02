@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/estimating/annotations/feature
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -64,6 +64,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<any>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
+  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -224,11 +225,19 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
-  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   }
 
   setDrawingsListFilterText(filteredText: string) {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay) {
+    this.drawingsFacade.saveDrawingOverlay(overlay);
+  }
+
+  getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 }

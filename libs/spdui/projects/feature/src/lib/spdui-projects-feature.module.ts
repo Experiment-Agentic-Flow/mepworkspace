@@ -1,0 +1,53 @@
+import { CommonModule, DatePipe } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { Route, RouterModule } from '@angular/router';
+import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxTooltipModule } from 'devextreme-angular';
+
+import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
+import { ProjectsComponent } from './containers/projects/list/projects.component';
+import { ProjectsResolverService } from './services/projects-resolver.service';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+
+export const projectRoutes: Route[] = [
+  {
+    path: '',
+    component: ProjectsComponent,
+    resolve: { data: ProjectsResolverService },
+  },
+];
+@NgModule({
+  imports: [
+    CommonModule,
+    SharedPlatformProjectsFeatureModule,
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
+    RouterModule.forChild(projectRoutes),
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedLegacyUiModule,
+    SharedLegacyUtilsCommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    DxTooltipModule,
+    SharedContactsUiModule,
+  ],
+  declarations: [ProjectsComponent, ManageProcurementProjectComponent],
+  providers: [
+    DatePipe,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
+})
+export class SharedProjectsDesktopUiProjectsFeatureModule {}
