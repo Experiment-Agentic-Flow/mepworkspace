@@ -1,4 +1,5 @@
 {
+  "name": "teklamep-systemmanager-util",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/systemmanager/util/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/teklamep/systemmanager/util/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/systemmanager/util/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-systemmanager-util"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-systemmanager-util"]
     }
   },
   "generators": {

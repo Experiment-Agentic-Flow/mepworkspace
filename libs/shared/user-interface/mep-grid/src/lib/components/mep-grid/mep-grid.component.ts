@@ -7,6 +7,7 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   QueryList,
@@ -22,8 +23,8 @@ import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
-import { Observable, ReplaySubject } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -36,8 +37,8 @@ import { GroupingSelectionModel } from '../grouping-selection/grouping-selection
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
 })
-export class MEPGridComponent implements OnInit, AfterViewInit {
-  @ViewChild('grid') dxGrid: DxDataGridComponent;
+export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('grid', { static: true }) dxGrid: DxDataGridComponent;
   @ViewChild('grid', { read: ElementRef }) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
@@ -58,6 +59,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
 
+  private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
@@ -163,11 +165,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private applyColumnGroupings() {
     this.dxGrid.instance.beginUpdate();
     this.gridOptions.columns
-    .filter((column) => column.allowGrouping)
-    .forEach((column) => {
-      const groupIndex = this.groupByColumns.indexOf(column.name);
-      this.dxGrid.instance.columnOption(column.name, 'groupIndex', groupIndex > -1 ? groupIndex : undefined);
-    });
+      .filter((column) => column.allowGrouping)
+      .forEach((column) => {
+        const groupIndex = this.groupByColumns.indexOf(column.name);
+        this.dxGrid.instance.columnOption(column.name, 'groupIndex', groupIndex > -1 ? groupIndex : undefined);
+      });
     this.dxGrid.instance.endUpdate();
 
     this.setCustomComponentsGroupingApplied();
@@ -325,7 +327,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private setupInfoGraphic() {
     let isInitialLoad = true;
     const isDataGridEmpty$ = new ReplaySubject(1);
-    const setupDataGridEmpty = (dataSource) => {
+    const setupDataGridEmptyStream = (dataSource) => {
       if (dataSource instanceof DataSource) {
         dataSource.on('changed', () => {
           isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
@@ -340,12 +342,13 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         });
       }
     };
-    setupDataGridEmpty(this.gridOptions.dataSource);
+    setupDataGridEmptyStream(this.gridOptions.dataSource);
 
-    this.gridOptions.onOptionChanged = (e) => {
-      if (e.fullName !== 'dataSource') return;
-      setupDataGridEmpty(e.value);
-    };
+    this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
+      if (e.fullName === 'dataSource') {
+        setupDataGridEmptyStream(e.value);
+      }
+    });
 
     this.isInfoGraphicVisible$ = isDataGridEmpty$.pipe(
       map(
@@ -425,5 +428,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       }
       event.newData[key] = value;
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed$.next();
   }
 }
