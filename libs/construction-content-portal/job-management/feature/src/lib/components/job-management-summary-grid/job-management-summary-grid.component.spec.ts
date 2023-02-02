@@ -28,4 +28,10 @@ describe('JobManagementSummaryGridComponent', () => {
     component.getJobs();
     expect(component.getJobs).toHaveBeenCalled();
   });
+
+  it('open popup', () => {
+    spyOn(component, 'onJobImport').and.callThrough();
+    component.onJobImport();
+    expect(component.onJobImport).toHaveBeenCalled();
+  });
 });

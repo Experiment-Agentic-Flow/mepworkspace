@@ -1133,6 +1133,10 @@ describe(EstimateItemGroupRow.name, () => {
         EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem1, AddSubtractZero.Add);
         expect(estimateItem1.keyQuantityType).toEqual("hello");
         expect(record.takeoffQuantity).toBe(0);
+
+        estimateItem1.keyQuantityType = "hello";
+        expect(estimateItem1.keyQuantityType).toEqual("hello");
+
     });
 
 

@@ -1953,7 +1953,9 @@
       "fieldNames": {
         "code": "Trade Code",
         "name": "Trade Name",
-        "quantity": "Quantity"
+        "quantity": "Quantity",
+        "memberRate": "Member Rate",
+        "totalMembersRate": "Total Members Rate"
       }
     },
     "equipment": {
@@ -1982,7 +1984,8 @@
       },
       "tradeList": {
         "itemCaption": "Trades",
-        "panelTitle": "Trades"
+        "panelTitle": "Trades",
+        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew"
       },
       "pieceList": {
         "itemCaption": "Equipment",

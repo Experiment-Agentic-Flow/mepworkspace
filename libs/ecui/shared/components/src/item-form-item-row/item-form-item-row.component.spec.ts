@@ -603,6 +603,8 @@ describe(ItemFormItemRowComponent.name, () => {
     component.itemRow.item.keyQuantityType = '1';
     component.initFromInputs();
     fixture.detectChanges();
+    const entry = component.dataEntryLogics.find(entry => entry.id === "item:1:keyQuantityType");
+    expect(entry.value).toEqual("abc");
   });
 
   it('costType Selected Ids', () => {

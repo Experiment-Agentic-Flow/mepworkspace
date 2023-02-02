@@ -54,7 +54,7 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Click(element);
     }
 
-    public void ClickProjectsLink() => NavigationHelper.ClickOnNavigationLink(_byProjectsLink);
+    public void ClickProjectsLink() => ActionsHelper.Click(_byProjectsLink);
 
     public void ClickOnSelectProjectButton() => ActionsHelper.Click(_bySelectProjectButton);
 

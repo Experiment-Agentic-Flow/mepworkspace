@@ -102,12 +102,7 @@
           <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
         </div>
 
-        <div  class="fx-flex-27">
-          <label class="theme-input-label">{{ t('supplier') }}</label>
-          <div class="order-field-value">{{ order.supplierName }}</div>
-        </div>
-
-        <div  class="fx-flex-28">
+        <div fxFlex="28">
           <label class="theme-input-label">{{ t('account') }}</label>
           <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
         </div>
@@ -138,6 +133,14 @@
             {{ t('orderItems.requiredWarning') }}
           </label>
         </div>
+      </div>
+      <div fxLayout="row" fxLayoutAlign="space-between center">
+
+        <div fxFlex="100">
+          <label class="theme-input-label">{{ t('supplier') }}</label>
+          <div class="order-field-value">{{ order.supplierName }}</div>
+        </div>
+
       </div>
 
       <div *ngIf="!order.isDigital">
