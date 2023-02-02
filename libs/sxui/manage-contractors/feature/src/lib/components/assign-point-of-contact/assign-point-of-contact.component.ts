@@ -19,7 +19,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   seletedUsers = [];
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade) {}
+  constructor(private manageContractorsFacade: ManageContractorsFacade) { }
 
   ngOnInit() {
     this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$)).subscribe((res: ContractorList) => {

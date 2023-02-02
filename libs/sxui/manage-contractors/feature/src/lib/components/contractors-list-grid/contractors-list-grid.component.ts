@@ -8,7 +8,7 @@ import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
@@ -26,13 +26,13 @@ export class ContractorsListGridComponent implements OnInit {
   isDrawerOpen = false;
   clickedRowData: ContractorList;
   isAssignPopupVisible$: Observable<boolean>;
-  
+
   constructor(
     private gridConfig: ContractorsListGridConfig,
     private translocoService: TranslocoService,
     private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService,
     private manageContractorsFacade: ManageContractorsFacade,
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.manageContractorsTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
