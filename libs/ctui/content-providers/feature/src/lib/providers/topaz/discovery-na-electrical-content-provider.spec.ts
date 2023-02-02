@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-    DiscoverySearchAdapter,
-    DiscoverySearchAdapterFactory,
-    DiscoverySearchService
+  DiscoverySearchAdapter,
+  DiscoverySearchAdapterFactory,
+  DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -14,14 +14,17 @@ import { filter } from 'rxjs/operators';
 import { StateService } from '../../aplication-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
-import { CtuiDiscoveryNAStateService } from '../../../../../../../../apps/ctui/src/app/module-services/ctui-discovery-na-state.service';
-import { LicenseFacade } from 'libs/shared/platform/mep-license/data-access/src/lib/+state/license/license.facade';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
   const licenseFacade = <any>{
     featureFlagData$: EMPTY,
+  };
+
+  const stateService = <any>{
+    access3DViewer$: EMPTY,
   };
 
   beforeEach(() => {
@@ -77,7 +80,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       imports: [TranslocoTestingModule],
       providers: [
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: StateService, useExisting: CtuiDiscoveryNAStateService },
+        { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryNAElectricalContentProvider,
