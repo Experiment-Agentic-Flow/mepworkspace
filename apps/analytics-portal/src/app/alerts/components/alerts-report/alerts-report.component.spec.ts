@@ -239,7 +239,7 @@ describe('AlertsReportComponent', () => {
         catalogKeys: ['b1', 'b2', 'b3']
       }
     ];
-    component.formatEmailRegionsAndCatalogs();
+    component.formatRegionsAndCatalogs();
     expect(component.catalogKeys.length).toEqual(6);
   });
 
@@ -263,7 +263,7 @@ describe('AlertsReportComponent', () => {
       {state: 'OH', counties: [1, 2]},
       {state: 'MI', counties:[3, 6, 5]}
     ];
-    component.formatEmailRegionsAndCatalogs();
+    component.formatRegionsAndCatalogs();
     expect(component.regionsAll.length).toEqual(1);
     expect(component.regions.length).toEqual(3);
   });
@@ -288,7 +288,7 @@ describe('AlertsReportComponent', () => {
       {state: 'OH', counties: [1, 2]},
       {state: 'MI', counties:[4, 3, 6, 5]}
     ];
-    component.formatEmailRegionsAndCatalogs();
+    component.formatRegionsAndCatalogs();
     expect(component.regionsAll.length).toEqual(2);
   });
 
