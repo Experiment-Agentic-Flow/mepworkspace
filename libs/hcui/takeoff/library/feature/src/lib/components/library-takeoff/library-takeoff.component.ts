@@ -1,7 +1,8 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
@@ -19,12 +20,17 @@ export class LibraryTakeoffComponent implements OnInit {
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private translocoService: TranslocoService,
-    private sharedTakeoffFacade: SharedTakeoffFacade
-  ) {}
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+  ) {
+    const featureScope = scopes.find((x) => x.scope === featureScopeName);
+    this.translocoService
+      .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
+      .pipe(take(1))
+      .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
+  }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
     this.stateService.searchProviderConfigs$
       .pipe(take(1))
       .subscribe((configs) => (this.contentSearchOptions.providers = configs));
