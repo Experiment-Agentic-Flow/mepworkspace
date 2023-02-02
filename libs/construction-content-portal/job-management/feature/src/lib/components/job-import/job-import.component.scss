@@ -99,7 +99,7 @@
 
   .upload-container-btns{
     text-align: end;
-    padding: 15px 0px;
+    margin-top: 30px;
     font-family: 'Open Sans';
     font-style: normal;
     font-weight: 600;
@@ -111,6 +111,10 @@
     .btn-outline-primary{
       background: $col_gray_1;
     }
+  }
+
+  .add-new-mfr {
+    margin-left: 20px;
   }
 
   .row-column-excel{
@@ -128,12 +132,16 @@
   .row-column-txt{
     display: flex;
     margin-top: 20px;
+    &-rowNumber{
+      width: 33%;
+    }
     &-row{
-      width: 48%;
+      margin-left: 12px;
+      width: 33%;
     }
     &-column{
-      width: 48%;
-      margin-left: 24px;
+      width: 33%;
+      margin-left: 12px;
     }
   }
 
@@ -167,6 +175,8 @@
     width: 100%;
     color: $col_white;
     background-color: $col_red;
+    margin-top: 15px;
+    border-radius: 5px;
   }
 
   button{
@@ -181,6 +191,14 @@
   .fa-check, .fa-times{
     font-size: 22px;
     color: $col_gray_13;
+  }
+
+  input {
+    height: 36px;
+    border-radius: 5px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-size: 14px;
   }
 
 }
