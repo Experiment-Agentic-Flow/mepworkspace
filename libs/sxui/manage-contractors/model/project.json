@@ -1,4 +1,5 @@
 {
+  "name": "sxui-manage-contractors-model",
   "projectType": "library",
   "sourceRoot": "libs/sxui/manage-contractors/model/src",
   "prefix": "mep",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/sxui/manage-contractors/model/tsconfig.spec.json",
         "karmaConfig": "libs/sxui/manage-contractors/model/karma.conf.js"
       },
-      "outputs": ["testreports/sxui-manage-contractors-model"]
+      "outputs": ["{workspaceRoot}/testreports/sxui-manage-contractors-model"]
     }
   },
   "generators": {

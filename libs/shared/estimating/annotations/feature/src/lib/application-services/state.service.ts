@@ -54,6 +54,7 @@ export abstract class StateService {
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay);
+  abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);

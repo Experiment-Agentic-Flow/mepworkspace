@@ -31,6 +31,7 @@ describe('DrawingCompareSidePanelComponent', () => {
   
   beforeEach(async () => {
     stateServiceMock = <any>{
+      selectedEstimateId$: of('estimate-id'),
       drawingOverlays$: of([]),
     };
 

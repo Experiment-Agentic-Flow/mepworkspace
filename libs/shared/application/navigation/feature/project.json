@@ -1,4 +1,5 @@
 {
+  "name": "shared-application-navigation-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/application/navigation/feature/src",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/shared/application/navigation/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/application/navigation/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-application-navigation-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-application-navigation-feature"]
     }
   },
   "generators": {

@@ -63,7 +63,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+  drawingOverlays$: Observable<DrawingOverlay[]>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -123,7 +123,7 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
-    
+
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
@@ -235,7 +235,7 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
-  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   }
 
@@ -244,6 +244,10 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay) {
-      this.drawingsFacade.saveDrawingOverlay(overlay);
+    this.drawingsFacade.saveDrawingOverlay(overlay);
+  }
+
+  public getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 }

@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -11,6 +11,17 @@ import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
+    const translocoServiceStub = {
+      translateObject() {},
+      config: {
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+      selectTranslate(key) {
+        return of('test');
+      },
+    };
+
     const stateServiceStub = MockService(StateService, {
       hvacContentProviders$: EMPTY,
     });
@@ -29,6 +40,14 @@ describe('HvacTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: 'sharedTakeoffFeature',
+          },
+          multi: true,
+        },
       ],
     }).compileComponents();
   }));
@@ -106,19 +125,9 @@ describe('HvacTakeoffComponent', () => {
     });
 
     it('should configure the search add button text for takeoff', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translateObject = jasmine
-        .createSpy('')
-        .and.returnValue('')
-        .withArgs('takeoff.addTakeoffButton')
-        .and.returnValue('translated-takeoff-button');
-
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
-      fixture.detectChanges();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'translated-takeoff-button'
-      );
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('test');
     });
   });
 

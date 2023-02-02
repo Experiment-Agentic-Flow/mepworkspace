@@ -1,4 +1,5 @@
 {
+  "name": "hcui-estimates-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/estimates/data-access/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hcui/estimates/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/estimates/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-estimates-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-estimates-data-access"]
     }
   },
   "generators": {},
