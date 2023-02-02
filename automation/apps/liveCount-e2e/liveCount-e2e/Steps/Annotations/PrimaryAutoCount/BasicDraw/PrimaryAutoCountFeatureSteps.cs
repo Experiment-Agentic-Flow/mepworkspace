@@ -14,7 +14,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
+namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 {
   [Binding]
   public class PrimaryAutoCountFeatureSteps
@@ -48,7 +48,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
     private SettingsStyleHelper _settingsStyleHelper;
-    
+
 
     public PrimaryAutoCountFeatureSteps
       (
@@ -90,13 +90,13 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
         xy360CanvasCoordinates.xCoord,
         xy350CanvasCoordinates.yCoord
       };
-      
+
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters ("AutoCount", "newPrimarySearch",
+      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
                                        xyCoords, "A1 Original 50%", sliderConfidence.fiftyPercent, RotationOption.OriginalRotation,
-                                       0, 0, 0 );
+                                       0, 0, 0);
 
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
     }
