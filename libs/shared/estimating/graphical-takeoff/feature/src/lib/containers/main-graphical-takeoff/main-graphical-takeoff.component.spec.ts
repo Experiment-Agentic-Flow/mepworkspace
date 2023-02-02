@@ -10,6 +10,7 @@ import {
 import {
   CanvasCallback,
   CanvasCommand,
+  CanvasStyle,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -28,6 +29,28 @@ import {
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  AdderElevationPaneComponent,
+  AnnotationFiltersService,
+  AnnotationFlyoutComponent,
+  AnnotationPropertiesComponent,
+  CalibrateDrawingPaneComponent,
+  CanvasAlertComponent,
+  CanvasCallbackHandler,
+  CanvasToolbarComponent,
+  CompareDrawingsListComponent,
+  CreateWorkspacePopupComponent,
+  DataHandlerOptions,
+  DebugToolsPanelComponent,
+  DrawingCompareSidePanelComponent,
+  DrawingViewToolbarComponent,
+  LinkTakeoffComponent,
+  NotifyHandlerOptions,
+  QuantityPopupComponent,
+  RenameDrawingComponent,
+  ScaleChangeNotificationPopUpComponent,
+  ScalesService
+} from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   Annotation,
   AnnotationFilterState,
@@ -83,36 +106,13 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
-import { AnnotationPropertiesComponent } from '../../components/annotation-properties/annotation-properties.component';
-import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
-import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
-import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { DebugToolsPanelComponent } from '../../components/debug-tools-panel/debug-tools-panel.component';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { LinkTakeoffComponent } from '../../components/link-takeoff/link-takeoff.component';
-import { QuantityPopupComponent } from '../../components/quantity-popup/quantity-popup.component';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-import { AnnotationFiltersService } from '../../services/annotation-filters.service';
-import {
-  CanvasCallbackHandler,
-  DataHandlerOptions,
-  NotifyHandlerOptions
-} from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { ScalesService } from '../../services/scales.service';
-import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
+import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
-describe('DrawingsCanvasBaseComponent', () => {
-  let component: DrawingsCanvasBaseComponent;
-  let fixture: ComponentFixture<DrawingsCanvasBaseComponent>;
+describe('MainGraphicalTakeoffComponent', () => {
+  let component: MainGraphicalTakeoffComponent;
+  let fixture: ComponentFixture<MainGraphicalTakeoffComponent>;
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
   let stateService: StateService;
@@ -237,7 +237,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureLayers$: of(false),
       featureStyles$: of(false),
       featureSaveOverlays$: of(false),
-      selectedOrDefaultStyle$: of({}),
+      selectedOrDefaultStyle$: of({} as CanvasStyle),
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
@@ -340,7 +340,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        DrawingsCanvasBaseComponent,
+        MainGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasToolbarComponent),
@@ -364,7 +364,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutocountRepeatSearchComponent),
         MockComponent(CompareDrawingsListComponent),
-        MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(MepInfographicComponent),
@@ -402,7 +401,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+    fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -907,7 +906,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       stateService.allDrawings$ = of(null);
 
       // Now create component
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -1077,7 +1076,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
         ] as Drawing[]);
 
-        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
         stateService.drawingsListFilterText$ = of(value);
         fixture.detectChanges();
@@ -1096,7 +1095,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { id: 'id3', name: 'def', order: 3, isDigitalDrawing: true },
       ] as Drawing[]);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       stateService.drawingsListFilterText$ = of('aBc');
       fixture.detectChanges();
@@ -1116,7 +1115,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
       ] as Drawing[]);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       stateService.drawingsListFilterText$ = of('');
       fixture.detectChanges();
@@ -1270,7 +1269,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set isActiveTakeoff to true if takeoffActive$ emits true and call setCanRotate', fakeAsync(() => {
       annotationsFacade.takeoffActive$ = of(true);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.isActiveTakeoff = false;
       const setCanRotateSpy = spyOn(component, 'setCanRotate');
@@ -1285,7 +1284,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set isActiveTakeoff to false if takeoffActive$ emits false', fakeAsync(() => {
       annotationsFacade.takeoffActive$ = of(false);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.isActiveTakeoff = true;
 
@@ -1298,7 +1297,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   describe('isScaleSet', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -1308,7 +1307,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
       stateService.activeDrawingScale$ = of(null);
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -1318,7 +1317,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set isScaleSet to false if scaleId equals not set', () => {
       stateService.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -4227,7 +4226,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     ];
     parameters.forEach((parameter) => {
       it(`should set padding for dx-popup with id="${parameter.input}"`, () => {
-        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -5059,7 +5058,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -5084,7 +5083,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
       drawingsFacade.allDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       const data = {
@@ -5212,7 +5211,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('onNavigateToLinkedView', () => {
     it('should navigate to the linked view', () => {
       const link = { drawingId: 'dummy-id', viewport: { a: 321 } };
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
 
       component.onNavigateToLinkedView(link);
@@ -5230,7 +5229,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has value', () => {
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
@@ -5240,7 +5239,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     [undefined, null].forEach((takeoffId) => {
       it('should not call selectObjectsByTakeoffId from canvas manager on init when takeoffIdToSelect has no value', () => {
-        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
