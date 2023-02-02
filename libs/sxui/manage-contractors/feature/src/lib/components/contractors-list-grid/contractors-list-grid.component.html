@@ -28,7 +28,9 @@
   [closeOnOutsideClick]="true" [showCloseButton]="true" title="Assign Points of Contact"
   [visible]="isAssignPopupVisible$ | async" contentTemplate="popup-content" (onHiding)="onAssignPopUpClose()">
   <div *dxTemplate="let data of 'popup-content'">
-    <mep-sxui-assign-point-of-contact *ngIf="isAssignPopupVisible$ | async"></mep-sxui-assign-point-of-contact>
+    <dx-scroll-view [height]="250" [width]="auto" direction="vertical">
+      <mep-sxui-assign-point-of-contact *ngIf="isAssignPopupVisible$ | async"></mep-sxui-assign-point-of-contact>
+    </dx-scroll-view>
   </div>
   <dxi-toolbar-item toolbar="bottom" location="after">
     <button class="theme-button-secondary" id="btnCancelProject" (click)="onAssignPopUpClose()">

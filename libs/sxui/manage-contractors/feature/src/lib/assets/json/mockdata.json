@@ -120,8 +120,7 @@
             ]
         }
     ],
-
-    "userList" : [
+    "userList": [
         {
             "userName": "User Name 1",
             "notificationFlag": true,
@@ -134,6 +133,27 @@
             "notificationFlag": true,
             "attachmentFlag": true,
             "id": 2,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 3",
+            "notificationFlag": true,
+            "attachmentFlag": true,
+            "id": 3,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 4",
+            "notificationFlag": true,
+            "attachmentFlag": true,
+            "id": 4,
+            "imageSrc": "/assets/images/profile.svg"
+        },
+        {
+            "userName": "User Name 5",
+            "notificationFlag": true,
+            "attachmentFlag": true,
+            "id": 5,
             "imageSrc": "/assets/images/profile.svg"
         }
     ]
