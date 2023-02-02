@@ -5,8 +5,6 @@ import { Observable } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-
 import { NavigationEffects } from './navigation.effects';
 
 describe('NavigationEffects', () => {
@@ -15,8 +13,8 @@ describe('NavigationEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
-      providers: [NavigationEffects, DataPersistence, provideMockActions(() => actions), provideMockStore()],
+      imports: [],
+      providers: [NavigationEffects, provideMockActions(() => actions), provideMockStore()],
     });
 
     effects = TestBed.get(NavigationEffects);

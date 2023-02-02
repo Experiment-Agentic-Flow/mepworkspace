@@ -1,4 +1,5 @@
 {
+  "name": "shared-testing-devextreme-test-double-util",
   "sourceRoot": "libs/shared/testing/devextreme/test-double/util/src",
   "projectType": "library",
   "prefix": "mep",
@@ -11,7 +12,7 @@
         "karmaConfig": "libs/shared/testing/devextreme/test-double/util/karma.conf.js",
         "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
       },
-      "outputs": ["testreports/shared-testing-devextreme-test-double-util"]
+      "outputs": ["{workspaceRoot}/testreports/shared-testing-devextreme-test-double-util"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

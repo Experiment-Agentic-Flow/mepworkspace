@@ -6,9 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-
 import { WbsItemsEffects } from './wbs-items.effects';
 import {
   LoadWbsItems,
@@ -56,14 +53,12 @@ describe('WbsItemsEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         HttpClientTestingModule,
       ],
       providers: [
         WbsItemsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: WbsService, useFactory: () => wbsServiceStub },
       ],
