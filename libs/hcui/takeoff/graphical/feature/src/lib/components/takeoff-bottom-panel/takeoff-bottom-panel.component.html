@@ -5,6 +5,7 @@
   [isOpen]="isPanelOpen"
   (close)="closePanel()"
   [panelHeight]="'calc(100% - 46px)'"
+  [panelTopPosition]="null"
 >
   <ng-template #panelContent>
     <div id="favoritesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Favorites">

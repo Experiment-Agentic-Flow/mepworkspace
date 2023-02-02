@@ -5,7 +5,7 @@ import { ManageContractorsFacade } from './manage-contractors.facade';
 import {
   ManageContractorsState,
 } from './manage-contractors.reducer';
-import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 interface TestSchema {
@@ -23,6 +23,7 @@ describe('ManageContractorsFacade', () => {
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
   });
+
 
   describe('assign point of contact popup: ', () => {
     it('should dispatch an action to open assign popup', () => {
@@ -42,6 +43,7 @@ describe('ManageContractorsFacade', () => {
       );
     });
 
+
     it('should dispatch an action to close assign popup', () => {
       const assignPopupRequest = <AssignPopupRequest> {
         flag: false
@@ -59,4 +61,40 @@ describe('ManageContractorsFacade', () => {
       );
     });
   });
+
+  describe('upload price file popup: ', () => {
+    it('should dispatch an action to open upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: true
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openUploadPopUp({
+          uploadPopupRequest
+        })
+      );
+    });
+
+    it('should dispatch an action to close upload popup', () => {
+      const uploadPopupRequest = <UploadPopupRequest> {
+        flag: false
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeUploadPopUp(uploadPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeUploadPopUp({
+          uploadPopupRequest
+        })
+      );
+    })
+  })
 });

@@ -30,6 +30,7 @@
         "pending":"Pending",
         "needPriceFile":"Need Price File",
         "rejected":"Rejected",
-        "unknown":"unknown"
+        "unknown":"unknown",
+        "uploadPriceFile":"Upload Price File"
     }
 }

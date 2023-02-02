@@ -1,7 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Observable } from 'rxjs';
 import manufacturersList from './../../assets/json/manufacturersList.json';
+import columnOptionsMock from './../../assets/json/columnOptions.json';
+import rowOptionsMock from './../../assets/json/rowOptions.json';
+import delimiterOptionsMock from './../../assets/json/delimiterList.json';
 @Component({
   selector: 'mep-job-import',
   templateUrl: './job-import.component.html',
@@ -16,15 +21,16 @@ export class JobImportComponent implements OnInit {
   public mfrSelected: boolean = false;
   public fileType: string;
   readonly translationBaseSelector = 'jobManagement.jobImport';
-
-  public rowOptions = ['Row1', 'Row2', 'Row3'];
-  public columnOptions = ['Column1', 'Column2', 'Column3'];
+  isAddNewMfrDialogVisible$: Observable<boolean>;
+  public columnOptions = [];
+  public rowOptions = [];
+  public delimiterOptions = [];
   public encodingList = ['utf-8', 'ANSI'];
   public localeList = ['en-us'];
   public languageList = ['en-us'];
   public countryList = ['USA'];
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
@@ -32,15 +38,16 @@ export class JobImportComponent implements OnInit {
       selectMfr: ['', Validators.required],
       rowRange: ['', Validators.required],
       columnRange: ['', Validators.required],
-      rowDelimiter: [''],
-      columnDelimiter: [''],
-      rowDelimiterCSV: [''],
-      columnDelimiterCSV: [''],
+      rowNumber: ['1'],
       encoding: ['utf-8', Validators.required],
       locale: ['en-us', Validators.required],
       language: ['en-us', Validators.required],
       country: ['USA', Validators.required],
     });
+    this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
+    this.columnOptions = columnOptionsMock;
+    this.rowOptions = rowOptionsMock;
+    this.delimiterOptions = delimiterOptionsMock;
   }
 
   public clearEvent(event: any): void {
@@ -109,11 +116,12 @@ export class JobImportComponent implements OnInit {
     } else this.mfrSelected = true;
   }
 
-  public closeDialog(): void {
-    this.mfrSelected = false;
-    this.uploadedFile = [];
-    this.fileTypeFlag = false;
-    this.enableUpload = false;
-    this.manufacturerForm.patchValue({ selectMfr: '' });
+  public onAddNewMfrDialogOpen(){
+    this.jobManagamentFacade.handleJobImportDialog(false);
+    this.jobManagamentFacade.handleAddNewMfrDialog(true);
+  }
+
+  public onAddNewMfrDialogClose(): void {
+    this.jobManagamentFacade.handleJobImportDialog(false);
   }
 }
