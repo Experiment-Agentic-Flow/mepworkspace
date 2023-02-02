@@ -44,7 +44,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { DataPersistence } from '@nrwl/angular';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -98,7 +97,7 @@ import { CtuiDiscoveryNAStateService } from './module-services/ctui-discovery-na
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseFeatureModule,

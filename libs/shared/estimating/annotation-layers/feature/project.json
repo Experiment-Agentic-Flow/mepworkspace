@@ -1,4 +1,5 @@
 {
+  "name": "shared-estimating-annotation-layers-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/annotation-layers/feature/src",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/shared/estimating/annotation-layers/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/annotation-layers/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-annotation-layers-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotation-layers-feature"]
     }
   },
   "generators": {

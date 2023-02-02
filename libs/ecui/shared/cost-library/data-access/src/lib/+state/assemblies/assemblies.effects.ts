@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
+import { fetch } from '@nrwl/angular';
 
 import * as fromAssemblies from './assemblies.reducer';
 import * as AssembliesActions from './assemblies.actions';
@@ -12,8 +12,9 @@ import { CostLibraryService } from '../../services/costlibrary.service';
 
 @Injectable()
 export class AssembliesEffects {
-  loadAssemblies$ = createEffect(() =>
-    this.dataPersistence.fetch(AssembliesActions.loadAssemblies.type, {
+  loadAssemblies$ = createEffect(() => this.actions$.pipe(
+    ofType(AssembliesActions.loadAssemblies),
+    fetch({
       run: action => {
         return this.assemblyService.getAssemblies().pipe(
           map(data => {
@@ -27,7 +28,7 @@ export class AssembliesEffects {
         return AssembliesActions.loadAssembliesFailure({ error });
       }
     })
-  );
+  ));
 
   loadAssembliesByLibraryId$ = createEffect(() =>
   this.actions$.pipe(
@@ -135,7 +136,6 @@ export class AssembliesEffects {
 
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<fromAssemblies.AssembliesPartialState>,
     private assemblyService: CostLibraryAssemblyService,
     private costLibraryService: CostLibraryService
   ) {}

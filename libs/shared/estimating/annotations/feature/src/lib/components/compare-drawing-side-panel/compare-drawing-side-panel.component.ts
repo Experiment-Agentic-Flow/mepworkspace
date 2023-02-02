@@ -1,5 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -13,15 +16,17 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   @Output() compareDrawingClicked = new EventEmitter();
 
   private readonly unsubscribe = new Subject();
-  savedOverlays = [
-    {id: "1", name: "Test 1", useAsBackground: false},
-    {id: "2", name: "Test 2", useAsBackground: false},
-    {id: "3", name: "Test 3", useAsBackground: false},
-    {id: "4", name: "Test 4", useAsBackground: false}
+  savedOverlays: DrawingOverlay[] = [];
 
-  ];
+  constructor(private stateService: StateService) {
+    stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.stateService.getDrawingOverlays(estimateId);
+    });
 
-  constructor() {}
+    stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe)).subscribe((overlays) => {
+      this.savedOverlays = overlays || [];
+    });
+  }
 
   ngOnInit(): void {}
 
