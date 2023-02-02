@@ -1,0 +1,47 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.add-new-mfr {
+    &-zip{
+        width: 33%;
+        padding-right: 5px;
+    }
+    &-city{
+        width: 33%;
+        padding-right: 5px;
+    }
+    &-state{
+        width: 34%;
+    }
+    &-btns{
+      display: flex;
+      flex-direction: row-reverse;
+        .btn-primary{
+            margin-left: 10px;
+        }
+    }
+    &-details {
+      display: flex;
+    }
+    label{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 15px;
+      letter-spacing: 0.005em;
+      color: $col_gray_14;
+    }
+    button{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input {
+      height: 36px;
+      border-radius: 5px;
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-size: 14px;
+    }
+  }
