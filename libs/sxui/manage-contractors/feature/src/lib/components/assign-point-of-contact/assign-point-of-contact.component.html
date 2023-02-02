@@ -46,9 +46,10 @@
 					<div class="contact-detail-value">
 						<div>
 							<dx-tag-box [showDropDownButton]="true" width="250px" [multiline]="false"
-								displayExpr="userName" [value]="seletedUsers" [selectedItems]="[]" [dataSource]="users"
-								[searchEnabled]="true" #usersList [maxDisplayedTags]="0" valueExpr="id"
-								itemTemplate="userItem" placeholder="{{ t('typeOrSelect') }}">
+								displayExpr="userName" [hideSelectedItems]="true" [value]="seletedUsers"
+								[selectedItems]="[]" [dataSource]="users" [searchEnabled]="true" #usersList
+								[maxDisplayedTags]="0" valueExpr="id" itemTemplate="userItem"
+								placeholder="{{ t('typeOrSelect') }}">
 								<div *dxTemplate="let user of 'userItem'">
 									<div class="user-item fx-layout-row">
 										<img [src]="user.imageSrc" />
