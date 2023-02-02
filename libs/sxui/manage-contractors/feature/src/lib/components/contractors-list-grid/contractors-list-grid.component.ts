@@ -49,6 +49,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   isStatusDropdownOpened = false;
   isPriceColumnDropdownOpened = false;
 
+
   constructor(
     private gridConfig: ContractorsListGridConfig,
     private translocoService: TranslocoService,
