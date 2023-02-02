@@ -9,7 +9,10 @@ export class SavedOverlaysComponent implements OnInit {
   @Input() savedOverlays: any[]
 
   @Output() compareDrawingClicked = new EventEmitter();
-
+  @Output() showOverlayClicked = new EventEmitter<{
+    show: boolean,
+    overlayId: string
+  }>();
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
@@ -23,12 +26,13 @@ export class SavedOverlaysComponent implements OnInit {
     
   }
 
-  useAsBackgroundClicked(e){
+  useAsBackgroundClicked(e,itemId){
     this.toggleInProgress = false;
     if (this.currentOverlay && this.currentOverlay !== e.component){
       this.currentOverlay.option('value',false);
     }
     this.currentOverlay = e.component;
+    this.showOverlayClicked.emit({show: e.value, overlayId: itemId});
   }
 
   onSelectionChanged(e){
