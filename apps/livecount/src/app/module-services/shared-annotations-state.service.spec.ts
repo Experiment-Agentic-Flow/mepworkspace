@@ -28,6 +28,7 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -44,6 +45,7 @@ describe('SharedAnnotationStateService', () => {
     const drawingFacade = MockService(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of();
     drawingFacade.drawingsListFilterText$ = of();
+    drawingFacade.saveDrawingOverlay = (x) => {};
 
     const estimatesFacade = MockService(EstimatesFacade);
 
@@ -766,6 +768,36 @@ describe('SharedAnnotationStateService', () => {
     subject.drawingsListFilterText$.subscribe((text) => {
       expect(text).toEqual(searchText);
       done();
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should call saveDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.saveDrawingOverlay(overlayMock);
+
+      expect(spy).toHaveBeenCalledOnceWith(overlayMock);
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should call getDrawingOverlays from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
+      const getDrawingOverlaysSpy = spyOn(drawingsFacadeStub, 'getDrawingOverlays');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.getDrawingOverlays(estimateId);
+
+      expect(getDrawingOverlaysSpy).toHaveBeenCalled();
     });
   });
 });

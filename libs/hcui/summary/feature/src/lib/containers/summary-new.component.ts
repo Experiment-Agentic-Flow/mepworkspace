@@ -14,9 +14,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject();
 
-  constructor(
-    private summaryFacade: SummaryFacade,
-    private stateService: StateService  ) {}
+  constructor(private summaryFacade: SummaryFacade, protected stateService: StateService) {}
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();

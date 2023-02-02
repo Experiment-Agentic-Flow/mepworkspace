@@ -24,7 +24,7 @@ namespace analyticsPortal_e2e.Pages
     // Elements
     private By _byAcquiringSignInSpinner = By.CssSelector("app-login > div > p.card-caption");
     private By _bySigninLoadingAnimationLogo = By.CssSelector("div.loader > img[alt='Loading Animation']");
-    private By _pCardCaption = By.CssSelector("p.card-caption");
+    private By _byPCardCaption = By.CssSelector("p.card-caption");
 
     private By _bySigninLink = By.CssSelector(".trimble-logo + a");
     private By _byTopBannerPageTitle = By.CssSelector("a[title='Home']");
@@ -44,25 +44,23 @@ namespace analyticsPortal_e2e.Pages
     private By _byTrimbleMEPLinkedInLink = By.CssSelector("li.email > a");
     private By _byPrivacyPolicyLink = By.XPath("//a[text()='Privacy Policy']");
 
-    private IWebElement signinLoadingAnimationLogo => WebDriver.FindElement(_pCardCaption);
+    private IWebElement signinLoadingAnimationLogo => WebDriver.FindElement(_byPCardCaption);
     private IWebElement caLogin => WebDriver.FindElement(_bySigninLink);
     private IWebElement topBannerPageTitle => WebDriver.FindElement(_byTopBannerPageTitle);
-    private IWebElement learnAboutContractorsLink => WebDriver.FindElement(_byLearnAboutContractors);
-    private IWebElement learnAboutManufacturersLink => WebDriver.FindElement(_byLearnAboutManufacturers);
 
     // Methods to access elements
     public void WaitForSignInLogoToBeVisible() => ActionsHelper.IsElementTextPresent(signinLoadingAnimationLogo, "Acquiring User Information...");
     public void WaitForSignInLogoToBeInvisible() => ActionsHelper.IsElementInvisible(_bySigninLoadingAnimationLogo);
     public void WaitForSignInLinkToBeVisible() => ActionsHelper.IsElementTextPresent(caLogin, "Sign In", 8000);
-    public void ClickSigninButton() => ActionsHelper.Click(caLogin);
-    public void ClickLearnAboutContractorsLink() => ActionsHelper.Click(learnAboutContractorsLink);
-    public void ClickLearnAboutManufacturersLink() => ActionsHelper.Click(learnAboutManufacturersLink);
+    public void ClickSigninButton() => ActionsHelper.Click(_bySigninLink);
+    public void ClickLearnAboutContractorsLink() => ActionsHelper.Click(_byLearnAboutContractors);
+    public void ClickLearnAboutManufacturersLink() => ActionsHelper.Click(_byLearnAboutManufacturers);
     public string getPageTitle => WebDriver.Title;
 
     public void SignInLinkClickableWait()
     {
       var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
-      wait.Until(ExpectedConditions.ElementToBeClickable(caLogin));
+      wait.Until(ExpectedConditions.ElementToBeClickable(_bySigninLink));
     }
 
     public bool WaitForAuthenticatedLoginToFinish()      

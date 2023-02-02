@@ -37,7 +37,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForAddNewButtonToBeVisible();
+      _itemLibraryPage.WaitForFolderToBeVisible();
     }
 
     public void CreateItemList(string itemListName)
@@ -53,7 +53,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      _itemLibraryPage.WaitForAddNewButtonToBeVisible();
+      _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
     public void DeleteAllFolders()
@@ -70,8 +70,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       {
         _itemLibraryPage.ClickFirstFolderName();
         _itemLibraryPage.ClickDeleteButton();
-        _itemLibraryPage.YesDeleteButtonIsClickable();
-        _itemLibraryPage.WaitForDeleteButtonToBeInvisible();
+        _waitHelper.PowerNap("medium");
         _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
@@ -91,8 +90,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       {
         _itemLibraryPage.ClickFirstItemListName();
         _itemLibraryPage.ClickDeleteButton();
-        _itemLibraryPage.YesDeleteButtonIsClickable();
-        _itemLibraryPage.WaitForDeleteButtonToBeInvisible();
+        _waitHelper.PowerNap("medium");
         _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
@@ -112,7 +110,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForAddNewButtonToBeVisible();
     }
 
     public void EditItemList(string itemListName)
@@ -128,7 +125,6 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      _itemLibraryPage.WaitForAddNewButtonToBeVisible();
     }
 
       public void WaitForAllThreeSpinnersToBeInvisible()

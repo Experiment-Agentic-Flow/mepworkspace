@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
 import { hot } from 'jasmine-marbles';
 
 import { SymbolPointsEffects } from './symbol-points.effects';
@@ -26,10 +25,9 @@ describe('SymbolPointsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [],
       providers: [
         SymbolPointsEffects,
-        DataPersistence,
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: SymbolPointsService, useFactory: () => symbolPointsstub },
