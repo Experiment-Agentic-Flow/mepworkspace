@@ -1,4 +1,5 @@
 {
+  "name": "hcui-closeout-feature",
   "projectType": "library",
   "sourceRoot": "libs/hcui/closeout/feature/src",
   "prefix": "mep",
@@ -19,7 +20,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui-closeout-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-closeout-feature"]
     }
   },
   "generators": {

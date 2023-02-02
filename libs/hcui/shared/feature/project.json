@@ -1,4 +1,5 @@
 {
+  "name": "hcui-shared-feature",
   "projectType": "library",
   "sourceRoot": "libs/hcui/shared/feature/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hcui/shared/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/shared/feature/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-shared-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-shared-feature"]
     }
   },
   "generators": {

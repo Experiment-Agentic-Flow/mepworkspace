@@ -16,6 +16,8 @@ import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { PortalPageName } from '../models/portal-page-name';
+import { FiltersService } from '../services/filters.service';
+import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';
 
 @Component({
   selector: 'app-alerts',
@@ -34,6 +36,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public isPremium = false;
   public editing = false;
   public subscriptions: Subscription[] = [];
+  public regions: RegionalFiltersViewModel[];
 
   constructor(public stateService: StateService,
     public alertsService: AlertsService,
@@ -42,6 +45,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
      public customerService: CustomerService,
      public errorService: ErrorService,
      public internalNotificationService: InternalNotificationService,
+     public filtersService: FiltersService,
      public router: Router) { }
 
   public get showSelectedItem(): boolean {
@@ -65,10 +69,16 @@ export class AlertsComponent implements OnInit, OnDestroy {
 
       this.items = this.stateService.alerts$;
       this.items.subscribe((items) => this.hasItems = items.length > 0);
+      this.subscriptions.push(this.filtersService.getRegions().subscribe(
+        (regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
+        this.regions = (regionResponse && regionResponse.data)? regionResponse.data : [];
+        }
+      ));
     }
   }
 
   ngOnDestroy(): void {
+    this.filtersService.clearFilters();
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 

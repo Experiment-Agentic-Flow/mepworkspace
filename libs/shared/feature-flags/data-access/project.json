@@ -1,4 +1,5 @@
 {
+  "name": "shared-feature-flags-data-access",
   "projectType": "library",
   "sourceRoot": "libs/shared/feature-flags/data-access/src",
   "prefix": "mep",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/shared/feature-flags/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/feature-flags/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-feature-flags-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-feature-flags-data-access"]
     }
   },
   "generators": {

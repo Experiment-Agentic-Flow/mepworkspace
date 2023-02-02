@@ -23,13 +23,15 @@ class WrapperComponent {
 
 describe('ContractorActionsWrapperComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
+    localizeNumber() { },
   };
 
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => {},
-      closeAssignPopUp: () => {},
+      openAssignPopUp: () => { },
+      closeAssignPopUp: () => { },
+      openUploadPopUp: () => { },
+      closeUploadPopUp: () => { },
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, DxTooltipModule],
@@ -64,26 +66,29 @@ describe('ContractorActionsWrapperComponent', () => {
 
 describe('ContractorActionsTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
+    localizeNumber() { },
   };
 
-  beforeEach(waitForAsync(() => {
-    const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => {},
-      closeAssignPopUp: () => {},
-    });
+  beforeEach(
+    waitForAsync(() => {
+      const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+        openAssignPopUp: () => { },
+        closeAssignPopUp: () => { },
+        openUploadPopUp: () => { },
+        closeUploadPopUp: () => { },
+      });
 
-    TestBed.configureTestingModule({
-      declarations: [ContractorActionsCellTemplateComponent],
-      providers: [
-        {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub,
-        },
-        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-      ],
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        declarations: [ContractorActionsCellTemplateComponent],
+        providers: [
+          {
+            provide: TranslocoLocaleService,
+            useFactory: () => translocoLocaleServiceStub,
+          },
+          { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        ],
+      }).compileComponents();
+    }));
 
   describe('onAssignClick', () => {
     it(`should open assign popup`, () => {
@@ -121,4 +126,14 @@ describe('ContractorActionsTemplateComponent', () => {
       component.onAssignClick(data);
     });
   });
+
+  describe('onUploadClick', () => {
+    it(`should open upload popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onUploadClick();
+    });
+  });
+
 });
