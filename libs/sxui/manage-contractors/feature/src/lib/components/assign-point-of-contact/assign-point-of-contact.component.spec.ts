@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { AssignPopupRequest, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 import { AssignPointOfContactComponent } from './assign-point-of-contact.component';
 
@@ -12,14 +15,12 @@ describe('AssignPointOfContactComponent', () => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openAssignPopUp: () => {},
       closeAssignPopUp: () => {},
+      assignPopupData$: EMPTY,
     });
     await TestBed.configureTestingModule({
-      declarations: [ AssignPointOfContactComponent ],
-      providers: [
-        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }
-      ],
-    })
-    .compileComponents();
+      declarations: [AssignPointOfContactComponent],
+      providers: [{ provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AssignPointOfContactComponent);
     component = fixture.componentInstance;
@@ -30,10 +31,57 @@ describe('AssignPointOfContactComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('load assign pop data', () => {
+    const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
+    let mockData: ContractorList = {
+      branch: 'Branch Name',
+      address: 'Address',
+      contractorName: 'Trade Service Contract',
+      user: 'Peter Smith',
+      companyAddress: 'Rancho Bernard',
+      status: 'Pending',
+      statusDate: '2012-04-30T02:15:12.356Z',
+      priceColumn: 'Test YE',
+      requestedDate: '2012-04-30T02:15:12.356Z',
+      companyCode: 5535,
+      accountNumber: 83473873334,
+      contractorEmail: 'hwagnertsc@mail.com',
+      contractorPhone: '9843843344',
+      phone: '(608) 698-9077',
+      companyName: 'Trade Service',
+      contactPerson: 'Hunter Wagner',
+      supplierCompanyName: 'Innominds Distributor 1',
+      users: [
+        {
+          userName: 'User Name 1',
+          notificationFlag: true,
+          attachmentFlag: true,
+          id: 1,
+          imageSrc: '/assets/images/profile.svg',
+        },
+        {
+          userName: 'User Name 2',
+          notificationFlag: true,
+          attachmentFlag: true,
+          id: 2,
+          imageSrc: '/assets/images/profile.svg',
+        },
+      ],
+    };
+    manageContractorsFacade.assignPopupData$ = of(mockData);
+
+    const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+    fixture.detectChanges();
+    manageContractorsFacade.assignPopupData$.subscribe((res: any) => {
+      expect(res).toEqual(mockData)
+    })
+  });
+
   describe('deleteUser', () => {
     it(`should delete user`, () => {
       const fixture = TestBed.createComponent(AssignPointOfContactComponent);
       const component = fixture.componentInstance;
+      component.seletedUsers = [1,2];
 
       component.deleteUser(1);
     });
