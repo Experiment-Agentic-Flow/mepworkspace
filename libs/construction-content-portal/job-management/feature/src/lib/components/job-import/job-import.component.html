@@ -45,7 +45,9 @@
                 <label for="Input1">{{t('selectRow')}}*</label>
                 <dx-select-box
                   [dataSource]="rowOptions"
-                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  [searchEnabled]="true"
                   formControlName="rowRange"
               ></dx-select-box>
             </div>
@@ -53,7 +55,9 @@
                 <label for="Input1">{{t('selectColumn')}}*</label>
                 <dx-select-box
                   [dataSource]="columnOptions"
-                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  [searchEnabled]="true"
                   formControlName="columnRange"
                 ></dx-select-box>
             </div>
@@ -70,16 +74,20 @@
               <div class="form-group row-column-txt-row">
                 <label for="Input1">{{t('rowDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="rowOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="rowRange"
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-txt-column">
                 <label for="Input1">{{t('columnDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="columnOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="columnRange"
                 ></dx-select-box>
               </div>
@@ -96,16 +104,20 @@
               <div class="form-group row-column-csv-row">
                 <label for="Input1">{{t('rowDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="rowOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="rowRange"
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-csv-column">
                 <label for="Input1">{{t('columnDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="columnOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="columnRange"
                 ></dx-select-box>
               </div>

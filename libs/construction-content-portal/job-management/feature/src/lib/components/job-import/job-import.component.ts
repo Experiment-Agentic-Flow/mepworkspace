@@ -4,6 +4,9 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
 import manufacturersList from './../../assets/json/manufacturersList.json';
+import columnOptionsMock from './../../assets/json/columnOptions.json';
+import rowOptionsMock from './../../assets/json/rowOptions.json';
+import delimiterOptionsMock from './../../assets/json/delimiterList.json';
 @Component({
   selector: 'mep-job-import',
   templateUrl: './job-import.component.html',
@@ -19,9 +22,9 @@ export class JobImportComponent implements OnInit {
   public fileType: string;
   readonly translationBaseSelector = 'jobManagement.jobImport';
   isAddNewMfrDialogVisible$: Observable<boolean>;
-
-  public rowOptions = ['Row1', 'Row2', 'Row3'];
-  public columnOptions = ['Column1', 'Column2', 'Column3'];
+  public columnOptions = [];
+  public rowOptions = [];
+  public delimiterOptions = [];
   public encodingList = ['utf-8', 'ANSI'];
   public localeList = ['en-us'];
   public languageList = ['en-us'];
@@ -42,6 +45,9 @@ export class JobImportComponent implements OnInit {
       country: ['USA', Validators.required],
     });
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
+    this.columnOptions = columnOptionsMock;
+    this.rowOptions = rowOptionsMock;
+    this.delimiterOptions = delimiterOptionsMock;
   }
 
   public clearEvent(event: any): void {
