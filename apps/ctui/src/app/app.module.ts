@@ -79,7 +79,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
-
+import { StateService as SharedDiscoveryNAElecticalContentProviderStateServiceInterface } from '../../../../libs/ctui/content-providers/feature/src/lib/aplication-services/state.service';
+import { CtuiDiscoveryNAStateService } from './module-services/ctui-discovery-na-state.service';
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -151,6 +152,7 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    { provide: SharedDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
   ],
   bootstrap: [AppComponent],
 })
