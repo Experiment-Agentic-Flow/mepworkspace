@@ -1,4 +1,5 @@
 {
+  "name": "contentbrowser-e2e",
   "sourceRoot": "apps/contentbrowser-e2e/src",
   "projectType": "application",
   "tags": [],

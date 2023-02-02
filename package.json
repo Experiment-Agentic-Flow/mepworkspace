@@ -45,7 +45,6 @@
     "@angular/compiler": "14.2.2",
     "@angular/core": "14.2.2",
     "@angular/elements": "14.2.2",
-    "@angular/flex-layout": "13.0.0-beta.36",
     "@angular/forms": "14.2.2",
     "@angular/localize": "14.2.2",
     "@angular/material": "14.2.2",
@@ -86,7 +85,6 @@
     "@technology/web3d-plugin-trimbim": "file:trimble-creator/web3d-plugin-trimbim-3.0.4016.tgz",
     "@trimble-creator/creator-craft-table": "file:trimble-creator/trimble-creator-creator-craft-table-0.0.2.tgz",
     "@trimbleinc/modus-bootstrap": "1.4.0",
-    "@twebcomponents/tc-emb-api": "file:./tc-emb-api",
     "@types/fabric": "4.5.6",
     "@types/faker": "5.5.9",
     "@types/jest": "26.0.24",
@@ -212,7 +210,7 @@
     "ng-mocks": "13.5.2",
     "ng-packagr": "14.2.0",
     "ngx-autosize": "1.8.4",
-    "nx": "^14.7.5",
+    "nx": "15.0.13",
     "popper.js": "1.15.0",
     "postcss": "8.3.9",
     "postcss-import": "14.1.0",
@@ -240,3 +238,4 @@
     }
   }
 }
+

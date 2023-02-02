@@ -1,4 +1,5 @@
 {
+  "name": "ecui-shared-units-feature",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/units/feature/src",
   "prefix": "twineworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/ecui/shared/units/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/units/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-units-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-units-feature"]
     }
   },
   "generators": {

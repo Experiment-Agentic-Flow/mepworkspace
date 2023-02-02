@@ -1,4 +1,5 @@
 {
+  "name": "shared-data-sharing-util",
   "projectType": "library",
   "sourceRoot": "libs/shared/data-sharing/util/src",
   "prefix": "hcworkspace",
@@ -18,7 +19,7 @@
         "tsConfig": "libs/shared/data-sharing/util/tsconfig.spec.json",
         "karmaConfig": "libs/shared/data-sharing/util/karma.conf.js"
       },
-      "outputs": ["testreports/shared-data-sharing-util"]
+      "outputs": ["{workspaceRoot}/testreports/shared-data-sharing-util"]
     }
   },
   "tags": ["scope:shared", "type:util"]

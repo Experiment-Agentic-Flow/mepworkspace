@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -9,7 +9,7 @@ import {
   DrawingCompareMode,
   ManualAlignStep,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { combineLatest, Subject } from 'rxjs';
@@ -31,6 +31,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   @Input() drawingCompareConfig: DrawingCompareConfig;
 
   activeCommand: CanvasCommand = null;
+  estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
   isInManualAlignMode = false;
@@ -43,6 +44,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   isNextBtnDisabled = true;
   saveOverlaysEnabled = false;
   modalParameters: any;
+  undoToolAsArray = [];
 
   constructor(
     private canvasManager: CanvasManager,
@@ -59,6 +61,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureSaveOverlays$.pipe(takeUntil(this.unsubscribe$)).subscribe((saveOverlays: boolean) => {
       this.saveOverlaysEnabled = saveOverlays;
     });
+
+    this.undoToolAsArray.push(this.toolsProvider.undo);
+    
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+      this.estimateId = selectedEstimateId;
+    });
   }
 
   ngOnInit(): void {
@@ -69,8 +77,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(takeUntil(this.unsubscribe$), skip(1))
       .subscribe((matrix: any) => {
-        let returnedMatrix = matrix;
-        if (matrix && Object.keys(matrix).length === 0) {
+        let returnedMatrix = {...matrix};
+        if (returnedMatrix && Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = null;
         }
 
@@ -235,7 +243,19 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   modalCallback(data) {
-    console.log('Save overlay button clicked'); // Drop once saving overlay
+    var name = data.input;
+    const overlay: DrawingOverlay = {
+      id: null,
+      name: name,
+      estimateId: this.estimateId,
+      initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
+      initialDrawingPath: this.drawingCompareConfig.originalDrawing.pngPath,
+      initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+      revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
+      revisedDrawingPath: this.drawingCompareConfig.revisedDrawing.pngPath,
+      revisedDrawingMatrix: this.currentMatrix,
+    };
+    this.stateService.saveDrawingOverlay(overlay);
     this.modal.instance.hide();
   }
 
@@ -262,7 +282,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.canvasManager.activateStep2ManualAlignmentMode();
   }
 
-  onDeactivateManualAlignMode() {
+  cancelManualAlignMode() {
     this.toggleSpinner.emit(true);
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
@@ -271,12 +291,24 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.automaticallyAlignDrawings();
   }
 
+  onManualAlignCancel(){
+    //call cancel run to make sure the run is cancelled correctly.
+    //the call back will then call cancelManualAlignMode
+    this.canvasManager.cancelRun(false);
+  }
+
   onToolSelected(command: CanvasCommand): void {
     if (!command) {
       return;
     }
-    this.activeCommand = command;
-    this.annotationsFacade.setActiveCanvasCommand(command);
+
+    if (command.command === COMMAND.undo){
+      this.canvasManager.undo();
+    }
+    else{
+      this.activeCommand = command;
+      this.annotationsFacade.setActiveCanvasCommand(command);
+    }
   }
 
   onNotifyUser(event): void {
@@ -296,9 +328,19 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       this.toggleSpinner.emit(false);
     }
 
+    if (event?.name === CANVAS_CALLBACK_NAME.cancelRunCallBack) {
+        this.cancelManualAlignMode();
+    }
+
     if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
       this.onCancelDrawingCompareMode();
     }
+
+    if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
+      this.onManualAlignNextClick();
+    }
+
+    
   }
 
   private resetManualAlignValues() {

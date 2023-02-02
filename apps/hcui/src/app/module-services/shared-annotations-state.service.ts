@@ -6,7 +6,7 @@ import { StateService } from '@hcworkspace/shared/estimating/annotations/feature
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -65,6 +65,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
+  drawingOverlays$: Observable<DrawingOverlay[]>;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -198,6 +199,10 @@ export class SharedAnnotationStateService extends StateService {
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
+
+    this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+
+
     //end of constructor
   }
 
@@ -244,5 +249,13 @@ export class SharedAnnotationStateService extends StateService {
 
   setDrawingsListFilterText(filteredText: string) {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay) {
+      this.drawingsFacade.saveDrawingOverlay(overlay);
+  }
+
+  getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 }

@@ -48,7 +48,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   isTooltipVisible = false;
-  scopeRegistrationDelay = 1000;
   isReplaceAllEnabled = false;
   filter: FilterOptions;
 
