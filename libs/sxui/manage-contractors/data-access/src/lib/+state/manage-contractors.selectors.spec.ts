@@ -57,4 +57,16 @@ describe('ManageContractors Selectors', () => {
       expect(result).toEqual(data);
     });
   });
+  describe('isUploadPopupVisible', () => {
+    it('should return popup visibleflag', () => {
+      state = {
+        manageContractors: {
+          ...initialManageContractorsState,
+          uploadPopupVisible: true
+        }
+      }
+      const result = ManageContractorsSelectors.isUploadPopupVisible(state);
+      expect(result).toEqual(true);
+    });
+  });
 });

@@ -31,6 +31,7 @@ export enum CANVAS_CALLBACK_NAME {
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   getCurrentRunCallBack = 'getCurrentRunCallBack',
   linkedViewPointPlaced = 'linkedViewPointPlaced',
+  nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   objectsSelectedCallBack = 'objectsSelectedCallBack',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',

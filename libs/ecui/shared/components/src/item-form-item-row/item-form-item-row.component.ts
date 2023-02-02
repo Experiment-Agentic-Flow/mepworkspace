@@ -37,7 +37,7 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
@@ -362,10 +362,15 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           if (entry.fieldName === nameof<Item>("keyQuantityType")) {
             value = "";
             if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
-              const keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
+              let keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
+              if(!keyQuantityType){
+                keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.name === this.itemRow.item.keyQuantityType);
+              }
+              
               if (keyQuantityType) {
                 value = keyQuantityType.name;
-              } else {
+              } 
+              else {
                 this.updateItem(entry.fieldName, value);
               }
             }
