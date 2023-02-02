@@ -48,8 +48,8 @@
       <td>{{monitor}}</td>
       <td>{{formatDate(alert.dataStartDate)}} - {{formatDate(alert.dataEndDate)}}</td>
       <td *ngIf="isAdType(alert.monitor)">{{dataFilter}}</td>
-      <td *ngIf="isSearchType(alert.monitor) && catalogKeys.length > 0">
-        <div class="btn-group" dropdown>
+      <td *ngIf="isSearchType(alert.monitor)">
+        <div class="btn-group" dropdown *ngIf="catalogKeys.length > 0">
           <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
                   aria-controls="dropdown-basic">
             Filters Applied <span class="caret"></span>
@@ -59,9 +59,10 @@
             <li role="menuitem" *ngFor="let key of catalogKeys"><a class="dropdown-item disabled" href="#">{{key}}</a></li>
           </ul>
         </div>
+        <div *ngIf="catalogKeys.length === 0">All</div>
       </td>
-      <td *ngIf="isSearchType(alert.monitor) && (regions.length + regionsAll.length) > 0">
-        <div class="btn-group" dropdown>
+      <td *ngIf="isSearchType(alert.monitor)">
+        <div class="btn-group" dropdown *ngIf="(regions.length + regionsAll.length) > 0">
           <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
                   aria-controls="dropdown-basic">
             Filters Applied <span class="caret"></span>
@@ -72,9 +73,9 @@
             <li role="menuitem" *ngFor="let region of regions"><a class="dropdown-item disabled" href="#">{{region}}</a></li>
           </ul>
         </div>
+        <div *ngIf="isSearchType(alert.monitor) && (regions.length + regionsAll.length) === 0">All</div>
       </td>
-      <td *ngIf="isSearchType(alert.monitor) && catalogKeys.length === 0">All</td>
-      <td *ngIf="isSearchType(alert.monitor) && (regions.length + regionsAll.length) === 0">All</td>
+
     </tr>
   </table>
   <p><strong>Report Details</strong><a routerLink="{{reportLink}}" style="float:right">More Details</a></p>
