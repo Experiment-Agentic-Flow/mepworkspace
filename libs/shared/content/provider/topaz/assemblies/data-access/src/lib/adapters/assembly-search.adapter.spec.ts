@@ -1,19 +1,42 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { AssemblySearchAdapter } from './assembly-search.adapter';
+import {
+  AssemblyClassification,
+  AssemblyPropertyFilter,
+  AssemblySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('AssemblySearchAdapter', () => {
+  let contentFilters: AssemblyPropertyFilter[];
+
+  const assemblySearchServiceStub = MockService(AssemblySearchService, {
+    assemblyClassifications(classification: string, searchOptions: AssemblySearchFilter) {
+      return EMPTY;
+    },
+  });
+  const toastServiceStub = MockService(MepToastService, {
+    error() {},
+  });
+
   beforeEach(() => {
+    contentFilters = [];
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AssemblySearchAdapter,
-        { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        {
+          provide: AssemblySearchAdapter,
+          useFactory: () => new AssemblySearchAdapter(assemblySearchServiceStub, toastServiceStub, contentFilters),
+        },
+        { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     });
   });
@@ -23,9 +46,9 @@ describe('AssemblySearchAdapter', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should be configured as NOT supporting category search', () => {
+  it('should be configured as supporting category search', () => {
     const subject = TestBed.inject(AssemblySearchAdapter);
-    expect(subject.filterCategoriesSupported).toEqual(false);
+    expect(subject.filterCategoriesSupported).toEqual(true);
   });
 
   it('should be configured to support server side paging', () => {
@@ -33,20 +56,31 @@ describe('AssemblySearchAdapter', () => {
     expect(subject.paginationMode).toEqual('server');
   });
 
-  describe('Keyword Search', () => {
-    it('should be configured to support keyword search', () => {
-      const subject = TestBed.inject(AssemblySearchAdapter);
-      expect(subject.keywordSearchSupported).toEqual(true);
-    });
+  it('should be configured to support keyword search', () => {
+    const subject = TestBed.inject(AssemblySearchAdapter);
+    expect(subject.keywordSearchSupported).toEqual(true);
+  });
+
+  it('should be configured to not support results filtering', () => {
+    const subject = TestBed.inject(AssemblySearchAdapter);
+    expect(subject.resultsFilteringSupported).toEqual(false);
   });
 
   describe('runPagedSearchQuery', () => {
-    it('should execute a paged search using the specified search paramaters', () => {
+    it('should execute a paged search using the specified search paramaters when search term provided', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const searchTerm = 'kit';
       const pageNumber = 1;
       const pageSize = 50;
+      const filters = <any>[
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+      ];
+      const mappedFilters = <any>[
+        { property: 'key-A', values: 'value-A' },
+        { property: 'key-B', values: 'value-B' },
+      ];
 
       assemblySearchService.searchLengthCountAssemblies = jasmine
         .createSpy('searchLengthCountAssemblies')
@@ -54,16 +88,49 @@ describe('AssemblySearchAdapter', () => {
 
       const emits = [];
       subject
-        .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
+        .runPagedSearchQuery({ pageNumber, pageSize, searchTerm, filters })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.searchLengthCountAssemblies).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+      expect(assemblySearchService.searchLengthCountAssemblies).toHaveBeenCalledWith(pageNumber, pageSize, {
+        search: { text: searchTerm, mode: 'end' },
+        filters: mappedFilters,
+      });
+    });
+
+    it('should execute a paged search using the filters paramater when search term not provided', () => {
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const searchTerm = '';
+      const pageNumber = 1;
+      const pageSize = 50;
+      const filters = <any>[
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+      ];
+      const mappedFilters = <any>[
+        { property: 'key-A', values: 'value-A' },
+        { property: 'key-B', values: 'value-B' },
+      ];
+
+      assemblySearchService.assemblyViews = jasmine
+        .createSpy('assemblyViews')
+        .and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, searchTerm, filters })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchService.assemblyViews).toHaveBeenCalledWith(pageNumber, pageSize, mappedFilters);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
-
+      const filters = <any>[
+        { id: 'id-A', filterHeading: 'heading-A', filterKey: 'key-A', filterValue: 'value-A', hasChildren: false },
+        { id: 'id-B', filterHeading: 'heading-B', filterKey: 'key-B', filterValue: 'value-B', hasChildren: true },
+      ];
       const pagedSearchResponse = of({
         totalItems: 30,
         items: [
@@ -71,11 +138,11 @@ describe('AssemblySearchAdapter', () => {
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
       } as any);
-      spyOn(assemblySearchService, 'searchLengthCountAssemblies').and.returnValue(pagedSearchResponse);
+      assemblySearchService.searchLengthCountAssemblies = jasmine.createSpy().and.returnValues(pagedSearchResponse);
 
       const emits = [];
       subject
-        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' })
+        .runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'kit', filters })
         .subscribe((searchResults) => emits.push(searchResults));
 
       expect(emits[0]).toEqual({
@@ -87,22 +154,22 @@ describe('AssemblySearchAdapter', () => {
       });
     });
 
-    it('should throw error when search text is an empty', () => {
+    it('should throw error and show the message when bad request', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
       const toastService = TestBed.inject(ToastService);
       const error = {
         status: 400,
         error: {
-          errors: { '': ["'SearchText' should not be empty"] },
+          errors: { '': ['Bad Request error'] },
         },
       };
 
-      spyOn(assemblySearchService, 'searchLengthCountAssemblies').and.returnValues(throwError(error));
+      assemblySearchService.searchLengthCountAssemblies = jasmine.createSpy().and.returnValues(throwError(error));
       spyOn(toastService, 'error');
 
       const emits = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' }).subscribe(
+      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'kit' }).subscribe(
         (_) => {},
         (error) => {
           emits.push(error);
@@ -110,7 +177,7 @@ describe('AssemblySearchAdapter', () => {
       );
 
       expect(emits[0]).toEqual(error);
-      expect(toastService.error).toHaveBeenCalledWith("'SearchText' should not be empty");
+      expect(toastService.error).toHaveBeenCalledWith('Bad Request error');
     });
 
     it('should not show the toast error message other than bad request', () => {
@@ -122,11 +189,11 @@ describe('AssemblySearchAdapter', () => {
         message: 'There is a network issue',
       };
 
-      spyOn(assemblySearchService, 'searchLengthCountAssemblies').and.returnValues(throwError(error));
+      assemblySearchService.searchLengthCountAssemblies = jasmine.createSpy().and.returnValues(throwError(error));
       spyOn(toastService, 'error');
 
       const emits = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' }).subscribe(
+      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'kit' }).subscribe(
         (_) => {},
         (error) => {
           emits.push(error);
@@ -137,11 +204,149 @@ describe('AssemblySearchAdapter', () => {
       expect(toastService.error).not.toHaveBeenCalled();
     });
   });
-  
-  describe('Results Filtering', () => {
-    it('should be configured to not support results filtering', () => {
+
+  describe('Load Filter Categories', () => {
+    it('should provide the top level category', () => {
       const subject = TestBed.inject(AssemblySearchAdapter);
-      expect(subject.resultsFilteringSupported).toEqual(false);
+
+      let result: SearchFilterCategory[];
+      subject.loadFilterCategories().subscribe((categories) => (result = categories));
+
+      const category = result.find((category) => category.filterKey === AssemblyClassification.componentGroup);
+      expect(category.id).toEqual(jasmine.any(String));
+      expect(category.filterKey).toEqual(AssemblyClassification.componentGroup);
+      expect(category.filterValue).toBeUndefined();
+      expect(category.filterHeading).toEqual('Assembly Group');
+      expect(category.hasChildren).toBeTruthy();
+      expect(category.expanded).toBeFalsy();
+    });
+  });
+
+  describe('Load Filter Subcategories', () => {
+    it('should load classification values for a top level category that has no category filter value', () => {
+      const searchService = TestBed.inject(AssemblySearchService);
+      const classificationSpy = spyOn(searchService, 'assemblyClassifications').and.returnValue(
+        of({ classifications: { items: [] } } as any)
+      );
+
+      const subject = TestBed.inject(AssemblySearchAdapter);
+
+      // Act
+      subject.loadFilterSubCategories(AssemblyClassification.manufacturerName, null, []).subscribe();
+
+      // Assert
+      expect(classificationSpy).toHaveBeenCalledWith(AssemblyClassification.manufacturerName, jasmine.anything());
+    });
+
+    [
+      {
+        classification: AssemblyClassification.manufacturerName,
+        expectedClassfication: AssemblyClassification.componentGroup,
+      },
+      {
+        classification: AssemblyClassification.componentGroup,
+        expectedClassfication: AssemblyClassification.assemblyClass,
+      },
+      {
+        classification: AssemblyClassification.assemblyClass,
+        expectedClassfication: AssemblyClassification.assemblyType,
+      },
+    ].forEach((testCase) => {
+      it('should load classification values for the current category that has a category filter value', () => {
+        const searchService = TestBed.inject(AssemblySearchService);
+        const classificationSpy = spyOn(searchService, 'assemblyClassifications').and.returnValue(
+          of({ classifications: { items: [] } } as any)
+        );
+
+        const subject = TestBed.inject(AssemblySearchAdapter);
+
+        // Act
+        subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
+
+        // Assert
+        expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything());
+      });
+    });
+
+    it('should filter the classification to be loaded using both the current filter value and all previously selected values', () => {
+      const searchService = TestBed.inject(AssemblySearchService);
+      const classificationSpy = spyOn(searchService, 'assemblyClassifications').and.returnValue(
+        of({ classifications: { items: [] } } as any)
+      );
+
+      const subject = TestBed.inject(AssemblySearchAdapter);
+      const previouslySelected = [
+        { filterKey: AssemblyClassification.manufacturerName, filterValue: ['ABB'] },
+        { filterKey: AssemblyClassification.componentGroup, filterValue: ['Hangers'] },
+      ] as any;
+
+      // Act
+      subject.loadFilterSubCategories(AssemblyClassification.assemblyClass, ['Clips'], previouslySelected).subscribe();
+
+      // Assert
+      expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), {
+        filters: [
+          { property: AssemblyClassification.manufacturerName, values: ['ABB'] },
+          { property: AssemblyClassification.componentGroup, values: ['Hangers'] },
+          { property: AssemblyClassification.assemblyClass, values: ['Clips'] },
+        ],
+      });
+    });
+
+    it('should map the loaded classification values into search categories', () => {
+      const searchService = TestBed.inject(AssemblySearchService);
+      spyOn(searchService, 'assemblyClassifications').and.returnValue(
+        of({ classifyBy: AssemblyClassification.manufacturerName, classifications: { items: ['3M', 'ABB'] } } as any)
+      );
+
+      const subject = TestBed.inject(AssemblySearchAdapter);
+
+      // Act
+      let result: SearchFilterCategory[];
+      subject
+        .loadFilterSubCategories(AssemblyClassification.manufacturerName, null, [])
+        .subscribe((categories) => (result = categories));
+
+      // Assert
+      expect(result).toEqual(
+        jasmine.arrayContaining([
+          {
+            id: jasmine.any(String),
+            filterHeading: '3M',
+            filterKey: AssemblyClassification.manufacturerName,
+            filterValue: ['3M'],
+            hasChildren: true,
+          },
+          {
+            id: jasmine.any(String),
+            filterHeading: 'ABB',
+            filterKey: AssemblyClassification.manufacturerName,
+            filterValue: ['ABB'],
+            hasChildren: true,
+          },
+        ])
+      );
+    });
+
+    it('should mark the mapped classifcation values as not having children when the classification is "assemblyType" ', () => {
+      const searchService = TestBed.inject(AssemblySearchService);
+      spyOn(searchService, 'assemblyClassifications').and.returnValue(
+        of({
+          classifyBy: AssemblyClassification.assemblyType,
+          classifications: { items: ['Cable Snap', 'Push-On'] },
+        } as any)
+      );
+
+      const subject = TestBed.inject(AssemblySearchAdapter);
+
+      // Act
+      let result: SearchFilterCategory[];
+      subject
+        .loadFilterSubCategories(AssemblyClassification.assemblyType, null, [])
+        .subscribe((categories) => (result = categories));
+
+      // Assert
+      expect(result.every((r) => r.hasChildren)).toBeFalse();
     });
   });
 });

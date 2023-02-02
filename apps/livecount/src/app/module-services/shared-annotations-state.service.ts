@@ -62,7 +62,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$ = EMPTY;
+  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);

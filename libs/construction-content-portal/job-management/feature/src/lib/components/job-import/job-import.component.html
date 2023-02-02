@@ -45,7 +45,9 @@
                 <label for="Input1">{{t('selectRow')}}*</label>
                 <dx-select-box
                   [dataSource]="rowOptions"
-                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  [searchEnabled]="true"
                   formControlName="rowRange"
               ></dx-select-box>
             </div>
@@ -53,7 +55,9 @@
                 <label for="Input1">{{t('selectColumn')}}*</label>
                 <dx-select-box
                   [dataSource]="columnOptions"
-                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  [searchEnabled]="true"
                   formControlName="columnRange"
                 ></dx-select-box>
             </div>
@@ -61,19 +65,29 @@
 
           <!-- If file is .txt, .tsv -->
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'txt' || this.fileType ==='tsv')" class="row-column-txt">
-            <div class="form-group row-column-txt-row">
+              <div class="form-group row-column-txt-rowNumber">
+                <div class="form-group">
+                  <label>Enter Starting point of Row*</label>
+                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                </div>
+              </div>
+              <div class="form-group row-column-txt-row">
                 <label for="Input1">{{t('rowDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="rowOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="rowRange"
-              ></dx-select-box>
+                ></dx-select-box>
               </div>
               <div class="form-group row-column-txt-column">
                 <label for="Input1">{{t('columnDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="columnOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="columnRange"
                 ></dx-select-box>
               </div>
@@ -81,19 +95,29 @@
 
           <!-- If file is .CSV -->
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (fileType==='csv')" class="row-column-csv">
-            <div class="form-group row-column-csv-row">
+            <div class="form-group row-column-txt-rowNumber">
+                <div class="form-group">
+                  <label>{{ t('rowNumber')}}*</label>
+                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                </div>
+              </div>
+              <div class="form-group row-column-csv-row">
                 <label for="Input1">{{t('rowDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="rowOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="rowRange"
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-csv-column">
                 <label for="Input1">{{t('columnDelimeter')}}*</label>
                 <dx-select-box
-                  [dataSource]="columnOptions"
+                  [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
                   formControlName="columnRange"
                 ></dx-select-box>
               </div>
@@ -141,7 +165,8 @@
 
           <!-- Footer -->
           <div class="upload-container-btns">
-              <button type="submit" (click)="closeDialog()" class="btn btn-tertiary">{{t('cancel')}}</button>
+              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-tertiary">{{t('cancel')}}</button>
+              <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">Add New Manufacturer</button>
               <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
                 {{t('uploadJob')}}
               </button>
@@ -154,3 +179,4 @@
       </div>
   </form>
 </div>
+
