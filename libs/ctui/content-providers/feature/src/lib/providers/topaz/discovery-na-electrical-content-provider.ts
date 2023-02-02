@@ -9,7 +9,7 @@ import {
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { StateService } from '../../aplication-services/state.service';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
@@ -52,7 +52,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       'priceUnit',
     ];
 
-    stateService.access3DViewer$.subscribe((data) => {
+    stateService.access3DViewer$.pipe(take(1)).subscribe((data) => {
       this.hasCT_Access3DViewerFF = data;
     });
 
