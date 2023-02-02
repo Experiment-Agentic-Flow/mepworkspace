@@ -10,6 +10,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { StateService } from '../../aplication-services/state.service';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
 import { featureScopeName } from '../../transloco.scope';
@@ -18,11 +19,13 @@ import { featureScopeName } from '../../transloco.scope';
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = Catalog.TopazNaElectrical;
   contentSearchConfig: ContentSearchProviderConfig;
+  hasCT_Access3DViewerFF = false;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private searchAdapterFactory: DiscoverySearchAdapterFactory,
     private translocoService: TranslocoService,
+    private stateService: StateService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
     const discoverySearchAdapter = this.searchAdapterFactory.createAdapter([
@@ -48,7 +51,14 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
       'laborHours',
       'priceUnit',
     ];
-    combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate<string>(`topaz.${key}`, {}, scope)))
+
+    stateService.access3DViewer$.subscribe((data) => {
+      this.hasCT_Access3DViewerFF = data;
+    });
+
+    combineLatest(
+      translationKeys.map((key) => this.translocoService.selectTranslate<string>(`topaz.${key}`, {}, scope))
+    )
       .pipe(
         map((translatedValues) => {
           const translation: any = {};
@@ -107,6 +117,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           templateName: 'modelSourcesCell',
           component: ModelSourcesTemplateComponent,
         },
+        visible: this.hasCT_Access3DViewerFF,
       },
       {
         dataField: 'catalogNumber',

@@ -11,11 +11,19 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_S
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { StateService } from '../../aplication-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
+import { CtuiDiscoveryNAStateService } from '../../../../../../../../apps/ctui/src/app/module-services/ctui-discovery-na-state.service';
+import { LicenseFacade } from 'libs/shared/platform/mep-license/data-access/src/lib/+state/license/license.facade';
+import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
+  const licenseFacade = <any>{
+    featureFlagData$: EMPTY,
+  };
+
   beforeEach(() => {
     translationLoaded = false;
     const translocoServiceStub = MockService(TranslocoService, <any>{
@@ -68,6 +76,8 @@ describe('Discovery NA Electrical Content Provider', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: StateService, useExisting: CtuiDiscoveryNAStateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         DiscoveryNAElectricalContentProvider,
@@ -227,6 +237,29 @@ describe('Discovery NA Electrical Content Provider', () => {
             },
           ])
         );
+      });
+
+      [true, false].forEach((value) => {
+        it('should display the 3D column', () => {
+          translationLoaded = true;
+          const stateService = TestBed.inject(StateService);
+          stateService.access3DViewer$ = of(value);
+          const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+          expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+            jasmine.arrayContaining([
+              {
+                dataField: 'modelSources',
+                caption: '3D',
+                width: 48,
+                customCellTemplate: {
+                  templateName: 'modelSourcesCell',
+                  component: ModelSourcesTemplateComponent,
+                },
+                visible: value,
+              },
+            ])
+          );
+        });
       });
     });
   });
