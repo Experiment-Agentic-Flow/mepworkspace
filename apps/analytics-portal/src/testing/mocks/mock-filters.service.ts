@@ -39,4 +39,8 @@ export class MockFiltersService {
   public getRegions(){
     return of([]);
   }
+
+  public clearFilters(){
+
+  }
 }
