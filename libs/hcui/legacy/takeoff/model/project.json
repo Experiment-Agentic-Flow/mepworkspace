@@ -1,4 +1,5 @@
 {
+  "name": "hcui-legacy-takeoff-model",
   "projectType": "library",
   "sourceRoot": "libs/hcui/legacy/takeoff/model/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hcui/legacy/takeoff/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/takeoff/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-legacy-takeoff-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-takeoff-model"]
     }
   },
   "generators": {

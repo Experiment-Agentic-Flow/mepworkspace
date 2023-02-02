@@ -1,4 +1,5 @@
 {
+  "name": "elementselector",
   "projectType": "application",
   "generators": {
     "@nrwl/workspace:component": {
@@ -269,7 +270,7 @@
         "assets": [],
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/elementselector"]
+      "outputs": ["{workspaceRoot}/testreports/elementselector"]
     }
   },
   "tags": []

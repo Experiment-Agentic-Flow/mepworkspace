@@ -20,7 +20,6 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { navigationConfig } from './module-configs/navigation.config';
 import { TranslocoRootModule } from './transloco-root.module';
-import { DataPersistence } from '@nrwl/angular';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import {
   MepAuthenticateEffects,
@@ -58,7 +57,7 @@ import { CsuiLandingFeatureModule } from '@hcworkspace/csui/landing/feature';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     CsuiLandingFeatureModule,
     AppRoutingModule,
   ],

@@ -28,7 +28,7 @@ namespace MEP.automation.settings.Pages
     #region Methods
     public void ClickAddersRadioButton() => ActionsHelper.Click(_byAddersRadioButton);
     public void ClickElevationRadioButton() => ActionsHelper.Click(_byElevationRadioButton);
-    public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index);
+    public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index: index);
     public void ClickUserSettingsTab() => ActionsHelper.Click(_byUserSettingsStyleTab);
 
     public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)

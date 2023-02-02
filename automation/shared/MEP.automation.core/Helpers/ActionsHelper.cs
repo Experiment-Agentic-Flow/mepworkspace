@@ -1,6 +1,8 @@
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -11,12 +13,14 @@ namespace MEP.automation.core.Helpers
   public class ActionsHelper
   {
     private readonly WebDriverManager _webDriverManager;
+    private WebDriverWait _wait;
     private readonly WaitHelper _waitHelper;
     private readonly Actions _actions;
 
     public ActionsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
       _waitHelper = new WaitHelper(_webDriverManager);
       _actions = new Actions(_webDriverManager.WebDriver);
     }
@@ -54,19 +58,28 @@ namespace MEP.automation.core.Helpers
       SendKeys(elementName, Text, maxWaitMs);
     }
 
-    public IWebElement Click(By locator, int locatorIndex, double maxWaitMs = Times.MINUTE)
-    {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, locatorIndex, maxWaitMs);
-      element.Click();
-      return element;
-    }
+    #region Click Methods
 
-    public void Click(By locator, double maxWaitMs = Times.MINUTE)
+    //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
+    //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    //example2: ActionsHelper.Click(_byFolderName, index: index);
+    public void Click(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
     {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);      
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      }
       element.Click();
     }
-
+       
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void Click(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
@@ -80,8 +93,8 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
     }
-
-    [Obsolete("Please use By instead of IWebElement")]
+       
+    [Obsolete("Please use Click method that has string collection in signature and uses By instead of IWebElement")]
     public void ClickByIndex(IReadOnlyCollection<IWebElement> elementNames, int index, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(index), maxWaitMs);
@@ -108,6 +121,8 @@ namespace MEP.automation.core.Helpers
       elementNames.First(x => x.Text == recordName).Click();
     }
 
+    #endregion
+
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -121,12 +136,26 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-    public void DoubleClick(By locator, double maxWaitMs = Times.MINUTE)
+    //NOTE: when clicking on an index of a collection, adress the index name and pass the index number (example below)
+    //example: ActionsHelper.DoubleClick(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    //example2: ActionsHelper.DoubleClick(_byFolderName, index: index);
+    public void DoubleClick(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
     {
-      var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      IWebElement element;
+
+      if (index.HasValue)
+      {        
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+        _waitHelper.WaitUntilElementToBeClickable(element, maxWaitMs);
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      }
+
       _actions.Reset();
       _actions.DoubleClick(element).Perform();
-    }
+    }   
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void DoubleClick(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
@@ -261,7 +290,13 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
-    // TODO: implement alternative without IWebElement
+    public int ReturnCount(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsAreVisible(locator, maxWaitMs);
+      return elements.Count;      
+    }
+
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -316,10 +351,23 @@ namespace MEP.automation.core.Helpers
       return elementName.Selected;
     }
 
-    public string ReturnText(By locator, double maxWaitMs = Times.MINUTE)
+    //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
+    //example: ActionsHelper.ReturnText(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    //example2: ActionsHelper.ReturnText(_byFolderName, index: index);
+    //TODO change WaitUntilElementIsClickable to WaitUntilElementIsVisible
+    public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
     {
-      var elementName = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      return elementName.Text;
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      }
+      return element.Text;
     }
 
     // TODO: By locator and maxWaitMs not used in method
