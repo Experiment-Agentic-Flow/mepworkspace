@@ -2,16 +2,26 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { JobImportComponent } from './job-import.component';
+import { MockService } from 'ng-mocks';
 
 describe('JobImportComponent', () => {
   let component: JobImportComponent;
   let fixture: ComponentFixture<JobImportComponent>;
 
   beforeEach(waitForAsync (() => {
+
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+    });
+
      TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
-      declarations: [ JobImportComponent ]
+      declarations: [ JobImportComponent ],
+      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+
     })
     .compileComponents();
 
@@ -36,12 +46,6 @@ describe('JobImportComponent', () => {
     spyOn(component, 'onRemoveFile').and.callThrough();
     component.onRemoveFile();
     expect(component.onRemoveFile).toHaveBeenCalled();
-  });
-
-  it('Close dialog and clear all values', ()=>{
-    spyOn(component, 'closeDialog').and.callThrough();
-    component.closeDialog();
-    expect(component.closeDialog).toHaveBeenCalled();
   });
 
   it('should display upload container when manufacturer is selected', () => {
@@ -71,7 +75,7 @@ describe('JobImportComponent', () => {
       expect(component.uploadedFile.length).toEqual(1);
     });
 
-    it('Should not push if file type is acceptable', ()=>{
+    it('Should not push if file type is not acceptable', ()=>{
       let event = {target: {files: [ { name: 'abc.pdf', size: 500001 } ]}};
       spyOn(component, 'fileHandler').and.callThrough();
       component.fileHandler(event);
@@ -89,7 +93,7 @@ describe('JobImportComponent', () => {
       expect(component.uploadedFile.length).toEqual(1);
     });
 
-    it('Should not push if file type is acceptable', ()=>{
+    it('Should not push if file type is not acceptable', ()=>{
       let event = [ { name: 'abc.pdf', size: 500001 } ];
       spyOn(component, 'onFileDropped').and.callThrough();
       component.onFileDropped(event);
@@ -97,5 +101,17 @@ describe('JobImportComponent', () => {
       expect(component.uploadedFile.length).toEqual(0);
     });
   })
+
+  it('open add new mfr dialog', () => {
+    spyOn(component, 'onAddNewMfrDialogOpen').and.callThrough();
+    component.onAddNewMfrDialogOpen();
+    expect(component.onAddNewMfrDialogOpen).toHaveBeenCalled();
+  });
+
+  it('close add new mfr dialog', () => {
+    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
+    component.onAddNewMfrDialogClose();
+    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
+  });
 
 });

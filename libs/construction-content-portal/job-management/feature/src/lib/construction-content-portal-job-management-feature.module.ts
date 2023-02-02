@@ -20,6 +20,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { JobManagementSummaryGridComponent } from './components/job-management-summary-grid/job-management-summary-grid.component';
 import { JobImportComponent } from './components/job-import/job-import.component';
 import { DndDirective } from './directives/dnd.directive';
+import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -46,7 +47,12 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxScrollViewModule,
     DxSelectBoxModule,
   ],
-  declarations: [JobManagementSummaryGridComponent, JobImportComponent, DndDirective],
+  declarations: [
+    JobManagementSummaryGridComponent,
+    JobImportComponent,
+    DndDirective,
+    AddNewManufacturerComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
