@@ -80,7 +80,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { DataPersistence } from '@nrwl/angular';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { SignalREffects } from 'ngrx-signalr';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -212,7 +211,6 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     }),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([
-      DataPersistence,
       LoginEffects,
       SignalREffects,
       NotificationEffects,

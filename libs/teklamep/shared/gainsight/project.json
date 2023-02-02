@@ -1,4 +1,5 @@
 {
+  "name": "teklamep-shared-gainsight",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/gainsight/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/teklamep/shared/gainsight/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/gainsight/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-gainsight"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-gainsight"]
     }
   },
   "generators": {
