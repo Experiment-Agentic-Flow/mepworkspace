@@ -132,6 +132,11 @@ export default class ActiveCanvas {
     return options;
   }
 
+  static fitOverlayToViewport() {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.fitImageToViewport(overlayImage);
+  }
+
   static applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
