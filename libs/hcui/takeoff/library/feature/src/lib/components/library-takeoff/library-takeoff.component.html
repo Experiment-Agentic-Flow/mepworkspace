@@ -6,14 +6,6 @@
     (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 
-  <mep-takeoff-panel
-    id="libraryTakeoffPanel"
-    [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
-    [showBusy]="false"
-  >
-    <div *mepFormTemplate="let form of 'details'">
-    </div>
-  </mep-takeoff-panel>
+  <mep-libary-takeoff-panel [panelHeight]="panelHeight" [panelTopPosition]="panelTopPosition">
+  </mep-libary-takeoff-panel>
 </div>
