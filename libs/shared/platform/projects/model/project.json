@@ -1,4 +1,5 @@
 {
+  "name": "shared-platform-projects-model",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/projects/model/src",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/shared/platform/projects/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/projects/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-platform-projects-model"]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-projects-model"]
     }
   },
   "tags": ["scope:shared", "type:model"]

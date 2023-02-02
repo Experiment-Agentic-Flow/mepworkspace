@@ -225,7 +225,7 @@ export class SharedAnnotationStateService extends StateService {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
-  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number){
+  updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   }
 
@@ -234,6 +234,10 @@ export class SharedAnnotationStateService extends StateService {
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay) {
-      this.drawingsFacade.saveDrawingOverlay(overlay);
+    this.drawingsFacade.saveDrawingOverlay(overlay);
+  }
+
+  getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
   }
 }

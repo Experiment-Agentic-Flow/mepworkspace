@@ -11,7 +11,8 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
-import { DxDrawerModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDrawerModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -48,14 +49,22 @@ describe('ContractorsListGridComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
+    const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+    });
+
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxTemplateModule, DxDrawerModule],
+      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule],
       declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContractorsListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
         { provide: ContractorsListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
     }).compileComponents();
 
@@ -136,6 +145,24 @@ describe('ContractorsListGridComponent', () => {
         const result = component.getTranslation(testData.count);
         expect(result).toEqual(testData.expected);
       });
+    });
+  });
+
+  describe('onAssignPopUpClose', () => {
+    it(`should close assign popup`, () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+
+      component.onAssignPopUpClose();
+    });
+  });
+
+  describe('onUploadPopUpClose', () => {
+    it(`should close upload popup`, () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+
+      component.onUploadPopUpClose();
     });
   });
 });

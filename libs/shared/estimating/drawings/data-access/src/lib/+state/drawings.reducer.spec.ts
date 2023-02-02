@@ -62,6 +62,7 @@ import {
   DownloadDrawingWithAnnotationsError,
   SetDrawingsListFilterText,
   SaveDrawingOverlaySuccess,
+  GetDrawingOverlaysSuccess,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -1376,6 +1377,21 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([{name: "Test"} as DrawingOverlay]);
+    });
+  });
+
+  describe('GetDrawingOverlaysSuccess', () => {
+    it('should populate drawingOverlayList in state', () => {
+      const mockOverlays = [
+        { name: 'fake' } as DrawingOverlay,
+        { name: 'fake-2' } as DrawingOverlay
+      ]
+
+      const action = new GetDrawingOverlaysSuccess(mockOverlays);
+      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual(mockOverlays);
     });
   });
 });

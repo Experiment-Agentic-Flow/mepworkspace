@@ -1,4 +1,5 @@
 {
+  "name": "ecui-shared-cost-library-data-access",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/cost-library/data-access/src",
   "prefix": "twineworkspace",
@@ -20,7 +21,7 @@
         "karmaConfig": "libs/ecui/shared/cost-library/data-access/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts"]
       },
-      "outputs": ["testreports/ecui-shared-cost-library-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-cost-library-data-access"]
     }
   },
   "generators": {
