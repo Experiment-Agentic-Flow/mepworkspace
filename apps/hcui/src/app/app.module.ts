@@ -226,7 +226,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { NxModule } from '@nrwl/angular';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -509,7 +508,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     DxTooltipModule,
     DxMenuModule,
     AngularSvgIconModule,
-    NxModule.forRoot(),
     HcuiEstimatesFeatureModule.overrideTranslations({}),
     HcuiLegacyTakeoffFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
