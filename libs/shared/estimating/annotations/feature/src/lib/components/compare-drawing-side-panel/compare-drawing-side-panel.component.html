@@ -23,6 +23,7 @@
         id="savedOverlaysList"
         [savedOverlays]="savedOverlays"
         (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
+        (showOverlayClicked)="onShowOverlayClicked($event)"
       ></mep-saved-overlays>
 
       <div id="noSavedOverlays" *ngIf="savedOverlays.length < 1">
