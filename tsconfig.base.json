@@ -21,9 +21,7 @@
       "@hcworkspace/construction-content-portal/job-management/model": [
         "libs/construction-content-portal/job-management/model/src/index.ts"
       ],
-      "@hcworkspace/csui/landing/feature": [
-        "libs/csui/landing/feature/src/index.ts"
-      ],
+      "@hcworkspace/csui/landing/feature": ["libs/csui/landing/feature/src/index.ts"],
       "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],
@@ -39,6 +37,10 @@
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
+      "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
+        "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/keyquantitytypes/feature": ["libs/ecui/shared/keyquantitytypes/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/labor-equip-databases/data-access": [
         "libs/ecui/shared/labor-equip-databases/data-access/src/index.ts"
       ],
@@ -60,8 +62,6 @@
       ],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
-      "@hcworkspace/ecui/shared/keyquantitytypes/data-access": ["libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/keyquantitytypes/feature": ["libs/ecui/shared/keyquantitytypes/feature/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
@@ -148,15 +148,6 @@
       "@hcworkspace/shared-platform-mep-sites-data-access": ["libs/shared/platform/mep-sites/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
-      "@hcworkspace/spdui/projects/data-access": [
-        "libs/spdui/projects/data-access/src/index.ts"
-      ],
-      "@hcworkspace/spdui/projects/feature": [
-        "libs/spdui/projects/feature/src/index.ts"
-      ],
-      "@hcworkspace/spdui/projects/model": [
-        "libs/spdui/projects/model/src/index.ts"
-      ],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
       ],
@@ -343,6 +334,9 @@
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
+      "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
+      "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/data-access": ["libs/sxui/manage-contractors/data-access/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/feature": ["libs/sxui/manage-contractors/feature/src/index.ts"],
       "@hcworkspace/sxui/manage-contractors/model": ["libs/sxui/manage-contractors/model/src/index.ts"],
