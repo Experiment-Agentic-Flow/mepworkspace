@@ -167,7 +167,7 @@ import {
   SharedAssembliesFeatureModule,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import { StateService as SharedAssemblyLibrarySearchStateServiceInterface} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { StateService as SharedAssemblyLibrarySearchStateServiceInterface } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -349,6 +349,8 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
+import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -494,11 +496,12 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
-    { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService},
+    { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService },
     {
       provide: AssetManagerConfig,
       useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
     },
+    { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
