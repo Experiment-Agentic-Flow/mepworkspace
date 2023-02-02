@@ -1,4 +1,5 @@
 import { Action, createReducer, on } from '@ngrx/store';
+import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import * as SearchActions from './search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
@@ -110,6 +111,12 @@ const reducer = createReducer<SearchState>(
       ...state,
       ...initialSearchState,
       isSearching: true,
+    };
+  }),
+  on(ResultFilterActions.clearFiltersApplied, ResultFilterActions.clearSelectedFilter, (state) => {
+    return {
+      ...state,
+      pageNumber: 1,
     };
   })
 );
