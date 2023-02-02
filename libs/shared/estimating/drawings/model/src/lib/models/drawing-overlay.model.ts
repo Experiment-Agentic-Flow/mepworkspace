@@ -10,4 +10,6 @@ export interface DrawingOverlay {
     revisedDrawingId: string;
     revisedDrawingPath: string;
     revisedDrawingMatrix?: TransformMatrix;
+    color?: string;
+
 }

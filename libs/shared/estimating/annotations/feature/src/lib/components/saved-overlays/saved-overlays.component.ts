@@ -17,6 +17,7 @@ export class SavedOverlaysComponent implements OnInit {
   selectedKeys = [];
   toggleInProgress = false;
   currentOverlay;
+  lastItemClicked;
 
   
   constructor() {
@@ -32,7 +33,10 @@ export class SavedOverlaysComponent implements OnInit {
       this.currentOverlay.option('value',false);
     }
     this.currentOverlay = e.component;
-    this.showOverlayClicked.emit({show: e.value, overlayId: itemId});
+    //Only emit the actually item that was clicked
+    if (itemId === this.lastItemClicked){
+      this.showOverlayClicked.emit({show: e.value, overlayId: itemId});
+    }
   }
 
   onSelectionChanged(e){
@@ -65,8 +69,9 @@ export class SavedOverlaysComponent implements OnInit {
     });
   }
 
-  onToggleClick(e){
+  onToggleClick(e, itemId){
     this.toggleInProgress = true;
+    this.lastItemClicked = itemId;
   }
 
   onDeleteClicked(){

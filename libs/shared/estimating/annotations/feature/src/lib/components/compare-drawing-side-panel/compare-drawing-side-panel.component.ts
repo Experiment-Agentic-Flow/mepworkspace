@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -22,7 +23,10 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   savedOverlays: DrawingOverlay[] = [];
 
-  constructor(private stateService: StateService) {
+  constructor(
+    private stateService: StateService,
+    private canvasManager: CanvasManager
+  ) {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
@@ -47,7 +51,12 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowOverlayClicked(e){
-    this.showOverlayClicked.emit(e);
-    
+    const overlay = this.savedOverlays.find(x => x.id === e.overlayId)
+    if (overlay && e.show === true){
+      this.canvasManager.setOverlayImage(overlay);
+    }
+    else{
+      this.canvasManager.removeOverlayImage();
+    }
   }
 }
