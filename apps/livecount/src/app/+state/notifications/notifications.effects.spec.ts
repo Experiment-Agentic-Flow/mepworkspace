@@ -9,7 +9,6 @@ import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shar
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule } from '@nrwl/angular';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { hubNotFound, ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
@@ -47,7 +46,7 @@ describe('NotificationEffects', () => {
     spyOnAllFunctions(notificationsSender);
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [],
       providers: [
         NotificationEffects,
         provideMockActions(() => actions$),

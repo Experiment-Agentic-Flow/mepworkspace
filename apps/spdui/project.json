@@ -1,4 +1,5 @@
 {
+  "name": "spdui",
   "sourceRoot": "apps/spdui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -158,7 +159,7 @@
         "scripts": [],
         "assets": ["apps/spdui/src/favicon.ico", "apps/spdui/src/assets"]
       },
-      "outputs": ["testreports/spdui"]
+      "outputs": ["{workspaceRoot}/testreports/spdui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

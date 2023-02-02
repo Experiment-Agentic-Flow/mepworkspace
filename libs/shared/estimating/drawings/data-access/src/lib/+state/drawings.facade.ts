@@ -41,6 +41,7 @@ import {
   DownloadDrawingWithAnnotations,
   SetDrawingsListFilterText,
   SaveDrawingOverlay,
+  GetDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -255,5 +256,9 @@ export class DrawingsFacade {
 
   saveDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new SaveDrawingOverlay(overlay));
+  }
+
+  getDrawingOverlays(estimateId: string) {
+    this.store.dispatch(new GetDrawingOverlays(estimateId));
   }
 }

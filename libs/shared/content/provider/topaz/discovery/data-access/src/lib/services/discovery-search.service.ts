@@ -1,18 +1,19 @@
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
   AccubidData,
   DiscoveryItemResponse,
+  DiscoveryItemViewModel,
+  DiscoveryResultFilterResponse,
+  DiscoverySearchFilter,
   TopazMultipleItemResponse,
   TraserData,
-  DiscoveryItemViewModel,
-  DiscoverySearchFilter,
-  DiscoveryResultFilterResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
 
 @Injectable({
   providedIn: 'root',
@@ -79,7 +80,7 @@ export class DiscoverySearchService {
       mappedData.usCatalogueNumber = topazItem.references.catalogNumber;
       mappedData.canCatalogueNumber = topazItem.references.catalogNumber;
 
-      const accubidIndex = topazItem.contributors.findIndex((c) => c.provider == 'accubid');
+      const accubidIndex = topazItem.contributors?.findIndex((c) => c.provider == 'accubid');
       //console.log(accubidIndex);
       if (accubidIndex > -1) {
         topazItem.accubid = topazItem.contributors[accubidIndex].data as AccubidData;
@@ -90,7 +91,7 @@ export class DiscoverySearchService {
         mappedData.laborQuantity = topazItem.accubid.uomQuantity;
       }
 
-      const traserIndex = topazItem.contributors.findIndex((c) => c.provider == 'traser');
+      const traserIndex = topazItem.contributors?.findIndex((c) => c.provider == 'traser');
       if (traserIndex > -1) {
         //topazItem.traser = (topazItem.contributors[traserIndex].data as any) as TradeServiceData;
         topazItem.traser = topazItem.contributors[traserIndex].data as TraserData;

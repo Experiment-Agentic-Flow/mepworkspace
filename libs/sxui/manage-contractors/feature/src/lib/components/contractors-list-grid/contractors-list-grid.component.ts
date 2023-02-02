@@ -4,9 +4,12 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorList, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { Observable} from 'rxjs';
+import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
   selector: 'mep-sxui-contractors-list-grid',
@@ -22,17 +25,22 @@ export class ContractorsListGridComponent implements OnInit {
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   isDrawerOpen = false;
   clickedRowData: ContractorList;
-
+  isAssignPopupVisible$: Observable<boolean>;
+  isUploadPopupVisible$: Observable<boolean>;
+  
   constructor(
     private gridConfig: ContractorsListGridConfig,
     private translocoService: TranslocoService,
-    private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService
+    private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService,
+    private manageContractorsFacade: ManageContractorsFacade,
   ) {}
 
   ngOnInit() {
     this.manageContractorsTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
     });
+    this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
+    this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
   }
 
   setupGridOptions(): void {
@@ -62,4 +70,18 @@ export class ContractorsListGridComponent implements OnInit {
       return 'contractorRelationship';
     }
   };
+
+  onAssignPopUpClose() {
+    const assignPopupRequest: AssignPopupRequest = {
+      flag: false
+    };
+    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
+  }
+
+  onUploadPopUpClose() {
+    const uploadPopupRequest: UploadPopupRequest = {
+      flag: false
+    };
+    this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
+  }
 }

@@ -1,6 +1,6 @@
 {
+  "name": "ecui-shared-keyquantitytypes-data-access",
   "projectType": "library",
-  "root": "libs/ecui/shared/keyquantitytypes/data-access",
   "sourceRoot": "libs/ecui/shared/keyquantitytypes/data-access/src",
   "prefix": "twineworkspace",
   "targets": {
@@ -20,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/keyquantitytypes/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/keyquantitytypes/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-keyquantitytypes-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-keyquantitytypes-data-access"]
     }
   },
   "generators": {

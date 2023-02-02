@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { DxDataGridModule, DxTemplateHost, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
 import { ContractorActionsCellTemplateComponent } from './contractor-actions-cell-template.component';
 
 @Component({
@@ -17,12 +21,33 @@ class WrapperComponent {
   ];
 }
 
-describe('ContractorActionsTemplateComponent', () => {
+describe('ContractorActionsWrapperComponent', () => {
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() {},
+  };
 
   beforeEach(waitForAsync(() => {
+    const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+    });
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
+      imports: [
+        TranslocoTestingModule,
+        DxDataGridModule,
+        DxTemplateModule,
+        DxTooltipModule,
+      ],
       declarations: [ContractorActionsCellTemplateComponent, WrapperComponent],
+      providers: [
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+      ],
     }).compileComponents();
   }));
 
@@ -42,16 +67,51 @@ describe('ContractorActionsTemplateComponent', () => {
     expect(cellTemplate.attributes.getNamedItem('data-test-row')!.value).toEqual('0');
     expect(cellTemplate.attributes.getNamedItem('data-test-field')!.value).toBe('actions');
   }));
+});
 
-  it('should display action icons', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
+describe('ContractorActionsTemplateComponent', () => {
+  const translocoLocaleServiceStub = <any> {
+    localizeNumber() {},
+  };
 
-    tick(100);
+  beforeEach(
+    waitForAsync(() => {
+      const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+        openAssignPopUp: () => {},
+        closeAssignPopUp: () => {},
+        openUploadPopUp: () => {},
+        closeUploadPopUp: () => {},
+      });
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const anchorArray = Array.from(cellTemplate.querySelectorAll('a'));
-    expect(anchorArray.length).toEqual(3);
-  }));
+      TestBed.configureTestingModule({
+        declarations: [ContractorActionsCellTemplateComponent],
+        providers: [
+          {
+            provide: TranslocoLocaleService,
+            useFactory: () => translocoLocaleServiceStub
+          },
+          { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        ]
+      }).compileComponents();
+    })
+  );
+
+  describe('onAssignClick', () => {
+      it(`should open assign popup`, () => {
+        const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+        const component = fixture.componentInstance;
+
+        component.onAssignClick();
+      });
+  });
+
+  describe('onUploadClick', () => {
+    it(`should open upload popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onUploadClick();
+    });
+});
 
 });

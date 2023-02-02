@@ -4,19 +4,15 @@ import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerService } from '../services/item-manager.service';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
-import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable()
 export class ItemManagerEffects {
   constructor(
       private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>,
-      private dataPersistence: DataPersistence<ItemManagerPartialState>,
       private translocoService: TranslocoService,
       private itemManagerService: ItemManagerService,
       private itemManagerFacade: ItemManagerFacade,
