@@ -13,8 +13,8 @@ describe('AssignPointOfContactComponent', () => {
 
   beforeEach(async () => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => {},
-      closeAssignPopUp: () => {},
+      openAssignPopUp: () => { },
+      closeAssignPopUp: () => { },
       assignPopupData$: EMPTY,
     });
     await TestBed.configureTestingModule({
@@ -81,9 +81,9 @@ describe('AssignPointOfContactComponent', () => {
     it(`should delete user`, () => {
       const fixture = TestBed.createComponent(AssignPointOfContactComponent);
       const component = fixture.componentInstance;
-      component.seletedUsers = [1,2];
+      component.seletedUsers = [1, 2];
 
-      component.deleteUser(1);
+      component.deleteUser(1, component.seletedUsers);
     });
   });
 });

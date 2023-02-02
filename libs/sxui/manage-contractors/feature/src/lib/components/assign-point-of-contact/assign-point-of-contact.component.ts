@@ -28,8 +28,8 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     });
   }
 
-  deleteUser(id: number) {
-    this.seletedUsers = this.seletedUsers.filter((data) => data != id);
+  deleteUser(id: number, selectedUsers: number[]) {
+    this.seletedUsers = selectedUsers.filter((data) => data != id);
   }
 
   ngOnDestroy(): void {

@@ -206,3 +206,11 @@
 ::ng-deep .dx-popup-bottom.dx-toolbar {
   padding: 40px 15px 0px 40px;
 }
+
+::ng-deep .dx-toolbar-label>div {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 24px;
+}
