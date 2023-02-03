@@ -1228,11 +1228,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowOverlayClicked(e){
-    console.log("Id", e.overlayId);
-    console.log("Show", e.show);
-  }
-
   private tryContinueMultiPageRun(selectedDrawing: Drawing) {
     if (
       this.activeCanvasService.isMultiPageRunInprogress &&

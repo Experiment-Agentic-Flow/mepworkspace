@@ -745,50 +745,7 @@ export class CanvasManager {
 
   }
 
-  setOverlayImage(drawingOverlay: DrawingOverlay) {
-    const imageOptions = {
-      top: Config.DEFAULT_CENTER_TOP,
-      left: Config.DEFAULT_CENTER_LEFT,
-      stroke: 'red',
-      originX: 'center',
-      originY: 'center',
-      angle: 0,
-    };
 
-    ActiveCanvas.backgroundCanvas.setOverlayImage(
-      drawingOverlay.revisedDrawingPath,
-      () => {
-        const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-        
-        this.drawingCompareProcessor.applyColorToImage(image,drawingOverlay.color || this.DEFAULT_OVERLAY_COLOR);
-
-        //Set here because the values are required when calculating the translations in applyTransfrom
-        image.top = Config.DEFAULT_CENTER_TOP;
-        image.left = Config.DEFAULT_CENTER_LEFT;
-
-        if (drawingOverlay.revisedDrawingMatrix) {
-          ActiveCanvas.applyTransform(image, drawingOverlay.revisedDrawingMatrix);
-          delete imageOptions.angle;
-          delete imageOptions.top;
-          delete imageOptions.left;
-        }
-
-        image.setOptions(imageOptions);
-        ActiveCanvas.fitOverlayToViewport();
-       // CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
-
-        // if (this.nextView) {
-        //   this.setView(this.nextView);
-        //   this.nextView = null;
-        // } else {
-        //  this.drawingCompareFitToViewport(ActiveCanvas.backgroundCanvas.backgroundImage,image);
-
-        // }
-        this.setTextureSize(4096);
-      },
-      { crossOrigin: 'anonymous' }
-    );
-  }
 
   removeOverlayImage(){
     ActiveCanvas.backgroundCanvas.overlayImage = null;
@@ -2028,9 +1985,31 @@ export class CanvasManager {
   }
 
   private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
-    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.applyImageOptions(image,transformMatrix, angle,'#A10000');
     console.timeEnd(timeLabel);
   }
+
+  async setOverlayImage(drawingOverlay: DrawingOverlay) {  
+    await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
+    this.applyOverlayImage(drawingOverlay.revisedDrawingMatrix, 0);
+    
+    if (this.nextView) {
+      this.setView(this.nextView);
+      this.nextView = null;
+    } else {
+      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingOverlay.revisedDrawingPath;
+      if (shouldChangeZoom) {
+        ActiveCanvas.fitOverlayToViewport();
+      }
+    }
+  }
+
+  private applyOverlayImage(transformMatrix: TransformMatrix, angle: number) {
+    const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    ActiveCanvas.applyImageOptions(image,transformMatrix, angle, '#012394', 0.65);
+  }
+  
 
   drawPaths(paths: any) {
     for (var obj in paths) {

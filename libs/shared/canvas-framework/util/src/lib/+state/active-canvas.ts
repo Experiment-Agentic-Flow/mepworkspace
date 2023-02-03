@@ -174,8 +174,19 @@ export default class ActiveCanvas {
     });
   }
 
-  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+  static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setOverlayImage(
+        imageOrImageUrl,
+        () => {
+          resolve();
+        },
+        options
+      );
+    });
+  }
+
+  static applyImageOptions(image:  fabric.Image, transformMatrix: TransformMatrix, angle: number, color: string = null, opacity: number = 1) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
@@ -183,6 +194,7 @@ export default class ActiveCanvas {
       originX: 'center',
       originY: 'center',
       angle,
+      opacity: opacity
     };
 
     //Set here because the values are required when calculating the translations in applyTransfrom
@@ -197,7 +209,23 @@ export default class ActiveCanvas {
     }
 
     image.setOptions(imageOptions);
+
+    if (color){
+      //this.applyColorToImage(image,color)
+    }
   }
+
+  static applyColorToImage(image: fabric.Image, color: string) {
+    const f = fabric.Image.filters;
+    const blend = new f.BlendColor({
+      color: color,
+      mode: 'screen',
+      alpha: 1,
+    });
+    image.filters.push(blend);
+    image.applyFilters();
+  }
+
 
   static locked = false;
 
