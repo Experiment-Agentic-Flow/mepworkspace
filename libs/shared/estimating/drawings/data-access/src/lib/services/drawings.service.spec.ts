@@ -519,4 +519,24 @@ describe('DrawingService', () => {
       expect(emittedResult).toBeTruthy();
     });
   });
+
+  describe('getDrawingOverlays', () => {
+    it('should get drawing overlays', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      subject.getDrawingOverlays('test-id').subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/overlay/test-id';
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('GET');
+      request.flush([]);
+      expect(emittedResult).toBeTruthy();
+    });
+  });
 });

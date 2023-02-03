@@ -1,0 +1,204 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.create-job-container {
+  height: 100%;
+
+  &-zone {
+    background: $col_white;
+    width: 600px;
+    margin: 0 auto;
+  }
+
+  label{
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: 0.005em;
+    color: $col_gray_14;
+  }
+
+  .select-mfr{
+      width: 50%;
+  }
+
+  .dropContainer{
+    font-size: 20px;
+    width: 600px;
+    height: 200px;
+    border: 2px dashed $col_gray_16;
+    position: relative;
+    text-align: center;
+    margin: 20px auto;
+    .dropzone{
+        width: 80%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      input{
+        height: 40px;
+        width: 120px;
+        position: absolute;
+        opacity: 0;
+        z-index: 2;
+        top: 41px;
+        left: 126px;
+        cursor: pointer !important;
+        margin-left: 88px;
+      }
+      label{
+        color: $col_blue;
+        border-radius: 5px;
+        font-size: 20px;
+      }
+    }
+    .supported-docs{
+      margin-top: 20px;
+      font-size: 14px;
+      font-weight: 300;
+      font-family: 'Open Sans';
+      font-style: normal;
+    }
+  }
+
+  .file-info{
+    border: 1px solid $col_gray_17;
+    &-name{
+      width: 50%;
+      height: 16px;
+      margin: 10px;
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 16px;
+      letter-spacing: 0.15px;
+      color: $col_gray_14;
+    }
+    &-icon{
+      width: 50%;
+      margin-left: -28px;
+      margin-top: 11px;
+      display: flex;
+      flex-direction: row-reverse;
+      .fa-times{
+        margin-top: -5px;
+        color: $col_gray_8;
+        cursor: pointer;
+      }
+    }
+    .fa-check-circle{
+      color: $col_green_2;
+      font-size: 26px;
+      margin-right: 10px;
+      margin-top: -5px;
+    }
+  }
+
+  .upload-container-btns{
+    text-align: end;
+    margin-top: 30px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 21px;
+    .btn-primary{
+        margin-left: 20px;
+    }
+    .btn-outline-primary{
+      background: $col_gray_1;
+    }
+  }
+
+  .add-new-mfr {
+    margin-left: 20px;
+  }
+
+  .row-column-excel{
+    display: flex;
+    margin-top: 20px;
+    &-row{
+      width: 48%;
+    }
+    &-column{
+      width: 48%;
+      margin-left: 24px;
+    }
+  }
+
+  .row-column-txt{
+    display: flex;
+    margin-top: 20px;
+    &-rowNumber{
+      width: 33%;
+    }
+    &-row{
+      margin-left: 12px;
+      width: 33%;
+    }
+    &-column{
+      width: 33%;
+      margin-left: 12px;
+    }
+  }
+
+  .row-column-csv{
+    display: flex;
+    margin-top: 20px;
+    &-row{
+      width: 48%;
+    }
+    &-column{
+      width: 48%;
+      margin-left: 24px;
+    }
+  }
+
+  .additional-details{
+    &-row1, &-row2{
+      display: flex;
+      &-d1{
+        width: 48%;
+      }
+      &-d2{
+        width: 48%;
+        margin-left: 24px;
+      }
+    }
+  }
+
+  .error {
+    padding: 10px;
+    width: 100%;
+    color: $col_white;
+    background-color: $col_red;
+    margin-top: 15px;
+    border-radius: 5px;
+  }
+
+  button{
+    font-weight: 400 !important;
+  }
+
+  .modus-icons{
+    color: $col_gray_16;
+    font-size: 40px;
+  }
+
+  .fa-check, .fa-times{
+    font-size: 22px;
+    color: $col_gray_13;
+  }
+
+  input {
+    height: 36px;
+    border-radius: 5px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-size: 14px;
+  }
+
+}

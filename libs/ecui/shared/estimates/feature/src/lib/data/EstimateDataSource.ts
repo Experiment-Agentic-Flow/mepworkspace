@@ -12,7 +12,7 @@ import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structur
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageItem } from './totalspageitem'
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect"
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype"
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access"
 
 export class EstimateDataSourceParts {
     estimateItems: Array<EstimateItem>;

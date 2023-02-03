@@ -1,0 +1,182 @@
+<div class="create-job-container" *transloco="let t; read: translationBaseSelector">
+  <form [formGroup]="manufacturerForm">
+      <div class="create-job-container-zone">
+          <div class="select-mfr">
+              <label>{{ t('manufacturerName')}}*</label>
+              <dx-select-box
+                [dataSource]="manufacturersList"
+                displayExpr="name"
+                valueExpr="name"
+                [searchEnabled]="true"
+                formControlName="selectMfr"
+                (onValueChanged)="selectedMfr($event)"
+                ngDefaultControl
+              ></dx-select-box>
+          </div>
+          <div *ngIf="mfrSelected" class="container dropContainer" (emitFiles)="onFileDropped($event)" mepDragDrop [files]="uploadedFile">
+              <div class="dropzone">
+                <div><i class="modus-icons">cloud_upload</i></div>
+                {{ t('drag')}}
+                  <input type="file" (change)="fileHandler($event)" (click)="clearEvent($event)">
+                  <label>{{ t('browse')}}</label>
+                  {{ t('upload')}}
+                <div class="supported-docs">
+                  {{ t('supportedDocs')}}
+                </div>
+              </div>
+          </div>
+
+          <div *ngIf="mfrSelected && uploadedFile.length > 0">
+              <div class="file-info" *ngFor="let file of uploadedFile; let i = index">
+                  <div class='d-flex'>
+                      <div class="d-flex file-info-name">
+                          <div><i class="fa fa-check-circle"></i></div>
+                          <div>{{file.name}}</div>
+                      </div>
+                      <div class="file-info-icon" (click)="onRemoveFile()"><i class="fa fa-times" aria-hidden="true"></i>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+          <!-- If file is .xlsx, .xls -->
+          <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'xlsx' || this.fileType ==='xls')" class="row-column-excel">
+            <div class="form-group row-column-excel-row">
+                <label for="Input1">{{t('selectRow')}}*</label>
+                <dx-select-box
+                  [dataSource]="rowOptions"
+                  displayExpr="name"
+                  valueExpr="name"
+                  [searchEnabled]="true"
+                  formControlName="rowRange"
+              ></dx-select-box>
+            </div>
+            <div class="form-group row-column-excel-column">
+                <label for="Input1">{{t('selectColumn')}}*</label>
+                <dx-select-box
+                  [dataSource]="columnOptions"
+                  displayExpr="name"
+                  valueExpr="name"
+                  [searchEnabled]="true"
+                  formControlName="columnRange"
+                ></dx-select-box>
+            </div>
+          </div>
+
+          <!-- If file is .txt, .tsv -->
+          <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'txt' || this.fileType ==='tsv')" class="row-column-txt">
+              <div class="form-group row-column-txt-rowNumber">
+                <div class="form-group">
+                  <label>Enter Starting point of Row*</label>
+                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                </div>
+              </div>
+              <div class="form-group row-column-txt-row">
+                <label for="Input1">{{t('rowDelimeter')}}*</label>
+                <dx-select-box
+                  [dataSource]="delimiterOptions"
+                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  formControlName="rowRange"
+                ></dx-select-box>
+              </div>
+              <div class="form-group row-column-txt-column">
+                <label for="Input1">{{t('columnDelimeter')}}*</label>
+                <dx-select-box
+                  [dataSource]="delimiterOptions"
+                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  formControlName="columnRange"
+                ></dx-select-box>
+              </div>
+          </div>
+
+          <!-- If file is .CSV -->
+          <div *ngIf="mfrSelected && uploadedFile.length > 0 && (fileType==='csv')" class="row-column-csv">
+            <div class="form-group row-column-txt-rowNumber">
+                <div class="form-group">
+                  <label>{{ t('rowNumber')}}*</label>
+                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                </div>
+              </div>
+              <div class="form-group row-column-csv-row">
+                <label for="Input1">{{t('rowDelimeter')}}*</label>
+                <dx-select-box
+                  [dataSource]="delimiterOptions"
+                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  formControlName="rowRange"
+                ></dx-select-box>
+              </div>
+              <div class="form-group row-column-csv-column">
+                <label for="Input1">{{t('columnDelimeter')}}*</label>
+                <dx-select-box
+                  [dataSource]="delimiterOptions"
+                  [searchEnabled]="false"
+                  displayExpr="name"
+                  valueExpr="name"
+                  formControlName="columnRange"
+                ></dx-select-box>
+              </div>
+          </div>
+
+          <!-- Capturing Additional details -->
+          <div class="additional-details" *ngIf="mfrSelected && uploadedFile.length > 0">
+              <div class="additional-details-row1">
+                <div class="form-group additional-details-row1-d1">
+                    <label for="Input1">{{t('encoding')}}</label>
+                    <dx-select-box
+                      [dataSource]="encodingList"
+                      [searchEnabled]="false"
+                      formControlName="encoding"
+                    ></dx-select-box>
+                  </div>
+                  <div class="form-group additional-details-row1-d2">
+                    <label for="Input1">{{t('locale')}}</label>
+                    <dx-select-box
+                      [dataSource]="localeList"
+                      [searchEnabled]="false"
+                      formControlName="locale"
+                    ></dx-select-box>
+                  </div>
+              </div>
+              <div class="additional-details-row2">
+                <div class="form-group additional-details-row2-d1">
+                    <label for="Input1">{{t('language')}}</label>
+                    <dx-select-box
+                      [dataSource]="languageList"
+                      [searchEnabled]="false"
+                      formControlName="language"
+                    ></dx-select-box>
+                  </div>
+                  <div class="form-group additional-details-row2-d2">
+                    <label for="Input1">{{t('country')}}</label>
+                    <dx-select-box
+                      [dataSource]="countryList"
+                      [searchEnabled]="false"
+                      formControlName="country"
+                    ></dx-select-box>
+                  </div>
+              </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="upload-container-btns">
+              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-tertiary">{{t('cancel')}}</button>
+              <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">Add New Manufacturer</button>
+              <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
+                {{t('uploadJob')}}
+              </button>
+          </div>
+
+          <div *ngIf="fileTypeFlag" class="error">
+            {{t('fileNotSupported')}}
+          </div>
+
+      </div>
+  </form>
+</div>
+
