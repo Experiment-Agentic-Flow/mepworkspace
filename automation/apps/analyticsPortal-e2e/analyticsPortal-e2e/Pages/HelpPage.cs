@@ -35,7 +35,6 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement licensingCardTitle => WebDriver.FindElement(_byLicensingCardTitle);
     private IWebElement licensingButton => WebDriver.FindElement(_byContactInformationButton);
     private IWebElement allTileElements => WebDriver.FindElement(_byContactInformationButton);
-    private IReadOnlyCollection<IWebElement> _allUserGuideMfgButtons => WebDriver.FindElements(By.XPath("//a[text()='Open User Guide PDF']"));
     private IReadOnlyCollection<IWebElement> _allHelpPageTitles => WebDriver.FindElements(By.CssSelector("h3[id ^= 'help-']"));
     private IReadOnlyCollection<IWebElement> _allHelpTextDescriptions => WebDriver.FindElements(By.CssSelector("p[id ^= 'help-']"));
     private IReadOnlyCollection<IWebElement> _allContactInfoLinks => WebDriver.FindElements(_byContactInfoLinks);
@@ -44,7 +43,6 @@ namespace analyticsPortal_e2e.Pages
     public void ClickContactInfoButton() => ActionsHelper.Click(_byContactInformationButton);
     public void ClickContactInfoCloseButton() => ActionsHelper.Click(_byContactInfoCloseModalX);
     public bool WaitForContactInformationCardToDisplay() => ActionsHelper.IsElementDisplayed(_byContactInforCard);
-    public void ClickFirstUserGuideButton() => ActionsHelper.Click(_allUserGuideMfgButtons.ElementAt(0));
     public bool FindFirstUserGuideButton() => ActionsHelper.DoesElementExist(_byUserGuideMfgButtons);
     public List<string> GetAllTitles() => ActionsHelper.ReturnTexts(_allHelpPageTitles, _byMfgAllTitles);
     public List<string> GetAllTextDescriptions() => ActionsHelper.ReturnTexts(_allHelpTextDescriptions, _byMfgAllText);  // _byContactInfoLinks
