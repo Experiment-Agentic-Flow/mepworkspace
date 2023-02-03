@@ -69,6 +69,10 @@ export class JobImportComponent implements OnInit {
       this.fileType == 'xml'
     ) {
       this.uploadedFile.push(file);
+      if (this.fileType == 'csv') {
+        this.manufacturerForm.controls['rowRange'].patchValue(',');
+        this.manufacturerForm.controls['columnRange'].patchValue('New Line');
+      }
     } else {
       this.fileTypeFlag = true;
     }
@@ -92,6 +96,10 @@ export class JobImportComponent implements OnInit {
       this.fileType == 'xml'
     ) {
       this.uploadedFile.push(file);
+      if (this.fileType == 'csv') {
+        this.manufacturerForm.controls['rowRange'].patchValue(',');
+        this.manufacturerForm.controls['columnRange'].patchValue('New Line');
+      }
     } else {
       this.fileTypeFlag = true;
     }
