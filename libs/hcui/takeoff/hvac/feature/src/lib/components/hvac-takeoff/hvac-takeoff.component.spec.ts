@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -132,9 +132,9 @@ describe('HvacTakeoffComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call takeoffStarted when a search item is added', () => {
+    it('should call takeoffContentSelected when a search item is added', () => {
       const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'takeoffStarted');
+      spyOn(sharedTakeoffFacade, 'takeoffContentSelected');
       const options = {
         api: {
           events: {
@@ -143,9 +143,6 @@ describe('HvacTakeoffComponent', () => {
                 catalog: Catalog.Topaz,
                 itemDescription: '',
                 itemId: '',
-                itemType: '',
-                manufacturerName: '',
-                measureType: ItemMeasureType.Count,
               },
             }),
           },
@@ -155,7 +152,7 @@ describe('HvacTakeoffComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.takeoffStarted).toHaveBeenCalled();
+      expect(sharedTakeoffFacade.takeoffContentSelected).toHaveBeenCalled();
     });
   });
 });
