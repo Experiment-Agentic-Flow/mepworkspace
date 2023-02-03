@@ -20,6 +20,7 @@ import { RelationshipDetailsComponent } from './containers/relationship-details/
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { AssignPointOfContactComponent } from './components/assign-point-of-contact/assign-point-of-contact.component';
 import { DxTagBoxModule } from 'devextreme-angular/ui/tag-box';
+import { PointOfContactListComponent } from './components/point-of-contact-list/point-of-contact-list.component';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -63,7 +64,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
     ContractorActionsCellTemplateComponent,
     ContractorStatusDateCellTemplateComponent,
     RelationshipDetailsComponent,
-    AssignPointOfContactComponent
+    AssignPointOfContactComponent,
+    PointOfContactListComponent
   ],
   providers: [
     {
