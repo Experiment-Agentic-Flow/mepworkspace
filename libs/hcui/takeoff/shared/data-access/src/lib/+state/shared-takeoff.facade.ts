@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
@@ -15,8 +14,8 @@ export class SharedTakeoffFacade {
   readonly takeoffStarted$: Observable<ActiveTakeoff>;
 
   // Shared Events
-  takeoffContentSelected(catalog: Catalog, description: string, itemId: string) {
-    this.store.dispatch(TakeoffActions.contentSelected({ catalog, description, itemId }));
+  takeoffContentSelected(catalog: string, itemId: string) {
+    this.store.dispatch(TakeoffActions.contentSelected({ catalog, itemId }));
   }
 
   constructor(private store: Store<any>, private actions$: Actions) {

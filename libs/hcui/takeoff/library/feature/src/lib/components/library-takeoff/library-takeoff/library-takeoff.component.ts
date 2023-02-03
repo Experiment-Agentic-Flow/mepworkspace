@@ -4,7 +4,7 @@ import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
-import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-library-takeoff',
@@ -38,12 +38,7 @@ export class LibraryTakeoffComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemAdded$.subscribe((e) => {
-      const searchedItem = e.data as any;
-      this.sharedTakeoffFacade.takeoffContentSelected(
-        searchedItem.catalog,
-        searchedItem.itemDescription,
-        searchedItem.itemId
-      );
+      this.sharedTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
     });
   }
 }

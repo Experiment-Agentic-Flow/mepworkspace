@@ -33,12 +33,11 @@ describe('SharedTakeoffFacade', () => {
     const dispatchSpy = spyOn(storeMock, 'dispatch');
 
     const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.takeoffContentSelected(Catalog.Topaz, '', '');
+    sharedTakeoffFacade.takeoffContentSelected(Catalog.Topaz, '');
 
     expect(dispatchSpy).toHaveBeenCalledWith(
       TakeoffActions.contentSelected({
         catalog: Catalog.Topaz,
-        description: '',
         itemId: '',
       })
     );
