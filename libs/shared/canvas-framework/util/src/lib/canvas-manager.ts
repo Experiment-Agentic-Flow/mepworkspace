@@ -749,7 +749,11 @@ export class CanvasManager {
 
   removeOverlayImage(){
     ActiveCanvas.backgroundCanvas.overlayImage = null;
-    
+
+    const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    image.filters.pop();
+    image.applyFilters();
     ActiveCanvas.fitToViewport();
     ActiveCanvas.requestRenderAll();
   }
