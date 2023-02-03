@@ -59,26 +59,8 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     const file: File = event.target.files[0];
     this.fileType = file.name.split('.').pop();
+    this.fileTypeCheck(file);
 
-    if (
-      this.fileType === 'xlsx' ||
-      this.fileType === 'csv' ||
-      this.fileType === 'xls' ||
-      this.fileType === 'txt' ||
-      this.fileType === 'tsv' ||
-      this.fileType === 'xml'
-    ) {
-      this.uploadedFile.push(file);
-      if (this.fileType === 'csv') {
-        this.manufacturerForm.controls['rowRange'].patchValue(',');
-        this.manufacturerForm.controls['columnRange'].patchValue('New Line');
-      }
-    } else {
-      this.fileTypeFlag = true;
-    }
-    if (this.uploadedFile.length > 0) {
-      this.enableUpload = true;
-    } else this.enableUpload = false;
   }
 
   public onFileDropped(event: any): void {
@@ -86,23 +68,35 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     const file: File = event[0];
     this.fileType = file.name.split('.').pop();
+    this.fileTypeCheck(file);
+  }
 
-    if (
-      this.fileType === 'xlsx' ||
-      this.fileType === 'csv' ||
-      this.fileType === 'xls' ||
-      this.fileType === 'txt' ||
-      this.fileType === 'tsv' ||
-      this.fileType === 'xml'
-    ) {
-      this.uploadedFile.push(file);
-      if (this.fileType === 'csv') {
+  public fileTypeCheck(file: File){
+    switch(this.fileType) {
+      case 'txt':
+        this.uploadedFile.push(file);
+        break;
+      case 'xlsx':
+        this.uploadedFile.push(file);
+        break;
+      case 'xls':
+        this.uploadedFile.push(file);
+        break;
+      case 'tsv':
+        this.uploadedFile.push(file);
+        break;
+      case 'xml':
+        this.uploadedFile.push(file);
+        break;
+      case 'csv':
+        this.uploadedFile.push(file);
         this.manufacturerForm.controls['rowRange'].patchValue(',');
         this.manufacturerForm.controls['columnRange'].patchValue('New Line');
-      }
-    } else {
-      this.fileTypeFlag = true;
+        break;
+      default:
+        this.fileTypeFlag = true;
     }
+
     if (this.uploadedFile.length > 0) {
       this.enableUpload = true;
     } else this.enableUpload = false;
