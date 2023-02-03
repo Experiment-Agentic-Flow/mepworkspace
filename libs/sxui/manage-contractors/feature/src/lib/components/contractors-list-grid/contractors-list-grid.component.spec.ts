@@ -1,7 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
@@ -11,7 +10,7 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
-import { DxDrawerModule, DxListComponent, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDrawerModule, DxDropDownBoxModule, DxListComponent, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 
@@ -55,7 +54,7 @@ describe('ContractorsListGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule],
+      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule, DxDropDownBoxModule],
       declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
