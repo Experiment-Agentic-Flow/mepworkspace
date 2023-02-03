@@ -14,15 +14,18 @@ namespace liveCount_e2e.Pages.Jobs
     }
 
     #region By Locators
+
     private By _byCreateJobPopUpTitle = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     private By _byMeasurementUnitsRadioButtons = By.ClassName("theme-radio-label");
     private By _byCancelButton = By.Id("btnCancelNewEstimate");
     private By _byCreateButton = By.Id("btnCreateNewEstimate");
     private By _byJobNameField = By.Id("estimateName");
     private By _byJobNameFieldValidationMessage = By.ClassName("theme-input-error-message");
+
     #endregion
 
     #region Methods
+
     public bool IsCreateProjectPopUpDisplayed()
     {
       ActionsHelper.MoveToElement(_byCreateJobPopUpTitle);
@@ -34,6 +37,7 @@ namespace liveCount_e2e.Pages.Jobs
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
     public void WaitforInvisibilityOfCreateJobButton() => WaitHelper.WaitUntilElementIsInvisible(By.Id("btnCreateNewEstimate"));
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
+
     #endregion
   }
 }
