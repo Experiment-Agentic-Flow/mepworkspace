@@ -132,7 +132,7 @@ export class DistributorsGridComponent implements OnInit {
     .then((response: any) => {
       return {
         data: response.items,
-        totalCount: response.totalItems < 100 ? response.totalItems : 1000
+        totalCount: response.totalItems < 100 ? response.totalItems : 1000 //this will be change when the backend side will be fixed.
       };
     })
     .catch(() => {
