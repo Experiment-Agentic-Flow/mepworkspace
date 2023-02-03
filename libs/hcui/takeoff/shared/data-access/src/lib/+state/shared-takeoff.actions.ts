@@ -7,8 +7,7 @@ import { createAction, props } from '@ngrx/store';
 export const contentSelected = createAction(
   '[Shared Takeoff] Content Selected',
   props<{
-    catalog: Catalog;
-    description: string;
+    catalog: string;
     itemId: string;
   }>()
 );

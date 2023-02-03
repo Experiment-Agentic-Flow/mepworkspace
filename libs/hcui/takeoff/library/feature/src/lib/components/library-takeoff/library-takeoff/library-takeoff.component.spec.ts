@@ -6,7 +6,7 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../../application-services/state.service';
 import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
