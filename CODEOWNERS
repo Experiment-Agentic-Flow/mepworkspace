@@ -98,9 +98,11 @@ libs/livecount/	                                                    @@Panthers @
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/platform/mep-license/	                                @@EstimationGroup
 libs/shared/estimating/annotations/	                                @@Panthers @@Phoenix @@Galaxy
-libs/shared/estimating/drawings                                     @@EstimationGroup @@Galaxy
-libs/shared/canvas-framework/	                                    @@Panthers @@Phoenix william_thomas@trimble.com
+libs/shared/estimating/annotation-layers/	                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/estimating/autocount/	                                @@Panthers @@Phoenix @@Galaxy
+libs/shared/estimating/drawings                                     @@EstimationGroup @@Galaxy
+libs/shared/estimating/graphical-takeoff/	                        @@Panthers @@Phoenix @@Galaxy
+libs/shared/canvas-framework/	                                    @@Panthers @@Phoenix william_thomas@trimble.com
 libs/shared/platform/mep-contacts/	                                @@EstimationGroup
 libs/shared/content/                                                @@Willow
 libs/shared/content-providers/                                      @@Willow
@@ -114,7 +116,6 @@ libs/shared/user-interface/                     	                @@EstimationGro
 libs/shared/utilities/                                              @@EstimationGroup
 libs/shared/application/navigation                                  @@Beethoven
 libs/shared/platform/projects/                                      @@Beethoven @@Phoenix
-libs/shared/estimating/annotation-layers/	                        @@Panthers @@Phoenix @@Galaxy
 libs/spdui/                                    @@Atom
 libs/shared/legacy/	                                                @@EstimationGroup
 libs/shared/data-sharing/                                           @@Analytics
