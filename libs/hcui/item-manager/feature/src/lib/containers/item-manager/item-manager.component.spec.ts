@@ -80,9 +80,12 @@ describe('ItemManagerComponent', () => {
     };
 
     const itemManagerFeatureConfig: ItemManagerFeatureConfig = {
-      regionsIndustriesConfig: {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
+      regionsIndustriesConfig: <RegionsIndustriesConfig>{
+        regionsIndustries: [
+          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+        ],
       },
     };
 
@@ -169,10 +172,12 @@ describe('ItemManagerComponent', () => {
         stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
 
         const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-        config.regionsIndustriesConfig = {
-          regions: [Discriminator.US, Discriminator.CA],
-          industries: [DiscriminatorIndustry.Electrical],
-        };
+        config.regionsIndustriesConfig =<RegionsIndustriesConfig>{
+          regionsIndustries: [
+            { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+            { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+          ],
+        }
 
         component.header$ = of('');
         fixture.detectChanges();
@@ -346,12 +351,14 @@ describe('ItemManagerComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.companySettings$ = of({ region:  Discriminator.CA, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
       stateService.accessCraftTableEnabled$ = of(true);
-
+      
       const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-      config.regionsIndustriesConfig = {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
-      };
+      config.regionsIndustriesConfig =<RegionsIndustriesConfig>{
+        regionsIndustries: [
+          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        ],
+      }
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -382,9 +389,11 @@ describe('ItemManagerComponent', () => {
       stateService.accessCraftTableEnabled$ = of(true);
 
       const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-      config.regionsIndustriesConfig = {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
+      config.regionsIndustriesConfig = <RegionsIndustriesConfig>{
+        regionsIndustries: [
+          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        ],
       };
 
       const fixture = TestBed.createComponent(ItemManagerComponent);

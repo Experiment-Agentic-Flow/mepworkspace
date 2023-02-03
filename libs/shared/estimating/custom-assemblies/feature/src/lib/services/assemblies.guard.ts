@@ -1,9 +1,11 @@
+import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AssembliesFeatureConfig } from '../config/assemblies-feature.config';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable()
 export class AssembliesGuard implements CanActivate {
@@ -21,13 +23,15 @@ export class AssembliesGuard implements CanActivate {
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.stateService.applicationSettings$.pipe(
       switchMap((companySettings) => {
-        const regions = this.assembliesFeatureConfig.regionsIndustriesConfig.regions;
-        const industries = this.assembliesFeatureConfig.regionsIndustriesConfig.industries;
-        const allIndustries = [industries, companySettings.selectedIndustries];
-        //checked if selectedIndustries contains the industries accepted by the application
-        const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
-
-        if (regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
+        const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+        
+        if (
+          this.checkRegionIndustries(
+            regionsIndustriesConfig,
+            companySettings.region,
+            companySettings.selectedIndustries
+          )
+        ) {
           return of(true);
         }
 
@@ -35,5 +39,25 @@ export class AssembliesGuard implements CanActivate {
         return this.buildTree(redirectTo);
       })
     );
+  }
+
+  checkRegionIndustries(
+    regionsIndustries: RegionIndustries[],
+    region: string,
+    industries: DiscriminatorIndustry[]
+  ): boolean {
+
+    for (let i = 0; i < regionsIndustries.length; i++) {
+      if (regionsIndustries[i].region === region) {
+        const allIndustries = [industries, regionsIndustries[i].industries];
+        // checked if selectedIndustries contains the industries accepted by the application
+        const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
+
+        if (industriesResult.length > 0) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 }
