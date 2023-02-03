@@ -23,10 +23,13 @@ describe('AssembliesGuard  Guard', () => {
     } as StateService;
 
     const config: AssembliesFeatureConfig = {
-      regionsIndustriesConfig: {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
-      },
+      regionsIndustriesConfig: <RegionsIndustriesConfig>{
+        regionsIndustries: [
+          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+        ],
+      }
     };
 
     TestBed.configureTestingModule({
@@ -41,7 +44,7 @@ describe('AssembliesGuard  Guard', () => {
     subject = TestBed.inject(AssembliesGuard);
     assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
     assembliesFeatureConfig.regionsIndustriesConfig = config.regionsIndustriesConfig;
-    
+
   });
 
   it('should inject the guard', inject([AssembliesGuard], (guard: AssembliesGuard) => {
@@ -68,9 +71,12 @@ describe('AssembliesGuard  Guard', () => {
         selectedIndustries: [testCase.industry],
       });
 
-      assembliesFeatureConfig.regionsIndustriesConfig = {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
+
+      assembliesFeatureConfig.regionsIndustriesConfig =<RegionsIndustriesConfig>{
+        regionsIndustries: [
+          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        ],
       };
 
       const emits = [];
@@ -99,10 +105,12 @@ describe('AssembliesGuard  Guard', () => {
         selectedIndustries: [testCase.industry],
       });
 
-      assembliesFeatureConfig.regionsIndustriesConfig = {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
-      };
+      assembliesFeatureConfig.regionsIndustriesConfig = <RegionsIndustriesConfig>{
+        regionsIndustries: [
+          { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+          { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+        ],
+      }
 
       const emits = [];
       const expected$ = hot('d|', { d: '' });

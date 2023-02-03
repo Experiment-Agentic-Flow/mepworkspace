@@ -7,6 +7,8 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { ItemManagerFeatureConfig } from '../../config/item-manager-feature.config';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Component({
   selector: 'mep-item-manager',
@@ -74,13 +76,16 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(([companySettings, accessCraftTableEnabled]) => {
-        const regions =  this.itemManagerFeatureConfig.regionsIndustriesConfig.regions;
-        const industries =  this.itemManagerFeatureConfig.regionsIndustriesConfig.industries;
-        const allIndustries = [industries, companySettings.selectedIndustries];
-         //checked if selectedIndustries contains the industries accepted by the application
-        const industriesResult = allIndustries.reduce((a, b) => a.filter(c => b.includes(c)));
 
-        if (accessCraftTableEnabled && regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
+        const regionsIndustriesConfig = this.itemManagerFeatureConfig.regionsIndustriesConfig.regionsIndustries;
+
+        if (accessCraftTableEnabled &&
+          this.checkRegionIndustries(
+            regionsIndustriesConfig,
+            companySettings.region,
+            companySettings.selectedIndustries
+          )
+        ) {
           this.navDataItems.push({
             path: '/assemblies',
             name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),
@@ -92,6 +97,25 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
 
     this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();
+  }
+
+  checkRegionIndustries(
+    regionsIndustries: RegionIndustries[],
+    region: string,
+    industries: DiscriminatorIndustry[]
+  ): boolean {
+
+    for (let i = 0; i < regionsIndustries.length; i++) {
+      if (regionsIndustries[i].region === region) {
+        const allIndustries = [industries, regionsIndustries[i].industries];
+        //checked if selectedIndustries contains the industries accepted by the application
+        const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
+        if (industriesResult.length > 0) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   onActionItemClicked(action: string) {
