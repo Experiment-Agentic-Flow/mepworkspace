@@ -521,19 +521,19 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should delete takeoff when related canvas deleted', () => {
-      const MainGraphicalTakeoffComponent = fixture.debugElement
+      const mainGraphicalTakeoffComponent = fixture.debugElement
         .query(By.directive(MainGraphicalTakeoffComponent))
         .injector.get(MainGraphicalTakeoffComponent);
-      MainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description' });
+      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description' });
 
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
     it('should not delete takeoff when canvas with null item id been deleted', () => {
-      const MainGraphicalTakeoffComponent = fixture.debugElement
+      const mainGraphicalTakeoffComponent = fixture.debugElement
         .query(By.directive(MainGraphicalTakeoffComponent))
         .injector.get(MainGraphicalTakeoffComponent);
-      MainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({});
+      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({});
 
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
     });
@@ -548,10 +548,10 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const MainGraphicalTakeoffComponent = fixture.debugElement
+      const mainGraphicalTakeoffComponent = fixture.debugElement
         .query(By.directive(MainGraphicalTakeoffComponent))
         .injector.get(MainGraphicalTakeoffComponent);
-      MainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({
+      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({
         itemId: '1',
         itemDescription: 'Item Description',
         takeoffIdsToDelete: ['1', '2'],
@@ -1497,10 +1497,10 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(false);
         fixture.detectChanges();
 
-        const MainGraphicalTakeoffComponent = fixture.debugElement
+        const mainGraphicalTakeoffComponent = fixture.debugElement
           .query(By.directive(MainGraphicalTakeoffComponent))
           .injector.get(MainGraphicalTakeoffComponent);
-        expect(MainGraphicalTakeoffComponent.selectedItemId).toBeUndefined();
+        expect(mainGraphicalTakeoffComponent.selectedItemId).toBeUndefined();
       }));
     });
   });
