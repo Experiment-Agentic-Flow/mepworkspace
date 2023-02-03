@@ -7,9 +7,10 @@ export interface DrawingOverlay {
     initialDrawingId: string;
     initialDrawingPath: string;
     initialDrawingMatrix?: TransformMatrix; // Necessary at all?
+    initialDrawingColor?: string;
     revisedDrawingId: string;
     revisedDrawingPath: string;
     revisedDrawingMatrix?: TransformMatrix;
-    color?: string;
+    revisedDrawingColor?: string;
 
 }

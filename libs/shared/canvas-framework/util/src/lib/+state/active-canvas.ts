@@ -186,7 +186,13 @@ export default class ActiveCanvas {
     });
   }
 
-  static applyImageOptions(image:  fabric.Image, transformMatrix: TransformMatrix, angle: number, color: string = null, opacity: number = 1) {
+  static applyImageOptions(
+    image: fabric.Image,
+    transformMatrix: TransformMatrix,
+    angle: number,
+    color: string = null,
+    opacity: number = 1
+  ) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
@@ -194,7 +200,7 @@ export default class ActiveCanvas {
       originX: 'center',
       originY: 'center',
       angle,
-      opacity: opacity
+      opacity: opacity,
     };
 
     //Set here because the values are required when calculating the translations in applyTransfrom
@@ -210,8 +216,30 @@ export default class ActiveCanvas {
 
     image.setOptions(imageOptions);
 
-    if (color){
-      //this.applyColorToImage(image,color)
+    if (color) {
+      //set image texture size before applying a filter
+      this.applyColorToImage(image, color);
+    }
+  }
+
+  //Sets the texture size calulated from the largest image passed in array of images
+  static setCanvasTextureSize(images: fabric.Image[]) {
+    let maxTextureSize = fabric.textureSize;
+
+    images.forEach((image) => {
+      const textureSize = image.width > image.height ? image.width : image.height;
+
+      maxTextureSize = maxTextureSize < textureSize ? textureSize : maxTextureSize;
+    });
+
+    fabric.textureSize = maxTextureSize;
+  }
+
+  static setImageTextureSize(image: fabric.Image) {
+    let imageTextureSize = image.width > image.height ? image.width : image.height;
+
+    if (imageTextureSize > fabric.textureSize) {
+      fabric.textureSize = imageTextureSize;
     }
   }
 
@@ -219,13 +247,12 @@ export default class ActiveCanvas {
     const f = fabric.Image.filters;
     const blend = new f.BlendColor({
       color: color,
-      mode: 'screen',
+      mode: 'tint',
       alpha: 1,
     });
     image.filters.push(blend);
     image.applyFilters();
   }
-
 
   static locked = false;
 
