@@ -749,7 +749,7 @@ export class CanvasManager {
 
   removeOverlayImage(){
     ActiveCanvas.backgroundCanvas.overlayImage = null;
-    //setOverlayImage("", () => 
+    
     ActiveCanvas.fitToViewport();
     ActiveCanvas.requestRenderAll();
   }
@@ -1986,31 +1986,30 @@ export class CanvasManager {
 
   private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.applyImageOptions(image,transformMatrix, angle,'#A10000');
+    ActiveCanvas.applyImageOptions(image,transformMatrix, angle);
     console.timeEnd(timeLabel);
   }
 
   async setOverlayImage(drawingOverlay: DrawingOverlay) {  
+    //change color of original image to expected color
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
     await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
-    this.applyOverlayImage(drawingOverlay.revisedDrawingMatrix, 0);
-    
-    if (this.nextView) {
-      this.setView(this.nextView);
-      this.nextView = null;
-    } else {
-      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingOverlay.revisedDrawingPath;
-      if (shouldChangeZoom) {
-        ActiveCanvas.fitOverlayToViewport();
-      }
-    }
+   
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+
+    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+    ActiveCanvas.applyColorToImage(activeImage, drawingOverlay.initialDrawingColor || '#A10000');
+
+    this.applyOverlayImage(drawingOverlay);
   }
 
-  private applyOverlayImage(transformMatrix: TransformMatrix, angle: number) {
+  private applyOverlayImage(drawingOverlay: DrawingOverlay) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    ActiveCanvas.applyImageOptions(image,transformMatrix, angle, '#012394', 0.65);
+    ActiveCanvas.applyImageOptions(image,drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || '#012394', 0.65);
+    ActiveCanvas.requestRenderAll();
   }
   
-
   drawPaths(paths: any) {
     for (var obj in paths) {
       if (paths.hasOwnProperty(obj)) {
