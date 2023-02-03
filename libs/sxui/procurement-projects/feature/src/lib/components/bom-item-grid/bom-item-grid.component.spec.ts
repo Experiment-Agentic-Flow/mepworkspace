@@ -113,7 +113,7 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
 
       declarations: [
         BomItemGridComponent,
@@ -1035,7 +1035,7 @@ describe('BomGridComponent', () => {
             supplierId: '1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
             isDigital: true,
             costCode: 'cost-code-1'
           }
@@ -1114,7 +1114,7 @@ describe('BomGridComponent', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
             isDigital: false,
             costCode: 'cost-code-1'
           },
@@ -1130,7 +1130,7 @@ describe('BomGridComponent', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
             isDigital: false,
             costCode: 'cost-code-2'
           },

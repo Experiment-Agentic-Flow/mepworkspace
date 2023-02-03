@@ -41,6 +41,8 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
   });
 
   it('should work with items', () => {
+    component.selectAllItem = undefined;
+    component.checkedItemIds= [];
     component.checkBoxClicked(undefined);
     fixture.detectChanges();
 
@@ -69,6 +71,57 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     const elem = helper.getById(`${component.id}Sel`);
     expect(elem).toBeDefined();
     expect(elem.innerText).toBe('Name2');
+  });
+
+  it('should work with drodown items with select all option', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    const elem = helper.getById(`${component.id}Sel`);
+    component.selectAllItem = {id: '456', name: 'All'};
+
+    component.itemsSource = [component.selectAllItem, { id: 1, name: 'Name1' }, { id: 2, name: 'Name2' }, { id: 3, name: 'Name3' }];
+    component.checkedItemIds = [];
+
+    // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
+    if (!component.items) {
+      component.items = BsBaseItem.sourceToItems(
+        component.itemsSource,
+        (text: string) => new BsBaseItem(text),
+        component.textPath,
+        component.keyPath
+      );
+    }
+    // Checkboxes are covered by CustomCheckBoxComponent's
+
+    component.checkedItemIds = ['1'];
+    component.checkBoxClicked('1');
+    expect(component.checkedItemIds.length).toBe(0);
+
+    component.checkedItemIds = ['456'];
+    component.checkBoxClicked('456');
+    fixture.detectChanges();
+    expect(component.checkedItemIds.length).toBe(0);
+
+    component.checkedItemIds = ['1'];
+    component.checkBoxClicked('456');
+    fixture.detectChanges();
+    expect(component.checkedItemIds.length).toEqual(component.itemsSource.length);
+    expect(elem.innerText).toBe('All');
+
+    component.checkedItemIds = ['1', '2'];
+    component.checkBoxClicked('3');
+    fixture.detectChanges();
+    expect(component.checkedItemIds.length).toEqual(component.itemsSource.length);
+    expect(elem.innerText).toBe('All');
+
+    component.checkedItemIds = ['456'];
+    component.checkBoxClicked('2');
+    fixture.detectChanges();
+    expect(component.checkedItemIds.length).toEqual(0);
+
+    component.itemsSource =[];
+    component.setIncludeSelectAllOption = "All";
+    expect(component.selectAllItem).toBeDefined();
+    expect(component.itemsSource.length).toBe(1);
   });
 
   it('can be disabled', () => {

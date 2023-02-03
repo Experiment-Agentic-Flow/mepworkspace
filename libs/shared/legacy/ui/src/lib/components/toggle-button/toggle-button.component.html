@@ -3,7 +3,13 @@
     {{ labelValue }}
   </label>
   <div>
-    <dx-switch id="toggle" [disabled]="isDisabled" [value]="value" (onValueChanged)="switchValueChanged($event)">
+    <dx-switch
+      id="toggle"
+      [disabled]="isDisabled"
+      [value]="value"
+      (onValueChanged)="switchValueChanged($event)"
+      (click)="onClick($event)"
+    >
     </dx-switch>
   </div>
 </div>

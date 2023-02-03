@@ -30,7 +30,7 @@ describe('AnnotationFiltersPanelComponent', () => {
     annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AnnotationFiltersPanelComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -98,7 +98,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isDisabled: true,
         };
 
-        component.toggleEstimationFilters(toggleValue);
+        component.toggleEstimationFilters({value: toggleValue});
 
         expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledOnceWith(toggleValue);
         expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({

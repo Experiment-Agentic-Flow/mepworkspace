@@ -40,7 +40,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     ReactiveFormsModule,
     DxNumberBoxModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [ScalesSettingsComponent, NewScaleComponent],
   exports: [ScalesSettingsComponent, NewScaleComponent],

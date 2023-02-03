@@ -1,4 +1,5 @@
 {
+  "name": "shared-gainsight-data-access",
   "projectType": "library",
   "sourceRoot": "libs/shared/gainsight/data-access/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/shared/gainsight/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/gainsight/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-gainsight-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-gainsight-data-access"]
     }
   },
   "generators": {

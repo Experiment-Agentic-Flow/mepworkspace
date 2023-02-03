@@ -91,7 +91,8 @@ const reducer = createReducer(
     const deletedSearchIdsSet = new Set(state.deletedSearchIds);
     deletedSearchIdsSet.add(action.searchId);
 
-    const activeDrawingSearches = state.activeDrawingSearches.filter((s) => s.searchId !== action.searchId);
+    let activeDrawingSearches: SearchResult[] = cloneDeep(state.activeDrawingSearches);
+    activeDrawingSearches = activeDrawingSearches.filter((s) => s.searchId !== action.searchId);
     const selectedSearch = activeDrawingSearches.find((search) => search.searchId === state.selectedSearchId);
     const selectedMatches = getNewSelectedMatchesAndSearchResult(state.selectedMatches, selectedSearch);
 

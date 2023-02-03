@@ -25,7 +25,7 @@ describe('FinalsubcontractorComponent', () => {
         DevextremeTestDoublesModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [FinalsubcontractorComponent],
       providers: [

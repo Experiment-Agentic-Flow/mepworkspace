@@ -73,7 +73,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         SignedDecimalPipe,
         MockDirective(WorkBreakdownCategoryColorDirective),
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
