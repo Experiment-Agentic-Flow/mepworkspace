@@ -61,15 +61,15 @@ export class JobImportComponent implements OnInit {
     this.fileType = file.name.split('.').pop();
 
     if (
-      this.fileType == 'xlsx' ||
-      this.fileType == 'csv' ||
-      this.fileType == 'xls' ||
-      this.fileType == 'txt' ||
-      this.fileType == 'tsv' ||
-      this.fileType == 'xml'
+      this.fileType === 'xlsx' ||
+      this.fileType === 'csv' ||
+      this.fileType === 'xls' ||
+      this.fileType === 'txt' ||
+      this.fileType === 'tsv' ||
+      this.fileType === 'xml'
     ) {
       this.uploadedFile.push(file);
-      if (this.fileType == 'csv') {
+      if (this.fileType === 'csv') {
         this.manufacturerForm.controls['rowRange'].patchValue(',');
         this.manufacturerForm.controls['columnRange'].patchValue('New Line');
       }
@@ -88,15 +88,15 @@ export class JobImportComponent implements OnInit {
     this.fileType = file.name.split('.').pop();
 
     if (
-      this.fileType == 'xlsx' ||
-      this.fileType == 'csv' ||
-      this.fileType == 'xls' ||
-      this.fileType == 'txt' ||
-      this.fileType == 'tsv' ||
-      this.fileType == 'xml'
+      this.fileType === 'xlsx' ||
+      this.fileType === 'csv' ||
+      this.fileType === 'xls' ||
+      this.fileType === 'txt' ||
+      this.fileType === 'tsv' ||
+      this.fileType === 'xml'
     ) {
       this.uploadedFile.push(file);
-      if (this.fileType == 'csv') {
+      if (this.fileType === 'csv') {
         this.manufacturerForm.controls['rowRange'].patchValue(',');
         this.manufacturerForm.controls['columnRange'].patchValue('New Line');
       }
