@@ -162,7 +162,7 @@
 
           <!-- Footer -->
           <div class="upload-container-btns">
-              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-tertiary">{{t('cancel')}}</button>
+              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-outline-dark">{{t('cancel')}}</button>
               <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">Add New Manufacturer</button>
               <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
                 {{t('uploadJob')}}
