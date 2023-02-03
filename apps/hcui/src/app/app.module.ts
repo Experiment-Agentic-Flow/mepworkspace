@@ -46,7 +46,10 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
 
-import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
+import {
+  CtuiContentProvidersFeatureModule,
+  StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface,
+} from '@hcworkspace/ctui/content-providers/feature';
 import {
   HcuiAutomaticFittingsDataAccessModule,
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
@@ -170,7 +173,6 @@ import {
   SharedAssembliesFeatureModule,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import { StateService as SharedAssemblyLibrarySearchStateServiceInterface } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
@@ -314,6 +316,7 @@ import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { GraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
+import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
@@ -354,8 +357,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
-import { StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
-import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
