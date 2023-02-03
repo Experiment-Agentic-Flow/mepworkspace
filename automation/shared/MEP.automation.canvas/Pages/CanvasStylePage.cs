@@ -14,17 +14,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     #region By Locators
+
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byStyleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
+
     #endregion
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> StyleComboBox => WebDriver.FindElements(_byStyleComboBox);
-    private IReadOnlyCollection<IWebElement> StyleDropdown => WebDriver.FindElements(_byStyleDropdown);
-
     #region Methods
-    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(StyleDropdown.ElementAt(5));
-    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickSpecificRecord(StyleComboBox, styleName);
+
+    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown, index: 5);
+    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
+
     #endregion
   }
 }
