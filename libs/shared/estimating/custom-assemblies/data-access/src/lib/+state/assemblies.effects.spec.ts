@@ -14,7 +14,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
@@ -56,7 +55,7 @@ describe('AssembliesEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), TranslocoTestingModule, HttpClientTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         AssembliesEffects,
         provideMockActions(() => actions$),

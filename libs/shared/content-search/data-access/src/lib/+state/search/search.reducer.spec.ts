@@ -1,4 +1,5 @@
 import { SearchState, searchReducer, initialSearchState } from './search.reducer';
+import * as ResultFilterActions from '../result-filter/result-filter.actions';
 import * as SearchActions from './search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
@@ -205,6 +206,26 @@ describe('Content Search Reducer', () => {
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
+    });
+  });
+
+  describe('clearFiltersApplied', () => {
+    it('should reset page number to 1 when clear all result filters', () => {
+      const initialState: SearchState = <any>{ pageNumber: 7 };
+      const action = ResultFilterActions.clearFiltersApplied();
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.pageNumber).toEqual(1);
+    });
+  });
+
+  describe('clearSelectedFilter', () => {
+    it('should reset page number to 1 when clear selected result filter', () => {
+      const initialState: SearchState = <any>{ pageNumber: 7 };
+      const action = ResultFilterActions.clearSelectedFilter({ selectedFilter: 'filter1' });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.pageNumber).toEqual(1);
     });
   });
 });

@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-shared-ui",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/shared/ui/src",
@@ -17,7 +18,7 @@
         "tsConfig": "libs/hcui/takeoff/shared/ui/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/shared/ui/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-shared-ui"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-shared-ui"]
     }
   },
   "generators": {

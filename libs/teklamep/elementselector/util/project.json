@@ -1,4 +1,5 @@
 {
+  "name": "teklamep-elementselector-util",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/elementselector/util/src",
   "prefix": "hcworkspace",
@@ -20,7 +21,7 @@
         "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js",
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/teklamep-elementselector-util"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-elementselector-util"]
     }
   },
   "generators": {

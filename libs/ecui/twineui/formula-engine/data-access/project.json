@@ -1,4 +1,5 @@
 {
+  "name": "ecui-twineui-formula-engine-data-access",
   "projectType": "library",
   "sourceRoot": "libs/ecui/twineui/formula-engine/data-access/src",
   "prefix": "twineworkspace",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/ecui/twineui/formula-engine/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/twineui/formula-engine/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-formula-engine-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-formula-engine-data-access"]
     }
   },
   "generators": {}

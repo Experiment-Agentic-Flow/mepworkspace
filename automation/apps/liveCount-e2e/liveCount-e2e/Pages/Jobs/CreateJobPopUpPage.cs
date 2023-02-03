@@ -13,7 +13,8 @@ namespace liveCount_e2e.Pages.Jobs
     {
     }
 
-    //Elements
+    #region By Locators
+
     private By _byCreateJobPopUpTitle = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
     private By _byMeasurementUnitsRadioButtons = By.ClassName("theme-radio-label");
     private By _byCancelButton = By.Id("btnCancelNewEstimate");
@@ -21,22 +22,23 @@ namespace liveCount_e2e.Pages.Jobs
     private By _byJobNameField = By.Id("estimateName");
     private By _byJobNameFieldValidationMessage = By.ClassName("theme-input-error-message");
 
-    //Methods
+    #endregion
+
+    #region Methods
+
     public bool IsCreateProjectPopUpDisplayed()
     {
       ActionsHelper.MoveToElement(_byCreateJobPopUpTitle);
       return ActionsHelper.IsElementDisplayed(_byCreateJobPopUpTitle);
     }
-    public void SendKeysJobName(string JobName)
-    {
-      ActionsHelper.SendKeys(_byJobNameField, JobName);
-    }
+    public void SendKeysJobName(string JobName) => ActionsHelper.SendKeys(_byJobNameField, JobName);
     public string ReturnTextJobNameFieldValidationMessage() => ActionsHelper.ReturnText(_byJobNameFieldValidationMessage);
     public void SelectMeasurementUnit(string unitOfMeasure) => ActionsHelper.ClickOnEqualText(_byMeasurementUnitsRadioButtons, unitOfMeasure);
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
     public void WaitforInvisibilityOfCreateJobButton() => WaitHelper.WaitUntilElementIsInvisible(By.Id("btnCreateNewEstimate"));
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
+    #endregion
   }
 }
 

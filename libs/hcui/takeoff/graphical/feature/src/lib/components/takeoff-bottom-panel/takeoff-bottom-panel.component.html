@@ -5,6 +5,7 @@
   [isOpen]="isPanelOpen"
   (close)="closePanel()"
   [panelHeight]="'calc(100% - 46px)'"
+  [panelTopPosition]="null"
 >
   <ng-template #panelContent>
     <div id="favoritesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
@@ -12,6 +13,7 @@
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
         (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
@@ -22,13 +24,14 @@
       ></mep-favorites-takeoff>
     </div>
     <div id="hvacTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
-      <mep-hvac-takeoff [panelHeight]="'100%'"></mep-hvac-takeoff>
+      <mep-hvac-takeoff [panelHeight]="'100%'" [panelTopPosition]="sliderPanelTopPosition"></mep-hvac-takeoff>
     </div>
     <div id="assembliesTakeoffContainer" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
       <mep-assemblies-takeoff
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         [isQuantityReadOnly]="isQuantityReadOnly"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
@@ -44,6 +47,7 @@
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         [isQuantityReadOnly]="isQuantityReadOnly"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
@@ -61,6 +65,7 @@
         [annotationGroupId]="annotationGroupId"
         [gridStoreKey]="customItemGridStoreKey"
         [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
         [showAutomaticFittings]="true"
         [isQuantityReadOnly]="isQuantityReadOnly"
         (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
@@ -80,7 +85,7 @@
         (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
         [gridStoreKey]="auditTrailGridStoreKey"
         [hasGraphicalTakeoff]="true"
-        [duplicatePanelTopPosition]="'40px'"
+        [panelTopPosition]="sliderPanelTopPosition"
       ></mep-takeoff-audit-trail>
     </div>
   </ng-template>
