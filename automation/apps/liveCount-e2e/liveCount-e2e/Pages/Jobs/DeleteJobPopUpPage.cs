@@ -13,13 +13,17 @@ namespace liveCount_e2e.Pages.Jobs
     }
 
     #region By Locators
+
     private By _byCancelJobDelete => By.Id("modalCancel");
     private By _byConfirmJobDelete => By.Id("modalSubmit");
+
     #endregion
 
     #region Methods
+
     public void ClickConfirmJobDelete() => ActionsHelper.Click(_byConfirmJobDelete);
     public void ClickCancelJobDelete() => ActionsHelper.Click(_byCancelJobDelete);
+
     #endregion
   }
 }
