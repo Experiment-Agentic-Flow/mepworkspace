@@ -1,31 +1,31 @@
 import { Injectable } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { combineLatest, Observable, of } from 'rxjs';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { combineLatest, EMPTY, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -55,7 +55,6 @@ export class SharedAnnotationStateService extends StateService {
   isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  keyboardShortcuts$: Observable<KeyboardShortcuts>;
   isDrawingsLoaded$: Observable<boolean>;
   selectedSubJob$: Observable<SubJob>;
   enableDetachedWindows$: Observable<boolean>;
@@ -63,7 +62,7 @@ export class SharedAnnotationStateService extends StateService {
   showFlyoutForCurrentRun$ = of(true);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$: Observable<DrawingOverlay[]>;
+  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -176,9 +175,6 @@ export class SharedAnnotationStateService extends StateService {
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
-    );
-    this.keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((usersettings) => usersettings?.keyboardShortcuts as KeyboardShortcuts)
     );
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;

@@ -43,11 +43,15 @@ else {
     # Register the new package: MEP-SharedVirtual-NPM
     $newLine = "`r`n"
     $fileContent = ';Register MEP-SharedVirtual-NPM'
-    $fileContent += $newLine + 'registry=https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/'
-    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:_password=' + $encodePassword
-    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:username=' + $email
-    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:email=' + $email
-    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:always-auth=true'
+    $fileContent += $newLine + '@mep:registry=https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/'
+    $fileContent += $newLine + '@materia:registry=https://artifactory.trimble.tools/artifactory/api/npm/technology-virtual-npm/'
+    $fileContent += $newLine + '@technology:registry=https://artifactory.trimble.tools/artifactory/api/npm/technology-virtual-npm/'
+    $fileContent += $newLine + '@trimble-creator:registry=https://artifactory.trimble.tools/artifactory/api/npm/technology-virtual-npm/'
+    $fileContent += $newLine + '@twebcomponents:registry=https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/'
+    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/:_password=' + $encodePassword
+    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/:username=' + $email
+    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/:email=' + $email
+    $fileContent += $newLine + '//artifactory.trimble.tools/artifactory/:always-auth=true'
     Add-Content $file $fileContent
     
     Write-Host "Package added see: " $file
