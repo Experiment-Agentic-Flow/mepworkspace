@@ -31,8 +31,8 @@
   .username-outer-wrapper {
     margin-bottom: 10px;
   }
-  .company-details{
-    margin: 16px
+  .company-details {
+    margin: 16px;
   }
 }
 
@@ -62,4 +62,44 @@
   color: #ab1f26 !important;
   background-color: #fbd4d7 !important;
   border-color: #fbd4d7 !important;
+}
+
+.fx-flex-50 {
+  @include fx-flex-width(50%);
+}
+
+.fx-flex-15 {
+  @include fx-flex-width(15%);
+  flex-direction: row;
+  display: flex;
+}
+
+.fx-flex-85 {
+  @include fx-flex-width(85%);
+}
+
+.fx-flex-width-40 {
+  flex: 1 1 40px;
+  box-sizing: border-box;
+  max-width: 40px;
+  display: flex;
+  flex-direction: row;
+}
+
+.fx-layout-row-auto {
+  flex-direction: row;
+  box-sizing: border-box;
+  display: flex;
+}
+
+.margin-right-10 {
+  margin-right: 10px;
+}
+
+.fx-flex-username {
+  flex-direction: row;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 calc(100% - 90px);
+  min-width: calc(100% - 90px);
 }

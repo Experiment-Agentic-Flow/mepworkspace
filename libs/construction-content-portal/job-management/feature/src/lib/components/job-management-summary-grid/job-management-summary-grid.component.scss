@@ -1,0 +1,113 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.job-management-grid {
+  height: 100%;
+  background-color: #f1f6f6;
+  overflow-y: auto;
+  padding: 15px;
+
+  .container {
+    padding: 20px;
+  }
+
+  .job-management-header {
+    display: flex;
+    margin-bottom: 20px;
+    &-name {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 36px;
+    }
+    &-search-filter {
+      margin-left: 35px;
+      margin-top: -5px;
+    }
+    button {
+      margin-left: 30px;
+    }
+  }
+
+  .form-control {
+    font-size: 14px;
+    #Input1 {
+      height: 40px;
+    }
+  }
+
+  .form-group {
+    margin: 6px;
+  }
+}
+
+:host ::ng-deep #jobs {
+  .dx-treelist-text-content {
+    color: $col_gray_14;
+  }
+
+  td {
+    padding: 10px;
+    vertical-align: inherit;
+  }
+
+  .dx-treelist-text-content,
+  td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .ng-select .ng-select-container {
+    border: none;
+  }
+
+  .dx-treelist-container .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+  }
+
+  .dx-treelist-container .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+  }
+
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+  }
+
+  .dx-sort-none {
+    display: inline-block !important;
+  }
+
+  .dx-treelist-table .dx-header-row td{
+    background-color: $col_vanilla;
+    border-bottom: 1px solid $col_gray_15;
+  }
+
+}
+
+:host ::ng-deep .job-management-grid {
+  .dx-treelist .dx-column-lines > td {
+    border-right: 1px solid $col_gray_15;
+    border-left: 1px solid $col_gray_15;
+  }
+
+  .dx-treelist .dx-column-lines > td:nth-child(1) {
+    border-right: none;
+    border-left: none;
+  }
+
+  .dx-treelist .dx-column-lines > td:nth-child(6) {
+    border-right: none;
+    border-left: none;
+  }
+
+  .dx-treelist .dx-row-lines > td {
+    border-bottom: 1px solid $col_gray_15;
+  }
+}

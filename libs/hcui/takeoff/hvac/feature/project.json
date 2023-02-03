@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-hvac-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/hvac/feature/src",
@@ -21,7 +22,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui-takeoff-hvac-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-hvac-feature"]
     }
   },
   "generators": {

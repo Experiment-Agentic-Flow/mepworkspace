@@ -76,10 +76,9 @@ export class EditingWbsRow {
       editingWbsRow.unitLogic.setInitialValue(wbs.unit);
       editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
     }
-
     return editingWbsRow;
   }
-
+  
   toWbsVM(): WbsVM {
     let wbs = this.wbs;
     wbs.code = this.code;

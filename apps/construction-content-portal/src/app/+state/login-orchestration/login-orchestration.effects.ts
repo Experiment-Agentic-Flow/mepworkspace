@@ -25,7 +25,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['content']))
+        tap(() => this.router.navigate(['jobManagement']))
       ),
     { dispatch: false }
   );
@@ -79,7 +79,7 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ]),
 
-        tap(() => this.router.navigate(['content']))
+        tap(() => this.router.navigate(['jobManagement']))
       ),
     { dispatch: false }
   );

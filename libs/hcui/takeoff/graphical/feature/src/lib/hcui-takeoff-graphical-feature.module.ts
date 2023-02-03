@@ -1,16 +1,17 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
+import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoModule } from '@ngneat/transloco';
-import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
-import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
-import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
-import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { AngularSplitModule } from 'angular-split';
-import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
+import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -26,6 +27,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffEstimateUiModule.forRoot(),
     TranslocoModule,
     SharedAnnotationsFeatureModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
