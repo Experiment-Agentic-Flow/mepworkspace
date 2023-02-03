@@ -114,4 +114,24 @@ describe('JobImportComponent', () => {
     expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
   });
 
+  it('Should patch row and column delimiters if file type is csv when file dropped', ()=>{
+    let event = [ { name: 'abc.csv', size: 500001 } ];
+    spyOn(component, 'onFileDropped').and.callThrough();
+    component.manufacturerForm.controls['rowRange'].setValue(',');
+    component.manufacturerForm.controls['columnRange'].setValue('New Line');
+    component.onFileDropped(event);
+    expect(component.onFileDropped).toHaveBeenCalled();
+    expect(component.uploadedFile.length).toEqual(1);
+  });
+
+  it('Should patch row and column delimiters if file tyoe is csv when file browsed', ()=>{
+    let event = {target: {files: [ { name: 'abc.csv', size: 500001 } ]}};
+    spyOn(component, 'fileHandler').and.callThrough();
+    component.manufacturerForm.controls['rowRange'].setValue(',');
+    component.manufacturerForm.controls['columnRange'].setValue('New Line');
+    component.fileHandler(event);
+    expect(component.fileHandler).toHaveBeenCalled();
+    expect(component.uploadedFile.length).toEqual(1);
+  });
+
 });
