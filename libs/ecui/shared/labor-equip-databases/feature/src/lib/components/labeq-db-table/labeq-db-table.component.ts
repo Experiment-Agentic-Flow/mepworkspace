@@ -289,13 +289,14 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
         }
       }
     });
-
-    this.saveUserSettings();
   }
 
   destroyTableSizeObserver() {
     if (this.tableDivObserver)
+    {
+      this.saveUserSettings();
       this.tableDivObserver.disconnect();
+    }
   }
 
   loadUserSettings() {
