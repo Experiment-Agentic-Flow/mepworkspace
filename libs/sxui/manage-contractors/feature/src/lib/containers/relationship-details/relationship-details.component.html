@@ -1,23 +1,20 @@
 <dx-scroll-view height="calc(100vh - 90px)" direction="vertical" class="scroll-view-wrapper">
   <div id="relationship-details-wrapper" *transloco="let t; read: translationBaseSelector">
     <div>
-      <div  class="company-details fx-layout-column">
-        <div  class="fx-layout-row">
+      <div class="company-details fx-layout-column">
+        <div class="fx-layout-row">
           <div class="details-wrapper">
             <label class="relationship-detail-label">{{ t('requestedDate') }}</label>
             <div class="relationship-detail-value">{{ rowData?.requestedDate | translocoDate }}</div>
           </div>
         </div>
-        <div  class="fx-layout-row">
+        <div class="fx-layout-row">
           <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
               <label class="relationship-detail-label">{{ t('status') }}</label>
               <div class="relationship-detail-value">
-                <mep-chip
-                  text="{{ t(getTranslation(rowData?.status)) }}"
-                  [ngClass]="getStatusColorClass(rowData.status)"
-                  [showClearButton]="false"
-                ></mep-chip>
+                <mep-chip text="{{ t(getTranslation(rowData?.status)) }}"
+                  [ngClass]="getStatusColorClass(rowData.status)" [showClearButton]="false"></mep-chip>
               </div>
             </div>
           </div>
@@ -28,7 +25,7 @@
             </div>
           </div>
         </div>
-        <div  class="fx-layout-row">
+        <div class="fx-layout-row">
           <div class="details-wrapper">
             <label class="relationship-detail-label">{{ t('priceColumn') }}</label>
             <div class="relationship-detail-value">{{ rowData?.priceColumn }}</div>
@@ -51,14 +48,8 @@
       </div>
     </div>
     <div>
-      <dx-accordion
-        [dataSource]="relationshipSideModalData"
-        [collapsible]="true"
-        [multiple]="true"
-        [animationDuration]="450"
-        itemTemplate="item"
-        itemTitleTemplate="title"
-      >
+      <dx-accordion [dataSource]="relationshipSideModalData" [collapsible]="true" [multiple]="true"
+        [animationDuration]="450" itemTemplate="item" itemTitleTemplate="title">
         <div class="details-header" *dxTemplate="let data of 'title'">
           <div class="fx-layout-row-auto">
             <div class="fx-flex-15 fx-layout-align-center margin-right-10">
@@ -100,7 +91,7 @@
           <div class="fx-layout-column" *ngIf="data === 1">
             <div class="fx-layout-row">
               <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
-              <div  class="fx-flex-85">
+              <div class="fx-flex-85">
                 <div class="details-wrapper">
                   <label class="relationship-detail-label">{{ t('company') }}</label>
                   <div class="relationship-detail-value">{{ rowData?.supplierCompanyName }}</div>
@@ -121,19 +112,10 @@
             </div>
           </div>
           <div class="fx-layout-column" *ngIf="data === 2">
-            <div *ngFor="let user of rowData?.users" class="username-outer-wrapper fx-layout-row">
+            <div class="username-outer-wrapper fx-layout-row">
               <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
-              <div class="username-wrapper fx-flex-85">
-                <div class="fx-layout-row">
-                  <div class="fx-flex-width-40 fx-layout-align-start">
-                    <img src="/assets/images/profile.svg" width="22"/>
-                  </div>
-                  <div class="fx-flex-username fx-layout-align-start">{{user?.userName}}</div>
-                  <div class="fx-flex-width-40 fx-layout-align-space-between-center">
-                    <img src="/assets/images/notification.svg" width="12"/>
-                    <img src="/assets/images/attachment.svg" width="14"/>
-                  </div>
-                </div>
+              <div class="fx-flex-85">
+                <mep-sxui-point-of-contact-list [userList]="rowData?.users"></mep-sxui-point-of-contact-list>
               </div>
             </div>
           </div>

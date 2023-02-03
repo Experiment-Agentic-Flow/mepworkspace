@@ -77,13 +77,13 @@ describe('AssignPointOfContactComponent', () => {
     })
   });
 
-  describe('deleteUser', () => {
-    it(`should delete user`, () => {
+  describe('onGettingupdatedUserList', () => {
+    it('should get updated User List', () => {
       const fixture = TestBed.createComponent(AssignPointOfContactComponent);
       const component = fixture.componentInstance;
-      component.seletedUsers = [1, 2];
+      component.users;
 
-      component.deleteUser(1, component.seletedUsers);
-    });
-  });
+      component.updatedUserList(component.users)
+    })
+  })
 });
