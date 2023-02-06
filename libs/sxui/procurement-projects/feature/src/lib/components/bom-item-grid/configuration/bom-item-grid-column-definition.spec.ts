@@ -95,7 +95,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'supplierName',
           name: 'supplierName',
-          allowEditing: true,
+          allowEditing: false,
           allowGrouping: true,
           customGroupCellTemplate: {
             templateName: 'customBomGroupCellTemplate',

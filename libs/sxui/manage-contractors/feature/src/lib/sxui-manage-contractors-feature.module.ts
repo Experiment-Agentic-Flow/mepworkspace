@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ContractorsListGridComponent } from './components/contractors-list-grid/contractors-list-grid.component';
 import { Route, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxAccordionModule, DxCheckBoxModule, DxDrawerModule, DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxButtonModule, DxListModule } from 'devextreme-angular';
+import { DxAccordionModule, DxCheckBoxModule, DxDrawerModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule, DxButtonModule, DxDropDownBoxModule, DxListModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -54,7 +54,7 @@ export const manageContractorsFeatureRoutes: Route[] = [
     DxDropDownBoxModule,
     DxButtonModule,
     DxListModule,
-    DxTagBoxModule
+    DxTagBoxModule,
   ],
   declarations: [
     ContractorsListGridComponent,
