@@ -7,9 +7,11 @@ import { scopeName } from '../../transloco.scope';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import {
   AssemblySearchAdapter,
+  AssemblySearchAdapterFactory,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('AssembliesContentProvider', () => {
   beforeEach(() => {
@@ -20,14 +22,23 @@ describe('AssembliesContentProvider', () => {
       },
     };
 
+    const assemblySearchAdapterFactoryStub = MockService(AssemblySearchAdapterFactory, {
+      createAdapter: () => MockService(AssemblySearchAdapter),
+    });
+
+    const stateServiceStub = MockService(StateService, {
+      isAssembliesDrilldownEnabled$: of(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         AssembliesContentProvider,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AssemblySearchAdapter, useFactory: () => MockService(AssemblySearchAdapter) },
+        { provide: AssemblySearchAdapterFactory, useFactory: () => assemblySearchAdapterFactoryStub },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -52,10 +63,52 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should configure the content search adapter', () => {
-      const mockAdapter = TestBed.inject(AssemblySearchAdapter);
+      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
+      const expectedAdapter = new AssemblySearchAdapter(undefined, undefined, []);
+      spyOn(searchAdapterFactory, 'createAdapter')
+        .withArgs(
+          [
+            {
+              property: 'Continent',
+              values: ['NA'],
+            },
+            {
+              property: 'TradeDiscipline',
+              values: ['Electrical'],
+            },
+          ],
+          false
+        )
+        .and.returnValue(expectedAdapter);
       const subject = TestBed.inject(AssembliesContentProvider);
 
-      expect(subject.contentSearchConfig.searchAdapter).toBe(mockAdapter);
+      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
+    });
+
+    it('should configure the content search adapter with filter categories disabled when assemblies drilldown feature flag is disabled', () => {
+      const flagSubject = new BehaviorSubject(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.isAssembliesDrilldownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter');
+
+      TestBed.inject(AssembliesContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), false);
+    });
+
+    it('should configure the content search adapter with filter categories enabled when assemblies drilldown feature flag is enabled', () => {
+      const flagSubject = new BehaviorSubject(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isAssembliesDrilldownEnabled$ = flagSubject.asObservable();
+
+      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
+      spyOn(searchAdapterFactory, 'createAdapter');
+
+      TestBed.inject(AssembliesContentProvider);
+
+      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), true);
     });
 
     describe('Results Component Configuration', () => {
@@ -76,7 +129,8 @@ describe('AssembliesContentProvider', () => {
 
   describe('getContentDetails', () => {
     it('should call searchLengthCountAssembly', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = subject.assemblySearchAdapter;
       const searchService = TestBed.inject(AssemblySearchService);
 
       searchAdapter.cachedSearchResults = [];
@@ -95,7 +149,6 @@ describe('AssembliesContentProvider', () => {
       searchService.searchLengthCountAssembly = jasmine
         .createSpy('searchLengthCountAssembly')
         .and.returnValue(of(assemblyDetails));
-      const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -104,7 +157,8 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should lookup the details of the selected assembly from cached search results if available', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = subject.assemblySearchAdapter;
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -118,7 +172,6 @@ describe('AssembliesContentProvider', () => {
 
       searchAdapter.cachedSearchResults = [assemblyDetails];
       searchAdapter.cachedLengthCountSearchResults = [];
-      const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -176,7 +229,8 @@ describe('AssembliesContentProvider', () => {
           testCase.assemblyType +
           ') from cachedLengthCountSearchResults if available and not available into cachedSearchResults',
         () => {
-          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = subject.assemblySearchAdapter;
           const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
             assemblyType: testCase.assemblyType,
             assemblyId: '42336',
@@ -193,7 +247,6 @@ describe('AssembliesContentProvider', () => {
 
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [lenghtCountAssemblyDetails];
-          const subject = TestBed.inject(AssembliesContentProvider);
 
           const emits = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -220,7 +273,8 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should NOT modify the cached search result', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = subject.assemblySearchAdapter;
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -241,7 +295,6 @@ describe('AssembliesContentProvider', () => {
 
       searchAdapter.cachedSearchResults = [assemblyDetails];
       searchAdapter.cachedLengthCountSearchResults = [];
-      const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -250,7 +303,8 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = subject.assemblySearchAdapter;
       const searchService = TestBed.inject(AssemblySearchService);
 
       searchAdapter.cachedSearchResults = [];
@@ -268,7 +322,6 @@ describe('AssembliesContentProvider', () => {
       searchService.searchLengthCountAssembly = jasmine
         .createSpy('searchAssembly')
         .and.returnValue(of(assemblyDetails));
-      const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -285,7 +338,8 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected assembly', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = subject.assemblySearchAdapter;
       searchAdapter.cachedSearchResults = [];
       searchAdapter.cachedLengthCountSearchResults = [];
 
@@ -302,7 +356,6 @@ describe('AssembliesContentProvider', () => {
           ],
         })
       );
-      const subject = TestBed.inject(AssembliesContentProvider);
 
       const emits = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -318,11 +371,11 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected length and count assembly components', () => {
-      const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const searchAdapter = subject.assemblySearchAdapter;
       searchAdapter.cachedSearchResults = [];
       searchAdapter.cachedLengthCountSearchResults = [];
 
-      const subject = TestBed.inject(AssembliesContentProvider);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
 
       const assemblyDetails = <any>{
@@ -379,11 +432,11 @@ describe('AssembliesContentProvider', () => {
     describe('Assembly components size mapping', () => {
       [undefined, 'NULL'].forEach((componentName) => {
         it('should have no size for an assembly component if component name is ' + componentName, () => {
-          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = subject.assemblySearchAdapter;
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
 
-          const subject = TestBed.inject(AssembliesContentProvider);
           const assemblySearchService = TestBed.inject(AssemblySearchService);
           const assemblyDetails: LengthCountAssemblyDetail = <any>{
             assemblyId: '42336',
@@ -432,7 +485,8 @@ describe('AssembliesContentProvider', () => {
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
-          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = subject.assemblySearchAdapter;
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
           const assemblySearchService = TestBed.inject(AssemblySearchService);
@@ -444,7 +498,6 @@ describe('AssembliesContentProvider', () => {
           };
           spyOn(assemblySearchService, 'searchLengthCountAssembly').and.returnValue(of(assemblyDetail));
 
-          const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
@@ -472,7 +525,8 @@ describe('AssembliesContentProvider', () => {
         },
       ].forEach((testCase) => {
         it(`should map price and labor quantity with unit price and labor hours`, () => {
-          const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+          const subject = TestBed.inject(AssembliesContentProvider);
+          const searchAdapter = subject.assemblySearchAdapter;
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
           const assemblySearchService = TestBed.inject(AssemblySearchService);
@@ -484,7 +538,6 @@ describe('AssembliesContentProvider', () => {
           };
           spyOn(assemblySearchService, 'searchLengthCountAssembly').and.returnValue(of(assemblyDetail));
 
-          const subject = TestBed.inject(AssembliesContentProvider);
           const emits: ContentItem[] = [];
           subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
@@ -529,7 +582,8 @@ describe('AssembliesContentProvider', () => {
       },
     ].forEach((testCase) => {
       it('should set the right value for assemblyType and measureType on assembly parent', () => {
-        const searchAdapter = TestBed.inject(AssemblySearchAdapter);
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const searchAdapter = subject.assemblySearchAdapter;
         const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
           assemblyType: testCase.assemblyType,
           assemblyId: '42336',
@@ -546,7 +600,6 @@ describe('AssembliesContentProvider', () => {
 
         searchAdapter.cachedSearchResults = [];
         searchAdapter.cachedLengthCountSearchResults = [lenghtCountAssemblyDetails];
-        const subject = TestBed.inject(AssembliesContentProvider);
 
         const emits = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));

@@ -39,7 +39,6 @@ import {
   LoadFeatureFlagsByGroup,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
-  RequestTrial,
 } from '@hcworkspace/hcui/hcui-license/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
@@ -111,17 +110,6 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  createTrialError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(LicenseActionTypes.TrialRequestError),
-        tap(() => {
-          this.router.navigate(['licenseExpired']);
-        })
-      ),
-    { dispatch: false }
-  );
-
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -140,18 +128,13 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  requestTrial$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CustomerActionTypes.NoCustomerAvailable),
-      map(() => new RequestTrial())
-    )
-  );
-
-  trialRequestSuccess$ = createEffect(
+  invalidLicense$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LicenseActionTypes.TrialRequestSuccess),
-        tap(() => this.router.navigate(['customers']))
+        ofType(CustomerActionTypes.NoCustomerAvailable),
+        tap(() => {
+          this.router.navigate(['invalidLicense']);
+        })
       ),
     { dispatch: false }
   );

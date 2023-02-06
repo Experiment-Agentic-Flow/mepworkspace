@@ -1953,7 +1953,9 @@
       "fieldNames": {
         "code": "Trade Code",
         "name": "Trade Name",
-        "quantity": "Quantity"
+        "quantity": "Quantity",
+        "memberRate": "Member Rate",
+        "totalMembersRate": "Total Members Rate"
       }
     },
     "equipment": {
@@ -1982,7 +1984,8 @@
       },
       "tradeList": {
         "itemCaption": "Trades",
-        "panelTitle": "Trades"
+        "panelTitle": "Trades",
+        "selectTradesPlaceholder": "Select the trades you would like to be included in this Crew"
       },
       "pieceList": {
         "itemCaption": "Equipment",
@@ -1990,7 +1993,7 @@
       },
       "userRates": {
         "itemCaption": "Custom Rates",
-        "panelTitle": "Custom Rates"
+        "panelTitle": "Custom Rate Column Settings"
       },
       "baseRates": {
         "itemCaption": "Base Rates",
@@ -2005,6 +2008,15 @@
       "totalHourly": "Total Hourly",
       "totalWeekly": "Total Weekly",
       "totalMonthly": "Total Monthly"
+    },
+    "customRateSidePanelLabels": {
+        "sumTo": "Sum to",
+        "allBaseRateColumns": "All Base rate columns",
+        "type": "Type",
+        "percentRate": "% Rate",
+        "applyTo": "Apply to",
+        "name": "Name",
+        "chooseRateColumns": "Choose rate columns"
     },
     "addBaseRateColumnButton": "Add Base Rate",
     "addUserRateColumnButton": "Add Custom Rate",

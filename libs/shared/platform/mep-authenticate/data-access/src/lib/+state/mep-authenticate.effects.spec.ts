@@ -5,7 +5,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -80,10 +79,9 @@ describe('MepAuthenticateEffects', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, NxModule.forRoot(), EffectsModule.forRoot([]), TranslocoTestingModule],
+      imports: [HttpClientTestingModule, EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
         MepAuthenticateEffects,
-        DataPersistence,
         provideMockStore({ initialState }),
         { provide: Router, useFactory: () => router },
         { provide: MepCredentialService, useFactory: () => mepCredentialService },

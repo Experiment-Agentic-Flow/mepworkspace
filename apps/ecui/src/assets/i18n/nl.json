@@ -1940,7 +1940,9 @@
       "fieldNames": {
         "code": "nl - Trade Code",
         "name": "nl - Trade Name",
-        "quantity": "nl - Quantity"
+        "quantity": "nl - Quantity",
+        "memberRate": "nl - Member Rate",
+        "totalMembersRate": "nl - Total Members Rate"
       }
     },
     "equipment": {
@@ -1965,7 +1967,8 @@
       }, 
       "tradeList": {
         "itemCaption": "nl - Trades",
-        "panelTitle": "nl - Trades"
+        "panelTitle": "nl - Trades",
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew"
       }, 
       "pieceList": {
         "itemCaption": "nl - Equipment",
@@ -1973,7 +1976,7 @@
       }, 
       "userRates": {
         "itemCaption": "nl - Custom Rates",
-        "panelTitle": "nl - Custom Rates"
+        "panelTitle": "nl - Custom Rate Column Settings"
       },
       "baseRates": {
         "itemCaption": "nl - Base Rates",
@@ -1988,6 +1991,15 @@
       "totalHourly": "nl - Total Hourly",
       "totalWeekly": "nl - Total Weekly",
       "totalMonthly": "nl - Total Monthly"
+    },
+    "customRateSidePanelLabels": {
+      "sumTo": "nl - Sum to",
+      "allBaseRateColumns": "nl - All base rate columns",
+      "type": "nl - Type",
+      "percentRate": "nl - % Rate",
+      "applyTo": "nl - Apply to",
+      "name": "nl - Name",
+      "chooseRateColumns": "nl - Choose rate columns"
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",

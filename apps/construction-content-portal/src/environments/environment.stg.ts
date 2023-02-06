@@ -3,7 +3,7 @@ import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'content',
+  applicationHome: 'jobManagement',
   applicationId: 'construction-content-portal',
   applicationName: 'Construction Content Portal',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
@@ -31,4 +31,7 @@ export const environment: IEnvironment = {
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   type: 'stg',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
+  features: {
+   showBreadcrumbs: false,
+ }
 };

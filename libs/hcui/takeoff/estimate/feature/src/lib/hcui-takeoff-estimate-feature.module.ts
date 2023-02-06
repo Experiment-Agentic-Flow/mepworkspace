@@ -54,7 +54,6 @@ import { CountLengthEditCellTemplateComponent } from './components/templates/cou
 import { ReplaceSizeCellTemplateComponent } from './components/templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
-import { BreadcrumbTakeoffRoutingResolverService } from './services/breadcrumb-takeoff-resolver.service';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 export const estimateTakeoffRoutes = (menuType) => [
@@ -71,17 +70,10 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            },
-          },
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
-        },
-        resolve: {
-          breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
         },
       },
       {
@@ -93,17 +85,10 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            },
-          },
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
-        },
-        resolve: {
-          breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
         },
       },
       {
@@ -126,17 +111,10 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            },
-          },
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
-        },
-        resolve: {
-          breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
         },
       },
       {
@@ -159,17 +137,10 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            },
-          },
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
-        },
-        resolve: {
-          breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
         },
       },
       {
@@ -181,17 +152,10 @@ export const estimateTakeoffRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: {
-            label: (breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            },
-          },
+          breadcrumb: { skip: true },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
-        },
-        resolve: {
-          breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
         },
       },
     ],

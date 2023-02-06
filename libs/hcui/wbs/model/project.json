@@ -1,4 +1,5 @@
 {
+  "name": "hcui-wbs-model",
   "projectType": "library",
   "sourceRoot": "libs/hcui/wbs/model/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hcui/wbs/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/wbs/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-wbs-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-wbs-model"]
     }
   },
   "generators": {
