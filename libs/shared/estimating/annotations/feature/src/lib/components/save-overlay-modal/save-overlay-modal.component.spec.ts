@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -8,13 +8,13 @@ describe('SaveOverlayModalComponent', () => {
   let component: SaveOverlayModalComponent;
   let fixture: ComponentFixture<SaveOverlayModalComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [FormsModule],
       declarations: [SaveOverlayModalComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SaveOverlayModalComponent);
