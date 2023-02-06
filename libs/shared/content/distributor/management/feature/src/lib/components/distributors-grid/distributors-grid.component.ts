@@ -105,11 +105,9 @@ export class DistributorsGridComponent implements OnInit {
   }
 
   private setupDatasource() {
-    const customStore = new CustomStore({
+    this.gridOptions.dataSource = new CustomStore({
       load: this.loadDistributors
     });
-
-    this.gridOptions.dataSource = customStore as any;
   }
 
   loadDistributors = (loadOptions): Promise<any> => {
@@ -132,7 +130,7 @@ export class DistributorsGridComponent implements OnInit {
     .then((response: any) => {
       return {
         data: response.items,
-        totalCount: response.totalItems < 100 ? response.totalItems : 1000 //this will be change when the backend side will be fixed.
+        totalCount: response.totalItems < 100 ? response.totalItems : 200 //this will be change when the backend side will be fixed.
       };
     })
     .catch(() => {
