@@ -1,7 +1,7 @@
 
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <ng-container>
-    <mep-drawings-canvas-base #canvasBase
+    <mep-main-graphical-takeoff #canvasBase
       [customAnnotationPropertiesPanel]="customPanelTemplate"
       [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
@@ -9,7 +9,7 @@
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
       (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
     >
-    </mep-drawings-canvas-base>
+    </mep-main-graphical-takeoff>
   </ng-container>
 </div>
 

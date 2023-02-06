@@ -91,7 +91,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(elementNo), _byCatalogNumber);
     public void ClearName()
     {
-      ActionsHelper.DoubleClick(_nameTextbox, _byFavouriteNameInput);
+      ActionsHelper.DoubleClick(_byFavouriteNameInput);
       _nameTextbox.SendKeys(Keys.Delete);
     }
     public void ClickAddItemsButton() => ActionsHelper.Click(_addItemsButton);

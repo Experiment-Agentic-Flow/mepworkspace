@@ -7,5 +7,6 @@ import {
 // Lookup the 'ManageContractors' feature state managed by NgRx
 export const getManageContractorsState = createFeatureSelector<ManageContractorsState>(MANAGE_CONTRACTORS_FEATURE_KEY);
 
-
 export const isAssignPopupVisible = createSelector(getManageContractorsState, (state) => state.assignPopupVisible);
+
+export const isUploadPopupVisible = createSelector(getManageContractorsState, (state) => state.uploadPopupVisible);

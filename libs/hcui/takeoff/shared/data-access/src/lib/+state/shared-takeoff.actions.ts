@@ -1,18 +1,15 @@
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { createAction, props } from '@ngrx/store';
 import { Takeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { createAction, props } from '@ngrx/store';
 
 // Commands
 
-export const startTakeoff = createAction(
-  '[Shared Takeoff] Start Takeoff',
+export const contentSelected = createAction(
+  '[Shared Takeoff] Content Selected',
   props<{
     catalog: Catalog;
     description: string;
     itemId: string;
-    itemType: string;
-    manufacturer: string;
-    measureType: ItemMeasureType;
   }>()
 );
 
@@ -45,5 +42,5 @@ export const measureTypeSelected = createAction(
 );
 
 export const broadcastEvents = {
-  startTakeoff,
+  contentSelected,
 };
