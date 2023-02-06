@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as TakeoffActions from './shared-takeoff.actions';
 import { SharedTakeoffFacade } from './shared-takeoff.facade';
-import { sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
+import { SharedTakeoffState } from './shared-takeoff.reducer';
 import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
@@ -20,11 +20,7 @@ describe('SharedTakeoffFacade', () => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        SharedTakeoffFacade,
-        provideMockStore({initialState}),
-        provideMockActions(() => actions$)
-      ],
+      providers: [SharedTakeoffFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
   });
 
@@ -32,21 +28,18 @@ describe('SharedTakeoffFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  it('takeoffStarted() should dispatch start takeoff action', () => {
+  it('takeoffContentSelected() should dispatch start takeoff action', () => {
     const storeMock = TestBed.inject(MockStore);
     const dispatchSpy = spyOn(storeMock, 'dispatch');
 
     const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.takeoffStarted(Catalog.Topaz, '', '', '', '', ItemMeasureType.Count);
+    sharedTakeoffFacade.takeoffContentSelected(Catalog.Topaz, '', '');
 
     expect(dispatchSpy).toHaveBeenCalledWith(
-      TakeoffActions.startTakeoff({
+      TakeoffActions.contentSelected({
         catalog: Catalog.Topaz,
         description: '',
         itemId: '',
-        itemType: '',
-        manufacturer: '',
-        measureType: ItemMeasureType.Count,
       })
     );
   });
@@ -83,11 +76,7 @@ describe('SharedTakeoffFacade', () => {
 
   describe('takeoffStarted$', () => {
     it('should emit when takeoff is started', () => {
-      const activeTakeoff = <any>{
-        count: 1,
-        length: 2,
-        measureType: ItemMeasureType.Length,
-      };
+      const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
@@ -96,10 +85,12 @@ describe('SharedTakeoffFacade', () => {
 
       subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
-      actions$.next(TakeoffActions.startTakeoff(<any>{
-        catalog: Catalog.AssemblyLibrary,
-        description: "New takeoff"      
-      }));
+      actions$.next(
+        TakeoffActions.contentSelected(<any>{
+          catalog: Catalog.AssemblyLibrary,
+          description: 'New takeoff',
+        })
+      );
 
       expect(emits[0]).toEqual(activeTakeoff);
     });
