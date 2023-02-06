@@ -76,5 +76,11 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickCancelDeleteFolder();
     }
+    public void AddAssembly(int index)
+    {
+      _assembliesPage.SelectFolderByIndex(index);
+      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
+      _assembliesPage.ClickCreateAssembly();
+    }
   }
 }
