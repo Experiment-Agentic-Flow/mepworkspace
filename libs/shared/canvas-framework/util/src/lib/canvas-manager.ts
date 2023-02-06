@@ -1952,8 +1952,7 @@ export class CanvasManager {
   }
 
   private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.applyImageOptions(image,transformMatrix, angle);
+    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
     console.timeEnd(timeLabel);
   }
 
@@ -1974,7 +1973,7 @@ export class CanvasManager {
 
   private applyOverlayImage(drawingOverlay: DrawingOverlay) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    ActiveCanvas.applyImageOptions(image,drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || '#012394', 0.65);
+    ActiveCanvas.applyOverlayImageOptions(drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || '#012394', 0.65);
     ActiveCanvas.fitToViewport();
     ActiveCanvas.requestRenderAll();
   }
