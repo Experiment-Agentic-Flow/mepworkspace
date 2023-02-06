@@ -80,7 +80,6 @@ import { FilterPipe } from './pipes/list-filter.pipe';
 import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
-import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
 import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
 import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
@@ -129,7 +128,6 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     SortAlerts,
     HomeDefaultComponent,
     HomeManufacturerComponent,
-    ReportsDefaultComponent,
     ReportsTabbedComponent,
     DataSharingWrapperComponent,
     AlertsComponent,
