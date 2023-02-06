@@ -115,7 +115,7 @@ describe('DistributorManagementService', () => {
       const errors = [];
       distributorManagementService.getMyDistributors().subscribe({
         error: (result) => {
-          errors.push(result);  
+          errors.push(result);
         },
       });
 
@@ -154,6 +154,70 @@ describe('DistributorManagementService', () => {
       expect(errors.length).toEqual(1);
     }));
   });
+
+  describe('Get Distributors', () => {
+    it('should return paginated distributors, using custom pageNumber and pageSize', () => {
+      const pageNumber = 2;
+      const pageSize = 10;
+      const dummyDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          {
+            distributorId: '1',
+            name: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            name: 'Distributor two',
+          },
+        ],
+        pageNumber: pageNumber,
+        pageSize: pageSize
+      };
+
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      distributorManagementService.getDistributors(pageNumber, pageSize).subscribe((data) => {
+        emits = data.items;
+      });
+
+      const req = httpTestingController.expectOne(uri + `/v3/relationships?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+      req.flush(dummyDistributors);
+      expect(emits.length).toBe(2);
+      expect(emits).toEqual(dummyDistributors.items);
+      httpTestingController.verify();
+    });
+
+    it('should return paginated distributors, using default pageNumber and pageSize', () => {
+      const dummyDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          {
+            distributorId: '1',
+            name: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            name: 'Distributor two',
+          },
+        ]
+      };
+
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      distributorManagementService.getDistributors().subscribe((data) => {
+        emits = data.items;
+      });
+
+      const req = httpTestingController.expectOne(uri + '/v3/relationships?pageNumber=1&pageSize=100');
+      req.flush(dummyDistributors);
+      expect(emits.length).toBe(2);
+      expect(emits).toEqual(dummyDistributors.items);
+      httpTestingController.verify();
+    });
+  })
 
   describe('Search Distributors', () => {
     const searchUri = uri + '/v3/locations?CountryCode=US&PostalCode=12345&Distance=5&IndustryTypes=E&PageNumber=1&PageSize=100';
