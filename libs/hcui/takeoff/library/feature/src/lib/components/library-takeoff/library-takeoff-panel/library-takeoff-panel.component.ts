@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Subject } from 'rxjs';
@@ -12,6 +12,8 @@ import { takeUntil } from 'rxjs/operators';
 export class LibraryTakeoffPanelComponent {
   @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() panelTopPosition: string = '39px';
+
+  @Output() takeoffCancelled = new EventEmitter<void>();
 
   activeTakeoff: ActiveTakeoff;
 
@@ -30,6 +32,10 @@ export class LibraryTakeoffPanelComponent {
     this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.activeTakeoff = activeTakeoff;
     });
+  }
+
+  onCancelClicked() {
+    this.takeoffCancelled.emit();
   }
 
   ngOnDestroy() {

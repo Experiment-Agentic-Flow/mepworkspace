@@ -4,6 +4,7 @@
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
   [showBusy]="false"
+  (cancelClicked)="onCancelClicked()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-item-description id="itemDescription" [description]="description"></mep-item-description>

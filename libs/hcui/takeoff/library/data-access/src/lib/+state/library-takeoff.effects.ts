@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { concatMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 
 @Injectable()
