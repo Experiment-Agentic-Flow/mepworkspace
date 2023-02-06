@@ -3,6 +3,10 @@
 #contractors-list-container {
   box-sizing: border-box;
   background-color: $col-white;
+
+  .dx-widget {
+    font-family: $sans-serif;
+  }
 }
 
 :host ::ng-deep #contractors-list-grid {
@@ -10,7 +14,6 @@
 
     .dx-column-lines>td:nth-child(2),
     .dx-column-lines>td:nth-child(5),
-    .dx-column-lines>td:nth-child(8),
     .dx-column-lines>td:nth-child(9) {
       border-right: 1px solid $col_gray_11;
     }
@@ -27,9 +30,12 @@
 
     tr:nth-child(2).dx-column-lines>td:nth-child(2),
     tr:nth-child(2).dx-column-lines>td:nth-child(5),
-    tr:nth-child(2).dx-column-lines>td:nth-child(8),
     tr:nth-child(2).dx-column-lines>td:nth-child(9) {
       border-right: 1px solid $col_gray_11;
+    }
+
+    td {
+      font-family: $sans-serif;
     }
   }
 
@@ -39,6 +45,12 @@
 
   .dx-datagrid tr.dx-row.dx-data-row {
     border-color: $col_gray_11;
+  }
+
+  .dx-column-indicators {
+    margin-top: 12px;
+    margin-right: 8px;
+    color: #464b52;
   }
 }
 
@@ -50,6 +62,7 @@
 .list-count {
   padding: 16px 24px;
   background-color: $col-white;
+  font-family: $sans-serif;
 }
 
 :host ::ng-deep #contractors-list-grid .action-icons-wrapper {
@@ -180,6 +193,7 @@
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
     color: $col_gray_13;
+    font-family: $sans-serif;
   }
 
   .close-icon {
@@ -191,12 +205,48 @@
   }
 }
 
+:host ::ng-deep #filter-wrapper {
+  padding: 24px 32px;
+  background-color: #f1f1f6;
+
+  .header {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 24px;
+    color: #252a2e;
+    margin: 0px 32px 0px 0px;
+    width: 230px;
+  }
+
+  .dropdown-wrapper {
+    margin-right: 8px;
+  }
+
+  .dx-button.download-btn .dx-icon {
+    float: right;
+    margin-left: 10px;
+    margin-right: 0px;
+  }
+
+  .dx-field input {
+    font-family: $sans-serif;
+  }
+}
+
 .fx-flex-15 {
   @include fx-flex-width(15%);
 }
 
 .fx-flex-85 {
   @include fx-flex-width(85%);
+}
+
+.fx-flex-80 {
+  @include fx-flex-width(80%);
+}
+
+.fx-flex-20 {
+  @include fx-flex-width(20%);
 }
 
 .margin-right-13 {
@@ -213,4 +263,9 @@
   font-weight: 700;
   font-size: 14px;
   line-height: 24px;
+}
+
+::ng-deep .dropdown-options-wrapper .dx-overlay-content .dx-popup-bottom {
+  padding: 15px 20px 0px !important;
+  border-top: 1px solid #ddd !important;
 }
