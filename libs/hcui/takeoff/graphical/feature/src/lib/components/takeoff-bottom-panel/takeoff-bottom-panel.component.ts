@@ -17,6 +17,10 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 })
 export class TakeoffBottomPanelComponent {
   constructor(stateService: StateService) {
+    stateService.featureDevRefactorTakeoff$
+      .pipe(take(1))
+      .subscribe((featureDevRefactorTakeoff) => (this.featureDevRefactorTakeoff = featureDevRefactorTakeoff));
+
     stateService.selectedDrawing$.pipe(take(1)).subscribe((selectedDrawing) => {
       this.sliderPanelTopPosition = selectedDrawing ? '102px' : '39px';
     });
@@ -47,6 +51,7 @@ export class TakeoffBottomPanelComponent {
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
   sliderPanelTopPosition = '39px';
+  featureDevRefactorTakeoff = false;
 
   closePanel() {
     this.isPanelOpen = false;
