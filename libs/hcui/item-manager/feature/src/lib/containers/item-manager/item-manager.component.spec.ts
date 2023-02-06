@@ -25,7 +25,7 @@ import { FormsModule } from '@angular/forms';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
@@ -93,8 +93,10 @@ describe('ItemManagerComponent', () => {
       },
     };
 
-    const assembliesHelperMock = <any>{
-      checkRegionWithIndustries() {},
+    const assembliesHelperMock = {
+      checkRegionWithIndustries() {
+        return false;
+      },
     };
 
     TestBed.configureTestingModule({
@@ -130,7 +132,7 @@ describe('ItemManagerComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub },
         { provide: ItemManagerFeatureConfig, useFactory: () => itemManagerFeatureConfig },
-        { provide: AssembliesHelper, useFactory: () => assembliesHelperMock },
+        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
       ],
     }).compileComponents();
   });
@@ -166,6 +168,7 @@ describe('ItemManagerComponent', () => {
         expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
         expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
       });
+
       [
         {
           expected: true,
