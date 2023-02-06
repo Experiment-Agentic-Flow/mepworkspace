@@ -739,14 +739,6 @@ export class CanvasManager {
     }
   }
 
-  removeOverlayImage(){
-    ActiveCanvas.backgroundCanvas.overlayImage = null;
-
-    const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    ActiveCanvas.removeImageColorFilters(image);
-    ActiveCanvas.requestRenderAll();
-  }
-
   setTextureSize(size: number) {
     fabric.textureSize = size;
   }
@@ -1975,6 +1967,13 @@ export class CanvasManager {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.applyOverlayImageOptions(drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || '#012394', 0.65);
     ActiveCanvas.fitToViewport();
+    ActiveCanvas.requestRenderAll();
+  }
+
+  removeOverlayImage(){
+    ActiveCanvas.backgroundCanvas.overlayImage = null;
+    const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.removeImageColorFilters(image);
     ActiveCanvas.requestRenderAll();
   }
   

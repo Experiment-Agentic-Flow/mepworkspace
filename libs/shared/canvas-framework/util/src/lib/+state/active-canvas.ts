@@ -264,14 +264,6 @@ export default class ActiveCanvas {
     fabric.textureSize = maxTextureSize;
   }
 
-  static setImageTextureSize(image: fabric.Image) {
-    let imageTextureSize = image.width > image.height ? image.width : image.height;
-
-    if (imageTextureSize > fabric.textureSize) {
-      fabric.textureSize = imageTextureSize;
-    }
-  }
-
   static applyColorToImage(image: fabric.Image, color: string) {
     const f = fabric.Image.filters;
     const blend = new f.BlendColor({
