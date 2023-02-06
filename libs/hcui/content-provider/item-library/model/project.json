@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content-provider/topaz-component/model/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/content-provider/topaz-component/model/src/test.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/topaz-component/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/content-provider/topaz-component/model/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

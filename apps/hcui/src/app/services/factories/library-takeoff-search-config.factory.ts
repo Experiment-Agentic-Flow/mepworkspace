@@ -1,0 +1,62 @@
+import { Injectable } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/hcui/content-provider/item-library/feature';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { combineLatest, forkJoin, Observable } from 'rxjs';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class LibraryTakeoffSearchConfigFactory {
+  private searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+
+  constructor(
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade,
+    private buildingDataSearchConfigFactory: BuildingDataSearchConfigFactory,
+    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
+  ) {}
+
+  getSearchConfigs() {
+    this.searchProviderConfigs$ = combineLatest([
+      this.estimatesFacade.selectedEstimate$.pipe(
+        filter((estimate) => !!estimate),
+        map((estimate) => estimate.industry)
+      ),
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.isCHLicenseFlag$,
+    ]).pipe(
+      switchMap(([industry, isUKLicense, isCHLicense]) => {
+        const configs: Observable<ContentSearchProviderConfig>[] = [];
+        if (isUKLicense) {
+          configs.push(
+            this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK)
+          );
+        } else if (isCHLicense) {
+          // Not yet supported
+        } else {
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA)
+            );
+          } else {
+            configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
+          }
+        }
+
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, isCHLicense, industry));
+
+        return forkJoin(configs).pipe(tap((val) => console.log(`got configs`, val)));
+      })
+    );
+
+    return this.searchProviderConfigs$;
+  }
+}
