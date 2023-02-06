@@ -55,7 +55,8 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
-      throw new PendingStepException();
+      _assembllyBuilderHelper.AssemblyIspresent(assemblyName);
+      _assembliesHelper.DeleteFolder();
     }
   }
 }

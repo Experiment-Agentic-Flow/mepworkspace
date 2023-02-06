@@ -19,10 +19,12 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
     private By _byAddItemButton = By.Id("add-search-item");
-    private By _byContentSearchInput = By.Id("add-search-item");
+    private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byAssemblyNameInput = By.Id("assemblyName");
-    private By _byItemDescription = By.XPath("//td[@class='dx-cell-focus-disabled']/div[@class='grid-cell dx-template-wrapper']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byContentSearchSpinner = By.XPath("//div[@id='content-search-view']/div[@class='mep-spinner']");
+    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
     //Methods
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
@@ -31,6 +33,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public void ClickContentSearchInput() => ActionsHelper.Click(_byContentSearchInput);
     public void ClickAssemblyNameInput() => ActionsHelper.Click(_byAssemblyNameInput);
     public void WaitUntilContentSearchSpinnerIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byContentSearchSpinner);
+    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void InsertAssemblyName(string assemblyName)
     {
       ClickAssemblyNameInput();
@@ -47,6 +50,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     {
       ActionsHelper.ClickOnEqualText(_byItemDescription, itemName);
     }
-    
+    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
+
   }
 }

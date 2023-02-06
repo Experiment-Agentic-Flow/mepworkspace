@@ -27,6 +27,7 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
     private By _byCreateAssemblyButton = By.Id("createAssembly");
+    private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
 
     #endregion?
 
@@ -37,6 +38,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void WaitUntilNoAssemblyCardIsVisible()  => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard); 
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
+    public void WaitUntilNoDataMessageIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byNoDataMessage);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);

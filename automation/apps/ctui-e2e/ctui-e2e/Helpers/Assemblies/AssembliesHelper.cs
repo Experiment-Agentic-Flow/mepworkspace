@@ -21,6 +21,7 @@ namespace ctui_e2e.Helpers.Assemblies
     }
     public void AddFolder(string folderName)
     {
+      _assembliesPage.WaitUntilNoDataMessageIsInvisible();
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
