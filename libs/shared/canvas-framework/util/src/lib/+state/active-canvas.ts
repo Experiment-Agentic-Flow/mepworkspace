@@ -174,33 +174,22 @@ export default class ActiveCanvas {
     });
   }
 
-  static removeImageColorFilters(image: fabric.Image){
-    if(image.filters.length < 1){
-      return;
-    }
-
-    for (let i = image.filters.length -1; i >= 0; i--) {
-      if (image.filters[i].hasOwnProperty('color')){
-        image.filters.splice(i,1);
-      }
-    }
-  
-    image.applyFilters();
+  static applyOverlayImageOptions(
+    transformMatrix: TransformMatrix,
+    angle: number,
+    color: string = null,
+    opacity: number = 1
+  ) {
+    const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.applyImageOptions(image, transformMatrix, angle, color, opacity);
   }
 
-  static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    return new Promise<void>((resolve) => {
-      ActiveCanvas.backgroundCanvas.setOverlayImage(
-        imageOrImageUrl,
-        () => {
-          resolve();
-        },
-        options
-      );
-    });
+  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.applyImageOptions(image, transformMatrix, angle);
   }
 
-  static applyImageOptions(
+  private static applyImageOptions(
     image: fabric.Image,
     transformMatrix: TransformMatrix,
     angle: number,
@@ -234,6 +223,32 @@ export default class ActiveCanvas {
       //set image texture size before applying a filter
       this.applyColorToImage(image, color);
     }
+  }
+
+  static removeImageColorFilters(image: fabric.Image) {
+    if (image.filters.length < 1) {
+      return;
+    }
+
+    for (let i = image.filters.length - 1; i >= 0; i--) {
+      if (image.filters[i].hasOwnProperty('color')) {
+        image.filters.splice(i, 1);
+      }
+    }
+
+    image.applyFilters();
+  }
+
+  static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setOverlayImage(
+        imageOrImageUrl,
+        () => {
+          resolve();
+        },
+        options
+      );
+    });
   }
 
   //Sets the texture size calulated from the largest image passed in array of images
