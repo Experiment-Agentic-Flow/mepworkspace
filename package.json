@@ -75,7 +75,7 @@
     "@ngrx/entity": "14.0.2",
     "@ngrx/router-store": "14.0.2",
     "@ngrx/store": "14.0.2",
-    "@nrwl/angular": "15.1.0",  
+    "@nrwl/angular": "15.1.0",
     "@technology/dbkitwrapper": "2.2.0",
     "@technology/dbobject": "1.1.0",
     "@technology/web3d": "3.0.4016",
@@ -238,4 +238,3 @@
     }
   }
 }
-
