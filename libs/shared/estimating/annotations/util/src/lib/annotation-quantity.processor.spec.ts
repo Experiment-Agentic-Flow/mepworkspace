@@ -103,7 +103,11 @@ describe('AnnotationQuantityProcessor', () => {
         annotations: [
           { id: 'id1', groupId: 'gr1' },
           { id: 'id2', groupId: 'gr1' },
-          { id: 'id3', groupId: 'gr1', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          {
+            id: 'id3',
+            groupId: 'gr1',
+            multiDrawingLink: { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink,
+          },
         ] as Annotation[],
       } as AnnotationGroup;
 
@@ -113,9 +117,17 @@ describe('AnnotationQuantityProcessor', () => {
       const annotationGroup2 = {
         multiPageId: 'multiPageId',
         annotations: [
-          { id: 'id12', groupId: 'gr2', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          {
+            id: 'id12',
+            groupId: 'gr2',
+            multiDrawingLink: { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink,
+          },
           { id: 'id22', groupId: 'gr2' },
-          { id: 'id32', groupId: 'gr2', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          {
+            id: 'id32',
+            groupId: 'gr2',
+            multiDrawingLink: { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink,
+          },
         ] as Annotation[],
       } as AnnotationGroup;
 
@@ -125,7 +137,11 @@ describe('AnnotationQuantityProcessor', () => {
       const annotationGroup3 = {
         multiPageId: 'multiPageId',
         annotations: [
-          { id: 'id13', groupId: 'gr3', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          {
+            id: 'id13',
+            groupId: 'gr3',
+            multiDrawingLink: { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink,
+          },
           { id: 'id23', groupId: 'gr3' },
           { id: 'id33', groupId: 'gr3' },
         ] as Annotation[],
@@ -164,7 +180,11 @@ describe('AnnotationQuantityProcessor', () => {
         annotations: [
           { id: 'id1', groupId: 'gr1' },
           { id: 'id2', groupId: 'gr1' },
-          { id: 'id3', groupId: 'gr1', multiDrawingLink: { allCounts: allCounts } as MultiDrawingLink },
+          {
+            id: 'id3',
+            groupId: 'gr1',
+            multiDrawingLink: { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink,
+          },
         ] as Annotation[],
       } as AnnotationGroup;
 
@@ -187,6 +207,39 @@ describe('AnnotationQuantityProcessor', () => {
         totalCount: 10,
         totalLength: 55,
         totalSegments: 10,
+      });
+    });
+
+    it('should return quantities of currentRun annotations for multi page group that has multilink id but no valid linked annotations', () => {
+      (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+      const annotationGroup = {
+        multiPageId: 'multiPageId',
+        annotations: [
+          { id: 'id1', groupId: 'gr1' },
+          { id: 'id2', groupId: 'gr1' },
+          { id: 'id3', groupId: 'gr1' },
+        ] as Annotation[],
+      } as AnnotationGroup;
+
+      spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue({
+        totalCount: 5,
+        countedCount: 4,
+        totalSegments: 7,
+        countedSegments: 6,
+        totalLength: 25,
+        countedLength: 21,
+        totalArea: 0,
+      });
+
+      const result = annotationQuantityProcessor.getGroupQuantities(annotationGroup, true);
+      expect(result).toEqual({
+        totalCount: 5,
+        countedCount: 4,
+        totalSegments: 7,
+        countedSegments: 6,
+        totalLength: 25,
+        countedLength: 21,
+        totalArea: 0,
       });
     });
   });

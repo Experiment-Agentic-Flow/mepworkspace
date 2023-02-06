@@ -1,5 +1,5 @@
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -681,7 +681,10 @@ export function annotationsReducer(
   return state;
 }
 
-function buildAnnotationsSaved(groupIds: string[], replacedAnnotationGroups: AnnotationGroup[]): AnnotationsState['annotationsSaved'] {
+function buildAnnotationsSaved(
+  groupIds: string[],
+  replacedAnnotationGroups: AnnotationGroup[]
+): AnnotationsState['annotationsSaved'] {
   return {
     annotationGroupIds: groupIds,
     replacedAnnotationGroups,
@@ -695,8 +698,10 @@ function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnot
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
-    const drawingCounts = currentAnnotationGroup.annotations.find((annotation) => annotation.multiDrawingLink)
-      .multiDrawingLink.allCounts;
+    const drawingCounts = currentAnnotationGroup.annotations.find(
+      (annotation: Annotation) => annotation.multiDrawingLink
+    )?.multiDrawingLink.allCounts;
+
     multiPageAnnotationGroups.forEach((annotationGroup) => {
       //update drawingCounts
       const connectionPoints = annotationGroup.annotations.filter((annotation) => annotation.multiDrawingLink);

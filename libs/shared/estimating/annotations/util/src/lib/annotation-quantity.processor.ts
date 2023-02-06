@@ -13,7 +13,12 @@ export class AnnotationQuantityProcessor {
   constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
   getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
-    if (this.annotationObjectInfo.isMultiPageRun(annotationGroup)) {
+    // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
+    // in this case, we should treat the annotation group and its annotations as non-multipage ones
+    if (
+      this.annotationObjectInfo.isMultiPageRun(annotationGroup) &&
+      AnnotationObjectInfo.haveMultipageLink(annotationGroup.annotations)
+    ) {
       const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
 
       if (!includePendingRun) {
