@@ -148,6 +148,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationPropertiesComponent,
     DrawingsListPanelComponent,
     AnnotationFiltersPanelComponent,
+    CompareDrawingsListComponent,
+    RenameDrawingComponent,
   ],
   providers: [
     {
