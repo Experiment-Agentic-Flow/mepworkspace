@@ -1,5 +1,6 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationCanvas, IImageOptions } from 'fabric/fabric-impl';
+import { MockInstance } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 import ActiveCanvas from './active-canvas';
@@ -119,6 +120,18 @@ describe('Active Canvas', () => {
       ActiveCanvas.backgroundCanvas.backgroundImage = expected;
 
       ActiveCanvas.fitToViewport();
+
+      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('fitOverlayToViewport()', () => {
+    it('should call fitImageToViewport() with the overlay image', () => {
+      spyOn(ActiveCanvas, 'fitImageToViewport');
+      const expected = { angle: 52, width: 2048, height: 4048 } as any as fabric.Image;
+      ActiveCanvas.backgroundCanvas.overlayImage = expected;
+
+      ActiveCanvas.fitOverlayToViewport();
 
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(expected);
     });
@@ -300,6 +313,222 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('removeImageColorFilters()', () => {
+    it('should remove all color filters added to the image', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        setOptions(options) {},
+        set: jasmine.createSpy(),
+        filters: [{color: "#bb123", alpha: 1}, {color: "#AA123", alpha: 7.5}, {testProperty: "#bb123", alpha: 1}],
+        applyFilters(){}
+      };
+
+      spyOn(mockImage,'applyFilters');
+
+      ActiveCanvas.removeImageColorFilters(mockImage);
+     
+      expect(mockImage.applyFilters).toHaveBeenCalled();
+      expect(mockImage.filters).toEqual([{testProperty: "#bb123", alpha: 1}]);
+    });
+
+    it('should not call applyFilters if there were no filters on the image', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        setOptions(options) {},
+        set: jasmine.createSpy(),
+        filters: [],
+        applyFilters(){}
+      };
+
+      spyOn(mockImage,'applyFilters');
+
+      ActiveCanvas.removeImageColorFilters(mockImage);
+     
+      expect(mockImage.applyFilters).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('applyColorToImage()', () => {
+    it('should add a color filter to an image ', () => {
+      const mockImage = <any>{
+        filters: [],
+        applyFilters(){}
+      };
+
+      spyOn(mockImage,'applyFilters');
+
+      ActiveCanvas.applyColorToImage(mockImage,"#aa123");
+     
+      expect(mockImage.applyFilters).toHaveBeenCalled();
+      expect(mockImage.filters[0]).toEqual(jasmine.objectContaining({color: "#aa123", alpha: 1, mode: "screen"}));
+    });
+  });
+
+  describe('setCanvasTextureSize()', () => {
+    it('should set the canvas size to the biggest width if largest width is bigger than the largest height of an array of images', () => {
+      const imageArray = [
+        <any>{
+          width: 2048,
+          height: 1024,
+        },
+        <any>{
+          width: 3000,
+          height: 2000,
+        },
+        <any>{
+          width: 4032,
+          height: 2880,
+        },
+      ]
+      fabric.textureSize = 0;
+
+      ActiveCanvas.setCanvasTextureSize(imageArray);
+
+      expect(fabric.textureSize).toEqual(4032);
+    });
+
+    it('should set the canvas size to the biggest height if the largest height is bigger than the largest width of an array of images', () => {
+      const imageArray = [
+        <any>{
+          width: 2048,
+          height: 1024,
+        },
+        <any>{
+          width: 3000,
+          height: 2000,
+        },
+        <any>{
+          width: 2880,
+          height: 5000,
+        },
+      ]
+      fabric.textureSize = 0;
+
+      ActiveCanvas.setCanvasTextureSize(imageArray);
+
+      expect(fabric.textureSize).toEqual(5000);
+    });
+
+    it('should set the canvas size to the current texture size of biggest height or width of an array of images is less than the current texture size ', () => {
+      const imageArray = [
+        <any>{
+          width: 2048,
+          height: 1024,
+        },
+        <any>{
+          width: 3000,
+          height: 2000,
+        },
+        <any>{
+          width: 2880,
+          height: 5000,
+        },
+      ]
+      fabric.textureSize = 5200;
+
+      ActiveCanvas.setCanvasTextureSize(imageArray);
+
+      expect(fabric.textureSize).toEqual(5200);
+    });
+  });
+
+  describe('applyOverlayImageOptions()', () => {
+    it('should set image given by url as centered canvas overlay with opacity configured', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        setOptions(options) {},
+        set: jasmine.createSpy(),
+      };
+
+      spyOn(ActiveCanvas,'applyColorToImage');
+
+      const optionsSpy = spyOn(mockImage, 'setOptions');
+
+      ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
+
+      ActiveCanvas.applyOverlayImageOptions(undefined, 90,"",0.5);
+
+      expect(optionsSpy).toHaveBeenCalledWith({
+        top: 75,
+        left: 150,
+        stroke: 'red',
+        originX: 'center',
+        originY: 'center',
+        angle: 90,
+        opacity: 0.5
+      });
+      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
+    });
+
+    it('should remove top, left and center from imageOptions if transformation matrix is present', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        setOptions(options) {},
+        set: jasmine.createSpy(),
+        calcTransformMatrix() {},
+      };
+      const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+
+      spyOn(ActiveCanvas,'applyColorToImage');
+      spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      const optionsSpy = spyOn(mockImage, 'setOptions');
+
+      ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
+
+      ActiveCanvas.applyOverlayImageOptions(matrix, 90,"",0.4);
+
+      expect(optionsSpy).toHaveBeenCalledWith({
+        stroke: 'red',
+        originX: 'center',
+        originY: 'center',
+        opacity: 0.4
+      });
+      expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
+    });
+
+    it('should set color if color is present', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        setOptions(options) {},
+        set: jasmine.createSpy(),
+        calcTransformMatrix() {},
+      };
+      const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+
+      spyOn(ActiveCanvas,'applyColorToImage');
+      spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      const optionsSpy = spyOn(mockImage, 'setOptions');
+
+      ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
+
+      ActiveCanvas.applyOverlayImageOptions(matrix, 90,"#A12345",0.4);
+
+      expect(optionsSpy).toHaveBeenCalledWith({
+        stroke: 'red',
+        originX: 'center',
+        originY: 'center',
+        opacity: 0.4
+      });
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(mockImage,"#A12345");
+    });
+  });
+
+
   describe('getCalculatedTransformMatrixOptions()', () => {
     it('should multiply the matrix against the image and return an options object to add to the image.', () => {
       const transformMatrix = [12, 13, 14, 15, 16, 17];
@@ -363,6 +592,35 @@ describe('Active Canvas', () => {
       await ActiveCanvas.setBackgroundImageAsync(mockImage, options);
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
+        mockImage,
+        jasmine.anything(),
+        options
+      );
+    });
+  });
+
+  describe('setOverlayImageAsync', () => {
+    it('should set the overlay image on active canvas', async () => {
+      const mockImage = <any>{
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      };
+
+      const options = { absolutePositioned: true } as IImageOptions;
+
+      ActiveCanvas.backgroundCanvas = {
+        setOverlayImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          callback();
+        }) as any,
+      } as AnnotationCanvas;
+
+      await ActiveCanvas.setOverlayImageAsync(mockImage, options);
+
+      expect(ActiveCanvas.backgroundCanvas.setOverlayImage).toHaveBeenCalledWith(
         mockImage,
         jasmine.anything(),
         options
