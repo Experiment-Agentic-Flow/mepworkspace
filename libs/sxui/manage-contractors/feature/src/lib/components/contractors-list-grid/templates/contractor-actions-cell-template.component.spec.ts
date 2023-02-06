@@ -32,6 +32,8 @@ describe('ContractorActionsWrapperComponent', () => {
       closeAssignPopUp: () => {},
       openUploadPopUp: () => {},
       closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
     TestBed.configureTestingModule({
       imports: [
@@ -81,6 +83,8 @@ describe('ContractorActionsTemplateComponent', () => {
         closeAssignPopUp: () => {},
         openUploadPopUp: () => {},
         closeUploadPopUp: () => {},
+        openEditPopUp: () => {},
+        closeEditPopUp: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -112,6 +116,15 @@ describe('ContractorActionsTemplateComponent', () => {
 
       component.onUploadClick();
     });
-});
+  });
+
+  describe('onEditClick', () => {
+    it(`should open edit popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onEditClick();
+    });
+  });
 
 });
