@@ -1,4 +1,4 @@
-import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { ContractorList } from '../../../../model/src/lib/models/contractors-list.model';
@@ -62,13 +62,23 @@ describe('ManageContractors Reducer', () => {
     });
   });
 
+  describe('open edit popup', () => {
+    it('should open edit popup', () => {
+      const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: <EditPopupRequest>{} });
+
+      const result = manageContractorsReducer({ editPopupVisible: true } as ManageContractorsState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('assign contractor list data', () => {
     it('should get popup data', () => {
       const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest1 });
 
       const result = manageContractorsReducer({ assignPopupVisible: mockRequest1.flag,assignPopupData:mockRequest1.data } as ManageContractorsState, action);
 
-      expect(result.assignPopupData).toEqual(contractorsMockData);;
-    });
-  });
+      expect(result.assignPopupData).toEqual(contractorsMockData);
+    })
+  })
 });
