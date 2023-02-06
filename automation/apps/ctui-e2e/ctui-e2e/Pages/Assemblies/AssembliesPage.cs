@@ -26,6 +26,7 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byClearButton = By.Id("folderNameClearBtn");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
+    private By _byCreateAssemblyButton = By.Id("createAssembly");
 
     #endregion?
 
@@ -43,6 +44,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickCancelDeleteFolder() => ActionsHelper.Click(_byCancelDeleteFolderButton);
     public void ClickCreateFolder() => ActionsHelper.Click(_byCreateFolderButton);
     public void ClickCancelCreateFolder() => ActionsHelper.Click(_byCancelNewFolderButton);
+    public void ClickCreateAssembly() => ActionsHelper.Click(_byCreateAssemblyButton);
     public void ClearInput()
     {
       ActionsHelper.Click(_byInputField);
