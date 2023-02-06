@@ -293,7 +293,9 @@
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
-    "drawingExportSuccess": "The drawing has been successfully downloaded."
+    "drawingExportSuccess": "The drawing has been successfully downloaded.",
+    "saveDrawingOverlaySuccess": "Overlay was successfully saved",
+    "saveDrawingOverlayError": "Overlay was not saved"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -1579,5 +1581,18 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "invalidLicense": {
+    "title": "Uh-oh. No license was found.",
+    "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
+    "logOut": "Log out"
+  },
+  "breadcrumb": {
+    "estimates": "Estimates",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "projects": "Projects",
+    "pickSuppliers": "Pick Suppliers",
+    "priceResults": "Pricing Results"
   }
 }

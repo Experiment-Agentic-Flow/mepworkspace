@@ -97,4 +97,28 @@ describe('ContractorsListGridColumnDefinition', () => {
       });
     });
   });
+
+  describe('statusDate sorting', () => {
+    const value1 = new Date('2012-04-30T02:15:12.356Z');
+    const value2 = new Date('2013-04-30T02:15:12.356Z');
+    const value3 = new Date('2012-04-30T02:15:12.356Z');
+
+    it(`should sort the date in ascending`, () => {
+      const definitions = TestBed.inject(ContractorsListGridColumnDefinition);
+      const result = definitions.statusDate.sortingMethod(value1, value2);
+      expect(result).toEqual(1);
+    });
+
+    it(`should sort the date in descending`, () => {
+      const definitions = TestBed.inject(ContractorsListGridColumnDefinition);
+      const result = definitions.statusDate.sortingMethod(value2, value3);
+      expect(result).toEqual(-1);
+    });
+
+    it(`should sort the date`, () => {
+      const definitions = TestBed.inject(ContractorsListGridColumnDefinition);
+      const result = definitions.statusDate.sortingMethod(value1, value3);
+      expect(result).toEqual(0);
+    });
+  });
 });

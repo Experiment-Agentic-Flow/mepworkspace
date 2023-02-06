@@ -40,7 +40,9 @@
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
-    "drawingExportSuccess": "The drawing has been successfully downloaded."
+    "drawingExportSuccess": "The drawing has been successfully downloaded.",
+    "saveDrawingOverlaySuccess": "Overlay was successfully saved",
+    "saveDrawingOverlayError": "Overlay was not saved"
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -174,7 +176,8 @@
     "jobs": "Jobs",
     "drawings": "Drawings",
     "takeoff": "Takeoff",
-    "settings": "Settings"
+    "settings": "Settings",
+    "projects": "Projects"
   },
   "settingsMenu": {
     "termsOfService": "Terms of Service",

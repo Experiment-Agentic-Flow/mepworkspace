@@ -8,7 +8,7 @@ import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
 import { TotalsPageItem } from './totalspageitem';
 import { DataType } from '@hcworkspace/ecui/utils-common';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 
 describe('estimateViewRecManager', () => {
   let estimateViewRecManager: EstimateViewRecManager;

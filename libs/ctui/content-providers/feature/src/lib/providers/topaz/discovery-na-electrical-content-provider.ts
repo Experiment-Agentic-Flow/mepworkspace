@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import {
-  DiscoverySearchService
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { TopazComponentProvider, TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map } from 'rxjs/operators';
+import {
+  TopazComponentProvider,
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { map, take } from 'rxjs/operators';
+import { StateService } from '../../aplication-services/state.service';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
 
@@ -15,24 +17,32 @@ import { ModelSourcesTemplateComponent } from '../../templates/model-sources-tem
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
+  hasCT_Access3DViewerFF = false;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    stateService: StateService,
   ) {
+    stateService.access3DViewer$.pipe(take(1)).subscribe((data) => {
+      this.hasCT_Access3DViewerFF = data;
+    });
+
     this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((config) => {
-      config.components.resultsComponent.componentConfig.columnDefinitions = [
-        {
-          dataField: 'modelSources',
-          caption: '3D',
-          width: 48,
-          customCellTemplate: {
-            templateName: 'modelSourcesCell',
-            component: ModelSourcesTemplateComponent,
+        config.components.resultsComponent.componentConfig.columnDefinitions = [
+          {
+            dataField: 'modelSources',
+            caption: '3D',
+            width: 48,
+            customCellTemplate: {
+              templateName: 'modelSourcesCell',
+              component: ModelSourcesTemplateComponent,
+            },
+            visible: this.hasCT_Access3DViewerFF
           },
-        },
-        ...config.components.resultsComponent.componentConfig.columnDefinitions
-      ]
+          ...config.components.resultsComponent.componentConfig.columnDefinitions,
+        ];
+      
       this.contentSearchConfig = config;
     });
   }
@@ -54,7 +64,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           priceLaborUnitMeasure: '',
-          catalog: Catalog.TopazNaElectrical,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
         };
         return item;
       })

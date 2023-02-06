@@ -8,6 +8,7 @@ import { TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.com
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
 import { MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { Key } from "@grapecity/wijmo";
 
 describe(TradePieceListSidePanelComponent.name, () => {
   let component: TradePieceListSidePanelComponent;
@@ -75,4 +76,12 @@ describe(TradePieceListSidePanelComponent.name, () => {
     expect(label).toBe("CARP - Carpenter");
 
   });
+
+  it('search text input onkeyup', () => {
+    component.searchTextLogic.value = 'trade-1';
+    const spy = spyOn(component.searchTextChanged, 'emit');
+    component.onKeyUp({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    expect(spy).toHaveBeenCalledWith('trade-1')
+  });
+
 });

@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-library-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/library/feature/src",
@@ -21,7 +22,7 @@
           "includePaths": ["trimbleThemes/hcui"]
         }
       },
-      "outputs": ["testreports/hcui-takeoff-library-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-library-feature"]
     }
   },
   "generators": {
