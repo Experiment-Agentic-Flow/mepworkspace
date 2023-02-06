@@ -137,10 +137,14 @@
   },
   "drawingCompare": {
     "title": "Drawing Compare",
+    "savedOverlays": "Saved Overlays",
     "compareButton": "Compare",
     "cancelButton": "Cancel",
+    "exitButton": "Exit",
+    "saveButton": "Save",
     "manualAlignButton": "Manual Align",
     "manualAlignAgainButton": "Manual Align Again",
+    "saveOverlay": "Save Overlay",
     "copyAllAnnotationsButton": "Copy All Annotations",
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations.",
     "name": "Name",
@@ -164,7 +168,13 @@
     "errorNotification": {
       "unsuccessful": "The drawing compare process was not successful. Please try again."
     },
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "noSavedOverlays": "No Saved Overlays",
+    "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
+    "compareDrawings": "Compare Drawings",
+    "useAsBackground": "Use as Background",
+    "exportOverlay": "Export Overlay",
+    "selectOverlayToDelete": "Select overlay to delete"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
@@ -189,5 +199,13 @@
       "completeMsg": "The measurement summary has successfully been downloaded",
       "errorNotification": "Failed to download the measurement summary"
     }
+  },
+  "drawingsPanel": {
+    "findPlaceholder": "Find",
+    "drawings": "Drawings",
+    "scale": "Scale",
+    "status": "Status",
+    "noScale": "No Scale",
+    "detachedWindowTooltip": "Open in new tab"
   }
 }

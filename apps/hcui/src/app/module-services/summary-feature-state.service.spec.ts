@@ -17,6 +17,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
@@ -25,6 +26,8 @@ describe('SummaryFeatureStateService', () => {
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
+      featureTruEstCXSupplierPricingUK$: EMPTY,
+      featureFlagData$: EMPTY
     };
 
     const hideSystemsServiceStub = <any>{
@@ -480,6 +483,17 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(true);
   });
 
+  it('should set "isSupplierPricingUKEnabled$" to value of "featureTruEstCXSupplierPricingUK$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTruEstCXSupplierPricingUK$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isSupplierPricingUKEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
   it('should publish items for getting distributor pricing', () => {
     const pricingItems = [<PricingItem>{ identifier: '1' }, <PricingItem>{ identifier: '2' }];
     const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
@@ -523,5 +537,19 @@ describe('SummaryFeatureStateService', () => {
     subject.isTrialCustomer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevBreadcrumbs$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testcase } as FeatureToggleData);
+      const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
+
+      const emits = [];
+      subject.featureDevBreadcrumbs$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(testcase);
+    });
   });
 });

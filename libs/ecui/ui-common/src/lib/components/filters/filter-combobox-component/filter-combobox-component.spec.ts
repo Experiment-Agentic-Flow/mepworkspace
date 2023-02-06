@@ -21,16 +21,16 @@ describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
     let fixture: ComponentFixture<FilterComboBoxComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+          imports: [RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
           declarations: [
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
               FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent
             ]
         })
         .compileComponents();
-      }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(FilterComboBoxComponent);

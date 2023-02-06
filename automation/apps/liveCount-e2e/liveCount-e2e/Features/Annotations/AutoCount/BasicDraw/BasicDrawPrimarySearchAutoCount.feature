@@ -82,7 +82,7 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore 
+ @createNewAutoCountSnackBar
 Scenario: Prepare to create new Primary AutoCount search 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -95,13 +95,13 @@ Scenario: Prepare to create new Primary AutoCount search
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore 
+  @createNewAutoCountToaster
 Scenario: Initiate new Primary AutoCount search 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with default layer and style
-  Then the estimator validates the green toaster Auto Count initiated 
+  Then the estimator validates the green toaster for initiated Auto Count
    
       Examples: 
     | regionIndustry | unitOfMeasure                | 

@@ -59,10 +59,12 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   userId$: Observable<string>;
   userName$: Observable<string>;
   isSupplierPricingEnabled$: Observable<boolean>;
+  isSupplierPricingUKEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isTrialCustomer$: Observable<boolean>;
+  featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
     hcuiEstimatesFacade: HcuiEstimatesFacade,
@@ -78,6 +80,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private wbsFacade: WbsFacade
   ) {
     super();
+    const featureFlagData$ = licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.userId$ = mepAuthenticateFacade.userId$;
     this.currency$ = hcuiEstimatesFacade.currency$;
@@ -92,6 +96,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
+    this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
@@ -130,6 +135,9 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
           ? true
           : false;
       })
+    );
+    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
   }
 

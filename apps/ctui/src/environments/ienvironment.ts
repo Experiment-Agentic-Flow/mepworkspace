@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -22,6 +23,7 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly redirectUrl: string;
   readonly regionLocales: LocalesRecord;
+  readonly regionsIndustriesConfig: RegionsIndustriesConfig;
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
   readonly termsURI: string;
@@ -29,6 +31,7 @@ export interface IEnvironment {
   readonly type: string;
   readonly topazURI: string;
   readonly topazDiscoveryURI: string;
+  readonly features: IEnvironmentFeatures;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -53,6 +56,7 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   redirectUrl = null;
   regionLocales = null;
+  regionsIndustriesConfig = null;
   showToasts = null;
   termsCommonTag = null;
   termsURI = null;
@@ -60,4 +64,9 @@ export class IEnvironmentTest implements IEnvironment {
   type = null;
   topazURI = null;
   topazDiscoveryURI = null;
+  features = null;
+}
+
+interface IEnvironmentFeatures {
+  showBreadcrumbs: boolean;
 }

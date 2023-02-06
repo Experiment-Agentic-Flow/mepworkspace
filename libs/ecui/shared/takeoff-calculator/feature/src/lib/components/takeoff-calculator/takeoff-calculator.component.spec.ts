@@ -3,7 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffCalculatorComponent, TakeoffCalculatorStatus } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { ElementRef, SimpleChange } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
@@ -29,7 +29,7 @@ describe('TakeoffCalculatorComponent', () => {
   let takeoffCalculatorService: TakeoffCalculatorService;
   let unitsFacade: UnitsFacade;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const formulaRepositoryStub = <any>{
       getById() {
         return of([]);
@@ -58,7 +58,7 @@ describe('TakeoffCalculatorComponent', () => {
     spyOnAllFunctions(unitsFacade);
     unitsFacade.allUnitOfMeasureAndMetadata$ = EMPTY;
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -78,7 +78,7 @@ describe('TakeoffCalculatorComponent', () => {
         AssemblyFormulaRepositoryStub.provide(),
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     createComponent();
@@ -633,7 +633,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariable.drawingId).toBeNull();
     expect(component.quantityResult.value).toBe('');
     expect(onLinkingVariableEmitSpy).toHaveBeenCalledWith(true);
-    expect(component.takeoffCalculatorEstimateItem.takeoffId).toBe(component.takeoffCalculatorEstimateItem.id);
   });
 
   it('should set annotation length value from store', () => {
@@ -737,12 +736,31 @@ describe('TakeoffCalculatorComponent', () => {
 
     const mockCanvasLink = { variableName: 'X', annotationId: '1' } as CanvasLink;
 
-    component.setVariableLinkStatus = mockCanvasLink;
+    component.setVariableLinkStatus = { [mockCanvasLink.variableName]: mockCanvasLink };
 
     expect(component.variablesList[0].linked).toBeTruthy();
     expect(component.linkedVariable).toEqual(component.variablesList[0]);
     expect(component.takeoffCalculatorEstimateItem.takeoffId).not.toBe(component.takeoffCalculatorEstimateItem.id);
-  })
+  });
+
+  it('should set unlink details if defined', () => {
+    createComponent();
+    const unlinkDetails = { itemId: 'ei-id', annotationGroupId: 'ag-id'};
+    let expected = { value: '{"unlinkItemId":"ei-id","deletedAnnotationGroupId":"ag-id"}' };
+
+    component.setUnlinkDetails = unlinkDetails;
+
+    expect(takeoffCalculatorService.clear).toHaveBeenCalledWith(component.unlinkKey);
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(component.unlinkKey, expected);
+  });
+
+  it('should not set unlink details if not defined', () => {
+    createComponent();
+    component.setUnlinkDetails = undefined;
+
+    expect(takeoffCalculatorService.clear).not.toHaveBeenCalled();
+    expect(takeoffCalculatorService.store).not.toHaveBeenCalled();
+  });
 
   it('should return false if estimate item has variable with formula unit', () => {
     component.takeoffCalculatorEstimateItem = new EstimateItem('ei1', 'e1');

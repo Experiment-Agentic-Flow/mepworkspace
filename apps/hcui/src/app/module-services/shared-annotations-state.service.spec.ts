@@ -8,15 +8,15 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles/es6';
@@ -77,6 +77,8 @@ describe('SharedAnnotationStateService', () => {
     swapDrawings() {},
     drawingNameExists() {},
     setDrawingsListFilterText() {},
+    saveDrawingOverlay() {},
+    getDrawingOverlays() {},
   };
 
   const scalesFacadeStub = {
@@ -117,9 +119,6 @@ describe('SharedAnnotationStateService', () => {
 
   beforeEach(() => {
     viewsFacade = MockService(ViewsFacade);
-    const userSettingsFacadeStub = {
-      canvasSettings$: of({ verticalLength: 'Adder' }),
-    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -409,6 +408,17 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('featureSaveOverlays$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SaveOverlays: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('selectedOrDefaultStyle$', () => {
     it('should return selected style and layer based on activeStyleId and layerId', () => {
       const style = {
@@ -658,7 +668,7 @@ describe('SharedAnnotationStateService', () => {
       const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: 'search-Id1',
           className: 'match1',
@@ -720,33 +730,8 @@ describe('SharedAnnotationStateService', () => {
     });
   });
 
-  it('should get keyboardShortcuts from SharedGraphicalTakeoffSettingsStateService', () => {
-    const result = [];
-    const keyboardShortcuts = {
-      [KEY_BINDING_ACTION.pan]: 'ctrl',
-      [KEY_BINDING_ACTION.select]: 's',
-      [KEY_BINDING_ACTION.count]: '1',
-      [KEY_BINDING_ACTION.length]: 'w',
-      [KEY_BINDING_ACTION.polygon]: 'e',
-      [KEY_BINDING_ACTION.search]: 'r',
-      [KEY_BINDING_ACTION.disconnect]: 'g',
-      [KEY_BINDING_ACTION.uncount]: 'shift',
-      [KEY_BINDING_ACTION.polar]: 'ctrl',
-      [KEY_BINDING_ACTION.undo]: 'esc',
-      [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-      [KEY_BINDING_ACTION.paste]: 'ctrl+v',
-      [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
-    };
-    const sharedGraphicalTakeoffSettingsStateService = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-    sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({ keyboardShortcuts: keyboardShortcuts });
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.keyboardShortcuts$.subscribe((res) => result.push(res));
-    expect(result[0]).toEqual(keyboardShortcuts);
-  });
-
   it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingsService = TestBed.inject(DrawingsService);
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
@@ -766,7 +751,7 @@ describe('SharedAnnotationStateService', () => {
   });
 
   it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
     spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
@@ -814,20 +799,6 @@ describe('SharedAnnotationStateService', () => {
     expect(emit[0]).toEqual(estimate);
   });
 
-  it('should set selectedEstimateMeasurementSystem$ with the selectedEstimateMeasurementSystem$ from EstimatesFacade', () => {
-    const measurementSystem: MeasurementSystem = MeasurementSystem.MetricScale;
-
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(measurementSystem);
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emit = [];
-    subject.selectedEstimateMeasurementSystem$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(measurementSystem);
-  });
-
   it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.currentAdderOrElevationValue$ = of(456);
@@ -849,6 +820,36 @@ describe('SharedAnnotationStateService', () => {
     subject.drawingsListFilterText$.subscribe((text) => {
       expect(text).toEqual(searchText);
       done();
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should call saveDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      const spy = spyOn(drawingsFacadeStub, 'saveDrawingOverlay');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.saveDrawingOverlay(overlayMock);
+
+      expect(spy).toHaveBeenCalledOnceWith(overlayMock);
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should call getDrawingOverlays from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacadeStub = TestBed.inject(DrawingsFacade);
+      drawingsFacadeStub.drawingOverlays$ = of([overlayMock]);
+      const getDrawingOverlaysSpy = spyOn(drawingsFacadeStub, 'getDrawingOverlays');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.getDrawingOverlays(estimateId);
+
+      expect(getDrawingOverlaysSpy).toHaveBeenCalled();
     });
   });
 });

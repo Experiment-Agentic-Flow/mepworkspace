@@ -1,25 +1,23 @@
 import { Injectable } from '@angular/core';
-import { Actions } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 import { Observable } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
 import * as TakeoffQuery from './shared-takeoff.selectors';
 import * as TakeoffActions from './shared-takeoff.actions';
 
-// ! This "TakeoffPanelFacade"  is intended to be used by the shared takeoff panel feature component. It is not intended to be consumed by
-// other takeoff feature libraries. For common shared concerns we have the "SharedTakeoffFacade" which acts as an interface to the shared feature state.
 @Injectable({ providedIn: 'any' })
 export class TakeoffPanelFacade {
-  
   readonly isTakeoffPanelOpen$: Observable<boolean>;
- 
+  readonly commitTakeoff$: Observable<Action>;
+  readonly cancelTakeoff$: Observable<Action>;
 
-  constructor(private store: Store<any>) {
+  constructor(private store: Store<any>, private actions$: Actions) {
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffQuery.getIsTakeoffPanelOpen);
+    this.commitTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.commitTakeoff));
+    this.cancelTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.cancelTakeoff));
   }
 
   takeoffPanelClosed() {
     this.store.dispatch(TakeoffActions.takeoffPanelClosed());
   }
 }
- 

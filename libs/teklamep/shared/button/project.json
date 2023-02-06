@@ -1,4 +1,5 @@
 {
+  "name": "teklamep-shared-button",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/button/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/teklamep/shared/button/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/button/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-button"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-button"]
     }
   },
   "generators": {

@@ -40,8 +40,8 @@ export class UserConfig {
   private static content = UserConfig.stringEmpty;
   private static preselectedDiscipline = UserConfig.stringEmpty;
   private static clearCache = false;
-  private static possibleCommonProperties = [
-    'shape',
+  private static possibleCommonPropertiesFromURL = [
+    'commonShape', //this property is used only for getting shape common properties from URL
     'productType',
     'productClass',
     'type',
@@ -239,7 +239,7 @@ export class UserConfig {
 
     this.commonProperties = {};
 
-    for (const property of this.possibleCommonProperties) {
+    for (const property of this.possibleCommonPropertiesFromURL) {
       if (params.searchParams.get(property)) {
         this.commonProperties[property] = params.searchParams.get(property);
       }

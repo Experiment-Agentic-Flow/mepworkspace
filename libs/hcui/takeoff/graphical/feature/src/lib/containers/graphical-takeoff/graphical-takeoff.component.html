@@ -5,9 +5,9 @@
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre"
   [ngClass]="{'hasBreadcrumbs' : featureDevBreadcrumbs}">
   <ng-container *ngIf="!isDrawingCompareMode">
-    <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled">
-      <as-split-area [size]="defaultCanvasSplit" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
-        <mep-drawings-canvas-base
+    <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
+      <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
+        <mep-main-graphical-takeoff
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
@@ -20,10 +20,10 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
         >
-        </mep-drawings-canvas-base>
+        </mep-main-graphical-takeoff>
       </as-split-area>
       <as-split-area
-        [size]="defaultBottomPanelSplit"
+        [size]="bottomPanelSplitSize"
         [minSize]="defaultBottomPanelSplit"
         [maxSize]="defaultCanvasSplit"
       >
@@ -55,6 +55,7 @@
               (close)="closeBottomPanel()"
               (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
               (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
+              (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
               (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
               (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
               (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"

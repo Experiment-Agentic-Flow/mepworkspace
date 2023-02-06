@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -16,20 +16,39 @@ import { of } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import {
   AssemblySearchAdapter,
+  AssemblySearchAdapterFactory,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-
+import { StateService } from '../../application-services/state.service';
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
-  providerKey = 'assemblies';
+  providerKey = Catalog.Assemblies;
   contentSearchConfig: ContentSearchProviderConfig;
+  assemblySearchAdapter: AssemblySearchAdapter;
 
   constructor(
-    private assemblySearchAdapter: AssemblySearchAdapter,
     private assemblySearchService: AssemblySearchService,
-    private translocoService: TranslocoService
+    private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {
+    this.stateService.isAssembliesDrilldownEnabled$.subscribe((isAssembliesDrilldownEnabled) => {
+      this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter(
+        [
+          {
+            property: 'Continent',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDiscipline',
+            values: ['Electrical'],
+          },
+        ],
+        isAssembliesDrilldownEnabled
+      );
+    });
+
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),

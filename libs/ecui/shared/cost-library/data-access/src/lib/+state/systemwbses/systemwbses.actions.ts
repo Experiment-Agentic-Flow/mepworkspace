@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 export enum SystemwbsesActionTypes {
   LoadSystemwbses = '[Systemwbses] Load Systemwbses',

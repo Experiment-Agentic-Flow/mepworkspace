@@ -16,16 +16,16 @@ describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
   let fixture: ComponentFixture<PlusMinusTextInputComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, TranslocoTestingModule,
-        TranslocoLocaleModule.init(),],
+        TranslocoLocaleModule.forRoot(),],
       declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PlusMinusTextInputComponent);

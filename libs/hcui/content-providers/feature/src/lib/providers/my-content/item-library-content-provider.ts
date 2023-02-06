@@ -13,14 +13,14 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import {
   ItemLibrarySearchAdapter,
   ItemLibrarySearchService,
-} from '@hcworkspace/hcui/content-providers/my-content/data-access';
+} from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class ItemLibraryContentProvider implements ContentProvider {
-  providerKey = 'item-library';
+  providerKey = Catalog.ItemLibrary;
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(
@@ -50,7 +50,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
               columnDefinitions: this.getGridColumns(
                 featureFlags.TruEst_UKLicense,
                 featureFlags.TruEst_SwissLicense,
-                selectedEstimate?.industry,
+                selectedEstimate?.industry
               ),
             },
           },

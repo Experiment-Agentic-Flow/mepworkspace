@@ -1,19 +1,24 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
   BomConfig,
   SxuiProcurementProjectsDataAccessModule,
   ProcurementProjectsService,
+  DistributorIntegrationConfig,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   SxuiProcurementProjectsFeatureModule,
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
+import {
+  SxuiManageContractorsFeatureModule,
+  StateService as ManageContractorsFeatureStateServiceInterface,
+} from '@hcworkspace/sxui/manage-contractors/feature';
+
 import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature';
 import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
@@ -60,8 +65,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { DataPersistence } from '@nrwl/angular';
-
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -70,6 +73,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
+import { distributorIntegrationConfig } from './module-configs/distributor-integration.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -101,6 +105,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
+import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -153,6 +159,10 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
       provide: BomConfig,
       useValue: bomConfig,
     },
+    {
+      provide: DistributorIntegrationConfig,
+      useValue: distributorIntegrationConfig,
+    },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersDataAccessStateServiceInterface,
@@ -166,11 +176,14 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
+    {
+      provide: ManageContractorsFeatureStateServiceInterface,
+      useExisting: ManageContractorsStateService,
+    },
   ],
   imports: [
     BrowserModule,
     CommonModule,
-    FlexLayoutModule,
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
@@ -183,7 +196,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseFeatureModule,
@@ -192,7 +205,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
@@ -208,6 +221,8 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SxuiManageContractorsFeatureModule,
+    SxuiManageContractorsDataAccessModule
   ],
 
   bootstrap: [AppComponent],

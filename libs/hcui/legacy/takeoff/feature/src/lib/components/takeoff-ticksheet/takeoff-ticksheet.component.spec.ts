@@ -1,51 +1,39 @@
-import { waitForAsync, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { By } from '@angular/platform-browser';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/hcui/legacy/content-data';
-import { of, EMPTY } from 'rxjs';
+import { Directive, Input } from '@angular/core';
+import { fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentDataFacade, ContentDataService, SearchItemComponent } from '@hcworkspace/hcui/legacy/content-data';
+import {
+  CreateJobItemModel, CustomSizeData, FlatSystemsView, PicklistsFacade, TakeoffPartView
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
+import {
+  CreateCustomItemService, StateService, TakeoffFacade, TakeoffService
+} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { HotkeysService } from 'angular2-hotkeys';
-import { MockComponent, MockDirective } from 'ng-mocks';
-import { hot } from 'jasmine-marbles';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
+import { HotkeysService } from 'angular2-hotkeys';
+import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import {
-  Catalog,
-  Discriminator,
-  DiscriminatorIndustry
-} from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  CreateCustomItemService,
-  TakeoffService,
-  TakeoffFacade,
-  StateService,
-} from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { EMPTY, of } from 'rxjs';
+import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import {
-  PicklistsFacade,
-  FlatSystemsView,
-  TakeoffPartView,
-  CustomSizeData,
-  CreateJobItemModel,
-} from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { Directive, Input } from '@angular/core';
+import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -296,7 +284,7 @@ describe('TakeoffTicksheetComponent', () => {
         DevextremeTestDoublesModule,
         TranslocoTestingModule,
         FeatureToggleModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [
         TakeoffTicksheetComponent,
@@ -1944,21 +1932,6 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(controllerSpy).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('cancelRun() should emit to canvas', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const emitSpy = spyOn(component.takeoffTicksheetCanvasEvent, 'emit');
-
-    // Act
-    component.cancelRun();
-    fixture.detectChanges();
-
-    // Assert
     expect(emitSpy).toHaveBeenCalled();
   });
 

@@ -36,10 +36,10 @@ import {
   WbsHierarchy,
   WbsType,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, Subject, throwError } from 'rxjs';
-import { catchError, takeUntil } from 'rxjs/operators';
+import { catchError, take, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 //TODO: Import should start with @hcworkspace/ecui/
@@ -47,7 +47,6 @@ import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-librar
 import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-//import * as fc from '../../../../../../../ui-common/src/lib/components/filters/filter-conditions/filter-conditions';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
@@ -56,13 +55,9 @@ import {
   ChipSelection,
   CostCenterErrorCodes,
 } from 'libs/ecui/ui-common/src/lib/components/chip/chip.component';
-import { IconButtonComponent } from 'libs/ecui/ui-common/src/lib/components/buttons/icon-button/icon-button.component';
 import { nameof, FileHelper } from '@hcworkspace/ecui/utils-common';
 import {
-  BaseModalData,
   BreadcrumbItem,
-  BsSimpleModalComponent,
-  ConfirmModalData,
   FilterCondition,
   FilterConditionTypes,
   NoneCondition,
@@ -74,26 +69,27 @@ import {
   TrackableChangeUpdate,
   BsComponentModalComponent,
   DropdownItem,
+  ImportOptions,
+  ImportPopupComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
   UserAppDataViewModel,
   UserDataModelValue,
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
-import { EstimateFieldInfoTemplates } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates';
-import {
-  ImportOptions,
-  ImportPopupComponent,
-} from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
-import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
-import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
-import { StateService } from '../../application-services/state.service';
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
+import { KeyQuantityTypeService, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeService, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
+
+import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
+import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
+import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -114,6 +110,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild('costLibraryItemsImportModal') costLibraryItemsImportModal: BsComponentModalComponent;
   @ViewChild('costLibraryItemsImportPopup') costLibraryItemsImportPopup: ImportPopupComponent;
   @ViewChild('mergeModal') mergeModal: BsComponentModalComponent;
+  @ViewChild(AssembliesContainerComponent) assembliesContainerComponent: AssembliesContainerComponent;
   @Input() id: string;
 
   library: LibraryDataVM;
@@ -145,7 +142,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   addAssembly = false;
   userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   hideItems: boolean;
-  assemblies: AssemblyDto[];
   assemblyToggleItem = new AssemblyToggleItem();
   assemblyData = new Assembly();
   assemblyNameHasError = false;
@@ -258,13 +254,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //private formulaService: FormulaService,
     private chipPanelService: ChipPanelService,
     private translation: TranslocoService,
-    private stateService: StateService,
+    private userAppSettingManager: UserAppSettingManager,
     private assemblyService: CostLibraryAssemblyService,
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
     private navigationFacade: NavigationFacade,
     private readonly _snackbarService: SnackbarService,
-    private costLibraryFacade: CostLibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade,
+    private labEqDbsFacade: LabEqDbsFacade,
+    private labEqDataLoader: LabEqDataLoader,
   ) {
     this.library = new LibraryDataVM();
 
@@ -297,27 +295,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.loadLibrary();
     });
 
-    this.stateService.userSettings$.subscribe((userAppDataDto) => {
-      if (userAppDataDto) {
-        this.userAppData.loadFromDto(userAppDataDto);
-      }
-      if (this.costLibraryId) {
-        if (
-          this.userAppData &&
-          this.userAppData.value &&
-          this.userAppData.value.itemsOrAssembliesSelections !== undefined
-        ) {
-          const itemsOrAssemblies = this.userAppData.value.itemsOrAssembliesSelections.find(
-            (i) => i.selectedCostLibraryId === this.costLibraryId
-          );
-          this.itemsOrAssembliesSelections = this.userAppData.value.itemsOrAssembliesSelections;
-          if (itemsOrAssemblies) {
-            this.itemSelected = itemsOrAssemblies.itemsSelected;
-          }
-        } else {
-          this.itemSelected = true;
-        }
-      }
+    this.userAppSettingManager
+    .getSettings()
+    .pipe(take(1))
+    .subscribe((userDataModelValue) => {
+      this.itemsOrAssembliesSelections = userDataModelValue?.itemsOrAssembliesSelections;
+      const itemsOrAssemblies = userDataModelValue?.itemsOrAssembliesSelections?.find(
+        (i) => i.selectedCostLibraryId === this.costLibraryId );
+      if (itemsOrAssemblies) {
+        this.itemSelected = itemsOrAssemblies.itemsSelected;
+      } 
     });
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
@@ -347,6 +334,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
+      labEqData: this.labEqDataLoader.loadAll()   
     })
       .pipe(
         catchError((error) => {
@@ -371,12 +359,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           units,
           formulas,
           assemblies,
+          labEqData,
         }) => {
-          const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
-          const labEqDbs: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
-          const laborDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Labor).map(db => db.id);
-          const equipmentDatabaseIds = labEqDbs.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
-          const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
+          const labEqDatabases = labEqData.databases;
+          //const labEqTrades = labEqData.trades;
+          const labEqCrews = labEqData.crews;
+          const labEqRateTables = labEqData.rateTables;
+          //const labEqRateTableMembers = labEqData.rateTableMembers;
+          const laborDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Labor).map(db => db.id);
+          const equipmentDatabaseIds = labEqDatabases.filter(db => db.type === LabEqType.Equipment).map(db => db.id);
           const laborRateTables = labEqRateTables.filter(rt => laborDatabaseIds.includes(rt.databaseId));
           const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabaseIds.includes(rt.databaseId));
 
@@ -401,7 +392,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             systemWbses,
             costTypes,
             keyQuantityTypes,
-            labEqDbs,
+            labEqDatabases,
             labEqCrews,
             laborRateTables,
             equipmentRateTables,
@@ -410,12 +401,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           );
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
-          this.assemblies = assemblies;
+
+          if(this.assembliesContainerComponent) {
+            this.assembliesContainerComponent.init(assemblies);
+          }
 
           if (this.itemsContainerComponent) {
             this.itemsContainerComponent.libraryLoaded(this.library);
           }
           this._chipWbsHierarchies = undefined;
+          this._chipCostCenters = undefined;
           this.busy = false;
 
           const wbsTypesForImport: WbsTypeVM[] = [];
@@ -1460,19 +1455,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.itemsOrAssembliesSelections && this.itemsOrAssembliesSelections.length > 0) {
       selection = this.itemsOrAssembliesSelections.find((i) => i.selectedCostLibraryId === this.costLibraryId);
     }
-    if (!this.userAppData.value) {
-      this.userAppData.value = {} as any;
-    }
-
+    
     if (selection) {
       this.itemsOrAssembliesSelections.remove(selection);
     }
+
     this.itemsOrAssembliesSelection.itemsSelected = this.itemSelected;
     this.itemsOrAssembliesSelection.selectedCostLibraryId = this.costLibraryId;
     this.itemsOrAssembliesSelections.push(this.itemsOrAssembliesSelection);
 
-    this.userAppData.value.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
-    this.stateService.saveUserSettings(this.userAppData.toDto());
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.itemsOrAssembliesSelections = this.itemsOrAssembliesSelections;
+    this.userAppSettingManager.setSettingByKeys(userDataModelValue.itemsOrAssembliesSelections, FieldPath.nameof<UserDataModelValue>("itemsOrAssembliesSelections"));
   }
 
   onKeyUpRadioButtonSelection(event: KeyboardEvent, type: string) {
@@ -1550,7 +1544,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   reloadItems() {
     this._chipWbsHierarchies = undefined;
-    this.itemsContainerComponent.collapseRow();
+    this._chipCostCenters = undefined;
+    this.itemsContainerComponent?.collapseRow();
     setTimeout(() => {
       this.loadLibrary();
     }, 500);
@@ -1587,8 +1582,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return {
       width: width + 'px',
       left: 'calc(50% - ' + width / 2 + 'px)',
-      height: height + 'px',
-      top: 'calc(50% - ' + height / 2 + 'px)',
+      height: 'auto',
+      top: 'calc(50% - ' + 360 + 'px)'
     };
   }
 

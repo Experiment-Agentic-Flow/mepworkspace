@@ -11,15 +11,15 @@ describe(FilterConditionComponent.name, () => {
     let component: FilterConditionComponent;
     let fixture: ComponentFixture<FilterConditionComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-          imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+          imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
           declarations: [
             FilterConditionComponent
           ]
         })
         .compileComponents();
-      }));
+      });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(FilterConditionComponent);

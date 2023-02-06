@@ -26,7 +26,7 @@ import { ApplyDiscountComponent } from './components/apply-discount/apply-discou
 import { PricedItemsOrderService } from './services/priced-items-order.service';
 import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
 import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -54,6 +54,7 @@ import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/t
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
+import { SendToProcurementComponent } from './components/send-to-procurement/send-to-procurement.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -61,7 +62,9 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     canDeactivate: [CanDeactivateGuard],
     component: SummaryComponent,
-    resolve: [SummaryResolverService],
+    resolve: {
+      SummaryResolverService,
+    },
   },
   {
     path: 'pricing',
@@ -69,6 +72,17 @@ export const summaryRoutes: Route[] = [
       import('@hcworkspace/shared/content/distributor/pricing/feature').then(
         (m) => m.SharedContentDistributorPricingFeatureModule
       ),
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return [
+            {
+              routeTranslationKey: 'pickSuppliers',
+            },
+          ];
+        },
+      },
+    },
   },
 ];
 @NgModule({
@@ -76,6 +90,7 @@ export const summaryRoutes: Route[] = [
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     FormsModule,
+    ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiCommonModule,
     CommonModule,
@@ -97,7 +112,7 @@ export const summaryRoutes: Route[] = [
     SharedContactsUiModule,
     SharedContactsFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedPlatformProjectsFeatureModule,
@@ -111,6 +126,7 @@ export const summaryRoutes: Route[] = [
     MissingInformationWarningBoxComponent,
     GroupingComponent,
     PriceUpdateInformationBoxComponent,
+    SendToProcurementComponent,
     SendQuoteComponent,
     UniqueQuoteNameValidatorDirective,
     SummaryNewComponent,

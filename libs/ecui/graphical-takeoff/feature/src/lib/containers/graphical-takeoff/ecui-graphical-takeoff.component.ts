@@ -3,7 +3,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -13,6 +12,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-f
 import { take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-common';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -22,7 +22,9 @@ import { BsSimpleModalComponent, BaseModalData } from '@hcworkspace/ecui/ui-comm
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
-  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
+  unlinkDetails: {itemId: string, annotationGroupId: string};
+  selectedAnnotationGroup: AnnotationGroup;
+
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   
@@ -122,6 +124,21 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       modal.init(data);
       modal.show();
+    }
+  }
+
+  onSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
+    if (selectedAnnotationGroup) {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    }
+  }
+
+  onCanvasAnnotationsDeleted({ itemId }) {
+    if (itemId) {
+      let randomGuid = Guid.create().toString();
+      let unlinkItemId = `${itemId}_${randomGuid}`;
+      this.unlinkDetails = { itemId: unlinkItemId,  annotationGroupId: this.selectedAnnotationGroup.id };
+      this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
     }
   }
 }

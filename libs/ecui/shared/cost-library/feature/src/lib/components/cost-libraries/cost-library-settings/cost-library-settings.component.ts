@@ -19,7 +19,7 @@ import {
   CostLibraryNameValidator,
 } from '../createcostlibrary/createcostlibrary.component';
 import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   KeyboardEventKey,
   BsConfirmModalComponent,

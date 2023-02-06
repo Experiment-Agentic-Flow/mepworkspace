@@ -11,7 +11,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/twine-persist';
+import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, take, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
   AutoCompleteCustomEditor,
@@ -49,12 +49,10 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
-import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
 
 import {
   ConditionCriteria,
   ConditionInfo,
-  DataEntryMode,
   DataType,
   DisplayCategory,
   FieldPath,
@@ -72,10 +70,14 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import {
   BsSimpleModalComponent,
+  ChooseBoxComponent,
   FindCommandExecuter,
   FindCommandNames,
   FindState,
+  IsChoosable,
   PanelToolbarItem,
+  TitleBarMode,
+  TitleBarService,
   ViewGroupRow,
 } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
@@ -122,7 +124,6 @@ import {
   WbsHierarchyNotifier,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
@@ -191,9 +192,7 @@ import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
 import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
-import { KeyQuantityTypeDto } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype';
-import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
+import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -203,20 +202,16 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import {
+  LabEqTradeDto,
   LabEqCrewDto,
-  MockLabEqCrewDto,
   LabEqRateTableDto,
-  MockLabEqRateTableDto,
-  MockLabEqDbDto,
   LabEqType,
   LabEqDbDto,
   LabEqRateTableMemberDto,
-  MockLabEqRateTableMemberDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
-import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
-import { ChooseCrewComponent } from '../../../../../../labor-equip-databases/feature/src/lib/components/choose-crew/choose-crew.component';
+import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -409,7 +404,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   takeoffQuantityResultKey = "takeoffQuantityResult";
   variableKey = "variable";
-  variablesLink: CanvasLink;
+  unlinkKey = 'unlink';
+  variablesLinks: { [variableName: string]: CanvasLink };
   linkVariablePending: boolean;
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
@@ -472,12 +468,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly keyQuantityTypeService: KeyQuantityTypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
+    //private labEqDbsFacade: LabEqDbsFacade,
+    private labEqDataLoader: LabEqDataLoader,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
     private wbsHierarchyNotifier: WbsHierarchyNotifier,
     private wbsItemNotifier: WbsItemNotifier,
     private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
+    private titleBarService: TitleBarService,    
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     public readonly clipboard: SpreadsheetClipboard,
@@ -625,6 +624,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
+      this.viewInfoLoader,
       this.modalAdapters,
       this.itemService,
       this.costTypeService,
@@ -1081,7 +1081,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {
       if (estimates && estimates.length > 0 && this.estimate && this.estimate.projectId) {
         const projectEstimates = estimates.filter((item) => item.projectId === this.estimate.projectId);
+        /*
         this.sharedEstimateService.setMepEstimates(projectEstimates);
+        */
+        if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+          this.titleBarService.setAllTitleBarItems(projectEstimates);
+      }
+    });
+
+    this.titleBarService.selectedId$.subscribe((id) => {
+      if (id) {
+        if (this.sidePanel && this.sidePanel.isVisible) {
+          this.selectedEstimateLoading = true;
+          this.onCloseSidePanel();
+        }
+        this.getEstimateData();
       }
     });
 
@@ -1114,6 +1128,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           }
 
           this.onAddOrSubtract(value.resultValue, value.subtract);
+        }
+
+        if (change.key === this.unlinkKey) {
+          this.unLinkAnnotationToVariable(change);
         }
       }
     });
@@ -1148,7 +1166,41 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private selectedEstimateLoading = false;
 
+  public unLinkAnnotationToVariable(change: { key: string; value: any }) {
+    const value = JSON.parse(change.value.value);
+    const unlinkTakeoffId: string = value.unlinkItemId.split('_', 2)[0];
+    const deletedAnnotationGroupId = value.deletedAnnotationGroupId;
+    let oldCanvasLink: CanvasLink;
+    let oldValue: string;
+
+    this.estimate.estimateItems.forEach((estimateItem) => {
+      if (estimateItem.takeoffId === unlinkTakeoffId) {
+        if (Object.keys(estimateItem.canvasLinks).length >= 1) {
+          Object.keys(estimateItem.canvasLinks).forEach((key) => {
+            oldCanvasLink = new CanvasLink();
+            oldCanvasLink = estimateItem.canvasLinks[key];
+
+            if (oldCanvasLink.annotationId === deletedAnnotationGroupId) {
+              oldValue = JSON.stringify({ [oldCanvasLink.variableName]: oldCanvasLink });
+
+              let newCanvasLink = new CanvasLink();
+              newCanvasLink.annotationId = null;
+              newCanvasLink.drawingId = null;
+              newCanvasLink.variableId = oldCanvasLink.variableId;
+              newCanvasLink.variableName = oldCanvasLink.variableName;
+
+              this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue, true);
+            }
+          });
+        }
+      }
+    });
+  }
+
   resetForEstimate() {
+    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+      this.titleBarService.setTitleBarItem(undefined);    
+
     this.sharedEstimateService.setEstimate(undefined);
     this.transition.setCostTypes(undefined);
     this.transition.setKeyQuantityTypes(undefined);
@@ -1190,7 +1242,67 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.gotEstimate(eid);
   }
 
+ /*
+  loadLabEq() {
+
+      forkJoin([
+        this.labEqDatabaseService.getRateTableDbs(),
+        this.labEqTradeService.getAllTrades(),
+        this.labEqCrewService.getAllCrews(),
+        this.labEqRateTableService.getAllRateTables(),
+        this.labEqRateTableService.getAllRateTableMembers(),
+      ]).subscribe(([
+        labEqDatabases, 
+        labEqTrades, 
+        labEqCrews, 
+        labEqRateTables, 
+        labEqRateTableMembers
+      ]) => {
+        this.loadLabEqIntoEstimate(
+          labEqDatabases, 
+          labEqTrades, 
+          labEqCrews, 
+          labEqRateTables,
+          labEqRateTableMembers);
+      },
+      error => {
+        console.log(JSON.stringify(error));
+      });
+  }
+*/
+
+  loadLabEqIntoEstimate(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqRateTables: LabEqRateTableDto[], labEqRateTableMembers: LabEqRateTableMemberDto[]) {
+    this.customAutoCompleteEditor.setCrews(labEqCrews);
+
+    const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
+    const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+    const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
+    const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
+
+    this.customAutoCompleteEditor.setLaborDatabases(laborDatabases);
+    this.customAutoCompleteEditor.setLaborRateTables(laborRateTables);
+    this.customAutoCompleteEditor.setEquipmentDatabases(equipmentDatabases);
+    this.customAutoCompleteEditor.setEquipmentRateTables(equipmentRateTables);
+
+    this.estimate.labEqTrades.load(labEqTrades);
+    this.estimate.labEqCrews.load(labEqCrews);
+    this.estimate.labEqDatabases.load(labEqDatabases); 
+    this.estimate.labEqLaborRateTables.load(laborRateTables);
+    this.estimate.labEqEquipmentRateTables.load(equipmentRateTables);
+    this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
+
+    if (this.chooseCrewComponent) {
+      this.chooseCrewComponent.loadData(
+        laborDatabases, 
+        labEqTrades, 
+        labEqCrews, 
+        laborRateTables, 
+        labEqRateTableMembers);
+    }
+  }
+
   gotEstimate(estimateId: string) {
+    //this.labEqDbsFacade.loadAllLabEqDbs();    
     // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
     forkJoin([
       this.costTypeService.getAllCostTypes(),
@@ -1202,22 +1314,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       // this.estimateItemsService.getById(estimateId), /*** Construct Estimate Item Service***/
       this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
+      this.labEqDataLoader.loadAll()
     ])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
-        // TODO: pass this in from a service call in the forkjoin
-        const labEqCrews: LabEqCrewDto[] = MockLabEqCrewDto.getMockCrews();
-        const labEqDatabases: LabEqDbDto[] = MockLabEqDbDto.getMockDbs();
-        const labEqRateTables: LabEqRateTableDto[] = MockLabEqRateTableDto.getMockRateTables();
-        const labEqRateTableMembers: LabEqRateTableMemberDto[] = MockLabEqRateTableMemberDto.getMockRateTableMembers();
-
+      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et, le]) => {
         // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, labEqDatabases, labEqCrews, labEqRateTables, labEqRateTableMembers, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et, le);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1259,33 +1365,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
-    labEqDatabases: LabEqDbDto[],
-    labEqCrews: LabEqCrewDto[],
-    labEqRateTables: LabEqRateTableDto[],
-    labEqRateTableMembers: LabEqRateTableMemberDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
     mepEstDto: MEPEstimateDto,
     takeoffServiceResults: any,
-    totalsPageItemDtos: TotalsPageItemDto[]
+    totalsPageItemDtos: TotalsPageItemDto[],
+    labEqAllData: LabEqAllData
   ) {
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
     
-    this.customAutoCompleteEditor.setCrews(labEqCrews);
-
-    const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
-    const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
-    const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
-    const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
-
-    this.customAutoCompleteEditor.setLaborDatabases(laborDatabases);
-    this.customAutoCompleteEditor.setLaborRateTables(laborRateTables);
-    this.customAutoCompleteEditor.setEquipmentDatabases(equipmentDatabases);
-    this.customAutoCompleteEditor.setEquipmentRateTables(equipmentRateTables);
-
-
     this.keyQuantityTypes = keyQuantityTypeDtos
       .filter((dto) => !dto.isDeleted)
       .map((dto) => KeyQuantityType.fromDto(dto));
@@ -1308,6 +1398,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate = new Estimate(this.mepEst.id, this.mepEst.name);
 
+    //this.loadLabEq();
+    this.loadLabEqIntoEstimate(labEqAllData.databases, labEqAllData.trades, labEqAllData.crews, labEqAllData.rateTables, labEqAllData.rateTableMembers);
+
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
     this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
@@ -1316,6 +1409,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimateStatusBar.costTypes = costTypes;
 
     this.sharedEstimateService.setEstimate(this.estimate);
+    this.titleBarService.titleBarMode = TitleBarMode.Estimate;
+    this.titleBarService.setTitleBarItem(this.estimate);
     this.transition.setEstimates(this.estimate, this.mepEst);
     this.wbsChooser.estimate = this.estimate;
 
@@ -1324,12 +1419,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     this.estimate.units = this.unitByCodeRepository;
-
-    this.estimate.labEqCrews.load(labEqCrews);
-    this.estimate.labEqDatabases.load(labEqDatabases); 
-    this.estimate.labEqLaborRateTables.load(laborRateTables);
-    this.estimate.labEqEquipmentRateTables.load(equipmentRateTables);
-    this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
 
     this.transition.setCostTypes(costTypes);
     this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
@@ -1686,6 +1775,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
+    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+      this.titleBarService.clear();
+
     this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
 
@@ -2302,6 +2394,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const view = this.viewState.getViewInfo();
 
     let pinned = {type: view.type, name: view.name};
+    let pinnedViews = [];
 
     switch (op) {
       case ViewInfoOperations.Save:
@@ -2312,19 +2405,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
       case MoreKeys.Pin:
         if (this.userAppData.value.settings.Views.PinnedViews) {
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned);
-        } else {
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey] = [];
-          this.userAppData[this.value][this.settings][this.settingsSection][this.settingsKey].push(pinned)
-        }
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+        } 
+         pinnedViews.push(pinned);
+         this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       case MoreKeys.UnPin:
         if (this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
           let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type);
-          this.userAppData.value.settings.Views.PinnedViews.remove(pinnedView);
+          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+          pinnedViews.remove(pinnedView);
         }
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+        this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       default:
         this.viewPopup.init(op, view, this.views);
@@ -2799,6 +2891,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   updateEstimate(data: { fieldName: string; oldValue: any }) {
     if (data.fieldName === "name") {
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
+        this.titleBarService.updateTitleBarItemName(this.estimate.id, this.estimate.name);    
+
       this.mepEst.name = this.estimate.name;
       this.sharedEstimateService.updateEstimateName(this.mepEst.id, this.mepEst.name);
       this.transition.updateEstimate();
@@ -3055,10 +3150,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.takeoffCalculator.takeoffCalculatorState.result.unit,
           this.takeoffCalculator.takeoffCalculatorState.result.value
         );
-        this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
-          pass.values.push(new PassValue(value.name, value.unit, value.value));
-        });
-
+        if (this.takeoffCalculator.takeoffCalculatorState.values) {
+          this.takeoffCalculator.takeoffCalculatorState.values.forEach((value) => {
+            pass.values.push(new PassValue(value.name, value.unit, value.value));
+          });
+        }
+        
         trackableChangeUpdate.fromValues["pass"] = pass;
 
         this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
@@ -3172,7 +3269,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const chooseBoxData = this.wbsChooser.getChooseBoxData(item, fieldName, value);
 
       //initialize the choose box
-      this.chooseBox.initialize(chooseBoxData, true);
+      if (this.chooseBox && this.chooseBox.initialize)
+        this.chooseBox.initialize(chooseBoxData, true);
+
       this.chooseModal.show();
     }
   }
@@ -3282,10 +3381,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  assignChosenCrew() {
-    // TODO: save changes
-    const crew = this.chooseCrewComponent.state.selectedCrew;
-    const rate = this.chooseCrewComponent.state.compositeRate;
+  assignChosenCrew(event: ChooseCrewResult) {
     const cellIndexes = this.viewState.getSelectedCellIndexes();
     const selectedCellIndex = cellIndexes[0];
     const row = this.viewState.getRowAtIndex(selectedCellIndex.rowIndex);
@@ -3301,23 +3397,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     // update the crew and rate and recalc
-    if (crew) {
-      cit.costItem.code = crew.code;
+    if (event.crewCode) {
+      cit.costItem.code = event.crewCode;
 
       // update the labor rate and recalc
       const rateFieldName = EstimateItem.composeCostItemFieldName(cit.costItem, FieldPath.nameof<CostItem>("rate"));
       const oldValue = cit.costItem.rate;
-      const newValue = rate;
-      cit.costItem.rate = rate;
+      const newValue = event.rate;
+      cit.costItem.rate = newValue;
       estItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
     } else {
       //blank out the crew code, but leave the existing rate
       cit.costItem.code = "";
     }
 
-    // TODO: update the labor database
-    // TODO: update the labor ratetable
-    // TODO: update the labor ratetablecolumn
+    cit.costItem.labEqDatabaseId = event.databaseId;
+    cit.costItem.labEqRateTableName = event.rateTableName;
+    cit.costItem.labEqRateTableColumnName = event.rateTableColumnName;
 
     // create history and save changes
     const calculateTotalsPage = this.estimateItemCommandExecuter.processChangedEstimateItem(
@@ -3339,22 +3435,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
     const estItem = row.dataItem as EstimateItem;
-    const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
-    const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
-    const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
-    const isLaborCrewField = (isCostCodeField || isCostCodeByNameField) && cit.costType.costCategory === CostCategory.Labor;
+    
+    if (row && columnInfo && estItem) {
+      const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
+      const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
 
-    if (row &&
-        columnInfo &&
-        ! isLaborCrewField &&
-        this.isChoosable &&
-        this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser)
-    {
-      this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
-    } else if (isLaborCrewField) {
-      this.chooseCrewComponent.state.init(cit.costItem.code); //TODO: add the three other labeq parameters to state.init()
-      this.chooseCrewComponent.showSelectedValues();
-      this.chooseCrewDialog.show();
+      if ( ! (isCostCodeField || isCostCodeByNameField)) {
+        if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
+          this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
+        }
+      } else {
+        const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
+        const isLaborCrewField = cit && cit.costType.costCategory === CostCategory.Labor;
+
+        if (isLaborCrewField) {
+          if (this.chooseCrewComponent && this.chooseCrewComponent.select) {
+            this.chooseCrewComponent.select(cit.costItem.code, cit.costItem.labEqDatabaseId, cit.costItem.labEqRateTableName, cit.costItem.labEqRateTableColumnName);
+          }
+          this.chooseCrewDialog.show();
+        }
+      }
     }
   }
 
@@ -3660,7 +3760,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onLinkingAnnotationToVariable(value: any) {
     let oldValue: string;
-    let newValue: string;
     let oldCanvasLink: CanvasLink;
     let newCanvasLink: CanvasLink;
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
@@ -3689,28 +3788,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       newCanvasLink.variableId = newChange.variable.id;
       newCanvasLink.variableName = newChange.variable.name;
 
-      newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
+      if (newCanvasLink.annotationId === null) {
+        //TODO: Redux
+        this.estimateItemsService.canUnlinkAnnotation(this.estimate.id, oldCanvasLink.annotationId).subscribe((canUnlink: boolean) => {
+          if (canUnlink) {
+            this.stateService.unlinkTakeoffs([{ takeoffId: estimateItem.takeoffId, groupId: oldCanvasLink.annotationId }]);
+          }
 
-      let trackableChangeUpdate = new TrackableChangeUpdate(
-        estimateItem.id,
-        estimateItem.id,
-        EstimateItem.typeId,
-        EstimateItem.nameof('canvasLinks'),
-        oldValue,
-        newValue
-      );
-      trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
-
-      if (trackableChangeUpdate.fromValues.canvasLinks == null) {
-        trackableChangeUpdate.fromValues = {};
+          this.updateSelectedItem(newCanvasLink, estimateItem, oldValue);
+        });
+      } else {
+        this.updateSelectedItem(newCanvasLink, estimateItem, oldValue);
       }
-
-      this.variablesLink = newCanvasLink;
-
-      const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
-      estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
-      
-      this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
 
       if (estimateItem.takeoffId !== changedValue.takeoffId) {
         let trackableChangeUpdate = new TrackableChangeUpdate(
@@ -3729,10 +3818,44 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItem.setFieldValue(EstimateItem.nameof('takeoffId'), changedValue.takeoffId);
       }
 
-      this.estimateItemFacade.selectEstimateItem(estimateItem);
-
-      this.sendMessage('estimateItemSelected', estimateItem);
     }
+  }
+
+  private updateSelectedItem(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string) {
+    this.updateCanvasLinks(newCanvasLink, estimateItem, oldValue);
+
+    this.estimateItemFacade.selectEstimateItem(estimateItem);
+
+    this.sendMessage('estimateItemSelected', estimateItem);
+  }
+
+  private updateCanvasLinks(newCanvasLink: CanvasLink, estimateItem: EstimateItem, oldValue: string, isLinkedAnnotationDeleted: boolean = false) {
+    let newValue = JSON.stringify({ [newCanvasLink.variableName]: newCanvasLink });
+
+    let trackableChangeUpdate = new TrackableChangeUpdate(
+      estimateItem.id,
+      estimateItem.id,
+      EstimateItem.typeId,
+      EstimateItem.nameof('canvasLinks'),
+      oldValue,
+      newValue
+    );
+    trackableChangeUpdate.changeMethod = ChangeMethod.CanvasLink;
+
+    if (trackableChangeUpdate.fromValues.canvasLinks == null) {
+      trackableChangeUpdate.fromValues = {};
+    }
+
+    if (isLinkedAnnotationDeleted) {
+      this.variablesLinks = {...this.variablesLinks, ...{ [newCanvasLink.variableName]: newCanvasLink }};
+    } else {
+      this.variablesLinks = { [newCanvasLink.variableName]: newCanvasLink };
+    }
+
+    const value = { ...estimateItem.canvasLinks, [newCanvasLink.variableName]: newCanvasLink };
+    estimateItem.setFieldValue(EstimateItem.nameof('canvasLinks'), value);
+
+    this.estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
   }
 
   sendMessage(event: string, data?: any){

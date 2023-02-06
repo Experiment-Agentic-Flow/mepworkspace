@@ -30,9 +30,9 @@ import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { DefaultTwineViews } from "../../../views/DefaultTwineViews";
 import { TotalsPageItemDto } from "../../../data/totalspageitemdto";
 import { CostType } from "../../../data/CostType";
-import { Formula } from "@hcworkspace/ecui/twine-persist";
+import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { EstimatingEntity } from "../../../data/TwineRec";
 
 //=DVR===================
@@ -254,7 +254,9 @@ export class Transition {
 
         if (this._estimate) {
             this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
-            this._estimate.formulaRepository = new RepositoryById<Formula>();
+            if ( ! this._estimate.formulaRepository)
+              this._estimate.formulaRepository = new RepositoryById<Formula>();
+              
             if (this.formulaRepository) {
                 this.formulaRepository.getFormulas().subscribe(formulas => {
                     this._estimate.formulaRepository.load(formulas);

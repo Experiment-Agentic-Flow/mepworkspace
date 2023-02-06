@@ -2,11 +2,12 @@ import { Injectable } from "@angular/core";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
-import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 //import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
-import { UserAppDataViewModel, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
+import { UserAppDataViewModel, UserDataModelValue, UserAppSettingManager} from "@hcworkspace/ecui/shared/components";
 import { StateService } from "../../../application-services/state.service";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
 
@@ -29,12 +30,16 @@ export class ViewInfoLoader {
     readonly settingsSection = "Views";
     readonly settingsKey = "UserViews";
     readonly defaultViewKey = "DefaultView";
+    readonly pinnedViews = "PinnedViews";
+    readonly repriceEstimateItemsSelections = "repriceEstimateItemsSelections";
+
     public projectViewService: ProjectViewService;
     // can set a new method here tpo do fixup on lad
     public upgradeOnLoad = (vi: ViewInfo) => { /* do nothing*/ };
 
     constructor(
         private translation: TranslocoService,
+        private userAppSettingManager: UserAppSettingManager,
         private stateService: StateService) {
         // userAppData is loaded by TwineEstimateModule as a resolver for :estimateId, so it's ready even before the first estimate
         this.stateService.userSettings$.subscribe(userAppDataDto => {
@@ -331,15 +336,17 @@ export class ViewInfoLoader {
         this.setUserSetting(this.settingsSection, this.settingsKey, this.userViews);
     }
 
-    private setUserSetting(section: string, key: string, value: any) {
-        // Don't do below here or data corruption may happen!
-        // this.applicationSettingsFacade.userAppData$.subscribe
-        if (!this.userAppData.value.settings[section]) {
-            this.userAppData.value.settings[section] = {};
-        }
+    savePinnedViews(value: any[]) {
+        this.setUserSetting(this.settingsSection, this.pinnedViews, value);
+    }
 
-        this.userAppData.value.settings[section][key] = value;
-        this.stateService.saveUserSettings(this.userAppData.toDto());
+    saveRepriceEstimateItemsSelections(value: any[]) {
+        this.setUserSetting(this.settingsSection, this.repriceEstimateItemsSelections, value);
+    }
+
+    private setUserSetting(section: string, key: string, value: any) {
+        this.userAppSettingManager.setSettingByKeys(value, FieldPath.nameof<UserDataModelValue>("settings")+'.'+ section +'.'+ key);
+
     }
 
     /*private saveCompanyViews() {

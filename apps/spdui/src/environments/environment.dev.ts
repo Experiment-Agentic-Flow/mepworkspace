@@ -1,0 +1,23 @@
+import { IEnvironment } from './ienvironment';
+
+export const environment: IEnvironment = {
+  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
+  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  clientIdQ: '&client_id=',
+  connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
+  extendedProjectsURI: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
+  loggerURI: '',
+  productId: '4ecf2337-31e7-4461-b76e-75030032c312',
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  licenseFeatures: [null],
+  production: false,
+  redirectUrl: 'https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/login',
+  showToasts: true,
+  tpaasUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
+  type: 'dev',
+  features: {
+    showBreadcrumbs: false,
+  }
+};

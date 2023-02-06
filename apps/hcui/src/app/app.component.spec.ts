@@ -1,9 +1,7 @@
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
@@ -70,6 +68,8 @@ describe('AppComponent', () => {
 
     const licenseFacadeStub = <LicenseFacade>{
       featureDevBreadcrumbs$: of(false),
+      featureFlagData$: of(),
+      license$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -77,9 +77,8 @@ describe('AppComponent', () => {
         RouterTestingModule,
         HttpClientModule,
         FeatureToggleModule,
-        FlexLayoutModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [LayoutComponent],
       providers: [

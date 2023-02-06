@@ -21,8 +21,8 @@ import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem";
-import { Formula } from '@hcworkspace/ecui/twine-persist';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 // tslint:disable: member-ordering
 
@@ -79,8 +79,10 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public keyQuantityTypes: RepositoryById<KeyQuantityType>;
     public units: RepositoryByKey<UnitWithCode>;
     public totalsPageItems: RepositoryById<TotalsPageItem>;
-    public labEqCrews: RepositoryByKeys<LabEqCrew>;
-    public labEqFleets: RepositoryByKeys<LabEqCrew>;
+    public labEqTrades: RepositoryByKeys<LabEqTradeOrPiece>;
+    public labEqPieces: RepositoryByKeys<LabEqTradeOrPiece>;
+    public labEqCrews: RepositoryByKeys<LabEqCrewOrFleet>;
+    public labEqFleets: RepositoryByKeys<LabEqCrewOrFleet>;
     public labEqLaborRateTables: RepositoryByKeys<LabEqRateTable>;
     public labEqEquipmentRateTables: RepositoryByKeys<LabEqRateTable>;
     public labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>;
@@ -182,18 +184,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._mapRepositories = new Map<string, RepositoryById<{ id: string }>>();
 
         this.estimateItems = new RepositoryById<EstimateItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeEstimateItem(entity));
-        this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity), undefined);
-        this.wbsHierarchies = new RepositoryById<WbsHierarchy>(undefined, undefined);
+        this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity));
+        this.wbsHierarchies = new RepositoryById<WbsHierarchy>();
 
         this.wbsItems = new RepositoryById<WbsItem>(entity => this.addWbsItem(this, entity), entity => this.removeWbsItem(entity));
-        this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity), undefined);
-        this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity), undefined);
-        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>(undefined, undefined);
+        this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity));
+        this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity));
+        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>();
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
         
-        let crewCompoundKey = [FieldPath.nameof<LabEqCrew>("databaseId"), FieldPath.nameof<LabEqCrew>("code")];
-        this.labEqCrews = new RepositoryByKeys<LabEqCrew>(crewCompoundKey);
-        this.labEqFleets = new RepositoryByKeys<LabEqCrew>(crewCompoundKey);
+        let tradeCompoundKey = [FieldPath.nameof<LabEqTradeOrPiece>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
+        this.labEqTrades = new RepositoryByKeys<LabEqTradeOrPiece>(tradeCompoundKey);
+        this.labEqPieces = new RepositoryByKeys<LabEqTradeOrPiece>(tradeCompoundKey);
+
+        let crewCompoundKey = [FieldPath.nameof<LabEqCrewOrFleet>("databaseId"), FieldPath.nameof<LabEqCrewOrFleet>("code")];
+        this.labEqCrews = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
+        this.labEqFleets = new RepositoryByKeys<LabEqCrewOrFleet>(crewCompoundKey);
 
         let rtCompoundKey = [FieldPath.nameof<LabEqRateTable>("databaseId"), FieldPath.nameof<LabEqRateTable>("name")];
         this.labEqLaborRateTables = new RepositoryByKeys<LabEqRateTable>(rtCompoundKey);
@@ -202,9 +208,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         let rtmCompoundKey = [FieldPath.nameof<LabEqRateTableMember>("rateTableId"), FieldPath.nameof<LabEqRateTableMember>("tradeId")];
         this.labEqRateTableMembers = new RepositoryByKeys<LabEqRateTableMember>(rtmCompoundKey);
 
-        this.labEqDatabases = new RepositoryById<LabEqDatabase>(undefined, undefined);
+        this.labEqDatabases = new RepositoryById<LabEqDatabase>();
 
-        this.totalsPageItems = new RepositoryById<TotalsPageItem>(undefined, undefined);
+        this.totalsPageItems = new RepositoryById<TotalsPageItem>();
+
+        this.formulaRepository = new RepositoryById<Formula>();
 
         this._mapRepositories.set(EstimateItem.typeId, this.estimateItems);
         this._mapRepositories.set(TypeId.WbsType, this.wbsTypes);
@@ -1161,14 +1169,14 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 }
 
 
-export interface LabEqTrade {
+export interface LabEqTradeOrPiece {
   id: string;
   databaseId: string;
   code: string;
   name: string; 
 }
 
-export interface LabEqCrew {
+export interface LabEqCrewOrFleet {
   id: string;
   databaseId: string;
   code: string;
@@ -1194,7 +1202,7 @@ export interface LabEqRateTableMember {
   id: string;
   rateTableId: string;
   tradeId: string;
-  baseRates: {
+  memberBaseRates: {
     totalRate: number;
   }[];
 }

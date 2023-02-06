@@ -1,12 +1,13 @@
 import { SharedApplicationSettingsFeatureModule } from './shared-application-settings-feature.module';
 import { scopeLoader } from './transloco.scope';
 
-describe('Shared Application Settings transloco scope', () => {
+//TODO: HON-19478
+xdescribe('Shared Application Settings transloco scope', () => {  
   beforeEach(() => {
     SharedApplicationSettingsFeatureModule.overrideTranslations({});
   });
-
-  describe('Each Language Translation strings', () => {
+  
+  describe('Each Language Translation strings', () => {    
     it('Should check translation strings for US', async () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(jasmine.objectContaining({

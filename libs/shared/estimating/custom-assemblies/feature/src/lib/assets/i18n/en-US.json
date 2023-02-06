@@ -28,7 +28,9 @@
     "folderMovedFailure": "Folder was not moved. Two top level folders and sibling folders under the same parent folder are not allowed to have the same name.",
     "viewAssemblyInFolder": "Viewing Assemblies in \"{{folder}}\" Folder",
     "duplicateButtonTooltip": "Duplicate Assembly",
-    "duplicateButtonDisabledTooltip": "Select assembly to duplicate"
+    "duplicateButtonDisabledTooltip": "Select assembly to duplicate",
+    "editButtonDisabledTooltip": "Select an assembly to edit",
+    "editButtonTooltip": "Edit an assembly"
   },
   "assemblyDetailsGrid": {
     "itemDescription": "Item Description",
@@ -42,6 +44,12 @@
     "deleteButtonDisabledTooltip": "Select item to delete",
     "successDeleteItem": "Item was deleted from assembly",
     "failureDeleteItem": "Item was not deleted from assembly"
+  },
+  "assembliesBuilder": {
+    "closeDialogTitle": "Leave?",
+    "closeDialogMessage": "Your work will not be saved",
+    "closeDialogLeaveButton": "Yes, Leave",
+    "closeDialogStayButton": "Stay"
   },
   "assembliesContentSearch": {
     "library": "Library",
@@ -86,5 +94,7 @@
     "invalidFolderName": "You entered an invalid name",
     "uniqueFolderNameRequired": "Unique folder name is required"
   },
-  "noDataText": "There are no items to display."
+  "noDataText": "There are no items to display.",
+  "deleteConfirmButtonText": "Delete",
+  "deleteCancelButtonText": "Cancel"
 }

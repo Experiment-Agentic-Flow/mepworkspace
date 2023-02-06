@@ -16,25 +16,25 @@ describe(ChipPanelComponent.name,
     let component: ChipPanelComponent;
     let fixture: ComponentFixture<ChipPanelComponent>;
 
-    beforeEach(async(() => {
+    beforeEach(async() => {
       const panelServiceStub = <any>{
         // chipAdded : new EventEmitter(true)
         // doneAdding () {return undefined},
         // chipRemoved () {return undefined},
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         declarations: [
           ChipPanelComponent,
           ChipComponent
         ],
         imports: [RouterTestingModule, FormsModule, HttpClientModule, TranslocoTestingModule, UiCommonModule,
-          TranslocoLocaleModule.init(),],
+          TranslocoLocaleModule.forRoot(),],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ]
       }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
       fixture = TestBed.createComponent(ChipPanelComponent);

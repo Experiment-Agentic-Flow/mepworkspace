@@ -1,0 +1,172 @@
+.showComponent {
+  visibility:visible;
+}
+.hideComponent {
+  visibility:hidden;
+  display: none;   
+}
+
+.toggle-cards {
+  font-size: 14px;
+  color: #6A6976;
+  width: 100%;
+  font-weight: 600;
+}
+
+.table-card-fullscreen {
+  overflow: hidden;
+  min-height: 900px;
+}
+
+
+.table-card {
+  resize: vertical;
+  overflow: hidden;
+  min-height: 225px;
+}
+.table-card:first-child {
+  min-height: 225px;
+}
+
+.inner-ne-resize {
+  transform: rotateX(180deg);
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+}
+
+.box-system {
+  border-radius: 2px;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  margin-left: 16px;
+  margin-right: 16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  background-color: white;
+}
+
+.table {
+  height: 20%;
+}
+
+.title {
+  color: #0063A3;
+  font-size: 24px;
+  font-weight: 400;
+  display: inline-block;
+}
+
+.title-bar {
+  padding-top:8px;
+  padding-bottom:8px;
+  padding-left:4px;
+  padding-right:4px;
+}
+
+.button-container {
+  display: inline-block;
+}
+
+.toolbar-button {
+  position: relative;
+  top: 5px;
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  margin-right: 16px;
+}
+
+.button-wrapper {
+  display: inline-block;
+  position: relative;
+  top: -4px;
+}
+
+.text-input-wrapper {
+  display: inline-block;
+  margin: -8px;
+  padding: -8px;
+  margin-right: 16px;
+  position: relative;
+  top: 8px;
+}
+
+.header-row {
+  background-color: #F1F1F6;
+  padding-left: 16px;
+  height: 48px;
+  align-content: center;
+  cursor: default;
+  border-bottom: 1px solid #B7B9C3;
+}
+
+.column-header {
+  color: #464B52;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.container {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+  display: inline-block;
+  padding: 0px 0px 0px 0px;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #7b7a86;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+twineworkspace-table div.parent-style {
+  border-left: 1px !important;
+}
+
+.crewHeader {
+  max-width: none !important;
+  border: none;
+}
+
+.heightCss {
+  height: 89vh;
+}
+
+.text-area-label {
+  height: 16px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.panel-title {
+  font-family: 'Open Sans';
+  font-size: 18px;  
+  font-weight: 400;
+} 
+
+.setPadding {
+  padding: 6px 12px 0 12px
+}

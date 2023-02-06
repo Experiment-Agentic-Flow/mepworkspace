@@ -1,15 +1,10 @@
 import { TestBed, async } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 
 import { WbsItemsEffects } from './wbs-items.effects';
 import {
@@ -26,7 +21,7 @@ import {
 } from './wbs-items.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsDto } from '../models/dto/wbs';
 import { WbsService } from '../services/wbs.service';
 import { hot, cold } from 'jasmine-marbles';
@@ -58,17 +53,14 @@ describe('WbsItemsEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientModule,
-        NxModule.forRoot(),
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
         HttpClientTestingModule,
       ],
       providers: [
         WbsItemsEffects,
-        DataPersistence,
         provideMockActions(() => actions),
         { provide: WbsService, useFactory: () => wbsServiceStub },
-        { provide: TwinePersistConfigService, useValue: {} },
       ],
     });
 

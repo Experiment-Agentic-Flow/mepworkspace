@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -50,6 +50,7 @@ import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolb
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
+import { ItemManagerFeatureConfig } from './config/item-manager-feature.config';
 
 export const itemManagerRoutes: Route[] = [
   {
@@ -126,7 +127,7 @@ export const itemManagerRoutes: Route[] = [
     DxDataGridModule,
     DxSelectBoxModule,
     DxToolbarModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     FormsModule,
     RouterModule,
     DxTextBoxModule,
@@ -180,5 +181,11 @@ export const itemManagerRoutes: Route[] = [
 export class HcuiItemManagerFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
+  }
+  static forRoot(config: ItemManagerFeatureConfig): ModuleWithProviders<HcuiItemManagerFeatureModule> {
+    return {
+      ngModule: HcuiItemManagerFeatureModule,
+      providers: [{ provide: ItemManagerFeatureConfig, useValue: config }],
+    };
   }
 }

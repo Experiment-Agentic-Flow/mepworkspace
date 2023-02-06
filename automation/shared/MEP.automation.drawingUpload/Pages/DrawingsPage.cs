@@ -18,9 +18,12 @@ namespace MEP.automation.drawingUpload.Pages
       _webDriverManager =  WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
+
     private By _byAssignedDrawingScale = By.CssSelector("[data-test-field=\"scaleId\"]");
+    private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byScaleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     public  By _byScaleOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -30,54 +33,53 @@ namespace MEP.automation.drawingUpload.Pages
     private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
-    private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
+
+    #endregion
 
     // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(_byAssignedDrawingScale);
-    private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(_byDrawingName);
     private IReadOnlyCollection<IWebElement> ScalesCombobox => WebDriver.FindElements(_byScalesCombobox);
     private IReadOnlyCollection<IWebElement> ScalesFlyout => WebDriver.FindElements(_byScalesFlyout);
-    private IReadOnlyCollection<IWebElement> ScaleDropdown => WebDriver.FindElements(_byScaleDropdown);
-    private IReadOnlyCollection<IWebElement> UploadedDate => WebDriver.FindElements(_byUploadedDate);
 
     // IWebElement elements
-    private IWebElement SelectAllDrawingsCheckBox => WebDriver.FindElements(_bySelectAllDrawingsCheckBox).ElementAt(0);
-    private IWebElement SetMultipleDrawingScaleButton => WebDriver.FindElement(_bySetMultipleDrawingScaleButton);
-    private IWebElement SetScaleButtonDisabled => WebDriver.FindElement(_bySetScaleButtonDisabled);
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
-    private IWebElement NonActivatedScalesComboBox => WebDriver.FindElement(_byNonActivatedScalesComboBox);
 
     //IList<IWebElement> elements
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
-    //Methods
+    #region Methods
+  
     public void UploadPdfDrawing(string drawing)
     {
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-      var extractPath = Regex.Split(path, "app");
-      var mainPath = extractPath[0].TrimEnd('\\');
-      UploadDrawingInputField.SendKeys($"{mainPath}\\shared\\MEP.automation.drawingUpload\\DrawingFiles\\{drawing}" + ".pdf");
+      WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+
+      var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      var s = Path.DirectorySeparatorChar;
+      var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawing}.pdf";
+
+      UploadDrawingInputField.SendKeys(drawingPath);
     }
-    public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnMatchingText(ScalesCombobox.Last(), drawingScale, ScalesCombobox);
-    public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));    
-    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(DrawingName, _byDrawingName);
-    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(DrawingName.ElementAt(index), _byDrawingName);
+
+    public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byScalesCombobox, drawingScale);
+    public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
+    public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(_byDrawingName);
+    public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
     public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));   
-    public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(UploadedDate.ElementAt(index), _byUploadedDate);
-    public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(ScaleDropdown.ElementAt(index));
+    public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
+    public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions);
-    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(ScaleOptions.ElementAt(index), _byScaleOptions);
+    public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
     public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
-    public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(SelectAllDrawingsCheckBox);
-    public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(SetMultipleDrawingScaleButton);
+    public void ClickSelectAllDrawingsCheckBox() => ActionsHelper.Click(_bySelectAllDrawingsCheckBox);
+    public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(_bySetMultipleDrawingScaleButton);
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElement(ScalesFlyout.ElementAt(index), _byScalesFlyout);
-    public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(ScalesFlyout.ElementAt(index));
-    public string ReturnTextAssignedDrawingScale(int index) => AssignedDrawingScale.ElementAt(index).Text;
+    public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(_byScalesFlyout, index: index);
+    public string ReturnTextAssignedDrawingScale(int index) => ActionsHelper.ReturnText(_byAssignedDrawingScale, index: index);
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
-    public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(NonActivatedScalesComboBox);
+    public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(_byNonActivatedScalesComboBox);
     public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScalesCombobox.Last(), _byScalesCombobox);
+    public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
+   
+    #endregion
   }
 }
 

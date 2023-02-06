@@ -3,7 +3,9 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace MEP.automation.core.Helpers
 {
@@ -15,6 +17,27 @@ namespace MEP.automation.core.Helpers
     {
       _webDriverManager = webDriverManager;
       _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
+    }
+
+    public void PowerNap(string size="small")
+    {
+      if (size == "small") Thread.Sleep(100);
+      if (size == "medium") Thread.Sleep(300);
+      if (size == "large") Thread.Sleep(1000);
+    }
+
+    public IReadOnlyCollection<IWebElement> WaitUntilAllElementsArePresent(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      var element = _wait.Until(ExpectedConditions.PresenceOfAllElementsLocatedBy(locator));
+      return element;
+    }
+
+    public IReadOnlyCollection<IWebElement> WaitUntilAllElementsAreVisible(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      var element = _wait.Until(ExpectedConditions.VisibilityOfAllElementsLocatedBy(locator));
+      return element;
     }
 
     public void WaitUntilCountChanges(By locator, int countRetrievedBeforeChange, double maxWaitMs = Times.MINUTE)
@@ -50,13 +73,10 @@ namespace MEP.automation.core.Helpers
     public IWebElement WaitUntilElementIsVisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-      return _wait.Until(ExpectedConditions.ElementIsVisible(locator));
-    }
-
-    /// <summary>
-    /// Waits until the element found by the given locator is clickable: visible (displayed) and enabled.
-    /// </summary>
-    /// <returns>The found element (throws if not found or not clickable)</returns>
+      var element = _wait.Until(ExpectedConditions.ElementIsVisible(locator));
+      return element;
+    }    
+   
     public IWebElement WaitUntilElementIsClickable(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
@@ -64,11 +84,11 @@ namespace MEP.automation.core.Helpers
       return element;
     }
 
-    public IWebElement WaitUntilElementIsClickable(By locator, int locatorIndex, double maxWaitMs = Times.MINUTE)
+    public IWebElement WaitUntilElementIsClickable(IWebElement element, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-      var element = WaitUntilConditionWithIndex(locator, locatorIndex, ExpectedConditions.ElementToBeClickable);
-      return element;
+      var returnElement = _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+      return returnElement;     
     }
 
     public void WaitUntilElementStalenessOf(IWebElement element, double maxWaitMs = Times.MINUTE)
@@ -142,23 +162,6 @@ namespace MEP.automation.core.Helpers
           return null;
         }
       });
-    }
-
-    private IWebElement WaitUntilConditionWithIndex(By locator, int locatorIndex, Func<IWebElement, Func<IWebDriver, IWebElement>> elementCondition)
-    {
-      var finalCondition = BuildConditionWithIndex(locator, locatorIndex, elementCondition);
-      var element = WaitUntil(finalCondition);
-      return element;
-    }
-
-    private static Func<IWebDriver, IWebElement> BuildConditionWithIndex(By locator, int index, Func<IWebElement, Func<IWebDriver, IWebElement>> elementCondition)
-    {
-      return (IWebDriver driver) =>
-      {
-        var webElements = driver.FindElements(locator);
-        var webElement = webElements[index];
-        return elementCondition(webElement)(driver);
-      };
-    }
+    }   
   }
 }

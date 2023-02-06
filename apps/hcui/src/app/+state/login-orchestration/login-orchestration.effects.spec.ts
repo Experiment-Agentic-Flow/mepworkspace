@@ -8,12 +8,9 @@ import {
   CustomerSelected,
   CustomerLoadError,
   CustomerSelectedError,
-  TrialRequestSuccess,
-  TrialRequestError,
   LicenseFacade,
   SameCustomerSelection,
   NewCustomerSelection,
-  RequestTrial,
   NoCustomerAvailable,
   CheckoutLicense,
   CustomerClaimAdded,
@@ -208,19 +205,6 @@ describe('LoginOrchestrationEffects', () => {
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
-
-    it('should redirect to license error on trial request error', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-
-      const trialError: TrialRequestError = new TrialRequestError('any');
-      actions$ = hot('a', { a: trialError });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.createTrialError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseExpired']);
-    });
   });
 
   it('should navigate to the correct home path on SameCustomerSelection action', () => {
@@ -234,23 +218,15 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
-  it('should dispatch RequestTrial on NoCustomerAvailable action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new NoCustomerAvailable() });
-
-    expect(subject.requestTrial$).toBeObservable(hot('a', { a: new RequestTrial() }));
-  });
-
-  it('should redirect to customers page on request trial success', () => {
+  it('should redirect to invalid license page on NoCustomerAvailable action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new TrialRequestSuccess() });
+    actions$ = hot('a', { a: new NoCustomerAvailable() });
 
-    expect(subject.trialRequestSuccess$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['customers']);
+    expect(subject.invalidLicense$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['invalidLicense']);
   });
 
   it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
@@ -357,6 +333,7 @@ describe('LoginOrchestrationEffects', () => {
       [
         { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE' },
         { featureFlag: true, feature: 'FEA-MEP-CORE' },
+        { featureFlag: false, feature: 'FEA-MEP-CORE' },
       ].forEach((testCase) => {
         it(`should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup, UpdateCompanySettingsLoading when TruEst_AccessCraftTable is on ${testCase.featureFlag} and feature is ${testCase.feature}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);

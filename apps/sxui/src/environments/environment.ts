@@ -19,7 +19,8 @@ export const environment: IEnvironment = {
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
   // contentProcurementManagerURI: 'http://localhost:39417/contentprocurementmanager',
 
-  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
+  distributorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   //distributorPricingURI: 'http://localhost:60015/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
@@ -30,7 +31,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
-  contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/topaz/contractor-integration/v3',
+  contractorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3',
   //procurementOrderURI: 'http://localhost:52104/procurementorder',
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
@@ -47,5 +48,8 @@ export const environment: IEnvironment = {
    requestSupplierFromAddress: 'noreply@trimble.com',
    requestSupplierFromName:  'Trade Service',
    requestSupplierToAddress:'suppliertoaddress_local@mailinator.com',
-   requestSupplierToName:'Supplier To Name'
+   requestSupplierToName:'Supplier To Name',
+   features: {
+    showBreadcrumbs: false,
+  }
 };

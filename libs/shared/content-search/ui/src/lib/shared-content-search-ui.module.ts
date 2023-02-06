@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxDataGridModule, DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
@@ -20,6 +20,7 @@ import { ResultFilterComponent } from './default-components/result-filter/result
 import { ResultFilterItemComponent } from './default-components/result-filter/result-filter-item/result-filter-item.component';
 import { AppliedResultFilterComponent } from './default-components/applied-result-filter/applied-result-filter.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { SearchFilterTreeComponent } from './default-components/search-filter-tree/search-filter-tree.component';
 
 @NgModule({
   imports: [
@@ -27,8 +28,9 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
     DxDataGridModule,
     DxScrollViewModule,
     DxTooltipModule,
+    DxTreeListModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     FormsModule,
     SharedLegacyUiModule,
     NgbTooltipModule,
@@ -48,6 +50,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
     ResultFilterComponent,
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
+    SearchFilterTreeComponent
   ],
   declarations: [
     SearchBarComponent,
@@ -60,6 +63,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
     ResultFilterComponent,
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
+    SearchFilterTreeComponent
   ],
 })
 export class SharedContentSearchUiModule {}

@@ -2,7 +2,9 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { ResultFilterCategory } from '../../models/result-filter-category';
 import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
+import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface ResultFilterState {
   isPanelOpen: boolean;
@@ -78,11 +80,17 @@ const reducer = createReducer<ResultFilterState>(
       };
     }
   }),
-  on(SearchProviderActions.searchProviderSelected, SearchActions.cancelSearch, SearchActions.clearState, () => {
-    return {
-      ...initialResultFilterState,
-    };
-  }),
+  on(
+    SearchProviderActions.searchProviderSelected,
+    SearchActions.searchCancelled,
+    SearchActions.clearState,
+    SearchFilterActions.filterCategoriesSelected,
+    () => {
+      return {
+        ...initialResultFilterState,
+      };
+    }
+  ),
   on(ResultFilterActions.clearFiltersApplied, () => {
     return {
       ...initialResultFilterState,
@@ -90,7 +98,8 @@ const reducer = createReducer<ResultFilterState>(
   }),
 
   on(ResultFilterActions.clearSelectedFilter, (state, { selectedFilter }) => {
-    const selectedFilterCategories = clearSelectedFilter(state.selectedFilterCategories, selectedFilter);
+    const selectedFilterCategoriesClone = cloneDeep(state.selectedFilterCategories);
+    const selectedFilterCategories = clearSelectedFilter(selectedFilterCategoriesClone, selectedFilter);
     if (isEmptySelectedFilters(selectedFilterCategories))
       return {
         ...initialResultFilterState,

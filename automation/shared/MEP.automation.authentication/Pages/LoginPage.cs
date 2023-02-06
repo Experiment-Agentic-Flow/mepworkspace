@@ -5,10 +5,10 @@ using OpenQA.Selenium;
 namespace MEP.automation.authentication.Pages
 {
   public class LoginPage : BasePageModel
-  {
-    private By _byUserNameTextBox => By.Id("signInFormUsername");
-    private By _byPasswordTextBox => By.Id("signInFormPassword");
-    private By _bySubmitButton => By.Name("signInSubmitButton");
+  {    
+    private By _byPasswordTextBox => By.CssSelector(".modal-content.background-customizable.modal-content-mobile.visible-md.visible-lg #signInFormPassword");    
+    private By _bySubmitButton => By.CssSelector(".modal-content.background-customizable.modal-content-mobile.visible-md.visible-lg .btn.btn-primary.submitButton-customizable");
+    private By _byUserNameTextBox => By.CssSelector(".modal-content.background-customizable.modal-content-mobile.visible-md.visible-lg #signInFormUsername");
 
     public LoginPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
@@ -16,16 +16,16 @@ namespace MEP.automation.authentication.Pages
 
     public void EnterUserName(string userName)
     {
-      var element = ActionsHelper.Click(_byUserNameTextBox, 1);
-      ActionsHelper.SendKeys(element, userName);
+      ActionsHelper.Click(_byUserNameTextBox);
+      ActionsHelper.SendKeys(_byUserNameTextBox, userName);
     }
 
     public void EnterPassword(string password)
     {
-      var element = ActionsHelper.Click(_byPasswordTextBox, 1);
-      ActionsHelper.SendKeys(element, password);
+      ActionsHelper.Click(_byPasswordTextBox);
+      ActionsHelper.SendKeys(_byPasswordTextBox, password);
     }
 
-    public void ClickSignInButton() => ActionsHelper.Click(_bySubmitButton, 1);
+    public void ClickSignInButton() => ActionsHelper.Click(_bySubmitButton);
   }
 }

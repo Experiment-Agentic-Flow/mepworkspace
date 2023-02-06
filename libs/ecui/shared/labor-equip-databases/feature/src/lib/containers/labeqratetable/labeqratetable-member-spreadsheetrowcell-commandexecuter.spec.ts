@@ -1,13 +1,13 @@
 import { TestBed } from "@angular/core/testing";
-import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "@hcworkspace/ecui/ui-common";
 import { throwError } from "rxjs";
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqratetable-member-spreadsheetrowcell-commandexecuter";
 import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // TODO: this needs much more work
 
@@ -21,9 +21,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+            imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
         }).compileComponents();
     });
 
@@ -67,17 +67,17 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
       const viewRow = new ViewRow();
       const columnInfo = new ViewColumnInfo("dummy", "dummy", DataType.String);
       viewRow.dataItem = row;
-      let result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      let result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
       expect(result).toBe(true);
       columnInfo.dataType = DataType.Number;
-      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
       expect(result).toBe(false);
-      result = subject.canPasteRawTextClipboardValue("1", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      result = subject.canPasteRawTextClipboardValue("1", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
       expect(result).toBe(true);
       columnInfo.dataType = DataType.Boolean;
-      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      result = subject.canPasteRawTextClipboardValue("hello", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
       expect(result).toBe(false);      
-      result = subject.canPasteRawTextClipboardValue("true", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto()));
+      result = subject.canPasteRawTextClipboardValue("true", columnInfo, viewRow, new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor));
       expect(result).toBe(true);      
     });
 
@@ -240,7 +240,7 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         let viewStateSpy = spyOn(subject.viewState, "getSelection").and.returnValue({ ranges: [{ row1: 1, column1: 1 }] } as any);
         spyOn(subject.viewState, "getSelectedCellIndexes").and.returnValue([{ rowIndex: 0, colIndex: 0 }]);
 
-        let rateTable = new LabEqRateTable (new LabEqRateTableDto());
+        let rateTable = new LabEqRateTable (new LabEqRateTableDto(), "", LabEqType.Labor);
         expect(subject.checkAndPasteValueToCell(rateTable, "true")).toBeFalsy();
 
         subject.viewState.columns[1].dataType = DataType.Number;

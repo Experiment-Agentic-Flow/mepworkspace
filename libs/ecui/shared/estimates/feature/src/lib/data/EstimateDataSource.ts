@@ -12,7 +12,7 @@ import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structur
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageItem } from './totalspageitem'
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect"
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype"
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access"
 
 export class EstimateDataSourceParts {
     estimateItems: Array<EstimateItem>;
@@ -611,7 +611,7 @@ export class EstimateDataSource {
         try {
             const estimateId = estimate.id;
 
-            estimate.estimateItems?.clear();
+            estimate.estimateItems.clear();
             estimate.costTypes.clear();
             estimate.wbsTypes.clear();
             estimate.wbsItems.clear();
@@ -624,11 +624,11 @@ export class EstimateDataSource {
             parts.costItems = MockEstimate.getCostItemsMockEstimate(estimateId);
             parts.wbsItems = MockEstimate.getWbsItemsMockEstimate(estimateId);
             parts.wbsLinks = MockEstimate.getWbsLinkMockEstimate(estimateId);
+            this.connectMockEstimateParts(estimate, parts);
         } catch(ex) {
             TwineException.logException(ex);
         }
 
-        this.connectMockEstimateParts(estimate, parts);
         estimate.estimateIsLoaded();
     }
 }

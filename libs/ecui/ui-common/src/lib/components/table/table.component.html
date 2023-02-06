@@ -137,12 +137,12 @@
           cdkDrag
 
           [cdkDragDisabled]="!isDraggable(rowIndex)"
-          class="useEllipses"
+          class="ellipses"
           cdkDragLockAxis="y"
-          (click)="onRowClick($event, row)"
-          (dblclick)="onDoubleClick($event, row)"
+          (click)="onRowClick($event, row, rowIndex)"
+          (dblclick)="onDoubleClick($event, row, rowIndex)"
           (keyup)="onRowKeyUp($event, row)"
-          (keydown)="onRowKeyDown($event, row)" 
+          (keydown)="onRowKeyDown($event, row,rowIndex)" 
           (keypress)="onKeyPress($event)"
         >
         <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
@@ -193,7 +193,7 @@
                 [escapeKeyReverts]="true"
                 [restoreFocusOnError]="false"
                 [inheritBackground]="false"
-                [simulateNextInputControlOnEnter]="false"
+                [simulateNextInputControlOnEnter]="simulateNextInputControlOnEnter"
                 [isBubbleErrorToolTip]="true"
                 (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
                 (focus)="textInputFocus(rowIndex, columnIndex)"

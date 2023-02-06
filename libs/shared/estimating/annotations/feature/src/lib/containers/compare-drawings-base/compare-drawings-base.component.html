@@ -1,3 +1,11 @@
+<!-- Required for binding the undo key -->
+<canvas-toolbar 
+  [tools]="undoToolAsArray" 
+  style="display: none;"
+  (toolSelectedEvent)="onToolSelected($event)" 
+>
+</canvas-toolbar>
+
 <mep-compare-drawings-toolbar
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
@@ -5,11 +13,14 @@
   [isInManualAlignMode]="isInManualAlignMode"
   [isNextBtnDisabled]="isNextBtnDisabled"
   [manualAlignStep]="manualAlignStep"
+  [saveOverlaysEnabled]="saveOverlaysEnabled"
   (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
   (activateManualAlignMode)="onActivateManualAlignMode()"
   (copyAllAnnotations)="onCopyAllAnnotations()"
-  (manualAlignCancel)="onDeactivateManualAlignMode()"
+  (manualAlignCancel)="onManualAlignCancel()"
   (manualAlignNext)="onManualAlignNextClick()"
+  (saveOverlay)="onSaveOverlay()"
+  (toolSelectedEvent)="onToolSelected($event)"
 >
 </mep-compare-drawings-toolbar>
 
@@ -45,3 +56,23 @@
     (notificationEvent)="onNotifyUser($event)"
   ></mep-canvas>
 </div>
+
+<dx-popup
+  #saveOverlayModal
+  id="saveOverlayModal"
+  [width]="392"
+  [height]="177"
+  [showTitle]="true"
+  [title]="modalParameters?.title"
+  [dragEnabled]="false"
+  [shading]="true"
+  [closeOnOutsideClick]="false"
+  [visible]="modalParameters"
+  (onHidden)="onModalHidden()"
+  (onShown)="onModalShown()"
+  [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
+>
+  <div *dxTemplate="let data of 'content'">
+    <mep-save-overlay-modal [data]="modalParameters"></mep-save-overlay-modal>
+  </div>
+</dx-popup>

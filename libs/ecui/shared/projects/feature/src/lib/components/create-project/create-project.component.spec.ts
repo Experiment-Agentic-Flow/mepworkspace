@@ -64,7 +64,7 @@ describe('CreateProjectComponent', () => {
   units.uom.push(u2);
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const authFacadeStub = {
         get sessionToken$() {
           return of({ email: 'user1@example.com', name: 'user1' });
@@ -107,14 +107,14 @@ describe('CreateProjectComponent', () => {
         clearEntry() {},
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           HttpClientTestingModule,
           WjInputModule,
           FormsModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [
           CreateProjectComponent,
@@ -144,8 +144,7 @@ describe('CreateProjectComponent', () => {
       })
         .compileComponents()
         .then(() => console.log('Compiled create-project'));
-    })
-  );
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateProjectComponent);

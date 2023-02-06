@@ -16,6 +16,8 @@ import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { PortalPageName } from '../models/portal-page-name';
+import { FiltersService } from '../services/filters.service';
+import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';
 
 @Component({
   selector: 'app-alerts',
@@ -34,6 +36,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public isPremium = false;
   public editing = false;
   public subscriptions: Subscription[] = [];
+  public regions: RegionalFiltersViewModel[];
 
   constructor(public stateService: StateService,
     public alertsService: AlertsService,
@@ -42,6 +45,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
      public customerService: CustomerService,
      public errorService: ErrorService,
      public internalNotificationService: InternalNotificationService,
+     public filtersService: FiltersService,
      public router: Router) { }
 
   public get showSelectedItem(): boolean {
@@ -55,44 +59,26 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.isPremium = this.stateService.currentUser.customerIsPremium;
     if(this.isPremium){
       this.stateService.showModalProgress('Getting Alerts...');
-      this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
-        const alerts: AlertViewModel[] = [];
-        const responseAlerts = response ? response.data : [];
-        if(response !== null) {
-          for(let i = 0; i < responseAlerts.length; i++) {
-            const alert = response.data[i];
-            alerts.push({
-              alertDefinitionId: alert.alertDefinitionId,
-              trigger: AlertTrigger[alert.trigger],
-              count: alert.count,
-              monitor: AlertMonitor[alert.monitor],
-              ads: alert.ads,
-              companies: alert.searchFilters.companies,
-              commodities: alert.searchFilters.commodities,
-              name: alert.name,
-              dataStartDate: alert.dataStartDate,
-              dataEndDate: alert.dataEndDate,
-              notificationEndDate: alert.notificationEndDate,
-              emailSharing: alert.emailSharing
-            });
-            if(this.selectedItem !== null &&
-              alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
-              this.selectedItem = alerts[i];
-            }
+      this.subscriptions.push(this.stateService.settingClaims.subscribe(
+        setting => {
+          if(!setting){
+            this.getAlerts();
           }
         }
-        this.stateService.setAlerts(alerts? alerts: []);
-        this.stateService.hideModalProgress();
-      }, () =>{
-        this.stateService.hideModalProgress();
-        this.errorService.navigateToErrorPage();
-      }));
+      ));
+
       this.items = this.stateService.alerts$;
       this.items.subscribe((items) => this.hasItems = items.length > 0);
+      this.subscriptions.push(this.filtersService.getRegions().subscribe(
+        (regionResponse: ResponseModel<RegionalFiltersViewModel[]>) => {
+        this.regions = (regionResponse && regionResponse.data)? regionResponse.data : [];
+        }
+      ));
     }
   }
 
   ngOnDestroy(): void {
+    this.filtersService.clearFilters();
     this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
@@ -147,5 +133,41 @@ export class AlertsComponent implements OnInit, OnDestroy {
     if (alert !== null){
       this.toastService.success(successMsg);
     }
+  }
+
+  private getAlerts(){
+    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
+      const alerts: AlertViewModel[] = [];
+      const responseAlerts = response ? response.data : [];
+      if(response !== null) {
+        for(let i = 0; i < responseAlerts.length; i++) {
+          const alert = response.data[i];
+          alerts.push({
+            alertDefinitionId: alert.alertDefinitionId,
+            trigger: AlertTrigger[alert.trigger],
+            count: alert.count,
+            monitor: AlertMonitor[alert.monitor],
+            ads: alert.ads,
+            companies: alert.searchFilters.companies,
+            commodities: alert.searchFilters.commodities,
+            regionalFilters: alert.searchFilters.regionalFilters,
+            name: alert.name,
+            dataStartDate: alert.dataStartDate,
+            dataEndDate: alert.dataEndDate,
+            notificationEndDate: alert.notificationEndDate,
+            emailSharing: alert.emailSharing
+          });
+          if(this.selectedItem !== null &&
+            alert.alertDefinitionId === this.selectedItem.alertDefinitionId){
+            this.selectedItem = alerts[i];
+          }
+        }
+      }
+      this.stateService.setAlerts(alerts? alerts: []);
+      this.stateService.hideModalProgress();
+    }, () =>{
+      this.stateService.hideModalProgress();
+      this.errorService.navigateToErrorPage();
+    }));
   }
 }

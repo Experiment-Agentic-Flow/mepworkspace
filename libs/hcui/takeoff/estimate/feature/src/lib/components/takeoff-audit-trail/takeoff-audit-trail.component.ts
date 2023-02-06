@@ -37,8 +37,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
-  @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
+  @Input() panelTopPosition = '39px';
 
+  @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
@@ -64,9 +65,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
-      this.stateService.featureDevBreadcrumbs$
-        .pipe(take(1))
-        .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
+    this.stateService.featureDevBreadcrumbs$
+      .pipe(take(1))
+      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
   onRemoveRow(estimateLineItem) {
@@ -88,12 +89,13 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onDuplicateItemPanelOpenChange(isOpen) {
+    this.duplicateItemPanelOpenChange.emit(isOpen);
     if (!isOpen) {
       this.duplicateItem = undefined;
     }
   }
 
-  onShowAttachments(estimateLineItem) {
+  onShowAttachments(_: any) {
     // add logic to provide estimate line item data to slider panel
     this.stateService.toggleAttachmentsSlider(true);
   }

@@ -1,4 +1,4 @@
-@import '../../../../../../../../trimbleStyles/colors.scss';
+@import 'trimbleThemes/hcui/core/colors.scss';
 
 #send-quote-content {
   width: 384px;
@@ -164,7 +164,7 @@ div.field-label:not(:first-of-type){
 
 .send-options {
   border-top: 1px solid $col_gray_1;
-  padding: 8px 16px; 
+  padding: 8px 16px;
 }
 
 .selected-items-count {

@@ -13,15 +13,15 @@ describe(SnackbarComponent.name, () => {
     let comp: SnackbarComponent;
     let fixture: ComponentFixture<SnackbarComponent>;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterModule.forRoot([])],
+    beforeEach(async() => {
+      await TestBed.configureTestingModule({
+            imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterModule.forRoot([])],
             declarations: [SnackbarComponent],
             providers: [
                 {provide: APP_BASE_HREF, useValue: '/'}
               ]
-        });
-    }));
+        }).compileComponents();
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(SnackbarComponent);

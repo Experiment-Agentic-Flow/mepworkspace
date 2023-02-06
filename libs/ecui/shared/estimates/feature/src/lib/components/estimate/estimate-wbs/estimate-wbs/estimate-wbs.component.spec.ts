@@ -24,7 +24,7 @@ describe('EstimateWbsComponent', () => {
   let fixture: ComponentFixture<EstimateWbsComponent>;
   let estimate: Estimate;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -43,7 +43,7 @@ describe('EstimateWbsComponent', () => {
       }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
@@ -51,7 +51,7 @@ describe('EstimateWbsComponent', () => {
         UiCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [EstimateWbsComponent],
       providers: [
@@ -65,7 +65,7 @@ describe('EstimateWbsComponent', () => {
         { provide: EstimateTotalsService }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsComponent);

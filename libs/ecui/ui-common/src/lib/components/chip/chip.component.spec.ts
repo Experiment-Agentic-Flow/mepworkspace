@@ -18,18 +18,18 @@ describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ChipComponent],
       imports: [
         FormsModule,
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipComponent);
@@ -73,12 +73,12 @@ describe(`Input ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [ChipComponent],
       imports: [FormsModule, HttpClientModule, UiCommonModule]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipComponent);

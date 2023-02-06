@@ -13,6 +13,7 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assemblies-takeoff',
@@ -23,6 +24,7 @@ export class AssembliesTakeoffComponent {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() panelTopPosition: string = '39px';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
 
@@ -46,7 +48,7 @@ export class AssembliesTakeoffComponent {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item) => {
-      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
+      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey as Catalog);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });

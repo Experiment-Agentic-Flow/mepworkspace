@@ -38,6 +38,10 @@
   "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
   "allText": "Tout",
+  "workBreakdown1": "Work Breakdown",
+  "workBreakdown2": "System",
+  "workBreakdown3": "Phase",
+  "workBreakdown4": "Area",
   "menu": {
     "drawings": "Dessins",
     "systems": "Systèmes",
@@ -178,6 +182,14 @@
       "contacts": "Contacts",
       "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail"
     },
+    "sendToProcurement": {
+      "currentProject": "Projet actuel:",
+      "instructiveText": "Sélectionnez un projet dans lequel la liste de matériaux doit être créée",
+      "alternativeProject": "Projet alternatif:",
+      "selectProject": "Sélectionner un projet",
+      "send": "Envoyer",
+      "cancel": "Annuler"
+    },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
     "unableRequestVendorQuote": "L'offre du fournisseur ne peut être demandée",
@@ -282,7 +294,9 @@
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
     "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",
-    "drawingExportSuccess": "Le dessin a été téléchargé avec succès."
+    "drawingExportSuccess": "Le dessin a été téléchargé avec succès.",
+    "saveDrawingOverlaySuccess": "La superposition a été enregistrée avec succès.",
+    "saveDrawingOverlayError": "La superposition n'a pas été enregistrée."
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -907,7 +921,7 @@
     "CH": "Suisse",
     "mechanical": "CVS",
     "electrical": "Électricité",
-    "hvac": "HVAC",
+    "hvac": "CVC",
     "regionSelectBoxTitle": "Sélectionner la région",
     "regionSelectBoxText": "Choisir votre pays",
     "industrySelectBoxTitle": "Sélectionner un secteur",
@@ -952,8 +966,8 @@
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
     "renameDrawing": "Renommer le dessin",
-    "measurementSummary":"Aperçu des mesures",
-    "downloadActiveDrawing":"Télécharger le dessin actif",
+    "measurementSummary": "Aperçu des mesures",
+    "downloadActiveDrawing": "Télécharger le dessin actif",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
@@ -1195,8 +1209,8 @@
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
-      "addTagFail":"Erreur lors de l'ajout d'une étiquette",
-      "deleteTagFail":"Erreur lors de la suppression d'une étiquette"
+      "addTagFail": "Erreur lors de l'ajout d'une étiquette",
+      "deleteTagFail": "Erreur lors de la suppression d'une étiquette"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
@@ -1566,5 +1580,18 @@
       "nextButton": "Suivant ",
       "cancelButton": "Annuler"
     }
+  },
+  "invalidLicense": {
+    "title": "[Uh-oh. No license was found.]",
+    "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",
+    "logOut": "Se déconnecter"
+  },
+  "breadcrumb": {
+    "estimates": "Offres",
+    "takeoff": "Saisie",
+    "summary": "Aperçu",
+    "projects": "Projets",
+    "pickSuppliers": "Sélectionner les fournisseurs",
+    "priceResults": "Résultats de tarification"
   }
 }

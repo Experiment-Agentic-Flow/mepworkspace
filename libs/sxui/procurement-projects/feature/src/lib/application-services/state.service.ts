@@ -17,6 +17,7 @@ export abstract class StateService {
   abstract isCreateOrdersFailure$: Observable<any>;
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
   abstract orderSummaries$: Observable<Paginated<OrderSummary>>;
+  abstract isCreateBomEnabled$: Observable<boolean>;
 
   abstract loadMyDistributors();
   abstract loadOrderSummariesByProjectId(projectId: string);

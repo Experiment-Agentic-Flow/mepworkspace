@@ -7,11 +7,11 @@ describe('EstimateWbsItemContainerComponent', () => {
   let component: EstimateWbsItemContainerComponent;
   let fixture: ComponentFixture<EstimateWbsItemContainerComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [EstimateWbsItemContainerComponent, EstimateWbsItemRowComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsItemContainerComponent);

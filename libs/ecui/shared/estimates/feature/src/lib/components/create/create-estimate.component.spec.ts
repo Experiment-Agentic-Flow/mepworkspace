@@ -26,7 +26,7 @@ describe('CreateEstimateComponent', () => {
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const mepAuthenticateFacadeStub = {
         get userName$() {
           return of(null);
@@ -60,14 +60,14 @@ describe('CreateEstimateComponent', () => {
         },
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           FormsModule,
           HttpClientTestingModule,
           UiCommonModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [CreateEstimateComponent],
         providers: [
@@ -78,8 +78,8 @@ describe('CreateEstimateComponent', () => {
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           ProjectServiceStub.provide(),
         ],
-      });
-    })
+      }).compileComponents();
+    }
   );
 
   beforeEach(() => {

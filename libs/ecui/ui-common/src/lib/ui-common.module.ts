@@ -8,7 +8,9 @@ import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-i
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
+//import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
+import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
+
 // Why included it here?
 //import { AttributeComponent } from '../../../twineui/estimates/feature/src/lib/components/add-estimate-item/attributes/attribute/attribute.component';
 import {
@@ -100,6 +102,7 @@ export const uiCommonRoutes: Route[] = [
 import { AutosizeModule } from 'ngx-autosize';
 import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
 
 @NgModule({
   imports: [
@@ -114,7 +117,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TwineCommonSimpleControlsModule,
     ScrollingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     AutosizeModule,
   ],
   declarations: [
@@ -123,7 +126,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TrimbleInfoBoxComponent,
     UiCommonComponent,
     UiVersionBannerComponent,
-    ToolBarDropdownComponent,
+    //ToolBarDropdownComponent,
+    TitleBarDropdownComponent,
     //AttributeComponent,
     AttributeListPanelComponent,
     Attribute,
@@ -131,6 +135,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     BreadcrumbComponent,
     BsComboBoxComponent,
     ComboBoxComponent,
+    ChooseBoxComponent,
     BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
@@ -206,13 +211,15 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
     UiVersionBannerComponent,
-    ToolBarDropdownComponent,
+    //ToolBarDropdownComponent,
+    TitleBarDropdownComponent,
     //AttributeComponent,
     AttributeListPanelComponent,
     Attribute,
     AutoCompleteComponent,
     BreadcrumbComponent,
     ComboBoxComponent,
+    ChooseBoxComponent,
     BsComboBoxComponent,
     BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,

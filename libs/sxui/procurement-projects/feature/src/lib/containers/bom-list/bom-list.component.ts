@@ -47,7 +47,7 @@ export class BomListComponent implements OnInit, OnDestroy {
 
   bomDoubleClicked(bom: BomModel) {
     this.projectsFacade.bomSelected(bom);
-    this.router.navigate(['/bom']);
+    this.router.navigate([`/bom/${bom.id}`]);
   }
 
   ngOnDestroy(): void {

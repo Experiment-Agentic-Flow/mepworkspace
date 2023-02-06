@@ -18,8 +18,8 @@ import { WbsItemFlags } from "../../../data/WbsItemFlags"
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
 
 // Export the setup of async beforeEach for secondary spec files to use
-export function alterCompBeforeEachAsync() {
-  TestBed.configureTestingModule({
+export async function alterCompBeforeEachAsync() {
+  await TestBed.configureTestingModule({
     imports: [
       FormsModule,
       RouterTestingModule,
@@ -39,9 +39,9 @@ describe(AlternateComponent.name + ' part 1', () => {
   let fixture: ComponentFixture<AlternateComponent>;
   let estimate: Estimate;
 
-  beforeEach(waitForAsync(() => {
-    alterCompBeforeEachAsync();
-  }));
+  beforeEach(async() => {
+    await alterCompBeforeEachAsync();
+  });
 
   // May export this if secondaries need its logic
   beforeEach(() => {

@@ -1,7 +1,29 @@
-<div style="padding: 0 8px">
+<div style="padding: 0 8px" *transloco="let tl;">
+  <div class="ml-2 mb-2"> {{ tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
+  <div class="ml-1">
+    <text-input
+    #searchTextInput
+    [id]="'searchTextInput'"
+    class="dropdown-toggle bs-combo"
+    [placeHolder]="'search'"
+    [textInput]="searchTextLogic"
+    [title]="searchTextLogic?.value"
+    [isCssMedium]="true"
+    [restoreFocusOnError]="false"
+    [simulateNextInputControlOnEnter]="false"
+    leftIcon="search"
+    [leftIconFontSize]="15"  
+    [iconSize]="'25px'"
+    [rightIconIsMaterial]="true"
+    [rightIconTabIndex]="0"
+    (keyup)="onKeyUp($event)"
+    (editingComplete)="onSearchTextChanged()"
+  >
+  </text-input>
+  </div>
   <div class="row m-0" style="padding-top: 20px;">
     <div class="col">
-      <div class="col">
+      <div *ngIf="includeAllCheck" class="col">
         <custom-checkbox
           id="checkbox-input-all"
           [value]="'all'"
@@ -21,11 +43,15 @@
           {{ allCheckBoxLabel }}
         </span>
   
+        <div style="padding-top: 20px;"></div>
       </div>
 
+      <div *ngIf="includeSearchFilter" class="col">
+        <!-- TODO: put search-filter here -->
       <div style="padding-top: 20px;"></div>
+      </div>
 
-      <div *ngFor="let item of tradePieceList" class="col">
+      <div *ngFor="let item of tradePieceList" class="col mt-2">
         <custom-checkbox
           id="checkbox-input-{{ item.id }}"
           [value]="item.id"
@@ -38,10 +64,9 @@
         <span
           id="checkbox-label-{{ item.id }}"
           [title]="checkBoxLabel(item)"
-          class="useEllipses"
+          class="useEllipses ml-1"
           (click)="checkBoxClicked(item.id)"
-          style.width="100%"
-          style.font-size="14px"
+          style="width: 100%; font-size: 14px;"
           [style.cursor]="isDisabled(item.id) ? 'default' : 'pointer'"
           [style.color]="isDisabled(item.id) ? 'gray' : 'black'"
         >
