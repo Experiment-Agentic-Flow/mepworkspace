@@ -174,6 +174,20 @@ export default class ActiveCanvas {
     });
   }
 
+  static removeImageColorFilters(image: fabric.Image){
+    if(image.filters.length < 1){
+      return;
+    }
+
+    for (let i = image.filters.length -1; i >= 0; i--) {
+      if (image.filters[i].hasOwnProperty('color')){
+        image.filters.splice(i,1);
+      }
+    }
+  
+    image.applyFilters();
+  }
+
   static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
     return new Promise<void>((resolve) => {
       ActiveCanvas.backgroundCanvas.setOverlayImage(
@@ -247,7 +261,7 @@ export default class ActiveCanvas {
     const f = fabric.Image.filters;
     const blend = new f.BlendColor({
       color: color,
-      mode: 'tint',
+      mode: 'screen',
       alpha: 1,
     });
     image.filters.push(blend);

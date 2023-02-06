@@ -745,16 +745,11 @@ export class CanvasManager {
 
   }
 
-
-
   removeOverlayImage(){
     ActiveCanvas.backgroundCanvas.overlayImage = null;
 
     const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    image.filters.pop();
-    image.applyFilters();
-    ActiveCanvas.fitToViewport();
+    ActiveCanvas.removeImageColorFilters(image);
     ActiveCanvas.requestRenderAll();
   }
 
@@ -2003,6 +1998,7 @@ export class CanvasManager {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
 
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+    ActiveCanvas.removeImageColorFilters(activeImage);
     ActiveCanvas.applyColorToImage(activeImage, drawingOverlay.initialDrawingColor || '#A10000');
 
     this.applyOverlayImage(drawingOverlay);
@@ -2011,6 +2007,7 @@ export class CanvasManager {
   private applyOverlayImage(drawingOverlay: DrawingOverlay) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.applyImageOptions(image,drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || '#012394', 0.65);
+    ActiveCanvas.fitToViewport();
     ActiveCanvas.requestRenderAll();
   }
   
