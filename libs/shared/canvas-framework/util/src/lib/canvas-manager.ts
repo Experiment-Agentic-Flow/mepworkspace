@@ -712,8 +712,23 @@ export class CanvasManager {
         Math.abs(originalImage.angle).toFixed(0) === '0'
       );
 
-      this.drawingCompareFitToViewport(originalImage, revisedImage);
+      // By default fabric filters only process images up to 2048px (and will crop larger images)
+      // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
+      // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
+      //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
+      const width = revisedImage.width + originalImage.width;
+      const height = revisedImage.height + originalImage.height;
+      const dimensionToUse = width > height ? width : height;
+      if (dimensionToUse > fabric.textureSize) {
+        this.setTextureSize(dimensionToUse);
+      }
 
+      //Set the viewport to fit the larger of the two images
+      if (revisedImage.width > originalImage.width) {
+        ActiveCanvas.fitImageToViewport(revisedImageConfig.image);
+      } else {
+        ActiveCanvas.fitImageToViewport(originalImageConfig.image);
+      }
       
       [originalImageConfig, revisedImageConfig].forEach((config) => {
         this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
@@ -724,59 +739,12 @@ export class CanvasManager {
     }
   }
 
-  drawingCompareFitToViewport(currentDrawingImage,revisedDrawingImage){
-    // By default fabric filters only process images up to 2048px (and will crop larger images)
-      // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
-      // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-      //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
-      const width = revisedDrawingImage.width + currentDrawingImage.width;
-      const height = revisedDrawingImage.height + currentDrawingImage.height;
-      const dimensionToUse = width > height ? width : height;
-      if (dimensionToUse > fabric.textureSize) {
-        this.setTextureSize(dimensionToUse);
-      }
-
-      //Set the viewport to fit the larger of the two images
-      if (revisedDrawingImage.width > currentDrawingImage.width) {
-        ActiveCanvas.fitImageToViewport(revisedDrawingImage);
-      } else {
-        ActiveCanvas.fitImageToViewport(currentDrawingImage);
-      }
-
-  }
-
   removeOverlayImage(){
     ActiveCanvas.backgroundCanvas.overlayImage = null;
 
     const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     ActiveCanvas.removeImageColorFilters(image);
     ActiveCanvas.requestRenderAll();
-  }
-
-  toggleImage(remove: number,isOverlayImage: boolean) {
-    const distance = remove ? 1 : 0;
-
-    const f = fabric.Image.filters as any;
-    const filter = new f.RemoveColor({
-      distance: distance,
-      color: 'black'
-    })
-   
-    let image;
-    if (isOverlayImage){
-      image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    }
-    else{
-      image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    }
-
-     
-    //backgroundImage.filters = [];
-    image.filters[1] = filter;
-    image.applyFilters();
-
-    ActiveCanvas.backgroundCanvas.renderAll();
-
   }
 
   setTextureSize(size: number) {
