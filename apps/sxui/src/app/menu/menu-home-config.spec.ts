@@ -105,7 +105,7 @@ describe('MenuHomeConfig', () => {
   });
 
   it('should not allow to push in array', () => {
-    const mockData = [];
+    const mockData = [mockMenuObj];
 
     const subject = TestBed.inject(MenuHomeConfig);
     subject.menuTopItems = mockData;
