@@ -3,10 +3,8 @@ import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
-  Region,
+  Region
 } from '@hcworkspace/data-models/estimate-models';
-import { BuildingDataContentSearchConfig } from '@hcworkspace/hcui/content-provider/building-data/feature';
-import { ItemLibrarySearchConfig } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import {
   AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
@@ -21,7 +19,7 @@ import {
   LuckinsContentProvider,
   LuckinsIghContentProvider,
   TopazCaElectricalContentProvider,
-  TopazUsElectricalContentProvider,
+  TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -66,9 +64,7 @@ export class ContentProviderFactory {
     private assembliesProvider: AssembliesContentProvider,
     private assemblyLibraryProvider: AssemblyLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
-    private hvacRoundProvider: DiscoveryHvacRoundProvider,
-    private buildingDataContentSearchConfig: BuildingDataContentSearchConfig,
-    private itemLibrarySearchConfig: ItemLibrarySearchConfig
+    private hvacRoundProvider: DiscoveryHvacRoundProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -76,15 +72,6 @@ export class ContentProviderFactory {
       takeUntil(this.unsubscribe$),
       map((isHvacFeatureEnabled) => {
         return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
-      })
-    );
-
-    this.searchProviderConfigs$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
-      takeUntil(this.unsubscribe$),
-      map((isRefactorTakeoffFeatureEnabled) => {
-        return isRefactorTakeoffFeatureEnabled
-          ? [this.buildingDataContentSearchConfig, this.itemLibrarySearchConfig]
-          : [];
       })
     );
 

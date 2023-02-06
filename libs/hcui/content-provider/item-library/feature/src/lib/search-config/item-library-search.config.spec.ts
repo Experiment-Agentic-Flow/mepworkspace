@@ -6,7 +6,6 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContentProviderItemLibraryFeatureStateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
-import { ItemLibrarySearchConfig } from './item-library-search.config';
 
 describe('ItemLibrarySearchConfig', () => {
   const translocoServiceStub = {
