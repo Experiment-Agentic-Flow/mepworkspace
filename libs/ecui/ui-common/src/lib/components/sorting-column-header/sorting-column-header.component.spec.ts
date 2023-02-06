@@ -16,31 +16,23 @@ describe('SortingColumnHeaderComponent', () => {
   let fixture: ComponentFixture<SortingColumnHeaderComponent<object>>;
   const rows: object[] = [{ name: 'dog', qty: 3 }, { name: 'cat', qty: 2 }, { name: 'rabbit', qty: 0 }];
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         HttpClientTestingModule,
         FormsModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [SortingColumnHeaderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-
-        // //{ provide: Router, useValue: { url: 'projects' }  },
-        // {
-        //   provide: TwinePersistConfigService,
-        //   useValue: {
-        //     estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate'
-        //   }
-        // }
       ]
-    });
-  }));
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     const type = typeof new SortingColumnHeaderComponent<object>();

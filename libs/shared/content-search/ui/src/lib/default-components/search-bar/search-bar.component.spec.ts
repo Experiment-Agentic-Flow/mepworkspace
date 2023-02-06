@@ -16,7 +16,7 @@ describe('SearchBarComponent', () => {
       declarations: [SearchBarComponent],
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         FormsModule,
         DevextremeTestDoublesModule,
         NgSelectModule,
@@ -242,6 +242,8 @@ describe('SearchBarComponent', () => {
 
     it('should emit an event to open result filter panel when filter icon is clicked', () => {
       component.isFilterIconVisible = true;
+      component.isResultFilteringEnabled = true;
+
       fixture.detectChanges();
 
       //Act
@@ -249,9 +251,19 @@ describe('SearchBarComponent', () => {
       const filterButton = fixture.debugElement.query(By.css('#filterSearch')).nativeElement as HTMLButtonElement;
       filterButton.click();
 
-
       // Assert
       expect(component.resultFilterClicked.emit).toHaveBeenCalled();
     });
+
+    [true, false].forEach((isFilterTooltipVisible) =>
+      it('should toggle the visibility of filter icon tooltip', () => {
+        component.isFilterTooltipVisible = isFilterTooltipVisible;
+
+        component.toggleFilterTooltipVisibility();
+        fixture.detectChanges();
+
+        expect(component.isFilterTooltipVisible).toEqual(!isFilterTooltipVisible);
+      })
+    );
   });
 });

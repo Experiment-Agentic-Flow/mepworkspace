@@ -1,3 +1,4 @@
+import { BomCellTemplateComponent } from './components/order-list-grid/templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
 import { OrderStatusCellTemplateComponent } from './components/order-list-grid/templates/order-status-cell-template.components';
@@ -20,7 +21,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrderListComponent } from './containers/order-list/order-list.component';
@@ -65,7 +65,6 @@ export const ordersFeatureRoutes: Route[] = [
     NgSelectModule,
     DxCheckBoxModule,
     DxDateBoxModule,
-    FlexLayoutModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -86,7 +85,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderListGridComponent,
     OrderStatusCellTemplateComponent,
     PurchaseOrderCellTemplateComponent,
-    OrderProjectNameCellTemplateComponent
+    OrderProjectNameCellTemplateComponent,
+    BomCellTemplateComponent
   ],
   providers: [
     {

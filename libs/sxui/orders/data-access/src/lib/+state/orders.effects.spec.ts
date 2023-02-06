@@ -9,6 +9,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
+  CreateOrderResponse,
   OrderStatusEnum,
   OrderSummary,
   OrderViewModel,
@@ -105,6 +106,13 @@ describe('OrdersEffects', () => {
     email: 'email-test'
   } as SessionToken
 
+  const mockCreateOrderResponse = {
+    orderIds: [
+      'orderId-1',
+      'orderId-2'
+    ]
+  } as CreateOrderResponse
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
@@ -173,12 +181,12 @@ describe('OrdersEffects', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
           },
         ],
       };
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'createOrders').and.returnValue(of(['1']));
+      spyOn(orderService, 'createOrders').and.returnValue(of(mockCreateOrderResponse));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.createOrders$.subscribe((result) => emits.push(result));
@@ -189,7 +197,7 @@ describe('OrdersEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['1'] }));
+      expect(emits[0]).toEqual(OrdersActions.createOrdersSuccess({ orderIds: ['orderId-1', 'orderId-2'] }));
       expect(orderService.createOrders).toHaveBeenCalledWith(createOrdersRequest);
     });
 
@@ -212,7 +220,7 @@ describe('OrdersEffects', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
           },
         ],
       };
@@ -307,7 +315,7 @@ describe('OrdersEffects', () => {
       effects.syncOrderSuccess$.subscribe((result) => emits.push(result));
       actions$.next(OrdersActions.syncOrderSuccess({ order: mockOrder1 }));
 
-      expect(emits[0]).toEqual(OrdersActions.saveOrder({ order: mockOrder1 }));
+      expect(emits[0]).toEqual(OrdersActions.saveOrder());
       expect(emits[1]).toEqual(OrdersActions.loadOrder({ id: mockOrder1.id }));
     });
   });
@@ -379,12 +387,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.saveOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.saveOrder({ order }));
+      actions$.next(OrdersActions.saveOrder());
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess());
     });
@@ -401,12 +410,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(false));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.saveOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.saveOrder({ order }));
+      actions$.next(OrdersActions.saveOrder());
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
     });
@@ -423,12 +433,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(throwError('error'));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.saveOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.saveOrder({ order }));
+      actions$.next(OrdersActions.saveOrder());
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
     });
@@ -451,12 +462,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+      actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
     });
@@ -477,12 +489,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       const sendOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+      actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
     });
@@ -503,12 +516,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       const sendDigitalOrderSpy = spyOn(orderService, 'sendOrder').and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+      actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
     });
@@ -529,12 +543,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(false));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+      actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
     });
@@ -555,12 +570,13 @@ describe('OrdersEffects', () => {
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(throwError('error'));
       const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+      actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
     });

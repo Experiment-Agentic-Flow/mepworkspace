@@ -25,10 +25,9 @@ import {
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { KeyQuantityTypeRow } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row';
-import { KeyQuantityTypeDto } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype';
+import { KeyQuantityTypeDto, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { KeyQuantityTypeRow } from '../../editing-keyquantitytype-row';
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
 
 describe('KeyQuantityTypeTableComponent', () => {
   let component: KeyQuantityTypeTableComponent;
@@ -40,7 +39,7 @@ describe('KeyQuantityTypeTableComponent', () => {
   const row1 = new KeyQuantityTypeRow(kqt1, true);
   const row2 = new KeyQuantityTypeRow(kqt2);
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     kqt1.id = '1';
     kqt1.name = 'test1';
     kqt1.lastModified = new Date();
@@ -60,7 +59,7 @@ describe('KeyQuantityTypeTableComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         KeyQuantityTypeTableComponent,
         PrimaryButtonComponent,
@@ -79,7 +78,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
       ],
       providers: [
@@ -91,7 +90,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(KeyQuantityTypeTableComponent);
@@ -219,4 +218,12 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.findState.textWasFound(0, 0);
     component.validateInputField.testChangedValue(row1, 'name', 'goodbye');
   });
+
+  it('should check create button status', () => {
+    component.disableTableCreateButton(true);
+    expect(component.disableCreateButton).toBe(true);
+
+    component.disableTableCreateButton(false);
+    expect(component.disableCreateButton).toBe(false);
+  })
 });

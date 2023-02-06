@@ -6,7 +6,7 @@
   [isHeaderHidden]="false"
   [isOpen]="isFilterAndViewsPanelOpen"
   [panelHeight]="'calc(100% + 45px)'"
-  [panelTopPosition]="'0px'"
+  [panelTopPosition]="'0'"
   [panelWidth]="225"
   [showCloseBtn]="true"
   (close)="filterAndViewsPanelClose()"
@@ -22,5 +22,7 @@
       (cancelCurrentTakeoff)="onCancelCurrentTakeoff($event)"
     >
     </mep-views-panel>
+
+    <mep-drawings-list-panel *ngIf="showDrawings" [detachedMode]="true" [activeDrawing]="activeDrawing"></mep-drawings-list-panel>
   </ng-template>
 </mep-slider-panel>

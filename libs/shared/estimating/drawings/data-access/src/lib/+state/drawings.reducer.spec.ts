@@ -3,7 +3,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Page, Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
+import { Page, Drawing, Legend, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CalibratedScaleSaved,
   ClearSelectedDrawing,
@@ -61,6 +61,8 @@ import {
   DownloadDrawingWithAnnotationsSuccess,
   DownloadDrawingWithAnnotationsError,
   SetDrawingsListFilterText,
+  SaveDrawingOverlaySuccess,
+  GetDrawingOverlaysSuccess,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -312,6 +314,20 @@ describe('Drawings Reducer', () => {
       expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
       expect(result.previousSelectedIds).toEqual(['drawing-2']);
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
+    });
+
+    it('RefreshDrawingsSuccess - should add drawing id to selectedId', () => {
+      const drawings = [createDrawings('drawing-1')];
+      drawings[0].imagePath = 'drawing-1.svg';
+      drawings[0].order = 1000000;
+      initialState.selectedId = 'drawing-1';
+
+      const action = new RefreshDrawingsSuccess(drawings);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList.length).toBe(1);
+      expect(result.selectedId).toBe('drawing-1');
+      expect(result.loaded).toBe(true);
     });
 
     it('DeleteDrawingSuccess - should delete the drawing from state', () => {
@@ -1351,6 +1367,31 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingsListFilterText).toEqual('');
+    });
+  });
+
+  describe('SaveDrawingOverlaySuccess', () => {
+    it('should add item to drawingOverlayList in state', () => {
+      const action = new SaveDrawingOverlaySuccess({name: "Test"} as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual([{name: "Test"} as DrawingOverlay]);
+    });
+  });
+
+  describe('GetDrawingOverlaysSuccess', () => {
+    it('should populate drawingOverlayList in state', () => {
+      const mockOverlays = [
+        { name: 'fake' } as DrawingOverlay,
+        { name: 'fake-2' } as DrawingOverlay
+      ]
+
+      const action = new GetDrawingOverlaysSuccess(mockOverlays);
+      const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual(mockOverlays);
     });
   });
 });

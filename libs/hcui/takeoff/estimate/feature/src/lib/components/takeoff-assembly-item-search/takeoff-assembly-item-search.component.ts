@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
@@ -23,7 +23,7 @@ import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/t
   templateUrl: './takeoff-assembly-item-search.component.html',
   styleUrls: ['./takeoff-assembly-item-search.component.scss'],
 })
-export class TakeoffAssemblyItemSearchComponent implements OnInit {
+export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
@@ -101,7 +101,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
               break;
             case ToolbarOptions.Search:
               contentProviders = this.stateService.contentProviders$.pipe(
-                map((providers) => providers.filter((provider) => provider.providerKey !== 'assemblies'))
+                map((providers) => providers.filter((provider) => provider.providerKey !== Catalog.Assemblies))
               );
               break;
           }
@@ -159,23 +159,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit {
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
     if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-      switch (addedItem.data.source) {
-        case Catalog.Assemblies:
-          return contentProviders.find((provider) => provider.providerKey === 'assemblies');
-        case Catalog.BuildingData:
-          return contentProviders.find((provider) => provider.providerKey === 'building-data');
-        case Catalog.ItemLibrary:
-          return contentProviders.find((provider) => provider.providerKey === 'item-library');
-        case Catalog.Luckins:
-          return contentProviders.find((provider) => provider.providerKey === 'luckins-uk');
-        case Catalog.LuckinsIGH:
-          return contentProviders.find((provider) => provider.providerKey === 'luckins-igh');
-        case Catalog.TopazNaElectrical:
-          return contentProviders.find(
-            (provider) =>
-              provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
-          );
-      }
+      return contentProviders.find((provider) => provider.providerKey === addedItem.data.source);
     } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
     }

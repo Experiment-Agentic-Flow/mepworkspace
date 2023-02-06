@@ -17,7 +17,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
@@ -74,7 +74,8 @@ describe('TakeoffDuplicateItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have a translated title', () => {
+  //TODO: HON-19478
+  xit('should have a translated title', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translate = jasmine
       .createSpy('translate')
@@ -147,6 +148,15 @@ describe('TakeoffDuplicateItemComponent', () => {
       sliderPanel.close.emit();
 
       expect(component.isOpenChange.emit).toHaveBeenCalled();
+    });
+
+    it('should emit that the panel opened when component initialized', () => {
+      const component = fixture.componentInstance;
+      spyOn(component.isOpenChange, 'emit');
+
+      component.ngOnInit();
+
+      expect(component.isOpenChange.emit).toHaveBeenCalledWith(true);
     });
   });
 

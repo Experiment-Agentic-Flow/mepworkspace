@@ -4,7 +4,7 @@ import { Observable, Subscription } from "rxjs";
 import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
 import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";

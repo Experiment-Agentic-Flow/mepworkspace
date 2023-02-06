@@ -1,4 +1,5 @@
 {
+  "name": "hangers-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hangers/data-access/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hangers/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hangers-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hangers-data-access"]
     }
   },
   "generators": {

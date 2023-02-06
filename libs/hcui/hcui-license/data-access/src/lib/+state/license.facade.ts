@@ -6,7 +6,6 @@ import {
     CheckoutLicense,
     NewCustomerSelection,
     RequestInitialFeatureFlags,
-    RequestTrial,
     SameCustomerSelection,
     ValidateLicense
 } from './license.actions';
@@ -43,8 +42,10 @@ export class LicenseFacade {
   featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management));
   featureDistributorManagementUK$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management_UK));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
+  featureTopazDiscoveryUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscoveryUK));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
+  featureTruEstCXSupplierPricingUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing_UK));
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
   featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
   featureCraftTableAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CraftTableAssemblyTakeoff));
@@ -55,6 +56,7 @@ export class LicenseFacade {
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
   featureMeasurementSummary$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_MeasurementSummary));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
+  featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
@@ -64,10 +66,6 @@ export class LicenseFacade {
 
   validate() {
     this.store.dispatch(new ValidateLicense());
-  }
-
-  requestTrial() {
-    this.store.dispatch(new RequestTrial());
   }
 
   fetchInitialFeatureFlags() {

@@ -36,7 +36,7 @@ import {
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 export class Expanded {
   itemRow: ItemRow = null;
@@ -817,7 +817,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     //TwineCommon.hideDropdownOnScroll();
     const dropdownListElements = document.getElementsByClassName('dropdown-list show');
     const dropdownElements = document.getElementsByClassName('dropdown show');
-    if (dropdownListElements && dropdownListElements.length > 0) {
+    if (dropdownListElements && dropdownListElements.length > 0 && dropdownElements && dropdownElements.item && dropdownElements.item.length > 0) {
       const dropdownElement = dropdownElements.item(0) as HTMLElement;
       const dropdownListElement = dropdownListElements.item(0) as HTMLElement;
 

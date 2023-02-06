@@ -1,8 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchExtended, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MatchExtended, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -12,15 +12,13 @@ describe('AutocountResultMatchesComponent', () => {
   let component: AutocountResultMatchesComponent;
   let fixture: ComponentFixture<AutocountResultMatchesComponent>;
   let autocountFacade: AutocountFacade;
-  let confirmationDialogStub: ConfirmationDialog;
+  let mepDialogService: MepDialogService;
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
 
-    confirmationDialogStub = <any>{
-      deleteConfirmation() {},
-    };
+    mepDialogService = MockService(MepDialogService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -31,7 +29,7 @@ describe('AutocountResultMatchesComponent', () => {
           provide: AutocountFacade,
           useValue: autocountFacade,
         },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: mepDialogService },
       ],
     }).compileComponents();
   });
@@ -158,7 +156,7 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.lastClicked).toEqual(index);
-      const selectedMatches: SelectedMatch[] = [
+      const selectedMatches: MatchSelection[] = [
         {
           searchId: component.searchId,
           className: component.matches[index].className,
@@ -185,7 +183,7 @@ describe('AutocountResultMatchesComponent', () => {
       component.lastClicked = 0;
 
       const index = 3;
-      const selectedMatches: SelectedMatch[] = [];
+      const selectedMatches: MatchSelection[] = [];
       for (let i = component.lastClicked; i <= index; i++) {
         selectedMatches.push({
           searchId: component.searchId,
@@ -348,8 +346,8 @@ describe('AutocountResultMatchesComponent', () => {
       component.searchId = 'search-1';
     });
 
-    it('should call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+    it('should call delete on the server if deletion is confirmed in dialog', fakeAsync(() => {
+      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const matchToDelete = component.matches[2];
 
       component.onDeleteMatch(matchToDelete);
@@ -357,44 +355,10 @@ describe('AutocountResultMatchesComponent', () => {
       tick(1);
 
       expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('search-1', ['match3']);
-      expect(component.matches).toEqual(searchMatches.filter((m) => m.className !== matchToDelete.className));
     }));
 
-    it('should NOT call delete on the server and remove the match from the match array on Delete action', fakeAsync(() => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const matchToDelete = {
-        innerX: 20,
-        innerY: 20,
-        levelName: '',
-        className: 'match_other',
-        centerX: 10,
-        centerY: 10,
-        parentCenterX: 10,
-        parentCenterY: 10,
-        hasSubMatch: false,
-        minX: 10,
-        minY: 10,
-        maxX: 10,
-        maxY: 10,
-        confidence: 0.8,
-        orientation: 10,
-        height: 10,
-        width: 10,
-        counted: true,
-        selected: true,
-        imgDataURL: '',
-      };
-
-      component.onDeleteMatch(matchToDelete);
-
-      tick(1);
-
-      expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('search-1', ['match_other']);
-      expect(component.matches).toEqual(searchMatches);
-    }));
-
-    it('should not call delete on the server and not remove the match from the match array if confirmation modal is closed', fakeAsync(() => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+    it('should NOT call delete on the server if deletion is NOT confirmed in dialog', fakeAsync(() => {
+      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const matchToDelete = component.matches[2];
 
       component.onDeleteMatch(matchToDelete);
@@ -404,20 +368,8 @@ describe('AutocountResultMatchesComponent', () => {
       expect(autocountFacade.deletePatternSearchMatches).not.toHaveBeenCalled();
     }));
 
-    it('should emit updateMatchesList onDeleteMatch', fakeAsync(() => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const matchToDelete = component.matches[2];
-      const updateMatchesListSpy = spyOn(component.updateMatchesList, 'emit');
-
-      component.onDeleteMatch(matchToDelete);
-
-      tick(1);
-
-      expect(updateMatchesListSpy).toHaveBeenCalledWith(component.matches.length);
-    }));
-
     it('should delete match for subSearchResult', fakeAsync(() => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.subSearchId = '_subSearchId_';
       const matchToDelete = component.matches[2];
 

@@ -7,8 +7,7 @@ import { WbsType as WbsTypeVM } from '../../../../../data-access/src/lib/models/
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import {
-  JsonPatch} from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   SystemwbsesFacade
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -38,7 +37,7 @@ describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -77,7 +76,7 @@ describe('WbsSettingsComponent', () => {
       clearUpdatedWbsItem() {}
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         UiCommonModule,
         RouterTestingModule,
@@ -85,7 +84,7 @@ describe('WbsSettingsComponent', () => {
         HttpClientTestingModule,
         TranslocoModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       declarations: [
@@ -105,7 +104,7 @@ describe('WbsSettingsComponent', () => {
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsComponent);

@@ -8,14 +8,14 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TrimbleInfoBoxComponent', () => {
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
       declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
       providers: []
     })
     .compileComponents();
-  }));
+  });
 
   describe('template', () => {
     it('should only display the info box while being flagged to be visible', () => {

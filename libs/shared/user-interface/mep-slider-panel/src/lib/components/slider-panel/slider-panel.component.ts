@@ -1,16 +1,16 @@
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ContentChild,
+  ElementRef,
   EventEmitter,
   Input,
-  Output,
-  TemplateRef,
-  Renderer2,
-  ViewChild,
-  ElementRef,
-  AfterViewInit,
   OnChanges,
+  Output,
+  Renderer2,
+  TemplateRef,
+  ViewChild,
 } from '@angular/core';
 
 @Component({
@@ -59,7 +59,7 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
   @Input('panelHeight') public panelHeight: string = null;
-  @Input('panelTopPosition') public panelTopPosition: string = null;
+  @Input('panelTopPosition') public panelTopPosition = '39px';
   @Input('showCloseBtn') public showCloseBtn = true;
   @Input('closePanelTitle') public closePanelTitle: string = null;
 
@@ -86,7 +86,7 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   constructor(private render: Renderer2) {}
 
   ngOnChanges(changes) {
-    if(changes.isOpen && !changes.isOpen.firstChange) {
+    if (changes.isOpen && !changes.isOpen.firstChange) {
       this.toggleOpenClass(changes.isOpen.currentValue);
     }
   }
@@ -101,11 +101,10 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   }
 
   private toggleOpenClass(isOpen: boolean) {
-    if(isOpen) {
-      this.render.addClass(this.panel.nativeElement, "open");
-    }
-    else {
-      this.render.removeClass(this.panel.nativeElement, "open");
+    if (isOpen) {
+      this.render.addClass(this.panel.nativeElement, 'open');
+    } else {
+      this.render.removeClass(this.panel.nativeElement, 'open');
     }
   }
 }

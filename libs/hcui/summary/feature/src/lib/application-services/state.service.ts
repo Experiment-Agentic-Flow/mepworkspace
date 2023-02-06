@@ -39,10 +39,12 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isSupplierPricingEnabled$: Observable<boolean>;
+  abstract isSupplierPricingUKEnabled$: Observable<boolean>;
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract isTrialCustomer$: Observable<boolean>;
+  abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();

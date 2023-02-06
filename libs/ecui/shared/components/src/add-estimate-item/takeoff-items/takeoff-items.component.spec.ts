@@ -15,18 +15,18 @@ describe('TakeoffItemsComponent', () => {
   let component: TakeoffItemsComponent;
   let fixture: ComponentFixture<TakeoffItemsComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       declarations: [TakeoffItemsComponent]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffItemsComponent);

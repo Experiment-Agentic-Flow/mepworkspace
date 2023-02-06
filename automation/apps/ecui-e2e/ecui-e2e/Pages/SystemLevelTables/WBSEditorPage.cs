@@ -73,10 +73,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       ActionsHelper.ClearAndSendKeys(_codeTextInput, code);
     }
 
-    public void ClickWBSItemCodeFieldByIndex(int index)
-    {
-      ActionsHelper.Click(_byCodeField, index);
-    }
+    public void ClickWBSItemCodeFieldByIndex(int index) => ActionsHelper.Click(_byCodeField, index: index);
 
     // Activates the edit mode by clicking on a WBS item code field by its index, then enters the value into the code text input.
     public void EditWBSItemCode(int index, string code)
@@ -94,10 +91,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
       ActionsHelper.ClearAndSendKeys(_descriptionTextInput, description);
     }
 
-    public void ClickWBSItemDescriptionFieldByIndex(int index)
-    {
-      ActionsHelper.Click(_byDescriptionField, index);
-    }
+    public void ClickWBSItemDescriptionFieldByIndex(int index) => ActionsHelper.Click(_byDescriptionField, index: index);
 
     // Activates the edit mode by clicking on a WBS item description field by its index, then enters the value into the code text input.
     public void EditWBSItemDescription(int index, string description)

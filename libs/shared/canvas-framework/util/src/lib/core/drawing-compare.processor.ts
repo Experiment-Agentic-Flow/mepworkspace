@@ -94,7 +94,7 @@ export class DrawingCompareProcessor {
   }
 
   hideAnnotations(step: ManualAlignStep) {
-    const objects = ActiveCanvas.canvas.getObjects();
+    const objects = ActiveCanvas.foregroundCanvas.getObjects();
     objects.forEach((obj) => {
       if (obj?.name === step) {
         obj.opacity = 0;
@@ -103,11 +103,11 @@ export class DrawingCompareProcessor {
   }
 
   removeAllAnnotations() {
-    const objects = ActiveCanvas.canvas.getObjects();
+    const objects = ActiveCanvas.foregroundCanvas.getObjects();
     for (let i = objects.length - 1; i >= 0; i--) {
       const obj = objects[i];
       if (obj?.name in ManualAlignStep) {
-        ActiveCanvas.canvas.remove(obj);
+        ActiveCanvas.foregroundCanvas.remove(obj);
       }
     }
   }

@@ -1,4 +1,5 @@
 {
+  "name": "livecount",
   "sourceRoot": "apps/livecount/src",
   "projectType": "application",
   "prefix": "mep",
@@ -33,6 +34,11 @@
             "glob": "**/*",
             "input": "node_modules/ngx-extended-pdf-viewer/assets/",
             "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.*",
+            "input": "node_modules/pdfjs-dist/build/",
+            "output": "/assets"
           }
         ],
         "styles": [
@@ -43,9 +49,7 @@
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "apps/livecount/src/styles.scss"
         ],
-        "scripts": [
-          "node_modules/jquery/dist/jquery.js"
-        ],
+        "scripts": ["node_modules/jquery/dist/jquery.js"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/livecount/src/styles"]
         },
@@ -229,7 +233,7 @@
         },
         "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
       },
-      "outputs": ["testreports/livecount"]
+      "outputs": ["{workspaceRoot}/testreports/livecount"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

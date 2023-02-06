@@ -5,7 +5,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { readFirst } from '@nrwl/angular/testing';
-import { NxModule } from '@nrwl/angular';
 import { of } from 'rxjs';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
@@ -21,7 +20,7 @@ import {
   CostLibraryUpdated
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
-import { TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '../../config/cost-library.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CostLibraryService } from '../../services/costlibrary.service';
@@ -62,7 +61,6 @@ describe(CostLibrariesFacade.name, () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule
@@ -219,6 +217,7 @@ export class CostLibrariesFacadeStub {
   // TODO: Finish
   get allCostlibraries$() { return of([]) }
   get costlibrariesWithCostCenters$() { return of([]) }
+  get loadError$() { return of([]) }
   updateCostLibrary() {}
   deleteCostLibrary() {}
   loadAll() {}

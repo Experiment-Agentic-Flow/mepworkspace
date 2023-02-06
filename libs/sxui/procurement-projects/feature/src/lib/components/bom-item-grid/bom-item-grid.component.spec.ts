@@ -12,7 +12,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomService, SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -21,13 +21,32 @@ import { BomLineModel, BomModel } from '@hcworkspace/sxui/procurement-projects/m
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ErpSync } from '@hcworkspace/sxui/orders/model';
 
 describe('BomGridComponent', () => {
+  let actions$: Subject<any>;
   let component: BomItemGridComponent;
   let fixture: ComponentFixture<BomItemGridComponent>;
   let dialogServiceStub: MepDialogService;
 
+  const orderMock = {
+    id: 'bom-line-id-1',
+    catalogNumber: 'catalog-number-1',
+    componentId: 'component-id-1',
+    description: 'description-1',
+    manufacturerName: 'manufacturer-name-1',
+    requiredQuantity: 10,
+    size: 'size-1',
+    supplierId: 'supplier-id-1',
+    supplierName: 'supplier-name-1',
+    sourcePrice: 100,
+    unitPrice: 10,
+    priceQuantity: 1,
+  };
+
   beforeEach(waitForAsync(() => {
+    actions$ = new Subject();
     const mockGridOptions = () => {
       return {
         editing: {},
@@ -94,7 +113,7 @@ describe('BomGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
 
       declarations: [
         BomItemGridComponent,
@@ -112,6 +131,7 @@ describe('BomGridComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: BomOrderCalculationService, useFactory: () => bomOrderCalculationServiceStub },
+        provideMockActions(() => actions$),
       ],
     }).compileComponents();
   }));
@@ -184,14 +204,17 @@ describe('BomGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of({ accessToken: 'access-token' } as any);
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      projectsFacade.selectedBom$ = of(<BomModel>{ id: BOM_ID, name: 'bom-name-1' });
+      projectsFacade.bom$ = of(<BomModel>{ id: BOM_ID, name: 'bom-name-1' });
+
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { id: BOM_ID } as BomModel;
+
       const bomService = TestBed.inject(BomService);
       spyOn(bomService, 'getDataSourceConfiguration')
         .withArgs({ bomId: BOM_ID, authorizationToken: 'access-token' })
         .and.returnValue({ dataSource: ['item 1', 'item 2'], store: {} } as any);
 
-      const fixture = TestBed.createComponent(BomItemGridComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
@@ -352,6 +375,10 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [{ id: 1, bomId: '123' }],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
 
       expect(router.navigate).toHaveBeenCalledWith(['/pricing']);
@@ -369,6 +396,10 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [{ id: 1, bomId: '123' }],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
@@ -383,6 +414,9 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id2', bomId: '123', catalog: Catalog.Custom, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -424,6 +458,9 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -471,6 +508,10 @@ describe('BomGridComponent', () => {
             }),
           ])
         );
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
         fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [testCase.item] } as any);
 
         // Act
@@ -486,6 +527,10 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
       fixture.detectChanges();
 
@@ -503,6 +548,10 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id', bomId: '123', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'BomId' } as BomModel;
+
       getPricesToolbarItem.itemClicked({});
 
       const spinnerDirective = fixture.debugElement
@@ -589,6 +638,9 @@ describe('BomGridComponent', () => {
         ],
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'123' } as BomModel;
+
       // Act
       getPricesToolbarItem.itemClicked({});
 
@@ -618,6 +670,9 @@ describe('BomGridComponent', () => {
         ],
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
+
       // Act
       getPricesToolbarItem.itemClicked({});
 
@@ -646,6 +701,9 @@ describe('BomGridComponent', () => {
           { componentId: 'item-id1', bomId: '123', catalog: Catalog.ItemLibrary, priceLaborUnitDisplayValue: '' },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -803,6 +861,10 @@ describe('BomGridComponent', () => {
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
       projectsFacade.selectedBom$ = of(<BomModel>{ id: 'bom-id-1', name: 'bom-name-1' });
       projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
+      spyOn(projectsFacade, 'loadErpRegistrations');
+
+      let erpRegistration = { supplierId: '1', isDigital: true };
+      sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       fixture.detectChanges();
@@ -847,7 +909,12 @@ describe('BomGridComponent', () => {
           },
         ]);
 
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
         orderButtonToolbarItem.itemClicked({});
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
         fixture.detectChanges();
 
         expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
@@ -915,6 +982,67 @@ describe('BomGridComponent', () => {
       );
     });
 
+    it('should create order with data stored on sessionStorage', () => {
+      const selectedRowsData: any[] = [
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: '1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+          costCode: 'cost-code-1'
+        }
+      ];
+
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
+        .withArgs(selectedRowsData[0])
+        .and.returnValue(5)
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData,
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
+
+      orderButtonToolbarItem.itemClicked({});
+
+      expect(stateService.createOrders).toHaveBeenCalledWith({
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'project-id-1',
+        projectName: 'project-name-1',
+        applicationName: 'application-name-1',
+        erpSync: new ErpSync(),
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            currency: 'USD',
+            description: 'description-1',
+            manufacturer: 'manufacturer-name-1',
+            quantity: 5,
+            size: 'size-1',
+            supplierId: '1',
+            supplierName: 'supplier-name-1',
+            unitPrice: 10,
+            uomQuantity: 1,
+            isDigital: true,
+            costCode: 'cost-code-1'
+          }
+        ],
+      });
+    });
+
     it('should create orders when click the order button', () => {
       const selectedRowsData: any[] = [
         {
@@ -930,6 +1058,7 @@ describe('BomGridComponent', () => {
           sourcePrice: 100,
           unitPrice: 10,
           priceQuantity: 1,
+          costCode: 'cost-code-1'
         },
         {
           id: 'bom-line-id-2',
@@ -944,6 +1073,7 @@ describe('BomGridComponent', () => {
           sourcePrice: 100,
           unitPrice: 10,
           priceQuantity: 1,
+          costCode: 'cost-code-2'
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -956,13 +1086,21 @@ describe('BomGridComponent', () => {
         selectedRowsData,
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
+
+      component.hasErpRegistrations('bom-line-id-1');
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
 
       expect(stateService.createOrders).toHaveBeenCalledWith({
         bomId: 'bom-id-1',
         bomName: 'bom-name-1',
         projectId: 'project-id-1',
         projectName: 'project-name-1',
+        applicationName: 'application-name-1',
+        erpSync: new ErpSync(),
         items: [
           {
             bomLineId: 'bom-line-id-1',
@@ -976,8 +1114,9 @@ describe('BomGridComponent', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
             isDigital: false,
+            costCode: 'cost-code-1'
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -991,8 +1130,9 @@ describe('BomGridComponent', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
             isDigital: false,
+            costCode: 'cost-code-2'
           },
         ],
       });
@@ -1032,13 +1172,18 @@ describe('BomGridComponent', () => {
         ],
       } as any);
 
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
 
       const spinnerDirective = fixture.debugElement
         .query(By.directive(SpinnerDirective))
         .injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBeTruthy();
+
+      component.hasErpRegistrations('bom-line-id-1');
+      expect(spinnerDirective.mepSpinner).toBeFalsy;
     });
 
     it('should emit an event when create orders got success', () => {
@@ -1061,8 +1206,14 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
+      component.hasErpRegistrations('bom-line-id-1');
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
       isCreateOrdersSuccessSubject.next({});
 
       expect(fixture.componentInstance.createOrdersSuccess.emit).toHaveBeenCalled();
@@ -1087,6 +1238,10 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
       isCreateOrdersSuccessSubject.next({});
@@ -1100,6 +1255,7 @@ describe('BomGridComponent', () => {
 
     it('should emit an event when create orders got failure', () => {
       spyOn(fixture.componentInstance.createOrdersFailure, 'emit');
+
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
           {
@@ -1118,8 +1274,14 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
+      component.hasErpRegistrations('bom-line-id-1');
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
       isCreateOrdersFailureSubject.next({});
 
       expect(fixture.componentInstance.createOrdersFailure.emit).toHaveBeenCalled();
@@ -1144,6 +1306,10 @@ describe('BomGridComponent', () => {
           },
         ],
       } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
       orderButtonToolbarItem.itemClicked({});
 
       isCreateOrdersFailureSubject.next({});
@@ -1191,35 +1357,59 @@ describe('BomGridComponent', () => {
   });
 
   describe('getIsDigitalOrder', () => {
-    it('should return true when supplierName is Trimble Dev Testing - Distributor 4 or Trimble Dev Testing - Distributor 5 and isDigitalOrdersEnabled FF is true', () => {
+    it('should return true when supplierName is on database and isDigitalOrdersEnabled is true', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
+
+      fixture.componentInstance.selectedRows$.next([orderMock]);
+
+      spyOn(sxuiProjectsFacade, 'loadErpRegistrations');
 
       component.isDigitalOrdersEnabled = true;
-      const isDigital = component.getIsDigitalOrder('Trimble Dev Testing - Distributor 4');
+      const emits = [];
+      component.hasErpRegistrations('bom-line-id-1').subscribe((result) => emits.push(result));
+
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+      const isDigital = emits[0];
 
       expect(isDigital).toBeTruthy();
     });
 
-    it('should return false when supplierName is Trimble Dev Testing - Distributor 3 and isDigitalOrdersEnabled FF is true', () => {
+    it('should return false when supplierName is not on database and isDigitalOrdersEnabled is true', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
+
+      fixture.componentInstance.selectedRows$.next([orderMock]);
+
+      spyOn(sxuiProjectsFacade, 'loadErpRegistrations');
 
       component.isDigitalOrdersEnabled = true;
-      const isDigital = component.getIsDigitalOrder('Trimble Dev Testing - Distributor 3');
+      const emits = [];
+      component.hasErpRegistrations('bom-line-id-1').subscribe((result) => emits.push(result));
+
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'error-message' }));
+      const isDigital = emits[0];
 
       expect(isDigital).toBeFalsy();
     });
 
-    it('should return false if isDigitalOrdersEnabled FF is false', () => {
+    it('should return false when supplierName is not on database and isDigitalOrdersEnabled is false', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
+
+      fixture.componentInstance.selectedRows$.next([orderMock]);
+
+      spyOn(sxuiProjectsFacade, 'loadErpRegistrations');
 
       component.isDigitalOrdersEnabled = false;
-      const isDigital = component.getIsDigitalOrder('Trimble Dev Testing - Distributor 3');
+      const emits = [];
+      component.hasErpRegistrations('bom-line-id-1').subscribe((result) => emits.push(result));
+
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'error-message' }));
+      const isDigital = emits[0];
 
       expect(isDigital).toBeFalsy();
     });

@@ -9,9 +9,9 @@ import { Item as ItemVM } from './item';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { ItemDto } from '../dto/costlibraries/item';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 

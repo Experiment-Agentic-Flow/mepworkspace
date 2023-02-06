@@ -1,5 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
@@ -49,6 +51,7 @@ export const environment: IEnvironment = {
   ],
   trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+
   features: {
     copyPasteAnnotations: false,
     addersElevation: false,
@@ -84,9 +87,14 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
+  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
+    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
+    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+  },
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
@@ -151,8 +159,8 @@ export const environment: IEnvironment = {
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get distributorManagementURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
-    //return "https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship";
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
+    //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
@@ -314,10 +322,10 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://dev-topaz.mepdevelopment.net/discovery/v3';
+    return 'https://stg-topaz.mepdevelopment.net/discovery/v3';
   },
   get topazURI() {
-    return 'https://dev-topaz.mepdevelopment.net/consumer/v3';
+    return 'https://stg-topaz.mepdevelopment.net/consumer/v3';
   },
   get trimbleEcom() {
     return 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';

@@ -11,17 +11,17 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   let component: SimpleTextInputWithAutoSuggestOptionsComponent;
   let fixture: ComponentFixture<SimpleTextInputWithAutoSuggestOptionsComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
-      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
-    });
-  }));
+      imports: [FormsModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SimpleTextInputWithAutoSuggestOptionsComponent);

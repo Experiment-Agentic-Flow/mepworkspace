@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
+import { CUSTOM_ELEMENTS_SCHEMA, ModuleWithProviders, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
@@ -28,6 +27,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 import { QuantityCellTemplateComponent } from './components/assembly-details-grid/configuration/grid-templates/quantity-cell-template.component';
 import { AssembliesGuard } from './services/assemblies.guard';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 @NgModule({
   imports: [
     CommonModule,
@@ -38,7 +39,7 @@ import { AssembliesGuard } from './services/assemblies.guard';
     ReactiveFormsModule,
     AngularSplitModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -48,8 +49,8 @@ import { AssembliesGuard } from './services/assemblies.guard';
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
-    FlexLayoutModule,
     DxTooltipModule,
+    SharedUserInterfaceMepDialogModule,
   ],
   declarations: [
     FolderTreeComponent,
@@ -74,4 +75,11 @@ import { AssembliesGuard } from './services/assemblies.guard';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SharedAssembliesFeatureModule {}
+export class SharedAssembliesFeatureModule {
+  static forRoot(config: AssembliesFeatureConfig): ModuleWithProviders<SharedAssembliesFeatureModule> {
+    return {
+      ngModule: SharedAssembliesFeatureModule,
+      providers: [{ provide: AssembliesFeatureConfig, useValue: config }],
+    };
+  }
+}

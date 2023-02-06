@@ -1,3 +1,4 @@
+import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -30,6 +31,7 @@ import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerFeatureConfig } from '../../config/item-manager-feature.config';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -77,6 +79,13 @@ describe('ItemManagerComponent', () => {
       region$: of(),
     };
 
+    const itemManagerFeatureConfig: ItemManagerFeatureConfig = {
+      regionsIndustriesConfig: {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
@@ -92,7 +101,7 @@ describe('ItemManagerComponent', () => {
         DxListModule,
         DxTreeViewModule,
         FormsModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
       ],
       declarations: [
         ItemManagerComponent,
@@ -109,6 +118,7 @@ describe('ItemManagerComponent', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub },
+        { provide: ItemManagerFeatureConfig, useFactory: () => itemManagerFeatureConfig },
       ],
     }).compileComponents();
   });
@@ -157,6 +167,13 @@ describe('ItemManagerComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.companySettings$ = of({ region: testCase.region, industry: testCase.industry, selectedIndustries:[testCase.industry]} as CompanySettings);
         stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
+
+        const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
+        config.regionsIndustriesConfig = {
+          regions: [Discriminator.US, Discriminator.CA],
+          industries: [DiscriminatorIndustry.Electrical],
+        };
+
         component.header$ = of('');
         fixture.detectChanges();
 
@@ -326,6 +343,16 @@ describe('ItemManagerComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
 
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of({ region:  Discriminator.CA, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
+      stateService.accessCraftTableEnabled$ = of(true);
+
+      const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
+      config.regionsIndustriesConfig = {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      };
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.header$ = of('');
@@ -349,6 +376,16 @@ describe('ItemManagerComponent', () => {
     it('should call addItem on the active component with the list option "itemList"', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
+      stateService.accessCraftTableEnabled$ = of(true);
+
+      const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
+      config.regionsIndustriesConfig = {
+        regions: [Discriminator.US, Discriminator.CA],
+        industries: [DiscriminatorIndustry.Electrical],
+      };
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;

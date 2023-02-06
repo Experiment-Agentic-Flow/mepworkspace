@@ -4,8 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { UnitsEffects } from './units.effects';
 import { UnitsFacade } from './units.facade';
 
@@ -24,7 +22,7 @@ import {
 } from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { UnitConfig } from '../config/unit.config';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -131,7 +129,6 @@ describe('UnitsFacade', () => {
       @NgModule({
         imports: [
           HttpClientModule,
-          NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
           CustomFeatureModule

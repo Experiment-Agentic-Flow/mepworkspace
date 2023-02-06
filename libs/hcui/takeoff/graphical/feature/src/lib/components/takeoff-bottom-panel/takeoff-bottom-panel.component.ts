@@ -6,6 +6,8 @@ import {
   TakeoffAuditTrailComponent,
   TakeoffCommittedEventArgs,
 } from '@hcworkspace/takeoff/estimate/feature';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({
@@ -14,7 +16,11 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
 export class TakeoffBottomPanelComponent {
-  constructor() {}
+  constructor(stateService: StateService) {
+    stateService.selectedDrawing$.pipe(take(1)).subscribe((selectedDrawing) => {
+      this.sliderPanelTopPosition = selectedDrawing ? '102px' : '39px';
+    });
+  }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
 
@@ -25,6 +31,7 @@ export class TakeoffBottomPanelComponent {
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
+  @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
   //Align add takeoff item
   @Input() annotationGroupId: string;
@@ -39,6 +46,8 @@ export class TakeoffBottomPanelComponent {
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   customItemGridStoreKey = 'graphical-custom-item-grid';
 
+  sliderPanelTopPosition = '39px';
+
   closePanel() {
     this.isPanelOpen = false;
     this.close.emit(true);
@@ -50,6 +59,10 @@ export class TakeoffBottomPanelComponent {
 
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
+  }
+
+  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
+    this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
   }
 
   //Align takeoff item

@@ -49,12 +49,12 @@ describe(ViewManagerComponent.name, () => {
   //   }
   // };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         TranslocoTestingModule,
         UiCommonModule,
         //FormulasModule
@@ -69,7 +69,7 @@ describe(ViewManagerComponent.name, () => {
       ]
     })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewManagerComponent);

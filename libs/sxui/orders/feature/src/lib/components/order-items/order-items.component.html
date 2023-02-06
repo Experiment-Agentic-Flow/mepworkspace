@@ -1,5 +1,5 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
-  <div fxLayout="row" class="title" fxLayoutAlign="space-between">
+  <div class="title fx-layout-align-space-between-center fx-layout-row">
     <div class="order-items-header">
       <h3 id="order-items-title">{{ t('title') }}</h3>
       <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ t('subtitle') }}</h4>
@@ -46,18 +46,18 @@
   </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">
-    <mep-grid #orderItemGrid id="order-items-grid" [gridOptions]="gridOptions"></mep-grid>
+    <mep-grid #orderItemGrid id="order-items-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
   </div>
 
-  <div id="order-items-totals" fxLayout="row" fxLayoutAlign="end center" fxLayoutGap="40px">
-    <div id="order-total-cost" fxLayout="column">
+  <div id="order-items-totals" class="fx-layout-row fx-layout-align-end-center">
+    <div id="order-total-cost" class="fx-layout-column margin-right-40">
       <label class="theme-input-label">{{ t('totalCost') }}</label>
       <label class="order-total-value">{{
         orderTotalCost$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
       }}</label>
     </div>
 
-    <div id="order-total-quantity" fxLayout="column">
+    <div id="order-total-quantity" class="fx-layout-column">
       <label class="theme-input-label">{{ t('totalQuantity') }}</label>
       <label class="order-total-value">{{
         orderTotalQuantity$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }

@@ -31,3 +31,5 @@ export const filterCategoriesSelected = createAction(
 );
 
 export const filterSearch = createAction('[Content Search] FILTER_SEARCH');
+
+export const categorySearchCancelled = createAction('[Content Search] CATEGORY_SEARCH_CANCELLED');

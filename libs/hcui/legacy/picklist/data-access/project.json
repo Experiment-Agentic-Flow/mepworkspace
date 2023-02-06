@@ -1,4 +1,5 @@
 {
+  "name": "hcui-legacy-picklist-data-access",
   "projectType": "library",
   "sourceRoot": "libs/hcui/legacy/picklist/data-access/src",
   "prefix": "mep",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/hcui/legacy/picklist/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/picklist/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-legacy-picklist-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-picklist-data-access"]
     }
   },
   "generators": {

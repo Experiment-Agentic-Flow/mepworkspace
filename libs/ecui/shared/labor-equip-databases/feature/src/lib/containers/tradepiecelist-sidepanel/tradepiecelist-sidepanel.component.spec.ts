@@ -8,6 +8,7 @@ import { TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.com
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
 import { MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { Key } from "@grapecity/wijmo";
 
 describe(TradePieceListSidePanelComponent.name, () => {
   let component: TradePieceListSidePanelComponent;
@@ -15,8 +16,8 @@ describe(TradePieceListSidePanelComponent.name, () => {
   const tradeDtos = MockLabEqTradeDto.getMockTrades();
   const tradeCheckboxes = tradeDtos.map(t => {return {id: t.id, code: t.code, name: t.name, isChecked: false}});
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       imports: [
         FormsModule,
         RouterTestingModule,
@@ -29,7 +30,7 @@ describe(TradePieceListSidePanelComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TradePieceListSidePanelComponent);
@@ -75,4 +76,12 @@ describe(TradePieceListSidePanelComponent.name, () => {
     expect(label).toBe("CARP - Carpenter");
 
   });
+
+  it('search text input onkeyup', () => {
+    component.searchTextLogic.value = 'trade-1';
+    const spy = spyOn(component.searchTextChanged, 'emit');
+    component.onKeyUp({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    expect(spy).toHaveBeenCalledWith('trade-1')
+  });
+
 });

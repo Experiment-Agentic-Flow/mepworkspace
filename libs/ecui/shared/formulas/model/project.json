@@ -1,0 +1,28 @@
+{
+  "name": "ecui-shared-formulas-model",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/formulas/model/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/ecui/shared/formulas/model/**/*.ts", "libs/ecui/shared/formulas/model/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/formulas/model/src/test.ts",
+        "tsConfig": "libs/ecui/shared/formulas/model/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/formulas/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-formulas-model"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  }
+}

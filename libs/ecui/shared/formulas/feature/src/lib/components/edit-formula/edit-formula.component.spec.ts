@@ -3,7 +3,6 @@ import { EditFormulaComponent } from './edit-formula.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
-//import { AssemblyVariableType, FormulaDto, TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
@@ -12,10 +11,9 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Component, Input } from '@angular/core';
+import { FormulaMetaData, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;
@@ -45,7 +43,7 @@ describe('EditFormulaComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach(async() => {
     // const formulaServiceStub = <any>{
     const formulaRepositoryStub = <any>{
       getById(id) {
@@ -72,14 +70,14 @@ describe('EditFormulaComponent', () => {
       validateFormulas() { return of([]); }
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [
         EditFormulaComponent
@@ -94,7 +92,7 @@ describe('EditFormulaComponent', () => {
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditFormulaComponent);
@@ -376,6 +374,11 @@ describe('EditFormulaComponent', () => {
     component.onFormulaChanged(changes);
     expect(spy).toHaveBeenCalled();
 
+  });
+
+  afterAll(()=>{
+    fixture.destroy();
+    TestBed.resetTestingModule();
   });
 
 });

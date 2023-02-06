@@ -20,8 +20,8 @@ describe(ChipWbsBoxComponent.name, () => {
   let component: ChipWbsBoxComponent;
   let fixture: ComponentFixture<ChipWbsBoxComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         ChipWbsBoxComponent,
         ChipComponent,
@@ -30,10 +30,10 @@ describe(ChipWbsBoxComponent.name, () => {
         ErrorMessagesComponent,
         InputLabelComponent
       ],
-      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: []
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipWbsBoxComponent);

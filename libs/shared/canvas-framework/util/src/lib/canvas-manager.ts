@@ -90,6 +90,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { PdfLoader } from './utils/pdf-loader';
 
 @Injectable({
   providedIn: 'root',
@@ -101,6 +102,8 @@ export class CanvasManager {
   private pasteInProgress = false;
   private copyInProgress = false;
   private nextView;
+  private renderPdf = false;
+  private loadDrawingTimeLabel = 0;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -127,7 +130,8 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils
+    private patternUtils: PatternUtils,
+    private pdfLoader: PdfLoader
   ) {
     fabricExtensionsService.initialize();
 
@@ -533,8 +537,7 @@ export class CanvasManager {
   }
 
   setView(viewport) {
-    ActiveCanvas.setPosition({scale: viewport.a, x: viewport.tx, y: viewport.ty});
-
+    ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
   setViewport(viewport: { width: number; height: number }) {
@@ -553,26 +556,81 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  loadDrawing(drawing: Drawing) {
+  private async loadPdfOnCanvas(
+    pdfFilePath: string,
+    pageNumber: number,
+    timeLabel: string,
+    transforMatrix: TransformMatrix,
+    angle: number
+  ) {
+    ActiveCanvas.backgroundCanvas.clear();
+
+    const image = await this.pdfLoader.loadPdf(pdfFilePath, pageNumber);
+    await ActiveCanvas.setBackgroundImageAsync(image);
+
+    this.applyBackgroundImage(transforMatrix, angle, timeLabel);
+  }
+
+  async loadDrawing(drawing: Drawing, switchRender: boolean) {
     if (!drawing) {
       return;
     }
 
+    if (switchRender) {
+      this.renderPdf = !this.renderPdf;
+    }
+
+    const timeLabel = this.renderPdf
+      ? 'loadPdf' + this.loadDrawingTimeLabel++
+      : 'loadImage' + this.loadDrawingTimeLabel++;
+    console.time(timeLabel);
+
     drawing.rotation ||= 0;
 
-    let backgroundUrl: string;
-    if (drawing.imagePath) {
-      backgroundUrl = drawing.imagePath;
-      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+    let drawingUrl: string;
+
+    if (this.renderPdf) {
+      const path = drawing.pngPath.substring(0, 91); // TODO: get actual pdf path and page index - HON-19460
+
+      const pageNumber = (() => {
+        const pageString = drawing.name.split(' Page ')[1];
+        try {
+          return parseInt(pageString, 10) || 1;
+        } catch {
+          return 1;
+        }
+      })();
+
+      drawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
+      await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation);
     } else {
-      backgroundUrl = drawing.pngPath;
-      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      if (drawing.imagePath) {
+        drawingUrl = drawing.imagePath;
+        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      } else {
+        drawingUrl = drawing.pngPath;
+        this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      }
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
-    this.setBackgroundImage(backgroundUrl, drawing.rotation, drawing.transformMatrix);
 
     this.setActiveRevisionId(drawing.id);
     this.setActiveRevisionName(drawing.name);
     this.setDrawingScale(drawing.scale);
+
+    if (this.nextView) {
+      this.setView(this.nextView);
+      this.nextView = null;
+    } else {
+      const shouldChangeZoom = this.loadedDrawingUrl.value !== drawingUrl;
+      if (shouldChangeZoom) {
+        this.fitToViewport();
+      }
+    }
+
+    this.loadedDrawingUrl.next(drawingUrl);
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
   }
 
   activateManualAlignmentMode() {
@@ -581,8 +639,8 @@ export class CanvasManager {
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
     originalImage.top = 0;
     originalImage.left = 0;
-    originalImage.originX = 'left';
-    originalImage.originY = 'top';
+    originalImage.originX = 'center';
+    originalImage.originY = 'center';
     ActiveCanvas.fitImageToViewport(originalImage);
   }
 
@@ -593,8 +651,8 @@ export class CanvasManager {
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
     revisedImage.top = 0;
     revisedImage.left = 0;
-    revisedImage.originX = 'left';
-    revisedImage.originY = 'top';
+    revisedImage.originX = 'center';
+    revisedImage.originY = 'center';
 
     ActiveCanvas.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
@@ -626,7 +684,7 @@ export class CanvasManager {
         originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
       revisedImageConfig.transformMatrix.ty =
         originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
-      this.applyTransform(originalImage, originalImageConfig.transformMatrix);
+      ActiveCanvas.applyTransform(originalImage, originalImageConfig.transformMatrix);
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
@@ -647,7 +705,7 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      this.applyTransform(
+      ActiveCanvas.applyTransform(
         revisedImage,
         revisedImageConfig.transformMatrix,
         Math.abs(originalImage.angle).toFixed(0) === '0'
@@ -677,52 +735,6 @@ export class CanvasManager {
       });
 
       CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
-    }
-  }
-
-  getCalculatedTransformMatrixOptions(image, transformMatrix: number[]) {
-    // get the current transform matrix, from the image.
-    var currentT = image.calcTransformMatrix();
-
-    // multiply the matrices together to get the combined transform
-    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
-
-    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
-    var options = fabric.util.qrDecompose(mT);
-
-    return options;
-  }
-
-  getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
-    const { a, b, c, d, tx, ty } = transformMatrix;
-
-    return [a, b, c, d, tx, ty];
-  }
-
-  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
-    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
-    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
-
-    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
-      const newCenter = { x: options.translateX, y: options.translateY };
-      delete options.translateX;
-      delete options.translateY;
-
-      image.set(options);
-      image.top = newCenter.y;
-      image.left = newCenter.x;
-    } else {
-      const existingLeft = image.left;
-      const existingTop = image.top;
-
-      //Apply transform when the drawing has been rotated.
-      image.set(options);
-
-      //reset the top and left back to its current position
-      image.left = existingLeft;
-      image.top = existingTop;
-      transformMatrix.tx = 0;
-      transformMatrix.ty = 0;
     }
   }
 
@@ -759,6 +771,15 @@ export class CanvasManager {
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
+
+      enlivenedObjects.forEach((obj) => {
+        if (
+          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace ||
+          obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace
+        ) {
+          (obj as fabric.Object).sendToBack();
+        }
+      });
 
       this.activeCanvasService.setAnyAnnotationsLoaded(true);
     }
@@ -1731,6 +1752,10 @@ export class CanvasManager {
     PolarUtils.polarMode = active;
   }
 
+  setDrawingCompareMode(active: boolean) {
+    this.activeCanvasService.setDrawingCompareMode(active);
+  }
+
   togglePointText(showPointText: boolean) {
     Config.showPointText = showPointText !== false;
     this.activeCanvasService.setPointText(showPointText);
@@ -1798,6 +1823,10 @@ export class CanvasManager {
   deleteAnnotationById(annotationId: string) {
     var anno = Selector.getAnnotationById(annotationId);
     if (anno) this.deleteAnnotation(anno, true);
+  }
+
+  nextOnDrawingCompare(){
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
   }
 
   cancelRun(isExternal: boolean) {
@@ -1902,48 +1931,20 @@ export class CanvasManager {
     return Selector.getAllCountedTakeoffByGroupTypes(type);
   }
 
-  setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
-    const imageOptions = {
-      top: Config.DEFAULT_CENTER_TOP,
-      left: Config.DEFAULT_CENTER_LEFT,
-      stroke: 'red',
-      originX: 'center',
-      originY: 'center',
-      angle: rotation,
-    };
+  async setBackgroundImageByUrl(
+    imageUrl: string,
+    rotation: number,
+    transformMatrix: TransformMatrix,
+    timeLabel: string
+  ) {
+    ActiveCanvas.backgroundCanvas.clear();
+    await ActiveCanvas.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
+    this.applyBackgroundImage(transformMatrix, rotation, timeLabel);
+  }
 
-    ActiveCanvas.backgroundCanvas.setBackgroundImage(
-      imageUrl,
-      () => {
-        const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-        //Set here because the values are required when calculating the translations in applyTransfrom
-        image.top = Config.DEFAULT_CENTER_TOP;
-        image.left = Config.DEFAULT_CENTER_LEFT;
-
-        if (transformMatrix) {
-          this.applyTransform(image, transformMatrix);
-          delete imageOptions.angle;
-          delete imageOptions.top;
-          delete imageOptions.left;
-        }
-
-        image.setOptions(imageOptions);
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
-
-        if (this.nextView) {
-          this.setView(this.nextView);
-          this.nextView = null;
-        } else {
-          const shouldChangeZoom = this.loadedDrawingUrl.value !== imageUrl;
-          if (shouldChangeZoom) {
-            this.fitToViewport();
-          }
-        }
-
-        this.loadedDrawingUrl.next(imageUrl);
-      },
-      { crossOrigin: 'anonymous' }
-    );
+  private applyBackgroundImage(transformMatrix: TransformMatrix, angle: number, timeLabel: string) {
+    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
+    console.timeEnd(timeLabel);
   }
 
   drawPaths(paths: any) {

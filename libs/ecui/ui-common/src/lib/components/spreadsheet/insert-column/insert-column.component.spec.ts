@@ -15,12 +15,12 @@ describe('InsertColumnComponent', () => {
   let fixture: ComponentFixture<InsertColumnComponent>;
   // let viewState: ViewState;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [InsertColumnComponent /*, FieldListComponent, SearchPipe*/],
-      imports: [RouterTestingModule, UiCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      imports: [RouterTestingModule, UiCommonModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(InsertColumnComponent);

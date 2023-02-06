@@ -23,6 +23,7 @@ describe('Assemblies Reducer', () => {
       topazItems: [],
       isSpinnerVisible: false,
       isAssemblyMoved: false,
+      isCreatorInitialized: false,
     };
   });
 
@@ -188,26 +189,6 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('unloadFolders - should unload folders from state', () => {
-    const initialFolders = [
-      { id: '123', path: 'Folder1', parentId: '25' },
-      { id: '1234', path: 'Folder2', parentId: '85' },
-      { id: '12345', path: 'Folder3', parentId: '45' },
-    ] as AssemblyFolder[];
-    const expectedFolders = [
-      { id: '123', path: 'Folder1', parentId: '25' },
-      { id: '1234', path: 'Folder2', parentId: '85' },
-    ] as AssemblyFolder[];
-    initialState.folders = initialFolders;
-
-    const unloadFoldersAction = AssembliesActions.unloadFolders({
-      parentFolderId: '45',
-    });
-
-    const newState = reducer(initialState, unloadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
-  });
-
   it('deleteFolderSuccess - should unload deleted folder and all children from state and set selectedFolder to null', () => {
     const initialFolders = [
       { id: '123', path: 'ParentFolder1', parentId: '0' },
@@ -241,11 +222,42 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  it('loadAssemblyItems - should set assemblyItems []', () => {
-    const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' });
+  describe('loadAssemblyItems', () => {
+    it('should reset assembliesItems, topazItems and make visible the spinner', () => {
+      initialState.isSpinnerVisible = false;
+      initialState.assemblyItems = [
+        {
+          id: '1',
+          topazId: '1topazId',
+          base: 'Count',
+          quantity: 4,
+        },
+      ];
+      initialState.topazItems = [{ id: 'topazItemId' } as TopazItem];
+      const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' });
 
-    const newState = reducer(initialState, loadAssemblyItemsAction);
-    expect(newState).toEqual({ ...initialState, assemblyItems: [] });
+      const newState = reducer(initialState, loadAssemblyItemsAction);
+      expect(newState).toEqual({ ...initialState, assemblyItems: [], topazItems: [], isSpinnerVisible: true });
+    });
+  });
+
+  describe('loadAssemblyItemsSuccess', () => {
+    it('should hide the spinner and set the initialization of creator on true', () => {
+      initialState.isSpinnerVisible = true;
+      initialState.isCreatorInitialized = false;
+
+      const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsSuccess);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false, isCreatorInitialized: true });
+    });
+  });
+
+  describe('loadAssemblyItemsFailure', () => {
+    it('should hide the spinner ', () => {
+      initialState.isSpinnerVisible = true;
+
+      const newState = reducer(initialState, AssembliesActions.loadAssemblyItemsFailure);
+      expect(newState).toEqual({ ...initialState, isSpinnerVisible: false });
+    });
   });
 
   it('selectFolder - should set selectedFolder', () => {
@@ -304,29 +316,40 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null });
   });
 
-  it('createAssembly - should  set selectedAssembly null and empty assemblyItems', () => {
-    const createAssemblyAction = AssembliesActions.createAssembly();
-    initialState.selectedAssembly = {
-      id: '1',
-      assemblyDescription: 'name',
-      createdDate: new Date().toString(),
-      createdBy: 'somebody',
-      modifiedDate: new Date().toString(),
-      modifiedBy: 'somebody',
-      path: 'path',
-      assetName: 'name',
-    };
-    initialState.assemblyItems = [
-      {
+  describe('createAssembly', () => {
+    it('should set selectedAssembly null, clear assemblyItems and topaz items lists', () => {
+      const createAssemblyAction = AssembliesActions.createAssembly();
+      initialState.selectedAssembly = {
         id: '1',
-        topazId: '1topazId',
-        base: 'Count',
-        quantity: 4,
-      },
-    ];
+        createdDate: new Date().toString(),
+        createdBy: 'somebody',
+        modifiedDate: new Date().toString(),
+        modifiedBy: 'somebody',
+        path: 'path',
+        assetName: 'name',
+      };
+      initialState.assemblyItems = [
+        {
+          id: '1',
+          topazId: '1topazId',
+          base: 'Count',
+          quantity: 4,
+        },
+      ];
+      initialState.topazItems = [{ id: 'topazItemId' } as TopazItem];
 
-    const newState = reducer(initialState, createAssemblyAction);
-    expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [] });
+      const newState = reducer(initialState, createAssemblyAction);
+      expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [], topazItems: [] });
+    });
+  });
+
+  describe('createAssemblySuccess', () => {
+    it('should put creator initialization on true', () => {
+      initialState.isCreatorInitialized = false;
+
+      const newState = reducer(initialState, AssembliesActions.createAssemblySuccess);
+      expect(newState).toEqual({ ...initialState, isCreatorInitialized: true });
+    });
   });
 
   describe('deleteAssemblyItemSuccess', () => {
@@ -984,4 +1007,14 @@ describe('Assemblies Reducer', () => {
       expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
+
+  describe('clearInMemoryDatabase', () => {
+    it('should put creator initialization on false', () => {
+      initialState.isCreatorInitialized = true;
+
+      const newState = reducer(initialState, AssembliesActions.clearInMemoryDatabase);
+      expect(newState).toEqual({ ...initialState, isCreatorInitialized: false });
+    });
+  });
+
 });

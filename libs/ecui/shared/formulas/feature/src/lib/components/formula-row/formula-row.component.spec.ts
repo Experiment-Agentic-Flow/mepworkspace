@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
+import { FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 
 export const formulaServiceStub = <any>{
   getFormulas() { return of([]); },
@@ -30,16 +30,16 @@ describe('FormulaRowComponent', () => {
   let fixture: ComponentFixture<FormulaRowComponent>;
   const formulaMetaDataEmpty = new FormulaMetaData();
     
-  beforeEach(async(() => {
+  beforeEach(async() => {
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [
         FormulaRowComponent
@@ -51,7 +51,7 @@ describe('FormulaRowComponent', () => {
         { provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(FormulaRowComponent);

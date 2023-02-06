@@ -38,6 +38,10 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "allText": "All",
+  "workBreakdown1": "Work Breakdown",
+  "workBreakdown2": "System",
+  "workBreakdown3": "Phase",
+  "workBreakdown4": "Area",
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -178,6 +182,14 @@
       "contacts": "Contacts",
       "typeToFilterOrEnter": "Type to filter or enter an email address"
     },
+    "sendToProcurement": {
+      "currentProject": "Current project:",
+      "instructiveText": "Select a project for the bill of materials to be created within",
+      "alternativeProject": "Alternative project:",
+      "selectProject": "Select Project",
+      "send": "Send",
+      "cancel": "Cancel"
+    },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
     "unableRequestVendorQuote": "Unable to request vendor quote",
@@ -282,7 +294,9 @@
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
-    "drawingExportSuccess": "The drawing has been successfully downloaded."
+    "drawingExportSuccess": "The drawing has been successfully downloaded.",
+    "saveDrawingOverlaySuccess": "Overlay was successfully saved",
+    "saveDrawingOverlayError": "Overlay was not saved"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -951,9 +965,9 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
-    "renameDrawing":"Rename Drawing",
-    "measurementSummary":"Measurement Summary",
-    "downloadActiveDrawing":"Download Active Drawing",
+    "renameDrawing": "Rename Drawing",
+    "measurementSummary": "Measurement Summary",
+    "downloadActiveDrawing": "Download Active Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1195,8 +1209,8 @@
       "referenceDataCategory": "Work Breakdown data reference category not defined",
       "requestAuthenticateWithWorkBreakdownFailed": "Failed to authenticate with Work Breakdown repository",
       "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
-      "addTagFail":"Failed to add tag",
-      "deleteTagFail":"Failed to delete tag"
+      "addTagFail": "Failed to add tag",
+      "deleteTagFail": "Failed to delete tag"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
@@ -1566,5 +1580,18 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "invalidLicense": {
+    "title": "Uh-oh. No license was found.",
+    "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
+    "logOut": "Log out"
+  },
+  "breadcrumb": {
+    "estimates": "Estimates",
+    "takeoff": "Takeoff",
+    "summary": "Summary",
+    "projects": "Projects",
+    "pickSuppliers": "Pick Suppliers",
+    "priceResults": "Pricing Results"
   }
 }

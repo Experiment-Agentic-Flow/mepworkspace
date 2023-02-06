@@ -20,17 +20,17 @@ describe('ProjectsAdminComponent', () => {
     let component: ProjectsAdminComponent;
     let fixture: ComponentFixture<ProjectsAdminComponent>;
 
-    beforeEach(waitForAsync(() => {
+    beforeEach(async() => {
         const projectEstimateServiceStub = <any> {
             deleteEstimatesForProject(projectId: string) { return of(projectId) }
         };
 
-        TestBed.configureTestingModule({
+        await TestBed.configureTestingModule({
             imports: [
               HttpClientTestingModule,
               UiCommonModule,
               TranslocoTestingModule,
-              TranslocoLocaleModule.init()
+              TranslocoLocaleModule.forRoot()
             ],
             declarations: [
                 ProjectsAdminComponent
@@ -43,7 +43,7 @@ describe('ProjectsAdminComponent', () => {
               { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub }
             ]
         }).compileComponents();
-    }));
+    });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(ProjectsAdminComponent);

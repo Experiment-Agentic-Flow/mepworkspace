@@ -35,7 +35,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [
         AssemblyLengthCountDetailsComponent,
         MockComponent(MEPGridComponent),
@@ -49,7 +49,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: MepDialogService,
-          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} }),
+          useFactory: () => MockService(MepDialogService),
         },
         { provide: AssemblyCalculationService, useValue: assemblyCalculationServiceStub },
       ],

@@ -12,20 +12,21 @@ namespace liveCount_e2e.Pages.LeftHandNavigationPanel
     {
     }
 
-    // By Elements
+    #region By Locators
+
     private By _drawingsLink = By.Id("menuDrawings");
     private By _takeoffLink = By.Id("menuGraphicalTakeoff");
     private By _settingsLink = By.Id("menuSettings");
 
-    // IWebElement elements
-    public IWebElement drawingsLink => WebDriver.FindElement(_drawingsLink);
-    public IWebElement takeoffLink => WebDriver.FindElement(_takeoffLink);
-    public IWebElement settingsLink => WebDriver.FindElement(_settingsLink);
+    #endregion
 
-    //Methods
-    public void ClickDrawingsLink() => ActionsHelper.Click(drawingsLink);
-    public void ClickTakeoffLink() => ActionsHelper.Click(takeoffLink);
-    public void ClickSettingsLink() => ActionsHelper.Click(settingsLink);
+    #region Methods
+
+    public void ClickDrawingsLink() => ActionsHelper.Click(_drawingsLink);
+    public void ClickTakeoffLink() => ActionsHelper.Click(_takeoffLink);
+    public void ClickSettingsLink() => ActionsHelper.Click(_settingsLink);
+
+    #endregion
   }
 }
 

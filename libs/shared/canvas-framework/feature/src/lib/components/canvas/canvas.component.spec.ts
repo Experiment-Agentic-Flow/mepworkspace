@@ -250,7 +250,7 @@ describe('CanvasComponent', () => {
       });
 
       fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalled();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, false);
     });
 
     describe('activeAnnotations', () => {
@@ -902,6 +902,19 @@ describe('CanvasComponent', () => {
     });
   });
 
+  describe('process renderPDFOnCanvas command', () => {
+    it('should call canvasmanager.loadDrawing with the active drawing and pdfRendering enabled ', () => {
+      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
+
+      component.processCommand({
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.renderPDFOnCanvas,
+      } as CanvasCommand);
+
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, true);
+    });
+  });
+
   it('should process a toggle polar and uncount commands combo', () => {
     const command: CanvasCommand = {
       category: TOOL_CATEGORY.modes,
@@ -928,6 +941,74 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
     expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
     expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  });
+
+  describe('Drawing compare command', () => {
+    it('should turn on drawing compare mode if commandArgs is true', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        commandArgs: true,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+
+    it('should turn off drawing compare mode if commandArgs is false', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        commandArgs: false,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should turn on drawing compare mode if commandArgs is undefined and drawing compare mode is off', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+
+    it('should turn off drawing compare mode if commandArgs is undefined and drawing compare mode is on', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        state: true,
+      };
+
+      component.processCommand(command);
+
+      expect(component.canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit cancelDrawingCompareCallBack notification when cancelling drawing compare', () => {
+      const command: CanvasCommand = {
+        category: TOOL_CATEGORY.drawing,
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        commandArgs: false,
+      };
+
+      component.processCommand(command);
+
+      expect(component.notificationEvent.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack })
+      );
+    });
   });
 
   it('should log to console if command type is not handled', () => {

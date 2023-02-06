@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { Route, RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
@@ -11,13 +11,11 @@ import {
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  BreadcrumbTakeoffRoutingResolverService,
   estimateTakeoffRoutes,
   EstimateV2Guard,
   WbsNodesResolverService,
 } from '@hcworkspace/takeoff/estimate/feature';
 import {
-  BreadcrumbEstimatesRoutingResolverService,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -62,7 +60,7 @@ import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -74,8 +72,12 @@ import {
   AssembliesComponent,
   AssembliesGuard,
   AssemblyBuilderComponent,
-  AssemblyItemsResolverService,
+  AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { InvalidLicenseComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
+import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -226,7 +228,7 @@ const appRoutes: Routes = [
     resolve: {
       EstimatesResolverService,
       user: UserResolverService,
-      breadcrumbData: BreadcrumbEstimatesRoutingResolverService,
+      breadcrumbData: ProjectNameBreadcrumbResolver,
     },
   },
   {
@@ -278,7 +280,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'assemblies',
+    path: ROUTE_PATHS.ASSEMBLIES,
     component: AssembliesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
     data: {
@@ -291,8 +293,16 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
+    path: ROUTE_PATHS.ASSEMBLY_BUILDER,
+    canActivate: [
+      MepAuthenticateGuard,
+      AccessGuard,
+      AssembliesGuard,
+      AssemblyBuilderGuard,
+      FeatureFlagGuard,
+      FeatureGuard,
+    ],
+    canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
@@ -301,21 +311,8 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
-  },
-  {
-    path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard, FeatureFlagGuard, FeatureGuard],
-    component: AssemblyBuilderComponent,
-    data: {
-      breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
-      assembliesGuard: { redirectTo: '' },
-    },
-    resolve: { AssemblyItemsResolverService },
   },
   {
     path: 'takeoff',
@@ -355,7 +352,12 @@ const appRoutes: Routes = [
     children: estimateTakeoffRoutes(menuType),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -365,7 +367,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -378,6 +380,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
+      routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
         routeOldTicksheet: 'ticksheet',
@@ -390,7 +393,7 @@ const appRoutes: Routes = [
     },
     resolve: {
       WbsNodesResolverService,
-      breadcrumbData: BreadcrumbTakeoffRoutingResolverService,
+      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
   {
@@ -398,10 +401,23 @@ const appRoutes: Routes = [
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        routeInterceptor: (routeLink, breadcrumb) => {
+          //this function cancels the redirection generated by the xng-breadcrumb library and is necessary when a route has children.
+          //We don't need this redirect because the breadcrumbs generated by us also include the routes to which we need to be redirected.
+          return null;
+        },
+      },
+      routeTranslationKey: 'summary',
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
+    },
+    resolve: {
+      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
   {
@@ -487,6 +503,20 @@ const appRoutes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
     },
+  },
+  {
+    path: 'invalidLicense',
+    component: InvalidLicenseComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false
+    }
   },
   {
     path: 'uicommon',

@@ -1,10 +1,10 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { Guid } from 'guid-typescript';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
@@ -20,7 +20,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
-  @Input() topPosition: string;
+  @Input() panelTopPosition = '39px';
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 
@@ -107,6 +107,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       }
     });
 
+    this.notifyDuplicateItemPanelOpened();
   }
 
   onCancelButtonClicked() {
@@ -138,6 +139,10 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
       item.drawingId = selectedDrawing.id;
       item.drawingName = selectedDrawing.name;
     });
+  }
+
+  private notifyDuplicateItemPanelOpened() {
+    this.isOpenChange.emit(true);
   }
 
   private closePanel() {

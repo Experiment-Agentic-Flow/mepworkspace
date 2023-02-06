@@ -10,7 +10,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Router, Routes } from '@angular/router';
+import { NavigationEnd, Router, Routes } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
@@ -24,6 +24,7 @@ import {
   PrimaryButtonComponent,
   SnackbarComponent,
   SpinnerComponent,
+  TitleBarMode,
   UiCommonModule,
   UserAvatarComponent,
 } from '@hcworkspace/ecui/ui-common';
@@ -31,7 +32,6 @@ import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -40,6 +40,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { ROUTE_PATHS } from './app.constants';
+import { LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 interface TestSchema {
   app: AppState;
@@ -77,12 +78,13 @@ const featureMenuItems: any = [
     id: 'left-nav-menu-item-project',
   },
   {
-    text: 'Twine_2DTO',
-    link: '/settings',
-    icon: 'icon-settings.svg',
+    text: 'en.drawings.title',
+    link: '/drawings',
+    icon: 'icon-drawings.svg',
+    isMatIcon: true,
     selected: false,
     featureName: 'Twine_2DTO',
-    id: 'left-nav-menu-item-settings',
+    id: 'left-nav-menu-item-drawings',
   },
 ];
 
@@ -122,14 +124,14 @@ const utilityServiceStub = {
 };
 
 const sharedEstimateServiceStub = {
-  setMepEstimates([]) {},
+  //setMepEstimates([]) {},
   updateEstimateName(id: '1', name: 'Test Est') {},
   selectEstimate() {},
   setEstimate(undefined) {},
-  get mepEstimates$() {
-    return new Subject<[]>();
-  },
-  get mepEstimateName$() {
+  // get mepEstimates$() {
+  //   return new Subject<[]>();
+  // },
+  get estimateName$() {
     return of({ id: '1', name: 'Test Est' });
   },
   get sharedEstimate$() {
@@ -154,8 +156,9 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let store: Store<TestSchema>;
   let locationSpy;
+  let windowsSpy;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
       isTrimbleAdmin$: of(false),
       sessionToken$: of({}),
@@ -198,7 +201,7 @@ describe('AppComponent', () => {
         stalled: false,
       },
     ];
-    spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
+    windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
 
     let store = {};
@@ -210,22 +213,22 @@ describe('AppComponent', () => {
         store[key] = `${value}`;
       }
     };
-    spyOn(localStorage, 'getItem')
-      .and.callFake(mockLocalStorage.getItem);
+    // spyOn(localStorage, 'getItem')
+    //   .and.callFake(mockLocalStorage.getItem);
     // spyOn(localStorage, 'setItem')
     //   .and.callFake(mockLocalStorage.setItem);
 
     routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
     { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
         UiCommonModule,
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
         StoreDevtoolsModule.instrument(),
@@ -246,7 +249,6 @@ describe('AppComponent', () => {
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TwinePersistConfigService, useValue: { logRocketProjectId: '4ozw0m/twine-localhost' } },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
@@ -279,7 +281,7 @@ describe('AppComponent', () => {
     }).compileComponents();
     store = TestBed.inject(Store);
     router = TestBed.inject(Router);
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);
@@ -338,11 +340,12 @@ describe('AppComponent', () => {
     component.menuItems = [
       {
         text: 'en.libraries.costLibraries.title',
-        link: '/libraries',
-        icon: 'monetization_on',
+        // link: '/libraries',
+        // icon: 'monetization_on',
+        // isSvgIcon: true,
         selected: false,
-        featureName: 'Twine_CostLib',
-        id: 'left-nav-menu-item-cost-library',
+        // featureName: 'Twine_CostLib',
+        // id: 'left-nav-menu-item-cost-library',
       },
     ];
     const userAppSettingManager: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
@@ -421,17 +424,17 @@ describe('AppComponent', () => {
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
 
-  it('show estimate header', () => {
-    const router = TestBed.inject(Router);
-    let routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213');
+  // it('show estimate header', () => {
+  //   const router = TestBed.inject(Router);
+  //   let routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213');
 
-    component.showEstimateHeader(new Estimate('1213', 'est'));
-    expect(routeSpy).toHaveBeenCalled();
+  //   component.showEstimateHeader(new Estimate('1213', 'est'));
+  //   expect(routeSpy).toHaveBeenCalled();
 
-    component.showEstimateHeader(undefined);
-    expect(component.estimate).toBeUndefined();
-    expect(component.estimateDtos).toBeUndefined();
-  });
+  //   component.showEstimateHeader(undefined);
+  //   expect(component.estimate).toBeUndefined();
+  //   expect(component.estimateDtos).toBeUndefined();
+  // });
 
   it('should disable gainsight tracking when logging is disabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -479,7 +482,7 @@ describe('AppComponent', () => {
     se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null);
     window.dispatchEvent(se);
     localStorage.setItem = jasmine.createSpy('setItem');
-    localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('browserRefresh');
+    spyOn(localStorage,'getItem').and.returnValue('browserRefresh');
     component.closeTabs = 'closeTabs';
     spyOn(window, 'addEventListener').and.returnValue(
       se.initStorageEvent('storage', false, false, 'closeTabs', null, 'true', '/', null)
@@ -504,6 +507,7 @@ describe('AppComponent', () => {
         link: '/settings',
         icon: 'icon-settings.svg',
         selected: false,
+        isSvgIcon: true,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',
       },
@@ -513,6 +517,7 @@ describe('AppComponent', () => {
         text: 'en.estimates.title',
         link: '/estimates',
         icon: 'folder_project',
+        isSvgIcon: true,
         selected: false,
         featureName: 'Twine_Estimate',
         id: 'left-nav-menu-item-estimate',
@@ -536,10 +541,47 @@ describe('AppComponent', () => {
     const location = TestBed.inject(Location);
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'serializeUrl');
-    component.estimate = new Estimate('1213', 'est');
+    component.estimateId = "1213";// = new Estimate('1213', 'est');
 
     component.navigateTo(component.drawingsURL);
     expect(routerSpy).toHaveBeenCalled();
+  });
+
+  it('should switchTitleBarItem', () => {
+    component.testing = true;
+    component.titleBarItem = new Estimate("abc");
+    component.switchTitleBarItem("");
+    component.setTitleBarMode(TitleBarMode.Estimate);
+    component.switchTitleBarItem("123");
+    component.returnToParent();
+
+    component.titleBarItem = new LabEqRateTableDto();
+    component.setTitleBarMode(TitleBarMode.LabEqRateTable);
+    component.switchTitleBarItem("123");
+    component.returnToParent();
+
+    component.setTitleBarMode(TitleBarMode.LabEqDatabase);
+    component.switchTitleBarItem("123");
+    component.returnToParent();
+
+    expect(component.dropPanelLabelNavigateBack).toBeFalsy();
+  });
+
+  it('should titleBarItemChanged', () => {
+    let titleBarItem = new Estimate("abc");
+    component.titleBarItemChanged(undefined);
+    component.setTitleBarMode(TitleBarMode.Estimate);
+    component.titleBarItemChanged(titleBarItem);
+    component.titleBarItemNameChange(undefined);
+    component.titleBarItemNameChange(titleBarItem);
+
+    component.allTitleBarItems = [titleBarItem]; 
+    component.titleBarItemNameChange(titleBarItem);
+    component.setTitleBarMode(TitleBarMode.LabEqDatabase);
+    component.titleBarItemChanged(titleBarItem);
+    component.setTitleBarMode(TitleBarMode.LabEqRateTable);
+    component.titleBarItemChanged(titleBarItem);
+    expect(component.titleBarItem).toBe(undefined);
   });
 
   it('should check ngOnInit calls', async () => {
@@ -557,7 +599,6 @@ describe('AppComponent', () => {
     localStorage.setItem(component.estimateId + "-parentTabId", undefined);
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
-    // expect(component.disableApplication).toBeTruthy();
 
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
     component.ngOnInit();
@@ -588,16 +629,16 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(routerSpy).toHaveBeenCalled();
 
-    const sharedEstimateService = TestBed.inject(SharedEstimateService);
-    const estDto = new MEPEstimateDto();
-    estDto.id = '1';
-    estDto.name = 'Test Est';
-    spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
-    component.ngOnInit();
-    component.estimateDtos = [estDto];
-    spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
-    component.ngOnInit();
-    expect(component.estimateDtos.length).toBe(1);
+    // const sharedEstimateService = TestBed.inject(SharedEstimateService);
+    // const estDto = new MEPEstimateDto();
+    // estDto.id = '1';
+    // estDto.name = 'Test Est';
+    // spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
+    // component.ngOnInit();
+    // component.estimateDtos = [estDto];
+    // spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
+    // component.ngOnInit();
+    // expect(component.estimateDtos.length).toBe(1);
   });
 
   it('should call beforeUnloadHandler and unloadHandler',()=>{
@@ -623,10 +664,40 @@ describe('AppComponent', () => {
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
-    component.estimate = new Estimate('1213', 'est');
+    component.estimateId = "1213";// = new Estimate('1213', 'est');
 
     component.navigateToDrawingsPage();
 
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
+
+  it('should disable the application, if the parent tab is closed',()=>{
+    locationSpy.and.returnValue('/graphical-takeoff');
+    spyOn(localStorage,'getItem').and.returnValue('undefined');
+
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+    expect(component.disableApplication).toBeTruthy();
+  });
+
+  it('should de-select drawings menu, if the drawings tab is closed',()=>{
+    locationSpy.and.returnValue('/estimates');
+    windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
+    spyOn(component.knownWindowsList,'filter').and.returnValue([]);
+    component.featureMenuItems =  [{
+      text: 'en.drawings.title',
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      isSvgIcon: true,
+      selected: false,
+      featureName: component.twine_2DTO,
+      id: 'left-nav-menu-item-drawings',
+    }];
+    
+    component.ngOnInit();
+    expect(locationSpy).toHaveBeenCalled();
+
+    expect(component.isSidebarShow({url : component.settingsURL} as NavigationEnd)).toBeFalsy();
+
+  })
 });

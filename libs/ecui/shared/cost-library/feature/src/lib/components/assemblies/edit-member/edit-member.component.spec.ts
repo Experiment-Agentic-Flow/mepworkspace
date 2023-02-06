@@ -47,8 +47,8 @@ describe('EditMemberComponent', () => {
   };*/
 
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         EditMemberComponent, 
         BsComponentModalComponent, 
@@ -59,7 +59,7 @@ describe('EditMemberComponent', () => {
         InputLabelComponent,
         AutoCompleteComponent,
       ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
@@ -67,7 +67,7 @@ describe('EditMemberComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EditMemberComponent);

@@ -43,7 +43,7 @@ describe('CostTypeTableComponent', () => {
   let allCostTypes: EditingCostTypeRow[] = [];
   let allCostTypeDtos: CostTypeDto[] = [];
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async() => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
@@ -101,7 +101,7 @@ describe('CostTypeTableComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [
         CostTypeTableComponent,
         CostTypeRowComponent,
@@ -120,7 +120,7 @@ describe('CostTypeTableComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
       ],
       providers: [
@@ -132,7 +132,7 @@ describe('CostTypeTableComponent', () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostTypeTableComponent);

@@ -32,7 +32,7 @@ describe('ProjectsComponent', () => {
   let fixture: ComponentFixture<ProjectsComponent>;
 
   beforeEach(
-    waitForAsync(() => {
+    async() => {
       const authFacadeStub = {
         get sessionToken$() {
           return of({ uuid: 'uid' });
@@ -57,13 +57,13 @@ describe('ProjectsComponent', () => {
         },
       };
 
-      TestBed.configureTestingModule({
+      await TestBed.configureTestingModule({
         imports: [
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
           TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
+          TranslocoLocaleModule.forRoot(),
         ],
         declarations: [
           FormatDatePipe,
@@ -91,8 +91,7 @@ describe('ProjectsComponent', () => {
           { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
         ],
       }).compileComponents();
-    })
-  );
+    });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectsComponent);

@@ -28,7 +28,7 @@
     <dxo-sorting [mode]="paginationMode === 'client' ? 'single' : 'none'"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
-    <dxo-pager [visible]="showPager()" [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
+    <dxo-pager [visible]="gridTotalCount > pageSize" [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
     <ng-container *ngFor="let column of config.columnDefinitions">
       <dxi-column
         dataField="{{ column.dataField }}"

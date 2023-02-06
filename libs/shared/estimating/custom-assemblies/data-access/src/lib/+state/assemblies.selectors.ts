@@ -4,6 +4,9 @@ import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
 const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEATURE_KEY);
 
 const getAllFolders = createSelector(getAssembliesState, (state) => state.folders);
+const getRootFolders = createSelector(getAssembliesState, (state) => {
+  return state.folders.filter((item) => !Boolean(item.parentId));
+});
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
 const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
@@ -12,9 +15,11 @@ const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.
 const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
 const getIsAssemblyMoved = createSelector(getAssembliesState, (state) => state.isAssemblyMoved);
+const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => state.isCreatorInitialized);
 
 export const assembliesQuery = {
   getAllFolders,
+  getRootFolders,
   getAssemblyItems,
   getSelectedFolder,
   getSelectedAssembly,
@@ -23,4 +28,5 @@ export const assembliesQuery = {
   getTopazItems,
   getIsSpinnerVisible,
   getIsAssemblyMoved,
+  getIsCreatorInitialized 
 };

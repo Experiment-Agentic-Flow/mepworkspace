@@ -18,10 +18,9 @@ export class UserRateColumn {
 }
 
 export class LabEqRateTableDto {
-  static constraints = { code: { minLength: 1, maxLength: 40 }, name: { minLength: 0, maxLength: 80 } };
+  static constraints = { name: { minLength: 0, maxLength: 80 } };
   id: string;
   databaseId: string;
-  code: string;
   name: string;
   baseRateColumns: BaseRateColumn[];
   userRateColumns: UserRateColumn[];
@@ -68,17 +67,17 @@ export class MockLabEqRateTableDto {
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();
-    rateTable.baseRateColumns = [];
-    rateTable.userRateColumns = [];
+    // rateTable.baseRateColumns = [];
+    // rateTable.userRateColumns = [];
     rateTable.id = "rt2";
     rateTable.databaseId = "db1";
     rateTable.name = "Los Angeles";
-    brt1 = new BaseRateColumn();
-    brt2 = new BaseRateColumn();
-    brt1.name = "Base rate"
-    brt2.name = "Overtime"
-    rateTable.baseRateColumns = [ brt1, brt2 ];
-    rateTable.userRateColumns = [];
+    // brt1 = new BaseRateColumn();
+    // brt2 = new BaseRateColumn();
+    // brt1.name = "Base rate"
+    // brt2.name = "Overtime"
+    // rateTable.baseRateColumns = [ brt1, brt2 ];
+    // rateTable.userRateColumns = [];
     rateTables.push(rateTable);
 
     rateTable = new LabEqRateTableDto();

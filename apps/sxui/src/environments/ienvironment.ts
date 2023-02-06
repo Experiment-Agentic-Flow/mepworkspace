@@ -17,6 +17,7 @@ export interface IEnvironment {
   readonly contentPricingSignalrURI: string;
   readonly contentProcurementManagerURI: string;
   readonly distributorManagementURI: string;
+  readonly distributorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
@@ -41,6 +42,7 @@ export interface IEnvironment {
   readonly requestSupplierFromName: string;
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
+  readonly features: IEnvironmentFeatures;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -60,6 +62,7 @@ export class IEnvironmentTest implements IEnvironment {
   contentProcurementManagerURI = null;
   contentPricingSignalrURI = null;
   distributorManagementURI = null;
+  distributorIntegrationURI = null;
   distributorPricingURI = null;
   extendedProjectsURI = null;
   featureFlagURI = null;
@@ -84,4 +87,9 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierFromName = null;
   requestSupplierToAddress = null;
   requestSupplierToName = null;
+  features = null;
+}
+
+interface IEnvironmentFeatures {
+  showBreadcrumbs: boolean;
 }

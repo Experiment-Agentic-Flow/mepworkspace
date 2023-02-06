@@ -1,10 +1,9 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-//import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { WbsDto } from '../models/dto/wbs';
 import { Observable, of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
-import { CrudService } from '@hcworkspace/ecui/twine-persist';
+import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with WbsServiceStub (in spec)

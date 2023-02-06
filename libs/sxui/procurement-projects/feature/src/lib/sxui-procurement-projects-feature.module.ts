@@ -1,6 +1,6 @@
+import { BomDetailsResolverService } from './services/bom-details-resolver.service';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { Route, RouterModule } from '@angular/router';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxFileUploaderModule } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
 import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
@@ -36,6 +36,7 @@ import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BomOrderCalculationService } from './services/bom-order-calculation.service';
 import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-supplier-grouping-template.component';
+import { CreateBomComponent } from './components/create-bom/create-bom.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -55,18 +56,23 @@ export const projectRoutes: Route[] = [
     resolve: { data: BomsResolverService },
   },
   {
-    path: 'bom',
+    path: 'bom/:bomId',
     pathMatch: 'full',
     component: BomComponent,
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
+    resolve: { data: BomDetailsResolverService }
   },
   {
     path: ':projectId',
     pathMatch: 'full',
     component: LandingPageComponent,
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
     resolve: { data: ProjectDetailsResolverService },
   },
 ];
@@ -75,14 +81,15 @@ export const projectRoutes: Route[] = [
     CommonModule,
     SharedPlatformProjectsFeatureModule,
     TranslocoModule,
-    FlexLayoutModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(projectRoutes),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     DxTooltipModule,
+    DxSelectBoxModule,
+    DxFileUploaderModule,
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
     FormsModule,
@@ -103,7 +110,8 @@ export const projectRoutes: Route[] = [
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
     OrderNotificationCellTemplateComponent,
-    BomSupplierGroupingTemplateComponent
+    BomSupplierGroupingTemplateComponent,
+    CreateBomComponent
   ],
   providers: [
     {

@@ -30,8 +30,8 @@ describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
   let fixture: ComponentFixture<CostLibrariesComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
       declarations: [
         CostLibrariesComponent,
         ViewCostLibrariesComponent,
@@ -48,7 +48,7 @@ describe(CostLibrariesComponent.name, () => {
         FormsModule,
         BrowserModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
       ],
       providers: [
@@ -57,7 +57,7 @@ describe(CostLibrariesComponent.name, () => {
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CostLibrariesComponent);

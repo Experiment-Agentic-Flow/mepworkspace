@@ -24,15 +24,15 @@ import {
   SnackbarEntryActionType,
   ImportOptions,
   ImportPopupComponent,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  TitleBarService,
+  TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
-import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { WbsItemRowComponent } from "../../components/wbs-item-row/wbs-item-row.component";
 
@@ -67,7 +67,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   addRowButtonTooltip: string;
   addLevel1RowButtonTooltip: string;
   addWbsItemRowButtonTooltip: string;
-  
+  showTitleInTitleBar = true;
+  private translationLanguageChanged: TranslationLanguageChanged;
+
   @Output() close = new EventEmitter<WbsType[]>();
 
   @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
@@ -93,6 +95,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     private systemWbsesFacade: SystemwbsesFacade,
     private wbsTypeService: WbsTypeService,
     private keyQuantityTypeService: KeyQuantityTypeService,
+    private titleBarService: TitleBarService,
     private unitRepository: UnitRepository,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
@@ -103,10 +106,10 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.loadTranslations();
+    this.setupTitleBarItem();
     this.focusHelper = new FocusHelper();
   }
 
-  private translationLanguageChanged: TranslationLanguageChanged;
 
   loadTranslations() {
     this.addWbsItemRowButtonTooltip = this.translation.translate("wbs.addWbsItemButtonToolTip");
@@ -118,8 +121,17 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.wbsImportOptions.availableListLabel = this.translation.translate("wbs.import.fieldLabelOptions");
   }
 
+  setupTitleBarItem() {
+    if (this.showTitleInTitleBar) {
+      const title = this.translation.translate("wbs.title");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+    }
+  }
+
   languageChanged() {
     this.loadTranslations();
+    this.setupTitleBarItem();
     if (this.wbsHierarchy)
       this.setBreadcrumbs(this.wbsHierarchy.name);
   }
@@ -265,6 +277,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.unsubscribe.complete();
     this.translationLanguageChanged.destroy();
     this._snackbarService.clearEntry();
+    this.titleBarService.clear();
   }
 
   ngAfterViewChecked() {
@@ -518,6 +531,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[0];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          if(this.keyQuantityTypes) {
+            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
+          } 
           wbsRow.levelNumber = 1;
           result.push(wbsRow);
           this.allWbsRows.push(wbsRow);
@@ -527,6 +543,11 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
 
     return result;
+  }
+
+  getKeyQuantityTypeName(keyQuantityType: string) {
+    let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt=>kqt.id === keyQuantityType);
+    return assignedKeyQuantityType ? assignedKeyQuantityType.name : '';
   }
 
   formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
@@ -541,6 +562,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[parentWbs.levelNumber];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          if(this.keyQuantityTypes) {
+            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
+          } 
           wbsRow.levelNumber = parentWbs.levelNumber + 1;
           wbsRow.editingWbsRowParent = parentWbs;
           parentWbs.children.push(wbsRow);
