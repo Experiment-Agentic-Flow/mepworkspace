@@ -17,6 +17,8 @@ export class LibraryTakeoffPanelComponent {
 
   activeTakeoff: ActiveTakeoff;
 
+  isTakeoffLoaded$ = this.sharedTakeoffFacade.isTakeoffLoaded$;
+
   unsubscribe$ = new Subject();
 
   get description() {
@@ -35,6 +37,7 @@ export class LibraryTakeoffPanelComponent {
   }
 
   onCancelClicked() {
+    this.activeTakeoff = undefined;
     this.takeoffCancelled.emit();
   }
 
