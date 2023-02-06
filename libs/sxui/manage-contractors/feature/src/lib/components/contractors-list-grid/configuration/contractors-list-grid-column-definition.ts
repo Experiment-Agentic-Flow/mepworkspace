@@ -156,9 +156,9 @@ export class ContractorsListGridColumnDefinition {
         component: ContractorStatusDateCellTemplateComponent
       },
       sortingMethod(value1, value2) {
-        const a = new Date(value1);
-        const b = new Date(value2);
-        return a > b ? -1 : a < b ? 1 : 0;
+        const statusDate1 = new Date(value1);
+        const statusDate2 = new Date(value2);
+        return statusDate1 > statusDate2 ? -1 : statusDate1 < statusDate2 ? 1 : 0;
       },
     });
   }
