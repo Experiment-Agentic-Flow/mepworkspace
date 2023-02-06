@@ -3,7 +3,7 @@
   [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
-  [showBusy]="false"
+  [showBusy]="activeTakeoff && !(isTakeoffLoaded$ | async)"
   (cancelClicked)="onCancelClicked()"
 >
   <div *mepFormTemplate="let form of 'details'">

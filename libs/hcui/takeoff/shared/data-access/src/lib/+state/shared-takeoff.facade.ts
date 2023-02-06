@@ -9,9 +9,9 @@ import * as TakeoffQuery from './shared-takeoff.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class SharedTakeoffFacade {
-  // Published Data Streams
   readonly activeTakeoff$: Observable<ActiveTakeoff>;
   readonly takeoffStarted$: Observable<ActiveTakeoff>;
+  readonly isTakeoffLoaded$: Observable<boolean>;
 
   // Shared Events
   takeoffContentSelected(catalog: string, itemId: string) {
@@ -24,6 +24,8 @@ export class SharedTakeoffFacade {
     this.takeoffStarted$ = this.actions$
       .pipe(ofType(TakeoffActions.contentSelected))
       .pipe(switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))));
+
+    this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
   }
 
   cancelTakeoff() {

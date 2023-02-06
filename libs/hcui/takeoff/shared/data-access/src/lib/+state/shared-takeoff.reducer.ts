@@ -19,12 +19,14 @@ export interface SharedTakeoffState {
   activeTakeoff: ActiveTakeoff | undefined;
   isTakeoffQuantityReadOnly: boolean;
   isTakeoffPanelOpen: boolean;
+  isLoaded: boolean;
 }
 
 export const initialState: SharedTakeoffState = {
   activeTakeoff: undefined,
   isTakeoffQuantityReadOnly: false,
   isTakeoffPanelOpen: false,
+  isLoaded: false,
 };
 
 export interface SharedTakeoffPartialState {
@@ -36,12 +38,14 @@ export const sharedTakeoffReducer = createReducer(
   on(takeoffDetailsLoaded, (state, action) => ({
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
+    isLoaded: true,
   })),
   on(takeoffPanelClosed, cancelTakeoff, (state) => ({
     ...state,
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
     isTakeoffPanelOpen: false,
+    isLoaded: false,
   })),
   on(contentSelected, (state, action) => ({
     ...state,
@@ -58,6 +62,7 @@ export const sharedTakeoffReducer = createReducer(
       catalogNumber: undefined,
     },
     isTakeoffPanelOpen: true,
+    isLoaded: false,
   })),
   on(takeoffCountCleared, (state) => ({
     ...state,
