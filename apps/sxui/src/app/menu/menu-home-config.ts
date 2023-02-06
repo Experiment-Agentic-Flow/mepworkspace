@@ -39,7 +39,7 @@ export class MenuHomeConfig implements OnDestroy {
   }
 
   public menuDuplicateChecker = (obj: Menu) => {
-    const filteredArray = this.menuTopItems.filter((elm) => obj.id == elm.id);
+    const filteredArray = this.menuTopItems.filter((elm) => obj.id === elm.id);
     return filteredArray.length === 0 ? true : false;
   };
 
