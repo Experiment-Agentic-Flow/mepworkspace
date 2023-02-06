@@ -65,6 +65,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     });
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
+    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
     this.branchesList = this.getDataSource(mockData.branchesListMockData);
     this.companiesList = this.getDataSource(mockData.companiesListMockData);
     this.statusList = this.getDataSource(this.getStatusArray());
@@ -73,9 +74,8 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
 
   ngAfterContentChecked() {
     this.cdref.detectChanges();
-    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
   }
-
+  
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing!.mode = 'cell';

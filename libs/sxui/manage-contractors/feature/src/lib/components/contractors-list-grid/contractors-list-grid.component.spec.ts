@@ -293,7 +293,6 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-
   describe('onEditPopUpClose', () => {
     it(`should close edit popup`, () => {
       const fixture = TestBed.createComponent(ContractorsListGridComponent);
