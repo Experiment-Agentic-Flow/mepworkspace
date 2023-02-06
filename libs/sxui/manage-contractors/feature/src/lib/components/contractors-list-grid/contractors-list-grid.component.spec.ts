@@ -47,10 +47,10 @@ describe('ContractorsListGridComponent', () => {
     });
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => {},
-      closeAssignPopUp: () => {},
-      openUploadPopUp: () => {},
-      closeUploadPopUp: () => {},
+      openAssignPopUp: () => { },
+      closeAssignPopUp: () => { },
+      openUploadPopUp: () => { },
+      closeUploadPopUp: () => { },
     });
 
     TestBed.configureTestingModule({
@@ -170,7 +170,7 @@ describe('ContractorsListGridComponent', () => {
       component.onUploadPopUpClose();
     });
   });
-  
+
   describe('getDataSource', () => {
     const mockData = [
       {
@@ -229,6 +229,9 @@ describe('ContractorsListGridComponent', () => {
               userName: 'User Name',
               notificationFlag: true,
               attachmentFlag: true,
+              "id": 1,
+              "imageSrc": "/assets/images/profile.svg"
+
             },
           ],
         },
@@ -255,6 +258,8 @@ describe('ContractorsListGridComponent', () => {
               userName: 'User Name',
               notificationFlag: true,
               attachmentFlag: true,
+              "id": 1,
+              "imageSrc": "/assets/images/profile.svg"
             },
           ],
         },
@@ -279,7 +284,7 @@ describe('ContractorsListGridComponent', () => {
       const fixture = TestBed.createComponent(ContractorsListGridComponent);
       const component = fixture.componentInstance;
       component.branchesDropdown = {} as DxListComponent;
-      component.branchesDropdown.selectedItemKeys = ['TSC','Branch Name'];
+      component.branchesDropdown.selectedItemKeys = ['TSC', 'Branch Name'];
       spyOn(component, 'getDisabledStatus').and.callThrough();
       const result = component.getDisabledStatus(component.branchesDropdown.selectedItemKeys);
       expect(result).toEqual(false);
