@@ -33,8 +33,10 @@ describe('AssembliesGuard  Guard', () => {
       }
     };
 
-    const assembliesHelperMock = <any>{
-      checkRegionWithIndustries() {},
+    const assembliesHelperMock = {
+      checkRegionWithIndustries() {
+        return false;
+      },
     };
 
     TestBed.configureTestingModule({
@@ -43,7 +45,7 @@ describe('AssembliesGuard  Guard', () => {
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFeatureConfig, useValue: () => config },
-        { provide: AssembliesHelper, useFactory: () => assembliesHelperMock },
+        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
       ],
     });
 
