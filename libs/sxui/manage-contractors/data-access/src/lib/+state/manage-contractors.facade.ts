@@ -31,4 +31,8 @@ export class ManageContractorsFacade {
 
   closeEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({editPopupRequest}));
 
+  openEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.openEditPopUp({editPopupRequest}));
+
+  closeEditPopUp = (editPopupRequest : EditPopupRequest) => this.store.dispatch(ManageContractorsActions.closeEditPopUp({editPopupRequest}));
+
 }
