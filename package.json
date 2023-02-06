@@ -75,7 +75,7 @@
     "@ngrx/entity": "14.0.2",
     "@ngrx/router-store": "14.0.2",
     "@ngrx/store": "14.0.2",
-    "@nrwl/angular": "15.1.0",  
+    "@nrwl/angular": "15.1.0",
     "@technology/dbkitwrapper": "2.2.0",
     "@technology/dbobject": "1.1.0",
     "@technology/web3d": "3.0.4016",
@@ -121,16 +121,16 @@
     "ismobilejs": "1.1.1",
     "jquery": "3.4.1",
     "jspdf": "2.5.1",
-    "jszip": "^3.10.1",
+    "jszip": "3.10.1",
     "jwt-decode": "3.1.2",
     "karma-viewport": "1.0.8",
     "lit-element": "2.1.0",
     "lodash": "4.17.21",
     "logrocket": "1.0.3",
     "logrocket-ngrx": "0.1.1",
-    "moment": "^2.29.4",
+    "moment": "2.29.4",
     "ngrx-signalr": "8.2.1",
-    "ngrx-signalr-core": "^12.0.1",
+    "ngrx-signalr-core": "12.0.1",
     "ngrx-store-localstorage": "8.0.0",
     "ngx-bootstrap": "5.6.2",
     "ngx-color-picker": "11.0.0",
@@ -203,7 +203,7 @@
     "karma-coverage": "2.2.0",
     "karma-jasmine": "5.1.0",
     "karma-jasmine-html-reporter": "2.0.0",
-    "karma-jasmine-order-reporter": "^1.1.0",
+    "karma-jasmine-order-reporter": "1.1.0",
     "karma-junit-reporter": "2.0.1",
     "karma-verbose-reporter": "0.0.6",
     "ng-busy": "11.0.0",
@@ -238,4 +238,3 @@
     }
   }
 }
-
