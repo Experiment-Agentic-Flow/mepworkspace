@@ -42,7 +42,8 @@
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-assemblies-takeoff>
     </div>
-    <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library">
+
+    <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library && !featureDevRefactorTakeoff">
       <mep-takeoff-search
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
@@ -57,6 +58,13 @@
         (takeoffCommitted)="onTakeoffCommitted($event)"
         (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-takeoff-search>
+    </div>
+
+    <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library && featureDevRefactorTakeoff">
+      <mep-library-takeoff
+        [panelHeight]="'100%'"
+        [panelTopPosition]="sliderPanelTopPosition"
+      ></mep-library-takeoff>
     </div>
 
     <div id="customItemGridContainer" *ngIf="activePanel === takeoffBottomPanelType.CustomItem">
