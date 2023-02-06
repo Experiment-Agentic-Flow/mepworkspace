@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AssembliesFeatureConfig, AssembliesGuard, StateService } from '../..';
 import { MockService } from 'ng-mocks';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('AssembliesGuard  Guard', () => {
   let subject: AssembliesGuard;
@@ -32,12 +33,17 @@ describe('AssembliesGuard  Guard', () => {
       }
     };
 
+    const assembliesHelperMock = <any>{
+      checkRegionWithIndustries() {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         AssembliesGuard,
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesFeatureConfig, useValue: () => config },
+        { provide: AssembliesHelper, useFactory: () => assembliesHelperMock },
       ],
     });
 
@@ -79,6 +85,9 @@ describe('AssembliesGuard  Guard', () => {
         ],
       };
 
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.expected);
+
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{};
 
@@ -111,6 +120,8 @@ describe('AssembliesGuard  Guard', () => {
           { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
         ],
       }
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.expected);
 
       const emits = [];
       const expected$ = hot('d|', { d: '' });
