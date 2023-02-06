@@ -31,6 +31,7 @@
         "needPriceFile":"Need Price File",
         "rejected":"Rejected",
         "unknown":"unknown",
-        "uploadPriceFile":"Upload Price File"
+        "uploadPriceFile":"Upload Price File",
+        "editRelationship":"Edit Relationship"
     }
 }

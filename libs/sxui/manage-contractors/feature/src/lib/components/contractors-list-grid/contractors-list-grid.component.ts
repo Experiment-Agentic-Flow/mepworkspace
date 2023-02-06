@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-import { ContractorList, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorList, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
@@ -27,6 +27,7 @@ export class ContractorsListGridComponent implements OnInit {
   clickedRowData: ContractorList;
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
+  isEditPopupVisible$: Observable<boolean>;
   
   constructor(
     private gridConfig: ContractorsListGridConfig,
@@ -41,6 +42,7 @@ export class ContractorsListGridComponent implements OnInit {
     });
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
+    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
   }
 
   setupGridOptions(): void {
@@ -83,5 +85,12 @@ export class ContractorsListGridComponent implements OnInit {
       flag: false
     };
     this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
+  }
+
+  onEditPopUpClose() {
+    const editPopupRequest: EditPopupRequest = {
+      flag: false
+    };
+    this.manageContractorsFacade.closeEditPopUp(editPopupRequest);
   }
 }
