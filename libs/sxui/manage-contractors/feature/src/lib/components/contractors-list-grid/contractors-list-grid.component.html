@@ -244,6 +244,7 @@
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
   title="Assign Points of Contact"
+  id="assign-popup"
   [visible]="isAssignPopupVisible$ | async"
   contentTemplate="popup-content"
   (onHiding)="onAssignPopUpClose()"
@@ -268,9 +269,25 @@
   [dragEnabled]="false"
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
+  id="upload-popup"
   [visible]="isUploadPopupVisible$ | async"
   contentTemplate="popup-content"
   (onHiding)="onUploadPopUpClose()"
+>
+  <div *dxTemplate="let data of 'popup-content'"></div>
+</dx-popup>
+
+
+<dx-popup
+  [width]="575"
+  [height]="400"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="true"
+  [showCloseButton]="true"
+  id="edit-popup"
+  [visible]="isEditPopupVisible$ | async"
+  contentTemplate="popup-content"
+  (onHiding)="onEditPopUpClose()"
 >
   <div *dxTemplate="let data of 'popup-content'"></div>
 </dx-popup>
