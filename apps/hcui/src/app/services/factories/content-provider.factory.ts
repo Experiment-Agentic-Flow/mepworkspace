@@ -47,6 +47,7 @@ export class ContentProviderFactory {
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  libraryTakeoffProviders$: Observable<ContentProvider[]>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -85,6 +86,13 @@ export class ContentProviderFactory {
         return isRefactorTakeoffFeatureEnabled
           ? [this.buildingDataContentSearchConfig, this.itemLibrarySearchConfig]
           : [];
+      })
+    );
+
+    this.libraryTakeoffProviders$ = this.licenseFacade.featureDevRefactorTakeoff$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((isRefactorTakeoffFeatureEnabled) => {
+        return isRefactorTakeoffFeatureEnabled ? [this.buildingDataProvider, this.itemLibraryProvider] : [];
       })
     );
 

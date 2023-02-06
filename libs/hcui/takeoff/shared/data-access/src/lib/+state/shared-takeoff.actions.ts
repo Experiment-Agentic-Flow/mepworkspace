@@ -1,4 +1,4 @@
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Takeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { createAction, props } from '@ngrx/store';
 
