@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { MockService } from 'ng-mocks';
-import { LinkedViewService } from './linked-view.service';
-import { StateService } from '../application-services/state.service';
-import { of } from 'rxjs';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { MockService } from 'ng-mocks';
+import { LinkedViewService } from './linked-view.service';
 
 describe('LinkedViewService', () => {
   let canvasManager: CanvasManager;
@@ -49,7 +47,7 @@ describe('LinkedViewService', () => {
       expect(service.setCurrentStep).toHaveBeenCalled();
     });
 
-    it('should pause the linkView tool if the currentstep after adding is firstLinkAdded', () => {
+    it('should pause the linkView tool if the current step after adding is firstLinkAdded', () => {
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, 'pauseActiveTool');

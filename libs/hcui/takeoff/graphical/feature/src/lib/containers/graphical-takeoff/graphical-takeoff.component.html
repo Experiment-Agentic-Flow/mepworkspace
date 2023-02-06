@@ -7,7 +7,7 @@
   <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
-        <mep-drawings-canvas-base
+        <mep-main-graphical-takeoff
           [selectedItemId]="estimateLineItemId"
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
@@ -20,7 +20,7 @@
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
         >
-        </mep-drawings-canvas-base>
+        </mep-main-graphical-takeoff>
       </as-split-area>
       <as-split-area
         [size]="bottomPanelSplitSize"
