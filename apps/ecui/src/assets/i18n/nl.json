@@ -1940,7 +1940,9 @@
       "fieldNames": {
         "code": "nl - Trade Code",
         "name": "nl - Trade Name",
-        "quantity": "nl - Quantity"
+        "quantity": "nl - Quantity",
+        "memberRate": "nl - Member Rate",
+        "totalMembersRate": "nl - Total Members Rate"
       }
     },
     "equipment": {
@@ -1965,7 +1967,8 @@
       }, 
       "tradeList": {
         "itemCaption": "nl - Trades",
-        "panelTitle": "nl - Trades"
+        "panelTitle": "nl - Trades",
+        "selectTradesPlaceholder": "nl - Select the trades you would like to be included in this Crew"
       }, 
       "pieceList": {
         "itemCaption": "nl - Equipment",

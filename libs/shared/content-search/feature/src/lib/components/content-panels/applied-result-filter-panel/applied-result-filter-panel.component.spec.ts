@@ -117,11 +117,9 @@ describe('AppliedResultFilterPanelComponent', () => {
       resultFilterFacade.selectedFilterCategories$ = of([
         { filterKey: 'manufacturerName', filterTitle: 'Manufacturer', filterItems: ['manufacturer1', 'manufacturer2'] },
       ] as ResultFilterCategory[]);
-
+   
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
-
       const spyFilters = spyOn(resultFilterFacade, 'clearSelectedFilter');
-
       fixture.detectChanges();
 
       appliedResultFilterComponentMock.filterSelected.emit('1');
@@ -142,9 +140,7 @@ describe('AppliedResultFilterPanelComponent', () => {
       ]);
 
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
-
       const spy = spyOn(resultFilterFacade, 'clearFiltersApplied');
-
       fixture.detectChanges();
 
       appliedResultFilterComponentMock.clearAllFilters.emit();

@@ -58,6 +58,28 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
+  describe('loadDistributors', () => {
+    [{}, {pageNumber: 2, pageSize: 20}].forEach((pagination) => {
+      it('should dispatch an action to load distributors', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(DistributorManagementFacade);
+
+        if(pagination.pageNumber && pagination.pageSize) {
+          subject.loadDistributors(pagination.pageNumber, pagination.pageSize);
+
+          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
+            .loadDistributors({pageNumber: pagination.pageNumber, pageSize: pagination.pageSize}));
+        } else {
+          subject.loadDistributors();
+
+          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
+            .loadDistributors({pageNumber: 1, pageSize: 100}));
+        }
+      });
+    });
+  })
+
   describe('distributorDeleted', () => {
     it('should dispatch an action to distributor deleted', () => {
       const storeMock = TestBed.inject(Store);

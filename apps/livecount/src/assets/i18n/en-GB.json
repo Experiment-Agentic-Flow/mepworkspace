@@ -176,7 +176,8 @@
     "jobs": "Jobs",
     "drawings": "Drawings",
     "takeoff": "Takeoff",
-    "settings": "Settings"
+    "settings": "Settings",
+    "projects": "Projects"
   },
   "settingsMenu": {
     "termsOfService": "Terms of Service",
