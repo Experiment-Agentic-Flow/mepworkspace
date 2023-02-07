@@ -11,6 +11,8 @@ export const libs = {
   providedIn: 'root',
 })
 export class PdfLoader {
+  static readonly FIRST_PAGE_NUMBER = 1;
+
   private readonly cachedPdfPage = {
     url: '',
     document: null as PDFDocumentProxy,
@@ -50,7 +52,8 @@ export class PdfLoader {
 
     return page;
   }
-  public async loadPdf(pdfFilePath: string, pageNumber: number) {
+
+  public async loadPdf(pdfFilePath: string, pageNumber = PdfLoader.FIRST_PAGE_NUMBER) {
     const page = await this.getPdfPage(pdfFilePath, pageNumber);
 
     const MAX_ZOOM_LEVEL = 5; // 5 is max zoom level;
