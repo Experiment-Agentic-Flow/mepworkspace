@@ -24,15 +24,12 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     #endregion
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> TakeoffModeCombobox => WebDriver.FindElements(_byTakeoffModeCombobox);
-
     #region Methods
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
     public void ClickDebugToolsButton() => ActionsHelper.Click(_byDebugToolsButton);
     public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
-    public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickSpecificRecord(TakeoffModeCombobox, takeoffMode);
+    public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
     public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown, index: 4);
     public void ClearTakeoffIdField() => ActionsHelper.Clear(_byTakeoffIdTextField);
     public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.SendKeys(_byTakeoffIdTextField, takeoffId);

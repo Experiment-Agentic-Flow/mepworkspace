@@ -1,13 +1,11 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockDeclaration, MockInstance, MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { RenameDrawingComponent } from './rename-drawing.component';
 
 @Directive({ selector: '[formGroup]' })

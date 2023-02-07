@@ -14,10 +14,13 @@
     }
     &-btns{
       display: flex;
+      .btn-outline-dark {
+        border: 1px solid #252a2e;
+      }
       flex-direction: row-reverse;
         .btn-primary{
             margin-left: 10px;
-        }
+      }
     }
     &-details {
       display: flex;
@@ -31,12 +34,7 @@
       letter-spacing: 0.005em;
       color: $col_gray_14;
     }
-    button{
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 600;
-      font-size: 14px;
-    }
+
     input {
       height: 36px;
       border-radius: 5px;

@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -148,4 +148,64 @@ describe('DistributorManagementEffects', () => {
       expect(mapSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('loadDistributors', () => {
+    it('should call loadDistributors and dispatch loadDistributorsSuccess action when service result is valid', () => {
+      const dummyDistributors : Paginated<MyDistributor> = <any>{
+        items : [
+          {
+            distributorId: '1',
+            distributorName: 'Distributor one',
+            status: 'SubmittedToDistributor',
+          },
+          {
+            distributorId: '2',
+            distributorName: 'Distributor two',
+            status: 'SubmittedToDistributor',
+          },
+          ,
+          {
+            distributorId: '3',
+            distributorName: 'Distributor three',
+            status: 'Approved',
+          },
+        ],
+        itemCount: 3,
+        totalPages: 1,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 1
+      }
+      actions$.next(DistributorManagementActions.loadDistributors({pageNumber: 1, pageSize: 1}));
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+
+      const serviceSpy = spyOn(distributorManagementService, 'getDistributors').and.returnValue(
+        of(dummyDistributors)
+      );
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.loadDistributors$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.loadDistributorsSuccess({ payload: dummyDistributors }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    })
+
+    it('should call loadDistributors and dispatch loadDistributorsFailure when the service errors', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const serviceSpy = spyOn(distributorManagementService, 'getDistributors').and.returnValue(
+        throwError('Load distributors error')
+      );
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      actions$.next(DistributorManagementActions.loadDistributors({pageNumber: 1, pageSize: 1}));
+      effects.loadDistributors$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.loadDistributorsFailure());
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    })
+  })
 });

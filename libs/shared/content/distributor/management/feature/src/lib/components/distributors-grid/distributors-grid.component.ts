@@ -9,10 +9,11 @@ import {
   DistributorManagementFacade,
   DistributorManagementService,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -37,7 +38,6 @@ export class DistributorsGridComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.distributorManagementFacade.loadMyDistributors();
     this.gridOptions = this.setupGridOptions();
     this.setupDatasource();
   }
@@ -95,14 +95,48 @@ export class DistributorsGridComponent implements OnInit {
       message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
     };
 
+
+    options.remoteOperations = true;
+    options.scrolling.rowRenderingMode = 'virtual';
+    options.scrolling.mode = 'virtual';
+    options.paging.pageSize = 100;
+
     return options;
   }
 
   private setupDatasource() {
-    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
-      this.gridOptions.dataSource = myDistributors;
+    this.gridOptions.dataSource = new CustomStore({
+      load: this.loadDistributors
     });
   }
+
+  loadDistributors = (loadOptions): Promise<any> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
+    const pageSize = loadOptions['take'];
+
+    return this.distributorManagementService.getDistributors(pageNumber, pageSize).pipe(
+      map(
+        (pageResult) =>
+          <Paginated<MyDistributor>>{
+            ...pageResult,
+            items: [...pageResult?.items].map(
+              (myDistributors) => <MyDistributor>{ ...myDistributors }
+            ),
+          }
+      ),
+      takeUntil(this.unsubscribe)
+    )
+    .toPromise()
+    .then((response: any) => {
+      return {
+        data: response.items,
+        totalCount: response.totalItems < 100 ? response.totalItems : 200 //this will be change when the backend side will be fixed.
+      };
+    })
+    .catch(() => {
+      return { data: [], totalCount: 0}
+    });
+  };
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;

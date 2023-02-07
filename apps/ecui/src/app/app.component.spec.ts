@@ -41,6 +41,7 @@ import { UtilityService } from './services/Utility.Service';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 interface TestSchema {
   app: AppState;
@@ -118,6 +119,12 @@ const navigationFacadeStub = {
   },
 };
 
+const sharedUserSettingsFacadeStub = {
+  get userSettings$() {
+    return of({});
+  },
+};
+
 const utilityServiceStub = {
   signOut$: of(true),
   setSignOut() {},
@@ -157,6 +164,7 @@ describe('AppComponent', () => {
   let store: Store<TestSchema>;
   let locationSpy;
   let windowsSpy;
+  let sharedUserSettingsFacade: SharedUserSettingsFacade;
 
   beforeEach(async() => {
     const mepAuthenticateFacadeStub = {
@@ -203,6 +211,8 @@ describe('AppComponent', () => {
     ];
     windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
+
+    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
 
     let store = {};
     const mockLocalStorage = {
@@ -255,6 +265,7 @@ describe('AppComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacade },
         { provide: StateService, useValue: {} },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
@@ -284,6 +295,8 @@ describe('AppComponent', () => {
   });
 
   beforeEach(() => {
+    sharedUserSettingsFacade.userSettings$ = of();
+    
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
@@ -588,11 +601,10 @@ describe('AppComponent', () => {
     component.projectURL = '/projects';
     locationSpy.and.returnValue('projects');
     component.featureMenuItems = featureMenuItems;
-    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const serviceSpyOn = spyOn(service, 'getSettings');
+    const sharedUserSettingsFacade: SharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
     const userDataModelValue = {} as UserDataModelValue;
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.PROJECTS;
-    serviceSpyOn.and.returnValue(of(userDataModelValue));
+    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
     component.loadMenuItems();
 
     locationSpy.and.returnValue('/drawings');
@@ -601,7 +613,13 @@ describe('AppComponent', () => {
     expect(locationSpy).toHaveBeenCalled();
 
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
+    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
     component.ngOnInit();
+
+    userDataModelValue.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
+    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
+    component.ngOnInit();
+
     let licenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
       of(<any>{ Twine_Estimate: false, Twine_CostLib: true })
@@ -615,6 +633,11 @@ describe('AppComponent', () => {
   });
 
   it('should check featureFlagData$ and SharedEstimateService calls', async () => {
+    const sharedUserSettingsFacade: SharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
+    const userDataModelValue = {} as UserDataModelValue;
+    userDataModelValue.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
+    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
+
     let licenseFacade = TestBed.inject(LicenseFacade);
     let featureFlagData = spyOnProperty(licenseFacade, 'featureFlagData$');
     featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
