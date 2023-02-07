@@ -83,7 +83,7 @@ export class CanvasSettingsComponent implements OnChanges {
     });
   }
 
-  formValuesChanges() {
+  private formValuesChanges() {
     this.canvasSettingsForm.valueChanges.pipe(distinctUntilChanged(), debounceTime(1000)).subscribe((data) => {
       if (this.canvasSettingsForm.invalid) {
         return;

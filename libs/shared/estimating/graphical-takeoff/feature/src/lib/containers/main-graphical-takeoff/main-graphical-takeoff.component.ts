@@ -20,6 +20,16 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  AdderElevationPaneComponent,
+  AnnotationFiltersService,
+  CanvasCallbackHandler,
+  CanvasToolbarComponent,
+  CreateWorkspacePopupComponent,
+  DataHandlerOptions,
+  DrawingViewToolbarComponent,
+  ScalesService,
+} from '@hcworkspace/shared/estimating/annotations/feature';
+import {
   Annotation,
   AnnotationGroup,
   AnnotationUser,
@@ -44,7 +54,12 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  getDefaultScale,
+  NOT_SET_SCALE_ID,
+  Scale,
+  ScaleType,
+} from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -57,23 +72,15 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { AnnotationFiltersService } from '../../services/annotation-filters.service';
-import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { ScalesService } from '../../services/scales.service';
-import { getDefaultScale } from '../../utils/constants/default-scale.model';
 
 @Component({
-  selector: 'mep-drawings-canvas-base',
-  templateUrl: './drawings-canvas-base.component.html',
-  styleUrls: ['./drawings-canvas-base.component.scss'],
+  selector: 'mep-main-graphical-takeoff',
+  templateUrl: './main-graphical-takeoff.component.html',
+  styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
-export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
+export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
