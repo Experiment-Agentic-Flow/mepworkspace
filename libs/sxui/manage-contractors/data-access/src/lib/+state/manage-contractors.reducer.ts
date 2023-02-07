@@ -30,28 +30,42 @@ const reducer = createReducer(
   on(ManageContractorsActions.openAssignPopUp, (state, action) => {
     return {
       ...state,
-      assignPopupVisible: action.assignPopupRequest.flag,
-      uploadPopupVisible: false,
-      editPopupVisible: false
+      assignPopupVisible: action.assignPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeAssignPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.assignPopupRequest.flag
     };
   }),
 
   on(ManageContractorsActions.openUploadPopUp, (state, action) => {
     return {
       ...state,
-      uploadPopupVisible: action.uploadPopupRequest.flag,
-      assignPopupVisible: false,
-      editPopupVisible: false
+      uploadPopupVisible: action.uploadPopupRequest.flag
     };
   }),
 
+  on(ManageContractorsActions.closeUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
 
   on(ManageContractorsActions.openEditPopUp, (state, action) => {
     return {
       ...state,
-      editPopupVisible: action.editPopupRequest.flag,
-      assignPopupVisible: false,
-      uploadPopupVisible: false,
+      editPopupVisible: action.editPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag
     };
   }),
 );
