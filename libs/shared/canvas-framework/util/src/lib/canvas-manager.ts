@@ -558,17 +558,16 @@ export class CanvasManager {
 
   private async loadPdfOnCanvas(
     pdfFilePath: string,
-    pageNumber: number,
     timeLabel: string,
-    transforMatrix: TransformMatrix,
+    transformMatrix: TransformMatrix,
     angle: number
   ) {
     ActiveCanvas.backgroundCanvas.clear();
 
-    const image = await this.pdfLoader.loadPdf(pdfFilePath, pageNumber);
+    const image = await this.pdfLoader.loadPdf(pdfFilePath, 1);
     await ActiveCanvas.setBackgroundImageAsync(image);
 
-    this.applyBackgroundImage(transforMatrix, angle, timeLabel);
+    this.applyBackgroundImage(transformMatrix, angle, timeLabel);
   }
 
   async loadDrawing(drawing: Drawing, switchRender: boolean) {
@@ -591,15 +590,16 @@ export class CanvasManager {
 
     if (this.renderPdf && drawing.pdfPath) {
       drawingUrl = drawing.pdfPath;
-      await this.loadPdfOnCanvas(drawingUrl, 1, timeLabel, drawing.transformMatrix, drawing.rotation);
+      await this.loadPdfOnCanvas(drawingUrl, timeLabel, drawing.transformMatrix, drawing.rotation);
     } else if (drawing.imagePath) {
       drawingUrl = drawing.imagePath;
       this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     } else {
       drawingUrl = drawing.pngPath;
       this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
-    await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
 
     this.setActiveRevisionId(drawing.id);
     this.setActiveRevisionName(drawing.name);
