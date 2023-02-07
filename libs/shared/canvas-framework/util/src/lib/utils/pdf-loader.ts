@@ -25,7 +25,7 @@ export class PdfLoader {
     return libs.pdfjsLib;
   }
 
-  private async getPdfDocument(url: string) {
+  private async getPdfDocument(url: string): Promise<PDFDocumentProxy> {
     if (this.cachedPdfPage.url === url) {
       return this.cachedPdfPage.document;
     }
@@ -37,7 +37,7 @@ export class PdfLoader {
     return documentPromise;
   }
 
-  private async getPdfPage(url: string, pageNumber: number) {
+  private async getPdfPage(url: string, pageNumber: number): Promise<PDFPageProxy> {
     if (this.cachedPdfPage.url === url && this.cachedPdfPage.pageNumber === pageNumber) {
       return this.cachedPdfPage.pagePromise;
     }
@@ -52,17 +52,14 @@ export class PdfLoader {
 
     return page;
   }
+  public async loadPdf(pdfFilePath: string, pageNumber = PdfLoader.FIRST_PAGE_NUMBER): Promise<fabric.Image> {
+    const page: PDFPageProxy = await this.getPdfPage(pdfFilePath, pageNumber);
 
-  public async loadPdf(pdfFilePath: string, pageNumber = PdfLoader.FIRST_PAGE_NUMBER) {
-    const page = await this.getPdfPage(pdfFilePath, pageNumber);
+    // we create a image from PDf file with MAX zoom
+    // the image will be resize below in code (var fabricImageScale and image.scale(fabricImageScale);)
+    const viewport = page.getViewport({ scale: Config.MAX_ZOOM_LEVEL });
 
-    const MAX_ZOOM_LEVEL = 5; // 5 is max zoom level;
     // TODO: higher zoom levels may result in images too large to be displayed on the canvas
-
-    const DEFAULT_PDF_DPI = 72; // https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
-    const DPI_SCALE = Config.PNG_IMAGE_DPI / DEFAULT_PDF_DPI; // attempting to use same DPI as PNG conversions
-
-    const viewport = page.getViewport({ scale: MAX_ZOOM_LEVEL });
     // TODO: we may wish to have a lower resolution (scale) image that displays better when zoomed out
 
     const canvas = document.createElement('canvas');
@@ -72,8 +69,6 @@ export class PdfLoader {
     const canvasContext = canvas.getContext('2d');
     canvasContext.imageSmoothingEnabled = true;
 
-    viewport.width /= 2;
-    viewport.height /= 2;
     const renderContext = {
       canvasContext,
       viewport,
@@ -81,8 +76,15 @@ export class PdfLoader {
     await page.render(renderContext).promise;
 
     const image = new fabric.Image(canvas as any);
-    const fabricImageScale = (1 / MAX_ZOOM_LEVEL) * DPI_SCALE;
-    image.scale(fabricImageScale); // TODO: AutoCount coords calculations are affected by this!
+
+    // attempting to use same DPI as PNG conversions - Config.DRAWING_DPI is set before call "loadPdf" from CanvasManager
+    // we MUST set the size of image depending on Config.DRAWING_DPI so annotations have the correct position
+    const DPI_SCALE = Config.DRAWING_DPI / Config.DEFAULT_PDF_DPI;
+
+    // we created a image MAX_ZOOM_LEVEL larger (see: page.getViewport({ scale: Config.MAX_ZOOM_LEVEL });)
+    // to have a unitary size we must divide it with MAX_ZOOM_LEVEL
+    const fabricImageScale = (1 / Config.MAX_ZOOM_LEVEL) * DPI_SCALE;
+    image.scale(fabricImageScale);
 
     return image;
   }

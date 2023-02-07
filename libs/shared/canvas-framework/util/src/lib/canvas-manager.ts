@@ -590,6 +590,7 @@ export class CanvasManager {
 
     if (this.renderPdf && drawing.pdfPath) {
       drawingUrl = drawing.pdfPath;
+      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       await this.loadPdfOnCanvas(drawingUrl, timeLabel, drawing.transformMatrix, drawing.rotation);
     } else if (drawing.imagePath) {
       drawingUrl = drawing.imagePath;
@@ -662,6 +663,7 @@ export class CanvasManager {
 
     const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {
       console.error(error);
+      return undefined as fabric.Image;
     });
 
     if (originalImageConfig.transformMatrix) {
