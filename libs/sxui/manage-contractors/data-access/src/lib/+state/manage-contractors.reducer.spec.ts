@@ -1,74 +1,120 @@
-import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
 import { ContractorList } from '../../../../model/src/lib/models/contractors-list.model';
-import {
-  ManageContractorsState,
-  manageContractorsReducer,
-} from './manage-contractors.reducer';
+import { ManageContractorsState, manageContractorsReducer } from './manage-contractors.reducer';
 
-describe('ManageContractors Reducer', () => { 
-  
+describe('ManageContractors Reducer', () => {
   const contractorsMockData = {
-        "branch": "TSC",
-        "address": "San Diego CA9",
-        "contractorName": "TSC IAN JOSLIN",
-        "user": "Kelly Test",
-        "companyAddress": "San Diego CA",
-        "status": "Approved",
-        "statusDate": "2012-04-30T02:15:12.356Z",
-        "priceColumn": "Price",
-        "requestedDate": "2012-04-30T02:15:12.356Z",
-        "companyCode": 5535,
-        "accountNumber": 83473873334,
-        "contractorEmail": "hwagnertsc@mail.com",
-        "contractorPhone": "9843843344",
-        "phone": "(608) 698-9077",
-        "companyName": "Trade Service",
-        "contactPerson": "Hunter Wagner",
-        "supplierCompanyName": "Innominds Distributor 1",
-        "users": [
-            {
-                "userName": "User Name",
-                "notificationFlag": true,
-                "attachmentFlag": true,
-                "id": 1,
-                "imageSrc": "/assets/images/profile.svg"
-            }
-        ]
-    };  
+    branch: 'TSC',
+    address: 'San Diego CA9',
+    contractorName: 'TSC IAN JOSLIN',
+    user: 'Kelly Test',
+    companyAddress: 'San Diego CA',
+    status: 'Approved',
+    statusDate: '2012-04-30T02:15:12.356Z',
+    priceColumn: 'Price',
+    requestedDate: '2012-04-30T02:15:12.356Z',
+    companyCode: 5535,
+    accountNumber: 83473873334,
+    contractorEmail: 'hwagnertsc@mail.com',
+    contractorPhone: '9843843344',
+    phone: '(608) 698-9077',
+    companyName: 'Trade Service',
+    contactPerson: 'Hunter Wagner',
+    supplierCompanyName: 'Innominds Distributor 1',
+    users: [
+      {
+        userName: 'User Name',
+        notificationFlag: true,
+        attachmentFlag: true,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
+  };
   const mockRequest1 = {
     flag: true,
-    data: contractorsMockData
+    data: contractorsMockData,
+  };
+  
+  const mockRequest2 = {
+    flag: true,
+    data: null,
   };
 
-  describe('open assign popup', () => {
-    it('should open assign popup', () => {
-      const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: <AssignPopupRequest>{} });
+  const mockRequest3 = {
+    flag: false,
+    data: null,
+  };
+  
+  describe('ManageContractors Reducer', () => {
 
-      const result = manageContractorsReducer({ assignPopupVisible: true } as ManageContractorsState, action);
+    describe('assign popup', () => {
+      it('should open assign popup', () => {
+        const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest2 });
 
-      expect(result).toBeTruthy();
+        const result = manageContractorsReducer({ assignPopupVisible: true } as ManageContractorsState, action);
+
+        expect(result.assignPopupVisible).toBeTruthy();
+      });
+
+      it('should close assign popup', () => {
+        const action = ManageContractorsActions.closeAssignPopUp({ assignPopupRequest: mockRequest3 });
+
+        const result = manageContractorsReducer({ assignPopupVisible: false } as ManageContractorsState, action);
+
+        expect(result.assignPopupVisible).toBeFalsy();
+      });
     });
-  });
 
-  describe('open upload popup', () => {
-    it('should open upload popup', () => {
-      const action = ManageContractorsActions.openUploadPopUp({ uploadPopupRequest: <UploadPopupRequest>{} });
+    describe('upload popup', () => {
+      it('should open upload popup', () => {
+        const action = ManageContractorsActions.openUploadPopUp({ uploadPopupRequest: mockRequest2 });
 
-      const result = manageContractorsReducer({ uploadPopupVisible: true } as ManageContractorsState, action);
+        const result = manageContractorsReducer({ uploadPopupVisible: true } as ManageContractorsState, action);
 
-      expect(result).toBeTruthy();
+        expect(result.uploadPopupVisible).toBeTruthy();
+      });
+
+      it('should close upload popup', () => {
+        const action = ManageContractorsActions.closeUploadPopUp({ uploadPopupRequest: mockRequest3 });
+
+        const result = manageContractorsReducer({ uploadPopupVisible: false } as ManageContractorsState, action);
+
+        expect(result.uploadPopupVisible).toBeFalsy();
+      });
     });
-  });
 
-  describe('assign contractor list data', () => {
-    it('should get popup data', () => {
-      const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest1 });
+    describe('edit popup', () => {
+      it('should open edit popup', () => {
+        const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: mockRequest2 });
 
-      const result = manageContractorsReducer({ assignPopupVisible: mockRequest1.flag,assignPopupData:mockRequest1.data } as ManageContractorsState, action);
+        const result = manageContractorsReducer({ editPopupVisible: true } as ManageContractorsState, action);
 
-      expect(result.assignPopupData).toEqual(contractorsMockData);;
+        expect(result.editPopupVisible).toBeTruthy();
+      });
+
+      it('should close edit popup', () => {
+        const action = ManageContractorsActions.closeEditPopUp({ editPopupRequest: mockRequest3 });
+
+        const result = manageContractorsReducer({ editPopupVisible: false } as ManageContractorsState, action);
+
+        expect(result.editPopupVisible).toBeFalsy();
+      });
+    });
+
+    describe('assign contractor list data', () => {
+      it('should get popup data', () => {
+        const action = ManageContractorsActions.openAssignPopUp({ assignPopupRequest: mockRequest1 });
+
+        const result = manageContractorsReducer(
+          { assignPopupVisible: mockRequest1.flag, assignPopupData: mockRequest1.data } as ManageContractorsState,
+          action
+        );
+
+        expect(result.assignPopupData).toEqual(contractorsMockData);
+      });
     });
   });
 });
