@@ -199,18 +199,23 @@ describe('LoginOrchestrationEffects', () => {
   //   expect(routerSpy).toHaveBeenCalledWith(['projects']);
   // });
 
-  it(`should dispatch loadInitialFeatureFlags, "${loadScales()}" and "${new RequestLoadUserSettings()}" on SessionAcquired action`, () => {
+  it(`should dispatch loadInitialFeatureFlags, and "${loadScales()}" on SessionAcquired action`, () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(abc)', {
+      hot('(ab)', {
         a: LicenseActions.loadInitialFeatureFlags(),
-        b: new RequestLoadUserSettings(),
-        c: loadScales(),
+        b: loadScales(),
       })
     );
+  });
+
+  it('should dispatch RequestLoadUserSettings on loadInitialFeatureFlagsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
+    expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
   });
 
   it(`should dispatch sendGainsightInfo and "${OrchestrationActions.doWorkBehindFeatureFlag()}" on loadLicenseSuccess action`, () => {
