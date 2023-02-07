@@ -45,7 +45,6 @@ export class ContractorActionsCellTemplateComponent {
   }
 
   onUploadClick() {
-    console.log('upload clicked');
     const uploadPopupRequest: UploadPopupRequest = {
       flag: true
     };
