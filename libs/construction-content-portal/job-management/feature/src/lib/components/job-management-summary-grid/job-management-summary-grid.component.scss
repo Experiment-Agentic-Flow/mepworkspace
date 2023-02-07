@@ -4,15 +4,18 @@
   height: 100%;
   background-color: #f1f6f6;
   overflow-y: auto;
-  padding: 15px;
 
   .container {
     padding: 20px;
   }
 
+  a{
+    color: blue;
+  }
+
   .job-management-header {
     display: flex;
-    margin-bottom: 20px;
+    padding: 10px;
     &-name {
       font-family: 'Open Sans';
       font-style: normal;
@@ -109,5 +112,44 @@
 
   .dx-treelist .dx-row-lines > td {
     border-bottom: 1px solid $col_gray_15;
+  }
+}
+
+::ng-deep .job-management-grid {
+  .dx-popup-content {
+    background-color: #f1f6f6;
+    padding: 0px;
+  }
+
+  .dx-datagrid-text-content {
+    background: white !important;
+  }
+
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
+    border: none !important;
+  }
+
+  .dx-datagrid div.dx-datagrid-headers{
+    border: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border: none !important;
+  }
+
+  .grid-column-header {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.15px;
+    color: #000000;
   }
 }
