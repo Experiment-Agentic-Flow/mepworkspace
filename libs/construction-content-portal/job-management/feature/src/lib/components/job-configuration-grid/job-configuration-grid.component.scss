@@ -1,0 +1,96 @@
+:host ::ng-deep #job-config {
+  .imported-header{
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0.15px;
+    color: #252A2E;
+    &-value {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 15px;
+      color: #6A6E79;
+    }
+  }
+  .notes {
+    .dx-field-value-static, .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
+      width: 100%!important;
+      margin-top: 5px;
+    }
+  }
+  .mapped-to{
+    margin-top: 10px;
+  }
+
+  .approval-status{
+    .modus-icons{
+      font-size: 20px;
+      top: -4px;
+      left: -1px;
+    }
+    .close-icon{
+      margin-top: 5px;
+      color: #CBCDD6;
+    }
+  
+    .check-icon{
+      margin-top: 5px;
+      color: #CBCDD6;;
+      margin-left: 10px;
+    }
+  
+    .close-icon-reject{
+      margin-top: 5px;
+      height: 30px;
+      width: 30px;
+      color: #DA212C;
+      background: #FBD4D7;
+      border-radius: 4px;
+    }
+  
+    .check-icon-approve{
+      margin-top: 5px;
+      color: #349C44;
+      height: 30px;
+      width: 30px;
+      background: #FBD4D7;
+      border-radius: 4px;
+      margin-left: 10px;
+    }
+  
+    button{
+      border: none;
+      outline: none;
+      background: none;
+    }
+  
+  }
+ 
+  .status{
+    align-items: center;
+    margin-left: 0px;
+    &-user{
+      color: #FBAD26;
+    }
+    &-text{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 700;
+      font-size: 12px;
+      align-items: center;
+      letter-spacing: 0.15px;
+      color: #252A2E;
+      margin-left: 4px;
+    }
+    &-check{
+      color: #349C44;
+    }
+    &-flag{
+      color: #0688DC;
+    }
+  }
+}

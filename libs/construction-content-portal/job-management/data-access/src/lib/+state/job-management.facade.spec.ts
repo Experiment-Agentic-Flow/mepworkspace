@@ -86,4 +86,42 @@ describe('JobManagementFacade', () => {
     });
   });
 
+  describe('assign job config dialog', () => {
+    it('should dispatch an action to open job confuig dialog', () => {
+      const data = {
+        name: "Signify",
+        flag: false
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobConfigDialog(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobConfigDialog({
+        JobConfigDialog: data
+        })
+      );
+    });
+
+    it('should dispatch an action to open job confuig dialog', () => {
+      const data = {
+        name: "Signify",
+        flag: true
+      };
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(JobManagementFacade);
+      subject.handleJobConfigDialog(data);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+       JobManagementActions.handleJobConfigDialog({
+        JobConfigDialog: data
+        })
+      );
+    });
+  });
+
 });
