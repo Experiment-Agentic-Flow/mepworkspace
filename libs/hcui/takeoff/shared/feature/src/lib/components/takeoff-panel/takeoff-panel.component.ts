@@ -1,4 +1,14 @@
-import { Component, ContentChildren, EventEmitter, Input, OnDestroy, OnInit, Output, QueryList, ViewChild } from '@angular/core';
+import {
+  Component,
+  ContentChildren,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+} from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -24,7 +34,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
 
   get detailsTemplate() {
-    return this.mepTemplateDirectives?.find(x => x.templateName === "details");
+    return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
 
   isOpen = false;
@@ -32,17 +42,13 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   takeoffPanelForm: FormGroup;
 
-  constructor(
-    formBuilder: FormBuilder, 
-    private sharedTakeoffPanelFacade: TakeoffPanelFacade
-  ) {
+  constructor(formBuilder: FormBuilder, private sharedTakeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
   ngOnInit(): void {
     this.toggleVisibilityOnOpenChange();
 
-    //Listen to command stream to commit takeoff
     this.sharedTakeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.formGroupRef.onSubmit({} as Event);
     });
@@ -51,11 +57,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.showBusy = false;
       this.isOpen = false;
     });
-  }
-
-  ngOnDestroy(): void {
-    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
-    this.unsubscribe$.next();
   }
 
   onPanelCloseClicked() {
@@ -82,7 +83,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
-    //To be removed once submit code added
-    console.log('Form Submitted');
+    console.log('Form Submitted'); // To be removed once submit code added
+  }
+
+  ngOnDestroy() {
+    this.sharedTakeoffPanelFacade.takeoffPanelClosed();
+    this.unsubscribe$.next();
   }
 }
