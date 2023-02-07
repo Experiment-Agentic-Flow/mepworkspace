@@ -151,7 +151,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.regionsAll = [];
     this.emails = [];
     if(this.alert.commodities !== null){
-      this.formatEmailRegionsAndCatalogs();
+      this.formatRegionsAndCatalogs();
     }
 
     if(this.alert.emailSharing !== null) {
@@ -170,7 +170,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
    *
    * @memberof AlertsReportComponent
    */
-  public formatEmailRegionsAndCatalogs(){
+  public formatRegionsAndCatalogs(){
     // Turn Catalog Keys into a string list
     for(let i = 0; i < this.alert.commodities.length; i++) {
       this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
@@ -211,7 +211,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.subscriptions.push(
       this.reportService.getAlertEmbedReport(alertId).subscribe((x: EmbedReportViewModel) => {
         this.embedReport(x, this.report.nativeElement);
-      }));
+      },
+      error => {
+        console.error('Get Embed Report Error:', error);
+      })
+      );
   }
 
   public embedReport(embedReport: EmbedReportViewModel, nativeElement: any): void {

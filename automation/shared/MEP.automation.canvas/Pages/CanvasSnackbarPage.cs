@@ -12,13 +12,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     #region By Locators
+
     private By _bySnackbarCancelButton = By.Id("snackbarCancelButton");
     private By _bySnackBarTextContent = By.ClassName("snackbar-content");
+
     #endregion
 
     #region Methods
+
     public void ClickSnackbarCancelButton() => ActionsHelper.Click(_bySnackbarCancelButton);
     public string ReturnTextSnackBarTextContent() => ActionsHelper.ReturnText(_bySnackBarTextContent);
+
     #endregion
 
   }

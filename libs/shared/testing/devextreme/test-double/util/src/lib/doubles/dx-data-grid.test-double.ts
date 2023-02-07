@@ -41,6 +41,7 @@ export class DxDataGridTestDoubleComponent {
   @Output() onSelectionChanged = new EventEmitter<any>();
   @Output() onContentReady = new EventEmitter<any>();
   @Output() onToolbarPreparing = new EventEmitter<any>();
+  @Output() onOptionChanged = new EventEmitter<any>();
 
   instance = {
     option() {}, //: jasmine.createSpy('option'),

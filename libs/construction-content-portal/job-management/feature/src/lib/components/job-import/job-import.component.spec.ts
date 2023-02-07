@@ -1,0 +1,152 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { JobImportComponent } from './job-import.component';
+import { MockService } from 'ng-mocks';
+
+describe('JobImportComponent', () => {
+  let component: JobImportComponent;
+  let fixture: ComponentFixture<JobImportComponent>;
+
+  beforeEach(waitForAsync (() => {
+
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+    });
+
+     TestBed.configureTestingModule({
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      declarations: [ JobImportComponent ],
+      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(JobImportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('Clear Event', () => {
+    let event = {target: {value: ''}};
+    component.manufacturerForm.controls['selectMfr'].setValue('Signify');
+    spyOn(component, 'clearEvent').and.callThrough();
+    component.clearEvent(event);
+    expect(component.clearEvent).toHaveBeenCalled();
+   });
+
+   it('Clear selected details of mfr', ()=>{
+    spyOn(component, 'onRemoveFile').and.callThrough();
+    component.onRemoveFile();
+    expect(component.onRemoveFile).toHaveBeenCalled();
+  });
+
+  it('should display upload container when manufacturer is selected', () => {
+    let event = { value : ''};
+    let mfr = {name: 'Signify', type: 'Abc'}
+    spyOn(component, 'selectedMfr').and.callThrough();
+    component.selectedMfr(event)
+    component.manufacturerForm.patchValue({selectMfr: mfr.name});
+    expect(component.selectedMfr).toHaveBeenCalled();
+   });
+
+   it('should display upload container when manufacturer is selected', () => {
+    let event = { value : 'Signify'};
+    let mfr = {name: 'Signify', type: 'Abc'}
+    spyOn(component, 'selectedMfr').and.callThrough();
+    component.selectedMfr(event)
+    component.manufacturerForm.patchValue({selectMfr: mfr.name});
+    expect(component.selectedMfr).toHaveBeenCalled();
+   });
+
+  describe('Should check for acceptable file types', () => {
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.xml', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.txt', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.xlsx', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.xls', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.tsv', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should not push if file type is not acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.pdf', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(0);
+    });
+  });
+
+
+  it('open add new mfr dialog', () => {
+    spyOn(component, 'onAddNewMfrDialogOpen').and.callThrough();
+    component.onAddNewMfrDialogOpen();
+    expect(component.onAddNewMfrDialogOpen).toHaveBeenCalled();
+  });
+
+  it('close add new mfr dialog', () => {
+    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
+    component.onAddNewMfrDialogClose();
+    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
+  });
+
+  it('Should patch row and column delimiters if file type is csv when file dropped', ()=>{
+    let event = [ { name: 'abc.csv', size: 500001 } ];
+    spyOn(component, 'onFileDropped').and.callThrough();
+    component.manufacturerForm.controls['rowRange'].setValue(',');
+    component.manufacturerForm.controls['columnRange'].setValue('New Line');
+    component.onFileDropped(event);
+    expect(component.onFileDropped).toHaveBeenCalled();
+    expect(component.uploadedFile.length).toEqual(1);
+  });
+
+  it('Should patch row and column delimiters if file tyoe is csv when file browsed', ()=>{
+    let event = {target: {files: [ { name: 'abc.csv', size: 500001 } ]}};
+    spyOn(component, 'fileHandler').and.callThrough();
+    component.manufacturerForm.controls['rowRange'].setValue(',');
+    component.manufacturerForm.controls['columnRange'].setValue('New Line');
+    component.fileHandler(event);
+    expect(component.fileHandler).toHaveBeenCalled();
+    expect(component.uploadedFile.length).toEqual(1);
+  });
+
+});

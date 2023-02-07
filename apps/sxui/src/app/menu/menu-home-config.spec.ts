@@ -25,6 +25,14 @@ describe('MenuHomeConfig', () => {
     isDistributorPortalEnabled$: of(true),
   };
 
+  const mockMenuObj = {
+    id: 'menuContractorManagement',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
+  };
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -85,6 +93,23 @@ describe('MenuHomeConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
+  });
+
+  it('should allow to push in array ', () => {
+    const mockData = [];
     
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(mockMenuObj);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push in array', () => {
+    const mockData = [mockMenuObj];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(mockMenuObj);
+    expect(results).toBeFalsy();
   });
 });
