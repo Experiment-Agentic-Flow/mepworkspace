@@ -50,7 +50,7 @@
     <div class="col-auto right-list">
       <div class="list-label" style="position: relative; top: 8px;">{{availableListLabel}}</div>
       <div class="list-box scroll-bar" [id]="id + '-list2'" [style.height]="listHeight" style="margin-top: 16px;" tabindex="0" (keydown)="onKeyDownList2($event)" (keyup)="onKeyUpList2($event)">
-        <ng-container *ngFor="let availableItem of availableItems; let i = index">
+        <ng-container *ngFor="let availableItem of displayAvailableItems; let i = index">
           <div [id]="id + '-list2-item' + i" 
                [class]="['row', i == selectedItemList2 ? 'list-row-selected' : 'list-row']" 
                (click)="clickList2(i)" 
