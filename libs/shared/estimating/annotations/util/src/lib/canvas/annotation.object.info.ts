@@ -68,7 +68,7 @@ export class AnnotationObjectInfo {
     }
   }
 
-  isMultiPageRun(obj: AnnotationGroup) {
+  static isMultiPageRun(obj: AnnotationGroup) {
     return obj?.multiPageId ? true : false;
   }
 
@@ -218,5 +218,12 @@ export class AnnotationObjectInfo {
         return linkId && linkId !== 'PENDING';
       })
     );
+  }
+
+  static isValidMultiPageRun(obj: AnnotationGroup) {
+    // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
+    // in this case, we should treat the annotation group and its annotations as non-multipage ones
+
+    return this.isMultiPageRun(obj) && this.haveMultipageLink(obj.annotations);
   }
 }

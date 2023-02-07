@@ -48,7 +48,7 @@ describe('AnnotationQuantityProcessor', () => {
     });
 
     it('should return quantities of multi page run group', () => {
-      (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+      spyOn(AnnotationObjectInfo,'isValidMultiPageRun').and.returnValue(true);
 
       const expectedResult = {
         totalCount: 9,
@@ -152,7 +152,7 @@ describe('AnnotationQuantityProcessor', () => {
     });
 
     it('should contains quantities of currentRun annotations for multi page group', () => {
-      (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+      spyOn(AnnotationObjectInfo,'isValidMultiPageRun').and.returnValue(true);
 
       const allCounts: DrawingCount[] = [
         {
@@ -211,7 +211,7 @@ describe('AnnotationQuantityProcessor', () => {
     });
 
     it('should return quantities of currentRun annotations for multi page group that has multilink id but no valid linked annotations', () => {
-      (annotationObjectInfo.isMultiPageRun as jasmine.Spy).and.returnValue(true);
+      spyOn(AnnotationObjectInfo,'isValidMultiPageRun').and.returnValue(false);
       const annotationGroup = {
         multiPageId: 'multiPageId',
         annotations: [
