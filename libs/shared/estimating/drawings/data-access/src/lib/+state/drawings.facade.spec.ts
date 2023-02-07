@@ -43,6 +43,7 @@ import {
   DownloadDrawingWithAnnotations,
   SetDrawingsListFilterText,
   SaveDrawingOverlay,
+  GetDrawingOverlays,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -684,6 +685,19 @@ describe('DrawingsFacade', () => {
       subject.saveDrawingOverlay(mockOverlay);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveDrawingOverlay({ name: "Test "} as DrawingOverlay));
+    })
+  });
+
+  describe('getDrawingOverlays', ()=>{
+    it('should dispatch GetDrawingOverlays action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockid = 'test-id';
+
+      subject.getDrawingOverlays(mockid);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new GetDrawingOverlays(mockid));
     })
   });
 });

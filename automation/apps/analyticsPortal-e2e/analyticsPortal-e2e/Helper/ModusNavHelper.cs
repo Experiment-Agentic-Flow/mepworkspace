@@ -89,7 +89,7 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("Invalid page");
           break;
       }
-      Thread.Sleep(500);
+      _waitHelper.PowerNap("medium");
     }
 
     public bool VerifyPageLoaded(string targetPage)

@@ -1,4 +1,7 @@
 {
+  "takeoff": {
+    "addTakeoffButton": "Hinzufügen"
+  },
   "takeoffPanel": {
     "takeoffItem": "Artikel hinzufügen",
     "cancel": "Abbrechen",
