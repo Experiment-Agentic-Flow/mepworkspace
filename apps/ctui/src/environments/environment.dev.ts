@@ -25,8 +25,11 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://dev-ctui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   regionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
@@ -34,8 +37,8 @@ export const environment: IEnvironment = {
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_dev&response_type=code&redirect_uri=',
   type: 'dev',
-  topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
-  topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
+  topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
+  topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
   features: {
     showBreadcrumbs: false,
   }

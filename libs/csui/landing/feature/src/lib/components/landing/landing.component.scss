@@ -42,6 +42,10 @@
     letter-spacing: 0.0025em;
   }
 
+  & .cardholder {
+    display: inline-flex;
+  }
+
   & mep-card {
     padding: 8px;
   }

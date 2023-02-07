@@ -19,7 +19,7 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 describe('EstimateItem', () => {
     let estimate: Estimate;
@@ -1133,6 +1133,10 @@ describe(EstimateItemGroupRow.name, () => {
         EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem1, AddSubtractZero.Add);
         expect(estimateItem1.keyQuantityType).toEqual("hello");
         expect(record.takeoffQuantity).toBe(0);
+
+        estimateItem1.keyQuantityType = "hello";
+        expect(estimateItem1.keyQuantityType).toEqual("hello");
+
     });
 
 

@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-orchestrator-data-access",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/orchestrator/data-access/src",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/hcui/takeoff/orchestrator/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/orchestrator/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-orchestrator-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-orchestrator-data-access"]
     }
   },
   "tags": ["scope:hcui", "type:data-access"]

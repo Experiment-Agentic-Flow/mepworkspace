@@ -1,4 +1,5 @@
 {
+  "name": "hcui-item-manager-model",
   "projectType": "library",
   "sourceRoot": "libs/hcui/item-manager/model/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hcui/item-manager/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/item-manager/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-item-manager-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-item-manager-model"]
     }
   },
   "generators": {

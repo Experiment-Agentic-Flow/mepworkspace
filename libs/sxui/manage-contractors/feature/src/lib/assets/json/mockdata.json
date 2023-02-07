@@ -28,7 +28,7 @@
         },
         {
             "branch": "Branch Name",
-            "address": "Address",
+            "address": "Address 1",
             "contractorName": "Trade Service Contract",
             "user": "Peter Smith",
             "companyAddress": "Rancho Bernard",
@@ -80,7 +80,7 @@
         },
         {
             "branch": "Branch Name",
-            "address": "Address",
+            "address": "Address 2",
             "contractorName": "Trade Service Contract",
             "user": "Peter Smith",
             "companyAddress": "Rancho Bernard",
@@ -108,6 +108,36 @@
                     "attachmentFlag": true
                 }
             ]
+        }
+    ],
+    "branchesListMockData": [
+        {
+            "id": 1,
+            "name": "Branch Name"
+        },
+        {
+            "id": 2,
+            "name": "TSC"
+        }
+    ],
+    "companiesListMockData": [
+        {
+            "id": 1,
+            "name": "Trade Service Contract"
+        },
+        {
+            "id": 2,
+            "name": "Company Name 2"
+        }
+    ],
+    "priceColumnsListMockData": [
+        {
+            "id": 1,
+            "name": "Test YE"
+        },
+        {
+            "id": 2,
+            "name": "Price 2"
         }
     ]
 }

@@ -19,8 +19,7 @@ export class ContractorsListGridConfig {
     return [
       this.columnDefinitions.supplier,
       this.columnDefinitions.contractor,
-      this.columnDefinitions.relationship,
-      this.columnDefinitions.actionHeader
+      this.columnDefinitions.relationship
     ];
   }
 }

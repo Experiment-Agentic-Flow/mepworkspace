@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
@@ -23,7 +23,7 @@ import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/t
   templateUrl: './takeoff-assembly-item-search.component.html',
   styleUrls: ['./takeoff-assembly-item-search.component.scss'],
 })
-export class TakeoffAssemblyItemSearchComponent implements OnInit {
+export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
   isAlive = true;
