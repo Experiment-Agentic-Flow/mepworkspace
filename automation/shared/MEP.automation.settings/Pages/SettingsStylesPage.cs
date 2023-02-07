@@ -47,8 +47,6 @@ namespace MEP.automation.settings.Pages
     #endregion
 
     // IWebElement elements
-    private IWebElement HighlighterWidthField => WebDriver.FindElement(_byHighlighterWidth);
-    private IWebElement PointSizeField => WebDriver.FindElement(_byPointSizeField);
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
     // IReadOnlyCollection<IWebElement> elements
@@ -58,8 +56,16 @@ namespace MEP.automation.settings.Pages
 
     public void ClickCreateDefinedStyleButton() => ActionsHelper.Click(_byCreateDefinedStyleButton);
     public void ClickCreateNewStyleButton() => ActionsHelper.Click(_byCreateNewStyleButton);
-    public void SendKeysHighlighterWidth(string highlighterWidth) => ActionsHelper.ClearAndSendKeys(HighlighterWidthField, highlighterWidth);
-    public void SendKeysPointSizeField(string pointSize) => ActionsHelper.ClearAndSendKeys(PointSizeField, pointSize);
+    public void SendKeysHighlighterWidth(string highlighterWidth)
+    {
+      ActionsHelper.Clear(_byHighlighterWidth);
+      ActionsHelper.SendKeys(_byHighlighterWidth, highlighterWidth);
+    }
+    public void SendKeysPointSizeField(string pointSize)
+    {
+      ActionsHelper.Clear(_byPointSizeField);
+      ActionsHelper.SendKeys(_byPointSizeField, pointSize);
+    }
     public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 0);
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
     public void SendKeysPointTextField(string pointText) => ActionsHelper.SendKeys(_byPointTextField, pointText);
