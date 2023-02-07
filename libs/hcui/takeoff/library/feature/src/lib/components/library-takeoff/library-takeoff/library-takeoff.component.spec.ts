@@ -1,15 +1,18 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
+import { EventEmitter } from 'stream';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../../application-services/state.service';
 import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
+  let takeoffPanelFacade: any;
+
   beforeEach(waitForAsync(() => {
     const translocoServiceStub = {
       translateObject() {},
@@ -27,6 +30,9 @@ describe('LibraryTakeoffComponent', () => {
     });
 
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    takeoffPanelFacade = {
+      cancelTakeoff$: new Subject(),
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -34,6 +40,7 @@ describe('LibraryTakeoffComponent', () => {
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
@@ -50,7 +57,18 @@ describe('LibraryTakeoffComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffComponent);
     const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
+  });
+
+  it('should emit takeoffCancelled event when takeoff is cancelled', () => {
+    const fixture = TestBed.createComponent(LibraryTakeoffComponent);
+    const component = fixture.componentInstance;
+
+    const takeoffCancelledSpy = spyOn(component.takeoffCancelled, 'emit');
+    takeoffPanelFacade.cancelTakeoff$.next();
+
+    expect(takeoffCancelledSpy).toHaveBeenCalled();
   });
 
   describe('Library search configuration', () => {

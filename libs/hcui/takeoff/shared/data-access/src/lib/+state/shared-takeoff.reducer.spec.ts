@@ -8,7 +8,7 @@ import {
   takeoffDetailsLoaded,
   takeoffLengthCleared,
   takeoffLengthUpdated,
-  takeoffPanelClosed,
+  takeoffPanelClosed
 } from './shared-takeoff.actions';
 import { initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 
@@ -42,7 +42,6 @@ describe('SharedTakeoffReducer', () => {
     it('should set the panel to open and set the activeTakeoff details', () => {
       const action = <any>{
         catalog: Catalog.Topaz,
-        description: 'New Takeoff',
         itemId: 'ID_5678',
       };
       const result = sharedTakeoffReducer(state, contentSelected(action));
@@ -53,7 +52,6 @@ describe('SharedTakeoffReducer', () => {
           count: null,
           length: null,
           catalog: Catalog.Topaz,
-          description: 'New Takeoff',
           itemId: 'ID_5678',
         })
       );
