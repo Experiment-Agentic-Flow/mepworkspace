@@ -14,12 +14,14 @@ namespace MEP.automation.drawingUpload.Helper
     private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
     private DrawingsPage _drawingsPage;
+    private WaitHelper _waitHelper;
 
     public DrawingsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _actionsHelper = new ActionsHelper(_webDriverManager); ;
       _drawingsPage = new DrawingsPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager); 
     }
 
     public void UploadAnyPdfDrawing(string drawing)
@@ -102,9 +104,7 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.MoveToScaleDropdown();
-      _actionsHelper.PressDownArrowKey();
-      _actionsHelper.PressPageDownKey();
-      _actionsHelper.PressPageDownKey();
+      _waitHelper.PowerNap("medium");
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
