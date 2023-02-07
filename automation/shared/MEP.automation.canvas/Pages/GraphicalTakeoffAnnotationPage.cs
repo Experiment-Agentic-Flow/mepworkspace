@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -34,9 +35,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #endregion
 
     // IWebElement elements
-    public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
+    //public IWebElement AnnotationCanvas => WebDriver.FindElement(_byAnnotationCanvas);
 
     #region Methods
+
+    public IWebElement AnnotationCanvas()
+    {
+      IWebElement element = WaitHelper.WaitUntilElementIsVisible(_byAnnotationCanvas);
+      return element;
+    }
 
     public void ClickAnnotationIconDrawToolbar(string annotationType)
     {
