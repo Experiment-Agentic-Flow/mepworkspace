@@ -1,8 +1,12 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -16,18 +20,34 @@ export class NavigationStateService implements StateService {
   headerText$: Observable<string>;
   featureDevBreadcrumbs$: Observable<boolean>;
 
-  constructor(private readonly mepAuthenticationFacade: MepAuthenticateFacade) {
+  constructor(
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade
+  ) {
+    const featureFlagData$ = this.licenseFacade.featureFlagData$;
+    const environmentFeatures = environment.features;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
+    this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
+    //TODO
+    // this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
+    //   filter(([menuType, isLoaded]) => menuType && isLoaded),
+    //   switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
+    // );
     this.headerText$ = of();
+    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
+    );
   }
 
   logout() {
-    // We don't have the logout functionality, but we still need "Navigation" and have to implement this method
+    this.mepAuthenticationFacade.logout();
   }
 
   getHeaderIcon() {
-    return null;
+    return '../assets/images/csuiLogo.svg';
   }
 }
