@@ -1,4 +1,5 @@
 {
+  "name": "hcui-legacy-content-data",
   "projectType": "library",
   "sourceRoot": "libs/hcui/legacy/content-data/src",
   "prefix": "hcworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/hcui/legacy/content-data/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/legacy/content-data/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-legacy-content-data"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-legacy-content-data"]
     }
   },
   "generators": {

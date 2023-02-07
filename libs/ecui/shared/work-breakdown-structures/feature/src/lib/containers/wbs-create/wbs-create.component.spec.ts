@@ -60,7 +60,7 @@ describe('WbsCreateComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({}),
         RouterTestingModule.withRoutes([
           { path: 'wbs/123', component: WbsComponent }

@@ -21,8 +21,6 @@ import { ToolsProvider } from './tools.provider';
 export class ToolsService implements OnDestroy {
   private enableArrowTool = false;
   private enableDrawingCompare = false;
-  private enableRectangularWorkspaceTool = false;
-  private enablePolygonWorkspaceTool = false;
   private enableManualCountTool = false;
   private enableManualLinkedCountTool = false;
   private enableManualLinkedLengthTool = false;
@@ -46,16 +44,6 @@ export class ToolsService implements OnDestroy {
     stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
       this.enableArrowTool = enableArrowTool;
     });
-    stateService.enableRectangularWorkspaceTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableRectangularWorkspaceTool) => {
-        this.enableRectangularWorkspaceTool = enableRectangularWorkspaceTool;
-      });
-    stateService.enablePolygonWorkspaceTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enablePolygonWorkspaceTool) => {
-        this.enablePolygonWorkspaceTool = enablePolygonWorkspaceTool;
-      });
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
     });
@@ -497,12 +485,8 @@ export class ToolsService implements OnDestroy {
   getWorkspaceTools() {
     const tools: CanvasCommand[] = [];
 
-    if (this.enableRectangularWorkspaceTool) {
-      tools.push(this.toolsProvider.rectangleWorkspace);
-    }
-    if (this.enablePolygonWorkspaceTool) {
-      tools.push(this.toolsProvider.polygonWorkspace);
-    }
+    tools.push(this.toolsProvider.rectangleWorkspace);
+    tools.push(this.toolsProvider.polygonWorkspace);
 
     return tools;
   }

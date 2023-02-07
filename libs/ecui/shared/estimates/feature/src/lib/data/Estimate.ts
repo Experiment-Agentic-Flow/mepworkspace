@@ -22,7 +22,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem";
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 // tslint:disable: member-ordering
 

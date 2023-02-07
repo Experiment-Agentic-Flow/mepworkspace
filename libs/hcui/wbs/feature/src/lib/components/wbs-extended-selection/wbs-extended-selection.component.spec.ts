@@ -56,7 +56,7 @@ describe('WbsExtendedSelectionComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), DxDropDownBoxModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxDropDownBoxModule],
       declarations: [
         MockComponent(WbsSelectedTagsViewComponent),
         MockDirective(DxTemplateDirective),

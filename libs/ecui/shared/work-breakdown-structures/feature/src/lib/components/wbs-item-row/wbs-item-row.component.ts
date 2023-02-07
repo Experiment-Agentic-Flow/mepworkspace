@@ -35,7 +35,7 @@ import { EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/WbsItem';
 import { EstimateChangeHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -340,7 +340,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     if (wbs.keyQuantityTypeLogic.dirty) {
-      patch.replace('keyQuantityType', wbs.keyQuantityType);
+      // convert selected value to Id
+      let keyQuantityTypeId = '';
+      if(wbs.keyQuantityType) {
+        let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt => kqt.name === wbs.keyQuantityType);
+        keyQuantityTypeId = assignedKeyQuantityType ? assignedKeyQuantityType.id : '';
+      }
+      patch.replace('keyQuantityType', keyQuantityTypeId);
     }
 
     if (patch.items.length > 0) {

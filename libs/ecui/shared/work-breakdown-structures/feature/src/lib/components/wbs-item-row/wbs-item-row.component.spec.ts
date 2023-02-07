@@ -33,7 +33,7 @@ import { MockComponent } from 'ng-mocks';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { WbsDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 
 describe('WbsItemsRowComponent', () => {
@@ -84,7 +84,7 @@ describe('WbsItemsRowComponent', () => {
         FormsModule,
         HttpClientModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         StoreModule.forRoot({})
       ],
       declarations: [
@@ -1010,25 +1010,38 @@ describe('WbsItemsRowComponent', () => {
     });
 
     it("onKeyQuantityTypeSelected", () => {
+      const wbs = new EditingWbsRow();
+      wbs.keyQuantityTypeLogic.setInitialValue('kqt1');
+      wbs.keyQuantityTypeLogic.dirty = true;
+      wbs.nameLogic.setInitialValue('new name');
+      wbs.nameLogic.dirty = true;
+      wbs.isNewWbsRow = false;
 
-      component.wbsRow = new EditingWbsRow();
+      component.wbsRow = wbs;
       component.wbsRow.wbs = new WbsVM();
       component.wbsRow.wbs.wbsType = new WbsType();
 
+      let kqt:KeyQuantityType[] = [];
+
       const kqt1 = new KeyQuantityType();
+      kqt1.id =  "1";
       kqt1.name =  "kqt1";
       const kqt2 = new KeyQuantityType();
-      kqt1.name =  "kqt2";
+      kqt2.id =  "2";
+      kqt2.name =  "kqt2";
   
       const selection = new SuggestionSelection();
       const v = new KeyQuantityType();
       v.name = "kqt1";
   
+      component.keyQuantityTypes = [kqt1,kqt2];
       selection.suggestion = new NameSearchType(v);
       component.onKeyQuantityTypeSelected(selection);
+      expect(component.keyQuantityTypes.length).toBe(2);
+      expect(component.wbsRow.keyQuantityType).toBe('kqt1');
   
       selection.suggestion = new NameSearchType(v);
-      component.keyQuantityTypeSearchProvider.setItems([kqt1, kqt2]);
+      component.keyQuantityTypeSearchProvider.setItems([kqt1,kqt2]);
       component.onKeyQuantityTypeSelected(selection);
       expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
   

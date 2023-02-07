@@ -45,7 +45,7 @@ describe('SystemUpdateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
+        imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.forRoot()],
         declarations: [
           SystemUpdateComponent,
           MepMaterialInstallTestDoubleComponent,

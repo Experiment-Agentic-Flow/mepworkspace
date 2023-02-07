@@ -30,6 +30,13 @@ export function systemwbsesReducer(
   action: SystemwbsesAction
 ): SystemwbsesState {
   switch (action.type) {
+    case SystemwbsesActionTypes.LoadSystemwbses:{
+      state={
+        ...state,
+        loaded : false
+      };
+      break;
+    }
     case SystemwbsesActionTypes.SystemwbsesLoaded: {
       state = {
         ...state,

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/angular';
+import { fetch } from '@nrwl/angular';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
 import {
@@ -10,24 +10,26 @@ import {
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { of } from 'rxjs';
 import { RestLicenseService } from '../services/rest-license.service';
-import { CustomerState } from './customer.reducer';
 import { CustomerClaimAdded } from './license.actions';
 
 @Injectable()
 export class CustomerEffects {
   loadCustomer$ = createEffect(() =>
-    this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
-      run: (action: LoadCustomer) => {
-        return this.restlicenseService.getCustomers().pipe(
-          map((data) => {
-            return new CustomerLoaded(data);
-          })
-        );
-      },
-      onError: (action: LoadCustomer, error) => {
-        return new CustomerLoadError(error);
-      },
-    })
+    this.actions$.pipe(
+      ofType(CustomerActionTypes.LoadCustomer),
+      fetch({
+        run: (action: LoadCustomer) => {
+          return this.restlicenseService.getCustomers().pipe(
+            map((data) => {
+              return new CustomerLoaded(data);
+            })
+          );
+        },
+        onError: (action: LoadCustomer, error) => {
+          return new CustomerLoadError(error);
+        },
+      })
+    )
   );
 
   customerSelected$ = createEffect(() =>
@@ -71,7 +73,6 @@ export class CustomerEffects {
 
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<CustomerState>,
     private restlicenseService: RestLicenseService
   ) {}
 }

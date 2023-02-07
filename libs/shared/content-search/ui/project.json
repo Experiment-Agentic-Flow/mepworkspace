@@ -1,4 +1,5 @@
 {
+  "name": "shared-content-search-ui",
   "projectType": "library",
   "sourceRoot": "libs/shared/content-search/ui/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/shared/content-search/ui/tsconfig.spec.json",
         "karmaConfig": "libs/shared/content-search/ui/karma.conf.js"
       },
-      "outputs": ["testreports/shared-content-search-ui"]
+      "outputs": ["{workspaceRoot}/testreports/shared-content-search-ui"]
     }
   },
   "generators": {

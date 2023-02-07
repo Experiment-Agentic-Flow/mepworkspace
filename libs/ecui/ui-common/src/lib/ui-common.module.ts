@@ -117,7 +117,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TwineCommonSimpleControlsModule,
     ScrollingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     AutosizeModule,
   ],
   declarations: [

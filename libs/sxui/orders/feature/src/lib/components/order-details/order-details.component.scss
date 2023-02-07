@@ -2,7 +2,7 @@
 
 .details-container {
   background-color: white;
-  padding: 16px;
+  padding: 16px 16px 55px 16px;
 }
 
 .order-status-select {
@@ -53,10 +53,6 @@
   font-weight: $font-weight-semi-bold;
 }
 
-#delivery-details-header {
-  margin-bottom: 0;
-}
-
 .delivery-details {
   margin-top: 18px;
 }
@@ -64,3 +60,35 @@
 #internal-notes {
   height: 90px;
 }
+.margin-bottom-13{
+  margin-bottom: 13px;
+}
+
+.margin-right-10{
+  margin-right: 10px;
+}
+
+.fx-flex-15{
+  @include fx-flex-width(15%);
+}
+
+.fx-flex-18{
+  @include fx-flex-width(18%);
+}
+
+.fx-flex-19{
+  @include fx-flex-width(19%);
+}
+
+.fx-flex-24{
+  @include fx-flex-width(24%);
+}
+
+.fx-flex-27{
+  @include fx-flex-width(27%);
+}
+
+.fx-flex-28{
+  @include fx-flex-width(28%);
+}
+

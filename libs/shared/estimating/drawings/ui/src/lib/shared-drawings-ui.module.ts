@@ -15,7 +15,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     DxTemplateModule,
     SharedLegacyUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule,
   ],
   declarations: [

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyFavoritesSearchAdaper } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { AssemblyFavoritesSearchAdaper } from '@hcworkspace/hcui/content-provider/item-library/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';

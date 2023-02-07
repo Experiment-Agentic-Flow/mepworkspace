@@ -15,21 +15,19 @@ describe('ApierrorComponent', () => {
   let subject: ApierrorComponent;
   let fixture: ComponentFixture<ApierrorComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
+  beforeEach(async () => {
+    const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
 
-      TestBed.configureTestingModule({
-        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
-        declarations: [ApierrorComponent, FakeComponent],
-        providers: [
-          { provide: Store, useFactory: () => ({ select() {} }) },
-          { provide: MepAuthenticateFacade, useFactory: () => ({ logout() {} }) },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
+      declarations: [ApierrorComponent, FakeComponent],
+      providers: [
+        { provide: Store, useFactory: () => ({ select() {} }) },
+        { provide: MepAuthenticateFacade, useFactory: () => ({ logout() {} }) },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ApierrorComponent);

@@ -40,12 +40,13 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fitting: string, shape: string): Observable<Manufacturer[]> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
-    const fittingsFilter: ViewBodyFilter = this.getFittingFilter(fitting,discipline);
+  getManufacturersAndProductLines(discipline: string, fittings: string[], shape: string): Observable<Manufacturer[]> {
+    const disciplineFilter: ViewBodyFilter = this.getBodyFilter(PropertyConstants.TradeDisciplines, [discipline]);
+
+    const fittingsFilter: ViewBodyFilter =
+      fittings !== undefined && fittings.length === 1
+        ? this.getFittingFilter(fittings[0], discipline)
+        : this.getBodyFilter(PropertyConstants.ProductClass, fittings);
 
     let manufacturersList = [];
     return this.getComponentClassifications(PropertyConstants.ManufacturerName, [
@@ -101,14 +102,9 @@ export class ContentService implements IContentService {
    * @param productLine
    */
   getCollectionList(fitting: string, discipline: string, stabiCatgeory: string, productLine: string): Observable<any> {
-    const disciplineFilter: ViewBodyFilter = {
-      property: PropertyConstants.TradeDisciplines,
-      values: [discipline],
-    };
-    const productLineFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductLine,
-      values: [productLine],
-    };
+    const disciplineFilter: ViewBodyFilter = this.getBodyFilter(PropertyConstants.TradeDisciplines, [discipline] )
+
+    const productLineFilter: ViewBodyFilter =  this.getBodyFilter(PropertyConstants.ProductLine, [productLine] )
 
     const fittingsFilter: ViewBodyFilter = this.getFittingFilter(fitting, discipline);
 
@@ -128,7 +124,7 @@ export class ContentService implements IContentService {
               (item) =>
                 item.product.type.toLocaleLowerCase().includes(this.saddleFitting) &&
                 this.getComponentContributors(item, 'stabi').data.templateAttributes.category.toLocaleLowerCase() ===
-                stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
+                  stabiCatgeory?.toLocaleLowerCase() // TO_DO_TOPAZ: temporary validation for shape based on stabi category
             );
           default:
             return data.filter(
@@ -367,21 +363,27 @@ export class ContentService implements IContentService {
   }
 
   /*Return a fitting view body filter based on fitting and Discipline
-  */
-  private getFittingFilter(fitting:string, discipline:string):ViewBodyFilter{
+   */
+  private getFittingFilter(fitting: string, discipline: string): ViewBodyFilter {
 
+  const property =
+    discipline.toLocaleLowerCase() === this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
+      ? PropertyConstants.ProductType
+      : PropertyConstants.ProductClass;
+  const values = [
+    discipline.toLocaleLowerCase() !== this.pipingDiscipline && fitting.toLocaleLowerCase() === this.saddleFitting
+      ? this.teeFitting
+      : fitting,
+  ];
+    return this.getBodyFilter(property, values);
+  }
+
+  /*Return a  view filter 
+   */
+  private getBodyFilter( property: string, values: string[]): ViewBodyFilter {
     return {
-      property:
-        discipline.toLocaleLowerCase() === this.pipingDiscipline &&
-        fitting.toLocaleLowerCase() === this.saddleFitting
-          ? PropertyConstants.ProductType
-          : PropertyConstants.ProductClass,
-      values: [
-        discipline.toLocaleLowerCase() !== this.pipingDiscipline &&
-        fitting.toLocaleLowerCase() === this.saddleFitting
-          ? this.teeFitting
-          : fitting,
-      ],
+      property,
+      values,
     };
   }
 }

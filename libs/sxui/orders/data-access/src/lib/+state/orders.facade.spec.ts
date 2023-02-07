@@ -234,7 +234,7 @@ describe('OrdersFacade', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
           },
         ],
       };
