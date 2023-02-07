@@ -1589,6 +1589,7 @@ describe('CanvasManager', () => {
         originalFileName: 'Test',
         imagePath: null,
         pngPath: 'Test.png',
+        pdfPath: 'Test.pdf',
         thumbnailPath: 'Test',
         estimateId: 'Test',
         scaleId: 'Test',
@@ -1620,6 +1621,22 @@ describe('CanvasManager', () => {
       await canvasManager.loadDrawing(drawing, true);
 
       expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith({ a: 123.45 } as TransformMatrix, 5);
+    });
+
+    it('should return if no drawing', async () => {
+      spyOn(canvasManager, 'setBackgroundImageByUrl');
+      spyOn(canvasManager, 'setDrawingDPI');
+      spyOn(canvasManager, 'setActiveRevisionId');
+      spyOn(canvasManager, 'setActiveRevisionName');
+      spyOn(canvasManager, 'setDrawingScale');
+
+      await canvasManager.loadDrawing(null, true);
+
+      expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
+      expect(canvasManager.setDrawingDPI).not.toHaveBeenCalled();
+      expect(canvasManager.setActiveRevisionId).not.toHaveBeenCalled();
+      expect(canvasManager.setActiveRevisionName).not.toHaveBeenCalled();
+      expect(canvasManager.setDrawingScale).not.toHaveBeenCalled();
     });
 
     it('should call setView if nextView is not null', async function () {

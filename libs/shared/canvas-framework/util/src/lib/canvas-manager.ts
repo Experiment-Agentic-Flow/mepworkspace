@@ -589,9 +589,8 @@ export class CanvasManager {
 
     let drawingUrl: string;
 
-    if (this.renderPdf) {
-      const path = drawing.pngPath.substring(0, 91); // TODO: get actual pdf path and page index - HON-19460
-
+    if (this.renderPdf && drawing.pdfPath) {
+      const path = drawing.pdfPath?.substring(0, 91);
       const pageNumber = (() => {
         const pageString = drawing.name.split(' Page ')[1];
         try {
@@ -601,18 +600,16 @@ export class CanvasManager {
         }
       })();
 
-      drawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
+      drawingUrl = drawing.pdfPath;
       await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation);
+    } else if (drawing.imagePath) {
+      drawingUrl = drawing.imagePath;
+      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
     } else {
-      if (drawing.imagePath) {
-        drawingUrl = drawing.imagePath;
-        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-      } else {
-        drawingUrl = drawing.pngPath;
-        this.setDrawingDPI(Config.PNG_IMAGE_DPI);
-      }
-      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
+      drawingUrl = drawing.pngPath;
+      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
     }
+    await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
 
     this.setActiveRevisionId(drawing.id);
     this.setActiveRevisionName(drawing.name);
@@ -1825,7 +1822,7 @@ export class CanvasManager {
     if (anno) this.deleteAnnotation(anno, true);
   }
 
-  nextOnDrawingCompare(){
+  nextOnDrawingCompare() {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
   }
 
