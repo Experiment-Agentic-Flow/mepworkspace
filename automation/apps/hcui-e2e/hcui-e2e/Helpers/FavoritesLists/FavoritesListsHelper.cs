@@ -212,6 +212,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
         try
         {
           Assert.Equal(favoritesListsPage.NameDisplayedValue(), favoritesListName);
+          favoritesListsPage.ClickDeleteFavouriteListButton();
           favoritesListsPage.ClickCancelButton();
           break;
         }
@@ -426,7 +427,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
     public void CheckNoItemsMessage()
     {
       favoritesListsPage.WaitUntilNoItemsMessageIsVisible();
-      Assert.Equal("There are no items here! Click \"Add Item\" to add your first item to this list.", favoritesListsPage.NoItemsMessageValue());
+      Assert.Equal("There are no items here! Click \"Add Items\" to add your first item to this list.", favoritesListsPage.NoItemsMessageValue());
     }
 
     public void AddItemsToAFavoritesList(string regionIndustry)
@@ -436,17 +437,17 @@ namespace hcui_e2e.Helpers.FavoritesLists
       favoritesListsPage.ClickAddItemsButton();
       WaitForAllThreeSpinnersToBeInvisible();
       favoritesListsPage.WaitForClosePanelToBeVisible();
-      favoritesListsPage.WaitForContentSourcesToBeVisible();
+     // dj  favoritesListsPage.WaitForContentSourcesToBeVisible();
       addItemsPage.WaitForBeginYourSearchIconToBeVisible();
       addItemsPage.WaitForContentSourcesToBeVisible();
       addItemsPage.ClickContentSourcesDropdownArrow();
       WaitForAllThreeSpinnersToBeInvisible();
       addItemsPage.SelectContentSource(searchItem.ItemSource);
-      WaitForAllThreeSpinnersToBeInvisible();
+  // dj    WaitForAllThreeSpinnersToBeInvisible();
       addItemsPage.WaitForSpinnerIconToBeInvisible();
       addItemsPage.EnterItemSearchText(searchItem.SearchKey);
       addItemsPage.ClickSearchButton();
-      addItemsPage.WaitForSpinnerIconToBeInvisible();
+//  dj      addItemsPage.WaitForSpinnerIconToBeInvisible();
       WaitForAllThreeSpinnersToBeInvisible();
       if (regionIndustry == "USElec")
       {
@@ -565,8 +566,8 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
       waitHelper.WaitUntilUrlContains("mycontent");
       favoritesListsPage.WaitForMyContentToBeVisible();
-      favoritesListsPage.WaitForFavoritesListToExist();
-      favoritesListsPage.WaitForFavoritesListsToBeVisible();
+  // dj     favoritesListsPage.WaitForFavoritesListToExist();
+  // dj     favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.WaitForFavoritesListsToBeDisplayed();
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites");
