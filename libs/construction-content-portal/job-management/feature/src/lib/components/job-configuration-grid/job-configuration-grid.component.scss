@@ -1,3 +1,5 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 :host ::ng-deep #job-config {
   .imported-header{
     font-family: 'Open Sans';
@@ -13,7 +15,7 @@
       font-weight: 400;
       font-size: 12px;
       line-height: 15px;
-      color: #6A6E79;
+      color: $col_gray_16;
     }
   }
   .notes {
@@ -34,42 +36,42 @@
     }
     .close-icon{
       margin-top: 5px;
-      color: #CBCDD6;
+      color: $col_gray_11;
     }
-  
+
     .check-icon{
       margin-top: 5px;
-      color: #CBCDD6;;
+      color: $col_gray_11;
       margin-left: 10px;
     }
-  
+
     .close-icon-reject{
       margin-top: 5px;
       height: 30px;
       width: 30px;
       color: #DA212C;
-      background: #FBD4D7;
+      background: $col_red_pale;
       border-radius: 4px;
     }
-  
+
     .check-icon-approve{
       margin-top: 5px;
       color: #349C44;
       height: 30px;
       width: 30px;
-      background: #FBD4D7;
+      background: $col_red_pale;
       border-radius: 4px;
       margin-left: 10px;
     }
-  
+
     button{
       border: none;
       outline: none;
       background: none;
     }
-  
+
   }
- 
+
   .status{
     align-items: center;
     margin-left: 0px;
