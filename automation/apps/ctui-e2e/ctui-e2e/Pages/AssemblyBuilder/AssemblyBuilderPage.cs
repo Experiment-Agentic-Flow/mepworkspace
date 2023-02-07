@@ -18,7 +18,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byAssemblyNameInput = By.Id("assemblyName");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
-    private By _byContentSearchSpinner = By.XPath("//div[@id='content-search-view']/div[@class='mep-spinner']");
+    private By _byContentSearchSpinner = By.CssSelector(".mep-spinner-background[_ngcontent-bjn-c412]");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     
     #endregion
