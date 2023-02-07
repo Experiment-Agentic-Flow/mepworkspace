@@ -1582,6 +1582,7 @@ describe('CanvasManager', () => {
     });
 
     it('render PDF', async () => {
+      // arrange
       const drawing = {
         id: 'Test',
         userId: 'Test',
@@ -1606,7 +1607,7 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 123.45 },
       } as Drawing;
 
-      const mockImage = <any>{
+      const loadedPdfImage = <any>{
         width: 4032,
         height: 2880,
         top: 75,
@@ -1615,12 +1616,21 @@ describe('CanvasManager', () => {
         calcTransformMatrix() {},
       };
 
-      spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(mockImage));
+      spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(loadedPdfImage));
       spyOn(canvasManager, 'setDrawingDPI');
+      spyOn(canvasManager, 'setBackgroundImageByUrl');
 
+      // act
       await canvasManager.loadDrawing(drawing, true);
 
+      // assert
+      expect(pdfLoader.loadPdf).toHaveBeenCalledWith('Test.pdf', 1);
+      expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(loadedPdfImage);
+
+      expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledBefore(ActiveCanvas.applyBackgroundImageOptions);
+
       expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith({ a: 123.45 } as TransformMatrix, 5);
+      expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
     });
 
     it('should return if no drawing', async () => {
