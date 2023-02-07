@@ -10,10 +10,10 @@ import { AnnotationsConstants } from './config/annotation-constants';
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
-  constructor(private annotationSerializer: AnnotationSerializer) {}
+  constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
   getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
-        if (AnnotationObjectInfo.isValidMultiPageRun(annotationGroup)) {
+        if (this.annotationObjectInfo.isValidMultiPageRun(annotationGroup)) {
       const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
 
       if (!includePendingRun) {

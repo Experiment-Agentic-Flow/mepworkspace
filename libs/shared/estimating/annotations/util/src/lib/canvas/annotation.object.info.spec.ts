@@ -239,7 +239,7 @@ describe('AnnotationObjectInfo', () => {
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} when isMultiPageRun is ${testCase.isMultiPageRun} and multiPageId is ${testCase.multiPageId}`, () => {
         const testObject = <any>{ multiPageId: testCase.multiPageId };
-        const result = AnnotationObjectInfo.isMultiPageRun(testObject);
+        const result = annotationObjectInfo.isMultiPageRun(testObject);
 
         expect(result).toBe(testCase.expected);
       });
@@ -247,7 +247,7 @@ describe('AnnotationObjectInfo', () => {
 
     it(`should return false when annotation group is null`, () => {
       const testObject = null;
-      const result = AnnotationObjectInfo.isMultiPageRun(testObject);
+      const result = annotationObjectInfo.isMultiPageRun(testObject);
 
       expect(result).toBe(false);
     });
@@ -624,9 +624,9 @@ describe('AnnotationObjectInfo', () => {
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} when isMultiPageValue is ${testCase.isMultiPageValue} and hasMultiPageLink is ${testCase.hasMultiPageLink}`, () => {
         const testObject = <any>{};
-        spyOn(AnnotationObjectInfo,'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
+        spyOn(annotationObjectInfo,'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
         spyOn(AnnotationObjectInfo,'haveMultipageLink').and.returnValue(testCase.hasMultiPageLink);
-        const result = AnnotationObjectInfo.isValidMultiPageRun(testObject);
+        const result = annotationObjectInfo.isValidMultiPageRun(testObject);
 
         expect(result).toBe(testCase.expected);
       });
