@@ -20,4 +20,14 @@
   .nav-item:nth-child(1) {
     margin-left: 25px;
   }
+  .nav-item {
+    a{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 21px;
+      text-transform: capitalize !important;
+    }
+  }
 }

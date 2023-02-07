@@ -2,7 +2,7 @@
 
 .job-management-grid {
   height: 100%;
-  background-color: #f1f6f6;
+  background-color: $col_gray_12;
   overflow-y: auto;
 
   .container {
@@ -22,6 +22,7 @@
       font-weight: 400;
       font-size: 24px;
       line-height: 36px;
+      color: $col_gray_13;
     }
     &-search-filter {
       margin-left: 35px;
@@ -45,8 +46,15 @@
 }
 
 :host ::ng-deep #jobs {
-  .dx-treelist-text-content {
-    color: $col_gray_14;
+  .dx-row {
+    .dx-treelist-text-content {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 20px;
+      color: $col_gray_14;
+    }
   }
 
   td {
@@ -61,6 +69,7 @@
     font-weight: 400;
     font-size: 14px;
     line-height: 21px;
+    color: $col_gray_14;
   }
 
   .ng-select .ng-select-container {
@@ -70,54 +79,40 @@
   .dx-treelist-container .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
+    color: #959595;;
   }
 
   .dx-treelist-container .dx-sort-up::before {
     content: '\f054';
     margin-right: 10px;
+    color: #959595;;
   }
 
   .dx-sort-none::before {
     content: '\f053';
     font-family: DXIcons, sans-serif;
     margin-right: 10px;
+    color: #959595;;
   }
 
   .dx-sort-none {
     display: inline-block !important;
+    color: #959595;;
   }
 
   .dx-treelist-table .dx-header-row td{
-    background-color: $col_vanilla;
-    border-bottom: 1px solid $col_gray_15;
+    background-color: #f1f6f6;
   }
 
-}
-
-:host ::ng-deep .job-management-grid {
-  .dx-treelist .dx-column-lines > td {
-    border-right: 1px solid $col_gray_15;
-    border-left: 1px solid $col_gray_15;
+  .dx-header-filter{
+    color: #959595;;
   }
 
-  .dx-treelist .dx-column-lines > td:nth-child(1) {
-    border-right: none;
-    border-left: none;
-  }
-
-  .dx-treelist .dx-column-lines > td:nth-child(6) {
-    border-right: none;
-    border-left: none;
-  }
-
-  .dx-treelist .dx-row-lines > td {
-    border-bottom: 1px solid $col_gray_15;
-  }
 }
 
 ::ng-deep .job-management-grid {
   .dx-popup-content {
-    background-color: #f1f6f6;
+    background-color: $col_gray_12;
     padding: 0px;
   }
 
