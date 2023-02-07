@@ -1,6 +1,5 @@
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Helpers.AssemblyBuilder;
-using ctui_e2e.Pages.Assemblies;
 using MEP.automation.core;
 using System;
 using TechTalk.SpecFlow;
