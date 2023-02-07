@@ -110,7 +110,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
       flag: false,
       data: null
     };
-    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
+    this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
 
   onUploadPopUpClose() {

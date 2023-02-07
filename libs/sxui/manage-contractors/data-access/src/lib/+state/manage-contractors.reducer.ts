@@ -34,28 +34,42 @@ const reducer = createReducer(
     return {
       ...state,
       assignPopupVisible: action.assignPopupRequest.flag,
-      assignPopupData: action.assignPopupRequest.data,
-      uploadPopupVisible: false,
-      editPopupVisible: false
+      assignPopupData: action.assignPopupRequest.data
+    };
+  }),
+
+  on(ManageContractorsActions.closeAssignPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.assignPopupRequest.flag
     };
   }),
 
   on(ManageContractorsActions.openUploadPopUp, (state, action) => {
     return {
       ...state,
-      uploadPopupVisible: action.uploadPopupRequest.flag,
-      assignPopupVisible: false,
-      editPopupVisible: false
+      uploadPopupVisible: action.uploadPopupRequest.flag
     };
   }),
 
+  on(ManageContractorsActions.closeUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
 
   on(ManageContractorsActions.openEditPopUp, (state, action) => {
     return {
       ...state,
-      editPopupVisible: action.editPopupRequest.flag,
-      assignPopupVisible: false,
-      uploadPopupVisible: false,
+      editPopupVisible: action.editPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag
     };
   }),
 );
