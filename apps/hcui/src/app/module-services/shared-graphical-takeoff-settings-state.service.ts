@@ -77,6 +77,14 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
               strokeWidth: userSettings.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
             },
             keyboardShortcuts,
+            performanceSettings: {
+              ...userSettings.performanceSettings,
+              performanceLevel: userSettings.performanceSettings?.performanceLevel ?? defaultData.performanceSettings.performanceLevel,
+              useCaching: userSettings.performanceSettings?.useCaching ?? defaultData.performanceSettings.useCaching,
+              isSkip: userSettings.performanceSettings?.isSkip ?? defaultData.performanceSettings.isSkip,
+              isKeepCaching: userSettings.performanceSettings?.isKeepCaching ?? defaultData.performanceSettings.isKeepCaching,
+              cacheDuration: userSettings.performanceSettings?.cacheDuration ?? defaultData.performanceSettings.cacheDuration
+            },
           };
         }
         const result = settings ?? { ...defaultData, keyboardShortcuts: defaultShortcuts };

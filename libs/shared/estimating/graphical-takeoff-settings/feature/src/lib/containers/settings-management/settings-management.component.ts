@@ -142,7 +142,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onPolarSettingsChanged(event) {
-    this.stateService.updateUserSettings('polarSettings', event.value?.polarSettings);
+    this.stateService.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 
   onPerformanceSettingsChanged(event) {
