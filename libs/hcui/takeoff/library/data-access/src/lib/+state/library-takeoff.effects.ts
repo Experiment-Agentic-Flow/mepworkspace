@@ -13,7 +13,6 @@ export class LibraryTakeoffEffects {
       withLatestFrom(this.stateService.contentProviders$),
       switchMap(([action, providers]) => {
         const provider = providers.find((p) => p.contentSearchConfig.providerKey === action.catalog);
-        if (!provider) throw new Error('Unrecognized content provider: ' + action.catalog);
         return provider.getContentDetails(action.itemId);
       }),
       concatMap((details) => [

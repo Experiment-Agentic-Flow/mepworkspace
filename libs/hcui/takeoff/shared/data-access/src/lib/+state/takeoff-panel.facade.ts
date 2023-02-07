@@ -18,7 +18,7 @@ export class TakeoffPanelFacade {
   }
 
   takeoffPanelClosed() {
-    this.store.dispatch(TakeoffActions.cancelTakeoff());
     this.store.dispatch(TakeoffActions.takeoffPanelClosed());
+    this.store.dispatch(TakeoffActions.cancelTakeoff());
   }
 }

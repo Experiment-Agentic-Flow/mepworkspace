@@ -14,6 +14,7 @@ describe('SharedTakeoffFacade', () => {
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
     isTakeoffPanelOpen: false,
+    isLoaded: false,
   };
 
   beforeEach(() => {
@@ -87,11 +88,31 @@ describe('SharedTakeoffFacade', () => {
       actions$.next(
         TakeoffActions.contentSelected(<any>{
           catalog: Catalog.AssemblyLibrary,
-          description: 'New takeoff',
+          itemId: '',
         })
       );
 
       expect(emits[0]).toEqual(activeTakeoff);
+    });
+  });
+
+  describe('isTakeoffLoaded$', () => {
+    it('should emit whether or not an active takeoff has been loaded', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(TakeoffSelectors.getIsTakeoffLoaded, true);
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.isTakeoffLoaded$.subscribe((success) => emits.push(success));
+
+      actions$.next(
+        TakeoffActions.takeoffDetailsLoaded(<any>{
+          catalog: Catalog.AssemblyLibrary,
+          itemId: '',
+        })
+      );
+
+      expect(emits[0]).toEqual(true);
     });
   });
 
