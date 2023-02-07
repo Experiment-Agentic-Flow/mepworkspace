@@ -4,7 +4,6 @@
   [panelHeight]="panelHeight"
   [panelTopPosition]="panelTopPosition"
   [showBusy]="activeTakeoff && !(isTakeoffLoaded$ | async)"
-  (cancelClicked)="onCancelClicked()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-item-description id="itemDescription" [description]="description"></mep-item-description>

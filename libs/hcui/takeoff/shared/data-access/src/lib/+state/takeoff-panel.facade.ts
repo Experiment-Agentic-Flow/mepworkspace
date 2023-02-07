@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Action, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
+import { Action, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import * as TakeoffQuery from './shared-takeoff.selectors';
 import * as TakeoffActions from './shared-takeoff.actions';
+import * as TakeoffQuery from './shared-takeoff.selectors';
 
 @Injectable({ providedIn: 'any' })
 export class TakeoffPanelFacade {
@@ -18,6 +18,7 @@ export class TakeoffPanelFacade {
   }
 
   takeoffPanelClosed() {
+    this.store.dispatch(TakeoffActions.cancelTakeoff());
     this.store.dispatch(TakeoffActions.takeoffPanelClosed());
   }
 }
