@@ -44,24 +44,24 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  {
-    path: 'customers',
-    canActivate: [MepAuthenticateGuard],
-    component: MepCustomerComponent,
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
-    resolve: { CustomerResolverService },
-  },
+  // {
+  //   path: 'customers',
+  //   canActivate: [MepAuthenticateGuard],
+  //   component: MepCustomerComponent,
+  //   data: {
+  //     topBarElements: {
+  //       isToggleAndTitleHidden: true,
+  //       isApplicationIconInteractive: false,
+  //       isGainsightHidden: true,
+  //       isUserSettingsHidden: true,
+  //     } as TopBarElements,
+  //     isSidebarShown: false,
+  //   },
+  //   resolve: { CustomerResolverService },
+  // },
   {
     path: 'jobManagement',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard], //, AccessGuard],
     loadChildren: () => import('@hcworkspace/construction-content-portal/job-management/feature').then((m) => m.ConstructionContentPortalJobManagementFeatureModule),
     data: {
       menuType: menuType.home,
@@ -79,21 +79,21 @@ const routes: Routes = [
   //     menuItemIds: ['menuSchemaManagement'],
   //   }
   // },
-  {
-    path: 'region',
-    canActivate: [MepAuthenticateGuard],
-    loadChildren: () =>
-      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
-  },
+  // {
+  //   path: 'region',
+  //   canActivate: [MepAuthenticateGuard],
+  //   loadChildren: () =>
+  //     import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+  //   data: {
+  //     topBarElements: {
+  //       isToggleAndTitleHidden: true,
+  //       isApplicationIconInteractive: true,
+  //       isGainsightHidden: true,
+  //       isUserSettingsHidden: false,
+  //     } as TopBarElements,
+  //     isSidebarShown: false,
+  //   },
+  // },
   {
     path: 'companysettings',
     canActivate: [MepAuthenticateGuard],
