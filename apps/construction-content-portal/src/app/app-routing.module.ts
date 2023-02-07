@@ -6,13 +6,12 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
-import { ConstructionContentHomeComponent } from './home/home.component';
 
+// Routes for /customers and /region have been removed for the time being. As well as the AccesGuard for /jobManagement
+// If those are needed to be brought back, those path's can be copied from SXUI's app-routing as they are a shared component.
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -44,24 +43,9 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  // {
-  //   path: 'customers',
-  //   canActivate: [MepAuthenticateGuard],
-  //   component: MepCustomerComponent,
-  //   data: {
-  //     topBarElements: {
-  //       isToggleAndTitleHidden: true,
-  //       isApplicationIconInteractive: false,
-  //       isGainsightHidden: true,
-  //       isUserSettingsHidden: true,
-  //     } as TopBarElements,
-  //     isSidebarShown: false,
-  //   },
-  //   resolve: { CustomerResolverService },
-  // },
   {
     path: 'jobManagement',
-    canActivate: [MepAuthenticateGuard], //, AccessGuard],
+    canActivate: [MepAuthenticateGuard],
     loadChildren: () => import('@hcworkspace/construction-content-portal/job-management/feature').then((m) => m.ConstructionContentPortalJobManagementFeatureModule),
     data: {
       menuType: menuType.home,
@@ -78,21 +62,6 @@ const routes: Routes = [
   //     menuType: menuType.home,
   //     menuItemIds: ['menuSchemaManagement'],
   //   }
-  // },
-  // {
-  //   path: 'region',
-  //   canActivate: [MepAuthenticateGuard],
-  //   loadChildren: () =>
-  //     import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
-  //   data: {
-  //     topBarElements: {
-  //       isToggleAndTitleHidden: true,
-  //       isApplicationIconInteractive: true,
-  //       isGainsightHidden: true,
-  //       isUserSettingsHidden: false,
-  //     } as TopBarElements,
-  //     isSidebarShown: false,
-  //   },
   // },
   {
     path: 'companysettings',
