@@ -5,13 +5,7 @@ export const defaultCustomizeExcelCell = (options: CustomizeExcelCellOptions): a
 
 export const defaultExportOptions: ExcelExportOptions = {
   allowExportSelectedData: true,
-  customizeExcelCell: defaultCustomizeExcelCell,
   enabled: false,
-  excelFilterEnabled: null,
-  excelWrapTextEnabled: null,
-  fileName: null,
-  ignoreExcelErrors: null,
-  proxyUrl: null,
   texts: {
     exportAll: 'Export all data',
     exportSelectedRows: 'Export selected rows',

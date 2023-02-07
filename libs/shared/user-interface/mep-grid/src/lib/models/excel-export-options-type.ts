@@ -1,5 +1,4 @@
-import { ExcelDataGridCell } from 'devextreme/excel_exporter';
-import { ExcelFont } from 'devextreme/exporter/excel/excel.doc_comments';
+import { DataGridCell } from 'devextreme/excel_exporter';
 import dxDataGrid from 'devextreme/ui/data_grid';
 
 export interface CustomizeExcelCellOptions {
@@ -37,20 +36,14 @@ export interface CustomizeExcelCellOptions {
     | 'none'
     | 'solid';
   fillPatternColor?: string;
-  font?: ExcelFont;
+  font?;
   value?: string | number | Date;
   numberFormat?: string;
-  gridCell?: ExcelDataGridCell;
+  gridCell?: DataGridCell;
 }
 
 export interface ExcelExportOptions {
   allowExportSelectedData?: boolean;
-  customizeExcelCell?: (options: CustomizeExcelCellOptions) => any;
   enabled?: boolean;
-  excelFilterEnabled?: boolean;
-  excelWrapTextEnabled?: boolean;
-  fileName?: string;
-  ignoreExcelErrors?: boolean;
-  proxyUrl?: string;
   texts?: { exportAll?: string; exportSelectedRows?: string; exportTo?: string };
 }
