@@ -13,8 +13,11 @@
             <div class="details-wrapper">
               <label class="relationship-detail-label">{{ t('status') }}</label>
               <div class="relationship-detail-value">
-                <mep-chip text="{{ t(getTranslation(rowData?.status)) }}"
-                  [ngClass]="getStatusColorClass(rowData.status)" [showClearButton]="false"></mep-chip>
+                <mep-chip
+                  text="{{ t(getTranslation(rowData?.status)) }}"
+                  [ngClass]="getStatusColorClass(rowData.status)"
+                  [showClearButton]="false"
+                ></mep-chip>
               </div>
             </div>
           </div>
@@ -48,8 +51,14 @@
       </div>
     </div>
     <div>
-      <dx-accordion [dataSource]="relationshipSideModalData" [collapsible]="true" [multiple]="true"
-        [animationDuration]="450" itemTemplate="item" itemTitleTemplate="title">
+      <dx-accordion
+        [dataSource]="relationshipSideModalData"
+        [collapsible]="true"
+        [multiple]="true"
+        [animationDuration]="450"
+        itemTemplate="item"
+        itemTitleTemplate="title"
+      >
         <div class="details-header" *dxTemplate="let data of 'title'">
           <div class="fx-layout-row-auto">
             <div class="fx-flex-15 fx-layout-align-center margin-right-10">

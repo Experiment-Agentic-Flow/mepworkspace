@@ -5,6 +5,22 @@ import { PointOfContactListComponent } from './point-of-contact-list.component';
 describe('PointOfContactListComponent', () => {
   let component: PointOfContactListComponent;
   let fixture: ComponentFixture<PointOfContactListComponent>;
+  const mockUser1 = {
+    userName: 'User Name 1',
+    notificationFlag: true,
+    attachmentFlag: false,
+    id: 1,
+    imageSrc: '/assets/images/profile.svg',
+  };
+  const mockUser2 = {
+    userName: 'User Name 2',
+    notificationFlag: false,
+    attachmentFlag: true,
+    id: 2,
+    imageSrc: '/assets/images/profile.svg',
+  };  
+  const basPath = '/assets/images/';
+  const mockUserList = [mockUser1,mockUser2];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -26,46 +42,14 @@ describe('PointOfContactListComponent', () => {
     it(`should delete user`, () => {
       const fixture = TestBed.createComponent(PointOfContactListComponent);
       const component = fixture.componentInstance;
-      component.userList = [{
-        userName: 'User Name 1',
-        notificationFlag: false,
-        attachmentFlag: false,
-        id: 1,
-        imageSrc: '/assets/images/profile.svg',
-      }, {
-        userName: 'User Name 2',
-        notificationFlag: false,
-        attachmentFlag: false,
-        id: 2,
-        imageSrc: '/assets/images/profile.svg',
-      }];
-
+      component.userList = mockUserList;
       component.deleteUser(1);
       expect(component.userList.length).toEqual(1);
     });
   });
 
   describe('getNotificationImageUrl', () => {
-    const basPath = '/assets/images/'
-    const cases = [
-      {
-        userName: 'User Name 1',
-        notificationFlag: false,
-        attachmentFlag: false,
-        id: 1,
-        imageSrc: '/assets/images/profile.svg',
-        expectedUrl: basPath + 'notification.svg'
-      },
-      {
-        userName: 'User Name 2',
-        notificationFlag: true,
-        attachmentFlag: false,
-        id: 2,
-        imageSrc: '/assets/images/profile.svg',
-        expectedUrl: basPath + 'active-notification.svg'
-      }
-    ];
-
+    const cases = [{...mockUser1,expectedUrl : basPath + 'active-notification.svg'},{...mockUser2,expectedUrl:basPath + 'notification.svg'}];
     cases.forEach((testData) => {
       it(`should get the correct image url for flag ${testData.notificationFlag}`, () => {
         const fixture = TestBed.createComponent(PointOfContactListComponent);
@@ -79,26 +63,9 @@ describe('PointOfContactListComponent', () => {
   });
 
   describe('getAttachmentImageUrl', () => {
-    const basPath = '/assets/images/'
-    const cases = [
-      {
-        userName: 'User Name 1',
-        notificationFlag: false,
-        attachmentFlag: false,
-        id: 1,
-        imageSrc: '/assets/images/profile.svg',
-        expectedUrl: basPath + 'attachment.svg'
-      },
-      {
-        userName: 'User Name 2',
-        notificationFlag: false,
-        attachmentFlag: true,
-        id: 2,
-        imageSrc: '/assets/images/profile.svg',
-        expectedUrl: basPath + 'active-attachment.svg'
-      }
-    ];
-
+    const basPath = '/assets/images/';
+    const cases = [{...mockUser2,expectedUrl : basPath + 'active-attachment.svg'},{...mockUser1,expectedUrl:basPath + 'attachment.svg'}];   
+       
     cases.forEach((testData) => {
       it(`should get the correct image url for flag ${testData.attachmentFlag}`, () => {
         const fixture = TestBed.createComponent(PointOfContactListComponent);
@@ -115,15 +82,7 @@ describe('PointOfContactListComponent', () => {
     it('should send notification', () => {
       const fixture = TestBed.createComponent(PointOfContactListComponent);
       const component = fixture.componentInstance;
-      const mockData = {
-        userName: 'User Name 1',
-        notificationFlag: true,
-        attachmentFlag: false,
-        id: 1,
-        imageSrc: '/assets/images/profile.svg',
-      }
-
-      const result = component.onClickNotification(mockData);
+      const result = component.onClickNotification(mockUser1);
       expect(result).toBeFalse
     })
   })
@@ -132,15 +91,7 @@ describe('PointOfContactListComponent', () => {
     it('should click on attachment', () => {
       const fixture = TestBed.createComponent(PointOfContactListComponent);
       const component = fixture.componentInstance;
-      const mockData = {
-        userName: 'User Name 1',
-        notificationFlag: false,
-        attachmentFlag: true,
-        id: 1,
-        imageSrc: '/assets/images/profile.svg',
-      }
-
-      component.onClickAttachment(mockData)
+      component.onClickAttachment(mockUser2)
     })
   })
 });

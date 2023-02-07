@@ -32,8 +32,6 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   clickedRowData: ContractorList;
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
-
-
   branchesList: DataSource;
   companiesList: DataSource;
   statusList: DataSource;

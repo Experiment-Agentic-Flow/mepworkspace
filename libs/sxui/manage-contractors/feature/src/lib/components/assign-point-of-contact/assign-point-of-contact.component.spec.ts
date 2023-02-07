@@ -6,10 +6,64 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { AssignPointOfContactComponent } from './assign-point-of-contact.component';
+import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
 
 describe('AssignPointOfContactComponent', () => {
   let component: AssignPointOfContactComponent;
-  let fixture: ComponentFixture<AssignPointOfContactComponent>;
+  let fixture: ComponentFixture<AssignPointOfContactComponent>;  
+  const statusMockData =  [
+    {
+      status: ContractorStatusEnum.Approved,
+      expectedValue: 'approved',
+    },
+    {
+      status: ContractorStatusEnum.Pending,
+      expectedValue: 'pending',
+    },
+    {
+      status: ContractorStatusEnum.NeedPriceFile,
+      expectedValue: 'needPriceFile',
+    },
+    {
+      status: ContractorStatusEnum.Rejected,
+      expectedValue: 'rejected',
+    }
+  ];;
+  const mockData: ContractorList = {
+    branch: 'Branch Name',
+    address: 'Address',
+    contractorName: 'Trade Service Contract',
+    user: 'Peter Smith',
+    companyAddress: 'Rancho Bernard',
+    status: 'Pending',
+    statusDate: '2012-04-30T02:15:12.356Z',
+    priceColumn: 'Test YE',
+    requestedDate: '2012-04-30T02:15:12.356Z',
+    companyCode: 5535,
+    accountNumber: 83473873334,
+    contractorEmail: 'hwagnertsc@mail.com',
+    contractorPhone: '9843843344',
+    phone: '(608) 698-9077',
+    companyName: 'Trade Service',
+    contactPerson: 'Hunter Wagner',
+    supplierCompanyName: 'Innominds Distributor 1',
+    users: [
+      {
+        userName: 'User Name 1',
+        notificationFlag: true,
+        attachmentFlag: true,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+      },
+      {
+        userName: 'User Name 2',
+        notificationFlag: true,
+        attachmentFlag: true,
+        id: 2,
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
+  };
 
   beforeEach(async () => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
@@ -33,41 +87,6 @@ describe('AssignPointOfContactComponent', () => {
 
   it('load assign pop data', () => {
     const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
-    let mockData: ContractorList = {
-      branch: 'Branch Name',
-      address: 'Address',
-      contractorName: 'Trade Service Contract',
-      user: 'Peter Smith',
-      companyAddress: 'Rancho Bernard',
-      status: 'Pending',
-      statusDate: '2012-04-30T02:15:12.356Z',
-      priceColumn: 'Test YE',
-      requestedDate: '2012-04-30T02:15:12.356Z',
-      companyCode: 5535,
-      accountNumber: 83473873334,
-      contractorEmail: 'hwagnertsc@mail.com',
-      contractorPhone: '9843843344',
-      phone: '(608) 698-9077',
-      companyName: 'Trade Service',
-      contactPerson: 'Hunter Wagner',
-      supplierCompanyName: 'Innominds Distributor 1',
-      users: [
-        {
-          userName: 'User Name 1',
-          notificationFlag: true,
-          attachmentFlag: true,
-          id: 1,
-          imageSrc: '/assets/images/profile.svg',
-        },
-        {
-          userName: 'User Name 2',
-          notificationFlag: true,
-          attachmentFlag: true,
-          id: 2,
-          imageSrc: '/assets/images/profile.svg',
-        },
-      ],
-    };
     manageContractorsFacade.assignPopupData$ = of(mockData);
 
     const fixture = TestBed.createComponent(AssignPointOfContactComponent);
@@ -86,4 +105,16 @@ describe('AssignPointOfContactComponent', () => {
       component.updatedUserList(component.users)
     })
   })
+
+  describe('getStatusClass', () => {
+    statusMockData.forEach((testData) => {
+      it(`should get the class for status : ${testData.status}`, () => {
+        const fixture = TestBed.createComponent(AssignPointOfContactComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'getStatusClass').and.callThrough();
+        const result = component.getStatusClass(testData.status);
+        expect(result).toEqual(testData.expectedValue);
+      });
+    });
+  });
 });
