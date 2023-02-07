@@ -29,8 +29,8 @@ import {
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -40,7 +40,6 @@ import {
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -67,25 +66,24 @@ export class OrchestrationEffects {
     private buildingDataSearchService: BuildingDataSearchService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
     private layersStateService: SharedLayerStateService,
     private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
-  updateLicenseAccessToken$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
-        withLatestFrom(this.licenseFacade.license$),
-        skipUntil(this.licenseFacade.loaded$.pipe(filter((loaded) => !!loaded))),
-        switchMap(([action, _]) => {
-          const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
-          return this.licenseService.updateAccessToken(oldAccessToken);
-        })
-      ),
-    { dispatch: false }
-  );
+  // updateLicenseAccessToken$ = createEffect(
+  //   () =>
+  //     this.actions$.pipe(
+  //       ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
+  //       withLatestFrom(this.licenseFacade.license$),
+  //       skipUntil(this.licenseFacade.loaded$.pipe(filter((loaded) => !!loaded))),
+  //       switchMap(([action, _]) => {
+  //         const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
+  //         return this.licenseService.updateAccessToken(oldAccessToken);
+  //       })
+  //     ),
+  //   { dispatch: false }
+  // );
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
     this.actions$.pipe(
