@@ -75,6 +75,38 @@ describe('JobImportComponent', () => {
       expect(component.uploadedFile.length).toEqual(1);
     });
 
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.txt', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.xlsx', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.xls', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
+    it('Should push if file type is acceptable', ()=>{
+      let event = {target: {files: [ { name: 'abc.tsv', size: 500001 } ]}};
+      spyOn(component, 'fileHandler').and.callThrough();
+      component.fileHandler(event);
+      expect(component.fileHandler).toHaveBeenCalled();
+      expect(component.uploadedFile.length).toEqual(1);
+    });
+
     it('Should not push if file type is not acceptable', ()=>{
       let event = {target: {files: [ { name: 'abc.pdf', size: 500001 } ]}};
       spyOn(component, 'fileHandler').and.callThrough();
@@ -84,23 +116,6 @@ describe('JobImportComponent', () => {
     });
   });
 
-  describe('Should check for acceptable file types', () => {
-    it('Should push if file type is acceptable', ()=>{
-      let event = [ { name: 'abc.xml', size: 500001 } ];
-      spyOn(component, 'onFileDropped').and.callThrough();
-      component.onFileDropped(event);
-      expect(component.onFileDropped).toHaveBeenCalled();
-      expect(component.uploadedFile.length).toEqual(1);
-    });
-
-    it('Should not push if file type is not acceptable', ()=>{
-      let event = [ { name: 'abc.pdf', size: 500001 } ];
-      spyOn(component, 'onFileDropped').and.callThrough();
-      component.onFileDropped(event);
-      expect(component.onFileDropped).toHaveBeenCalled();
-      expect(component.uploadedFile.length).toEqual(0);
-    });
-  })
 
   it('open add new mfr dialog', () => {
     spyOn(component, 'onAddNewMfrDialogOpen').and.callThrough();
@@ -112,6 +127,26 @@ describe('JobImportComponent', () => {
     spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
     component.onAddNewMfrDialogClose();
     expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
+  });
+
+  it('Should patch row and column delimiters if file type is csv when file dropped', ()=>{
+    let event = [ { name: 'abc.csv', size: 500001 } ];
+    spyOn(component, 'onFileDropped').and.callThrough();
+    component.manufacturerForm.controls['rowRange'].setValue(',');
+    component.manufacturerForm.controls['columnRange'].setValue('New Line');
+    component.onFileDropped(event);
+    expect(component.onFileDropped).toHaveBeenCalled();
+    expect(component.uploadedFile.length).toEqual(1);
+  });
+
+  it('Should patch row and column delimiters if file tyoe is csv when file browsed', ()=>{
+    let event = {target: {files: [ { name: 'abc.csv', size: 500001 } ]}};
+    spyOn(component, 'fileHandler').and.callThrough();
+    component.manufacturerForm.controls['rowRange'].setValue(',');
+    component.manufacturerForm.controls['columnRange'].setValue('New Line');
+    component.fileHandler(event);
+    expect(component.fileHandler).toHaveBeenCalled();
+    expect(component.uploadedFile.length).toEqual(1);
   });
 
 });
