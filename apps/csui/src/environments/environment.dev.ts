@@ -1,17 +1,36 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationHome: '',
+  applicationId: 'csui',
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
+  aptrinsicKey: '',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
-  consumerKey: '', //TODO
-  hvacShopURI: '', //TODO
-  loggerURI: '',
-  productId: '', //TODO
+  consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
+  hvacShopURI: '',
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  loggerURI: '', 
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  logRocketKey: '',
+  productId: 'ef52986c-a476-4473-a742-1228c056d946',
   production: false,
-  redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login',
-  showToasts: true,
+  redirectUrl: 'https://dev-csui.trimbleplatform.ninja/login', 
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  showToasts: false,
+  termsCommonTag: 'MEP-COMMON',
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20csui-preprod&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+  features: {
+    showBreadcrumbs: false,
+  }
 };
