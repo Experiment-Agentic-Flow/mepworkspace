@@ -17,12 +17,13 @@ export class ListManagerComponent implements OnDestroy {
   @Input() mapToItems: string[]; //e.g. the file's column headings
   @Input() mappedItems: string[]; //the available items the user mapped in the same index and order of mapToItems
   originalAvailableItems: string[]; //the items the user can choose from to assign to the mappedItems
-  displayAvailableItems: string[];
+  availableItems: string[];
 
-  @Input('availableItems') set setAvailableItem(availableItems: string[]) {
-    if(availableItems)
-    this.originalAvailableItems = [...availableItems];
-    this.displayAvailableItems = availableItems;
+  @Input('availableItems') set setAvailableItems(availableItems: string[]) {
+    if(availableItems) {
+      this.originalAvailableItems = [...availableItems];
+      this.availableItems = availableItems;
+    }
   }
 
   @Input() mapToListLabel: string = "Map To"; //the label above the left side of the left list
@@ -99,8 +100,8 @@ export class ListManagerComponent implements OnDestroy {
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.displayAvailableItems.length)
-          this.mappedItems[this.selectedItemList1] = this.displayAvailableItems[this.selectedItemList2];
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
+          this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -178,12 +179,12 @@ export class ListManagerComponent implements OnDestroy {
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList2 < this.displayAvailableItems.length)
-          this.mappedItems[this.selectedItemList1] = this.displayAvailableItems[this.selectedItemList2];
+        if (this.selectedItemList2 < this.availableItems.length)
+          this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
         break;
 
       case KeyboardEventKey.ArrowDown:
-        if (this.selectedItemList2 + 1 < this.displayAvailableItems.length) {
+        if (this.selectedItemList2 + 1 < this.availableItems.length) {
           this.selectedItemList2 = this.selectedItemList2 + 1;
           select = this.selectedItemList2;
         }
@@ -248,14 +249,13 @@ export class ListManagerComponent implements OnDestroy {
   reloadDisplayAvailableItems() {
     if(this.mappedItems.length > 0) {
       let uniqueValues = this.originalAvailableItems.filter((o) => this.mappedItems.indexOf(o) === -1);
-      this.displayAvailableItems = uniqueValues;
-      console.log("this.displayAvailableItems.length",this.displayAvailableItems.length);
+      this.availableItems = uniqueValues;
     }
   }
 
   onAssign() {
-    if (this.selectedItemList2 < this.displayAvailableItems.length)
-      this.mappedItems[this.selectedItemList1] = this.displayAvailableItems[this.selectedItemList2];
+    if (this.selectedItemList2 < this.availableItems.length)
+      this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
       let hasCode = this.mappedItems.find(field => field === "Code");
       if(hasCode) {
         this.selectedListItem.emit();
