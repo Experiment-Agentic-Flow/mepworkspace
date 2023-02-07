@@ -564,7 +564,7 @@ export class CanvasManager {
   ) {
     ActiveCanvas.backgroundCanvas.clear();
 
-    const image = await this.pdfLoader.loadPdf(pdfFilePath, 1);
+    const image = await this.pdfLoader.loadPdf(pdfFilePath);
     await ActiveCanvas.setBackgroundImageAsync(image);
 
     this.applyBackgroundImage(transformMatrix, angle, timeLabel);
