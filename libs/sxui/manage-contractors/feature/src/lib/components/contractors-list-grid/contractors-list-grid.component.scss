@@ -3,22 +3,24 @@
 #contractors-list-container {
   box-sizing: border-box;
   background-color: $col-white;
-  .dx-widget{
+
+  .dx-widget {
     font-family: $sans-serif;
   }
 }
 
 :host ::ng-deep #contractors-list-grid {
   .dx-datagrid .dx-datagrid-rowsview {
-    .dx-column-lines > td:nth-child(2),
-    .dx-column-lines > td:nth-child(5),
-    .dx-column-lines > td:nth-child(9) {
+
+    .dx-column-lines>td:nth-child(2),
+    .dx-column-lines>td:nth-child(5),
+    .dx-column-lines>td:nth-child(9) {
       border-right: 1px solid $col_gray_11;
     }
   }
 
   .dx-datagrid .dx-datagrid-headers {
-    tr:nth-child(1).dx-column-lines > td {
+    tr:nth-child(1).dx-column-lines>td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -26,11 +28,12 @@
       border-top: 1px solid $col_gray_11;
     }
 
-    tr:nth-child(2).dx-column-lines > td:nth-child(2),
-    tr:nth-child(2).dx-column-lines > td:nth-child(5),
-    tr:nth-child(2).dx-column-lines > td:nth-child(9) {
+    tr:nth-child(2).dx-column-lines>td:nth-child(2),
+    tr:nth-child(2).dx-column-lines>td:nth-child(5),
+    tr:nth-child(2).dx-column-lines>td:nth-child(9) {
       border-right: 1px solid $col_gray_11;
     }
+
     td {
       font-family: $sans-serif;
     }
@@ -84,7 +87,7 @@
     height: 24px;
   }
 
-  ng-select > div {
+  ng-select>div {
     border: none !important;
     border-radius: 60px;
   }
@@ -98,7 +101,7 @@
     transform: translateY(-50%);
   }
 
-  .ng-select > .ng-select-container {
+  .ng-select>.ng-select-container {
     min-height: 24px;
 
     .ng-value {
@@ -111,12 +114,12 @@
     border-width: 5px 5px 2.5px;
   }
 
-  .ng-select.ng-select-opened > .ng-select-container .ng-arrow {
+  .ng-select.ng-select-opened>.ng-select-container .ng-arrow {
     top: -2px;
     border-width: 0 5px 5px;
   }
 
-  .ng-select.rejected > .ng-select-container {
+  .ng-select.rejected>.ng-select-container {
     background-color: #fbd4d7;
 
     .ng-value {
@@ -128,11 +131,11 @@
     border-color: $col_red_1 transparent transparent;
   }
 
-  .ng-select.rejected.ng-select-opened > .ng-select-container .ng-arrow {
+  .ng-select.rejected.ng-select-opened>.ng-select-container .ng-arrow {
     border-color: transparent transparent $col_red_1 !important;
   }
 
-  .ng-select.approved > .ng-select-container {
+  .ng-select.approved>.ng-select-container {
     background-color: #e0eccf;
 
     .ng-value {
@@ -144,11 +147,11 @@
     border-color: $col_green_1 transparent transparent;
   }
 
-  .ng-select.approved.ng-select-opened > .ng-select-container .ng-arrow {
+  .ng-select.approved.ng-select-opened>.ng-select-container .ng-arrow {
     border-color: transparent transparent $col_green_1 !important;
   }
 
-  .ng-select.pending > .ng-select-container {
+  .ng-select.pending>.ng-select-container {
     background-color: #fff5e4;
 
     .ng-value {
@@ -160,11 +163,11 @@
     border-color: $col_yellow_1 transparent transparent;
   }
 
-  .ng-select.pending.ng-select-opened > .ng-select-container .ng-arrow {
+  .ng-select.pending.ng-select-opened>.ng-select-container .ng-arrow {
     border-color: transparent transparent $col_yellow_1 !important;
   }
 
-  .ng-select.pricefile > .ng-select-container {
+  .ng-select.pricefile>.ng-select-container {
     background-color: $col_gray_11;
 
     .ng-value {
@@ -176,7 +179,7 @@
     border-color: $col_gray_13 transparent transparent;
   }
 
-  .ng-select.pricefile.ng-select-opened > .ng-select-container .ng-arrow {
+  .ng-select.pricefile.ng-select-opened>.ng-select-container .ng-arrow {
     border-color: transparent transparent $col_gray_13 !important;
   }
 }
@@ -248,6 +251,18 @@
 
 .margin-right-13 {
   margin-right: 13px;
+}
+
+::ng-deep .dx-popup-bottom.dx-toolbar {
+  padding: 40px 15px 0px 40px;
+}
+
+::ng-deep .dx-toolbar-label>div {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 24px;
 }
 
 ::ng-deep .dropdown-options-wrapper .dx-overlay-content .dx-popup-bottom {
