@@ -1,7 +1,6 @@
 using ctui_e2e.Pages.Assemblies;
 using ctui_e2e.Pages.AssemblyBuilder;
 using MEP.automation.core;
-using Xunit;
 
 namespace ctui_e2e.Helpers.AssemblyBuilder
 {
@@ -16,6 +15,7 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _webDriverManager = webDriverManager;
       _assemblybuilderpage = new AssemblyBuilderPage(webDriverManager);
     }
+
     public void AddItem(string itemName)
     {
       _assemblybuilderpage.SearchItem(itemName);
@@ -23,22 +23,22 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _assemblybuilderpage.SelectItemByDescription(itemName);
       _assemblybuilderpage.ClickAddItem();
     }
+
     public void AddAssemblyName(string assemblyName)
     {
       _assemblybuilderpage.InsertAssemblyName(assemblyName);
     }
+
     public void SaveAssembly()
     {
       _assemblybuilderpage.ClickSaveAssembly();
       _assemblybuilderpage.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void CloseAssembly()
     {
       _assemblybuilderpage.ClickCloseAssembly();
     }
-    public void AssemblyIspresent(string assemblyName)
-    {
-      Assert.Equal(assemblyName, _assemblybuilderpage.ReturnTextForAssemblyName());
-    }
+    
   }
 }

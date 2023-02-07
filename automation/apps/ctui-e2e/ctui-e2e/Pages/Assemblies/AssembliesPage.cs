@@ -28,8 +28,9 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
     private By _byCreateAssemblyButton = By.Id("createAssembly");
     private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
 
-    #endregion?
+    #endregion
 
     #region Methods
 
@@ -64,6 +65,7 @@ namespace ctui_e2e.Pages.Assemblies
       WaitHelper.WaitUntilElementIsVisible(_byFolderName);
       ActionsHelper.Click(_byFolderName, index: index);
     }
+    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
 
     #endregion
   }
