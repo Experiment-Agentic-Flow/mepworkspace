@@ -41,7 +41,7 @@ export class PdfLoader {
     }
 
     const document = await this.getPdfDocument(url);
-    const page = document?.getPage(pageNumber);
+    const page = document.getPage(pageNumber);
 
     this.cachedPdfPage.url = url;
     this.cachedPdfPage.document = document;
