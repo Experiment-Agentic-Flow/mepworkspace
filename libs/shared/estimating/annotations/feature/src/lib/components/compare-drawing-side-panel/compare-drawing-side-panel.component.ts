@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
 })
-export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
+export class DrawingCompareSidePanelComponent implements OnDestroy {
   @Input() isOpen: boolean;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
@@ -35,8 +35,6 @@ export class DrawingCompareSidePanelComponent implements OnInit, OnDestroy {
       this.savedOverlays = overlays || [];
     });
   }
-
-  ngOnInit(): void {}
 
   ngOnDestroy(): void {
     this.unsubscribe.next();

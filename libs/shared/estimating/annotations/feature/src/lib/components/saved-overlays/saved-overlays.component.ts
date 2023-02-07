@@ -5,7 +5,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
 })
-export class SavedOverlaysComponent implements OnInit {
+export class SavedOverlaysComponent {
   @Input() savedOverlays: any[]
 
   @Output() compareDrawingClicked = new EventEmitter();
@@ -18,13 +18,8 @@ export class SavedOverlaysComponent implements OnInit {
   toggleInProgress = false;
   currentOverlay;
   lastItemClicked;
-
   
   constructor() {
-  }
-
-  ngOnInit() {
-    
   }
 
   useAsBackgroundClicked(e,itemId){
@@ -33,8 +28,9 @@ export class SavedOverlaysComponent implements OnInit {
       this.currentOverlay.option('value',false);
     }
     this.currentOverlay = e.component;
-    //Only emit the actually item that was clicked
-    if (itemId === this.lastItemClicked){
+
+    //Only emit when its the actual item that was clicked not when the toggle is changed programatically
+    if (itemId && itemId === this.lastItemClicked){
       this.showOverlayClicked.emit({show: e.value, overlayId: itemId});
     }
   }
