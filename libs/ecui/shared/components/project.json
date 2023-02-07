@@ -1,4 +1,5 @@
 {
+  "name": "ecui-shared-components",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/components/src",
   "prefix": "twineworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/ecui/shared/components/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/components/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-components"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-components"]
     }
   },
   "generators": {

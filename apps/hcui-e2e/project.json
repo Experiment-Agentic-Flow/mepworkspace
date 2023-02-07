@@ -1,4 +1,5 @@
 {
+  "name": "hcui-e2e",
   "projectType": "application",
   "targets": {
     "e2e": {

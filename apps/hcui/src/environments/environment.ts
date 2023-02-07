@@ -92,8 +92,11 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
 
   get ampURI() {
@@ -322,10 +325,10 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://dev-topaz.mepdevelopment.net/discovery/v3';
+    return 'https://stg-topaz.mepdevelopment.net/discovery/v3';
   },
   get topazURI() {
-    return 'https://dev-topaz.mepdevelopment.net/consumer/v3';
+    return 'https://stg-topaz.mepdevelopment.net/consumer/v3';
   },
   get trimbleEcom() {
     return 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';

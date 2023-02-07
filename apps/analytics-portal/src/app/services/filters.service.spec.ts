@@ -8,6 +8,8 @@ import { AdViewModel } from 'apps/analytics-portal/src/app/models/ad-view-model'
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { ResponseModel } from '../models/responses/response-model';
+import { SearchFiltersViewModel } from '../models/search-filters-view-model';
+import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';
 
 
 describe('AlertsService', () => {
@@ -45,6 +47,24 @@ describe('AlertsService', () => {
     response.data = [new AdViewModel()];
     const getSpy = spyOn(http, 'get').and.returnValue(of(response));
     service.getAds();
+
+    expect(getSpy).toHaveBeenCalled();
+  }));
+
+  it('should make the correct get call when get search is called', fakeAsync(() => {
+    const response = new ResponseModel<SearchFiltersViewModel[]>();
+    response.data = [new SearchFiltersViewModel()];
+    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    service.getSearch();
+
+    expect(getSpy).toHaveBeenCalled();
+  }));
+
+  it('should make the correct get call when get regions is called', fakeAsync(() => {
+    const response = new ResponseModel<RegionalFiltersViewModel[]>();
+    response.data = [new RegionalFiltersViewModel()];
+    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    service.getRegions();
 
     expect(getSpy).toHaveBeenCalled();
   }));
