@@ -590,18 +590,8 @@ export class CanvasManager {
     let drawingUrl: string;
 
     if (this.renderPdf && drawing.pdfPath) {
-      const path = drawing.pdfPath?.substring(0, 91);
-      const pageNumber = (() => {
-        const pageString = drawing.name.split(' Page ')[1];
-        try {
-          return parseInt(pageString, 10) || 1;
-        } catch {
-          return 1;
-        }
-      })();
-
       drawingUrl = drawing.pdfPath;
-      await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation);
+      await this.loadPdfOnCanvas(drawingUrl, 1, timeLabel, drawing.transformMatrix, drawing.rotation);
     } else if (drawing.imagePath) {
       drawingUrl = drawing.imagePath;
       this.setDrawingDPI(Config.SVG_IMAGE_DPI);
