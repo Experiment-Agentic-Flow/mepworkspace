@@ -63,18 +63,19 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
             ...userSettings,
             canvasSettings: {
               ...userSettings.canvasSettings,
-              verticalLength: !!userSettings.canvasSettings.verticalLength
+              verticalLength: !!userSettings.canvasSettings?.verticalLength
                 ? userSettings.canvasSettings.verticalLength
                 : defaultData.canvasSettings.verticalLength,
               showSegmentLength:
-                userSettings.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
+                userSettings.canvasSettings?.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
               showVerticalLength:
-                userSettings.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
-              showPointText: userSettings.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
-              adderValue: userSettings.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
-              showOutline: userSettings.canvasSettings.showOutline ?? defaultData.canvasSettings.showOutline,
-              outlineColor: userSettings.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
-              strokeWidth: userSettings.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+                userSettings.canvasSettings?.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
+              showPointText: userSettings.canvasSettings?.showPointText ?? defaultData.canvasSettings.showPointText,
+              adderValue: userSettings.canvasSettings?.adderValue ?? defaultData.canvasSettings.adderValue,
+              showOutline: userSettings.canvasSettings?.showOutline ?? defaultData.canvasSettings.showOutline,
+              outlineColor: userSettings.canvasSettings?.outlineColor ?? defaultData.canvasSettings.outlineColor,
+              strokeWidth: userSettings.canvasSettings?.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+              polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
             },
             keyboardShortcuts,
             performanceSettings: {
