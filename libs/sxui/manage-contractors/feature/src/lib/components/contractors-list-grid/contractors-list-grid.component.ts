@@ -110,7 +110,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     const assignPopupRequest: AssignPopupRequest = {
       flag: false
     };
-    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
+    this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
 
   onUploadPopUpClose() {
