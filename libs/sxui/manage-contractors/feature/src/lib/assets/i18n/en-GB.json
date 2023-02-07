@@ -34,6 +34,7 @@
         "uploadPriceFile":"Upload Price File",
         "manageContractors":"Manage Contractors",
         "download": "Download",
-        "allBranches":"All Branches"
+        "allBranches":"All Branches",
+        "editRelationship":"Edit Relationship"
     }
 }
