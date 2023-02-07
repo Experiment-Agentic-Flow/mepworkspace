@@ -4,11 +4,12 @@ import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import {
+  ResultFilterCategory,
   ResultFilterFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { IResultFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-content-search-result-filter-panel',
@@ -48,14 +49,18 @@ export class ResultFilterPanelComponent
   }
 
   bindComponentInputs = (component: IResultFilterPanelComponent) => {
-    this.resultFilterFacade.filterCategories$.pipe(takeUntil(this.unsubscribe)).subscribe(
-      (filterCategories) =>
-        (component.filterCategories = filterCategories.map((filterCategory) => ({
+    combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.selectedFilterCategories$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([filterCategories, selectFilterCategories]) => {
+        component.filterCategories = filterCategories.map((filterCategory) => ({
           filterKey: filterCategory.filterKey,
           filterTitle: filterCategory.filterTitle,
-          filterItems: filterCategory.filterItems.map((filterItem) => ({ description: filterItem, isSelected: false })),
-        })))
-    );
+          filterItems: filterCategory.filterItems.map((filterItem) =>
+            this.setFilterItems(selectFilterCategories, filterCategory.filterTitle, filterItem)
+          ),
+        }));
+      });
+
 
     this.resultFilterFacade.isResultFiltersLoading$
       .pipe(takeUntil(this.unsubscribe))
@@ -79,6 +84,14 @@ export class ResultFilterPanelComponent
   };
 
   componentBeforeInit() {}
+
+  private setFilterItems(selectFilterCategories: ResultFilterCategory[], filterTitle: string, filterItem: string) {
+    const selectedFilter = selectFilterCategories.find((selectedFilter) => selectedFilter.filterTitle === filterTitle);
+    if (!selectedFilter) {
+      return { description: filterItem, isSelected: false };
+    }
+    return { description: filterItem, isSelected: selectedFilter.filterItems.includes(filterItem) };
+  }
 
   ngOnDestroy() {
     this.unsubscribe.next();
