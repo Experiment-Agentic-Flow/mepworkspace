@@ -1,0 +1,29 @@
+{
+  "name": "spdui-projects-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/spdui/projects/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/spdui/projects/data-access/**/*.ts", "libs/spdui/projects/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/spdui/projects/data-access/src/test.ts",
+        "tsConfig": "libs/spdui/projects/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/spdui/projects/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/spdui-projects-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:spdui", "type:data-access"]
+}

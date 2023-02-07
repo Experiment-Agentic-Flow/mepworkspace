@@ -1,4 +1,3 @@
-import { JobManagementSummaryComponent } from './components/job-management-summary/job-management-summary.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -6,13 +5,27 @@ import { Route, RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule } from 'devextreme-angular';
+import {
+  DxTooltipModule,
+  DxTreeListModule,
+  DxTemplateModule,
+  DxButtonModule,
+  DxPopoverModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+} from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+
+import { JobManagementSummaryGridComponent } from './components/job-management-summary-grid/job-management-summary-grid.component';
+import { JobImportComponent } from './components/job-import/job-import.component';
+import { DndDirective } from './directives/dnd.directive';
+import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
     path: '',
-    component: JobManagementSummaryComponent,
+    component: JobManagementSummaryGridComponent,
   },
 ];
 
@@ -26,10 +39,19 @@ export const jobManagementFeatureRoutes: Route[] = [
     TranslocoLocaleModule,
     DxTooltipModule,
     NgSelectModule,
-    NgSelectModule
+    DxTreeListModule,
+    DxTemplateModule,
+    DxButtonModule,
+    DxPopupModule,
+    DxPopoverModule,
+    DxScrollViewModule,
+    DxSelectBoxModule,
   ],
   declarations: [
-    JobManagementSummaryComponent
+    JobManagementSummaryGridComponent,
+    JobImportComponent,
+    DndDirective,
+    AddNewManufacturerComponent
   ],
   providers: [
     {
@@ -39,5 +61,4 @@ export const jobManagementFeatureRoutes: Route[] = [
     },
   ],
 })
-
 export class ConstructionContentPortalJobManagementFeatureModule {}

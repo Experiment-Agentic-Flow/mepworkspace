@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { disconnect } from 'process';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -24,13 +25,22 @@ export const environment: IEnvironment = {
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  regionsIndustriesConfig:  <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
+  regionsIndustriesConfig: <RegionsIndustriesConfig>{
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
+  },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices';
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_local&response_type=code&redirect_uri=',
   type: 'dev',
-  topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
-  topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
+  topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
+  topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
+  features: {
+    showBreadcrumbs: false,
+  },
 };

@@ -37,7 +37,7 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
@@ -218,6 +218,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 if (formula) {
                   value = formula.name;
                 }
+              } else if (logic.dataEntryInfo.fieldName === FieldPath.nameof<Item>('keyQuantityType')) {
+                const keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.id === value);
+                if (keyQuantityType) {
+                  value = keyQuantityType.name;
+                }
               } else if (logic.dataEntryInfo.dataType === DataType.Boolean) {
                 if (!this.isEstimateItem && logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox) {
                   if (value) {
@@ -353,6 +358,24 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
               }
             }
           } 
+
+          if (entry.fieldName === nameof<Item>("keyQuantityType")) {
+            value = "";
+            if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
+              let keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
+              if(!keyQuantityType){
+                keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.name === this.itemRow.item.keyQuantityType);
+              }
+              
+              if (keyQuantityType) {
+                value = keyQuantityType.name;
+              } 
+              else {
+                this.updateItem(entry.fieldName, value);
+              }
+            }
+          }
+          
           // else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
           //   if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
           //     //const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
@@ -525,9 +548,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         // for updating, newValue must be the actual field value: the id of the formula
         if (typeof newValue === 'string') {
           const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name.trim() === newValue.trim());
-          newValue = kqt ? kqt.name : "";
+          newValue = kqt !== undefined ? kqt.id : "";
         } else {
-          newValue = newValue !== '' ? (newValue as KeyQuantityType).name : newValue;
+          newValue = newValue !== '' ? (newValue as KeyQuantityType).id : newValue;
         }
       }
 

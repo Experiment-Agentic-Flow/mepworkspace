@@ -18,12 +18,10 @@ export interface IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_ArrowAnnotation: boolean;
-  TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_PolygonWorkspace: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
@@ -74,7 +72,10 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
-  SX_DistributorPortal : boolean;
+  SX_DistributorPortal: boolean;
+  TruEst_DEV_RefactorTakeoff: boolean;
+  LC_TrimbleConnectProjects: boolean;
+  TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -100,12 +101,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_ArrowAnnotation: boolean;
-  TruEst_LC_RectangularWorkspace: boolean;
   TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_PolarMode: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_PolygonWorkspace: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
   TruEst_LC_AnnotationProperties: boolean;
@@ -163,7 +162,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_RenderPdfOnCanvas: boolean;
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
-  SX_DistributorPortal : boolean;
+  SX_DistributorPortal: boolean;
+  TruEst_DEV_RefactorTakeoff: boolean;
+  LC_TrimbleConnectProjects: boolean;
+  TruEst_LC_DEV_DiffLevelsStyles: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -189,12 +191,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_ArrowAnnotation: false,
-  TruEst_LC_RectangularWorkspace: false,
   TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_PolarMode: false,
   TruEst_LC_SymbolPoints: false,
-  TruEst_LC_PolygonWorkspace: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
   TruEst_LC_AnnotationProperties: false,
@@ -253,4 +253,7 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
+  TruEst_DEV_RefactorTakeoff: false,
+  LC_TrimbleConnectProjects: false,
+  TruEst_LC_DEV_DiffLevelsStyles: false,
 };

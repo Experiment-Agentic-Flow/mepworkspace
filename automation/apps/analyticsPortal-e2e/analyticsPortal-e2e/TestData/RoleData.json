@@ -6,7 +6,7 @@
       "ThirdPage": "Contacts",
       "HelpPage": "HelpCTR"
     },
-    "Internal": {
+    "InternalUser": {
       "DefaultPage": "ReportsINT",
       "SecondPage": "HomeINT",
       "HelpPage": "HelpINT"

@@ -24,7 +24,7 @@ describe('SortingColumnHeaderComponent', () => {
         FormsModule,
         UiCommonModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.forRoot()
       ],
       declarations: [SortingColumnHeaderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

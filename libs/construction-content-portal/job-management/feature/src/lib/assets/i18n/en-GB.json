@@ -11,7 +11,39 @@
       "uploadedDate": "Uploaded Date",
       "low": "Low",
       "medium": "Medium",
-      "high": "High"
+      "high": "High",
+      "apply": "Apply",
+      "clearFilter": "Clear filter"
+    },
+    "jobImport": {
+      "manufacturerName": "Manufacturer Name",
+      "drag": "Drag file here or",
+      "browse": "Browse",
+      "upload": "to upload",
+      "supportedDocs": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
+      "selectRow": "Select Row",
+      "selectColumn": "Select Column",
+      "rowDelimeter": "Row Delimiter",
+      "columnDelimeter": "Column Delimiter",
+      "rowNumber": "Enter Starting point of Row",
+      "encoding": "Encoding",
+      "locale": "Locale",
+      "language": "Language",
+      "country": "Country",
+      "cancel": "Cancel",
+      "uploadJob": "Upload Job",
+      "fileNotSupported": "File not supported"
+    },
+    "addNewManufacturer": {
+      "create": "Create New Manufacturer",
+      "manufacturerName": "Manufacturer Name",
+      "url": "URL",
+      "address": "Address",
+      "zip": "Zip Code",
+      "city": "City",
+      "state": "State",
+      "parentMfr": "Parent Manufacturer",
+      "cancel": "Cancel",
+      "submit": "Submit for Approval"
     }
   }
-  

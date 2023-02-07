@@ -36,7 +36,7 @@ import {
   LabEqCrewFleetComponent,
   LabEqCrewContainerComponent
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
+import { KeyQuantityTypeTableComponent } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 

@@ -20,6 +20,7 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -126,7 +127,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
           const scale = allScales.find((x) => x.id === drawing?.scaleId);
           if (!drawing.imagePath && !drawing.pngPath) {
-            drawing.createdDate = null;
+            // As part of HON-19335 the direct state change has been resolved
+            // This update should be moved into the reducer, but remains here as per last owner implementation
+            const updatedDrawing = { ...drawing };
+            updatedDrawing.createdDate = null;
+            drawing = updatedDrawing;
           }
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
             return {
@@ -173,6 +178,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/no-overlays.svg',
+      title: this.translocoService.translate(`${scopeName}.noDrawingList.title`),
+      message: this.translocoService.translate(`${scopeName}.noDrawingList.message`),
+      showOnlyOnInitialLoad: false,
+    };
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.selection.contextMenuItems = [
       {

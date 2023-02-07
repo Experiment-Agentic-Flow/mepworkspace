@@ -22,7 +22,7 @@ describe('BomGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         BomGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -95,7 +95,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'supplierName',
           name: 'supplierName',
-          allowEditing: true,
+          allowEditing: false,
           allowGrouping: true,
           customGroupCellTemplate: {
             templateName: 'customBomGroupCellTemplate',

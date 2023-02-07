@@ -1,4 +1,5 @@
 {
+  "name": "teklamep-shared-utils-pipes-virtual-array",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/shared/utils/pipes/virtual-array/src",
   "prefix": "hcworkspace",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.spec.json",
         "karmaConfig": "libs/teklamep/shared/utils/pipes/virtual-array/karma.conf.js"
       },
-      "outputs": ["testreports/teklamep-shared-utils-pipes-virtual-array"]
+      "outputs": ["{workspaceRoot}/testreports/teklamep-shared-utils-pipes-virtual-array"]
     }
   },
   "generators": {

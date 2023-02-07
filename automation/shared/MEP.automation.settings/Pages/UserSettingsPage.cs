@@ -14,20 +14,21 @@ namespace MEP.automation.settings.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    // By Elements
+    #region By Locators
+
     private By _byAddersRadioButton = By.CssSelector("[value='Adder']");
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
     private By _byUserSettingsStyleTab = By.XPath("//span[.='User Settings']");
     private By _byPolarModeCountCheckbox = By.CssSelector(".polar-count-enabled");
 
-    // IReadOnlyCollection<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> PolarAngleRadioButton => WebDriver.FindElements(_byPolarAngleRadioButton);
+    #endregion
 
-    // Methods
+    #region Methods
+
     public void ClickAddersRadioButton() => ActionsHelper.Click(_byAddersRadioButton);
     public void ClickElevationRadioButton() => ActionsHelper.Click(_byElevationRadioButton);
-    public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index);
+    public void ClickPolarAngleRadioButtonByIndex(int index) => ActionsHelper.Click(_byPolarAngleRadioButton, index: index);
     public void ClickUserSettingsTab() => ActionsHelper.Click(_byUserSettingsStyleTab);
 
     public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
@@ -59,5 +60,7 @@ namespace MEP.automation.settings.Pages
           break;
       }
     }
+
+    #endregion
   }
 }

@@ -1,8 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace ctui_e2e.Pages.Assemblies
 {
@@ -12,10 +10,11 @@ namespace ctui_e2e.Pages.Assemblies
     {
     }
 
-    //By Elements
+    #region By Locators
+    
     private By _byCreateButton = By.Id("addButton");
     private By _byEditButton = By.Id("editButton");
-    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDeleteButton = By.Id("deleteFolderButton");
     private By _byDeleteFolderButton = By.Id("modalSubmit");
     private By _byCancelDeleteFolderButton = By.Id("modalCancel");
     private By _byCreateFolderButton = By.Id("btnCreateFolder");
@@ -28,10 +27,10 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
 
-    //IWebElements
-    //IReadOnlyCollection
-    private IReadOnlyCollection<IWebElement> _allFolderNames => WebDriver.FindElements(_byFolderName);
-    //Methods
+    #endregion?
+
+    #region Methods
+
     public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
     public void WaitUntilNoSelectedFolderCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedFolderCard);
     public void WaitUntilNoAssemblyCardIsVisible()  => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard); 
@@ -55,11 +54,13 @@ namespace ctui_e2e.Pages.Assemblies
       ActionsHelper.Click(_byInputField);
       ActionsHelper.SendKeys(_byInputField, folderName);
     }
-    public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_allFolderNames.ElementAt(index), _byFolderName);
+    public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
     public void SelectFolderByIndex(int index)
     {
       WaitHelper.WaitUntilElementIsVisible(_byFolderName);
-      ActionsHelper.Click(_byFolderName,index);
+      ActionsHelper.Click(_byFolderName, index: index);
     }
+
+    #endregion
   }
 }
