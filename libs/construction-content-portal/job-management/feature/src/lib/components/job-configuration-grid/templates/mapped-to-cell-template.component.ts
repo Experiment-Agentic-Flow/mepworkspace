@@ -18,5 +18,5 @@ import { Component } from '@angular/core';
 })
 export class MappedToCellTemplateComponent {
   constructor() {}
-  public mappedTo = ["Header 1", "Header 2"]
+  public mappedTo = ["Header 1", "Header 2", "Header 3", "Derived Header", "Derived Value", "Derived UOM"]
 }
