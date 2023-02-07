@@ -2,7 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
@@ -97,7 +97,7 @@ export const environment: IEnvironment = {
     regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
     industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
   },
-
+  licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
@@ -234,12 +234,16 @@ export const environment: IEnvironment = {
     //return "http://localhost:5025/inventories/part";
   },
   get licenseURI() {
-    return 'https://dev-services.trimbleplatform.ninja/licenses';
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
     //return "http://localhost:5000/licenses";
   },
   get licenseURIv2() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v2';
     //return "http://localhost:5000/licenses/v2";
+  },
+  get licenseURIv4() {
+    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
+    //return "http://localhost:5000/licenses/v4";
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';

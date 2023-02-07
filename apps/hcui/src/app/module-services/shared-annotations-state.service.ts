@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
