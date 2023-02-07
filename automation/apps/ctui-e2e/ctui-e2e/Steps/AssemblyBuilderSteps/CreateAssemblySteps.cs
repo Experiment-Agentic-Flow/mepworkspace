@@ -1,7 +1,10 @@
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Helpers.AssemblyBuilder;
+using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
+using Newtonsoft.Json;
 using System;
+using System.IO;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e.Steps.AssemblyBuilderSteps
@@ -10,14 +13,15 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
   public class CreateAssemblySteps
   {
     private WebDriverManager _webDriverManager;
-    private AssemblyBuilderHelper _assembllyBuilderHelper;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesHelper _assembliesHelper;
-    public string itemName = "Pipe Sleeve Positioner For 5/16\" Wall Pipe";
+    AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
     public string assemblyName = "AssemblyNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assembllyBuilderHelper, AssembliesHelper assembliesHelper)
+
+    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper)
     {
       _webDriverManager = webDriverManager;
-      _assembllyBuilderHelper = assembllyBuilderHelper;
+      _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
     }
 
@@ -30,31 +34,31 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Given(@"the estimator adds an item")]
     public void GivenTheEstimatorAddsAnItem()
     {
-      _assembllyBuilderHelper.AddItem(itemName);
+      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
     }
 
     [Given(@"the estimator enters a name for the assembly")]
     public void GivenTheEstimatorEntersANameForTheAssembly()
     {
-      _assembllyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
     }
 
     [When(@"the estimator clicks on save button")]
     public void WhenTheEstimatorClicksOnSaveButton()
     {
-      _assembllyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.SaveAssembly();
     }
 
     [When(@"the estimator clicks on close button")]
     public void WhenTheEstimatorClicksOnCloseButton()
     {
-      _assembllyBuilderHelper.CloseAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
     }
 
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
-      _assembllyBuilderHelper.AssemblyIspresent(assemblyName);
+      _assembliesHelper.AssemblyIsPresent(assemblyName);
       _assembliesHelper.DeleteFolder();
     }
   }

@@ -8,7 +8,9 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public AssemblyBuilderPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
+
     #region//By Locators
+
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
@@ -18,9 +20,8 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byContentSearchSpinner = By.XPath("//div[@id='content-search-view']/div[@class='mep-spinner']");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
-    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
-
-    #endregion?
+    
+    #endregion
 
     #region Methods
 
@@ -48,8 +49,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     {
       ActionsHelper.ClickOnEqualText(_byItemDescription, itemName);
     }
-    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
-
+    
     #endregion
   }
 }
