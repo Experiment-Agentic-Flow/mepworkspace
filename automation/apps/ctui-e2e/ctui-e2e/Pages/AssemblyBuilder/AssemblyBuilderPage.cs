@@ -1,12 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace ctui_e2e.Pages.AssemblyBuilder
 {
   public class AssemblyBuilderPage : BasePageModel
@@ -14,7 +8,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     public AssemblyBuilderPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
-    //By Locators
+    #region//By Locators
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
@@ -25,7 +19,11 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _byContentSearchSpinner = By.XPath("//div[@id='content-search-view']/div[@class='mep-spinner']");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
-    //Methods
+
+    #endregion?
+
+    #region Methods
+
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
     public void ClickSearchItem() => ActionsHelper.Click(_bySearchItemButton);
@@ -52,5 +50,6 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     }
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
 
+    #endregion
   }
 }
