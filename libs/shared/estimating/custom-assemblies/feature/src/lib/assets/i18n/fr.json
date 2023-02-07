@@ -63,7 +63,7 @@
     "nameLabel": "Nom de l'assemblage",
     "namePlaceholder": "Entrer un nom",
     "priceLaborLabel": "Prix et main-d'œuvre",
-    "assemblyUnitPrice": "Prix par unité d'assemblage ($)",
+    "assemblyUnitPrice": "Prix par unité d'assemblage",
     "assemblyUnitLabor": "Travail par unité d'assemblage (heures)"
   },
   "assembliesFoldersTree": {
