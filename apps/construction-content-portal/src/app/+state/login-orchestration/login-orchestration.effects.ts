@@ -17,18 +17,18 @@ export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade,
+    // private customerFacade: CustomerFacade,
     private authenticateFacade: MepAuthenticateFacade
   ) {}
 
-  sameCustomerSelection$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['jobManagement']))
-      ),
-    { dispatch: false }
-  );
+  // sameCustomerSelection$ = createEffect(
+  //   () =>
+  //     this.actions$.pipe(
+  //       ofType(LicenseActions.sameCustomerSelection),
+  //       tap(() => this.router.navigate(['jobManagement']))
+  //     ),
+  //   { dispatch: false }
+  // );
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
@@ -58,14 +58,14 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  selectRegion$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ApplicationSettingsActionTypes.selectRegionForApplicationSettings),
-        tap(() => this.router.navigate(['region']))
-      ),
-    { dispatch: false }
-  );
+  // selectRegion$ = createEffect(
+  //   () =>
+  //     this.actions$.pipe(
+  //       ofType(ApplicationSettingsActionTypes.selectRegionForApplicationSettings),
+  //       tap(() => this.router.navigate(['region']))
+  //     ),
+  //   { dispatch: false }
+  // );
 
   fetchFlagsByRegion$ = createEffect(
     () =>
@@ -94,28 +94,28 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  customerSelection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.newCustomerSelection),
-      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
-    )
-  );
+  // customerSelection$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(LicenseActions.newCustomerSelection),
+  //     map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
+  //   )
+  // );
 
-  loadLicense$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
-      )
-    )
-  );
+  // loadLicense$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(CustomerActions.CustomerSelected),
+  //     withLatestFrom(this.customerFacade.customer$),
+  //     map(([_, customer]) =>
+  //       LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
+  //     )
+  //   )
+  // );
 
-  getAcceptanceTermsStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
-    )
-  );
+  // getAcceptanceTermsStatus$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(LicenseActions.loadLicenseSuccess),
+  //     withLatestFrom(this.customerFacade.customer$),
+  //     map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
+  //   )
+  // );
 }
