@@ -35,4 +35,20 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
+
+  getStatusClass(status: string) {
+    switch (status) {
+      case ContractorStatusEnum.Approved:
+        return 'approved';
+
+      case ContractorStatusEnum.Pending:
+        return 'pending';
+
+      case ContractorStatusEnum.NeedPriceFile:
+        return 'needPriceFile';
+
+      case ContractorStatusEnum.Rejected:
+        return 'rejected';
+    }
+  }
 }
