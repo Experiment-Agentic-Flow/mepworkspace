@@ -1,20 +1,19 @@
-import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
-import * as annotationsActions from './annotations.actions';
+import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import {
-  AnnotationGroup,
-  Annotation,
-  CrudOperation,
   ActionType,
+  Annotation,
+  AnnotationGroup,
   AnnotationGroupSaveObject,
-  TakeOffIdsByDrawingId,
-  UnlinkTakeoffId,
-  TakeOffIdsByDrawingIdAndMultiPageId,
+  CrudOperation,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
+  TakeOffIdsByDrawingId,
+  TakeOffIdsByDrawingIdAndMultiPageId,
+  UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import * as annotationsActions from './annotations.actions';
+import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
 
 describe('Annotations Reducer', () => {
   describe('default', () => {
@@ -476,7 +475,8 @@ describe('Annotations Reducer', () => {
       };
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = Object.freeze({ ...initialState });
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
@@ -507,6 +507,7 @@ describe('Annotations Reducer', () => {
           { ...mockNewAnnotationGroup, id: 'g2' },
         ],
       };
+      deepFreeze(state);
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -522,22 +523,22 @@ describe('Annotations Reducer', () => {
     it('should update annotationsSaved with replaced group', () => {
       spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
 
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: null,
+          } as AnnotationGroup,
+        ],
+      };
+      deepFreeze(state);
+
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess({
         id: 'test-groupId',
         estimateLineItemId: 'test-takeoffId',
       } as AnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(
-        {
-          ...initialState,
-          annotationGroups: [
-            {
-              id: 'test-groupId',
-              estimateLineItemId: null,
-            } as AnnotationGroup,
-          ],
-        },
-        action
-      );
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
@@ -558,7 +559,8 @@ describe('Annotations Reducer', () => {
       } as AnnotationGroup;
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const state = Object.freeze({ ...initialState });
+      const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
@@ -623,7 +625,7 @@ describe('Annotations Reducer', () => {
         measureType: null,
       };
 
-      const state = <any>{
+      const state = {
         ...initialState,
         annotationGroups: [
           {
@@ -631,6 +633,7 @@ describe('Annotations Reducer', () => {
           },
         ],
       };
+      deepFreeze(state);
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup2);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -775,6 +778,7 @@ describe('Annotations Reducer', () => {
         ...initialState,
         annotationGroups: [mockNewAnnotationGroup1, mockNewAnnotationGroup2],
       };
+      deepFreeze(state);
 
       const action = annotationsActions.saveNonTakeoffAnnotationsSuccess(mockNewAnnotationGroup1);
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -785,6 +789,30 @@ describe('Annotations Reducer', () => {
       found.annotations.forEach((annotation) => {
         expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
       });
+    });
+
+    it('should not modify other state variables (such as active command; see HON-20077)', () => {
+      const previousActiveCommand = { command: COMMAND.cancelRun } as CanvasCommand;
+
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: null,
+          } as AnnotationGroup,
+        ],
+        activeCommand: previousActiveCommand,
+      };
+      deepFreeze(state);
+
+      const action = annotationsActions.saveNonTakeoffAnnotationsSuccess({
+        id: 'test-groupId',
+        estimateLineItemId: 'test-takeoffId',
+      } as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.activeCommand).toBe(previousActiveCommand);
     });
   });
 
@@ -2385,8 +2413,11 @@ describe('Annotations Reducer', () => {
   it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
     const measurementReportRequestObject: MeasurementReportRequest = {
       estimateId: '1234',
-      drawings: { ["drawingId1"]: { name: "Drawing1", unitOfMeasure: "Feet" }, ["drawingId2"]: { name: "Drawing2", unitOfMeasure: "Metric" } },
-      layers: { ["layerId1"]:"Layer1", ["layerId2"]:"Layer2"}
+      drawings: {
+        ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
+        ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
+      },
+      layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
     };
 
     const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');
@@ -2405,4 +2436,10 @@ describe('Annotations Reducer', () => {
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isMeasurementReportInProgress).toBe(false);
   });
+
+  /** Freezes given object and nested objects (useful in testing immutability). */
+  function deepFreeze<T>(obj: T) {
+    Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));
+    return Object.freeze(obj);
+  }
 });

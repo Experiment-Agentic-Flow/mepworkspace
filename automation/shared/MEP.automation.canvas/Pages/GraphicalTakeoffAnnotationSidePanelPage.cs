@@ -39,7 +39,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #endregion
 
     // IWebElement elements
-    private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
     private IWebElement IncludeInCheckBox => WebDriver.FindElement(_byIncludeInCheckBox);
 
     #region Methods
@@ -67,8 +66,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextUserName() => ActionsHelper.ReturnText(_byUserName);
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
-    public void SendKeysVerticalTakeoffValueField(string verticalValue) => ActionsHelper.ClearAndSendKeys(AdderValueField, verticalValue);
-
+    public void SendKeysVerticalTakeoffValueField(string verticalValue)
+    {
+      ActionsHelper.Clear(_byAdderValueField);
+      ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
+    }
     #endregion
   }
 }

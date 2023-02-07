@@ -24,6 +24,9 @@ import {
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
   deleteLinkedViewAnnotationsSuccess,
+  getMeasurementReportData,
+  getMeasurementReportDataError,
+  getMeasurementReportDataSuccess,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
@@ -51,13 +54,10 @@ import {
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
+  updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
-  getMeasurementReportData,
-  getMeasurementReportDataSuccess,
-  getMeasurementReportDataError,
-  updateCurrentAdderOrElevationValue,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -165,22 +165,23 @@ export function annotationsReducer(
     }
 
     case saveNonTakeoffAnnotationsSuccess.type: {
-      const newState = cloneDeep( state );
-      const oldIndex = newState.annotationGroups.findIndex((a) => a.id === action.payload.id);
+      const annotationGroups = [...state.annotationGroups];
+      const oldIndex = annotationGroups.findIndex((a) => a.id === action.payload.id);
       const replacedAnnotationGroups: AnnotationGroup[] = [];
       if (oldIndex > -1) {
-        const replaced = newState.annotationGroups.splice(oldIndex, 1);
+        const replaced = annotationGroups.splice(oldIndex, 1);
         replacedAnnotationGroups.push(replaced[0]);
       }
-      updateMultiPageGroups(newState.annotationGroups, action.payload);
+      updateMultiPageGroups(annotationGroups, action.payload);
       state = {
-        ...newState,
-        annotationGroups: [...newState.annotationGroups, action.payload],
+        ...state,
+        annotationGroups: [...annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id], replacedAnnotationGroups),
         currentAnnotation: null,
       };
       break;
     }
+
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {

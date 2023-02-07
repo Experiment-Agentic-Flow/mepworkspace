@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -15,6 +15,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 import { StateService, UserAppSettingManager, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
+import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -72,10 +73,10 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('navigateToLandingPage$', () => {
-    it('should redirect to libraries when the loadInitialFeatureFlagsSuccess action is dispatched', () => {
+    it('should redirect to libraries when the LoadUserSettingsSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-      const projectCreated: any = LicenseActions.loadInitialFeatureFlagsSuccess;
+      const projectCreated: any = UserSettingsActions.LoadUserSettingsSuccess;
       projectCreated.payload = { id: 'test' };
       actions$ = hot('--a', { a: projectCreated });
 
@@ -83,13 +84,13 @@ describe('OrchestrationEffects', () => {
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
-
     });
+    
     it('should redirect to last landing page', () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-      const projectCreated: any = LicenseActions.loadInitialFeatureFlagsSuccess;
+      const projectCreated: any = UserSettingsActions.LoadUserSettingsSuccess;
       projectCreated.payload = { id: 'test' };
       actions$ = hot('--a', { a: projectCreated });
       const serviceSpyOn = spyOn(service, 'getSettings');
