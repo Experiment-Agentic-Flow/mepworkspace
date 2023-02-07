@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
@@ -28,8 +29,11 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 
 describe('DrawingCompareSidePanelComponent', () => {
   let stateServiceMock: StateService;
+  let canvasManager: CanvasManager;
   
   beforeEach(async () => {
+    canvasManager = MockService(CanvasManager);
+
     stateServiceMock = <any>{
       selectedEstimateId$: of('estimate-id'),
       drawingOverlays$: of([]),
@@ -45,7 +49,8 @@ describe('DrawingCompareSidePanelComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceMock }
+        { provide: StateService, useFactory: () => stateServiceMock },
+        { provide: CanvasManager, useFactory: () => canvasManager }
       ],
     }).compileComponents();
   });
@@ -130,6 +135,49 @@ describe('DrawingCompareSidePanelComponent', () => {
       const mepInfographicComponent = fixture.debugElement.query(By.directive(MepInfographicComponent));
       expect(mepInfographicComponent).toBeNull();
     });
+    
+  });
+
+  describe('onShowOverlayClicked', () => {
+    it('should find the overlay to show from a list of overlays and call setOverlayImage if the overlay is to be shown', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(canvasManager,"setOverlayImage");
+      spyOn(canvasManager,"removeOverlayImage");
+      component.savedOverlays = <any>[{id: "123", name: "Test1"},{id: "456", name: "Test2"}];
+
+      component.onShowOverlayClicked({show: true,overlayId: "456"});
+
+      expect(canvasManager.setOverlayImage).toHaveBeenCalledWith(<any>{id: "456", name: "Test2"});
+      expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+    });
+
+    it('should remove the current overlay image if show is false', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(canvasManager,"setOverlayImage");
+      spyOn(canvasManager,"removeOverlayImage");
+      component.savedOverlays = <any>[{id: "123", name: "Test1"},{id: "456", name: "Test2"}];
+
+      component.onShowOverlayClicked({show: false,overlayId: "456"});
+
+      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+    });
+
+    it('should remove the current overlay image if the overlay to show is not in the list of saved overlays', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      spyOn(canvasManager,"setOverlayImage");
+      spyOn(canvasManager,"removeOverlayImage");
+      component.savedOverlays = <any>[{id: "123", name: "Test1"},{id: "456", name: "Test2"}];
+
+      component.onShowOverlayClicked({show: true,overlayId: "789"});
+
+      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+    });
+
     
   });
 });

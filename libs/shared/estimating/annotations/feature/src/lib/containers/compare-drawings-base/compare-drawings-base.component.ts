@@ -249,7 +249,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       name: name,
       estimateId: this.estimateId,
       initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
-      initialDrawingPath: this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
+      initialDrawingPath: this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
       initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
       initialDrawingColor: '#A10000',
       revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
