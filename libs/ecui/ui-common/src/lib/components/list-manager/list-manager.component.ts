@@ -16,13 +16,21 @@ export class ListManagerComponent implements OnDestroy {
   @Input() listHeight: string;
   @Input() mapToItems: string[]; //e.g. the file's column headings
   @Input() mappedItems: string[]; //the available items the user mapped in the same index and order of mapToItems
-  @Input() availableItems: string[]; //the items the user can choose from to assign to the mappedItems
+  originalAvailableItems: string[]; //the items the user can choose from to assign to the mappedItems
+  displayAvailableItems: string[];
+
+  @Input('availableItems') set setAvailableItem(availableItems: string[]) {
+    if(availableItems)
+    this.originalAvailableItems = [...availableItems];
+    this.displayAvailableItems = availableItems;
+  }
 
   @Input() mapToListLabel: string = "Map To"; //the label above the left side of the left list
   @Input() mappedLabel: string = "Mapped"; //the label above the right side of the left list
   @Input() availableListLabel: string = "Assign From"; //the label above the right list
 
   @Output() close = new EventEmitter<string[]>();
+  @Output() selectedListItem = new EventEmitter();
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
@@ -91,8 +99,8 @@ export class ListManagerComponent implements OnDestroy {
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
-          this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.displayAvailableItems.length)
+          this.mappedItems[this.selectedItemList1] = this.displayAvailableItems[this.selectedItemList2];
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -170,12 +178,12 @@ export class ListManagerComponent implements OnDestroy {
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList2 < this.availableItems.length)
-          this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+        if (this.selectedItemList2 < this.displayAvailableItems.length)
+          this.mappedItems[this.selectedItemList1] = this.displayAvailableItems[this.selectedItemList2];
         break;
 
       case KeyboardEventKey.ArrowDown:
-        if (this.selectedItemList2 + 1 < this.availableItems.length) {
+        if (this.selectedItemList2 + 1 < this.displayAvailableItems.length) {
           this.selectedItemList2 = this.selectedItemList2 + 1;
           select = this.selectedItemList2;
         }
@@ -227,23 +235,37 @@ export class ListManagerComponent implements OnDestroy {
 
   doubleClickList1(index: number) {
     if (this.selectedItemList1 != undefined) {
-      this.mappedItems[this.selectedItemList1] = undefined;
-    }
+      this.onRemove();
+    }   
   }
 
   doubleClickList2(index: number) {
     if (this.selectedItemList1 != undefined && this.selectedItemList2 != undefined) {
-      this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+      this.onAssign();
+    }  
+  }
+  
+  reloadDisplayAvailableItems() {
+    if(this.mappedItems.length > 0) {
+      let uniqueValues = this.originalAvailableItems.filter((o) => this.mappedItems.indexOf(o) === -1);
+      this.displayAvailableItems = uniqueValues;
+      console.log("this.displayAvailableItems.length",this.displayAvailableItems.length);
     }
   }
 
   onAssign() {
-    if (this.selectedItemList2 < this.availableItems.length)
-      this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+    if (this.selectedItemList2 < this.displayAvailableItems.length)
+      this.mappedItems[this.selectedItemList1] = this.displayAvailableItems[this.selectedItemList2];
+      let hasCode = this.mappedItems.find(field => field === "Code");
+      if(hasCode) {
+        this.selectedListItem.emit();
+      }
+      this.reloadDisplayAvailableItems();
   }
 
   onRemove() {
     this.mappedItems[this.selectedItemList1] = undefined;
+    this.reloadDisplayAvailableItems();
   }
 
   onMoveUp() {
