@@ -36,7 +36,6 @@ import { CustomerService } from '../../../services/customer.service';
 export class HomeDefaultComponent implements OnInit, OnDestroy {
   public bsModalRef: BsModalRef;
   public showMessagesFeature = false;
-  public showContactsFeature = environment.showContactsFeature;
   public isElligibleCustomerRole = false;
   public subscriptions: Subscription[] = [];
 
