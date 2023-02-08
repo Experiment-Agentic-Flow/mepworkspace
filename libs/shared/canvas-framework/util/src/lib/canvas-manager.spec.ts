@@ -1624,7 +1624,7 @@ describe('CanvasManager', () => {
       await canvasManager.loadDrawing(drawing, true);
 
       // assert
-      expect(pdfLoader.loadPdf).toHaveBeenCalledWith('Test.pdf', 1);
+      expect(pdfLoader.loadPdf).toHaveBeenCalledWith('Test.pdf');
       expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(loadedPdfImage);
 
       expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledBefore(ActiveCanvas.applyBackgroundImageOptions);
