@@ -5,9 +5,9 @@ import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/hcui/content-provider/it
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
-import { map, take, tap } from 'rxjs/operators';
-import { ColumnFactory } from './column.factory';
+import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
+import { ColumnFactory } from './columns/column.factory';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -20,7 +20,6 @@ export class ItemLibrarySearchConfigFactory {
     private columnFactory: ColumnFactory
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-    console.log(this.translationScope);
   }
 
   getSearchConfig(

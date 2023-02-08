@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { forkJoin, Observable } from 'rxjs';
+import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { featureScopeName } from '../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
-  translationScope: ProviderScope | undefined;
+  private translationScope: ProviderScope | undefined;
   constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }

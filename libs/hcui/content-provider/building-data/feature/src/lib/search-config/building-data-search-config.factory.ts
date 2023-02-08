@@ -4,9 +4,9 @@ import { BUILDING_DATA_PROVIDER_KEY } from '@hcworkspace/hcui/content-provider/b
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
-import { map, take, tap } from 'rxjs/operators';
-import { ColumnFactory } from './column.factory';
+import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
+import { ColumnFactory } from './columns/column.factory';
 
 @Injectable({ providedIn: 'root' })
 export class BuildingDataSearchConfigFactory {
@@ -14,7 +14,7 @@ export class BuildingDataSearchConfigFactory {
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private itemLibrarySearchAdapter: BuildingDataSearchAdapter,
+    private searchAdapter: BuildingDataSearchAdapter,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory
   ) {
@@ -28,7 +28,7 @@ export class BuildingDataSearchConfigFactory {
     ]).pipe(
       map(([providerName, columns]) => {
         const config = {
-          searchAdapter: this.itemLibrarySearchAdapter,
+          searchAdapter: this.searchAdapter,
           providerName,
           providerKey: BUILDING_DATA_PROVIDER_KEY,
           components: {

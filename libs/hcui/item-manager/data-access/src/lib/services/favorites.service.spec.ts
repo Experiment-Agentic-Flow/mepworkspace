@@ -151,45 +151,6 @@ describe('FavoritesService', () => {
       );
     });
 
-    it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-us and call the facade', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.region$ = of('US');
-
-      const service: FavoritesService = TestBed.inject(FavoritesService);
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
-
-      const searchItem = {
-        providerKey: Catalog.TopazNaElectrical,
-        data: {
-          fittingEntryID: 'fit_45684',
-          longDescription: 'Test long description',
-          manufacturerName: 'test manufacturer name',
-          usCatalogueNumber: 'cat_78932',
-          size: 'test size',
-          itemType: 'test itemType',
-        },
-      };
-
-      const mappedFavoriteItem = {
-        sourceId: 'fit_45684',
-        source: Catalog.TopazNaElectrical,
-        sortOrder: 1,
-        description: 'Test long description',
-        manufacturer: 'test manufacturer name',
-        catalogNumber: 'cat_78932',
-        itemType: 'test itemType',
-        size: 'test size',
-      };
-
-      service.addFavoriteListItemFromContentSearch('123456', searchItem, 1);
-
-      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith(
-        '123456',
-        jasmine.objectContaining(mappedFavoriteItem)
-      );
-    });
-
     it('should create a Favorite item mapping the fields from a assembly search item when the providerkey is Assemblies and call the facade', () => {
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -256,45 +217,6 @@ describe('FavoritesService', () => {
       );
     });
 
-    it('should create a Favorite item mapping the fields from a topaz search item when the providerkey is topaz-electrical-ca and call the facade', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.region$ = of('CA');
-
-      const service: FavoritesService = TestBed.inject(FavoritesService);
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
-
-      const searchItem = {
-        providerKey: Catalog.TopazNaElectrical,
-        data: {
-          fittingEntryID: 'fit_45684',
-          longDescription: 'Test long description',
-          manufacturerName: 'test manufacturer name',
-          canCatalogueNumber: 'cat_78932',
-          size: 'test size',
-          itemType: 'test itemType',
-        },
-      };
-
-      const mappedFavoriteItem = {
-        sourceId: 'fit_45684',
-        source: Catalog.TopazNaElectrical,
-        sortOrder: 1,
-        description: 'Test long description',
-        manufacturer: 'test manufacturer name',
-        catalogNumber: 'cat_78932',
-        itemType: 'test itemType',
-        size: 'test size',
-      };
-
-      service.addFavoriteListItemFromContentSearch('123456', searchItem, 1);
-
-      expect(itemManagerFacade.addFavoriteListItem).toHaveBeenCalledWith(
-        '123456',
-        jasmine.objectContaining(mappedFavoriteItem)
-      );
-    });
-
     it('should create a Favorite item mapping the fields from an item-library search item when the providerkey is item-library and call the facade', () => {
       const service: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -340,7 +262,7 @@ describe('FavoritesService', () => {
       itemManagerFacade.addFavoriteListItem = jasmine.createSpy('addFavoriteListItem');
 
       const searchItem = {
-        providerKey: Catalog.TopazNaElectrical,
+        providerKey: Catalog.TopazComponent,
         data: {
           id: 'fit_45684',
           itemDescription: 'Test long description',
@@ -353,7 +275,7 @@ describe('FavoritesService', () => {
 
       const mappedFavoriteItem = {
         sourceId: 'fit_45684',
-        source: Catalog.TopazNaElectrical,
+        source: Catalog.TopazComponent,
         sortOrder: 1,
         description: 'Test long description',
         manufacturer: 'test manufacturer name',

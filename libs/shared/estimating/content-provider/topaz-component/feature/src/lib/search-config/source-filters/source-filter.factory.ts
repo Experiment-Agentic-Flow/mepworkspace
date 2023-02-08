@@ -7,7 +7,7 @@ import {
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 @Injectable({ providedIn: 'root' })
-export class ComponentSourceFilterFactory {
+export class SourceFilterFactory {
   constructor() {}
 
   getFilters(provider: TopazComponentProvider): Array<DiscoveryPropertyFilter> {

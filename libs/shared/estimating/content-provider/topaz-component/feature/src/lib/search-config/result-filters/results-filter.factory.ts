@@ -3,10 +3,10 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { featureScopeName } from '../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
-export class ComponentResultFilterFactory {
+export class ResultFilterFactory {
   translationScope: ProviderScope | undefined;
   constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
@@ -15,11 +15,12 @@ export class ComponentResultFilterFactory {
   getFilterCategories(provider: TopazComponentProvider) {
     switch (provider) {
       case TopazComponentProvider.ElectricalUK:
+      case TopazComponentProvider.MechanicalUK:
         return this.getResultFilterCategories(['manufacturerName', 'productClass']);
       case TopazComponentProvider.ElectricalNA:
         return this.getResultFilterCategories(['manufacturerName', 'productClass', 'componentName']);
       default:
-        throw new Error(`Unable to provide result filters for the specified provider: ${provider}`);
+        throw new Error(`No configured result filters for the specified provider: ${provider}`);
     }
   }
 

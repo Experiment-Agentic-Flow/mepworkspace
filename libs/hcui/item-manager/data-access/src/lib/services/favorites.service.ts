@@ -36,7 +36,7 @@ export class FavoritesService {
         this.createAssembliesFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case Catalog.TopazComponent:
-        this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createDiscoveryFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
       case Catalog.AssemblyLibrary:
         this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
@@ -135,7 +135,7 @@ export class FavoritesService {
     this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createDiscoveryNAElectricalFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+  private createDiscoveryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
       sourceId: searchItemData.id,
       source: Catalog.TopazComponent,
