@@ -1,3 +1,4 @@
+import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
@@ -9,6 +10,7 @@ export interface ManageContractorsState {
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
+  assignPopupData: ContractorList
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
 }
@@ -21,6 +23,7 @@ export const initialManageContractorsState: ManageContractorsState = {
   // set initial required properties
   loaded: false,
   assignPopupVisible: false,
+  assignPopupData: null,
   uploadPopupVisible: false,
   editPopupVisible: false
 };
@@ -30,7 +33,8 @@ const reducer = createReducer(
   on(ManageContractorsActions.openAssignPopUp, (state, action) => {
     return {
       ...state,
-      assignPopupVisible: action.assignPopupRequest.flag
+      assignPopupVisible: action.assignPopupRequest.flag,
+      assignPopupData: action.assignPopupRequest.data
     };
   }),
 
