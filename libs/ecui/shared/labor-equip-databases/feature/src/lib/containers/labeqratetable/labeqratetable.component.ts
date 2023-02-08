@@ -667,6 +667,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       for (let i = 0; i < 2; i++) {
         const br = new BaseRateColumn();
+        br.id = FieldUtils.createGuidString();
         br.name = this.defaultColumnDisplayName("baseRate", i);
         labEqRateTable.baseRateColumns.push(br);
 
@@ -687,6 +688,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       for (let i = 0; i < 3; i++) {
         const ur = new UserRateColumn();
+        ur.id = FieldUtils.createGuidString();
+        ur.sumTo = [];
         ur.name = this.defaultColumnDisplayName("userRate", i);
         labEqRateTable.userRateColumns.push(ur);
 
@@ -860,11 +863,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let prefix = "labEqRateTable."; 
     let key = prefix + ((labEqType === LabEqType.Equipment) ? "defaultEquipmentBaseRateColumnName" : "defaultLaborBaseRateColumnName");  
     let br = new BaseRateColumn();
+    br.id = FieldUtils.createGuidString();
     br.name = this.translation.translate(key);
     rateTableDto.baseRateColumns = [ br ];
 
     key = prefix + "defaultUserRateColumnName";  
     let ur = new UserRateColumn();
+    ur.id = FieldUtils.createGuidString();
     ur.name = this.translation.translate(key);
     rateTableDto.userRateColumns = [ ur ];
   }
@@ -902,12 +907,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     if (!this.labEqRateTable.labEqRateTableDto.baseRateColumns) {
       this.labEqRateTable.labEqRateTableDto.baseRateColumns = [new BaseRateColumn()];
+      this.labEqRateTable.labEqRateTableDto.baseRateColumns[0].id = FieldUtils.createGuidString();
       this.labEqRateTable.labEqRateTableDto.baseRateColumns[0].name = this.defaultColumnDisplayName("baseRate", 0);
     }
 
     if (!this.labEqRateTable.labEqRateTableDto.userRateColumns) {
       this.labEqRateTable.labEqRateTableDto.userRateColumns = [new UserRateColumn()];
       this.labEqRateTable.labEqRateTableDto.userRateColumns[0].name = this.defaultColumnDisplayName("userRate", 0);
+      this.labEqRateTable.labEqRateTableDto.userRateColumns[0].id = FieldUtils.createGuidString();
       this.labEqRateTable.labEqRateTableDto.userRateColumns[0].valueType = LabEqUserRateColumnType.Percent;
     }
 
@@ -1264,6 +1271,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     const br = new BaseRateColumn();
     const index = this.labEqRateTable.baseRateColumns.length;
+    br.id = FieldUtils.createGuidString();
     br.name = this.defaultColumnDisplayName("baseRate", index);
     this.labEqRateTable.baseRateColumns.push(br);
 
@@ -1283,12 +1291,15 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   addUserRateColumn() {
     const ur = new UserRateColumn();
+    ur.id = FieldUtils.createGuidString();
     if (!this.labEqRateTable.userRateColumns) 
       this.labEqRateTable.userRateColumns = [];
 
     const index = this.labEqRateTable.userRateColumns.length;
     ur.name = this.defaultColumnDisplayName("userRate", index);
     ur.valueType = LabEqUserRateColumnType.Percent;
+    ur.sumTo = [];
+    ur.applyTo = '';
     this.labEqRateTable.userRateColumns.push(ur);
 
     let column = this.createUserRateColumnInfo(index);
@@ -1741,6 +1752,16 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     if (fieldName === FieldPath.nameof<UserRateColumnRow>("name"))
       this.changeUserRateColumnName(userRateColumnRow);
+
+    if (fieldName === FieldPath.nameof<UserRateColumn>("applyTo")) {
+      this.changeApplyToColumnName(userRateColumnRow)
+    }
+    if (fieldName === FieldPath.nameof<UserRateColumn>("valueType")) {
+      this.changeValueTypeColumnName(userRateColumnRow)
+    }
+    if (fieldName === FieldPath.nameof<UserRateColumn>("sumTo")) {
+      this.changeValueTypeColumnName(userRateColumnRow)
+    }
   }
 
   deleteUserRateColumnRow(event: { row: UserRateColumnRow }) {
@@ -1798,6 +1819,24 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
+  changeValueTypeColumnName(userRateColumnRow: UserRateColumnRow) {
+    const index = this.userRateColumnRows.indexOf(userRateColumnRow);
+    this.labEqRateTable.labEqRateTableDto.userRateColumns[index].valueType = userRateColumnRow.userRateColumn.valueType;
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+  }
+
+  changeApplyToColumnName(userRateColumnRow: UserRateColumnRow) {
+    const index = this.userRateColumnRows.indexOf(userRateColumnRow);
+    this.labEqRateTable.labEqRateTableDto.userRateColumns[index].applyTo = userRateColumnRow.userRateColumn.applyTo;
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+  }
+
+  changeSumToBaseRateColumn(userRateColumnRow: UserRateColumnRow) {
+    const index = this.userRateColumnRows.indexOf(userRateColumnRow);
+    this.labEqRateTable.labEqRateTableDto.userRateColumns[index].sumTo = userRateColumnRow.userRateColumn.sumTo;
+    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+  }
+
   beginEditRateTableName() {
     this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
   }
@@ -1816,7 +1855,7 @@ export class BaseRateColumnRow {
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
-    this.id = FieldUtils.createGuidString(); // this is just used for unique element ids, the record has no id of its own
+    this.id = baseRateColumn.id; // this is just used for unique element ids, the record has no id of its own
     this.name = baseRateColumn.name;
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
@@ -1851,7 +1890,7 @@ export class UserRateColumnRow {
   public nameLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
-    this.id = FieldUtils.createGuidString(); // this is just used for unique element ids, the record has no id of its own
+    this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
     this.name = userRateColumn.name;
     this.userRateColumn = userRateColumn;
     this.memberUserRate = memberUserRate;
