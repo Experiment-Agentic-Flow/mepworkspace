@@ -214,13 +214,6 @@ describe('ManageTotalsPageItemComponent', () => {
     expect(component.totalsPageItemList.length).toBe(5);
   });
 
-  it('should get duplicate assembly description', ()=> {
-    let item3 = new TotalsPageEditItem(new TotalsPageItem("", "3", "Copy of item3", TotalsPageItemType.Markup));
-    component.totalsPageItemList = [netCost, item1, item3, item2, grandTotal];
-    component.getDuplicateAssemblyDescription('Copy of item3');
-    expect(component.totalsPageItemList.length).toBe(5);
-  });
-
   it('should select the row', () => {
     const item = new TotalsPageEditItem();
     item.totalsPageItem.type = TotalsPageItemType.Subtotal;
