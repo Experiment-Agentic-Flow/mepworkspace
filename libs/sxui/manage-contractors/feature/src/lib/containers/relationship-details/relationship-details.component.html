@@ -1,15 +1,15 @@
 <dx-scroll-view height="calc(100vh - 90px)" direction="vertical" class="scroll-view-wrapper">
   <div id="relationship-details-wrapper" *transloco="let t; read: translationBaseSelector">
     <div>
-      <div fxLayout="column" class="company-details">
-        <div fxLayout="row" fxLayoutGap="10px">
+      <div class="company-details fx-layout-column">
+        <div class="fx-layout-row">
           <div class="details-wrapper">
             <label class="relationship-detail-label">{{ t('requestedDate') }}</label>
             <div class="relationship-detail-value">{{ rowData?.requestedDate | translocoDate }}</div>
           </div>
         </div>
-        <div fxLayout="row" fxLayoutGap="10px">
-          <div fxFlex="50" fxLayoutAlign="start">
+        <div class="fx-layout-row">
+          <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
               <label class="relationship-detail-label">{{ t('status') }}</label>
               <div class="relationship-detail-value">
@@ -21,27 +21,27 @@
               </div>
             </div>
           </div>
-          <div fxFlex="50" fxLayoutAlign="start">
+          <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
               <label class="relationship-detail-label">{{ t('statusDate') }}</label>
               <div class="relationship-detail-value">{{ rowData?.statusDate | translocoDate }}</div>
             </div>
           </div>
         </div>
-        <div fxLayout="row" fxLayoutGap="10px">
+        <div class="fx-layout-row">
           <div class="details-wrapper">
             <label class="relationship-detail-label">{{ t('priceColumn') }}</label>
             <div class="relationship-detail-value">{{ rowData?.priceColumn }}</div>
           </div>
         </div>
-        <div fxLayout="row" fxLayoutGap="10px">
-          <div fxFlex="50" fxLayoutAlign="start">
+        <div class="fx-layout-row">
+          <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
               <label class="relationship-detail-label">{{ t('companyCode') }}</label>
               <div class="relationship-detail-value">{{ rowData?.companyCode }}</div>
             </div>
           </div>
-          <div fxFlex="50" fxLayoutAlign="start">
+          <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
               <label class="relationship-detail-label">{{ t('accountNumber') }}</label>
               <div class="relationship-detail-value">{{ rowData?.accountNumber }}</div>
@@ -60,20 +60,20 @@
         itemTitleTemplate="title"
       >
         <div class="details-header" *dxTemplate="let data of 'title'">
-          <div fxLayout="row" fxLayoutGap="10px">
-            <div fxFlex="15" fxLayoutAlign="center">
+          <div class="fx-layout-row-auto">
+            <div class="fx-flex-15 fx-layout-align-center margin-right-10">
               <span> <img [src]="getImageUrl(data)" /></span>
             </div>
-            <div fxFlex="85">
+            <div class="fx-flex-85">
               <span>{{ t(getAccordianHeaderTranslation(data)) }}</span>
             </div>
           </div>
         </div>
         <div class="details-content" *dxTemplate="let data of 'item'">
-          <div fxLayout="column" *ngIf="data === 0">
-            <div fxLayout="row" fxLayoutGap="10px">
-              <div fxFlex="15" fxLayoutAlign="center"></div>
-              <div fxFlex="85">
+          <div class="fx-layout-column" *ngIf="data === 0">
+            <div class="fx-layout-row">
+              <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
+              <div class="fx-flex-85">
                 <div class="details-wrapper">
                   <label class="relationship-detail-label">{{ t('company') }}</label>
                   <div class="relationship-detail-value">{{ rowData?.companyName }}</div>
@@ -97,10 +97,10 @@
               </div>
             </div>
           </div>
-          <div fxLayout="column" *ngIf="data === 1">
-            <div fxLayout="row" fxLayoutGap="10px">
-              <div fxFlex="15" fxLayoutAlign="center"></div>
-              <div fxFlex="85">
+          <div class="fx-layout-column" *ngIf="data === 1">
+            <div class="fx-layout-row">
+              <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
+              <div class="fx-flex-85">
                 <div class="details-wrapper">
                   <label class="relationship-detail-label">{{ t('company') }}</label>
                   <div class="relationship-detail-value">{{ rowData?.supplierCompanyName }}</div>
@@ -120,20 +120,11 @@
               </div>
             </div>
           </div>
-          <div fxLayout="column" *ngIf="data === 2">
-            <div fxLayout="row" fxLayoutGap="10px" *ngFor="let user of rowData?.users" class="username-outer-wrapper">
-              <div fxFlex="15" fxLayoutAlign="center"></div>
-              <div fxFlex="85" class="username-wrapper">
-                <div fxLayout="row">
-                  <div fxFlex="40px" fxLayoutAlign="start">
-                    <img src="/assets/images/profile.svg" width="22"/>
-                  </div>
-                  <div fxFlex="calc(100% - 90px)" fxLayoutAlign="start">{{user?.userName}}</div>
-                  <div fxFlex="40px" fxLayoutAlign="space-between center">
-                    <img src="/assets/images/notification.svg" width="12"/>
-                    <img src="/assets/images/attachment.svg" width="14"/>
-                  </div>
-                </div>
+          <div class="fx-layout-column" *ngIf="data === 2">
+            <div class="username-outer-wrapper fx-layout-row">
+              <div class="fx-flex-15 fx-layout-align-center margin-right-10"></div>
+              <div class="fx-flex-85">
+                <mep-sxui-point-of-contact-list [userList]="rowData?.users"></mep-sxui-point-of-contact-list>
               </div>
             </div>
           </div>

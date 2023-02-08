@@ -8,7 +8,7 @@ describe('ItemListGridConfig', () => {
   beforeEach(() => {
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         ItemListGridConfig,
         ItemListGridColumnDefinition,

@@ -1,4 +1,5 @@
 {
+  "name": "hangers-e2e",
   "sourceRoot": "apps/hangers-e2e/src",
   "projectType": "application",
   "targets": {

@@ -54,90 +54,88 @@ class WarningBoxTestDoubleComponent {}
 class PriceUpdateTestDoubleComponent {}
 
 describe('Priced items component', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const summaryFacade = <any>{
-        summary$: of(),
-        vendors$: of(),
-        selectedPricedItemIds$: of(),
-        selectedPricedItems$: of(),
-        pricedItems$: of(),
-        summaryLoaded$: of(),
-        priceUpdateStatus$: of(),
-        applyPricingUpdate() {},
-        loadSummary() {},
-        updatePricedItemDiscountMultiplier() {},
-        updatePricedItemNetPrice() {},
-        updatePricedItemLaborHours() {},
-        updatePricedItemVendor() {},
-        updateSelectedPricedItems() {},
-        saveSummary() {},
-        saveAndRefreshPage() {},
-        sendQuoteRequest() {},
-        loadContacts() {},
-      };
+  beforeEach(async () => {
+    const summaryFacade = <any>{
+      summary$: of(),
+      vendors$: of(),
+      selectedPricedItemIds$: of(),
+      selectedPricedItems$: of(),
+      pricedItems$: of(),
+      summaryLoaded$: of(),
+      priceUpdateStatus$: of(),
+      applyPricingUpdate() {},
+      loadSummary() {},
+      updatePricedItemDiscountMultiplier() {},
+      updatePricedItemNetPrice() {},
+      updatePricedItemLaborHours() {},
+      updatePricedItemVendor() {},
+      updateSelectedPricedItems() {},
+      saveSummary() {},
+      saveAndRefreshPage() {},
+      sendQuoteRequest() {},
+      loadContacts() {},
+    };
 
-      const pricedItemsOrderServiceFacade = <any>{
-        compareItemTypes() {
-          return;
-        },
-        getItemTypeIndex() {
-          return;
-        },
-      };
+    const pricedItemsOrderServiceFacade = <any>{
+      compareItemTypes() {
+        return;
+      },
+      getItemTypeIndex() {
+        return;
+      },
+    };
 
-      const stateServiceStub = <any>{
-        userId$: of(),
-        sessionToken$: of({ name: 'test', email: 'test@test.test' }),
-        currency$: of(),
-        isUKLicense$: of(false),
-        isEUContent$: of(false),
-        isLuckinsPriceUpdateSuccess$: of(true),
-        isLuckinsPriceUpdateFailed$: of(),
-        isLuckinsPriceUpdatePending$: of(),
-        isLuckinsPriceUpdateUndefined$: of(),
-        luckinsCheckForPriceUpdate() {},
-        luckinsCancelCheckForPriceUpdate() {},
-        applyPriceUpdateForLuckinsItems() {},
-        isCHLicense$: of(false),
-        hideSystems$: of(false),
-      };
+    const stateServiceStub = <any>{
+      userId$: of(),
+      sessionToken$: of({ name: 'test', email: 'test@test.test' }),
+      currency$: of(),
+      isUKLicense$: of(false),
+      isEUContent$: of(false),
+      isLuckinsPriceUpdateSuccess$: of(true),
+      isLuckinsPriceUpdateFailed$: of(),
+      isLuckinsPriceUpdatePending$: of(),
+      isLuckinsPriceUpdateUndefined$: of(),
+      luckinsCheckForPriceUpdate() {},
+      luckinsCancelCheckForPriceUpdate() {},
+      applyPriceUpdateForLuckinsItems() {},
+      isCHLicense$: of(false),
+      hideSystems$: of(false),
+    };
 
-      const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-        applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-      };
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+    };
 
-      TestBed.configureTestingModule({
-        declarations: [
-          PricedItemsComponent,
-          WarningBoxTestDoubleComponent,
-          ApplyDiscountComponent,
-          RouterLinkTestDoubleDirective,
-          LocaleFormatterPipeStub,
-          MepGroupingTestDoubleComponent,
-          PriceUpdateTestDoubleComponent,
-          MepSpinnerDirectiveStub,
-          MockComponent(SendQuoteComponent),
-          MockDirective(FeatureToggleDirective),
-        ],
-        imports: [
-          DevextremeTestDoublesModule,
-          UiCommonTestDoublesModule,
-          FormsModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          PricedItemsComponent,
-          { provide: SummaryFacade, useFactory: () => summaryFacade },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
-          { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    await TestBed.configureTestingModule({
+      declarations: [
+        PricedItemsComponent,
+        WarningBoxTestDoubleComponent,
+        ApplyDiscountComponent,
+        RouterLinkTestDoubleDirective,
+        LocaleFormatterPipeStub,
+        MepGroupingTestDoubleComponent,
+        PriceUpdateTestDoubleComponent,
+        MepSpinnerDirectiveStub,
+        MockComponent(SendQuoteComponent),
+        MockDirective(FeatureToggleDirective),
+      ],
+      imports: [
+        DevextremeTestDoublesModule,
+        UiCommonTestDoublesModule,
+        FormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        PricedItemsComponent,
+        { provide: SummaryFacade, useFactory: () => summaryFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+      ],
+    }).compileComponents();
+  });
 
   it('should be created', () => {
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);

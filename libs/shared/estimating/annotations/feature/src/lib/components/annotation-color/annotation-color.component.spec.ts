@@ -16,8 +16,8 @@ describe('AnnotationColorComponent', () => {
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
-    annotationsFacade.selectedAnnotationIds$ = EMPTY;
+    annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
+    annotationsFacade.selectedAnnotationIds$ = of([]);
 
     await TestBed.configureTestingModule({
       imports: [MockModule(ColorPickerModule)],

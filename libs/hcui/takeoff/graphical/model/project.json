@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-graphical-model",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/graphical/model/src",
@@ -17,7 +18,7 @@
         "tsConfig": "libs/hcui/takeoff/graphical/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/graphical/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-graphical-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-graphical-model"]
     }
   },
   "generators": {

@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 
@@ -39,7 +38,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { DataPersistence } from '@nrwl/angular';
 
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
@@ -68,6 +66,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { ConstructionContentPortalJobManagementDataAccessModule } from '@hcworkspace/construction-content-portal/job-management/data-access';
 
 @NgModule({
   declarations: [
@@ -102,7 +101,6 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
   imports: [
     BrowserModule,
     CommonModule,
-    FlexLayoutModule,
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
@@ -115,7 +113,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseFeatureModule,
@@ -124,7 +122,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init(),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
@@ -133,7 +131,8 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
     SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
-    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig)
+    SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    ConstructionContentPortalJobManagementDataAccessModule
   ],
 
   bootstrap: [AppComponent],

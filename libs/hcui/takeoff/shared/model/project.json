@@ -1,4 +1,5 @@
 {
+  "name": "hcui-takeoff-shared-model",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/shared/model/src",
@@ -21,7 +22,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui-takeoff-shared-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-shared-model"]
     }
   },
   "generators": {

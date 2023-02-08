@@ -25,7 +25,12 @@ export const environment: IEnvironment = {
   production: true,
   redirectUrl: 'https://stg-ctui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  regionsIndustriesConfig:  <RegionsIndustriesConfig>{ regions: [Discriminator.US, Discriminator.CA], industries : [DiscriminatorIndustry.Electrical] },
+  regionsIndustriesConfig: <RegionsIndustriesConfig>{
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+    ],
+  },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
@@ -34,4 +39,7 @@ export const environment: IEnvironment = {
   type: 'stg',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
+  features: {
+    showBreadcrumbs: false,
+  }
 };

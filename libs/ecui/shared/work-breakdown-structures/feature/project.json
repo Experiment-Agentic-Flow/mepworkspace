@@ -1,4 +1,5 @@
 {
+  "name": "ecui-shared-work-breakdown-structures-feature",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/work-breakdown-structures/feature/src",
   "prefix": "twineworkspace",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/ecui/shared/work-breakdown-structures/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/work-breakdown-structures/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-work-breakdown-structures-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-work-breakdown-structures-feature"]
     }
   },
   "generators": {}
