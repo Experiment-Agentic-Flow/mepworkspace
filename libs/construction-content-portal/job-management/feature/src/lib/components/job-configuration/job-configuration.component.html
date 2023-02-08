@@ -1,0 +1,16 @@
+<ul class="nav nav-tabs" *transloco="let t; read: translationBaseSelector">
+  <li class="nav-item">
+    <a class="nav-link active">{{ t('jobConfiguration') }}</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="#">{{ t('jobConfigurationPreview') }}</a>
+  </li>
+</ul>
+
+<div class="tab-content" id="exampleTabContent">
+  <div class="tab-pane fade show active" id="exampleFirst" role="tabpanel" aria-labelledby="exampleFirstTab">
+    <mep-job-configuration-grid></mep-job-configuration-grid>
+  </div>
+
+</div>
+
