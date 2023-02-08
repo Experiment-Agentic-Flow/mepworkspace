@@ -19,12 +19,12 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import {
   DxDataGridModule,
+  DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTextBoxModule,
-  DxListModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -54,13 +54,12 @@ import { FiltersAndViewsPanelComponent } from './components/filters-and-views-pa
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
-import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
+import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { CompareDrawingsBaseComponent } from './containers/compare-drawings-base/compare-drawings-base.component';
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { DrawingViewerStore } from './containers/drawing-viewer/store/drawing-viewer.component.store';
-import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
@@ -96,7 +95,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedLegacyUiModule,
   ],
   declarations: [
-    DrawingsCanvasBaseComponent,
     CanvasAlertComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
@@ -129,7 +127,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DrawingsListPanelComponent,
   ],
   exports: [
-    DrawingsCanvasBaseComponent,
     CompareDrawingsBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
@@ -141,6 +138,18 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
     DrawingCompareSidePanelComponent,
+    CreateWorkspacePopupComponent,
+    LinkTakeoffComponent,
+    DebugToolsPanelComponent,
+    AnnotationFlyoutComponent,
+    QuantityPopupComponent,
+    ScaleChangeNotificationPopUpComponent,
+    DrawingViewToolbarComponent,
+    AnnotationPropertiesComponent,
+    DrawingsListPanelComponent,
+    AnnotationFiltersPanelComponent,
+    CompareDrawingsListComponent,
+    RenameDrawingComponent,
   ],
   providers: [
     {

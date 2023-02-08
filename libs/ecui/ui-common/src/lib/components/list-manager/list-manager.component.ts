@@ -16,13 +16,22 @@ export class ListManagerComponent implements OnDestroy {
   @Input() listHeight: string;
   @Input() mapToItems: string[]; //e.g. the file's column headings
   @Input() mappedItems: string[]; //the available items the user mapped in the same index and order of mapToItems
-  @Input() availableItems: string[]; //the items the user can choose from to assign to the mappedItems
+  originalAvailableItems: string[]; //the items the user can choose from to assign to the mappedItems
+  availableItems: string[];
+
+  @Input('availableItems') set setAvailableItems(availableItems: string[]) {
+    if(availableItems) {
+      this.originalAvailableItems = [...availableItems];
+      this.availableItems = availableItems;
+    }
+  }
 
   @Input() mapToListLabel: string = "Map To"; //the label above the left side of the left list
   @Input() mappedLabel: string = "Mapped"; //the label above the right side of the left list
   @Input() availableListLabel: string = "Assign From"; //the label above the right list
 
   @Output() close = new EventEmitter<string[]>();
+  @Output() selectedListItem = new EventEmitter();
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
@@ -227,23 +236,36 @@ export class ListManagerComponent implements OnDestroy {
 
   doubleClickList1(index: number) {
     if (this.selectedItemList1 != undefined) {
-      this.mappedItems[this.selectedItemList1] = undefined;
-    }
+      this.onRemove();
+    }   
   }
 
   doubleClickList2(index: number) {
     if (this.selectedItemList1 != undefined && this.selectedItemList2 != undefined) {
-      this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+      this.onAssign();
+    }  
+  }
+  
+  reloadDisplayAvailableItems() {
+    if(this.mappedItems.length > 0) {
+      let uniqueValues = this.originalAvailableItems.filter((o) => this.mappedItems.indexOf(o) === -1);
+      this.availableItems = uniqueValues;
     }
   }
 
   onAssign() {
     if (this.selectedItemList2 < this.availableItems.length)
       this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+      let hasCode = this.mappedItems.find(field => field === "Code");
+      if(hasCode) {
+        this.selectedListItem.emit();
+      }
+      this.reloadDisplayAvailableItems();
   }
 
   onRemove() {
     this.mappedItems[this.selectedItemList1] = undefined;
+    this.reloadDisplayAvailableItems();
   }
 
   onMoveUp() {

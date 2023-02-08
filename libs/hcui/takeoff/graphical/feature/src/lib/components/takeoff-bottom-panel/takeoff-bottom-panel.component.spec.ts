@@ -16,7 +16,7 @@ import {
   TakeoffSearchComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { MockComponent } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
@@ -42,6 +42,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   const stateServiceStub: StateService = <any>{
     selectedDrawing$: EMPTY,
+    featureDevRefactorTakeoff$: of(false),
   };
 
   beforeEach(async () => {

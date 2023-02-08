@@ -15,12 +15,7 @@ export class CacheInterceptor implements HttpInterceptor {
   constructor(private readonly cacheService: CacheService) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (
-      req.url.includes('ProductClassifications') ||
-      req.url.includes('Components?') ||
-      req.url.includes('ComponentSearches') ||
-      req.url.includes('ComponentViews?viewName')
-    ) {
+    if (req.url.toLocaleLowerCase().includes('topaz')) {
       let key = req.url + req.body;
       return from(this.cacheService.getItem(key)).pipe(
         switchMap((result) => {
