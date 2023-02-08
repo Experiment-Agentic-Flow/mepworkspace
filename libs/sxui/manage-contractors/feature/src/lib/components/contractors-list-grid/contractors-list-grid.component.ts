@@ -74,7 +74,6 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
 
   ngAfterContentChecked() {
     this.cdref.detectChanges();
-    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
   }
   
   setupGridOptions(): void {
