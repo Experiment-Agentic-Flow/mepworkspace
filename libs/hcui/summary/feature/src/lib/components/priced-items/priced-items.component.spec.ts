@@ -1766,27 +1766,27 @@ describe('Priced items component', () => {
       });
     });
 
-    // describe('exportToExcel', () => {
-    //   it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
-    //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-    //     subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
-    //     spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(['item-1']));
+    describe('exportToExcel', () => {
+      it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+        subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
+        spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(['item-1']));
 
-    //     subject.exportToExcel();
+        subject.exportToExcel();
 
-    //     expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
-    //   });
+        expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+      });
 
-    //   it('should call exportToExcel on the data grid with the selection only flag set to false if there are NO selected items.', () => {
-    //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-    //     subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
-    //     spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of([]));
+      it('should call exportToExcel on the data grid with the selection only flag set to false if there are NO selected items.', () => {
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+        subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
+        spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of([]));
 
-    //     subject.exportToExcel();
+        subject.exportToExcel();
 
-    //     expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
-    //   });
-    // });
+        expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
+      });
+    });
   });
 
   describe('pickedGroups$', () => {
