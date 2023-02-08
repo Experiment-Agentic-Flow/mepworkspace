@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
+import { HcuiTakeoffLibraryDataAccessModule } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
@@ -23,6 +24,7 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
     HcuiTakeoffSharedFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffLibraryFeatureRoutes),
+    HcuiTakeoffLibraryDataAccessModule,
   ],
   declarations: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent],
   exports: [LibraryTakeoffComponent, LibraryTakeoffPanelComponent],

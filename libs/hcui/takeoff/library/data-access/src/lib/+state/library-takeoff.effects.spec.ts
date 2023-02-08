@@ -1,22 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 
 describe('LibraryTakeoffEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
-    const mockStateService = {
-      contentProviders$: of([]),
-    };
+    actions$ = new ReplaySubject(1);
+
+    const mockStateService = { };
 
     TestBed.configureTestingModule({
-      imports: [],
       providers: [
         LibraryTakeoffEffects,
-        { provide: LibraryTakeoffDataAccessStateService, useValue: mockStateService },
+        { provide: LibraryTakeoffDataAccessStateService, useFactory: () => mockStateService },
         provideMockActions(() => actions$),
       ],
     });
