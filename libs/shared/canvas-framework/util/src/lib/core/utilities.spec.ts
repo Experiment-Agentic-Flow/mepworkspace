@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -20,7 +20,7 @@ import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
-import Connection from './connection';
+import Connection, { ConnectedObject } from './connection';
 import Decoration from './decoration';
 import { ObjectFactory } from './object-factory';
 import Selector from './selector';
@@ -750,7 +750,9 @@ describe('Utilities', () => {
 
       utilities.connectLineToCircle(line, newCircle, 'end');
 
-      expect(connection.connect).toHaveBeenCalledWith(newCircle, [{ attach: 'end', line: line }]);
+      expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [
+        { attach: 'end', line: line },
+      ]);
     });
   });
 
