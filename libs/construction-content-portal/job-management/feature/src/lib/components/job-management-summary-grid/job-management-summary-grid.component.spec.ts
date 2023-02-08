@@ -5,6 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
 import { MockService } from 'ng-mocks';
+import { DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
@@ -15,10 +16,11 @@ describe('JobManagementSummaryGridComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {}
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, DxPopupModule, DxScrollViewModule],
       declarations: [JobManagementSummaryGridComponent],
       providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
     }).compileComponents();
@@ -54,6 +56,20 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
     component.onAddNewMfrDialogClose();
     expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
+  });
+
+  it('open job config dailog', () => {
+    const mfrName = "Signify";
+    spyOn(component, 'onJobConfigDialogOpen').and.callThrough();
+    component.onJobConfigDialogOpen(mfrName);
+    expect(component.onJobConfigDialogOpen).toHaveBeenCalled();
+  });
+
+  
+  it('Close job config dailog', () => {
+    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
+    component.onJobConfigDialogClose();
+    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
   });
 });
 
