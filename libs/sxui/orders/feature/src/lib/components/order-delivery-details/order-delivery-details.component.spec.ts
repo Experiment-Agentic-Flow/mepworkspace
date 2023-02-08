@@ -98,12 +98,12 @@ describe('OrderDeliveryDetails', () => {
       component.stateControl.setValue(data.state);
       component.postalCodeControl.setValue(data.postalCode);
 
-      expect(component.orderDelivaryForm?.get('country').value).toEqual(data.country);
-      expect(component.orderDelivaryForm?.get('addressLine1').value).toEqual(data.addressLine1);
-      expect(component.orderDelivaryForm?.get('addressLine2').value).toEqual(data.addressLine2);
-      expect(component.orderDelivaryForm?.get('city').value).toEqual(data.city);
-      expect(component.orderDelivaryForm?.get('state').value).toEqual(data.state);
-      expect(component.orderDelivaryForm?.get('postalCode').value).toEqual(data.postalCode);
+      expect(component.countryControl.value).toEqual(data.country);
+      expect(component.addressLine1Control.value).toEqual(data.addressLine1);
+      expect(component.addressLine2Control.value).toEqual(data.addressLine2);
+      expect(component.cityControl.value).toEqual(data.city);
+      expect(component.stateControl.value).toEqual(data.state);
+      expect(component.postalCodeControl.value).toEqual(data.postalCode);
     })
   );
 });
