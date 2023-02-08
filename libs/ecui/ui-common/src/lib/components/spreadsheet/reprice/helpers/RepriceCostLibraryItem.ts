@@ -425,7 +425,7 @@ export class RepriceCostLibraryItem {
 
     let costTypeCodes: string[] = [];
     let result: { costTypeCode: string; costItem: CostDto; };
-    let isClWithNoCostCenter = !estimateItemCostCenterId && costLibrary?.costCenters?.length <= 0;
+    let isClWithNoCostCenter = !estimateItemCostCenterId && costLibrary?.costCenters.length <= 0;
 
     const estimateItemCostType = estimateItem.costItemsByCode[estimateItemCostTypeCode];
     if (isCostCenterValid) {
