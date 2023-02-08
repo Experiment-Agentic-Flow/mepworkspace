@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -26,7 +26,6 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private translocoService: TranslocoService,
     private sharedTakeoffFacade: SharedTakeoffFacade,
-    takeoffPanelFacade: TakeoffPanelFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     const featureScope = scopes.find((x) => x.scope === featureScopeName);
@@ -35,7 +34,7 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
 
-    takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    sharedTakeoffFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.takeoffCancelled.emit();
     });
   }
