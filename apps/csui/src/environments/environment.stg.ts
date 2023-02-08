@@ -1,5 +1,5 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -13,15 +13,15 @@ export const environment: IEnvironment = {
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
   hvacShopURI: '',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: '',
+  logRocketKey: 'nrtgow/csui',
   productId: '51d2c61b-5e02-4ed5-8092-927c87bd38b1',
   production: true,
   redirectUrl: 'https://stg-csui.trimbleplatform.ninja/login',
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',

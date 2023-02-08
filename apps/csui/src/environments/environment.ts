@@ -1,5 +1,5 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -14,15 +14,15 @@ export const environment: IEnvironment = {
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
   hvacShopURI: '', // TODO - fill in the value when available
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '', //TODO - not set in other places as well, what's the purpose?
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: '',  // TODO - do we even need logrocket?
+  logRocketKey: 'nrtgow/csui',  // TODO - to be tested
   productId: '54293f71-d243-4087-bce4-d12196da027f',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
-  regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: false,
   termsCommonTag: 'MEP-COMMON', // TODO - copied from SXUI, is this the same?
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
