@@ -1,3 +1,4 @@
+import { JobConfigDialog } from './../../../../../model/src/lib/models/job-config-dialog.model';
 import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
 import { Component, OnInit } from '@angular/core';
 import { AssigneeListModel, JobsModel } from '@hcworkspace/construction-content-portal/job-management/model';
@@ -32,13 +33,21 @@ export class JobManagementSummaryGridComponent implements OnInit {
   public jobs: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
+  public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
 
+  public jobConfigDialogName: string;
+  public jobConfigDialogFlag: boolean;
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
+    // this.jobManagamentFacade.isJobConfigDialogVisible$.subscribe(res=>{
+    //   this.jobConfigDialogName = res.name+": Job Configuration";
+    //   this.jobConfigDialogFlag = res.flag;
+    // });
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
+    this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -57,5 +66,21 @@ export class JobManagementSummaryGridComponent implements OnInit {
 
   public onAddNewMfrDialogClose(){
     this.jobManagamentFacade.handleAddNewMfrDialog(false);
+  }
+
+  public onJobConfigDialogOpen(mfrName: string) {
+    const onJobConfigDialogOpen = {
+      name: mfrName,
+      flag: true
+    }
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
+  }
+
+  public onJobConfigDialogClose() {
+    const onJobConfigDialogOpen = {
+      name: "",
+      flag: false
+    }
+    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
   }
 }
