@@ -603,6 +603,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private setupTakeoffCancelledStream() {
     this.sharedTakeoffFacade.takeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.stateService.cancelCurrentTakeoff();
       this.openBottomPanel();
     });
   }

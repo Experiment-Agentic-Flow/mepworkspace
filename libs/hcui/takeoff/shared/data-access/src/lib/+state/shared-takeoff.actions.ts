@@ -17,7 +17,9 @@ export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
 
 // Events
 
-export const takeoffPanelCancelClicked = createAction('[Shared Takeoff] Takeoff Panel Cancelled');
+export const takeoffPanelCancelled = createAction('[Shared Takeoff] Takeoff Panel Cancelled');
+
+export const takeoffPanelClosed = createAction('[Shared Takeoff] Takeoff Panel Closed');
 
 export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',
