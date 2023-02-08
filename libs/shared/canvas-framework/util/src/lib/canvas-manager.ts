@@ -104,7 +104,8 @@ export class CanvasManager {
   private nextView;
   private renderPdf = false;
   private loadDrawingTimeLabel = 0;
-  private DEFAULT_OVERLAY_COLOR = "red";
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = "#A10000";
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = "#012394";
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -1953,7 +1954,6 @@ export class CanvasManager {
   }
 
   async setOverlayImage(drawingOverlay: DrawingOverlay) {  
-    //change color of original image to expected color
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
@@ -1962,16 +1962,14 @@ export class CanvasManager {
 
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
     ActiveCanvas.removeImageColorFilters(activeImage);
-    ActiveCanvas.applyColorToImage(activeImage, drawingOverlay.initialDrawingColor || '#A10000');
+    ActiveCanvas.applyColorToImage(activeImage, drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
     this.applyOverlayImage(drawingOverlay);
   }
 
   private applyOverlayImage(drawingOverlay: DrawingOverlay) {
-    const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    ActiveCanvas.applyOverlayImageOptions(drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || '#012394', 0.65);
+    ActiveCanvas.applyOverlayImageOptions(drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR, 0.65);
     ActiveCanvas.fitToViewport();
-    ActiveCanvas.requestRenderAll();
   }
 
   removeOverlayImage(){

@@ -222,6 +222,11 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     spyOn(ActiveCanvas, 'setBackgroundImageAsync');
     spyOn(ActiveCanvas, 'applyTransform');
+    spyOn(ActiveCanvas,"setOverlayImageAsync").and.returnValue(null);
+    spyOn(ActiveCanvas,"setCanvasTextureSize");
+    spyOn(ActiveCanvas,"removeImageColorFilters");
+    spyOn(ActiveCanvas,"applyColorToImage");
+    spyOn(ActiveCanvas,"applyOverlayImageOptions").and.returnValue(null);
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1320,11 +1325,6 @@ describe('CanvasManager', () => {
 
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-      spyOn(ActiveCanvas,"setOverlayImageAsync").and.returnValue(null);
-      spyOn(ActiveCanvas,"setCanvasTextureSize");
-      spyOn(ActiveCanvas,"removeImageColorFilters");
-      spyOn(ActiveCanvas,"applyColorToImage");
-      spyOn(ActiveCanvas,"applyOverlayImageOptions").and.returnValue(null);
       
       await canvasManager.setOverlayImage(drawingOverlay);
       
@@ -1333,7 +1333,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,"#id8946");
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,"#rd1234",0.65);
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
     });
 
     it('should load the overlay image but use the default colors if colors arent set', async () => {
@@ -1364,11 +1364,7 @@ describe('CanvasManager', () => {
 
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-      spyOn(ActiveCanvas,"setOverlayImageAsync").and.returnValue(null);
-      spyOn(ActiveCanvas,"setCanvasTextureSize");
-      spyOn(ActiveCanvas,"removeImageColorFilters");
-      spyOn(ActiveCanvas,"applyColorToImage");
-      spyOn(ActiveCanvas,"applyOverlayImageOptions").and.returnValue(null);
+      
       
       await canvasManager.setOverlayImage(drawingOverlay);
       
