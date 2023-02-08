@@ -44,7 +44,7 @@ export class DrawingCompareProcessor {
   }
 
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
-    const image = new fabric.Image(imageConfig.url);
+    const image = new fabric.Image(undefined);
 
     image.setOptions(imageConfig.options);
 

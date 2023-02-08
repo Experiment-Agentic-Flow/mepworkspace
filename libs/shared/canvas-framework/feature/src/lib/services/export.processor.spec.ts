@@ -65,9 +65,9 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
           br: { x: 600, y: 400 },
           bl: { x: -40, y: 400 },
-        }),
+        }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as any as fabric.Image;
+      } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -151,9 +151,9 @@ describe('ExportProcessor', () => {
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
-        }),
+        }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as any as fabric.Image;
+      } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -245,7 +245,7 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as any as fabric.Image;
+      } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -337,7 +337,7 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as any as fabric.Image;
+      } as fabric.Image;
       const canvas = {
         add: () => {},
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
