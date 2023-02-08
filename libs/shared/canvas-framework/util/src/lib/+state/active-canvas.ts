@@ -1,11 +1,9 @@
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 export default class ActiveCanvas {
@@ -119,7 +117,7 @@ export default class ActiveCanvas {
     return [a, b, c, d, tx, ty];
   }
 
-  static getCalculatedTransformMatrixOptions(image, transformMatrix: number[]) {
+  static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
     // get the current transform matrix, from the image.
     var currentT = image.calcTransformMatrix();
 
@@ -136,8 +134,8 @@ export default class ActiveCanvas {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     this.fitImageToViewport(overlayImage);
   }
-
-  static applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true) {
+  
+  static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 

@@ -21,4 +21,18 @@ describe('JobManagement Reducer', () => {
       expect(result).toBeTruthy();
     });
   });
+
+  describe('open job config dialog', () => {
+    it('should open add new mfr popup', () => {
+      const data = {
+        name: "Signify",
+        flag: true
+      };
+      const action = JobManagementActions.handleJobConfigDialog({JobConfigDialog: data});
+
+      const result = jobManagementReducer({ jobConfigDialog: {name: "", flag: true} } as JobManagementState, action);
+
+      expect(result).toBeTruthy();
+    });
+  });
 });
