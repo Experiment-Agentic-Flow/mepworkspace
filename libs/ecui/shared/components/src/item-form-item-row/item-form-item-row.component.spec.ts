@@ -589,7 +589,7 @@ describe(ItemFormItemRowComponent.name, () => {
     expect(component.dataEntryLogics[0].showPlaceHolders).toBe(true);
     fixture.detectChanges();
 
-    component.itemRow.item.keyQuantityType = '1';
+    component.itemRow.item.keyQuantityType = 'abc';
     component.initFromInputs();
     fixture.detectChanges();
     const entry = component.dataEntryLogics.find(entry => entry.id === "item:1:keyQuantityType");
