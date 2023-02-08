@@ -35,27 +35,6 @@ namespace analyticsPortal_e2e.Helper
       _output = output;
     }
 
-    public void ClickContactInformationButton()
-    {
-      _helpPage.ClickContactInfoButton();  
-    }
-    public void ClickContactInfoCloseButton()
-    {
-      _helpPage.ClickContactInfoCloseButton();   
-    }
-
-    public List<string> GetAllHelpPageTitles()
-    {
-      List<string> titles = _helpPage.GetAllTitles();
-      return titles;
-    }
-
-    public List<string> GetAllHelpTextDescriptions()
-    {
-      List<string> text = _helpPage.GetAllTextDescriptions();
-      return text;
-    }
-
     public List<string> GetAllContactInfoLinks()
     {
       List<string> contactLinks = _helpPage.GetAllContactInfoLinks();
