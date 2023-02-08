@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -46,5 +46,6 @@ export const environment: IEnvironment = {
   requestSupplierToName: 'Tod Moore',
   features: {
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   }
 };

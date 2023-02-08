@@ -30,7 +30,7 @@ export class LicenseEffects {
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
-      withLatestFrom(this.customerFacade.customer$, this.licenseFacade.isEmsV4),
+      withLatestFrom(this.customerFacade.customer$, this.licenseFacade.isEmsV4$),
       concatMap(([action, customer, isEmsV4]) => {
         const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType];
@@ -105,12 +105,13 @@ export class LicenseEffects {
         const refreshLicenseDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
         return of(license.id).pipe(delay(refreshLicenseDelayMs));
       }),
-      switchMap((licenseId) => {
+      withLatestFrom(this.licenseFacade.isEmsV4$),
+      switchMap(([licenseId, isEmsV4]) => {
         if (this.maxPooledLicenseRenewalLimit > this.config.maxPooledLicenseRenewalLimit) {
           return of(LicenseActions.renewLicenseFailureCausedByInactivity());
         }
 
-        return this.licenseService.renewLicense(licenseId).pipe(
+        return this.licenseService.renewLicense(licenseId, isEmsV4).pipe(
           map((license) => {
             this.maxPooledLicenseRenewalLimit++;
             return LicenseActions.renewLicenseSuccess({ license });
@@ -131,8 +132,9 @@ export class LicenseEffects {
   deleteLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.deleteLicense),
-      concatMap((action) =>
-        this.licenseService.deleteLicense(action.licenseId).pipe(
+      withLatestFrom(this.licenseFacade.isEmsV4$),
+      concatMap(([action, isEmsV4]) =>
+        this.licenseService.deleteLicense(action.licenseId, isEmsV4).pipe(
           map(() => LicenseActions.deleteLicenseSuccess()),
           catchError((error) => of(LicenseActions.deleteLicenseFailure(error)))
         )

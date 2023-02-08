@@ -5,5 +5,6 @@ export const mepLicenseConfig: MepLicenseConfig = {
   licenseURI: environment.licenseURI,
   licenseURIv4: environment.licenseURIv4,
   features: environment.licenseFeatures,
-  maxPooledLicenseRenewalLimit: 12
+  maxPooledLicenseRenewalLimit: 12,
+  useLicenseV4: environment.features.useLicenseV4
 };

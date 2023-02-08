@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -93,9 +93,10 @@ interface IEnvironmentFeatures {
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
-  measurementSummary: boolean,
-  renderPDFOnCanvas: boolean,
-  showBreadcrumbs: boolean,
+  measurementSummary: boolean;
+  renderPDFOnCanvas: boolean;
+  showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
