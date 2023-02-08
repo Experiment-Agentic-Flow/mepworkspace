@@ -590,12 +590,14 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   exportToExcel() {
-    this.selectedPricedItems$
-      .pipe(
-        takeWhile(() => this.alive),
-        take(1)
-      )
-      .subscribe((selected) => this.dataGrid.instance.exportToExcel(selected.length > 0));
+    // this.selectedPricedItems$
+    //   .pipe(
+    //     takeWhile(() => this.alive),
+    //     take(1)
+    //   )
+    //   .subscribe((selected) =>
+    //   this.dataGrid.instance.exportToExcel(selected.length > 0)
+    //   );
   }
 
   applyMissingInformationFilter() {
