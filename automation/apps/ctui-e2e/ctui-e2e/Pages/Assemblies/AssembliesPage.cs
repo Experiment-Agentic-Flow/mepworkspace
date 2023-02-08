@@ -26,8 +26,11 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byClearButton = By.Id("folderNameClearBtn");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
+    private By _byCreateAssemblyButton = By.Id("createAssembly");
+    private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
 
-    #endregion?
+    #endregion
 
     #region Methods
 
@@ -36,6 +39,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void WaitUntilNoAssemblyCardIsVisible()  => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard); 
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
+    public void WaitUntilNoDataMessageIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byNoDataMessage);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
@@ -43,6 +47,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickCancelDeleteFolder() => ActionsHelper.Click(_byCancelDeleteFolderButton);
     public void ClickCreateFolder() => ActionsHelper.Click(_byCreateFolderButton);
     public void ClickCancelCreateFolder() => ActionsHelper.Click(_byCancelNewFolderButton);
+    public void ClickCreateAssembly() => ActionsHelper.Click(_byCreateAssemblyButton);
     public void ClearInput()
     {
       ActionsHelper.Click(_byInputField);
@@ -60,6 +65,7 @@ namespace ctui_e2e.Pages.Assemblies
       WaitHelper.WaitUntilElementIsVisible(_byFolderName);
       ActionsHelper.Click(_byFolderName, index: index);
     }
+    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
 
     #endregion
   }
