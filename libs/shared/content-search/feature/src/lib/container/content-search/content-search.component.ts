@@ -52,7 +52,6 @@ export class ContentSearchComponent implements OnInit {
     private scopeService: ScopeService,
     private searchEffects: SearchEffects,
     private filterEffects: SearchFilterEffects,
-    private searchFilterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
     private resultFilterFacade: ResultFilterFacade,
@@ -66,14 +65,6 @@ export class ContentSearchComponent implements OnInit {
 
     this.showSearchFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
-    );
-
-    this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
-      withLatestFrom(this.showSearchFilterPanel$),
-      map(
-        ([selectedFilters, showFilterPanel]) =>
-          selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
-      )
     );
 
     this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(

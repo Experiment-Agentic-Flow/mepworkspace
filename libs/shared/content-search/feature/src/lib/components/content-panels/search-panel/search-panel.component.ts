@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { SearchProviderFacade, SearchFacade, ResultFilterFacade } from '@hcworkspace/shared/content-search/data-access';
+import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { Subject } from 'rxjs';
@@ -20,7 +20,6 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   constructor(
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
-    private resultFilterFacade: ResultFilterFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
