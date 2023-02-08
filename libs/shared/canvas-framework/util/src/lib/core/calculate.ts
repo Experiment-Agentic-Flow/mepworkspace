@@ -488,8 +488,7 @@ export default class Calculate {
   }
 
   private static getCenterImage(image: fabric.Image) {
-    //const imgCoordinates = image.calcCoords(true);
-    const imgCoordinates = (image as any).calcACoords(true);
+    const imgCoordinates = image.calcACoords();
     const imgRotation = image.angle;
     const imgAbsRotation = Math.abs(imgRotation);
     const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);

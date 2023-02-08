@@ -45,7 +45,7 @@ export class ExportProcessor {
     const imagePath = drawing.imagePath || drawing.pngPath;
     const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
 
-    const coords = (img as any).calcACoords();
+    const coords = img.calcACoords();
     const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
 
     const width = Math.ceil(maxX - minX);

@@ -74,7 +74,7 @@ export default class ActiveCanvas {
     // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
     ActiveCanvas.setZoom(1);
 
-    const imgCoordinates = (image as any).calcACoords(true);
+    const imgCoordinates = image.calcACoords();
     const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
 
     const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);

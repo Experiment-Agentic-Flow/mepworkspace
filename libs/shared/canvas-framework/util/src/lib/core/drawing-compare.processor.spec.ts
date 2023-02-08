@@ -431,7 +431,7 @@ describe('DrawingCompareProcessor', () => {
 
   describe('resetRevisedImage()', () => {
     it('should return a cloned version of the revised image with transformations removed', () => {
-      const revisedImage = new fabric.Image('');
+      const revisedImage = new fabric.Image(undefined);
       revisedImage.setOptions({
         top: 0,
         left: 0,

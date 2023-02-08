@@ -103,7 +103,7 @@ describe('PatternSearchTool', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       patternSearchTool.onMouseDown({
@@ -329,7 +329,7 @@ describe('PatternSearchTool', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-      } as any as fabric.Image;
+      } as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const secondarySearchArea = {
