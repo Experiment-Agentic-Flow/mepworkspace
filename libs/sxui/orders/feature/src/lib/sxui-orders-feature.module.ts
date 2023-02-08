@@ -21,7 +21,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -65,6 +65,7 @@ export const ordersFeatureRoutes: Route[] = [
     TranslocoLocaleModule,
     DxTooltipModule,
     NgSelectModule,
+    DxSelectBoxModule,
     DxCheckBoxModule,
     DxDateBoxModule,
     SharedUserInterfaceMepGridModule,
