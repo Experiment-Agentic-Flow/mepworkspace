@@ -3,20 +3,20 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 
 export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
-  get components() {
-    return {
-      resultsComponent: {
-        componentConfig: {
-          columnDefinitions: this.columnDefinitions,
-        },
+  components = {
+    resultsComponent: {
+      componentConfig: {
+        columnDefinitions: [],
       },
-    };
-  }
+    },
+  };
 
   constructor(
     public providerKey: string,
     public providerName: string,
     public searchAdapter: DiscoverySearchAdapter,
     public columnDefinitions: GridColumn[]
-  ) {}
+  ) {
+    this.components.resultsComponent.componentConfig.columnDefinitions = columnDefinitions;
+  }
 }

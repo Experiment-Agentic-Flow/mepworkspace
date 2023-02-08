@@ -4,12 +4,12 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { featureScopeName } from '../transloco.scope';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
-  private columns = [
+  static columns = [
     {
       dataField: 'catalogNumber',
     },
@@ -58,15 +58,15 @@ export class ColumnFactory {
   getColumns(isUK: boolean, isCH: boolean, industry: string): Observable<GridColumn[]> {
     let providerColumns = [];
     if (isCH) {
-      providerColumns = this.columns.filter(
+      providerColumns = ColumnFactory.columns.filter(
         (col: any) => !['material', 'itemType', 'sizeString'].includes(col.dataField)
       );
     } else if (isUK) {
-      providerColumns = this.columns.filter((col: any) => !['material', 'itemType'].includes(col.dataField));
+      providerColumns = ColumnFactory.columns.filter((col: any) => !['material', 'itemType'].includes(col.dataField));
     } else if (industry === DiscriminatorIndustry.Electrical) {
-      providerColumns = this.columns.filter((col: any) => col.dataField !== 'material');
+      providerColumns = ColumnFactory.columns.filter((col: any) => col.dataField !== 'material');
     } else {
-      providerColumns = this.columns;
+      providerColumns = ColumnFactory.columns;
     }
 
     const translatedColumns = providerColumns.map((column) => {
