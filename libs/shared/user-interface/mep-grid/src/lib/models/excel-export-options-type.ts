@@ -1,5 +1,5 @@
 import { DataGridCell } from 'devextreme/excel_exporter';
-// import { ExcelFont } from 'devextreme/exporter/excel/excel.doc_comments';
+import { ExcelFont } from 'devextreme/exporter/excel/excel.doc_comments';
 import dxDataGrid from 'devextreme/ui/data_grid';
 
 export interface CustomizeExcelCellOptions {
@@ -37,7 +37,7 @@ export interface CustomizeExcelCellOptions {
     | 'none'
     | 'solid';
   fillPatternColor?: string;
-  font?;
+  font?: ExcelFont;
   value?: string | number | Date;
   numberFormat?: string;
   gridCell?: DataGridCell;

@@ -263,7 +263,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private downloadBom() {
-    // this.mepGrid.dxGrid.instance.exportToExcel(this.selectedRows$.value.length > 0);
+    this.mepGrid.dxGrid.instance.exportToExcel(this.selectedRows$.value.length > 0);
   }
 
   private reloadGridData() {
@@ -489,7 +489,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       loadCellLookupData: this.loadCellLookupData,
     });
     this.gridOptions.summary = this.setupSummaryTotals();
-    // this.gridOptions.export = { customizeExcelCell: (options) => this.customizeExcelCell(options) };
+    this.gridOptions.export = { customizeExcelCell: (options) => this.customizeExcelCell(options) };
 
     // event handlers
     this.gridOptions.onContentReady = this.onContentReady;

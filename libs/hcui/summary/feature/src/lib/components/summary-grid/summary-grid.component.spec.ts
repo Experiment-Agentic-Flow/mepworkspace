@@ -261,15 +261,15 @@ describe('SummaryGridComponent', () => {
       expect(mepGrid.gridOptions.extensionMethods).toBeDefined();
     });
 
-    // it('should define export customize excel cell options', () => {
-    //   const fixture = TestBed.createComponent(SummaryGridComponent);
-    //   const component = fixture.componentInstance;
-    //   fixture.detectChanges();
+    it('should define export customize excel cell options', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    //   expect(JSON.stringify(component.gridOptions.export.customizeExcelCell)).toEqual(
-    //     JSON.stringify(fixture.componentInstance.customizeExcelCell)
-    //   );
-    // });
+      expect(JSON.stringify(component.gridOptions.export.customizeExcelCell)).toEqual(
+        JSON.stringify(fixture.componentInstance.customizeExcelCell)
+      );
+    });
 
     it('should have the spinner disabled initially', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -455,38 +455,38 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Download BOM', () => {
-    // it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
-    //   const fixture = TestBed.createComponent(SummaryGridComponent);
-    //   const component = fixture.componentInstance;
-    //   fixture.detectChanges();
+    it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    //   component.mepGrid.dxGrid = <any>{
-    //     instance: {
-    //       exportToExcel: jasmine.createSpy('exportToExcel'),
-    //     },
-    //   };
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          exportToExcel: jasmine.createSpy('exportToExcel'),
+        },
+      };
 
-    //   component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-    //   expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
-    // });
+      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
+    });
 
-    // it('should call exportToExcel on the data grid with the selection only flag set to false if there are selected items.', () => {
-    //   const fixture = TestBed.createComponent(SummaryGridComponent);
-    //   const component = fixture.componentInstance;
-    //   fixture.detectChanges();
+    it('should call exportToExcel on the data grid with the selection only flag set to false if there are selected items.', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    //   component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
-    //   component.mepGrid.dxGrid = <any>{
-    //     instance: {
-    //       exportToExcel: jasmine.createSpy('exportToExcel'),
-    //     },
-    //   };
+      component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          exportToExcel: jasmine.createSpy('exportToExcel'),
+        },
+      };
 
-    //   component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-    //   expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
-    // });
+      expect(component.mepGrid.dxGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+    });
 
     it('should define filename when an onExporting.', () => {
       const translocoService = TestBed.inject(TranslocoService);
