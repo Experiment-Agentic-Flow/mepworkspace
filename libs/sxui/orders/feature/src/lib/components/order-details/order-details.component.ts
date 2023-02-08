@@ -245,7 +245,7 @@ export class OrderDetailsComponent implements OnInit {
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
-      sameAddress: null
+      sameAddress: false
     });
 
     this.orderForm.valueChanges
