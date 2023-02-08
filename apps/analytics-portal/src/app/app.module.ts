@@ -34,7 +34,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { HelpComponent } from './help/help.component';
 import { HomeComponent } from './home/home.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { MessagesComponent } from './messages/messages.component';
 import { NgModule } from '@angular/core';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
@@ -72,11 +71,6 @@ import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.comp
 import { ErrorComponent } from './shared/error/error.component';
 import { TermsOfServiceComponent } from './shared/terms-of-service/terms-of-service.component';
 import { ChooseCompanyComponent } from './shared/profile/choose-company/choose-company.component';
-import { ContactsComponent } from './contacts/contacts.component';
-import { ContactDetailComponent } from './contacts/components/contact-detail/contact-detail.component';
-// eslint-disable-next-line max-len
-import { SuggestedConnectionDetailComponent } from './contacts/components/suggested-connection-detail/suggested-connection-detail.component';
-import { FilterPipe } from './pipes/list-filter.pipe';
 import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
@@ -98,7 +92,6 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     CustomScrollDirective,
     HelpComponent,
     HomeComponent,
-    MessagesComponent,
     PageNotFoundComponent,
     ProfileComponent,
     ReportsComponent,
@@ -120,10 +113,6 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     ErrorComponent,
     TermsOfServiceComponent,
     ChooseCompanyComponent,
-    ContactsComponent,
-    SuggestedConnectionDetailComponent,
-    ContactDetailComponent,
-    FilterPipe,
     SortAlerts,
     HomeDefaultComponent,
     HomeManufacturerComponent,
