@@ -11,6 +11,8 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -79,9 +81,21 @@ export class OrderDetailsComponent implements OnInit {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
-    private stateService: StateService
+    private stateService: StateService,
+    private matIconRegistry: MatIconRegistry,
+    private domSanitzer: DomSanitizer,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+
+    this.matIconRegistry.addSvgIcon(
+      'delivery-details',
+      this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/delivery-details.svg')
+    );
+
+    this.matIconRegistry.addSvgIcon(
+      'order-details',
+      this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/order-details.svg')
+    );
   }
 
   submit() {
