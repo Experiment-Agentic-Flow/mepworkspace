@@ -22,6 +22,7 @@ import { AssignPointOfContactComponent } from './components/assign-point-of-cont
 import { DxTagBoxModule } from 'devextreme-angular/ui/tag-box';
 import { PointOfContactListComponent } from './components/point-of-contact-list/point-of-contact-list.component';
 import { EditRelationshipComponent } from './components/edit-relationship/edit-relationship.component';
+import { UploadPriceFileComponent } from './components/upload-price-file/upload-price-file.component';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -68,7 +69,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
     RelationshipDetailsComponent,
     AssignPointOfContactComponent,
     PointOfContactListComponent,
-    EditRelationshipComponent
+    EditRelationshipComponent,
+    UploadPriceFileComponent
   ],
   providers: [
     {
