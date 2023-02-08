@@ -5,10 +5,11 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
 })
-export class SavedOverlaysComponent implements OnInit {
+export class SavedOverlaysComponent {
   @Input() savedOverlays: any[]
 
   @Output() compareDrawingClicked = new EventEmitter();
+  @Output() deleteClicked = new EventEmitter();
 
   selectedItem;
   selectedKeys = [];
@@ -17,10 +18,6 @@ export class SavedOverlaysComponent implements OnInit {
 
   
   constructor() {
-  }
-
-  ngOnInit() {
-    
   }
 
   useAsBackgroundClicked(e){
@@ -66,7 +63,7 @@ export class SavedOverlaysComponent implements OnInit {
   }
 
   onDeleteClicked(){
-
+    this.deleteClicked.emit(this.selectedKeys[0])
   }
 
   onExportOverlayClicked(){
