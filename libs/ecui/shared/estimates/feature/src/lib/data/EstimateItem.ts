@@ -19,7 +19,6 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, CostCategory, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 // tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -64,7 +63,6 @@ export class EstimateItemBase extends EstimatingEntity {
     protected _keyQuantityType: string;
     get keyQuantityType(): string { return this._keyQuantityType; }
     set keyQuantityType(value: string) { this._keyQuantityType = value; }
-    
     totalUnitCost: number;
     total: number;
     grossUnitCost: number;
@@ -429,7 +427,6 @@ export class EstimateItem extends EstimateItemBase {
     // So defaultObjectKeys() uses the defaultObhect to get a list of field names.
 
     private static setUpEstItemDefaults() {
-        console.log("set up");
         const defaultEstimatingEntity = EstimatingEntity.defaultRecord();
         const defaultRec = { ...defaultEstimatingEntity } as EstimateItem;
         const defaultObject = {};
@@ -1998,7 +1995,6 @@ export class EstimateItem extends EstimateItemBase {
         oldValue: any,
         newValue: any
     ): TrackableChangeUpdate {
-        console.log("recalcOnFieldChange", estimateItem, fieldNameChanged, oldValue, newValue);
         // tslint:disable-next-line: no-use-before-declare
         const isGroupRow = estimateItem instanceof EstimateItemGroupRow || estimateItem instanceof EstimateItemParentHeader;
         let recalcGrandTotal = true;
@@ -2195,38 +2191,6 @@ export class EstimateItem extends EstimateItemBase {
                       estimateItem.formulaId = newId;
                       trackableChangeUpdate.addFieldChange(EstimateItem.nameof("formulaName"), oldName, newName);
                       trackableChangeUpdate.addFieldChange(EstimateItem.nameof("formulaId"), oldId, newId);
-                      break;
-                    }
-
-                    case EstimateItem.nameof("keyQuantityType"): {
-                      let oldId = "";
-                      let newId = "";
-                      let oldName = "";
-                      let newName = "";
-                      let oldKQT: KeyQuantityType;
-                      let newKQT: KeyQuantityType;
-
-                      recalcGrandTotal = false;
-                      
-                      if (fieldNameChanged == EstimateItem.nameof("keyQuantityType")) {
-                          oldId = oldValue;
-                          newId = newValue;
-                          oldKQT = estimateItem.estimate.keyQuantityTypes.getById(oldId);
-                          newKQT = estimateItem.estimate.keyQuantityTypes.getById(newId);
-                          oldName = oldKQT ? (oldKQT.name ?? "") : "";
-                          newName = newKQT ? (newKQT.name ?? "") : "";
-                      } else {
-                          oldName = oldValue ?? "";
-                          newName = newValue ?? "";
-                          oldKQT = estimateItem.estimate.keyQuantityTypes.firstOrDefault(f => f.name === oldName);
-                          newKQT = estimateItem.estimate.keyQuantityTypes.firstOrDefault(f => f.name === newName);
-                          oldId = oldKQT ? (oldKQT.id ?? "") : "";
-                          newId = newKQT ? (newKQT.id ?? "") : "";
-                      }
-
-                      estimateItem.keyQuantityType = newKQT.id;
-                      estimateItem.keyQuantityType = newId;
-                      trackableChangeUpdate.addFieldChange(EstimateItem.nameof("keyQuantityType"), oldId, newId);
                       break;
                     }
 
@@ -3284,30 +3248,30 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         this._takeoffUnit = value;
     }
 
-    get keyQuantityTypeValue(): string {
-      let keyQuantityType = this.keyQuantityType;
+    get keyQuantityType(): string {
+      let keyQuantityType = this._keyQuantityType;
 
       if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
           const wbsItem = this.getSortWbsItem();
 
           if (wbsItem) {
-            keyQuantityType = this.estimate.keyQuantityTypes.find(item => item.id === wbsItem.keyQuantityType)?.name;
+            keyQuantityType = wbsItem.keyQuantityType;
           }
       }
 
       return keyQuantityType;
     }
 
-    set keyQuantityTypeValue(value: string) {
+    set keyQuantityType(value: string) {
       if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
           const wbsItem = this.getSortWbsItem();
 
           if (wbsItem) {
-              wbsItem.keyQuantityType = this.estimate.keyQuantityTypes.find(item => item.id === value)?.id;
+            wbsItem.keyQuantityType = value;
           }
       }
 
-      this.keyQuantityType = this.estimate.keyQuantityTypes.find(item => item.id === value)?.id;
+      this._keyQuantityType = value;
     }
 
     totalsComplete(): void {
