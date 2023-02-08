@@ -7,8 +7,8 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { combineLatest, forkJoin, Observable } from 'rxjs';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
+import { forkJoin, Observable } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -25,20 +25,23 @@ export class LibraryTakeoffSearchConfigFactory {
   ) {}
 
   getSearchConfigs() {
-    this.searchProviderConfigs$ = combineLatest([
+    this.searchProviderConfigs$ = forkJoin([
       this.estimatesFacade.selectedEstimate$.pipe(
         filter((estimate) => !!estimate),
         map((estimate) => estimate.industry)
       ),
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
+      this.licenseFacade.featureTopazDiscoveryUK$,
     ]).pipe(
-      switchMap(([industry, isUKLicense, isCHLicense]) => {
+      switchMap(([industry, isUKLicense, isCHLicense, isTopazUKEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
-          configs.push(
-            this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK)
-          );
+          if(isTopazUKEnabled) {
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK)
+            );
+          }
         } else if (isCHLicense) {
           // Not yet supported
         } else {
@@ -53,7 +56,7 @@ export class LibraryTakeoffSearchConfigFactory {
 
         configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(isUKLicense, isCHLicense, industry));
 
-        return forkJoin(configs).pipe(tap((val) => console.log(`got configs`, val)));
+        return forkJoin(configs);
       })
     );
 
