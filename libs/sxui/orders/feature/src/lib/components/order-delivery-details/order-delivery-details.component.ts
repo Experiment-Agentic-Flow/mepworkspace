@@ -8,40 +8,40 @@ import { FormBuilder, FormGroup } from "@angular/forms";
 })
 export class OrderDeliveryDetailsComponent implements OnInit {
 
-  orderDelivaryForm: FormGroup;
+  orderDeliveryForm: FormGroup;
 
   get countryControl() {
-    return this.orderDelivaryForm?.get('country');
+    return this.orderDeliveryForm?.get('country');
   }
 
   get addressLine1Control() {
-    return this.orderDelivaryForm?.get('addressLine1');
+    return this.orderDeliveryForm?.get('addressLine1');
   }
 
   get addressLine2Control() {
-    return this.orderDelivaryForm?.get('addressLine2');
+    return this.orderDeliveryForm?.get('addressLine2');
   }
 
   get cityControl() {
-    return this.orderDelivaryForm?.get('city');
+    return this.orderDeliveryForm?.get('city');
   }
 
   get stateControl() {
-    return this.orderDelivaryForm?.get('state');
+    return this.orderDeliveryForm?.get('state');
   }
 
   get postalCodeControl() {
-    return this.orderDelivaryForm?.get('postalCode');
+    return this.orderDeliveryForm?.get('postalCode');
   }
 
   constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit(): void {
-    this.setuporderDelivaryForm();
+    this.setuporderDeliveryForm();
   }
 
-  setuporderDelivaryForm() {
-    this.orderDelivaryForm = this.formBuilder.group({
+  setuporderDeliveryForm() {
+    this.orderDeliveryForm = this.formBuilder.group({
       country: null,
       addressLine1: null,
       addressLine2: null,
