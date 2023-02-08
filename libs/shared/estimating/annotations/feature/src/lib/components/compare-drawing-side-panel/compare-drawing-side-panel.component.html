@@ -19,13 +19,13 @@
     <ng-template #panelContent>
       <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
 
-      <mep-saved-overlays *ngIf="savedOverlays.length > 0"
+      <mep-saved-overlays *ngIf="(savedOverlays$ | async)?.length > 0"
         id="savedOverlaysList"
-        [savedOverlays]="savedOverlays"
+        [savedOverlays]="savedOverlays$ | async"
         (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
       ></mep-saved-overlays>
 
-      <div id="noSavedOverlays" *ngIf="savedOverlays.length < 1">
+      <div id="noSavedOverlays" *ngIf="(savedOverlays$ | async)?.length < 1">
         <mep-infographic
           id="noSavedOverlaysInfographic"
           [title]="t('noSavedOverlays')"
