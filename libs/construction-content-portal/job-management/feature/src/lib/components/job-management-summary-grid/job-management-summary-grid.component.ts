@@ -5,7 +5,6 @@ import { AssigneeListModel, JobsModel } from '@hcworkspace/construction-content-
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import { Observable } from 'rxjs';
-
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
@@ -40,10 +39,6 @@ export class JobManagementSummaryGridComponent implements OnInit {
   constructor( private jobManagamentFacade: JobManagementFacade) {}
 
   ngOnInit(): void {
-    // this.jobManagamentFacade.isJobConfigDialogVisible$.subscribe(res=>{
-    //   this.jobConfigDialogName = res.name+": Job Configuration";
-    //   this.jobConfigDialogFlag = res.flag;
-    // });
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;

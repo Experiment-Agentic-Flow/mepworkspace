@@ -1,31 +1,31 @@
 <form [formGroup]="addNewMfrForm" *transloco="let t; read: translationBaseSelector">
     <div class="add-new-mfr">
-        <div class="dx-field notes">
+        <div class="dx-field">
           <label for="Input1">{{ t('manufacturerName')}}*</label>
           <div class="dx-field-value">
             <dx-text-box placeholder="Enter Name" formControlName="mfrName"></dx-text-box>
           </div>
         </div>
-        <div class="dx-field notes">
+        <div class="dx-field">
           <label for="Input1">{{ t('url')}}*</label>
           <div class="dx-field-value">
             <dx-text-box placeholder="Enter Url" formControlName="url"></dx-text-box>
           </div>
         </div>
-        <div class="dx-field notes">
+        <div class="dx-field">
           <label for="Input1">{{ t('address')}}</label>
           <div class="dx-field-value">
             <dx-text-box placeholder="Enter Adress" formControlName="address"></dx-text-box>
           </div>
         </div>
         <div class="add-new-mfr-details">
-          <div class="dx-field notes add-new-mfr-zip">
+          <div class="dx-field add-new-mfr-zip">
             <label for="Input1">{{ t('zip')}}</label>
             <div class="dx-field-value">
               <dx-text-box placeholder="Enter Zip code" formControlName="zip"></dx-text-box>
             </div>
           </div>
-          <div class="dx-field notes add-new-mfr-city">
+          <div class="dx-field add-new-mfr-city">
             <label for="Input1">{{ t('city')}}</label>
             <div class="dx-field-value">
               <dx-text-box placeholder="Enter City" formControlName="city"></dx-text-box>
