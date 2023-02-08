@@ -123,6 +123,7 @@
 .smooth-scroll {
   overflow-y: scroll;
   height: 618px;
+  padding-right: 10px;
 }
 
 ::ng-deep {
@@ -152,4 +153,20 @@
     font-weight: $font-weight-semi-bold;
     font-family: 'Open Sans';
   }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }
