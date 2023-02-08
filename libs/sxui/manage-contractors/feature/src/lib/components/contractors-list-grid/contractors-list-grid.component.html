@@ -1,8 +1,4 @@
-<div
-  class="fx-layout-row"
-  id="filter-wrapper"
-  *transloco="let t; read: 'manageContractors.contractorsListGrid'"
->
+<div class="fx-layout-row" id="filter-wrapper" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
   <div class="fx-flex-80 fx-layout-align-start">
     <div class="header">{{ t('manageContractors') }}</div>
     <div class="dropdown-wrapper">
@@ -64,7 +60,12 @@
           [(value)]="companiesListRef.selectedItemKeys"
           [(opened)]="isCompanyDropdownOpened"
         >
-          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false" [wrapperAttr]="{ class: 'dropdown-options-wrapper' }">
+          <dxo-drop-down-options
+            width="250"
+            [closeOnOutsideClick]="true"
+            [showTitle]="false"
+            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
+          >
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
                 stylingMode="outlined"
@@ -105,7 +106,12 @@
           [(value)]="statusListRef.selectedItemKeys"
           [(opened)]="isStatusDropdownOpened"
         >
-          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false" [wrapperAttr]="{ class: 'dropdown-options-wrapper' }">
+          <dxo-drop-down-options
+            width="250"
+            [closeOnOutsideClick]="true"
+            [showTitle]="false"
+            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
+          >
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
                 stylingMode="outlined"
@@ -146,7 +152,12 @@
           [(value)]="priceColumnsListRef.selectedItemKeys"
           [(opened)]="isPriceColumnDropdownOpened"
         >
-          <dxo-drop-down-options width="250" [closeOnOutsideClick]="true" [showTitle]="false" [wrapperAttr]="{ class: 'dropdown-options-wrapper' }">
+          <dxo-drop-down-options
+            width="250"
+            [closeOnOutsideClick]="true"
+            [showTitle]="false"
+            [wrapperAttr]="{ class: 'dropdown-options-wrapper' }"
+          >
             <dxi-toolbar-item toolbar="bottom" location="after">
               <dx-button
                 stylingMode="outlined"
@@ -209,7 +220,7 @@
               {{ t('relationshipDetails') }}
             </span>
           </div>
-          <div  class="fx-flex-15 fx-layout-align-end">
+          <div class="fx-flex-15 fx-layout-align-end">
             <a class="close-icon" (click)="isDrawerOpen = false"><img src="/assets/images/close.svg" /></a>
           </div>
         </div>
@@ -228,17 +239,29 @@
 <dx-popup
   [width]="575"
   [height]="400"
+  [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
   [dragEnabled]="false"
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
+  title="Assign Points of Contact"
   id="assign-popup"
   [visible]="isAssignPopupVisible$ | async"
   contentTemplate="popup-content"
   (onHiding)="onAssignPopUpClose()"
 >
-  <div *dxTemplate="let data of 'popup-content'"></div>
-</dx-popup>
+  <div *dxTemplate="let data of 'popup-content'">
+    <dx-scroll-view [height]="250" [width]="auto" direction="vertical">
+      <mep-sxui-assign-point-of-contact *ngIf="isAssignPopupVisible$ | async"></mep-sxui-assign-point-of-contact>
+    </dx-scroll-view>
+  </div>
+  <dxi-toolbar-item toolbar="bottom" location="after">
+    <button class="theme-button-secondary" id="btnCancelProject" (click)="onAssignPopUpClose()">Cancel</button>
+  </dxi-toolbar-item>
 
+  <dxi-toolbar-item toolbar="bottom" location="after">
+    <button class="theme-button-primary" id="btnCreateProject">Submit</button>
+  </dxi-toolbar-item>
+</dx-popup>
 
 <dx-popup
   [width]="575"
@@ -253,7 +276,6 @@
 >
   <div *dxTemplate="let data of 'popup-content'"></div>
 </dx-popup>
-
 
 <dx-popup
   [width]="575"

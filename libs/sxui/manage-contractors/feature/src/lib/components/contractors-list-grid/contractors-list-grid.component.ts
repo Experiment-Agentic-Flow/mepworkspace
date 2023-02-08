@@ -7,7 +7,7 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorList, EditPopupRequest, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
@@ -34,7 +34,6 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
   
-
   branchesList: DataSource;
   companiesList: DataSource;
   statusList: DataSource;
@@ -57,7 +56,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService,
     private manageContractorsFacade: ManageContractorsFacade,
     private cdref: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.filteredContractors = this.contractors;
@@ -66,6 +65,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     });
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
+    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
     this.branchesList = this.getDataSource(mockData.branchesListMockData);
     this.companiesList = this.getDataSource(mockData.companiesListMockData);
     this.statusList = this.getDataSource(this.getStatusArray());
@@ -74,9 +74,8 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
 
   ngAfterContentChecked() {
     this.cdref.detectChanges();
-    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
   }
-
+  
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing!.mode = 'cell';
@@ -108,7 +107,8 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
 
   onAssignPopUpClose() {
     const assignPopupRequest: AssignPopupRequest = {
-      flag: false
+      flag: false,
+      data: null
     };
     this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
