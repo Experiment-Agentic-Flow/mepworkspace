@@ -1,7 +1,7 @@
-# shared-estimating-content-provider-topaz-component-model
+# hcui-content-provider-item-library-model
 
 This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test shared-estimating-content-provider-topaz-component-model` to execute the unit tests.
+Run `nx test cui-content-provider-item-library-model` to execute the unit tests.
