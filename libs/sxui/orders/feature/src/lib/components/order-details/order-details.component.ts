@@ -39,6 +39,9 @@ export class OrderDetailsComponent implements OnInit {
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
   }
+  get sameAddressControl() {
+    return this.orderForm?.get('sameAddress');
+  }
   get contactEmailsControl() {
     return this.orderForm?.get('contactEmails');
   }
@@ -242,6 +245,7 @@ export class OrderDetailsComponent implements OnInit {
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
+      sameAddress: null
     });
 
     this.orderForm.valueChanges

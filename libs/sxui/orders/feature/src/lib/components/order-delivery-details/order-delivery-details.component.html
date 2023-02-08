@@ -5,8 +5,9 @@
         <div class="form-group">
           <label class="theme-input-label">{{t('country')}}</label>
             <dx-select-box
-              placeholder="{{t('countryPlaceholder')}}"
-              formControlName="country">
+              [placeholder]="t('countryPlaceholder')"
+              formControlName="country"
+              ngDefaultControl>
             </dx-select-box>
         </div>
 
@@ -51,8 +52,9 @@
               <div class="form-group">
                 <label class="theme-input-label">{{ t('state') }}</label>
                   <dx-select-box
-                    placeholder="{{t('statePlaceholder')}}"
-                    formControlName="state">
+                    [placeholder]="t('statePlaceholder')"
+                    formControlName="state"
+                    ngDefaultControl>
                   </dx-select-box>
               </div>
             </div>

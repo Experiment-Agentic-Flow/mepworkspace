@@ -183,38 +183,6 @@
 
         <div class="delivery-details fx-layout-column">
           <h3 class="margin-bottom-13" id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
-          <div class="margin-bottom-13">
-            <label
-              class="theme-input-label"
-              data-test-label="required-date"
-              [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
-            >
-              {{ t('requiredDate') }}
-            </label>
-            <dx-date-box
-              id="requiredDate"
-              type="date"
-              name="requiredByDate"
-              formControlName="requiredByDate"
-              placeholder="{{ t('datePlaceholder') }}"
-              [useMaskBehavior]="true"
-              displayFormat="{{ t('dateDisplayFormat') }}"
-              pickerType="calendar"
-              applyValueMode="useButtons"
-              cancelButtonText="{{ t('cancel') }}"
-              [showClearButton]="true"
-              [disabled]="isOrderReadonly"
-            >
-            </dx-date-box>
-
-            <label
-              *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
-              class="t-input-error-message"
-              data-test-error="required-date"
-            >
-              {{ t('requiredByDateWarning') }}
-            </label>
-          </div>
 
           <div class="margin-bottom-13">
             <label
@@ -284,7 +252,55 @@
     </mat-tab>
 
     <mat-tab label="{{t('deliveryDetailsTab')}}">
-      <h1>Hello</h1>
+      <div class="margin-bottom-13">
+        <label
+          class="theme-input-label"
+          data-test-label="required-date"
+          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+        >
+          {{ t('requiredDate') }}
+        </label>
+        <dx-date-box
+          id="requiredDate"
+          type="date"
+          name="requiredByDate"
+          formControlName="requiredByDate"
+          placeholder="{{ t('datePlaceholder') }}"
+          [useMaskBehavior]="true"
+          displayFormat="{{ t('dateDisplayFormat') }}"
+          pickerType="calendar"
+          applyValueMode="useButtons"
+          cancelButtonText="{{ t('cancel') }}"
+          [showClearButton]="true"
+          [disabled]="isOrderReadonly"
+        >
+        </dx-date-box>
+
+        <label
+          *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
+          class="t-input-error-message"
+          data-test-error="required-date"
+        >
+          {{ t('requiredByDateWarning') }}
+        </label>
+      </div>
+
+      <p class="title">{{t("billingAddress")}}</p>
+      <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
+
+      <div class="fx-layout-row">
+        <dx-check-box class="margin-right-10"
+          [attr.data-test-checkbox]="'same-address'"
+          id="same-address-checkbox"
+          name="sameAddress"
+          formControlName="sameAddress"
+          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+        ></dx-check-box>
+        <div id="same-address-text">{{ t('sameAddress') }}</div>
+      </div>
+
+      <p class="title">{{t("shippingAddress")}}</p>
+      <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
     </mat-tab>
   </mat-tab-group>
 </div>
