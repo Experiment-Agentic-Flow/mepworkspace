@@ -1,11 +1,8 @@
 ﻿import { Injectable } from '@angular/core';
+import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ImageUtil } from '@hcworkspace/shared/legacy/util';
-import { fabric } from 'fabric';
-import { Guid } from 'guid-typescript';
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
 import { LegendProcessor } from './legend.processor';
@@ -48,7 +45,7 @@ export class ExportProcessor {
     const imagePath = drawing.imagePath || drawing.pngPath;
     const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
 
-    const coords = img.calcCoords();
+    const coords = (img as any).calcACoords();
     const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
 
     const width = Math.ceil(maxX - minX);

@@ -3486,7 +3486,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         opacity: 0.65,
@@ -3568,7 +3568,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -3579,7 +3579,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       fabric.textureSize = 1000;
 
@@ -3681,7 +3681,7 @@ describe('CanvasManager', () => {
       expect(textureSpy).toHaveBeenCalledWith(5500);
     }));
 
-    it('should adjust the revised image matrix, to allow for the realignment of the original drawig, if the original drawing has a matrix with translations', fakeAsync(() => {
+    it('should adjust the revised image matrix, to allow for the realignment of the original drawing, if the original drawing has a matrix with translations', fakeAsync(() => {
       const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const drawingsConfig = <any>{
@@ -3772,7 +3772,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -3783,7 +3783,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       fabric.textureSize = 1000;
 
@@ -3825,7 +3825,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it('should call the confirmation dialog if the originalImage is undefind and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
+    it('should call the confirmation dialog if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3856,13 +3856,13 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         width: 100,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
@@ -3958,22 +3958,6 @@ describe('CanvasManager', () => {
         transformMatrix
       );
 
-      const originalImg = {
-        top: 75,
-        left: 150,
-        originX: 'center',
-        originY: 'center',
-        width: 100,
-        height: 1800,
-        opacity: 1,
-        name: 'original',
-      };
-      const revisedImg = {
-        ...originalImg,
-        width: 0,
-        opacity: 0.65,
-        name: 'revised',
-      };
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -4022,7 +4006,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -4033,7 +4017,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);

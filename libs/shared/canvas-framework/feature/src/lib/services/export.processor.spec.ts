@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
-import { CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
@@ -60,14 +60,14 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
           br: { x: 600, y: 400 },
           bl: { x: -40, y: 400 },
-        }) as any,
+        }),
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as fabric.Image;
+      } as any as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -146,14 +146,14 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
-        }) as any,
+        }),
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as fabric.Image;
+      } as any as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -238,14 +238,14 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as fabric.Image;
+      } as any as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -330,14 +330,14 @@ describe('ExportProcessor', () => {
       const backgroundImage = {
         left: 0,
         top: 0,
-        calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
           bl: { x: -40, y: 400 },
           br: { x: 600, y: 400 },
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
-      } as fabric.Image;
+      } as any as fabric.Image;
       const canvas = {
         add: () => {},
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
@@ -421,14 +421,7 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.exportCanvasToPdf(canvas);
 
       expect(result).toBe(mockPdf);
-      expect(mockPdf.addImage as any).toHaveBeenCalledWith(
-        dataUrl,
-        'JPEG',
-        0,
-        0,
-        132.29,
-        105.83
-      );
+      expect(mockPdf.addImage as any).toHaveBeenCalledWith(dataUrl, 'JPEG', 0, 0, 132.29, 105.83);
     });
   });
 });

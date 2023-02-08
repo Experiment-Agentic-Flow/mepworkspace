@@ -220,7 +220,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -244,7 +244,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -268,7 +268,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -292,7 +292,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -304,7 +304,7 @@ describe('Calculate', () => {
         scaleX: 1,
         scaleY: 1,
         angle: 0,
-      } as fabric.Image;
+      } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = Calculate.getCanvasCoordsFromPatternCoords(10, 10);
@@ -319,7 +319,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -343,7 +343,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -367,7 +367,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 50, y: 60 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -391,7 +391,7 @@ describe('Calculate', () => {
       spyOn(Calculate, 'determineTopLeft').and.returnValue({ x: 10, y: 20 });
 
       const backgroundImage = {
-        calcCoords: () => {
+        calcACoords: () => {
           return {};
         },
         left: 150,
@@ -403,7 +403,7 @@ describe('Calculate', () => {
         scaleX: 1,
         scaleY: 1,
         angle: 0,
-      } as fabric.Image;
+      } as any as fabric.Image;
       ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = Calculate.getPatternCoordsFromCanvasCoords(10, 10);
