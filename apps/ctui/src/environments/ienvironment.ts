@@ -1,6 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -71,4 +71,5 @@ export class IEnvironmentTest implements IEnvironment {
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using
 }

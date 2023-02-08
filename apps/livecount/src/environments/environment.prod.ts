@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -90,6 +90,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
