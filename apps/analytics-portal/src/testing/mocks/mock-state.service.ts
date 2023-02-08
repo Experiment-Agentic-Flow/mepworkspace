@@ -21,7 +21,6 @@ import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ConversationViewModel } from '../../../src/app/models/conversation-view-model';
 import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { CustomerModel } from '../../app/models/customer-model';
 import { CustomerRole } from '../../app/models/customer-role';
@@ -33,14 +32,11 @@ import { MockFactory } from '../mock-factory';
 export class MockStateService {
   public readonly accessToken$: Observable<string>;
   public readonly dataSharingAccepted$: Observable<boolean>;
-  public readonly conversations$: Observable<ConversationViewModel[]>;
   public readonly currentUser$: Observable<UserViewModel>;
   public readonly hasValidToken$: Observable<boolean>;
   public readonly hideHeaderFooterAndNav$: Observable<boolean>;
   public readonly idToken$: Observable<string>;
   public readonly isAuthenticated$: Observable<boolean>;
-  public readonly unreadConversationCount$: Observable<number>;
-  public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
   public readonly alerts$: Observable<AlertViewModel[]>;
   public refreshTimer: any;
@@ -54,14 +50,11 @@ export class MockStateService {
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
   private readonly subjectSelectedParentCustomer = new BehaviorSubject<CustomerModel>(null);
   private readonly subjectSelectedChildCustomer = new BehaviorSubject<CustomerModel>(null);
-  private readonly subjectConversations = new BehaviorSubject<ConversationViewModel[]>([]);
   private readonly subjectHasValidToken = new BehaviorSubject<boolean>(false);
   private readonly subjectHasChildren = new BehaviorSubject<boolean>(false);
   private readonly subjectHideHeaderFooterAndNav = new BehaviorSubject<boolean>(false);
   private readonly subjectIdToken = new BehaviorSubject<string>(null);
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
-  private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
-  private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
 
@@ -69,14 +62,11 @@ export class MockStateService {
   constructor() {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.dataSharingAccepted$ = this.subjectDataSharingAccepted.asObservable();
-    this.conversations$ = this.subjectConversations.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
     this.hasValidToken$ = this.subjectHasValidToken.asObservable();
     this.hideHeaderFooterAndNav$ = this.subjectHideHeaderFooterAndNav.asObservable();
     this.idToken$ = this.subjectIdToken.asObservable();
     this.isAuthenticated$ = this.subjectIsAuthenticated.asObservable();
-    this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
-    this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
     this.alerts$ = this.subjectAlerts.asObservable();
 
@@ -93,10 +83,6 @@ export class MockStateService {
 
   public get dataSharingAccepted(): boolean {
     return this.subjectDataSharingAccepted.getValue();
-  }
-
-  public get conversations(): ConversationViewModel[] {
-    return this.subjectConversations.getValue();
   }
 
   public get currentUser(): UserViewModel {
@@ -129,10 +115,6 @@ export class MockStateService {
 
   public get tokenTimeout(): moment.Moment {
     return this.subjectTokenTimeout.getValue();
-  }
-
-  public get unreadConversationCount(): number {
-    return this.subjectUnreadConversationCount.getValue();
   }
 
   public get effectiveRole(): string {
