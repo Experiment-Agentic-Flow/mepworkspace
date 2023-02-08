@@ -8,4 +8,4 @@ export const isJobImportDialogVisible = createSelector(getJobManagementState, (s
 
 export const isAddNewMfrDialogVisible = createSelector(getJobManagementState, (state) => state.adddNewMfrDialogFlag);
 
-
+export const isJobConfigDialogVisible = createSelector(getJobManagementState, (state) => state.jobConfigDialog);

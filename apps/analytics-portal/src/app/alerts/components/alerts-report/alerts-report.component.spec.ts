@@ -11,7 +11,7 @@ import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
-import { ReportsTabbedComponent } from '../../../reports/components/reports-tabbed/reports-tabbed.component';
+import { ReportsComponent } from '../../../reports/reports.component';
 import { ModalService } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
@@ -33,7 +33,7 @@ describe('AlertsReportComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },],
       imports: [HttpClientModule, RouterTestingModule.withRoutes([
-        {path: 'quotes', component: ReportsTabbedComponent}
+        {path: 'quotes', component: ReportsComponent}
       ])]
     })
     .compileComponents();
@@ -239,7 +239,7 @@ describe('AlertsReportComponent', () => {
         catalogKeys: ['b1', 'b2', 'b3']
       }
     ];
-    component.formatEmailRegionsAndCatalogs();
+    component.formatRegionsAndCatalogs();
     expect(component.catalogKeys.length).toEqual(6);
   });
 
@@ -263,7 +263,7 @@ describe('AlertsReportComponent', () => {
       {state: 'OH', counties: [1, 2]},
       {state: 'MI', counties:[3, 6, 5]}
     ];
-    component.formatEmailRegionsAndCatalogs();
+    component.formatRegionsAndCatalogs();
     expect(component.regionsAll.length).toEqual(1);
     expect(component.regions.length).toEqual(3);
   });
@@ -288,7 +288,7 @@ describe('AlertsReportComponent', () => {
       {state: 'OH', counties: [1, 2]},
       {state: 'MI', counties:[4, 3, 6, 5]}
     ];
-    component.formatEmailRegionsAndCatalogs();
+    component.formatRegionsAndCatalogs();
     expect(component.regionsAll.length).toEqual(2);
   });
 

@@ -28,14 +28,11 @@
 
           <div *ngIf="mfrSelected && uploadedFile.length > 0">
               <div class="file-info" *ngFor="let file of uploadedFile; let i = index">
-                  <div class='d-flex'>
-                      <div class="d-flex file-info-name">
-                          <div><i class="fa fa-check-circle"></i></div>
-                          <div>{{file.name}}</div>
-                      </div>
-                      <div class="file-info-icon" (click)="onRemoveFile()"><i class="fa fa-times" aria-hidden="true"></i>
-                      </div>
-                  </div>
+                <div class='d-flex'>
+                    <div class="file-info-icon-success"><i class="fa fa-check-circle"></i></div>
+                    <div class="d-flex file-info-name"><div class="file-info-name1">{{file.name}}</div></div>
+                    <div class="file-info-icon" (click)="onRemoveFile()"><i class="fa fa-times" aria-hidden="true"></i></div>
+                </div>
               </div>
           </div>
 
@@ -67,7 +64,7 @@
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'txt' || this.fileType ==='tsv')" class="row-column-txt">
               <div class="form-group row-column-txt-rowNumber">
                 <div class="form-group">
-                  <label>Enter Starting point of Row*</label>
+                  <label>{{ t('rowNumber')}}*</label>
                   <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
                 </div>
               </div>
@@ -165,8 +162,8 @@
 
           <!-- Footer -->
           <div class="upload-container-btns">
-              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-tertiary">{{t('cancel')}}</button>
-              <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">Add New Manufacturer</button>
+              <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-outline-dark">{{t('cancel')}}</button>
+              <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">{{t('createMfr')}}</button>
               <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
                 {{t('uploadJob')}}
               </button>
