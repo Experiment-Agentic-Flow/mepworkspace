@@ -113,13 +113,6 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
 
-  onUploadPopUpClose() {
-    const uploadPopupRequest: UploadPopupRequest = {
-      flag: false
-    };
-    this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
-  }
-
   getDataSource(data: any) {
     return new DataSource({
       store: new ArrayStore({
