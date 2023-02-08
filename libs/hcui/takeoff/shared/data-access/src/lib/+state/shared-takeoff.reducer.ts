@@ -2,7 +2,6 @@ import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { createReducer, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
-  cancelTakeoff,
   contentSelected,
   measureTypeSelected,
   takeoffCountCleared,
@@ -10,6 +9,8 @@ import {
   takeoffDetailsLoaded,
   takeoffLengthCleared,
   takeoffLengthUpdated,
+  takeoffPanelCancelled,
+  takeoffPanelClosed,
 } from './shared-takeoff.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
@@ -39,7 +40,7 @@ export const sharedTakeoffReducer = createReducer(
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
     isLoaded: true,
   })),
-  on(cancelTakeoff, (state) => ({
+  on(takeoffPanelCancelled, takeoffPanelClosed, (state) => ({
     ...state,
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
-import { Action, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
@@ -12,8 +12,6 @@ export class SharedTakeoffFacade {
   readonly activeTakeoff$: Observable<ActiveTakeoff>;
   readonly takeoffStarted$: Observable<ActiveTakeoff>;
   readonly isTakeoffLoaded$: Observable<boolean>;
-  readonly commitTakeoff$: Observable<Action>;
-  readonly cancelTakeoff$: Observable<Action>;
   readonly takeoffCancelled$: Observable<void>;
 
   // Shared Events
@@ -30,10 +28,7 @@ export class SharedTakeoffFacade {
 
     this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
 
-    this.commitTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.commitTakeoff));
-    this.cancelTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.cancelTakeoff));
-
-    this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelClicked));
+    this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelled));
   }
 
   cancelTakeoff() {

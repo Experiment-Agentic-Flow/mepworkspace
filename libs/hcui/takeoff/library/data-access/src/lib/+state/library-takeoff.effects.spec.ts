@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { contentSelected, takeoffDetailsLoaded } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 
@@ -10,7 +11,7 @@ describe('LibraryTakeoffEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    const mockStateService = { };
+    const mockStateService = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -25,4 +26,32 @@ describe('LibraryTakeoffEffects', () => {
     const subject = TestBed.inject(LibraryTakeoffEffects);
     expect(subject).toBeTruthy();
   });
+
+  // describe('loadDetails$', () => {
+  //   it('should call the provider getContentDetails() method and dispatch takeoffDetailsLoaded() action', () => {
+  //     const takeoff = { catalog: 'test-catalog', itemId: 'item-id-1' };
+  //     const provider = {
+  //       contentSearchConfig: { providerKey: 'test-catalog' },
+  //       getContentDetails: (): any => {},
+  //     };
+  //     const itemDetails = {
+  //       catalog: 'cat',
+  //       catalogNumber: 'cat-no',
+  //       itemDescription: 'desc',
+  //       itemId: 'item-id',
+  //       itemType: 'item-type',
+  //       manufacturerName: 'manu',
+  //     };
+  //     const getContentDetailsSpy = spyOn(provider, 'getContentDetails').and.returnValue(itemDetails);
+
+  //     actions$.next(contentSelected(takeoff));
+  //     const effect = TestBed.inject(LibraryTakeoffEffects);
+
+  //     const emits = [];
+  //     effect.loadDetails$.subscribe((action) => emits.push(action));
+  //     expect(emits[0]).toEqual(takeoffDetailsLoaded({ takeoff: <any>itemDetails }));
+
+  //     expect(getContentDetailsSpy).toHaveBeenCalled();
+  //   });
+  // });
 });

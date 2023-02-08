@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
-import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
@@ -30,41 +30,38 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   takeoffPanelForm: FormGroup;
 
-  constructor(
-    formBuilder: FormBuilder,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
-    private sharedTakeoffPanelFacade: TakeoffPanelFacade
-  ) {
+  constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
   ngOnInit(): void {
     this.toggleVisibilityOnOpenChange();
 
-    this.sharedTakeoffFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.formGroupRef.onSubmit({} as Event);
     });
 
-    this.sharedTakeoffFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showBusy = false;
-      this.isOpen = false;
+    this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.handlePanelClosed();
     });
   }
 
   onPanelCloseClicked() {
-    this.sharedTakeoffFacade.cancelTakeoff();
-    this.showBusy = false;
-    this.isOpen = false;
+    this.handlePanelClosed();
   }
 
   onCancelButtonClicked() {
-    this.sharedTakeoffFacade.cancelTakeoff();
+    this.handlePanelClosed();
+  }
+
+  private handlePanelClosed() {
+    this.takeoffPanelFacade.takeoffPanelCancelled();
     this.showBusy = false;
     this.isOpen = false;
   }
 
   private toggleVisibilityOnOpenChange() {
-    this.sharedTakeoffPanelFacade.isTakeoffPanelOpen$
+    this.takeoffPanelFacade.isTakeoffPanelOpen$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((isOpen) => {
         this.isOpen = isOpen;
@@ -76,6 +73,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.takeoffPanelFacade.takeoffPanelClosed();
     this.unsubscribe$.next();
   }
 }
