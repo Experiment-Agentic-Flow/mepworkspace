@@ -218,11 +218,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 if (formula) {
                   value = formula.name;
                 }
-              } else if (logic.dataEntryInfo.fieldName === FieldPath.nameof<Item>('keyQuantityType')) {
-                const keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.id === value);
-                if (keyQuantityType) {
-                  value = keyQuantityType.name;
-                }
               } else if (logic.dataEntryInfo.dataType === DataType.Boolean) {
                 if (!this.isEstimateItem && logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox) {
                   if (value) {
@@ -362,11 +357,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           if (entry.fieldName === nameof<Item>("keyQuantityType")) {
             value = "";
             if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
-              let keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
-              if(!keyQuantityType){
-                keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.name === this.itemRow.item.keyQuantityType);
-              }
-              
+              const keyQuantityType = this.itemRow.collections.keyQuantityTypes.find(f => f.id === this.itemRow.item.keyQuantityType);
               if (keyQuantityType) {
                 value = keyQuantityType.name;
               } 
