@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import {
-  AnnotationGroup,
   DrawingCompareConfig,
   ImageConfig,
   ImageName,
@@ -8,10 +7,9 @@ import {
   OriginalImageConfig,
   RevisedImageConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import ActiveCanvas from '../+state/active-canvas';
-import { fabric } from 'fabric';
-import cloneDeep from 'lodash/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import cloneDeep from 'lodash/cloneDeep';
+import ActiveCanvas from '../+state/active-canvas';
 
 @Injectable({
   providedIn: 'root',
@@ -46,7 +44,7 @@ export class DrawingCompareProcessor {
   }
 
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
-    const image = new fabric.Image();
+    const image = new fabric.Image(imageConfig.url);
 
     image.setOptions(imageConfig.options);
 
