@@ -32,10 +32,6 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
     this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.activeTakeoff = activeTakeoff;
     });
-
-    takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.activeTakeoff = undefined;
-    });
   }
 
   ngOnDestroy() {

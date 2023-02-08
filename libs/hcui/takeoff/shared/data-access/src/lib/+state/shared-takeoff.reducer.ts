@@ -10,7 +10,6 @@ import {
   takeoffDetailsLoaded,
   takeoffLengthCleared,
   takeoffLengthUpdated,
-  takeoffPanelClosed,
 } from './shared-takeoff.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
@@ -40,7 +39,7 @@ export const sharedTakeoffReducer = createReducer(
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
     isLoaded: true,
   })),
-  on(takeoffPanelClosed, cancelTakeoff, (state) => ({
+  on(cancelTakeoff, (state) => ({
     ...state,
     activeTakeoff: undefined,
     isTakeoffQuantityReadOnly: false,
