@@ -5,14 +5,19 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
-  AssembliesTakeoffComponent, CustomItemsOverviewComponent,
+  AssembliesTakeoffComponent,
+  CustomItemsOverviewComponent,
   FavoritesTakeoffComponent,
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
-  TakeoffAuditTrailComponent, TakeoffCommittedEventArgs, TakeoffSearchComponent
+  TakeoffAuditTrailComponent,
+  TakeoffCommittedEventArgs,
+  TakeoffSearchComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { MockComponent } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 
@@ -35,6 +40,11 @@ describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
+  const stateServiceStub: StateService = <any>{
+    selectedDrawing$: EMPTY,
+    featureDevRefactorTakeoff$: of(false),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -45,8 +55,9 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(TakeoffSearchComponent),
         MockComponent(FavoritesTakeoffComponent),
         MockComponent(CustomItemsOverviewComponent),
-        MockComponent(HvacTakeoffComponent)
+        MockComponent(HvacTakeoffComponent),
       ],
+      providers: [{ provide: StateService, useValue: stateServiceStub }],
     }).compileComponents();
   });
 
@@ -510,7 +521,7 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should set duplicate top position on audit trail grid', () => {
-      expect(takeoffAuditTrailComponent.duplicatePanelTopPosition).toEqual('40px');
+      expect(takeoffAuditTrailComponent.panelTopPosition).toEqual('39px');
     });
 
     it('should set has graphical takeoff on audit trail grid', () => {

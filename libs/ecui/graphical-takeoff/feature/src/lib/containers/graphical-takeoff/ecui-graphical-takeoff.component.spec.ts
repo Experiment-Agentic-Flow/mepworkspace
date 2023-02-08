@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
-import { StateService } from '../../application-services/state.service';
-import { NEVER, of } from 'rxjs';
-import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { MultiWindowService } from 'ngx-multi-window';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MultiWindowService } from 'ngx-multi-window';
+import { NEVER, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
+import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -40,7 +40,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     'Number'
   );
 
-  const drawingsCanvasBaseComponent = {
+  const mainGraphicalTakeoffComponent = {
     isAnnotationPropertiesOpen$() {
       return of(false);
     },
@@ -75,7 +75,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
       saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
       clearSelectedAnnotationGroup: () => {},
-      deleteAnnotationGroupById:(id: string) => {}
+      deleteAnnotationGroupById: (id: string) => {},
     });
 
     const unitRepositoryStub = <any>{
@@ -91,7 +91,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         EcuiGraphicalTakeoffComponent,
-        MockComponent(DrawingsCanvasBaseComponent),
+        MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(EcuiTakeoffCalculatorComponent),
         MockDirective(SpinnerDirective),
         MockComponent(BsSimpleModalComponent),
@@ -112,7 +112,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
     component = fixture.componentInstance;
-    // component.canvasBase = drawingsCanvasBaseComponent as any;
     fixture.detectChanges();
   });
 

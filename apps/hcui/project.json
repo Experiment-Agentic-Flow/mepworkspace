@@ -1,4 +1,5 @@
 {
+  "name": "hcui",
   "sourceRoot": "apps/hcui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -33,6 +34,11 @@
           {
             "glob": "**/*",
             "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.*",
+            "input": "node_modules/pdfjs-dist/build/",
             "output": "/assets"
           },
           {
@@ -396,7 +402,7 @@
           "includePaths": ["apps/hcui/src/styles"]
         }
       },
-      "outputs": ["testreports/hcui"]
+      "outputs": ["{workspaceRoot}/testreports/hcui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

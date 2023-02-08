@@ -1,4 +1,5 @@
 {
+  "name": "elementselector",
   "projectType": "application",
   "generators": {
     "@nrwl/workspace:component": {
@@ -85,7 +86,7 @@
           "index": "apps/elementselector/src/index/dev/index.html",
           "optimization": true,
           "outputHashing": "all",
-          "sourceMap": false,
+          "sourceMap": true,
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,
@@ -269,7 +270,7 @@
         "assets": [],
         "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": ["testreports/elementselector"]
+      "outputs": ["{workspaceRoot}/testreports/elementselector"]
     }
   },
   "tags": []

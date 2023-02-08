@@ -77,6 +77,7 @@ export const environment: IEnvironment = {
     detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
+    showBreadcrumbs: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -96,7 +97,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'https://cloud.api.trimble.com/topaz/distributor-relationship',
+  distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',

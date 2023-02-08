@@ -192,9 +192,7 @@ import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
 import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
-import { KeyQuantityType } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype';
-import { KeyQuantityTypeDto } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype';
-import { KeyQuantityTypeService } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service';
+import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -626,6 +624,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
+      this.viewInfoLoader,
       this.modalAdapters,
       this.itemService,
       this.costTypeService,

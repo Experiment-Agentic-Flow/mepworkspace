@@ -425,6 +425,8 @@ export class RepriceCostLibraryItem {
 
     let costTypeCodes: string[] = [];
     let result: { costTypeCode: string; costItem: CostDto; };
+    let isClWithNoCostCenter = !estimateItemCostCenterId && costLibrary?.costCenters.length <= 0;
+
     const estimateItemCostType = estimateItem.costItemsByCode[estimateItemCostTypeCode];
     if (isCostCenterValid) {
       //// To fetch only the required cost center types
@@ -435,28 +437,28 @@ export class RepriceCostLibraryItem {
         .map(([costTypeCode]) => costTypeCode);
     }
     const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).firstOrDefault(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
-    let costCenterAvailble: CostCenterDto;
+    let costCenterAvailable: CostCenterDto;
     if (costCenterId) 
-      costCenterAvailble = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
+      costCenterAvailable = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
 
-    if (costCenterId && !costCenterAvailble) {
+    if (costCenterId && !costCenterAvailable) {
       this.isItemCostCenterDeleted = true;
     }
 
-    if (costTypeCodes.length > 0 || Object.keys(item.costs).length === 0 || costCenterAvailble) {
+    if (costTypeCodes.length > 0 || Object.keys(item.costs).length === 0 || costCenterAvailable) {
       //// To fetch only the required cost type
       const costTypeCodeToUpdate = costTypeCodes.firstOrDefault(
         (costTypeCode) => costTypeCode.split('@')[0] === estimateItemCostTypeCode
       );
 
-      if (costCenterAvailble) 
-        estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailble.name;
+      if (costCenterAvailable) 
+        estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailable.name;
 
       const costTypeToUpdate = item.costs[estimateItemCostTypeCode];
       if (costTypeToUpdate && costTypeToUpdate.costTypeId) {
         ////update existing cost type
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[estimateItemCostTypeCode] };
-      } else if ((estimateItemCostType && costCenterAvailble) || (costTypeToUpdate && costTypeToUpdate?.costTypeId.trim().length === 0)) {
+      } else if ((estimateItemCostType && (costCenterAvailable || isClWithNoCostCenter)) || (costTypeToUpdate && costTypeToUpdate?.costTypeId.trim().length === 0)) {
         //// Add new cost Type
         this.addCostType(estimateItemCostType?.costTypeId, costLibrary?.costCenters);
         result = { costTypeCode: estimateItemCostTypeCode, costItem: item.costs[costTypeCodeToUpdate] };

@@ -1,9 +1,9 @@
 using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using TechTalk.SpecFlow;
@@ -13,7 +13,6 @@ using Xunit.Abstractions;
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace analyticsPortal_e2e.Steps
 {
-  [ExcludeFromCodeCoverage]
   [Binding]
   public sealed class VisitEachPageSteps                
   {
@@ -26,30 +25,32 @@ namespace analyticsPortal_e2e.Steps
     string testRole;
     string nextPage;
     List<bool> pageLoaded;
+    private WaitHelper _waitHelper;
 
     public VisitEachPageSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _uICommonPage = new UICommonPage(_webDriverManager);
-      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _dataHelper = new DataHelper(output);
+      _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _output = output;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       pageLoaded = new List<bool>();
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"the user '(.*)' has logged in")]
     public void GivenLoggedInAsUser(string role) 
     {
       _webDriverManager.SwitchWebDriver(role);
+      _output.WriteLine("--testRole= " + testRole);
     }
 
     [When(@"User lands on the default page")]
     public void WhenLandsOnTheDefaultPage() 
     {
       nextPage = "Default";
-      _uICommonPage.MenuBtnClickableWait();
       _modusNavHelper.WaitForDefaultPageLoaded(testRole);
       string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(defaultpage));
@@ -68,7 +69,7 @@ namespace analyticsPortal_e2e.Steps
     {
       nextPage = next;
       string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");    // read setting for 'next' page for specified 'testRole'  
-      Thread.Sleep(1000);
+      _waitHelper.PowerNap("large");
       _modusNavHelper.NavigateToPage(targetPage);
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage));
     }

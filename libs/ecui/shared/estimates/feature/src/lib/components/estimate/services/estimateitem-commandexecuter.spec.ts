@@ -19,6 +19,8 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { RepriceCostLibraryItem } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceCostLibraryItem';
+import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
 
 describe('EstimateItemCommandExecuter', () => {
   let subject: EstimateItemCommandExecuter;
@@ -31,6 +33,7 @@ describe('EstimateItemCommandExecuter', () => {
   let itemService: CostLibraryItemService;
   let costLibrariesFacadestub : CostLibrariesFacade;
   let ctSvc : CosttypeService;
+  let viewInfoLoader: ViewInfoLoader;
 
   const costLibraryItemServiceStub = <any>{
     uploadImage(formData: FormData) { },
@@ -56,17 +59,31 @@ describe('EstimateItemCommandExecuter', () => {
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       });
     },
-    saveUserSettings: (value: any) => { }
+    saveUserSettings: (value: any) => { },
+    updateUserSettings: () => { }
   };
 
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys(key) {
+      return of();
+    },
+
+    setSettingByKeys(value, key) {},
+
+    getSettings() {
+      return of({});
+    },
+  };
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibraryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceMockStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ]
     }).compileComponents();
   });
@@ -87,8 +104,9 @@ describe('EstimateItemCommandExecuter', () => {
     ctSvc = TestBed.inject(CosttypeService);
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
     stateServiceStub = TestBed.inject(StateService);
+    viewInfoLoader = new ViewInfoLoader(translation, TestBed.inject(UserAppSettingManager), stateServiceStub);
 
-    subject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    subject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, viewInfoLoader, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
   });
 
   it("should create", () => {
@@ -136,7 +154,7 @@ describe('EstimateItemCommandExecuter', () => {
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     adapter = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    let newSubject = new EstimateItemCommandExecuter(viewState, undoRedoStack, snackbarService, translation, viewInfoLoader, adapter, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
@@ -261,7 +279,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it('should set User AppData', () => {
-    const spy = spyOn(stateServiceStub, 'saveUserSettings');
+    const spy = spyOn(viewInfoLoader, 'saveRepriceEstimateItemsSelections');
     subject.setUserAppData(['test']);
     expect(spy).toHaveBeenCalled();
 
@@ -272,12 +290,14 @@ describe('EstimateItemCommandExecuter', () => {
   it('should get User AppData', () => {
     const spy = spyOnProperty(stateServiceStub, 'userSettings$').and.returnValue(
       of({
-        value: {
           addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-          settings: { dontAskClipboardFF: false, Views: {} },
+          settings: {
+            dontAskClipboardFF: false,
+            Views: {
+              repriceEstimateItemsSelections: ["id"]
+            }
+          },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
-          repriceEstimateItemsSelections: []
-        }
       })
     );
     const data = { repriceMode: RepriceMode.RepiceCLItemsFromEstimateItems, selectedFields: ["test"] }

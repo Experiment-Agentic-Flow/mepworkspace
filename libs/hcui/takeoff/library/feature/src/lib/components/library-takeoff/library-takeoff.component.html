@@ -1,0 +1,15 @@
+<div class="px-0" id="librarySearchAndTakeoffContainer">
+  <mep-content-search
+    id="libraryTakeoffSearch"
+    data-test="library-search"
+    [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
+  ></mep-content-search>
+
+  <mep-libary-takeoff-panel
+    [panelHeight]="panelHeight"
+    [panelTopPosition]="panelTopPosition"
+    (takeoffCancelled)="onCancelClicked()"
+  >
+  </mep-libary-takeoff-panel>
+</div>

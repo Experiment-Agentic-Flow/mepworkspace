@@ -17,7 +17,16 @@ export class DistributorManagementService {
   private distributorManagementURI: string;
 
   constructor(@Inject(DistributorManagementConfig) env: DistributorManagementConfig, private httpClient: HttpClient) {
-    this.distributorManagementURI = env.distributorManagementURI;
+    this.distributorManagementURI = env.distributorManagementURI + '/v3';
+  }
+
+  getDistributors(pageNumber = 1, pageSize = 100): Observable<Paginated<MyDistributor>> {
+    const queryParams: string[] = [];
+    queryParams.push(`pageNumber=${pageNumber}`);
+    queryParams.push(`pageSize=${pageSize}`);
+
+    const url = `${this.distributorManagementURI}/relationships?${queryParams.join('&')}`;
+    return this.httpClient.get<Paginated<MyDistributor>>(url);
   }
 
   getMyDistributors(): Observable<MyDistributor[]> {

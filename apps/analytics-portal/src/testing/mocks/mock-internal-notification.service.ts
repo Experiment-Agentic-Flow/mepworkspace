@@ -9,6 +9,7 @@ export class MockInternalNotificationService {
   constructor() {}
 
   public sendRequestPremium(pageName: string): Observable<string> {
+    this.showRequestPremiumSuccess();
     return of('');
   }
 

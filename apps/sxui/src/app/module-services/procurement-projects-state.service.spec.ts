@@ -240,7 +240,7 @@ describe('Service: ProjectsSharedStateService', () => {
             supplierId: 'supplier-id-1',
             supplierName: 'supplier-name-1',
             unitPrice: 10,
-            uom: 1,
+            uomQuantity: 1,
             isDigital: false,
             costCode: 'cost-code-1'
           },

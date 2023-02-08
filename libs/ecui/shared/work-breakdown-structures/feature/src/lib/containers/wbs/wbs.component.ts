@@ -32,9 +32,7 @@ import { FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChan
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
-import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { WbsItemRowComponent } from "../../components/wbs-item-row/wbs-item-row.component";
 
@@ -533,6 +531,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[0];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          if(this.keyQuantityTypes) {
+            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
+          } 
           wbsRow.levelNumber = 1;
           result.push(wbsRow);
           this.allWbsRows.push(wbsRow);
@@ -542,6 +543,11 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
 
     return result;
+  }
+
+  getKeyQuantityTypeName(keyQuantityType: string) {
+    let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt=>kqt.id === keyQuantityType);
+    return assignedKeyQuantityType ? assignedKeyQuantityType.name : '';
   }
 
   formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
@@ -556,6 +562,9 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[parentWbs.levelNumber];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          if(this.keyQuantityTypes) {
+            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
+          } 
           wbsRow.levelNumber = parentWbs.levelNumber + 1;
           wbsRow.editingWbsRowParent = parentWbs;
           parentWbs.children.push(wbsRow);

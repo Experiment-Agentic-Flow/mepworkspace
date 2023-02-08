@@ -33,7 +33,7 @@
   "tee": "Tee",
   "pipe": "Pipe",
   "duct": "Duct",
-  "duct Round": "Round Duct",
+  "duct round": "Round Duct",
   "type": "Type",
   "incomingDiameterES": "Incoming",
   "outgoingDiameterES": "Outgoing",

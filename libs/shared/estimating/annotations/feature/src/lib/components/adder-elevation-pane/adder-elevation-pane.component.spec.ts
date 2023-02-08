@@ -15,7 +15,7 @@ describe('AdderElevationPaneComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
+        TranslocoLocaleModule.forRoot(),
         FormsModule,
         ReactiveFormsModule,
         DxTooltipModule,

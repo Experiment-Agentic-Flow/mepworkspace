@@ -1,4 +1,5 @@
 {
+  "name": "ecui-shared-formulas-feature",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/formulas/feature/src",
   "prefix": "twineworkspace",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/ecui/shared/formulas/feature/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/formulas/feature/karma.conf.js"
       },
-      "outputs": ["testreports/ecui-shared-formulas-feature"]
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-formulas-feature"]
     }
   },
   "generators": {
