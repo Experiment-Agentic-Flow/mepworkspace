@@ -42,7 +42,7 @@ describe('SearchFilterTreeComponent', () => {
       component.dataSource
         .store()
         .load()
-        .then((rows) => items.push(...rows));
+        .then((rows) => items.push(...(rows as FilterCategory[])));
 
       expect(component.dataSource.store().key()).toEqual('id');
       expect(items).toEqual(filters);
