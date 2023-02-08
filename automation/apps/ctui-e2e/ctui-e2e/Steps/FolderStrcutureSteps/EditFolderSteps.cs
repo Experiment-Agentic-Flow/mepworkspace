@@ -1,12 +1,11 @@
 using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.Pages.Assemblies;
 using MEP.automation.core;
 using System;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e
 {
-    [Binding]
+  [Binding]
     public class EditFolderSteps
     {
       private WebDriverManager _webDriverManager;
@@ -53,6 +52,7 @@ namespace ctui_e2e
       public void ThenTheEditedFolderIsNotPresentInTheFoldersStructure()
       {
         _assembliesHelper.FolderIsNotPresent(folderNameEdited, 0);
-      }
+        _assembliesHelper.DeleteFolder();
+    }
   }
 }

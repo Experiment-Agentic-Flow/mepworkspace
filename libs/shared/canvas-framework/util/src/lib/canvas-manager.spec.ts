@@ -55,7 +55,7 @@ import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
-import Connection, { ObjectConnection } from './core/connection';
+import Connection, { ConnectedObject, ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
@@ -1565,7 +1565,7 @@ describe('CanvasManager', () => {
       ];
 
       canvasManager.connectObject(annotation, connections);
-      expect(connection.connect).toHaveBeenCalledWith(annotation, connections);
+      expect(connection.connect).toHaveBeenCalledWith(annotation as Partial<ConnectedObject>, connections);
     });
   });
 

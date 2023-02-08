@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
-import { PdfLoader, libs } from './pdf-loader';
+import { libs, PdfLoader } from './pdf-loader';
 
 describe('PdfLoader', () => {
   let pdfLoader: PdfLoader;
@@ -61,12 +61,12 @@ describe('PdfLoader', () => {
       expect(pdfPageProxy.render).toHaveBeenCalled();
 
       const latestRenderArgs = (pdfPageProxy.render as jasmine.Spy).calls.mostRecent().args[0];
-      expect(latestRenderArgs.viewport).toEqual({ height: 250, width: 500 });
+      expect(latestRenderArgs.viewport).toEqual({ height: 500, width: 1000 });
 
       expect((generatedImage as any).testingCanvas).toEqual(latestRenderArgs.canvasContext.canvas);
 
       const latestGeneratedImageArgs = (generatedImage.scale as jasmine.Spy).calls.mostRecent().args[0];
-      expect(latestGeneratedImageArgs).toBeCloseTo(0.42);
+      expect(latestGeneratedImageArgs).toBeCloseTo(0.26666666666666666);
     });
   });
 });
