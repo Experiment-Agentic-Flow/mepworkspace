@@ -179,7 +179,11 @@ export default class ActiveCanvas {
     opacity: number = 1
   ) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    this.applyImageOptions(image, transformMatrix, angle, color, opacity);
+    this.applyImageOptions(image, transformMatrix, angle, opacity);
+    
+    if (color){
+      this.applyColorToImage(image, color);
+    }
   }
 
   static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
@@ -191,7 +195,6 @@ export default class ActiveCanvas {
     image: fabric.Image,
     transformMatrix: TransformMatrix,
     angle: number,
-    color: string = null,
     opacity: number = 1
   ) {
     const imageOptions = {
@@ -216,11 +219,6 @@ export default class ActiveCanvas {
     }
 
     image.setOptions(imageOptions);
-
-    if (color) {
-      //set image texture size before applying a filter
-      this.applyColorToImage(image, color);
-    }
   }
 
   static removeImageColorFilters(image: fabric.Image) {
@@ -249,7 +247,9 @@ export default class ActiveCanvas {
     });
   }
 
-  //Sets the texture size calulated from the largest image passed in array of images
+  /**
+   * Sets the texture size calculated from the largest image passed in array of images
+   */
   static setCanvasTextureSize(images: fabric.Image[]) {
     let maxTextureSize = fabric.textureSize;
 
