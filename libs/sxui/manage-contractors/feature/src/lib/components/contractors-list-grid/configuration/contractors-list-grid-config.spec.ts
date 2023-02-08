@@ -14,10 +14,7 @@ describe('ContractorsListGridConfig', () => {
         columns: [{ dataField: 'contractorName' }, { dataField: 'user' }, { dataField: 'companyAddress' }],
       },
       relationship: {
-        columns: [{ dataField: 'status' }, { dataField: 'statusDate' }, { dataField: 'priceColumn' }],
-      },
-      actionHeader: {
-        columns: [{ dataField: 'actions' }],
+        columns: [{ dataField: 'status' }, { dataField: 'statusDate' }, { dataField: 'priceColumn' }, { dataField: 'actions' }],
       },
     });
     TestBed.configureTestingModule({
@@ -34,8 +31,7 @@ describe('ContractorsListGridConfig', () => {
     const dataFields = [
       ['branch', 'address'],
       ['contractorName', 'user', 'companyAddress'],
-      ['status', 'statusDate', 'priceColumn'],
-      ['actions'],
+      ['status', 'statusDate', 'priceColumn', 'actions'],
     ];
 
     const config = TestBed.inject(ContractorsListGridConfig);

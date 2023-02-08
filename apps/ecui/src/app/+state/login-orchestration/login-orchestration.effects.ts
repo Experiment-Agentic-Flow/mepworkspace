@@ -90,16 +90,16 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), loadScales()])
     )
   );
 
-  // loadSettings$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
-  //     map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
-  //   )
-  // );
+  loadSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
+      map(() => new RequestLoadUserSettings())
+    )
+  );
 
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
