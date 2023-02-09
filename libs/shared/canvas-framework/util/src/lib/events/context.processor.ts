@@ -219,7 +219,7 @@ export class ContextProcessor {
     return (
       !contextInfo.activeRun &&
       !contextInfo.isLinkToEstimatingStep &&
-      AnnotationObjectInfo.supportSplit(selectedObject, group, objects)
+      this.annotationObjectInfo.supportSplit(selectedObject, group, objects)
     );
   }
 
@@ -230,7 +230,7 @@ export class ContextProcessor {
       !contextInfo.activeRun &&
       !contextInfo.isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      AnnotationObjectInfo.supportMerge(group)
+      this.annotationObjectInfo.supportMerge(group)
     );
   }
 

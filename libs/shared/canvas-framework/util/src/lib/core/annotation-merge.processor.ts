@@ -70,11 +70,11 @@ export class AnnotationMergeProcessor {
       return false;
     }
 
-    if (!AnnotationObjectInfo.supportMerge(startGroup)) {
+    if (!this.annotationObjectInfo.supportMerge(startGroup)) {
       return false;
     }
 
-    return AnnotationObjectInfo.supportMerge(endGroup);
+    return this.annotationObjectInfo.supportMerge(endGroup);
   }
 
   private areGroupTypesCompatible(startGroupType: CANVAS_OBJECT_GROUP_TYPE, endGroupType: CANVAS_OBJECT_GROUP_TYPE) {
