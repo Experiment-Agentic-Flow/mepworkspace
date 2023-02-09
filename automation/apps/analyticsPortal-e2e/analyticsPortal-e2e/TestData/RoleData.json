@@ -13,7 +13,13 @@
     "Manufacturer": {
       "DefaultPage": "HomeMFG",
       "SecondPage": "ReportsMFG",
-      "ThirdPage": "Alerts",
+      "ThirdPage": "AlertsMFG",
+      "HelpPage": "HelpMFG"
+    },
+    "ManufacturerBasic": {
+      "DefaultPage": "ReportsMFG",
+      "SecondPage": "HomeMFGbasic",
+      "ThirdPage": "AlertsMFGbasic",
       "HelpPage": "HelpMFG"
     }
   }
