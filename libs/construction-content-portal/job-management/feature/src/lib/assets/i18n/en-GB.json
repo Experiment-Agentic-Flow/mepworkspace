@@ -49,13 +49,21 @@
     "country": "Country",
     "parentMfr": "Parent Manufacturer",
     "cancel": "Cancel",
-    "submit": "Submit for Approval"
+    "submit": "Submit for Approval",
+    "enterName": "Enter name",
+    "enterUrl": "Enter url",
+    "enterUcc": "Enter ucc",
+    "enterAddress": "Enter address",
+    "enterCity": "Enter city",
+    "enterState": "Enter state / province",
+    "selectCountry": "Select country",
+    "enterPostal": "Enter postal code",
+    "selectMfr": "Select parent manufacturer"
   },
   "jobConfiguration": {
     "jobConfiguration": "Job Configuration",
     "jobConfigurationPreview": "Job Configuration Preview",
     "importedFile": "Imported File Header",
-    "mappedTo": "Mapped To",
     "businessRule": "Business Rule",
     "notes": "Notes",
     "mapStatus": "Map Status",
@@ -66,6 +74,7 @@
     "mappedTo": "Add Mapped To",
     "sourceFile": "Source File",
     "userInput": "User Input",
-    "suggested": "Suggested Map"
+    "suggested": "Suggested Map",
+    "dateFormat": "MM/DD/YYYY"
   }
 }

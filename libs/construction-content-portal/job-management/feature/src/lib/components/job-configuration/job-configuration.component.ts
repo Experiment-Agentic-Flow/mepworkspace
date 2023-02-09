@@ -21,11 +21,13 @@ export class JobConfigurationComponent implements OnInit {
   ngOnInit(): void {
     this.importedFileHeaders = importedFileHeaders;
     mockData.forEach(el=> {
-      if(el.mapStatus === "User Input") {
-        this.userInputCount++;
-      }
-      if(el.mapStatus === "Suggested Map") {
-        this.suggestedMapCount++;
+      switch(el.mapStatus) {
+        case 'User Input':
+          this.userInputCount++;
+          break;
+        case 'Suggested Map':
+          this.suggestedMapCount++;
+          break;
       }
     })
   }
