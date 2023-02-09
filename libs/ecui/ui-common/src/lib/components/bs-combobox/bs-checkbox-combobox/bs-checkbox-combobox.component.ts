@@ -188,7 +188,6 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
     checkBoxClicked(key: string) {
         if (this.checkedItemIds && !this.selectAllItem) {
-            console.log('!selectAllItem', this.checkedItemIds)
             const index = this.checkedItemIds.indexOf(key);
             if (index < 0)
                 this.checkedItemIds.push(key);

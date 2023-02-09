@@ -16,7 +16,6 @@ export class LabEqUserRateColumnRowComponent {
       this.allUserRateColumnRows = value;
       this.allUserRateColumns = value.map(i=> i.userRateColumn);
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
-      console.log('allColumns1',  this.allColumns);
     }
   }
 
@@ -24,7 +23,6 @@ export class LabEqUserRateColumnRowComponent {
     if (value) {
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumnRows];
-      console.log('allColumns2',  this.allColumns);
     }
   }
 
@@ -32,7 +30,7 @@ export class LabEqUserRateColumnRowComponent {
     if (value) {
       this.userRateColumnRow = value;
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].name ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
-      this.selectedRateColumn = this.allColumns.find(i=> i.name === value.userRateColumn.applyTo);
+      this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
   }
@@ -136,7 +134,7 @@ export class LabEqUserRateColumnRowComponent {
     const column = this.allColumns.find((x) => x.id === key);
     if (column.id !== this.selectedRateColumn || column.name !== this.selectedRateColumn) {
       this.selectedRateColumn = column.name;
-      this.userRateColumnRow.userRateColumn.applyTo = column.name;
+      this.userRateColumnRow.userRateColumn.applyTo = column.id;
       if (this.rowUpdated)
         this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("applyTo") });
     }
