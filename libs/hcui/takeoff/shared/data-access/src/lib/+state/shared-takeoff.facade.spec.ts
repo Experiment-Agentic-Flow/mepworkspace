@@ -62,7 +62,7 @@ describe('SharedTakeoffFacade', () => {
       expect(emits[0]).toEqual(activeTakeoff);
     });
 
-    it('should not emit when there is no currently active takeoff', () => {
+    it('should emit when there is no currently active takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, null);
 
@@ -70,7 +70,7 @@ describe('SharedTakeoffFacade', () => {
       const emits = [];
       subject.activeTakeoff$.subscribe((takeoff) => emits.push(takeoff));
 
-      expect(emits.length).toEqual(0);
+      expect(emits[0]).toEqual(null);
     });
   });
 

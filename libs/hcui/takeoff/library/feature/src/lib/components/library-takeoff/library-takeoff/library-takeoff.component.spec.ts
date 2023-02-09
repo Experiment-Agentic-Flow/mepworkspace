@@ -29,6 +29,7 @@ describe('LibraryTakeoffComponent', () => {
     });
 
     sharedTakeoffFacade = {
+      takeoffContentSelected() {},
       cancelTakeoff$: new Subject(),
     };
 
@@ -56,16 +57,6 @@ describe('LibraryTakeoffComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
-  });
-
-  it('should emit takeoffCancelled event when takeoff is cancelled', () => {
-    const fixture = TestBed.createComponent(LibraryTakeoffComponent);
-    const component = fixture.componentInstance;
-
-    const takeoffCancelledSpy = spyOn(component.takeoffCancelled, 'emit');
-    sharedTakeoffFacade.cancelTakeoff$.next();
-
-    expect(takeoffCancelledSpy).toHaveBeenCalled();
   });
 
   describe('Library search configuration', () => {

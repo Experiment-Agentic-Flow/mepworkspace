@@ -1,17 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { contentSelected, takeoffDetailsLoaded } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
+  let mockStateService;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    const mockStateService = {};
+    mockStateService = {
+      contentProviders$: [],
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -27,31 +30,43 @@ describe('LibraryTakeoffEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  // describe('loadDetails$', () => {
-  //   it('should call the provider getContentDetails() method and dispatch takeoffDetailsLoaded() action', () => {
-  //     const takeoff = { catalog: 'test-catalog', itemId: 'item-id-1' };
-  //     const provider = {
-  //       contentSearchConfig: { providerKey: 'test-catalog' },
-  //       getContentDetails: (): any => {},
-  //     };
-  //     const itemDetails = {
-  //       catalog: 'cat',
-  //       catalogNumber: 'cat-no',
-  //       itemDescription: 'desc',
-  //       itemId: 'item-id',
-  //       itemType: 'item-type',
-  //       manufacturerName: 'manu',
-  //     };
-  //     const getContentDetailsSpy = spyOn(provider, 'getContentDetails').and.returnValue(itemDetails);
+  describe('loadDetails$', () => {
+    it('should call the provider getContentDetails() method and dispatch takeoffDetailsLoaded() action', () => {
+      const takeoff = { catalog: 'test-catalog', itemId: 'item-id-1' };
+      const provider = {
+        contentSearchConfig: { providerKey: 'test-catalog' },
+        getContentDetails: (): any => {},
+      };
+      const itemDetails = {
+        catalog: 'test-catalog',
+        catalogNumber: 'cat-no',
+        itemDescription: 'desc',
+        itemId: 'item-id-1',
+        itemType: 'item-type',
+        manufacturerName: 'manu',
+      };
+      const getContentDetailsSpy = spyOn(provider, 'getContentDetails').and.returnValue(of(itemDetails));
 
-  //     actions$.next(contentSelected(takeoff));
-  //     const effect = TestBed.inject(LibraryTakeoffEffects);
+      mockStateService.contentProviders$ = of([provider]);
+      actions$.next(contentSelected(takeoff));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
 
-  //     const emits = [];
-  //     effect.loadDetails$.subscribe((action) => emits.push(action));
-  //     expect(emits[0]).toEqual(takeoffDetailsLoaded({ takeoff: <any>itemDetails }));
+      const emits = [];
+      effect.loadDetails$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(
+        takeoffDetailsLoaded({
+          takeoff: <any>{
+            catalog: 'test-catalog',
+            catalogNumber: 'cat-no',
+            description: 'desc',
+            itemId: 'item-id-1',
+            itemType: 'item-type',
+            manufacturer: 'manu',
+          },
+        })
+      );
 
-  //     expect(getContentDetailsSpy).toHaveBeenCalled();
-  //   });
-  // });
+      expect(getContentDetailsSpy).toHaveBeenCalled();
+    });
+  });
 });

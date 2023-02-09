@@ -1,6 +1,5 @@
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  cancelTakeoff,
   contentSelected,
   measureTypeSelected,
   takeoffCountCleared,
@@ -8,7 +7,8 @@ import {
   takeoffDetailsLoaded,
   takeoffLengthCleared,
   takeoffLengthUpdated,
-  takeoffPanelClosed
+  takeoffPanelCancelled,
+  takeoffPanelClosed,
 } from './shared-takeoff.actions';
 import { initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 
@@ -73,13 +73,13 @@ describe('SharedTakeoffReducer', () => {
     });
   });
 
-  describe('cancelTakeoff', () => {
+  describe('takeoffPanelCancelled', () => {
     it('should set isTakeoffPanelOpen to false and clear active takeoff and set takeoff quantity read only to false', () => {
       state.isTakeoffPanelOpen = true;
       state.isTakeoffQuantityReadOnly = true;
       state.activeTakeoff = <any>{ id: '1234' };
 
-      const result = sharedTakeoffReducer(state, cancelTakeoff());
+      const result = sharedTakeoffReducer(state, takeoffPanelCancelled());
 
       expect(result.isTakeoffPanelOpen).toEqual(false);
       expect(result.isTakeoffQuantityReadOnly).toEqual(false);
