@@ -1,13 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { map, switchMap, take } from 'rxjs/operators';
-import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
+import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { Observable } from 'rxjs';
+import { map, switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
+import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 @Injectable({
   providedIn: 'root',
 })
@@ -98,7 +98,7 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItemViewModel, assemblyComponentSummary) {
+  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItem, assemblyComponentSummary) {
     if (!itemDetails) {
       throw new Error('item details not found');
     }
@@ -112,8 +112,8 @@ export class AssemblyLibrarySearchService {
     mappedData.calculationType = 'Count';
     mappedData.quantity = assemblyComponentSummary.quantity;
     mappedData.frequency = assemblyComponentSummary.frequency;
-    mappedData.catalogNumber = itemDetails.usCatalogueNumber;
-    mappedData.productName = itemDetails.longDescription;
+    mappedData.catalogNumber = itemDetails.catalogNumber;
+    mappedData.productName = itemDetails.itemDescription;
     mappedData.componentGroup = itemDetails.componentGroup;
     mappedData.productClass = itemDetails.itemType;
     mappedData.productType = itemDetails.productType;
@@ -123,7 +123,7 @@ export class AssemblyLibrarySearchService {
 
     mappedData.pricing = <any>{
       provider: 'traser',
-      list: Number(itemDetails.netPrice),
+      list: Number(itemDetails.unitPrice),
       uom: itemDetails.pricePerUnit,
       uomQuantity: Number(itemDetails.priceQuantity),
       currency: itemDetails.currency,
@@ -131,7 +131,7 @@ export class AssemblyLibrarySearchService {
 
     mappedData.labor = <any>{
       provider: 'accubid',
-      value: Number(itemDetails.trimbleLabor),
+      value: Number(itemDetails.laborHours),
       uom: itemDetails.laborUnit,
       uomQuantity: Number(itemDetails.laborQuantity),
     };
