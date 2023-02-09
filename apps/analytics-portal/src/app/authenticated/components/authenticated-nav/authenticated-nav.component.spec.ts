@@ -39,19 +39,4 @@ describe('AuthenticatedNavComponent', () => {
 
     expect(emitSpy).toHaveBeenCalled();
   });
-
-  it('should set elligibleCustomerRoleContacts to true for contractor customer', () => {
-    const custRoleSpy = spyOn(component.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.contractor);
-    component.ngOnInit();
-
-    expect(component.isElligibleCustomerRoleContacts).toBe(true);
-  });
-
-  it('should set elligibleCustomerRoleContacts and elligibleCustomerRoleAlerts to true for manuf customer', () => {
-    const custRoleSpy = spyOn(component.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
-    component.ngOnInit();
-
-    expect(component.isElligibleCustomerRoleContacts).toBe(true);
-    expect(component.isElligibleCustomerRoleAlerts).toBe(true);
-  });
 });

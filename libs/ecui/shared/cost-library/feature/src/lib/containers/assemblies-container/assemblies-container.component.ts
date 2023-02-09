@@ -4,7 +4,7 @@ import {
   Assembly,
   LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { DataType, FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -190,7 +190,8 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     if (key === MoreKeys.Duplicate) {
       const assembly = this.assemblies.firstOrDefault(a => a.id === assemblyId);
       const duplicateAssembly = AssemblyDto.clone(assembly);
-      duplicateAssembly.description = this.getDuplicateAssemblyDescription(duplicateAssembly.description);
+      duplicateAssembly.description = FieldUtils.getCopyOfName(duplicateAssembly.description, this.assemblies.map(e => e.description), 
+        AssemblyDto.constraints.description.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
       this.assembly = new AssemblyDto();
       this.assembly = duplicateAssembly;
 
@@ -253,34 +254,5 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
       this.assemblyDeleteConfirmModal.init(data);
       this.assemblyDeleteConfirmModal.show();
     }
-  }
-
-  getDuplicateAssemblyDescription(duplicateAssemblyDescription: string): string {
-    let description =
-      duplicateAssemblyDescription.indexOf('Copy') === -1
-        ? 'Copy of ' + duplicateAssemblyDescription
-        : duplicateAssemblyDescription;
-    if (description.indexOf('Copy') > -1) {
-      let number = 1;
-      let isAssemblyAlreadyAvailable = this.assemblies.findIndex(assembly => assembly.description === description);
-      if (isAssemblyAlreadyAvailable > -1) {
-        description = description.replace('Copy of', 'Copy ' + number.toString() + ' of');
-        const descArray = description.split(' ');
-
-        if (description.indexOf('Copy of') === -1) number = +descArray[1];
-        while (number) {
-          isAssemblyAlreadyAvailable = this.assemblies.findIndex(assembly => assembly.description === description);
-          if (isAssemblyAlreadyAvailable > -1) {
-            number++;
-          } else {
-            break;
-          }
-          descArray[1] = FormatParse.getFormattedNumberText(number, '');
-          description = descArray.join(' ');
-        }
-      }
-    }
-
-    return description;
   }
 }

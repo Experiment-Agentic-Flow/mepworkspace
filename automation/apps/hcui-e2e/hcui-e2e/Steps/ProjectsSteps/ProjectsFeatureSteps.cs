@@ -1,7 +1,6 @@
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
-using OpenQA.Selenium;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -9,11 +8,12 @@ using Xunit;
 namespace hcui_e2e.Steps.ProjectsSteps
 {
   [Binding]
-  public sealed class ProjectsFeatureSteps
+  public class ProjectsFeatureSteps
   {
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private EstimatesPage _estimatesPage;
+
     public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelCreateProjectName = "CancelCreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
@@ -24,6 +24,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelDeleteProjectName = "CancelDeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     int NoOfProjectsBeforeDeletion,NoOfProjectsAfterDeletion;
+
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage)
     {
       _projectHelper = projectHelper;
