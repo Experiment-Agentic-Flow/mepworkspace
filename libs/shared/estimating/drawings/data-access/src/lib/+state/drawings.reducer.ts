@@ -660,10 +660,10 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.DeleteDrawingOverlaySuccess: {
-      const drawingsList = state.drawingOverlayList.filter((overlay) => overlay.id !== action.drawingOverlayId);
+      const drawingOverlaysList = state.drawingOverlayList.filter((overlay) => overlay.id !== action.drawingOverlayId);
       state = {
         ...state,
-        drawingOverlayList: drawingsList,
+        drawingOverlayList: drawingOverlaysList,
       };
       break;
     }

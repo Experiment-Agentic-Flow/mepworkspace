@@ -109,7 +109,8 @@ import {
   GetDrawingOverlaysSuccess,
   GetDrawingOverlaysError,
   DeleteDrawingOverlay,
-  DeleteDrawingOverlayError
+  DeleteDrawingOverlayError,
+  DeleteDrawingOverlaySuccess
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -672,7 +673,7 @@ export class DrawingsEffects implements OnInitEffects {
         return this.drawingService.deleteDrawingOverlay(action.drawingOverlayId).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-            return new DeleteDrawingSuccess(action.drawingOverlayId)}),
+            return new DeleteDrawingOverlaySuccess(action.drawingOverlayId)}),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
             return of(new DeleteDrawingOverlayError(err));
