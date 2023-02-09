@@ -30,7 +30,7 @@
         </div>
 
         <div class="order-details-content-container  fx-layout-column">
-          <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-13">
+          <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-10">
             <div  class="fx-flex-15">
               <label class="theme-input-label">{{ t('projectName') }}</label>
               <div class="order-field-value">{{ order.projectName }}</div>
@@ -102,18 +102,18 @@
             </div>
           </div>
 
-          <div class=" fx-layout-row fx-layout-align-space-between-center margin-bottom-13">
-            <div  class="fx-flex-24">
+          <div class="fx-layout-row fx-layout-align-space-between-center margin-bottom-8">
+            <div class="fx-flex-15">
               <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
               <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
             </div>
 
-            <div fxFlex="28">
+            <div class="fx-flex-18">
               <label class="theme-input-label">{{ t('account') }}</label>
               <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
             </div>
 
-            <div  class="fx-flex-19" #vendorCode>
+            <div class="fx-flex-19" #vendorCode>
               <label
                 class="theme-input-label"
                 [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
@@ -139,10 +139,12 @@
                 {{ t('orderItems.requiredWarning') }}
               </label>
             </div>
+
+            <div class="fx-flex-19"></div>
           </div>
           <div fxLayout="row" fxLayoutAlign="space-between center">
 
-            <div fxFlex="100">
+            <div fxFlex="100" class="margin-bottom-15">
               <label class="theme-input-label">{{ t('supplier') }}</label>
               <div class="order-field-value">{{ order.supplierName }}</div>
             </div>
@@ -150,7 +152,7 @@
           </div>
 
           <div *ngIf="!order.isDigital">
-            <div class="fx-layout-row">
+            <div class="fx-layout-row margin-bottom-13">
               <dx-check-box class="margin-right-10"
                 [attr.data-test-checkbox]="'email-order-to-supplier'"
                 id="email-order-to-supplier-checkbox"
@@ -262,59 +264,65 @@
       </ng-template>
 
       <div class="smooth-scroll">
-        <div class="margin-top-15 fx-flex-50 ">
-          <label
-            class="theme-input-label"
-            data-test-label="required-date"
-            [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
-          >
-            {{ t('requiredDate') }}
-          </label>
-          <dx-date-box
-            id="requiredDate"
-            type="date"
-            name="requiredByDate"
-            formControlName="requiredByDate"
-            placeholder="{{ t('datePlaceholder') }}"
-            [useMaskBehavior]="true"
-            displayFormat="{{ t('dateDisplayFormat') }}"
-            pickerType="calendar"
-            applyValueMode="useButtons"
-            cancelButtonText="{{ t('cancel') }}"
-            [showClearButton]="true"
-            [disabled]="isOrderReadonly"
-          >
-          </dx-date-box>
+        <div class="order-details margin-top-22">
+          <div class="delivery-details-header-container">
+            <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
+              <div class="margin-top-15 fx-flex-50 ">
+                <label
+                  class="theme-input-label"
+                  data-test-label="required-date"
+                  [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+                >
+                  {{ t('requiredDate') }}
+                </label>
 
-          <label
-            *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
-            class="t-input-error-message"
-            data-test-error="required-date"
-          >
-            {{ t('requiredByDateWarning') }}
-          </label>
+                <dx-date-box
+                  id="requiredDate"
+                  type="date"
+                  name="requiredByDate"
+                  formControlName="requiredByDate"
+                  placeholder="{{ t('datePlaceholder') }}"
+                  [useMaskBehavior]="true"
+                  displayFormat="{{ t('dateDisplayFormat') }}"
+                  pickerType="calendar"
+                  applyValueMode="useButtons"
+                  cancelButtonText="{{ t('cancel') }}"
+                  [showClearButton]="true"
+                  [disabled]="isOrderReadonly"
+                >
+                </dx-date-box>
+
+                <label
+                  *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
+                  class="t-input-error-message"
+                  data-test-error="required-date"
+                >
+                  {{ t('requiredByDateWarning') }}
+                </label>
+              </div>
+
+              <div class="margin-top-15">
+                <p class="order-field-value margin-bottom-10">{{t("billingAddress")}}</p>
+                <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
+              </div>
+
+              <p class="order-field-value margin-bottom-13">{{t("shippingAddress")}}</p>
+
+            <div class="fx-layout-row margin-bottom-10">
+              <dx-check-box class="margin-right-10"
+                [attr.data-test-checkbox]="'same-address'"
+                id="same-address-checkbox"
+                name="sameAddress"
+                formControlName="sameAddress"
+                [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+              ></dx-check-box>
+
+              <div class="theme-input-label">{{ t('sameAddress') }}</div>
+            </div>
+
+            <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
+          </div>
         </div>
-
-        <div class="margin-top-15">
-          <p class="order-field-value margin-bottom-10">{{t("billingAddress")}}</p>
-          <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
-        </div>
-
-        <p class="order-field-value margin-bottom-13">{{t("shippingAddress")}}</p>
-
-        <div class="fx-layout-row margin-bottom-10">
-          <dx-check-box class="margin-right-10"
-            [attr.data-test-checkbox]="'same-address'"
-            id="same-address-checkbox"
-            name="sameAddress"
-            formControlName="sameAddress"
-            [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
-          ></dx-check-box>
-
-          <div class="theme-input-label">{{ t('sameAddress') }}</div>
-        </div>
-
-        <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
       </div>
     </mat-tab>
   </mat-tab-group>
