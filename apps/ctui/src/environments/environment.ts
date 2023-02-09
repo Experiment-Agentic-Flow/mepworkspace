@@ -26,8 +26,11 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   regionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',

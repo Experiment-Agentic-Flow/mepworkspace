@@ -77,8 +77,8 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(takeUntil(this.unsubscribe$), skip(1))
       .subscribe((matrix: any) => {
-        let returnedMatrix = matrix;
-        if (matrix && Object.keys(matrix).length === 0) {
+        let returnedMatrix = {...matrix};
+        if (returnedMatrix && Object.keys(returnedMatrix).length === 0) {
           returnedMatrix = null;
         }
 

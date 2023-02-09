@@ -5,9 +5,33 @@ import { Route, RouterModule } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxTreeListModule, DxTemplateModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  DxTooltipModule,
+  DxTreeListModule,
+  DxTemplateModule,
+  DxButtonModule,
+  DxPopoverModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxDateBoxModule
+} from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+
 import { JobManagementSummaryGridComponent } from './components/job-management-summary-grid/job-management-summary-grid.component';
+import { JobImportComponent } from './components/job-import/job-import.component';
+import { DndDirective } from './directives/dnd.directive';
+import { AddNewManufacturerComponent } from './components/add-new-manufacturer/add-new-manufacturer.component';
+import { JobConfigurationComponent } from './components/job-configuration/job-configuration.component';
+import { JobConfigurationGridComponent } from './components/job-configuration-grid/job-configuration-grid.component';
+import { MappedToCellTemplateComponent } from './components/job-configuration-grid/templates/mapped-to-cell-template.component';
+import { ImportedHeaderCellTemplateComponent } from './components/job-configuration-grid/templates/imported-header-cell-template.component';
+import { NotesCellTemplateComponent } from './components/job-configuration-grid/templates/notes-cell-template.component';
+import { ApprovalStatusCellTemplateComponent } from './components/job-configuration-grid/templates/approval-status-cell-template.component';
+import { MapStatusCellTemplateComponent } from './components/job-configuration-grid/templates/map-status-cell-template.component';
+import { BusinessRulesCellTemplateComponent } from './components/job-configuration-grid/templates/business-rules-cell-template.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -28,8 +52,29 @@ export const jobManagementFeatureRoutes: Route[] = [
     NgSelectModule,
     DxTreeListModule,
     DxTemplateModule,
+    DxButtonModule,
+    DxPopupModule,
+    DxPopoverModule,
+    DxScrollViewModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    SharedUserInterfaceMepGridModule,
+    DxDateBoxModule
   ],
-  declarations: [JobManagementSummaryGridComponent],
+  declarations: [
+    JobManagementSummaryGridComponent,
+    JobImportComponent,
+    DndDirective,
+    AddNewManufacturerComponent,
+    JobConfigurationComponent,
+    JobConfigurationGridComponent,
+    MappedToCellTemplateComponent,
+    ImportedHeaderCellTemplateComponent,
+    NotesCellTemplateComponent,
+    ApprovalStatusCellTemplateComponent,
+    MapStatusCellTemplateComponent,
+    BusinessRulesCellTemplateComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

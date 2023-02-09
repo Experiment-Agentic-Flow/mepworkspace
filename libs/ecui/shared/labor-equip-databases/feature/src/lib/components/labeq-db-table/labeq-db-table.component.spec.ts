@@ -12,7 +12,7 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
 import { LabEqDbDto, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
+import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
 import { EventEmitter } from '@angular/core';
 
 describe('LabEqDbTableComponent', () => {
@@ -708,5 +708,14 @@ describe('LabEqDbTableComponent', () => {
     
         component.disableTableCreateButton(false);
         expect(component.disableCreateButton).toBe(false);
+    });
+
+    it("the table size should be saved in user settings on component destroy",()=>{
+        component.table.isResizable = true;
+        component.table.containerDivHeight = "290px";
+        const userAppSettings  = TestBed.inject(UserAppSettingManager);
+        const spy = spyOn(userAppSettings,'setSettingByKeys');
+        component.ngOnDestroy();
+        expect(spy).toHaveBeenCalled();
     })
 });

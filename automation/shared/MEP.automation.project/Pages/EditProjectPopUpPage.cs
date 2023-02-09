@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using MEP.automation.core;
 using OpenQA.Selenium;
 
@@ -12,6 +10,7 @@ namespace MEP.automation.project.Pages
     {
     }
 
+    #region By Elements
     // *********************************                   By Elements                   *****************************************************
     private By _byAccountId = By.Id("accountProjectId");
     private By _byAddress = By.Id("projectAddress");
@@ -30,11 +29,10 @@ namespace MEP.automation.project.Pages
     private By _bySaveButton = By.Id("btnCreateProject");
     private By _byDateClear = By.CssSelector("[class='dx-icon dx-icon-clear']");
     private By _byTextInput = By.CssSelector("[class='dx-texteditor-input']");
-        
-    
-    // *********************************         IReadOnlyCollection<IWebElement         *****************************************************
-    private IReadOnlyCollection<IWebElement> _inviteEmail => WebDriver.FindElements(_byInviteEmail);
 
+    #endregion
+        
+    #region Methods
 
     // *********************************                   Methods                       *****************************************************
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
@@ -60,6 +58,7 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Clear(_byDescription);
       ActionsHelper.SendKeys(_byDescription, description);
     }
+
     public void EditEndDate(string endDate)
     {
       ActionsHelper.Click(_byEndDateClear);
@@ -106,7 +105,7 @@ namespace MEP.automation.project.Pages
 
     public string ReturnAddress(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byAddress, attributeValue);
 
-    public int ReturnCountOfEmailAddress() => ActionsHelper.ReturnCount(_inviteEmail, _byInviteEmail);
+    public int ReturnCountOfEmailAddress() => ActionsHelper.ReturnCount(_byInviteEmail);
 
     public string ReturnDescription(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDescription, attributeValue);
 
@@ -116,7 +115,7 @@ namespace MEP.automation.project.Pages
 
     public string ReturnInternalProjectId(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byInternalProjectId, attributeValue);
 
-    public string ReturnInviteEmail() => ActionsHelper.ReturnText(_inviteEmail.ElementAt(0), _byInviteEmail);
+    public string ReturnInviteEmail() => ActionsHelper.ReturnText(_byInviteEmail, index: 0);
 
     public string ReturnName(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byName, attributeValue);
 
@@ -130,12 +129,12 @@ namespace MEP.automation.project.Pages
 
     public void WaitUntilNameExists() => WaitHelper.WaitUntilElementExists(_byName);
 
-    public void WaitUntilNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byName);
-
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
     
     public void WaitUntilSaveButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);    
 
-    public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);  
+    public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);
+
+    #endregion
   }
 }

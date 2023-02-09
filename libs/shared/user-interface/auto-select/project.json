@@ -1,4 +1,5 @@
 {
+  "name": "shared-user-interface-auto-select",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/auto-select/src",
   "prefix": "mep",
@@ -16,7 +17,7 @@
         "tsConfig": "libs/shared/user-interface/auto-select/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/auto-select/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-interface-auto-select"]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-auto-select"]
     }
   },
   "tags": ["scope:shared", "type:ui"]

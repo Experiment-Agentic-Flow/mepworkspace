@@ -1,4 +1,3 @@
-import { compileComponentFromMetadata } from '@angular/compiler';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -6,9 +5,9 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -23,7 +22,6 @@ import { StateService } from '@hcworkspace/takeoff/graphical/feature';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { ta } from 'date-fns/locale';
 import { CompareDrawingsBaseComponent } from 'libs/shared/estimating/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -89,7 +87,7 @@ describe('GraphicalTakeoffComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
-        MockComponent(DrawingsCanvasBaseComponent),
+        MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(CompareDrawingsBaseComponent),
         MockComponent(TakeoffToolbarComponent),
         MockComponent(TakeoffBottomPanelComponent),
@@ -234,8 +232,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     const mockEventData = { annotationGroup: {} as AnnotationGroup, countedCount: 3, countedLength: 5 };
     const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(DrawingsCanvasBaseComponent))
-      .injector.get(DrawingsCanvasBaseComponent);
+      .query(By.directive(MainGraphicalTakeoffComponent))
+      .injector.get(MainGraphicalTakeoffComponent);
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
 
     expect(updateLineItemAnnotationGroupSpy).toHaveBeenCalledWith(
@@ -523,19 +521,19 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should delete takeoff when related canvas deleted', () => {
-      const drawingsCanvasBaseComponent = fixture.debugElement
-        .query(By.directive(DrawingsCanvasBaseComponent))
-        .injector.get(DrawingsCanvasBaseComponent);
-      drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description' });
+      const mainGraphicalTakeoffComponent = fixture.debugElement
+        .query(By.directive(MainGraphicalTakeoffComponent))
+        .injector.get(MainGraphicalTakeoffComponent);
+      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description' });
 
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
     it('should not delete takeoff when canvas with null item id been deleted', () => {
-      const drawingsCanvasBaseComponent = fixture.debugElement
-        .query(By.directive(DrawingsCanvasBaseComponent))
-        .injector.get(DrawingsCanvasBaseComponent);
-      drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({});
+      const mainGraphicalTakeoffComponent = fixture.debugElement
+        .query(By.directive(MainGraphicalTakeoffComponent))
+        .injector.get(MainGraphicalTakeoffComponent);
+      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({});
 
       expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
     });
@@ -550,10 +548,10 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const drawingsCanvasBaseComponent = fixture.debugElement
-        .query(By.directive(DrawingsCanvasBaseComponent))
-        .injector.get(DrawingsCanvasBaseComponent);
-      drawingsCanvasBaseComponent.canvasAnnotationsDeleted.emit({
+      const mainGraphicalTakeoffComponent = fixture.debugElement
+        .query(By.directive(MainGraphicalTakeoffComponent))
+        .injector.get(MainGraphicalTakeoffComponent);
+      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({
         itemId: '1',
         itemDescription: 'Item Description',
         takeoffIdsToDelete: ['1', '2'],
@@ -874,7 +872,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('onScaleChanged', () => {
     let graphicalTakeoffFacade: GraphicalTakeoffFacade;
-    let drawingCanvasBaseComponent: DrawingsCanvasBaseComponent;
+    let drawingCanvasBaseComponent: MainGraphicalTakeoffComponent;
     beforeEach(() => {
       graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       spyOn(graphicalTakeoffFacade, 'updateScale');
@@ -882,8 +880,8 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
       drawingCanvasBaseComponent = fixture.debugElement
-        .query(By.directive(DrawingsCanvasBaseComponent))
-        .injector.get(DrawingsCanvasBaseComponent);
+        .query(By.directive(MainGraphicalTakeoffComponent))
+        .injector.get(MainGraphicalTakeoffComponent);
     });
 
     it('should update estimate line items when canvas scale change', () => {
@@ -1152,8 +1150,8 @@ describe('GraphicalTakeoffComponent', () => {
         tick(0);
 
         const drawingCanvasBaseComponent = fixture.debugElement
-          .query(By.directive(DrawingsCanvasBaseComponent))
-          .injector.get(DrawingsCanvasBaseComponent);
+          .query(By.directive(MainGraphicalTakeoffComponent))
+          .injector.get(MainGraphicalTakeoffComponent);
         drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
@@ -1185,8 +1183,8 @@ describe('GraphicalTakeoffComponent', () => {
         tick(0);
 
         const drawingCanvasBaseComponent = fixture.debugElement
-          .query(By.directive(DrawingsCanvasBaseComponent))
-          .injector.get(DrawingsCanvasBaseComponent);
+          .query(By.directive(MainGraphicalTakeoffComponent))
+          .injector.get(MainGraphicalTakeoffComponent);
         drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).not.toHaveBeenCalled();
@@ -1412,21 +1410,21 @@ describe('GraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         const drawingCanvasBaseComponent = fixture.debugElement
-          .query(By.directive(DrawingsCanvasBaseComponent))
-          .injector.get(DrawingsCanvasBaseComponent);
+          .query(By.directive(MainGraphicalTakeoffComponent))
+          .injector.get(MainGraphicalTakeoffComponent);
         expect(drawingCanvasBaseComponent.selectedItemId).toEqual('1');
       }));
     });
 
     describe('Canvas cancel run', () => {
-      let canvasPanel: DrawingsCanvasBaseComponent;
+      let canvasPanel: MainGraphicalTakeoffComponent;
       beforeEach(() => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
         canvasPanel = fixture.debugElement
-          .query(By.directive(DrawingsCanvasBaseComponent))
-          .injector.get(DrawingsCanvasBaseComponent);
+          .query(By.directive(MainGraphicalTakeoffComponent))
+          .injector.get(MainGraphicalTakeoffComponent);
       });
 
       it('should close the takeoff panel on canvas cancel', fakeAsync(() => {
@@ -1499,10 +1497,10 @@ describe('GraphicalTakeoffComponent', () => {
         takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(false);
         fixture.detectChanges();
 
-        const drawingsCanvasBaseComponent = fixture.debugElement
-          .query(By.directive(DrawingsCanvasBaseComponent))
-          .injector.get(DrawingsCanvasBaseComponent);
-        expect(drawingsCanvasBaseComponent.selectedItemId).toBeUndefined();
+        const mainGraphicalTakeoffComponent = fixture.debugElement
+          .query(By.directive(MainGraphicalTakeoffComponent))
+          .injector.get(MainGraphicalTakeoffComponent);
+        expect(mainGraphicalTakeoffComponent.selectedItemId).toBeUndefined();
       }));
     });
   });
@@ -1782,8 +1780,8 @@ describe('GraphicalTakeoffComponent', () => {
       idsToDelete: ['123', '789'],
     };
     const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(DrawingsCanvasBaseComponent))
-      .injector.get(DrawingsCanvasBaseComponent);
+      .query(By.directive(MainGraphicalTakeoffComponent))
+      .injector.get(MainGraphicalTakeoffComponent);
 
     fixture.detectChanges();
     mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);

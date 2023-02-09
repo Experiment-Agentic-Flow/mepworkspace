@@ -5,8 +5,6 @@ import { readFirst } from '@nrwl/angular/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
-
 import { LabEqDbsEffects } from './labeqdb.effects';
 import { LabEqDbsFacade, LabEqDbsFacadeStub } from './labeqdb.facade';
 
@@ -160,7 +158,7 @@ describe('LabEqDbsFacade', () => {
       class CustomFeatureModule { }
 
       @NgModule({
-        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });

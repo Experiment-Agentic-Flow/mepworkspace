@@ -1,17 +1,28 @@
+import { JobManagementFacade } from './../../../../../data-access/src/lib/+state/job-management.facade';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
+import { MockService } from 'ng-mocks';
+import { DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
   let fixture: ComponentFixture<JobManagementSummaryGridComponent>;
 
   beforeEach(waitForAsync(() => {
+
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {}
+    });
+
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, DxPopupModule, DxScrollViewModule],
       declarations: [JobManagementSummaryGridComponent],
+      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobManagementSummaryGridComponent);
@@ -28,4 +39,39 @@ describe('JobManagementSummaryGridComponent', () => {
     component.getJobs();
     expect(component.getJobs).toHaveBeenCalled();
   });
+
+  it('open job import dailog', () => {
+    spyOn(component, 'onJobImportDialogOpen').and.callThrough();
+    component.onJobImportDialogOpen();
+    expect(component.onJobImportDialogOpen).toHaveBeenCalled();
+  });
+
+  it('close job import dailog', () => {
+    spyOn(component, 'onJobImportDialogClose').and.callThrough();
+    component.onJobImportDialogClose();
+    expect(component.onJobImportDialogClose).toHaveBeenCalled();
+  });
+
+  it('close add new mfr dailog', () => {
+    spyOn(component, 'onAddNewMfrDialogClose').and.callThrough();
+    component.onAddNewMfrDialogClose();
+    expect(component.onAddNewMfrDialogClose).toHaveBeenCalled();
+  });
+
+  it('open job config dailog', () => {
+    const mfrName = "Signify";
+    spyOn(component, 'onJobConfigDialogOpen').and.callThrough();
+    component.onJobConfigDialogOpen(mfrName);
+    expect(component.onJobConfigDialogOpen).toHaveBeenCalled();
+  });
+
+  
+  it('Close job config dailog', () => {
+    spyOn(component, 'onJobConfigDialogClose').and.callThrough();
+    component.onJobConfigDialogClose();
+    expect(component.onJobConfigDialogClose).toHaveBeenCalled();
+  });
 });
+
+
+

@@ -26,6 +26,7 @@ export class ApplicationSettingsEffects {
             if (!settings.region) {
               return ApplicationActions.selectRegionForApplicationSettings();
             } else if (settings.region && !settings.industry) {
+              settings.industry = DiscriminatorIndustry.Mechanical;
               return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
             }
             return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
@@ -89,7 +90,6 @@ export class ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(ApplicationActions.setDefaultIndustrySettings),
       map((action) => {
-        action.applicationSettings.industry = DiscriminatorIndustry.Mechanical;
         return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
       })
     )

@@ -419,7 +419,9 @@ export class OrchestrationEffects {
       withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
       filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
       mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
-        pendingEstimate.projectId = action.payload.id;
+        const newPendingEstimate = { ...pendingEstimate };
+        newPendingEstimate.projectId = action.payload.id;
+        pendingEstimate = newPendingEstimate;
         return [
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: pendingEstimate }),
