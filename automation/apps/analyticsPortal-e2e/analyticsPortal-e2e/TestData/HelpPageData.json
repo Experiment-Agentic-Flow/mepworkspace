@@ -10,6 +10,16 @@
       "Terms of Service",
       "Licensing"
     ],
+    "ManufacturerBasic": [
+      "User Guide",
+      "Analytics Score Overview",
+      "Release Notes",
+      "Contact Information",
+      "My Profile",
+      "About",
+      "Terms of Service",
+      "Licensing"
+    ],
     "Contractor": [
       "Construction Analytics Overview",
       "Contact Information",
@@ -29,6 +39,16 @@
   },
   "HelpPageText": {
     "Manufacturer": [
+      "Learn about our reports page by page!",
+      "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
+      "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
+      "Reach out to our team if you have any questions or new requests.",
+      "My user information",
+      "Version information about Construction Analytics",
+      "Terms of Service for Construction Analytics",
+      "Manage your product licensing"
+    ],
+    "ManufacturerBasic": [
       "Learn about our reports page by page!",
       "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
