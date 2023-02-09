@@ -118,12 +118,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot({
-      langToLocaleMapping: {
-        de:'de-DE',
-        fr: 'fr-FR',
-      },
-    }),
+    TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedLegacyUiModule,
