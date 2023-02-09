@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -21,7 +21,8 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   }>();
 
   private readonly unsubscribe = new Subject();
-  savedOverlays: DrawingOverlay[] = [];
+  savedOverlays$: Observable<DrawingOverlay[]>;
+  savedOverlays: DrawingOverlay[];
 
   constructor(
     private stateService: StateService,
@@ -31,9 +32,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
       this.stateService.getDrawingOverlays(estimateId);
     });
 
-    stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe)).subscribe((overlays) => {
-      this.savedOverlays = overlays || [];
-    });
+    this.savedOverlays$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
+      takeUntil(this.unsubscribe),
+      map(([savedOverlays, selectedDrawing]) => {
+        this.savedOverlays = savedOverlays.filter(
+          (overlay) =>
+            overlay.initialDrawingId === selectedDrawing.id || overlay.revisedDrawingId === selectedDrawing.id
+        );
+        return this.savedOverlays;
+      })
+    );
   }
 
   ngOnDestroy(): void {
