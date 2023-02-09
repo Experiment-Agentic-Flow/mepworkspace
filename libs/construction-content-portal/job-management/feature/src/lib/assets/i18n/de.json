@@ -13,7 +13,9 @@
       "medium": "Medium",
       "high": "High",
       "apply": "Apply",
-      "clearFilter": "Clear filter"
+      "clearFilter": "Clear filter",
+      "jobConfiguration": "Job Configuration",
+      "createMfr": "Create New Manufacturer"
     },
     "jobImport": {
       "manufacturerName": "Manufacturer Name",
@@ -32,7 +34,8 @@
       "country": "Country",
       "cancel": "Cancel",
       "uploadJob": "Upload Job",
-      "fileNotSupported": "File not supported"
+      "fileNotSupported": "File not supported",
+      "createMfr": "Create New Manufacturer"
     },
     "addNewManufacturer": {
       "create": "Create New Manufacturer",
@@ -45,5 +48,15 @@
       "parentMfr": "Parent Manufacturer",
       "cancel": "Cancel",
       "submit": "Submit for Approval"
+    },
+    "jobConfiguration": {
+      "jobConfiguration": "Job Configuration",
+      "jobConfigurationPreview": "Job Configuration Preview",
+      "importedFile": "Imported File Header",
+      "mappedTo": "Mapped To",
+      "businessRule": "Business Rule",
+      "notes": "Notes",
+      "mapStatus": "Map Status",
+      "approvalStatus": "Approval Status"
     }
   }

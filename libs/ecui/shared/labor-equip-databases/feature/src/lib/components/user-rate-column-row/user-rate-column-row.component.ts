@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey, SelectAllCheckbox } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumn, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
@@ -11,23 +11,27 @@ import { BaseRateColumn, LabEqUserRateColumnType, UserRateColumn } from "@hcwork
   styleUrls: ["./user-rate-column-row.component.scss"]
 })
 export class LabEqUserRateColumnRowComponent {
-  @Input("row") set setUserRateColumnRow(value: UserRateColumnRow) {
-    if (value) {
-      this.userRateColumnRow = value;
-    }
-  }
-
   @Input("allRows") set setAllUserRateColumnRows(value: UserRateColumnRow[]) {
     if (value) {
       this.allUserRateColumnRows = value;
-      this.allColumns = [...this.allBaseRateColumnRows, ...this.allUserRateColumnRows];
+      this.allUserRateColumns = value.map(i=> i.userRateColumn);
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
   }
 
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
-      this.allBaseRateColumnRows = value;
-      this.allColumns = [...this.allBaseRateColumnRows, ...this.allUserRateColumnRows];
+      this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumnRows];
+    }
+  }
+
+  @Input("row") set setUserRateColumnRow(value: UserRateColumnRow) {
+    if (value) {
+      this.userRateColumnRow = value;
+      this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].name ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
+      this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
+      this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
   }
 
@@ -37,14 +41,15 @@ export class LabEqUserRateColumnRowComponent {
 
   userRateColumnRow: UserRateColumnRow = new UserRateColumnRow(new UserRateColumn());
   allUserRateColumnRows: UserRateColumnRow[] = [];
+  allUserRateColumns: UserRateColumn[] = [];
   allBaseRateColumnRows: BaseRateColumnRow[] = [];
-  allBaseRateColumn: BaseRateColumn[] = [];
+  allBaseRateColumns: BaseRateColumn[] = [];
   checkedBaseRateColumnIds: string[] = [];
   rowlabelTemplate: string;
   customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
   allColumns: any[] = [];
   selectedType: Object;
-  selectedRateColumn: UserRateColumnRow | BaseRateColumnRow;
+  selectedRateColumn: string;
   valueTypeIsPercent = LabEqUserRateColumnType.Percent;
 
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -58,6 +63,7 @@ export class LabEqUserRateColumnRowComponent {
 
     this.rowlabelTemplate = this.transloco.translate("fieldDisplayNames.labEqRateTable.userRate");
   }
+  includeSelectAllOption: SelectAllCheckbox = {id: this.transloco.translate('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns'), name: this.transloco.translate('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')};
 
   rowLabel(userRateColumnRow: UserRateColumnRow): string {
     let index = this.allUserRateColumnRows.indexOf(userRateColumnRow);
@@ -115,16 +121,57 @@ export class LabEqUserRateColumnRowComponent {
   typeChanged(key: string) {
     if (key === undefined) return;
     const type = this.customRateColumnValueType.find((x) => x.id === key);
-    if (type) {
+    if (type.name !== this.userRateColumnRow.userRateColumn.valueType) {
       this.selectedType = type;
+      this.userRateColumnRow.userRateColumn.valueType = type.name;
+      if (this.rowUpdated)
+        this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("valueType") });
     }
   }
 
   applyToRateColumnChanged(key: string) {
     if (key === undefined) return;
     const column = this.allColumns.find((x) => x.id === key);
-    if (column) {
-      this.selectedRateColumn = column;
+    if (column.id !== this.selectedRateColumn || column.name !== this.selectedRateColumn) {
+      this.selectedRateColumn = column.name;
+      this.userRateColumnRow.userRateColumn.applyTo = column.id;
+      if (this.rowUpdated)
+        this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("applyTo") });
+    }
+  }
+
+  allBaseRateColumnChanged(selectedIds: { newValue: string[], allSelected: boolean }) {
+    let checkedBaseRateColumnIds: string[]
+    if (selectedIds.allSelected) {
+      checkedBaseRateColumnIds = this.allBaseRateColumns.map(column => column.id);
+      this.userRateColumnRow.userRateColumn.applyToEntireColumn = true;
+      checkedBaseRateColumnIds.findAndRemove(i => i === this.includeSelectAllOption.id);
+      this.userRateColumnRow.userRateColumn.sumTo = checkedBaseRateColumnIds;
+      if (this.rowUpdated)
+        this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("sumTo") });
+    } else {
+      if (selectedIds.newValue) {
+        checkedBaseRateColumnIds = selectedIds.newValue;
+        this.userRateColumnRow.userRateColumn.applyToEntireColumn = false;
+        this.userRateColumnRow.userRateColumn.sumTo = checkedBaseRateColumnIds;
+        if (this.rowUpdated)
+          this.rowUpdated.emit({ row: this.userRateColumnRow, fieldName: FieldPath.nameof<UserRateColumn>("sumTo") });
+      }
+    }
+  }
+
+  updateSumToColumnName(sumTo: string[]) {
+    if (sumTo) {
+      this.checkedBaseRateColumnIds = [];
+      if (this.allBaseRateColumns) {
+        sumTo.forEach(id => {
+          const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
+          this.checkedBaseRateColumnIds.push(column.id);
+        });
+        if (this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
+          this.checkedBaseRateColumnIds.push(this.includeSelectAllOption.id);
+        }
+      }
     }
   }
 }

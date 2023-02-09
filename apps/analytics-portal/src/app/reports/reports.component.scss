@@ -42,21 +42,22 @@ $MobileBreak: 576px;
 
 .report-wrapper {
   display: grid;
-
   height: 100%;
-  
+
   .spinner {
     grid-row: 1;
     grid-column: 1;
     margin: auto;
   }
-  
+
   p {
     margin-top: 12px;
   }
 }
 
-#embedReport {
+.reportView {
+  max-width: 1400px;
+  margin: 0 auto;
   grid-column: 1;
   grid-row: 1;
   height: 100%;
@@ -73,14 +74,14 @@ $MobileBreak: 576px;
 
       .error-title {
         display: inline-block;
-  
+
         img {
           height: 32px;
           position: relative;
           top: -8px;
           margin-right: 8px;
         }
-  
+
         .error-title-text {
           font-size: 32px;
         }
@@ -98,4 +99,45 @@ $MobileBreak: 576px;
 
 #embedReport.loaded {
   opacity: 100%;
+}
+
+.tabset, .tab-content, .tab-pane, .tabbable {
+  //keeps report from being limited to a single modus row
+  height: calc(100vh - 182px);
+}
+
+@media only screen and (max-width: 1210px) {
+  .tabset, .tab-content, .tab-pane, .tabbable {
+    //keeps report from being limited to a single modus row
+    height: calc(100vh - 229px);
+  }
+}
+
+::ng-deep{
+  .premium-only > a.nav-link{
+    cursor: default;
+    color: #b6b7bb;
+  }
+  .premium-only > a.nav-link:active{
+    background-color: transparent;
+    color: #b6b7bb;
+  }
+}
+
+.tab-title {
+  // increase "hitbox" for the tooltip
+  padding: 12px 33px;
+  margin: -12px -33px;
+}
+
+.tab-content{
+  height: 100%;
+}
+
+.material-icons.md-48 {
+  font-size: 48px;
+}
+
+.p-4{
+  text-align: center;
 }

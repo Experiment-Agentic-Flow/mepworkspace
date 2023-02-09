@@ -1,25 +1,35 @@
 <form [formGroup]="addNewMfrForm" *transloco="let t; read: translationBaseSelector">
     <div class="add-new-mfr">
-        <div class="form-group">
+        <div class="dx-field">
           <label for="Input1">{{ t('manufacturerName')}}*</label>
-          <input class="form-control" id="Input1" placeholder="Enter Name" formControlName="mfrName">
+          <div class="dx-field-value">
+            <dx-text-box placeholder="Enter Name" formControlName="mfrName"></dx-text-box>
+          </div>
         </div>
-        <div class="form-group">
+        <div class="dx-field">
           <label for="Input1">{{ t('url')}}*</label>
-          <input class="form-control" id="Input1" placeholder="Enter Url" formControlName="url">
+          <div class="dx-field-value">
+            <dx-text-box placeholder="Enter Url" formControlName="url"></dx-text-box>
+          </div>
         </div>
-        <div class="form-group">
+        <div class="dx-field">
           <label for="Input1">{{ t('address')}}</label>
-          <input class="form-control" id="Input1" placeholder="Enter Adress" formControlName="address">
+          <div class="dx-field-value">
+            <dx-text-box placeholder="Enter Adress" formControlName="address"></dx-text-box>
+          </div>
         </div>
         <div class="add-new-mfr-details">
-          <div class="form-group add-new-mfr-zip">
+          <div class="dx-field add-new-mfr-zip">
             <label for="Input1">{{ t('zip')}}</label>
-            <input class="form-control" id="Input1" placeholder="Enter Zip code" formControlName="zip">
+            <div class="dx-field-value">
+              <dx-text-box placeholder="Enter Zip code" formControlName="zip"></dx-text-box>
+            </div>
           </div>
-          <div class="form-group add-new-mfr-city">
+          <div class="dx-field add-new-mfr-city">
             <label for="Input1">{{ t('city')}}</label>
-            <input class="form-control" id="Input1" placeholder="Enter City" formControlName="city">
+            <div class="dx-field-value">
+              <dx-text-box placeholder="Enter City" formControlName="city"></dx-text-box>
+            </div>
           </div>
           <div class="form-group add-new-mfr-state">
             <label for="Input1">{{ t('state')}}</label>

@@ -25,8 +25,9 @@ describe(ListManagerComponent.name, () => {
 
   function setupLists() {
     component.mapToItems = ["1", "2"];
-    component.mappedItems = [undefined, "two"];
+    component.mappedItems = ["Code", "Description"];
     component.availableItems = ["one", "two"];
+    component.originalAvailableItems = ["one", "two"];
   }
 
   it('should create', () => {
@@ -143,7 +144,7 @@ describe(ListManagerComponent.name, () => {
     const event = new KeyboardEvent('keyup', {key: 'Enter'});
     list1.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBeFalsy();
+    expect(component.mappedItems[0]).toBe('Code');
 
     const eventz = new KeyboardEvent('keyup', {key: 'z'});
     list1.dispatchEvent(eventz);
@@ -210,7 +211,7 @@ describe(ListManagerComponent.name, () => {
     const event = new KeyboardEvent('keyup', {key: 'Enter'});
     list2.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBeFalsy();
+    expect(component.mappedItems[0]).toBe('Code');
 
     const eventz = new KeyboardEvent('keyup', {key: 'z'});
     list2.dispatchEvent(eventz);
@@ -238,14 +239,19 @@ describe(ListManagerComponent.name, () => {
 
   it('should assign and remove buttons', waitForAsync(() => {
     setupLists();
-    component.selectedItemList1 = 0;
+    component.selectedItemList1 = 1;
     component.selectedItemList2 = 0;
+    
+    const spy = spyOn(component.selectedListItem, 'emit');
+    component.onAssign();
+    expect(component.mappedItems[0]).toBe("Code");
+    expect(component.availableItems.length).toBe(1);
+    expect(component.availableItems[0]).toBe('two');
+    expect(spy).toHaveBeenCalled();    
     fixture.detectChanges();
 
-    component.onAssign();
-    expect(component.mappedItems[0]).toBe("one");
-
     component.onRemove();
-    expect(component.mappedItems[0]).toBeFalsy;
+    expect(component.mappedItems[1]).toBeUndefined();
+    expect(component.availableItems.length).toBe(2);
   }));
 });

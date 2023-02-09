@@ -11,6 +11,8 @@ export const libs = {
   providedIn: 'root',
 })
 export class PdfLoader {
+  static readonly FIRST_PAGE_NUMBER = 1;
+
   private readonly cachedPdfPage = {
     url: '',
     document: null as PDFDocumentProxy,
@@ -50,7 +52,7 @@ export class PdfLoader {
 
     return page;
   }
-  public async loadPdf(pdfFilePath: string, pageNumber: number): Promise<fabric.Image> {
+  public async loadPdf(pdfFilePath: string, pageNumber = PdfLoader.FIRST_PAGE_NUMBER): Promise<fabric.Image> {
     const page: PDFPageProxy = await this.getPdfPage(pdfFilePath, pageNumber);
 
     // we create a image from PDf file with MAX zoom
