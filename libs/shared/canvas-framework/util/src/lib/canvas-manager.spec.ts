@@ -1665,6 +1665,7 @@ describe('CanvasManager', () => {
     });
 
     it('render PDF', async () => {
+      // arrange
       const drawing = {
         id: 'Test',
         userId: 'Test',
@@ -1672,6 +1673,7 @@ describe('CanvasManager', () => {
         originalFileName: 'Test',
         imagePath: null,
         pngPath: 'Test.png',
+        pdfPath: 'Test.pdf',
         thumbnailPath: 'Test',
         estimateId: 'Test',
         scaleId: 'Test',
@@ -1688,7 +1690,7 @@ describe('CanvasManager', () => {
         transformMatrix: { a: 123.45 },
       } as Drawing;
 
-      const mockImage = <any>{
+      const loadedPdfImage = <any>{
         width: 4032,
         height: 2880,
         top: 75,
@@ -1697,12 +1699,37 @@ describe('CanvasManager', () => {
         calcTransformMatrix() {},
       };
 
-      spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(mockImage));
+      spyOn(pdfLoader, 'loadPdf').and.returnValue(Promise.resolve(loadedPdfImage));
       spyOn(canvasManager, 'setDrawingDPI');
+      spyOn(canvasManager, 'setBackgroundImageByUrl');
 
+      // act
       await canvasManager.loadDrawing(drawing, true);
 
+      // assert
+      expect(pdfLoader.loadPdf).toHaveBeenCalledWith('Test.pdf');
+      expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(loadedPdfImage);
+
+      expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledBefore(ActiveCanvas.applyBackgroundImageOptions);
+
       expect(ActiveCanvas.applyBackgroundImageOptions).toHaveBeenCalledWith({ a: 123.45 } as TransformMatrix, 5);
+      expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
+    });
+
+    it('should return if no drawing', async () => {
+      spyOn(canvasManager, 'setBackgroundImageByUrl');
+      spyOn(canvasManager, 'setDrawingDPI');
+      spyOn(canvasManager, 'setActiveRevisionId');
+      spyOn(canvasManager, 'setActiveRevisionName');
+      spyOn(canvasManager, 'setDrawingScale');
+
+      await canvasManager.loadDrawing(null, true);
+
+      expect(canvasManager.setBackgroundImageByUrl).not.toHaveBeenCalled();
+      expect(canvasManager.setDrawingDPI).not.toHaveBeenCalled();
+      expect(canvasManager.setActiveRevisionId).not.toHaveBeenCalled();
+      expect(canvasManager.setActiveRevisionName).not.toHaveBeenCalled();
+      expect(canvasManager.setDrawingScale).not.toHaveBeenCalled();
     });
 
     it('should call setView if nextView is not null', async function () {
