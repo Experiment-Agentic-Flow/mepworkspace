@@ -152,9 +152,9 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     let br = new BaseRateColumn();
     br.id = 'test id';
     br.name= ' test name';
-    component.allBaseRateColumn = [br];
+    component.allBaseRateColumns = [br];
     let urColumn = new UserRateColumnRow(ur);
-    component.allBaseRateColumn.push(urColumn);
+    component.allBaseRateColumns.push(urColumn);
 
     component.setUserRateColumnRow = userRateColumn ;
     expect(component.userRateColumnRow).toEqual(userRateColumn);
@@ -165,7 +165,7 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     let baserateColumn = new BaseRateColumn();
     baserateColumn.id = 'test id1';
     baserateColumn.name = 'test name1'
-    component.allBaseRateColumn.push(baserateColumn);
+    component.allBaseRateColumns.push(baserateColumn);
     const updateSpy = spyOn(component.rowUpdated, 'emit');
     component.allBaseRateColumnChanged({newValue: [br.id], allSelected: false});
     expect(updateSpy).toHaveBeenCalled();
