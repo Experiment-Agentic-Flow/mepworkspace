@@ -75,6 +75,7 @@ export class OrderDetailsComponent implements OnInit {
   isSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
+  isDigitalOrdersEnabled$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -86,6 +87,7 @@ export class OrderDetailsComponent implements OnInit {
     private domSanitzer: DomSanitizer,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+    this.isDigitalOrdersEnabled$ = this.stateService.isDigitalOrdersEnabled$;
 
     this.matIconRegistry.addSvgIcon(
       'delivery-details',
