@@ -23,6 +23,7 @@ export class LibraryTakeoffEffects {
             description: details.itemDescription,
             itemId: details.itemId,
             itemType: details.itemType,
+            measureType: details.measureType,
             manufacturer: details.manufacturerName,
           },
         }),
