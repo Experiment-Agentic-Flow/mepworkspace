@@ -7,7 +7,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { forkJoin, Observable } from 'rxjs';
+import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 
 @Injectable({
@@ -25,7 +25,7 @@ export class LibraryTakeoffSearchConfigFactory {
   ) {}
 
   getSearchConfigs() {
-    this.searchProviderConfigs$ = forkJoin([
+    this.searchProviderConfigs$ = combineLatest([
       this.estimatesFacade.selectedEstimate$.pipe(
         filter((estimate) => !!estimate),
         map((estimate) => estimate.industry)
