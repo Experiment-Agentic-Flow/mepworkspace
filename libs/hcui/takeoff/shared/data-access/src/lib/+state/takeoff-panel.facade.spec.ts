@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -83,7 +83,18 @@ describe('SharedTakeoffPanelFacade', () => {
     });
   });
 
-  it('takeoffPanelClosed() should dispatch takeoff panel closed action', () => {
+  it('takeoffPanelCancelled() should dispatch takeoff panel cancelled action', () => {
+    const store = TestBed.inject(Store);
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    subject.takeoffPanelCancelled();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(TakeoffActions.takeoffPanelCancelled());
+  });
+
+  it('takeoffPanelClosed() should dispatch takeoff panel cancelled action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -91,6 +102,6 @@ describe('SharedTakeoffPanelFacade', () => {
     subject.takeoffPanelClosed();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(TakeoffActions.takeoffPanelClosed());
+    expect(action).toEqual(TakeoffActions.takeoffPanelCancelled());
   });
 });

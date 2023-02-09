@@ -2,7 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -15,13 +15,10 @@ describe('TakeoffPanelComponent', () => {
   const commitTakeoffSubject = new Subject<any>();
   const cancelTakeoffSubject = new Subject<any>();
 
-  const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
-    commitTakeoff$: commitTakeoffSubject.asObservable(),
-    cancelTakeoff$: cancelTakeoffSubject.asObservable(),
-  });
-
   const sharedTakeoffPanelFacade = MockService(TakeoffPanelFacade, {
     isTakeoffPanelOpen$: of(true),
+    commitTakeoff$: commitTakeoffSubject.asObservable(),
+    cancelTakeoff$: cancelTakeoffSubject.asObservable(),
   });
 
   beforeEach(waitForAsync(() => {
@@ -36,7 +33,6 @@ describe('TakeoffPanelComponent', () => {
         FormGroupDirective,
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TakeoffPanelFacade, useFactory: () => sharedTakeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -86,6 +82,24 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.showBusy).toEqual(false);
       expect(component.isOpen).toEqual(false);
+    });
+  });
+
+  describe('onPanelCloseClicked', () => {
+    beforeEach(() => {
+      spyOn(sharedTakeoffPanelFacade, 'takeoffPanelCancelled').and.returnValue();
+    });
+    it('should close the panel and stop the busy indicator and set the panel to closed in state and emit cancel clicked event', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      component.showBusy = true;
+
+      component.onCancelButtonClicked();
+
+      expect(component.isOpen).toEqual(false);
+      expect(component.showBusy).toEqual(false);
+      expect(sharedTakeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
     });
   });
 

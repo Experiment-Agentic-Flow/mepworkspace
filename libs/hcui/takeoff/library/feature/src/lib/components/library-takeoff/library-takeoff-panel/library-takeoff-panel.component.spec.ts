@@ -44,14 +44,4 @@ describe('LibraryTakeoffPanelComponent', () => {
 
     expect(component.activeTakeoff).toEqual(<any>activeTakeoff);
   });
-
-  it('should reset activeTakeoff when takeoff is cancelled', () => {
-    const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
-    const component = fixture.componentInstance;
-
-    component.activeTakeoff = <any>{ id: 1 };
-    takeoffPanelFacade.cancelTakeoff$.next();
-
-    expect(component.activeTakeoff).toBeUndefined();
-  });
 });
