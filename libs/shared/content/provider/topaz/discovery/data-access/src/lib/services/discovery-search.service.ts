@@ -2,17 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
-  AccubidData,
-  DiscoveryItemResponse,
+  AccubidData, DiscoveryItemResponse,
   DiscoveryItemViewModel,
   DiscoveryResultFilterResponse,
   DiscoverySearchFilter,
   TopazMultipleItemResponse,
-  TraserData,
+  TraserData
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
 
 @Injectable({
@@ -53,7 +52,7 @@ export class DiscoverySearchService {
       .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
       .pipe(
         map((multiItemResponse) =>
-          multiItemResponse.items.map((topazItem) => this.mapTopazResponseToViewModel(topazItem))
+          multiItemResponse.items.map((topazItem) => discoveryItemMapper.mapToDiscoveryItem(topazItem))
         )
       );
   }
@@ -105,7 +104,7 @@ export class DiscoverySearchService {
         mappedData.priceQuantity = topazItem.traser.uomQuantity;
         mappedData.currency = topazItem.traser.currency;
       }
-      // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uomQuantity
+      // HON-5341 if we did not get fnetpricea unitOfMeasurequantity try to fall-back on accubid uomQuantity
       // This may or may not be valuable -- if there is no unitOfMeasurequantity there may not be any pricing either
       const uoms = { E: 1, C: 100, M: 1000 };
       if (!mappedData.pricePerUnit && !!mappedData.laborUnit) {

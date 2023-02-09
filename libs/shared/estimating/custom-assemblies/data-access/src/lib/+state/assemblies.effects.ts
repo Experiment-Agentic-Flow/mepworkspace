@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -342,13 +342,13 @@ export class AssembliesEffects {
 }
 
 //TODO: after discovery refactors, check if can use a common model
-function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
+function mapDiscoveryItemToTopazItem(item: DiscoveryItem): TopazItem {
   const topazItem: TopazItem = {
     id: item.id,
-    itemDescription: item.longDescription,
+    itemDescription: item.itemDescription,
     size: item.size,
-    price: item.usPrice ?? 0,
-    labor: item.trimbleLabor ?? 0,
+    price: item.unitPrice ?? 0,
+    labor: item.laborHours ?? 0,
     priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
     laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
     measureType: item.measureType as MeasureType,
