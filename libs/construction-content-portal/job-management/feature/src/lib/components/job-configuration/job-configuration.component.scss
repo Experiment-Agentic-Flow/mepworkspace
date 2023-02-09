@@ -2,23 +2,15 @@
 
 .nav {
   background-color: $col_white;
-}
-.tab-content {
-  margin: 25px;
-  background-color: $col_white;
-}
-.tab-pane {
-  padding: 15px;
-  margin-top: 60px;
-}
-.nav{
   height: 42px;
   position: fixed;
   top: 49px;
   z-index: 1;
   width: 100%;
-  .nav-item:nth-child(1) {
-    margin-left: 25px;
+  @media screen and (min-width: 900px) {
+    .nav-item:nth-child(1) {
+      margin-left: 25px;
+    }
   }
   .nav-item {
     a{
@@ -31,3 +23,60 @@
     }
   }
 }
+
+.tab-content {
+  margin: 25px;
+  background-color: $col_white;
+  .tab-pane {
+    padding: 15px;
+    margin-top: 60px;
+  }
+
+  .job-config-header{
+    label{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 15px;
+      letter-spacing: 0.005em;
+      color: $col_gray_14;
+    }
+  
+    .add-new-header {
+      button {
+        border: 1px solid $col_blue_light_1;
+        margin-top: 24px;
+        height: 35px;
+        line-height: 18px;
+        width: 160px;
+      }
+    }
+  
+    .add-new-map{
+      button {
+        border: 1px solid $col_blue_light_1;
+        margin-top: 24px;
+        height: 35px;
+        line-height: 18px;
+        width: 160px;
+      }
+    }
+    @media screen and (min-width: 900px) {
+      .add-new-map{
+        margin-left: -30px;
+      }
+    }
+  }
+  .job-config-grid{
+    margin-top: 10px;
+  }
+}
+
+.dx-fieldset {
+  margin: 0 !important;
+  .dx-field-value {
+    width: 100%;
+  }
+}
+

@@ -1,28 +1,26 @@
 import { Component, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import mockData from './../../assets/json/jobConfigurationMock1.json';
 import { JobConfigurationGridColumnDefinition } from './configuration/job-configuration-grid-column-definition';
 import { JobConfigurationGridConfig } from './configuration/job-configuration-grid-config';
-
+import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration-grid',
   templateUrl: './job-configuration-grid.component.html',
   styleUrls: ['./job-configuration-grid.component.scss'],
   providers: [JobConfigurationGridConfig, JobConfigurationGridColumnDefinition],
 })
+
 export class JobConfigurationGridComponent implements OnInit {
 
-  gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  public gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
-  constructor(
-    private gridConfig: JobConfigurationGridConfig,
-    ) { }
+  constructor( private gridConfig: JobConfigurationGridConfig ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();
   }
 
-  setupGridOptions(): void {
+  public setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing!.mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;

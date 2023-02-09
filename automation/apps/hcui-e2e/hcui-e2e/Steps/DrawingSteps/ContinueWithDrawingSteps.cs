@@ -2,15 +2,8 @@ using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
-using Shouldly;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using TechTalk.SpecFlow;
 using Xunit;
-using Newtonsoft.Json;
 
 namespace hcui_e2e.Steps.DrawingSteps
 {
