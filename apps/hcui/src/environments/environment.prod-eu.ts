@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -145,8 +146,7 @@ export const environment: IEnvironment = {
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     ],
   },
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
