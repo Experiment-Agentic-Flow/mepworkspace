@@ -2,7 +2,6 @@ using hcui_e2e.Helpers.Contacts;
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
 using Newtonsoft.Json;
-using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;

@@ -3,3 +3,4 @@ export * from './lib/models/job-summary.model';
 export * from './lib/models/assignee-list.model';
 export * from './lib/models/manufacturer-list.model';
 export * from './lib/models/job-config-dialog.model';
+export * from './lib/models/imported-file-header.model';
