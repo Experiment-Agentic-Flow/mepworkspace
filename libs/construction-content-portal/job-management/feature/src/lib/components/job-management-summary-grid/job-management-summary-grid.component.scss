@@ -11,6 +11,7 @@
 
   a{
     color: $col_blue;
+    cursor: pointer;
   }
 
   .job-management-header {
@@ -25,23 +26,38 @@
       color: $col_gray_13;
     }
     &-search-filter {
-      margin-left: 35px;
-      margin-top: -5px;
+      .form-group{
+        margin-top: 2px;
+      }
+      .form-control {
+        font-size: 14px;
+        width: 180px;
+        input {
+          margin-top: -5px;
+          height: 40px;
+        }
+      }
     }
+
     button {
       margin-left: 30px;
     }
-  }
-
-  .form-control {
-    font-size: 14px;
-    #Input1 {
-      height: 40px;
+    &-btns{
+      display: flex;
+      flex-direction: row-reverse;
     }
   }
-
-  .form-group {
-    margin: 6px;
+  @media screen and (min-width: 900px) {
+    .form-group{
+      margin-left: -30%;
+    }
+  }
+  @media screen and (max-width: 900px) {
+    .job-management-header-btns{
+      display: flex;
+      flex-direction: unset;
+      margin-left: -30px;
+    }
   }
 }
 
