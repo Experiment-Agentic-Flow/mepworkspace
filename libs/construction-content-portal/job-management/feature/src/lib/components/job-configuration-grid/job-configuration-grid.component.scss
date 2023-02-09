@@ -1,0 +1,106 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #job-config {
+  .imported-header{
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 21px;
+    align-items: center;
+    color: $col_gray_14;
+    &-value {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 15px;
+      color: $col_gray_16;
+    }
+  }
+  .notes {
+    .dx-field-value-static, .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
+      width: 100%!important;
+      margin-top: 5px;
+    }
+  }
+  .mapped-to{
+    margin-top: 10px;
+  }
+
+  .approval-status{
+    .modus-icons{
+      font-size: 20px;
+      top: -4px;
+      left: -1px;
+    }
+    .close-icon{
+      margin-top: 5px;
+      color: $col_gray_11;
+    }
+
+    .check-icon{
+      margin-top: 5px;
+      color: $col_gray_11;
+      margin-left: 10px;
+    }
+
+    .close-icon-reject{
+      margin-top: 5px;
+      height: 30px;
+      width: 30px;
+      color: #DA212C;
+      background: $col_red_pale;
+      border-radius: 4px;
+    }
+
+    .check-icon-approve{
+      margin-top: 5px;
+      color: #349C44;
+      height: 30px;
+      width: 30px;
+      background: $col_red_pale;
+      border-radius: 4px;
+      margin-left: 10px;
+    }
+
+    button{
+      border: none;
+      outline: none;
+      background: none;
+    }
+
+  }
+
+  .status{
+    align-items: center;
+    margin-left: 0px;
+    &-user{
+      color: #FBAD26;
+    }
+    &-text{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 14px;
+      align-items: center;
+      letter-spacing: 0.15px;
+      color: $col_gray_14;
+      margin-left: 4px;
+    }
+    &-check{
+      color: #349C44;
+    }
+    &-flag{
+      color: #0688DC;
+    }
+  }
+  .grid-column-header {
+    font-family: "Open Sans" !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+}

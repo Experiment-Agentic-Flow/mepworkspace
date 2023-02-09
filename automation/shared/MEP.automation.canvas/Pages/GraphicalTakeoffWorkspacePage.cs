@@ -31,10 +31,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #endregion
 
-    // IWebElement elements
-    private IWebElement CalibrateWorkspaceDistanceInputField => WebDriver.FindElement(_byCalibrateWorkspaceDistanceInputField);
-    private IWebElement CreateWorkspaceNameField => WebDriver.FindElement(_byCreateWorkspaceNameInputField);
-
     #region Methods
 
     public void ClickCalibratedScaleInDropdown(string calibratedScale) => ActionsHelper.ClickOnEqualText(_byCreateWorkspaceCombobox, calibratedScale);
@@ -46,8 +42,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickUpdateWorkspaceImperialScale() => ActionsHelper.Click(_byUpdateWorkspaceImperialScale);
     public void ClickUpdateWorkspaceScaleDropdown() => ActionsHelper.Click(_byUpdateWorkspaceScaleDropdown);
     public void ClickUpdateWorkspaceMetricScale() => ActionsHelper.Click(_byUpdateWorkspaceMetricScale);
-    public void SendKeysCalibrateWorkspaceDistanceInputField(string distance) => ActionsHelper.ClearAndSendKeys(CalibrateWorkspaceDistanceInputField, distance);
-    public void SendKeysCreateWorkspaceNameField(string name) => ActionsHelper.ClearAndSendKeys(CreateWorkspaceNameField, name);
+    public void SendKeysCalibrateWorkspaceDistanceInputField(string distance)
+    {
+      ActionsHelper.Clear(_byCalibrateWorkspaceDistanceInputField);
+      ActionsHelper.SendKeys(_byCalibrateWorkspaceDistanceInputField, distance);
+    }
+    public void SendKeysCreateWorkspaceNameField(string name)
+    {
+      ActionsHelper.Clear(_byCreateWorkspaceNameInputField);
+      ActionsHelper.SendKeys(_byCreateWorkspaceNameInputField, name);
+    }
     public void WaitForInvisibilityOfCalibrateWorkspaceScaleModal() => WaitHelper.WaitUntilElementIsInvisible(_byCalibrateWorkspaceScaleDialog);
     public void WaitForVisibilityOfCalibrateWorkspaceScaleModal() => WaitHelper.WaitUntilElementIsVisible(_byCalibrateWorkspaceScaleDialog);
     public void WaitForInvisibilityOfCreateWorkspaceModal() => WaitHelper.WaitUntilElementIsInvisible(_byCreateWorkspaceModalDialog);
