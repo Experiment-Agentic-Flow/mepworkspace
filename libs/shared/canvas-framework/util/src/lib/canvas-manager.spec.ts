@@ -35,6 +35,7 @@ import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawing
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { ACTIONS_SUBJECT_PROVIDERS } from '@ngrx/store/src/actions_subject';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -221,6 +222,11 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     spyOn(ActiveCanvas, 'setBackgroundImageAsync');
     spyOn(ActiveCanvas, 'applyTransform');
+    spyOn(ActiveCanvas,"setOverlayImageAsync").and.returnValue(null);
+    spyOn(ActiveCanvas,"setCanvasTextureSize");
+    spyOn(ActiveCanvas,"removeImageColorFilters");
+    spyOn(ActiveCanvas,"applyColorToImage");
+    spyOn(ActiveCanvas,"applyOverlayImageOptions").and.returnValue(null);
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1287,6 +1293,83 @@ describe('CanvasManager', () => {
 
       const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+  });
+
+  describe('setOverlayImage', () => {   
+    it('should load the overlay image', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const drawingOverlay = <any>{
+        revisedDrawingPath: "overlay.image.url",
+        initialDrawingColor: "#id8946",
+        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: "#rd1234"
+      }
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      await canvasManager.setOverlayImage(drawingOverlay);
+      
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith("overlay.image.url",{ crossOrigin: 'anonymous' });
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage,overlayImage]);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,"#id8946");
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,"#rd1234",0.65);
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+    });
+
+    it('should load the overlay image but use the default colors if colors arent set', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const drawingOverlay = <any>{
+        revisedDrawingPath: "overlay.image.url",
+        initialDrawingColor: "",
+        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: ""
+      }
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      
+      await canvasManager.setOverlayImage(drawingOverlay);
+      
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,'#A10000');
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,'#012394',0.65);
     });
   });
 

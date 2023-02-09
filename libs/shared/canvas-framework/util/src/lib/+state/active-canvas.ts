@@ -130,6 +130,11 @@ export default class ActiveCanvas {
     return options;
   }
 
+  static fitOverlayToViewport() {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.fitImageToViewport(overlayImage);
+  }
+  
   static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
@@ -167,8 +172,31 @@ export default class ActiveCanvas {
     });
   }
 
+  static applyOverlayImageOptions(
+    transformMatrix: TransformMatrix,
+    angle: number,
+    color: string = null,
+    opacity: number = 1
+  ) {
+    const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    this.applyImageOptions(image, transformMatrix, angle, opacity);
+    
+    if (color){
+      this.applyColorToImage(image, color);
+    }
+  }
+
   static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    this.applyImageOptions(image, transformMatrix, angle);
+  }
+
+  private static applyImageOptions(
+    image: fabric.Image,
+    transformMatrix: TransformMatrix,
+    angle: number,
+    opacity: number = 1
+  ) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
@@ -176,6 +204,7 @@ export default class ActiveCanvas {
       originX: 'center',
       originY: 'center',
       angle,
+      opacity: opacity,
     };
 
     //Set here because the values are required when calculating the translations in applyTransfrom
@@ -190,6 +219,58 @@ export default class ActiveCanvas {
     }
 
     image.setOptions(imageOptions);
+  }
+
+  static removeImageColorFilters(image: fabric.Image) {
+    if (image.filters.length < 1) {
+      return;
+    }
+
+    for (let i = image.filters.length - 1; i >= 0; i--) {
+      if (image.filters[i].hasOwnProperty('color')) {
+        image.filters.splice(i, 1);
+      }
+    }
+
+    image.applyFilters();
+  }
+
+  static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+    return new Promise<void>((resolve) => {
+      ActiveCanvas.backgroundCanvas.setOverlayImage(
+        imageOrImageUrl,
+        () => {
+          resolve();
+        },
+        options
+      );
+    });
+  }
+
+  /**
+   * Sets the texture size calculated from the largest image passed in array of images
+   */
+  static setCanvasTextureSize(images: fabric.Image[]) {
+    let maxTextureSize = fabric.textureSize;
+
+    images.forEach((image) => {
+      const textureSize = image.width > image.height ? image.width : image.height;
+
+      maxTextureSize = maxTextureSize < textureSize ? textureSize : maxTextureSize;
+    });
+
+    fabric.textureSize = maxTextureSize;
+  }
+
+  static applyColorToImage(image: fabric.Image, color: string) {
+    const f = fabric.Image.filters;
+    const blend = new f.BlendColor({
+      color: color,
+      mode: 'screen',
+      alpha: 1,
+    });
+    image.filters.push(blend);
+    image.applyFilters();
   }
 
   static locked = false;
