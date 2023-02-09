@@ -1825,13 +1825,11 @@ export class BaseRateColumnRow {
   public isExpanded = true;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
-  // public name: string;
 
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
     this.id = baseRateColumn.id; // this is just used for unique element ids, the record has no id of its own
-    // this.name = baseRateColumn.name;
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
     this.nameLogic.setInitialValue(baseRateColumn.name);
@@ -1867,13 +1865,11 @@ export class UserRateColumnRow {
   public isExpanded = false;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
-  // public name: string;
 
   public nameLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
     this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
-    // this.name = userRateColumn.name;
     this.userRateColumn = userRateColumn;
     this.memberUserRate = memberUserRate;
     this.nameLogic = new TextInputLogic();
