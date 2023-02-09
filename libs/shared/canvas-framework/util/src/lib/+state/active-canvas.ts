@@ -61,7 +61,7 @@ export default class ActiveCanvas {
     this.fitImageToViewport(backgroundImage);
   }
 
-  static fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
+  static fitImageToViewport(image: fabric.Image, centerDrawing = true, absoluteOffsetX = 0) {
     if (!image) {
       return;
     }
@@ -74,7 +74,7 @@ export default class ActiveCanvas {
     // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
     ActiveCanvas.setZoom(1);
 
-    const imgCoordinates = image.calcCoords(true);
+    const imgCoordinates = image.calcACoords();
     const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
 
     const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);

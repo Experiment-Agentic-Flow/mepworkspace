@@ -138,7 +138,7 @@ describe('Active Canvas', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport (landscape image)`, () => {
-      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+      const calcACoords = jasmine.createSpy('calcACoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
         return {
@@ -150,7 +150,7 @@ describe('Active Canvas', () => {
       });
 
       const mockImage = {
-        calcCoords,
+        calcACoords,
         angle: 0,
         width: 4032,
         height: 2880,
@@ -175,7 +175,7 @@ describe('Active Canvas', () => {
     });
 
     it(`should adjust pan and zoom to fit the provided image in the viewport (portrait image)`, () => {
-      const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
+      const calcACoords = jasmine.createSpy('calcACoords').and.callFake(() => {
         expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
         (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
         return {
@@ -187,7 +187,7 @@ describe('Active Canvas', () => {
       });
 
       const mockImage = {
-        calcCoords,
+        calcACoords,
         angle: 0,
         width: 500,
         height: 1000,
