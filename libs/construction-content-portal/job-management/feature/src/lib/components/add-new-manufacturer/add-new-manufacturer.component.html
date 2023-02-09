@@ -1,41 +1,48 @@
 <form [formGroup]="addNewMfrForm" *transloco="let t; read: translationBaseSelector">
     <div class="add-new-mfr">
+
         <div class="dx-field">
           <label for="Input1">{{ t('manufacturerName')}}*</label>
           <div class="dx-field-value">
-            <dx-text-box placeholder="Enter Name" formControlName="mfrName"></dx-text-box>
+            <dx-text-box placeholder="Enter name" formControlName="mfrName"></dx-text-box>
           </div>
         </div>
+
         <div class="dx-field">
           <label for="Input1">{{ t('url')}}*</label>
           <div class="dx-field-value">
-            <dx-text-box placeholder="Enter Url" formControlName="url"></dx-text-box>
+            <dx-text-box placeholder="Enter url" formControlName="url"></dx-text-box>
           </div>
         </div>
+
+        <div class="dx-field">
+          <label for="Input1">{{ t('ucc')}}</label>
+          <div class="dx-field-value">
+            <dx-text-box placeholder="Enter ucc" formControlName="ucc"></dx-text-box>
+          </div>
+        </div>
+
         <div class="dx-field">
           <label for="Input1">{{ t('address')}}</label>
           <div class="dx-field-value">
-            <dx-text-box placeholder="Enter Adress" formControlName="address"></dx-text-box>
+            <dx-text-box placeholder="Enter adress" formControlName="address"></dx-text-box>
           </div>
         </div>
+
         <div class="add-new-mfr-details">
-          <div class="dx-field add-new-mfr-zip">
-            <label for="Input1">{{ t('zip')}}</label>
-            <div class="dx-field-value">
-              <dx-text-box placeholder="Enter Zip code" formControlName="zip"></dx-text-box>
-            </div>
-          </div>
           <div class="dx-field add-new-mfr-city">
             <label for="Input1">{{ t('city')}}</label>
             <div class="dx-field-value">
-              <dx-text-box placeholder="Enter City" formControlName="city"></dx-text-box>
+              <dx-text-box placeholder="Enter city" formControlName="city"></dx-text-box>
             </div>
           </div>
           <div class="form-group add-new-mfr-state">
             <label for="Input1">{{ t('state')}}</label>
             <div class="form-group">
               <dx-select-box
-                [dataSource]="states"
+                [dataSource]="countries"
+                displayExpr="name"
+                valueExpr="name"
                 [searchEnabled]="true"
                 formControlName="state"
                 ngDefaultControl
@@ -43,8 +50,31 @@
             </div>
           </div>
         </div>
-        <div class="form-group">
-          <label for="Input1">{{ t('parentMfr')}}*</label>
+
+        <div class="add-new-mfr-details">
+          <div class="form-group add-new-mfr-country">
+            <label for="Input1">{{ t('country')}}</label>
+            <div class="form-group">
+              <dx-select-box
+                [dataSource]="countries"
+                [searchEnabled]="true"
+                displayExpr="name"
+                valueExpr="name"
+                formControlName="country"
+                ngDefaultControl
+              ></dx-select-box>
+            </div>
+          </div>
+          <div class="dx-field add-new-mfr-postal">
+          <label for="Input1">{{ t('postal')}}</label>
+          <div class="dx-field-value">
+            <dx-text-box placeholder="Enter postal code" formControlName="postal"></dx-text-box>
+          </div>
+        </div>
+        </div>
+
+        <div class="form-group add-new-mfr-parent">
+          <label for="Input1">{{ t('parentMfr')}}</label>
           <dx-select-box
             [dataSource]="manufacturersList"
             displayExpr="name"
@@ -52,7 +82,7 @@
             [searchEnabled]="true"
             formControlName="parentMfr"
             ngDefaultControl
-        ></dx-select-box>
+          ></dx-select-box>
         </div>
     </div>
     <div class="add-new-mfr-btns">
