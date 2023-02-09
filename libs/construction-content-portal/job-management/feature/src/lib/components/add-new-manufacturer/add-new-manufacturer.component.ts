@@ -4,7 +4,6 @@ import { CountriesModel, ManufacturerModel } from '@hcworkspace/construction-con
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import manufacturersList from './../../assets/json/manufacturersList.json';
 import countriesList from './../../assets/json/countriesList.json';
-
 @Component({
   selector: 'mep-add-new-manufacturer',
   templateUrl: './add-new-manufacturer.component.html',

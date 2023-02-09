@@ -93,13 +93,17 @@
     font-size: 12px;
     align-items: center;
     letter-spacing: 0.15px;
-    color: #464b52;
+    color: $col_gray_14;
     &-user{
-      margin-right: 5px;
+      margin-right: 10px;
       &-label{
         margin: auto;
         &-text {
-          font-weight: 700;
+          font-family: 'Open Sans';
+          font-style: normal;
+          font-weight: 600;
+          font-size: 12px;
+          line-height: 18px;
         }
       }
       .modus-icons {
@@ -108,11 +112,15 @@
       }
     }
     &-suggested {
-      margin-right: 5px;
+      margin-right: 10px;
       &-label{
         margin: auto;
         &-text {
-          font-weight: 700;
+          font-family: 'Open Sans';
+          font-style: normal;
+          font-weight: 600;
+          font-size: 12px;
+          line-height: 18px;
         }
       }
       .modus-icons {
@@ -121,12 +129,16 @@
       }
     }
   }
-}
 
-.dx-fieldset {
-  margin: 0 !important;
-  .dx-field-value {
-    width: 100%;
+  .dx-fieldset {
+    margin: 0 !important;
+    .dx-field-value {
+      width: 100%;
+    }
   }
-}
 
+  .dx-button {
+    font-weight: 600;
+  }
+
+}
