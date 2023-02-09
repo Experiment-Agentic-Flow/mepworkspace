@@ -13,6 +13,7 @@ import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
 
 import { DetailProperty } from './details-property';
+import { FloatType, Quaternion } from 'three';
 
 const unknown = 'Unknown';
 const stringEmpty = '';
@@ -215,6 +216,21 @@ describe('EntityDetailsComponent', () => {
     component.viewerParent = new ElementRef(element);
     (component as any).unloadWeb3DViewer();
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('should focus camera to the default position', () => {
+    component.viewer.camera.quaternion = new Quaternion(FloatType, FloatType, FloatType, FloatType);
+    spyOn(component.viewer.camera, 'fitToView').and.callThrough();
+
+    (component as any).focusCamera();
+
+    expect(component.viewer.camera.fitToView).toHaveBeenCalled;
+
+    const quaternion = new Quaternion(0.55, 0.228, 0.307, 0.742);
+    expect(component.viewer.camera.quaternion.x).toBeCloseTo(quaternion.x, 0.05);
+    expect(component.viewer.camera.quaternion.y).toBeCloseTo(quaternion.y, 0.05);
+    expect(component.viewer.camera.quaternion.z).toBeCloseTo(quaternion.z, 0.05);
+    expect(component.viewer.camera.quaternion.w).toBeCloseTo(quaternion.w, 0.05);
   });
 
   it('unloadWeb3DViewer - unload throws error', () => {
