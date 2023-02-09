@@ -238,7 +238,7 @@ export const environment: IEnvironment = {
   },
   get licenseURI() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
-    //return "http://localhost:5000/licenses";
+    //return "http://localhost:5000/licenses/v3";
   },
   get licenseURIv2() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v2';

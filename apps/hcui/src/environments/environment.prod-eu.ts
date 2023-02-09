@@ -113,7 +113,7 @@ export const environment: IEnvironment = {
   itemManagerFolderURI: 'https://euservices.trimbleplatform.com/inventories/folder',
   itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://services.trimbleplatform.com/licenses',
+  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   lmpURI: 'https://meplicensing.trimble.com',
