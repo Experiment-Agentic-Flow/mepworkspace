@@ -38,15 +38,8 @@
           </div>
           <div class="form-group add-new-mfr-state">
             <label for="Input1">{{ t('state')}}</label>
-            <div class="form-group">
-              <dx-select-box
-                [dataSource]="countries"
-                displayExpr="name"
-                valueExpr="name"
-                [searchEnabled]="true"
-                formControlName="state"
-                ngDefaultControl
-              ></dx-select-box>
+            <div class="dx-field-value">
+              <dx-text-box placeholder="Enter city" formControlName="state"></dx-text-box>
             </div>
           </div>
         </div>
