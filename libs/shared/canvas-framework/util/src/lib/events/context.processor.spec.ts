@@ -687,7 +687,7 @@ describe('ContextProcessor', () => {
 
   describe('canSplit()', () => {
     it('should return false if active run is in progress', () => {
-      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
@@ -696,7 +696,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if is linking to estimating', () => {
-      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
@@ -705,7 +705,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and selected object supports merge', () => {
-      const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      const supportSpy = (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
@@ -722,7 +722,7 @@ describe('ContextProcessor', () => {
 
   describe('canMerge()', () => {
     it('should return false if active run is in progress', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
@@ -731,7 +731,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if is linking to estimating', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
@@ -740,7 +740,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and selected object supports merge', () => {
-      const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const supportSpy = (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
