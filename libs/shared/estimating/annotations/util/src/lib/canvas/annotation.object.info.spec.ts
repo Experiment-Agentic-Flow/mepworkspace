@@ -593,12 +593,14 @@ describe('AnnotationObjectInfo', () => {
 
   describe('haveMultipageLink', () => {
     [
-      { expected: true, multiLink: { linkRevisionId: "LinkRevisionId" } },
-      { expected: false, multiLink: { linkRevisionId: "PENDING" } },
+      { expected: true, multiLink: { linkRevisionId: 'LinkRevisionId' } },
+      { expected: false, multiLink: { linkRevisionId: 'PENDING' } },
       { expected: false, multiLink: null },
       { expected: false, multiLink: undefined },
     ].forEach((testCase) => {
-      it(`should return ${testCase.expected} when multiLink property is ${testCase.multiLink ? 'set': testCase.multiLink}`, () => {
+      it(`should return ${testCase.expected} when multiLink property is ${
+        testCase.multiLink ? 'set' : testCase.multiLink
+      }`, () => {
         const testArray = [<any>{ multiDrawingLink: testCase.multiLink }];
         const result = AnnotationObjectInfo.haveMultipageLink(testArray);
 
@@ -624,12 +626,59 @@ describe('AnnotationObjectInfo', () => {
     ].forEach((testCase) => {
       it(`should return ${testCase.expected} when isMultiPageValue is ${testCase.isMultiPageValue} and hasMultiPageLink is ${testCase.hasMultiPageLink}`, () => {
         const testObject = <any>{};
-        spyOn(annotationObjectInfo,'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
-        spyOn(AnnotationObjectInfo,'haveMultipageLink').and.returnValue(testCase.hasMultiPageLink);
+        spyOn(annotationObjectInfo, 'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
+        spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(testCase.hasMultiPageLink);
         const result = annotationObjectInfo.isValidMultiPageRun(testObject);
 
         expect(result).toBe(testCase.expected);
       });
+    });
+  });
+
+  describe('supportIncludeInCount', () => {
+    [
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+      { expected: false, groupType: 'nothing' },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighter },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.linkedView },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangle },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
+      { expected: false, groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's group type: ${testCase.groupType}`, () => {
+        const object = { groupType: testCase.groupType } as Annotation;
+
+        const result = annotationObjectInfo.supportIncludeInCount(object);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+
+    it('should return false if object is null', () => {
+      const result = annotationObjectInfo.supportIncludeInCount(null);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if object type is line', () => {
+      const object = {
+        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationsConstants.TYPE.line,
+      } as Annotation;
+
+      const result = annotationObjectInfo.supportIncludeInCount(object);
+
+      expect(result).toBe(false);
     });
   });
 });

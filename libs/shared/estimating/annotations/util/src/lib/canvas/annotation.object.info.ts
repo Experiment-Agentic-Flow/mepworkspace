@@ -184,6 +184,15 @@ export class AnnotationObjectInfo {
     return group.every((obj) => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
   }
 
+  supportIncludeInCount(obj: Annotation) {
+    const allowedTypes = [
+      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
+    ];
+    return Boolean(obj && obj.type !== AnnotationsConstants.TYPE.line && allowedTypes.includes(obj.groupType?.toLowerCase()));
+  }
+
   /**
    * @param {{left:number,top:number}} obj
    */
@@ -220,7 +229,7 @@ export class AnnotationObjectInfo {
     );
   }
 
- isValidMultiPageRun(obj: AnnotationGroup) {
+  isValidMultiPageRun(obj: AnnotationGroup) {
     // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
     // in this case, we should treat the annotation group and its annotations as non-multipage ones
 

@@ -270,6 +270,16 @@ export class ContextProcessor {
     return contextInfo.isLinkToEstimatingStep;
   }
 
+  canToggleIncludeInCount(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return (
+      !contextInfo.activeRun &&
+      !contextInfo.isLinkToEstimatingStep &&
+      this.annotationObjectInfo.supportIncludeInCount(selectedObject)
+    );
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
     const objectsFound = [];
     let object: any;
