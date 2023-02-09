@@ -619,7 +619,7 @@ export class DeleteDrawingOverlay implements Action {
 }
 export class DeleteDrawingOverlaySuccess implements Action {
   readonly type = DrawingsActionTypes.DeleteDrawingOverlaySuccess;
-  constructor() {}
+  constructor(public drawingOverlayId: string) {}
 }
 
 export class DeleteDrawingOverlayError implements Action {

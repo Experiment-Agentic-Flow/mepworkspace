@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -108,8 +107,11 @@ import {
   SaveDrawingOverlayError,
   GetDrawingOverlays,
   GetDrawingOverlaysSuccess,
-  GetDrawingOverlaysError
+  GetDrawingOverlaysError,
+  DeleteDrawingOverlay,
+  DeleteDrawingOverlayError
 } from './drawings.actions';
+import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
 
 @Injectable({
@@ -663,5 +665,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  deleteDrawingOverlay$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType<DeleteDrawingOverlay>(DrawingsActionTypes.DeleteDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.deleteDrawingOverlay(action.drawingOverlayId).pipe(
+          map((data) => {
+            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            return new DeleteDrawingSuccess(action.drawingOverlayId)}),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(new DeleteDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
 
 }
