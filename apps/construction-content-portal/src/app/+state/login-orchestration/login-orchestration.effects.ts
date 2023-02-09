@@ -1,34 +1,21 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  GetSession,
-  MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, switchMap, tap } from 'rxjs/operators';
 
+// The following effect's were removed for the time being: sameCustomerSelection$, selectRegion$, customerSelection$, loadLicense$, getAcceptanceTermsStatus$
+// If those are needed to be brought back, those effect's can be copied from SXUI's login-orchestration as they are will be the same.
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
-    private router: Router,
-    private customerFacade: CustomerFacade,
-    private authenticateFacade: MepAuthenticateFacade
+    private router: Router
   ) {}
-
-  sameCustomerSelection$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['jobManagement']))
-      ),
-    { dispatch: false }
-  );
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
@@ -58,15 +45,6 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  selectRegion$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ApplicationSettingsActionTypes.selectRegionForApplicationSettings),
-        tap(() => this.router.navigate(['region']))
-      ),
-    { dispatch: false }
-  );
-
   fetchFlagsByRegion$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -91,31 +69,6 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
       switchMap((action) => [LoginOrchestrationActions.sendGainsightInfo()])
-    )
-  );
-
-  customerSelection$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.newCustomerSelection),
-      map((action) => CustomerActions.CustomerSelected({ customer: action.customer }))
-    )
-  );
-
-  loadLicense$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
-      )
-    )
-  );
-
-  getAcceptanceTermsStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 }

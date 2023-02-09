@@ -164,8 +164,11 @@ export const environment: IEnvironment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
 

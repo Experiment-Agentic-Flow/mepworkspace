@@ -92,8 +92,11 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
 
   get ampURI() {

@@ -219,4 +219,11 @@ export class AnnotationObjectInfo {
       })
     );
   }
+
+ isValidMultiPageRun(obj: AnnotationGroup) {
+    // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
+    // in this case, we should treat the annotation group and its annotations as non-multipage ones
+
+    return this.isMultiPageRun(obj) && AnnotationObjectInfo.haveMultipageLink(obj.annotations);
+  }
 }

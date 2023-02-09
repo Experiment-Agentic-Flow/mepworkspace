@@ -7,7 +7,7 @@ import { ContractorsListGridConfig } from './configuration/contractors-list-grid
 import { ContractorList, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssignPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
@@ -32,8 +32,6 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   clickedRowData: ContractorList;
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
-  
-
   branchesList: DataSource;
   companiesList: DataSource;
   statusList: DataSource;
@@ -56,7 +54,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     private manageContractorsTranslocoLoadService: ManageContractorsTranslocoLoadService,
     private manageContractorsFacade: ManageContractorsFacade,
     private cdref: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.filteredContractors = this.contractors;
@@ -106,7 +104,8 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
 
   onAssignPopUpClose() {
     const assignPopupRequest: AssignPopupRequest = {
-      flag: false
+      flag: false,
+      data: null
     };
     this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }

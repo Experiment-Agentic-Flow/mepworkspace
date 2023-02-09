@@ -1,35 +1,35 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
   ItemCatalogDescriptionComponent,
   ItemDetailsComponent,
   ItemQuantityComponent,
-  PricingLaborComponent,
+  PricingLaborComponent
 } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockProvider } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
-import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
+  SliderPanelTestDoubleComponent
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
 
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockProvider(StateService, {
       selectedDrawing$: of(<any>{}),
       selectedEstimateId$: of(''),
@@ -61,7 +61,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       setWbsPropertiesForLineItem: () => {},
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
         TakeoffCreateCustomItemComponent,
@@ -82,7 +82,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         takeoffWbsBuilderServiceStub,
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
