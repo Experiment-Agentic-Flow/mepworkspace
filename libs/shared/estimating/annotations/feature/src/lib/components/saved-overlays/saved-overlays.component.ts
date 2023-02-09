@@ -10,22 +10,31 @@ export class SavedOverlaysComponent {
 
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() deleteClicked = new EventEmitter();
-
+  @Output() showOverlayClicked = new EventEmitter<{
+    show: boolean,
+    overlayId: string
+  }>();
+  
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
   currentOverlay;
-
+  lastItemClicked;
   
   constructor() {
   }
 
-  useAsBackgroundClicked(e){
+  useAsBackgroundClicked(e,itemId){
     this.toggleInProgress = false;
     if (this.currentOverlay && this.currentOverlay !== e.component){
       this.currentOverlay.option('value',false);
     }
     this.currentOverlay = e.component;
+
+    //Only emit when its the actual item that was clicked not when the toggle is changed programatically
+    if (itemId && itemId === this.lastItemClicked){
+      this.showOverlayClicked.emit({show: e.value, overlayId: itemId});
+    }
   }
 
   onSelectionChanged(e){
@@ -58,8 +67,9 @@ export class SavedOverlaysComponent {
     });
   }
 
-  onToggleClick(e){
+  onToggleClick(e, itemId){
     this.toggleInProgress = true;
+    this.lastItemClicked = itemId;
   }
 
   onDeleteClicked(){

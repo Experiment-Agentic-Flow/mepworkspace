@@ -35,6 +35,7 @@ import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawing
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { ACTIONS_SUBJECT_PROVIDERS } from '@ngrx/store/src/actions_subject';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -221,6 +222,11 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     spyOn(ActiveCanvas, 'setBackgroundImageAsync');
     spyOn(ActiveCanvas, 'applyTransform');
+    spyOn(ActiveCanvas,"setOverlayImageAsync").and.returnValue(null);
+    spyOn(ActiveCanvas,"setCanvasTextureSize");
+    spyOn(ActiveCanvas,"removeImageColorFilters");
+    spyOn(ActiveCanvas,"applyColorToImage");
+    spyOn(ActiveCanvas,"applyOverlayImageOptions").and.returnValue(null);
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1287,6 +1293,83 @@ describe('CanvasManager', () => {
 
       const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+  });
+
+  describe('setOverlayImage', () => {   
+    it('should load the overlay image', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const drawingOverlay = <any>{
+        revisedDrawingPath: "overlay.image.url",
+        initialDrawingColor: "#id8946",
+        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: "#rd1234"
+      }
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      await canvasManager.setOverlayImage(drawingOverlay);
+      
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith("overlay.image.url",{ crossOrigin: 'anonymous' });
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage,overlayImage]);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,"#id8946");
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,"#rd1234",0.65);
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+    });
+
+    it('should load the overlay image but use the default colors if colors arent set', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const drawingOverlay = <any>{
+        revisedDrawingPath: "overlay.image.url",
+        initialDrawingColor: "",
+        revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: ""
+      }
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+      
+      
+      await canvasManager.setOverlayImage(drawingOverlay);
+      
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage,'#A10000');
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },0,'#012394',0.65);
     });
   });
 
@@ -3513,7 +3596,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         opacity: 0.65,
@@ -3595,7 +3678,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -3606,7 +3689,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       fabric.textureSize = 1000;
 
@@ -3708,7 +3791,7 @@ describe('CanvasManager', () => {
       expect(textureSpy).toHaveBeenCalledWith(5500);
     }));
 
-    it('should adjust the revised image matrix, to allow for the realignment of the original drawig, if the original drawing has a matrix with translations', fakeAsync(() => {
+    it('should adjust the revised image matrix, to allow for the realignment of the original drawing, if the original drawing has a matrix with translations', fakeAsync(() => {
       const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const drawingsConfig = <any>{
@@ -3799,7 +3882,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -3810,7 +3893,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       fabric.textureSize = 1000;
 
@@ -3852,7 +3935,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it('should call the confirmation dialog if the originalImage is undefind and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
+    it('should call the confirmation dialog if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3883,13 +3966,13 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         width: 100,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
@@ -3985,22 +4068,6 @@ describe('CanvasManager', () => {
         transformMatrix
       );
 
-      const originalImg = {
-        top: 75,
-        left: 150,
-        originX: 'center',
-        originY: 'center',
-        width: 100,
-        height: 1800,
-        opacity: 1,
-        name: 'original',
-      };
-      const revisedImg = {
-        ...originalImg,
-        width: 0,
-        opacity: 0.65,
-        name: 'revised',
-      };
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -4049,7 +4116,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 1,
         name: 'original',
-      };
+      } as fabric.Image;
       const revisedImg = {
         ...originalImg,
         top: 50,
@@ -4060,7 +4127,7 @@ describe('CanvasManager', () => {
         height: 1800,
         opacity: 0.65,
         name: 'revised',
-      };
+      } as fabric.Image;
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
