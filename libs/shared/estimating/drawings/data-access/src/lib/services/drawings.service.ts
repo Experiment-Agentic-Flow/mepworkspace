@@ -183,4 +183,8 @@ export class DrawingsService {
   saveDrawingOverlay(overlay: DrawingOverlay) {
     return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay`, overlay);
   }
+
+  getDrawingOverlays(estimateId: string){
+    return this.httpClient.get<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/${estimateId}`);
+  }
 }

@@ -1,14 +1,15 @@
-import { TestBed } from '@angular/core/testing';
-import { DiscoverySearchService } from './discovery-search.service';
-import {
-  DiscoveryItemViewModel,
-  DiscoveryItemResponse,
-  DiscoverySearchFilter,
-  DiscoveryResultFilterResponse,
-} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
+import { TestBed } from '@angular/core/testing';
 import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import {
+  DiscoveryItemResponse,
+  DiscoveryItemViewModel,
+  DiscoveryResultFilterResponse,
+  DiscoverySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+
+import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
+import { DiscoverySearchService } from './discovery-search.service';
 
 describe('DiscoverySearchService', () => {
   let mockDiscoveryItemResponse: DiscoveryItemResponse;
@@ -307,6 +308,16 @@ describe('DiscoverySearchService', () => {
         expect('laborQuantity' in result).toEqual(false);
       });
 
+      it('should not set any accubid data on the view model if undefined contributors in the response', () => {
+        const subject = TestBed.inject(DiscoverySearchService);
+        const mockModified: DiscoveryItemResponse = { ...mockDiscoveryItemResponse };
+        mockModified.contributors = undefined;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect('trimbleLabor' in result).toEqual(false);
+        expect('laborUnit' in result).toEqual(false);
+        expect('laborQuantity' in result).toEqual(false);
+      });
+
       it('should map "accubidLabor" to "trimbleLabor"', () => {
         const subject = TestBed.inject(DiscoverySearchService);
         const result = subject.mapTopazResponseToViewModel(mockDiscoveryItemResponse);
@@ -360,6 +371,19 @@ describe('DiscoverySearchService', () => {
         expect('netPrice' in result).toEqual(false);
         expect('priceQuantity' in result).toEqual(false);
         expect(result.pricePerUnit).toEqual('100'); // This comes from the "fallback" option to use accubid uom
+      });
+
+      it('should not set any trade service data on the view model if undefined contributors in the response', () => {
+        const subject = TestBed.inject(DiscoverySearchService);
+        const mockModified: DiscoveryItemResponse = { ...mockDiscoveryItemResponse };
+        mockModified.contributors = undefined;
+        const result = subject.mapTopazResponseToViewModel(mockModified);
+        expect('usPrice' in result).toEqual(false);
+        expect('canPrice' in result).toEqual(false);
+        expect('netPrice' in result).toEqual(false);
+        expect('pricePerUnit' in result).toEqual(false);
+        expect('priceQuantity' in result).toEqual(false);
+        expect('currency' in result).toEqual(false);
       });
 
       it('should map "column3Price" to "usPrice", "canPrice", and "netPrice"', () => {
@@ -638,7 +662,7 @@ describe('DiscoverySearchService', () => {
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
 
-      
+
       subject.componentClassifications('classification', searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);

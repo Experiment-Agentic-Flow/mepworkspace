@@ -1,8 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace ctui_e2e.Pages.Assemblies
 {
@@ -12,7 +10,8 @@ namespace ctui_e2e.Pages.Assemblies
     {
     }
 
-    //By Elements
+    #region By Locators
+    
     private By _byCreateButton = By.Id("addButton");
     private By _byEditButton = By.Id("editButton");
     private By _byDeleteButton = By.Id("deleteFolderButton");
@@ -27,16 +26,20 @@ namespace ctui_e2e.Pages.Assemblies
     private By _byClearButton = By.Id("folderNameClearBtn");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
+    private By _byCreateAssemblyButton = By.Id("createAssembly");
+    private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
 
-    //IWebElements
-    //IReadOnlyCollection
-    private IReadOnlyCollection<IWebElement> _allFolderNames => WebDriver.FindElements(_byFolderName);
-    //Methods
+    #endregion
+
+    #region Methods
+
     public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
     public void WaitUntilNoSelectedFolderCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedFolderCard);
     public void WaitUntilNoAssemblyCardIsVisible()  => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard); 
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
+    public void WaitUntilNoDataMessageIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byNoDataMessage);
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
@@ -44,6 +47,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickCancelDeleteFolder() => ActionsHelper.Click(_byCancelDeleteFolderButton);
     public void ClickCreateFolder() => ActionsHelper.Click(_byCreateFolderButton);
     public void ClickCancelCreateFolder() => ActionsHelper.Click(_byCancelNewFolderButton);
+    public void ClickCreateAssembly() => ActionsHelper.Click(_byCreateAssemblyButton);
     public void ClearInput()
     {
       ActionsHelper.Click(_byInputField);
@@ -55,11 +59,14 @@ namespace ctui_e2e.Pages.Assemblies
       ActionsHelper.Click(_byInputField);
       ActionsHelper.SendKeys(_byInputField, folderName);
     }
-    public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_allFolderNames.ElementAt(index), _byFolderName);
+    public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
     public void SelectFolderByIndex(int index)
     {
       WaitHelper.WaitUntilElementIsVisible(_byFolderName);
-      ActionsHelper.Click(_byFolderName,index);
+      ActionsHelper.Click(_byFolderName, index: index);
     }
+    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
+
+    #endregion
   }
 }

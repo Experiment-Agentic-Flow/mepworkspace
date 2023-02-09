@@ -13,6 +13,50 @@
     "medium": "Medium",
     "high": "High",
     "apply": "Apply",
-    "clearFilter": "Clear filter"
+    "clearFilter": "Clear filter",
+    "jobConfiguration": "Job Configuration",
+    "createMfr": "Create New Manufacturer"
+  },
+  "jobImport": {
+    "manufacturerName": "Manufacturer Name",
+    "drag": "Drag file here or",
+    "browse": "Browse",
+    "upload": "to upload",
+    "supportedDocs": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
+    "selectRow": "Select Row",
+    "selectColumn": "Select Column",
+    "rowDelimeter": "Row Delimiter",
+    "columnDelimeter": "Column Delimiter",
+    "rowNumber": "Enter Starting point of Row",
+    "encoding": "Encoding",
+    "locale": "Locale",
+    "language": "Language",
+    "country": "Country",
+    "cancel": "Cancel",
+    "uploadJob": "Upload Job",
+    "fileNotSupported": "File not supported",
+    "createMfr": "Create New Manufacturer"
+  },
+  "addNewManufacturer": {
+    "create": "Create New Manufacturer",
+    "manufacturerName": "Manufacturer Name",
+    "url": "URL",
+    "address": "Address",
+    "zip": "Zip Code",
+    "city": "City",
+    "state": "State",
+    "parentMfr": "Parent Manufacturer",
+    "cancel": "Cancel",
+    "submit": "Submit for Approval"
+  },
+  "jobConfiguration": {
+    "jobConfiguration": "Job Configuration",
+    "jobConfigurationPreview": "Job Configuration Preview",
+    "importedFile": "Imported File Header",
+    "mappedTo": "Mapped To",
+    "businessRule": "Business Rule",
+    "notes": "Notes",
+    "mapStatus": "Map Status",
+    "approvalStatus": "Approval Status"
   }
 }

@@ -1,13 +1,13 @@
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { Observable } from 'rxjs';
-import { Count, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
@@ -38,7 +38,6 @@ export abstract class StateService {
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract enableDetachedWindows$: Observable<boolean>;
@@ -54,6 +53,7 @@ export abstract class StateService {
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay);
+  abstract getDrawingOverlays(estimateId: string);
   abstract setActiveStyle(styleId: string);
   abstract setActiveLayer(layerId: string);
   abstract setSelectedSearchId(searchId: string);

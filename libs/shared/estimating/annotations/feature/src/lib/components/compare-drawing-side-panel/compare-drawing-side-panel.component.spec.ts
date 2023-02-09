@@ -31,7 +31,9 @@ describe('DrawingCompareSidePanelComponent', () => {
   
   beforeEach(async () => {
     stateServiceMock = <any>{
+      selectedEstimateId$: of('estimate-id'),
       drawingOverlays$: of([]),
+      selectedDrawing: of(<any>{id: "1234"})
     };
 
     await TestBed.configureTestingModule({
@@ -80,10 +82,14 @@ describe('DrawingCompareSidePanelComponent', () => {
   });
 
   describe('Saved Overlays List', () => {
-    it('should show the saved overlays list if there are overlays saved', () => {
+    it('should show the saved overlays list if there are overlays saved that match', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of ([{id: "123", name: "Test1", initialDrawingId: "5678"} as DrawingOverlay]);
+      stateService.selectedDrawing$ = of(<any>{id: "5678"});
+
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      component.savedOverlays = [{id: "123", name: "Test1"} as DrawingOverlay];
+      
       component.isOpen = true;
       
       fixture.detectChanges();
@@ -93,9 +99,53 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of ([]);
+      stateService.selectedDrawing$ = of(<any>{id: "5678"});
+
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      component.savedOverlays = [];
+   
+      component.isOpen = true;
+      
+      fixture.detectChanges();
+
+      const savedOverlaysComponent = fixture.debugElement.query(By.directive(SavedOverlaysComponent));
+      expect(savedOverlaysComponent).toBeNull();
+    });
+  });
+
+  describe('savedOverlays$', () => {
+    it('should create a list that contains only overlays where either the initial drawing or the revised drawing match the current active drawing ', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of (<any>[
+        {id: "Overlay_1", name: "Test1", initialDrawingId: "5678", revisedDrawingId: "9101112"}, 
+        {id: "Overlay_2", name: "Test3", initialDrawingId: "9101112",revisedDrawingId: "1234"},   
+        {id: "Overlay_3", name: "Test2", initialDrawingId: "1234", revisedDrawingId: "5678"},     
+      ]);
+      stateService.selectedDrawing$ = of(<any>{id: "5678"});
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+
+      let result;
+      component.savedOverlays$.subscribe(overlays => result = overlays);
+      fixture.detectChanges();
+
+      expect(result).toEqual([
+        {id: "Overlay_1", name: "Test1", initialDrawingId: "5678", revisedDrawingId: "9101112"},     
+        {id: "Overlay_3", name: "Test2", initialDrawingId: "1234", revisedDrawingId: "5678"},  
+      ])
+    });
+
+    it('should not show the saved overlays list if there are no overlays saved', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of ([]);
+      stateService.selectedDrawing$ = of(<any>{id: "5678"});
+
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+   
       component.isOpen = true;
       
       fixture.detectChanges();
@@ -107,9 +157,12 @@ describe('DrawingCompareSidePanelComponent', () => {
 
   describe('No Saved Overlays Infographic', () => {
     it('should show the Infographic if there are no overlays saved', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of ([]);
+      stateService.selectedDrawing$ = of(<any>{id: "5678"});
+
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
-      const component = fixture.componentInstance;
-      component.savedOverlays = [];
+      const component = fixture.componentInstance;      
       component.isOpen = true;
       
       fixture.detectChanges();
@@ -118,10 +171,13 @@ describe('DrawingCompareSidePanelComponent', () => {
       expect(mepInfographicComponent).not.toBeNull();
     });
 
-    it('should not show the Infographic if there are overlays saved', () => {
+    it('should not show the Infographic if there are overlays saved that match the active drawing', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.drawingOverlays$ = of ([{id: "123", name: "Test1", initialDrawingId: "5678"} as DrawingOverlay]);
+      stateService.selectedDrawing$ = of(<any>{id: "5678"});
+
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
-      const component = fixture.componentInstance;
-      component.savedOverlays = [{id: "123", name: "Test1"} as DrawingOverlay];
+      const component = fixture.componentInstance;  
       component.isOpen = true;
       
       fixture.detectChanges();

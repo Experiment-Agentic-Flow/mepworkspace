@@ -1,0 +1,11 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { JOB_MANAGEMENT_FEATURE_KEY, JobManagementState } from './job-management.reducer';
+
+// Lookup the 'JobManagement' feature state managed by NgRx
+export const getJobManagementState = createFeatureSelector<JobManagementState>(JOB_MANAGEMENT_FEATURE_KEY);
+
+export const isJobImportDialogVisible = createSelector(getJobManagementState, (state) => state.jobImportDialogFlag);
+
+export const isAddNewMfrDialogVisible = createSelector(getJobManagementState, (state) => state.adddNewMfrDialogFlag);
+
+export const isJobConfigDialogVisible = createSelector(getJobManagementState, (state) => state.jobConfigDialog);

@@ -3,7 +3,7 @@ import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-li
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'content',
+  applicationHome: 'jobManagement',
   applicationId: 'construction-content-portal',
   applicationName: 'Construction Content Portal',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',

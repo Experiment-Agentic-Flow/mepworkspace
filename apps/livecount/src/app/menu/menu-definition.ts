@@ -48,6 +48,16 @@ export class MenuDefinition {
     };
   }
 
+  projects(): Menu {
+    return {
+      id: 'menuProjects',
+      text: this.translocoService.translate('leftNavigation.projects'),
+      link: '/projects',
+      icon: 'icon-project.svg',
+      items: [],
+    };
+  }
+
   separator(): Menu {
     return <any>{
       isSeparator: true,

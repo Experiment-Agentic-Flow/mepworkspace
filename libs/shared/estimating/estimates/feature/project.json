@@ -1,4 +1,5 @@
 {
+  "name": "shared-estimating-estimates-feature",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/estimates/feature/src",
   "prefix": "mep",
@@ -19,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/estimates/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/estimates/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-estimates-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-estimates-feature"]
     }
   },
   "generators": {
