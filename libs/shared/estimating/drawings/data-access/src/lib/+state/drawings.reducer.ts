@@ -665,6 +665,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         drawingOverlayList: drawingOverlaysList,
       };
+      break;
     }
     case DrawingsActionTypes.GetDrawingOverlaysError: {
       state = {

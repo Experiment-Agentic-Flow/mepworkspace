@@ -672,10 +672,10 @@ export class DrawingsEffects implements OnInitEffects {
       switchMap((action) => {
         return this.drawingService.deleteDrawingOverlay(action.drawingOverlayId).pipe(
           map((data) => {
-            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            this.toastService.success(this.translocoService.translate('drawings.deleteDrawingOverlaySuccess'));
             return new DeleteDrawingOverlaySuccess(action.drawingOverlayId)}),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            this.toastService.error(this.translocoService.translate('drawings.deleteDrawingOverlayError'));
             return of(new DeleteDrawingOverlayError(err));
           })
         );
