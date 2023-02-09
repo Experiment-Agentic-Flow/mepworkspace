@@ -8,7 +8,7 @@ import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/con
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { LibraryTakeoffSearchConfigFactory } from './library-takeoff-search-config.factory';
 
 describe('LibraryTakeoffSearchConfigFactory ', () => {
@@ -16,13 +16,13 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const buildingDataSearchConfigFactory = MockService(BuildingDataSearchConfigFactory);
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
     const estimateFacade = MockService(EstimatesFacade, {
-      selectedEstimate$: of({ industry: DiscriminatorIndustry.Electrical } as any),
+      selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
     });
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory);
     const licenseFacade = MockService(LicenseFacade, {
-      isUkLicenseFlag$: of(false),
-      isCHLicenseFlag$: of(false),
-      featureTopazDiscoveryUK$: of(false),
+      isUkLicenseFlag$: new BehaviorSubject(false),
+      isCHLicenseFlag$: new BehaviorSubject(false),
+      featureTopazDiscoveryUK$: new BehaviorSubject(false),
     });
 
     TestBed.configureTestingModule({
@@ -43,8 +43,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig, libraryConfig];
 
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = of(true);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
@@ -67,8 +67,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [libraryConfig];
 
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(false);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
     spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').and.returnValue(of(libraryConfig));
@@ -87,8 +87,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const expectedConfigs = [componentConfig, libraryConfig];
 
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(false);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(false);
 
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
@@ -115,8 +115,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as any);
     
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTopazDiscoveryUK$ = of(false);
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(false);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(false);
 
     const buildingDataSearchConfigFactory = TestBed.inject(BuildingDataSearchConfigFactory);
     spyOn(buildingDataSearchConfigFactory, 'getSearchConfig').and.returnValue(of(buildingDataConfig));
