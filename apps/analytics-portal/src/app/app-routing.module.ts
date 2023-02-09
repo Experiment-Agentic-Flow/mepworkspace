@@ -22,14 +22,10 @@ import { AlertsComponent } from 'apps/analytics-portal/src/app/alerts/alerts.com
 import { DataSharingWrapperComponent } from 'apps/analytics-portal/src/app/data-sharing-wrapper/data-sharing-wrapper.component';
 import { LoginComponent } from './auth/components/login/login.component';
 import { AuthenticationGuard } from './auth/guards/authentication-guard';
-import { ContactsComponent } from './contacts/contacts.component';
 import { ForecastComponent } from './forecast/forecast.component';
 import { HelpComponent } from './help/help.component';
-import { SubscriptionShellComponent } from './home/components/subscriptions/subscription-shell/subscription-shell.component';
 import { TermsComponent } from './home/components/terms/terms.component';
 import { HomeComponent } from './home/home.component';
-import { MessagesComponent } from './messages/messages.component';
-import { NotificationsComponent } from './notifications/notifications.component';
 import { ReportsComponent } from './reports/reports.component';
 import { ErrorComponent } from './shared/error/error.component';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
@@ -41,8 +37,6 @@ const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'terms', component: TermsComponent },
   { path: 'home', component: HomeComponent, canActivate: [AuthenticationGuard] },
-  { path: 'notifications', component: NotificationsComponent, canActivate: [AuthenticationGuard] },
-  { path: 'messages', component: MessagesComponent, canActivate: [AuthenticationGuard] },
   { path: 'reports', component: ReportsComponent,
     canActivate: [AuthenticationGuard],
     children:[{path: ':tab', component: ReportsComponent}]
@@ -52,8 +46,6 @@ const routes: Routes = [
   },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
-  { path: 'unsubscribe', component: SubscriptionShellComponent, canActivate: [AuthenticationGuard]},
-  { path: 'contacts', component: ContactsComponent, canActivate: [AuthenticationGuard]},
   { path: 'alerts', component: AlertsComponent, canActivate: [AuthenticationGuard]},
 
   //legacy routes

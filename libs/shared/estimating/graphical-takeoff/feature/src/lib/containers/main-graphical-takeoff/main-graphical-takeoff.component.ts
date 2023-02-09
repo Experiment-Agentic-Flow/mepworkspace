@@ -175,7 +175,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map(([selectedDrawing, loadedDrawingUrl]) => {
       const disabled =
         !selectedDrawing?.isDigitalDrawing ||
-        ![selectedDrawing.imagePath, selectedDrawing.pngPath].includes(loadedDrawingUrl); //TODO: check PDF path to enable navigation tools - HON-19460
+        ![selectedDrawing.imagePath, selectedDrawing.pngPath, selectedDrawing.pdfPath].includes(loadedDrawingUrl);
       return disabled;
     })
   );
