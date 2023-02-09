@@ -1750,17 +1750,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     const fieldName = event.fieldName;
     const userRateColumnRow = event.row;
 
-    if (fieldName === FieldPath.nameof<UserRateColumnRow>("name"))
+    if (fieldName === FieldPath.nameof<UserRateColumnRow>("name")) {
       this.changeUserRateColumnName(userRateColumnRow);
-
-    if (fieldName === FieldPath.nameof<UserRateColumn>("applyTo")) {
-      this.changeApplyToColumnName(userRateColumnRow)
-    }
-    if (fieldName === FieldPath.nameof<UserRateColumn>("valueType")) {
-      this.changeValueTypeColumnName(userRateColumnRow)
-    }
-    if (fieldName === FieldPath.nameof<UserRateColumn>("sumTo")) {
-      this.changeValueTypeColumnName(userRateColumnRow)
+    } else {
+      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
     }
   }
 
@@ -1819,24 +1812,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  changeValueTypeColumnName(userRateColumnRow: UserRateColumnRow) {
-    const index = this.userRateColumnRows.indexOf(userRateColumnRow);
-    this.labEqRateTable.labEqRateTableDto.userRateColumns[index].valueType = userRateColumnRow.userRateColumn.valueType;
-    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
-  }
-
-  changeApplyToColumnName(userRateColumnRow: UserRateColumnRow) {
-    const index = this.userRateColumnRows.indexOf(userRateColumnRow);
-    this.labEqRateTable.labEqRateTableDto.userRateColumns[index].applyTo = userRateColumnRow.userRateColumn.applyTo;
-    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
-  }
-
-  changeSumToBaseRateColumn(userRateColumnRow: UserRateColumnRow) {
-    const index = this.userRateColumnRows.indexOf(userRateColumnRow);
-    this.labEqRateTable.labEqRateTableDto.userRateColumns[index].sumTo = userRateColumnRow.userRateColumn.sumTo;
-    this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
-  }
-
   beginEditRateTableName() {
     this.focusHelper.requestFocusAndSelectOnId(this.rateTableNameInputId);
   }
@@ -1850,13 +1825,13 @@ export class BaseRateColumnRow {
   public isExpanded = true;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
-  public name: string;
+  // public name: string;
 
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
     this.id = baseRateColumn.id; // this is just used for unique element ids, the record has no id of its own
-    this.name = baseRateColumn.name;
+    // this.name = baseRateColumn.name;
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
     this.nameLogic.setInitialValue(baseRateColumn.name);
@@ -1875,6 +1850,13 @@ export class BaseRateColumnRow {
   get label(): string {
     return this.baseRateColumn.name;
   }
+
+  get name(): string {
+    return this.baseRateColumn.name;
+  }
+  set name(value: string) {
+    this.baseRateColumn.name = value;
+  }
 }
 
 export class UserRateColumnRow {
@@ -1885,13 +1867,13 @@ export class UserRateColumnRow {
   public isExpanded = false;
   public isDeleted = false;
   public id: string; // this is just used for unique element ids, the record has no id of its own
-  public name: string;
+  // public name: string;
 
   public nameLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
     this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
-    this.name = userRateColumn.name;
+    // this.name = userRateColumn.name;
     this.userRateColumn = userRateColumn;
     this.memberUserRate = memberUserRate;
     this.nameLogic = new TextInputLogic();
@@ -1926,5 +1908,12 @@ export class UserRateColumnRow {
   }
   set isPercent(value: boolean) {
     this.userRateColumn.valueType = value ? LabEqUserRateColumnType.Percent : LabEqUserRateColumnType.Amount;
+  }
+
+  get name(): string {
+    return this.userRateColumn.name;
+  }
+  set name(value: string) {
+    this.userRateColumn.name = value;
   }
 }

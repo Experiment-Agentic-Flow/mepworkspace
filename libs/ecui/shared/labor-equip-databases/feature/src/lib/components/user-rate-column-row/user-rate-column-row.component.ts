@@ -14,14 +14,17 @@ export class LabEqUserRateColumnRowComponent {
   @Input("allRows") set setAllUserRateColumnRows(value: UserRateColumnRow[]) {
     if (value) {
       this.allUserRateColumnRows = value;
-      this.allColumns = [...this.allBaseRateColumnRows, ...this.allUserRateColumnRows];
+      this.allUserRateColumns = value.map(i=> i.userRateColumn);
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
+      console.log('allColumns1',  this.allColumns);
     }
   }
 
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
-      this.allBaseRateColumn = value.map(i=> i.baseRateColumn);
-      this.allColumns = [...this.allBaseRateColumnRows, ...this.allUserRateColumnRows];
+      this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
+      this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumnRows];
+      console.log('allColumns2',  this.allColumns);
     }
   }
 
@@ -40,8 +43,9 @@ export class LabEqUserRateColumnRowComponent {
 
   userRateColumnRow: UserRateColumnRow = new UserRateColumnRow(new UserRateColumn());
   allUserRateColumnRows: UserRateColumnRow[] = [];
+  allUserRateColumns: UserRateColumn[] = [];
   allBaseRateColumnRows: BaseRateColumnRow[] = [];
-  allBaseRateColumn: BaseRateColumn[] = [];
+  allBaseRateColumns: BaseRateColumn[] = [];
   checkedBaseRateColumnIds: string[] = [];
   rowlabelTemplate: string;
   customRateColumnValueType = [{ id: LabEqUserRateColumnType.Amount, name: 'Amount' }, { id: LabEqUserRateColumnType.Percent, name: 'Percent' }];
@@ -141,7 +145,7 @@ export class LabEqUserRateColumnRowComponent {
   allBaseRateColumnChanged(selectedIds: { newValue: string[], allSelected: boolean }) {
     let checkedBaseRateColumnIds: string[]
     if (selectedIds.allSelected) {
-      checkedBaseRateColumnIds = this.allBaseRateColumn.map(column => column.id);
+      checkedBaseRateColumnIds = this.allBaseRateColumns.map(column => column.id);
       this.userRateColumnRow.userRateColumn.applyToEntireColumn = true;
       checkedBaseRateColumnIds.findAndRemove(i => i === this.includeSelectAllOption.id);
       this.userRateColumnRow.userRateColumn.sumTo = checkedBaseRateColumnIds;
@@ -161,12 +165,12 @@ export class LabEqUserRateColumnRowComponent {
   updateSumToColumnName(sumTo: string[]) {
     if (sumTo) {
       this.checkedBaseRateColumnIds = [];
-      if (this.allBaseRateColumn) {
+      if (this.allBaseRateColumns) {
         sumTo.forEach(id => {
-          const column = this.allBaseRateColumn.firstOrDefault(ct => ct.id === id);
+          const column = this.allBaseRateColumns.firstOrDefault(ct => ct.id === id);
           this.checkedBaseRateColumnIds.push(column.id);
         });
-        if (this.allBaseRateColumn.length === this.checkedBaseRateColumnIds.length) {
+        if (this.allBaseRateColumns.length === this.checkedBaseRateColumnIds.length) {
           this.checkedBaseRateColumnIds.push(this.includeSelectAllOption.id);
         }
       }
