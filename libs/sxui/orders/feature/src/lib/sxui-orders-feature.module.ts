@@ -1,3 +1,5 @@
+import { MatTabsModule } from '@angular/material/tabs';
+import { OrderDeliveryDetailsComponent } from './components/order-delivery-details/order-delivery-details.component';
 import { BomCellTemplateComponent } from './components/order-list-grid/templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
@@ -19,7 +21,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -28,6 +30,7 @@ import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
+import {MatIconModule} from '@angular/material/icon';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -63,6 +66,7 @@ export const ordersFeatureRoutes: Route[] = [
     TranslocoLocaleModule,
     DxTooltipModule,
     NgSelectModule,
+    DxSelectBoxModule,
     DxCheckBoxModule,
     DxDateBoxModule,
     SharedUserInterfaceMepGridModule,
@@ -71,7 +75,9 @@ export const ordersFeatureRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedContactsUiModule,
     SharedLegacyUtilsCommonModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    MatTabsModule,
+    MatIconModule
   ],
   declarations: [
     OrdersComponent,
@@ -86,7 +92,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderStatusCellTemplateComponent,
     PurchaseOrderCellTemplateComponent,
     OrderProjectNameCellTemplateComponent,
-    BomCellTemplateComponent
+    BomCellTemplateComponent,
+    OrderDeliveryDetailsComponent
   ],
   providers: [
     {

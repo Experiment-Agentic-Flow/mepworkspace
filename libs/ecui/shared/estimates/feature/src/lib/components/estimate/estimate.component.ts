@@ -3863,4 +3863,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.multiWindowService.sendMessage(tab.id , event, data);
     });
   }
+
+  getCopyOfViewName(name: string): string {
+    return FieldUtils.getCopyOfName(name, this.views.map(v => v.name), ViewInfo.constraints.name.maxLength,
+      this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
+  }
 }

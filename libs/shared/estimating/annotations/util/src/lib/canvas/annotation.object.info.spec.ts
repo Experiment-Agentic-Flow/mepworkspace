@@ -590,4 +590,46 @@ describe('AnnotationObjectInfo', () => {
       expect(annotationObjectInfo.getCountableAnnotationsForGroups(newGroups)).toEqual(expected);
     });
   });
+
+  describe('haveMultipageLink', () => {
+    [
+      { expected: true, multiLink: { linkRevisionId: "LinkRevisionId" } },
+      { expected: false, multiLink: { linkRevisionId: "PENDING" } },
+      { expected: false, multiLink: null },
+      { expected: false, multiLink: undefined },
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} when multiLink property is ${testCase.multiLink ? 'set': testCase.multiLink}`, () => {
+        const testArray = [<any>{ multiDrawingLink: testCase.multiLink }];
+        const result = AnnotationObjectInfo.haveMultipageLink(testArray);
+
+        expect(result).toBe(testCase.expected);
+      });
+    });
+
+    [null, undefined].forEach((value) =>
+      it(`should return false when annotation array is null or undefined`, () => {
+        const result = AnnotationObjectInfo.haveMultipageLink(value);
+
+        expect(result).toBe(false);
+      })
+    );
+  });
+
+  describe('isValidMultiPageRun', () => {
+    [
+      { expected: false, isMultiPageValue: false, hasMultiPageLink: false },
+      { expected: false, isMultiPageValue: true, hasMultiPageLink: false },
+      { expected: false, isMultiPageValue: false, hasMultiPageLink: true },
+      { expected: true, isMultiPageValue: true, hasMultiPageLink: true },
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} when isMultiPageValue is ${testCase.isMultiPageValue} and hasMultiPageLink is ${testCase.hasMultiPageLink}`, () => {
+        const testObject = <any>{};
+        spyOn(annotationObjectInfo,'isMultiPageRun').and.returnValue(testCase.isMultiPageValue);
+        spyOn(AnnotationObjectInfo,'haveMultipageLink').and.returnValue(testCase.hasMultiPageLink);
+        const result = annotationObjectInfo.isValidMultiPageRun(testObject);
+
+        expect(result).toBe(testCase.expected);
+      });
+    });
+  });
 });
