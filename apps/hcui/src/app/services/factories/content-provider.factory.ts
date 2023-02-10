@@ -28,6 +28,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
@@ -88,10 +89,14 @@ export class ContentProviderFactory {
       })
     );
 
-    this.assembliesContentProviders$ = this.licenseFacade.featureCraftTableAssembly$.pipe(
+    this.assembliesContentProviders$ = combineLatest([
+      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.license$,
+    ]).pipe(
       takeUntil(this.unsubscribe$),
-      map((isCraftTableAssembliesEnabled) => {
-        return isCraftTableAssembliesEnabled
+      map(([isCraftTableAssembliesEnabled, license]) => {
+
+        return isCraftTableAssembliesEnabled && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1
           ? [this.assembliesProvider, this.assemblyLibraryProvider]
           : [this.assembliesProvider];
       })
