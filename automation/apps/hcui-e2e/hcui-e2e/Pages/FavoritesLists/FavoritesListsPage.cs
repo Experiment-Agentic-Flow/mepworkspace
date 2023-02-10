@@ -115,9 +115,7 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byModalSubmit);    
     public int CountOfAllFavoritesListsDisplayed() => _allFavoritesListsNames.Count;
     public int CountOfAllListsDisplayed() => _allFavoritesListsNames.Count;
-    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_allNameDisplayed, _byName, 300);
- // By locator method not working properly for this at the moment
- //  public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byName);
+    public int CountNameDisplayed() => ActionsHelper.ReturnCount(_byName, 800);
     public string DescriptionDisplayed(int elementNo) => ActionsHelper.ReturnText( _byDescription, elementNo);
     public void DoubleClickListAt(int elementNo) => ActionsHelper.DoubleClick( _byName, elementNo);
     public void DoubleClickTitleName(string title) => ActionsHelper.DoubleClick(By.CssSelector("[title=\"" + title + "\"]"));
