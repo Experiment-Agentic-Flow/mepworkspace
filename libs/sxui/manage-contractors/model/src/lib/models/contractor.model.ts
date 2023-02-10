@@ -1,6 +1,6 @@
 import { UserName } from "./user-name.model";
 
-export class ContractorList {
+export class Contractor {
   branch!: string;
   address!: string;
   contractorName!: string;
