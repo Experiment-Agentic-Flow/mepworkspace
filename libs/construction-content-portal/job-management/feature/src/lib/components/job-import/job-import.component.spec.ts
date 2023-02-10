@@ -150,7 +150,7 @@ describe('JobImportComponent', () => {
     expect(component.uploadedFile.length).toEqual(1);
   });
 
-  it('Shuold allow scroll inside ngselect', () => {
+  it('Should allow scroll inside ngselect', () => {
     const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
     spyOn(component, 'mousewheel').and.callThrough();
     component.mousewheel(event);
