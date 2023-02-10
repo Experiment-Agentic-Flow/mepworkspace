@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -18,7 +18,7 @@ import {
   tap,
   withLatestFrom,
 } from 'rxjs/operators';
-import { Page } from '../../../../model/src/lib/models/conversion-result';
+
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { ExportService } from '../services/export.service';
@@ -134,18 +134,6 @@ export class DrawingsEffects implements OnInitEffects {
     private isometricScaleService: IsometricScalesService,
     private drawingFacade: DrawingsFacade
   ) {}
-
-  ngrxOnInitEffects() {
-    this.trimbleNotificationsService.startConnection();
-    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
-    });
-    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
-      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
-    });
-
-    return { type: DrawingsActionTypes.DrawingEffectsInit };
-  }
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
@@ -682,5 +670,17 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
+
+  ngrxOnInitEffects() {
+    this.trimbleNotificationsService.startConnection();
+    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+    });
+    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+    });
+
+    return { type: DrawingsActionTypes.DrawingEffectsInit };
+  }
 
 }
