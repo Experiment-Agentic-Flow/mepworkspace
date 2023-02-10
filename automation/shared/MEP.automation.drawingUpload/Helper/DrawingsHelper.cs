@@ -33,8 +33,10 @@ namespace MEP.automation.drawingUpload.Helper
     {
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
+      _waitHelper.PowerNap("medium");
       switch (drawing)
       {
+      
         case "SinglePage":
           _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
           break;
@@ -104,7 +106,9 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.MoveToScaleDropdown();
-      _waitHelper.PowerNap("medium");
+      _actionsHelper.PressDownArrowKey();
+      _actionsHelper.PressPageDownKey();
+      _actionsHelper.PressPageDownKey();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
