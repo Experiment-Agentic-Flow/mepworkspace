@@ -1,6 +1,6 @@
-import { ContractorList } from './contractors-list.model';
+import { Contractor } from './contractor.model';
 export interface EditPopupRequest {
     flag: boolean;
-    data: ContractorList
+    data: Contractor
   }
   

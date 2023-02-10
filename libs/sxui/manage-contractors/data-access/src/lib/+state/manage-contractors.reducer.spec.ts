@@ -1,7 +1,5 @@
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
-
-import * as ManageContractorsActions from './manage-contractors.actions';
-import { ContractorList } from '../../../../model/src/lib/models/contractors-list.model';
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import * as ManageContractorsActions from './manage-contractors.actions'; 
 import { ManageContractorsState, manageContractorsReducer } from './manage-contractors.reducer';
 
 describe('ManageContractors Reducer', () => {
@@ -32,7 +30,7 @@ describe('ManageContractors Reducer', () => {
         imageSrc: '/assets/images/profile.svg',
       },
     ],
-  };
+  } as Contractor;
 
   const mockRequest1 = {
     flag: true,

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
   selector: 'mep-contractor-actions-cell-template',
   template: `
@@ -42,7 +42,7 @@ import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, ContractorLis
 export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }
 
-  onAssignClick(data: ContractorList) {
+  onAssignClick(data: Contractor) {
     const assignPopupRequest: AssignPopupRequest = {
       flag: true,
       data
@@ -57,7 +57,7 @@ export class ContractorActionsCellTemplateComponent {
     this.manageContractorsFacade.openUploadPopUp(uploadPopupRequest);
   }
 
-  onEditClick(data: ContractorList) {
+  onEditClick(data: Contractor) {
     const editPopupRequest: EditPopupRequest = {
       flag: true,
       data
