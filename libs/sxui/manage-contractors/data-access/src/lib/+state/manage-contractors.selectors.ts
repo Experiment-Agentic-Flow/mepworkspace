@@ -11,6 +11,8 @@ export const isAssignPopupVisible = createSelector(getManageContractorsState, (s
 
 export const getAssignPopupData = createSelector(getManageContractorsState, (state) => state.assignPopupData);
 
+export const getRelationShipData = createSelector(getManageContractorsState, (state) => state.editRelationShipData);
+
 export const isUploadPopupVisible = createSelector(getManageContractorsState, (state) => state.uploadPopupVisible);
 
 export const isEditPopupVisible = createSelector(getManageContractorsState, (state) => state.editPopupVisible);
