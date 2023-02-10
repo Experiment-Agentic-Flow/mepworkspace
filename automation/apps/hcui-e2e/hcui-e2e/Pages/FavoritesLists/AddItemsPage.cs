@@ -29,24 +29,15 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
     private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byToastMessage = By.Id("toastSuccess");
-    //    private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"usCatalogueNumber\"]");
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
-
-
-    // IWebElement
-    private IWebElement _addToListButton => WebDriver.FindElement(_byAddSearchItem);
-    private IWebElement _assembliesSearch => WebDriver.FindElement(_byAssembliesSearch);
-    private IWebElement _closeIcon => WebDriver.FindElement(_byCloseIcon);
-    private IWebElement _contentSourcesDropdownArrow => WebDriver.FindElement(_byContentSources);
-    private IWebElement _searchButton => WebDriver.FindElement(_byBtnSearch);
-    private IWebElement _searchTextBox => WebDriver.FindElement(_byContentSearchInput);
-
+   
     // IReadOnlyCollection
     private IReadOnlyCollection<IWebElement> _allAssembliesReturned => WebDriver.FindElements(_byAssemblyDescription);
     private IReadOnlyCollection<IWebElement> _allCAItemsReturned => WebDriver.FindElements(_byCanCatalogNumber);
     private IReadOnlyCollection<IWebElement> _allItemsReturned => WebDriver.FindElements(_byCatalogueNumber);
     private IReadOnlyCollection<IWebElement> _allUSItemsReturned => WebDriver.FindElements(_byUSCatalogNumber);
     private IReadOnlyCollection<IWebElement> _contentSourceToSelect => WebDriver.FindElements(_byNgOptionLabel);
+
     // Methods
     public void AddSearchItemIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byAddSearchItem);
     public void ClickAddToListButton() => ActionsHelper.Click(_byAddSearchItem);
