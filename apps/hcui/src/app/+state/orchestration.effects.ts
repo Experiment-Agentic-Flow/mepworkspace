@@ -71,20 +71,6 @@ export class OrchestrationEffects {
     private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
-  // updateLicenseAccessToken$ = createEffect(
-  //   () =>
-  //     this.actions$.pipe(
-  //       ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
-  //       withLatestFrom(this.licenseFacade.license$),
-  //       skipUntil(this.licenseFacade.loaded$.pipe(filter((loaded) => !!loaded))),
-  //       switchMap(([action, _]) => {
-  //         const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
-  //         return this.licenseService.updateAccessToken(oldAccessToken);
-  //       })
-  //     ),
-  //   { dispatch: false }
-  // );
-
   navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimate),
