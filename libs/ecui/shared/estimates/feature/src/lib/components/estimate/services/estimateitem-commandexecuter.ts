@@ -7,6 +7,7 @@ import {
   SnackbarEntryActionType,
   CommandExecuter,
   CommandState,
+  ViewInfoKeys,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
@@ -79,6 +80,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       if (state) 
         state.isDisabled = !canOpen;
+        
+      const viewInfo = this.viewState.getViewInfo();
+      if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+        state.isHidden = !canOpen;
+      }
 
       return canOpen;
     }
@@ -197,6 +203,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       if (state) 
         state.isDisabled = !canReprice;
 
+        const viewInfo = this.viewState.getViewInfo();
+        if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+          state.isHidden = canReprice;
+        }
+
       return canReprice;
     }
 
@@ -299,6 +310,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       if (state) 
         state.isDisabled = !canReprice;
+
+        const viewInfo = this.viewState.getViewInfo();
+        if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+          state.isHidden = canReprice;
+        }
 
       return canReprice;
     }

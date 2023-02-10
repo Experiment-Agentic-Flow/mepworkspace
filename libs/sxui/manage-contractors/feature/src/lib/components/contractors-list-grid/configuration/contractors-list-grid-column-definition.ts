@@ -79,7 +79,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.address`),
       dataField: 'address',
       name: 'address',
-      sortOrder: 'asc',
       sortIndex: 1
     });
   }
@@ -91,7 +90,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.contractorName`),
       dataField: 'contractorName',
       name: 'contractorName',
-      sortOrder: 'asc',
       sortIndex: 2,
       customCellTemplate : {
         templateName: 'contractorNameTemplate',
@@ -107,7 +105,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.user`),
       dataField: 'user',
       name: 'user',
-      sortOrder: 'asc',
       sortIndex: 3
     });
   }
@@ -119,7 +116,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.companyAddress`),
       dataField: 'companyAddress',
       name: 'companyAddress',
-      sortOrder: 'asc',
       sortIndex: 4
     });
   }
@@ -131,7 +127,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
       name: 'status',
-      sortOrder: 'asc',
       sortIndex: 5,
       minWidth: 180,
       customCellTemplate : {
@@ -148,7 +143,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.statusDate`),
       dataField: 'statusDate',
       name: 'statusDate',
-      sortOrder: 'asc',
       sortIndex: 6,
       minWidth: 150,
       customCellTemplate : {
@@ -170,7 +164,6 @@ export class ContractorsListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.priceColumn`),
       dataField: 'priceColumn',
       name: 'priceColumn',
-      sortOrder: 'asc',
       sortIndex: 7,
       minWidth: 150,
     });
