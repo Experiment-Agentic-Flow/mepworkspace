@@ -110,7 +110,7 @@ export class JobImportComponent implements OnInit {
   }
 
   public selectedMfr(event: any) {
-    if (event == null || event == '') {
+    if (event === null || event === '') {
       this.mfrSelected = false;
       this.uploadedFile = [];
       this.fileTypeFlag = false;

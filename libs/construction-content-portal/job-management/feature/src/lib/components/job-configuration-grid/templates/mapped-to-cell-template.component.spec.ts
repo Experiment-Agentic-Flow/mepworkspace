@@ -76,8 +76,8 @@ describe('MappedToCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  describe('Shuold allow scroll inside ngselect', ()=> {
-    it('Shuold allow scroll inside ngselect', () => {
+  describe('Should  allow scroll inside ngselect', ()=> {
+    it('Should  allow scroll inside ngselect', () => {
       const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
       const component = fixture.componentInstance;
       const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
