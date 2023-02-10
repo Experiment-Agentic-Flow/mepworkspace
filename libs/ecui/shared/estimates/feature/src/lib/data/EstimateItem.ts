@@ -61,19 +61,8 @@ export class EstimateItemBase extends EstimatingEntity {
     set takeoffUnit(value: string) { this._takeoffUnit = value; }
 
     protected _keyQuantityType: string;
-    get keyQuantityType(): string { 
-        let keyQuantityType;
-        if (this.estimate && this.estimate.keyQuantityTypes){
-            keyQuantityType = this.estimate.keyQuantityTypes?.find(kq => kq.id === this._keyQuantityType);
-            if(!keyQuantityType){
-                keyQuantityType = this.estimate.keyQuantityTypes?.find(kq => kq.name === this._keyQuantityType);
-            }
-        }
-       
-        return keyQuantityType? keyQuantityType.name: ''; 
-    }
+    get keyQuantityType(): string { return this._keyQuantityType; }
     set keyQuantityType(value: string) { this._keyQuantityType = value; }
-
     totalUnitCost: number;
     total: number;
     grossUnitCost: number;
@@ -3278,7 +3267,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
           const wbsItem = this.getSortWbsItem();
 
           if (wbsItem) {
-              wbsItem.keyQuantityType = value;
+            wbsItem.keyQuantityType = value;
           }
       }
 
