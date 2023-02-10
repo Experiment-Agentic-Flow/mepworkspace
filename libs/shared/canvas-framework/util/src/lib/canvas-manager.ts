@@ -29,7 +29,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -104,6 +104,8 @@ export class CanvasManager {
   private nextView;
   private renderPdf = false;
   private loadDrawingTimeLabel = 0;
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = "#A10000";
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = "#012394";
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -558,17 +560,16 @@ export class CanvasManager {
 
   private async loadPdfOnCanvas(
     pdfFilePath: string,
-    pageNumber: number,
     timeLabel: string,
-    transforMatrix: TransformMatrix,
+    transformMatrix: TransformMatrix,
     angle: number
   ) {
     ActiveCanvas.backgroundCanvas.clear();
 
-    const image = await this.pdfLoader.loadPdf(pdfFilePath, pageNumber);
+    const image = await this.pdfLoader.loadPdf(pdfFilePath);
     await ActiveCanvas.setBackgroundImageAsync(image);
 
-    this.applyBackgroundImage(transforMatrix, angle, timeLabel);
+    this.applyBackgroundImage(transformMatrix, angle, timeLabel);
   }
 
   async loadDrawing(drawing: Drawing, switchRender: boolean) {
@@ -589,28 +590,17 @@ export class CanvasManager {
 
     let drawingUrl: string;
 
-    if (this.renderPdf) {
-      const path = drawing.pngPath.substring(0, 91); // TODO: get actual pdf path and page index - HON-19460
-
-      const pageNumber = (() => {
-        const pageString = drawing.name.split(' Page ')[1];
-        try {
-          return parseInt(pageString, 10) || 1;
-        } catch {
-          return 1;
-        }
-      })();
-
-      drawingUrl = drawing.pngPath; // TODO: use actual pdf path - HON-19460
-      await this.loadPdfOnCanvas(path, pageNumber, timeLabel, drawing.transformMatrix, drawing.rotation);
+    if (this.renderPdf && drawing.pdfPath) {
+      drawingUrl = drawing.pdfPath;
+      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
+      await this.loadPdfOnCanvas(drawingUrl, timeLabel, drawing.transformMatrix, drawing.rotation);
+    } else if (drawing.imagePath) {
+      drawingUrl = drawing.imagePath;
+      this.setDrawingDPI(Config.SVG_IMAGE_DPI);
+      await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     } else {
-      if (drawing.imagePath) {
-        drawingUrl = drawing.imagePath;
-        this.setDrawingDPI(Config.SVG_IMAGE_DPI);
-      } else {
-        drawingUrl = drawing.pngPath;
-        this.setDrawingDPI(Config.PNG_IMAGE_DPI);
-      }
+      drawingUrl = drawing.pngPath;
+      this.setDrawingDPI(Config.PNG_IMAGE_DPI);
       await this.setBackgroundImageByUrl(drawingUrl, drawing.rotation, drawing.transformMatrix, timeLabel);
     }
 
@@ -675,6 +665,7 @@ export class CanvasManager {
 
     const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {
       console.error(error);
+      return undefined as fabric.Image;
     });
 
     if (originalImageConfig.transformMatrix) {
@@ -728,7 +719,7 @@ export class CanvasManager {
       } else {
         ActiveCanvas.fitImageToViewport(originalImageConfig.image);
       }
-
+      
       [originalImageConfig, revisedImageConfig].forEach((config) => {
         this.drawingCompareProcessor.applyColorToImage(config.image, config.color);
         this.drawingCompareProcessor.addImageToCanvas(config.image);
@@ -1825,7 +1816,7 @@ export class CanvasManager {
     if (anno) this.deleteAnnotation(anno, true);
   }
 
-  nextOnDrawingCompare(){
+  nextOnDrawingCompare() {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
   }
 
@@ -1947,6 +1938,32 @@ export class CanvasManager {
     console.timeEnd(timeLabel);
   }
 
+  async setOverlayImage(drawingOverlay: DrawingOverlay) {  
+    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    await ActiveCanvas.setOverlayImageAsync(drawingOverlay.revisedDrawingPath, { crossOrigin: 'anonymous' });
+   
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+
+    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
+    ActiveCanvas.removeImageColorFilters(activeImage);
+    ActiveCanvas.applyColorToImage(activeImage, drawingOverlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+
+    this.applyOverlayImage(drawingOverlay);
+  }
+
+  private applyOverlayImage(drawingOverlay: DrawingOverlay) {
+    ActiveCanvas.applyOverlayImageOptions(drawingOverlay.revisedDrawingMatrix, 0, drawingOverlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR, 0.65);
+    ActiveCanvas.fitToViewport();
+  }
+
+  removeOverlayImage(){
+    ActiveCanvas.backgroundCanvas.overlayImage = null;
+    const image =  ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    ActiveCanvas.removeImageColorFilters(image);
+    ActiveCanvas.requestRenderAll();
+  }
+  
   drawPaths(paths: any) {
     for (var obj in paths) {
       if (paths.hasOwnProperty(obj)) {

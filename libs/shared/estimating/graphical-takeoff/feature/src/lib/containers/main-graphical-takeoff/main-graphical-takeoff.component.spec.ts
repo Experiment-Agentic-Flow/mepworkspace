@@ -629,6 +629,19 @@ describe('MainGraphicalTakeoffComponent', () => {
         done();
       });
     });
+
+    it('should emit false if selected drawing pdf url is loaded', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        isDigitalDrawing: true,
+        pdfPath: 'test-pdf-path',
+      } as Drawing);
+      (canvasManager.loadedDrawingUrl$ as BehaviorSubject<string>).next('test-pdf-path');
+
+      component.navigationToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(false);
+        done();
+      });
+    });
   });
 
   describe('canvasSettings$', () => {

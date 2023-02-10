@@ -14,7 +14,6 @@ import { StateService } from '../../../services/state.service';
 import { TermsOfServiceComponent } from '../../../shared/terms-of-service/terms-of-service.component';
 import { AboutComponent } from '../../components/about/about.component';
 import { ProfileComponent } from '../../../shared/profile/profile.component';
-import { SubscriptionsComponent } from '../../components/subscriptions/subscriptions.component';
 import { HomeDefaultComponent } from './home-default.component';
 
 describe('HomeDefaultComponent', () => {
@@ -61,14 +60,6 @@ describe('HomeDefaultComponent', () => {
     component.closeModal();
   });
 
-  it('should show a modal window when openModalSubscriptions is called', () => {
-    component.openModalSubscriptions();
-    expect(component.bsModalRef).toBeDefined();
-    expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(SubscriptionsComponent));
-    component.closeModal();
-  });
-
   it('should show a modal window when openModalAbout is called', () => {
     component.openModalAbout();
     expect(component.bsModalRef).toBeDefined();
@@ -101,13 +92,6 @@ describe('HomeDefaultComponent', () => {
   it('should hide the modal window when the closeEvent is fired after calling openModalAbout', () => {
     const spy = spyOn(component, 'closeModal');
     component.openModalAbout();
-    component.bsModalRef.content.closeEvent.emit();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should hide the modal window when the closeEvent is fired after calling openModalSubscriptions', () => {
-    const spy = spyOn(component, 'closeModal');
-    component.openModalSubscriptions();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
   });

@@ -10,6 +10,7 @@ export interface Drawing {
   /** svg image path */
   imagePath?: string;
   pngPath?: string;
+  pdfPath?: string;
   thumbnailPath: string;
   estimateId: string;
   scaleId: string;
