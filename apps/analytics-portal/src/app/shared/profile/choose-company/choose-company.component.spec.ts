@@ -110,14 +110,8 @@ describe('ChooseCompanyComponent', () => {
   it('should set contractorList when calling initInternalUser', () => {
     const contractorList = [MockFactory.getMockCustomerContractor()];
     component.childCustomers = contractorList;
-    component.initInternalUser(contractorList, [], []);
+    component.initInternalUser(contractorList, []);
     expect(component.contractorList).toEqual(contractorList);
-  });
-
-  it('should set distributorList when calling initInternalUser', () => {
-    const distributorList = [MockFactory.getMockCustomerDistributor()];
-    component.initInternalUser([], distributorList, []);
-    expect(component.distributorList).toEqual(distributorList);
   });
 
   it('should navigate to the error page in initFormInternal if there is an issue retrieving customer lists', () =>{
@@ -147,7 +141,7 @@ describe('ChooseCompanyComponent', () => {
 
   it('should set manufacturerList when calling initInternalUser', () => {
     const manufacturerList = [MockFactory.getMockCustomerManufacturer()];
-    component.initInternalUser([], [], manufacturerList);
+    component.initInternalUser([], manufacturerList);
     expect(component.manufacturerList).toEqual(manufacturerList);
   });
 
@@ -226,17 +220,12 @@ describe('ChooseCompanyComponent', () => {
 
   it('should set parentCustomers when calling handleRoleChange', () => {
     component.contractorList = [MockFactory.getMockCustomerContractor()];
-    component.distributorList = [MockFactory.getMockCustomerDistributor()];
     component.manufacturerList = [MockFactory.getMockCustomerManufacturer()];
     component.internalList = [MockFactory.getMockCustomerManufacturer()];
 
     component.formGroup.value.roleFriendlyName = CustomerRole.contractor;
     component.handleRoleChange();
     expect(component.parentCustomers[0].id).toEqual(component.contractorList[0].id);
-
-    component.formGroup.value.roleFriendlyName = CustomerRole.distributor;
-    component.handleRoleChange();
-    expect(component.parentCustomers[0].id).toEqual(component.distributorList[0].id);
 
     component.formGroup.value.roleFriendlyName = CustomerRole.manufacturer;
     component.handleRoleChange();

@@ -16,11 +16,12 @@ import {
   TitleBarService,
   TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { ClickOnEnterDirective, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import * as cloneDeep from 'lodash/cloneDeep';
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -129,7 +130,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       }
       this.costtypefacade.clearCreatedCostType();
     });
-
+    /* MEPTW-4230: Use consistent logic of "Copy of" and do it on client side
     this.costtypefacade.getDuplicatedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
       if (result) {
         this.duplicatedCostTypeId = result.id;
@@ -150,7 +151,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         }
         this.costtypefacade.clearDuplicatedCostType();
       }
-    });
+    });*/
 
     this.costtypefacade.deletedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
@@ -216,6 +217,32 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     //   .subscribe(() => {
     //     this.setBreadcrumbs();
     //   });
+  }
+
+  onDuplicate(id: string) {
+    const dto = this.allCostTypes.find((ct) => ct.costType.id === id).costType.toDto();
+    const clone = cloneDeep(dto);
+    clone.id = undefined;
+    clone.order = 0;
+    clone.name = FieldUtils.getCopyOfName(dto.name, this.allCostTypes.filter(ct => !ct.costType.isDeleted).map(ct => ct.costType.name), 
+      CostTypeDto.constraints.name.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
+
+    this.costTypeService.add(clone).subscribe(
+      result => {
+        const row = this.setUpCostTypeItem(result);
+        this.allCostTypes = [...this.allCostTypes, row];
+        
+        this.showSnackbar(this.translation.translate('costTypes.duplicateSuccess'), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        setTimeout(() => {
+          if (row.nameInput && row.nameInput.input) {
+            const element = row.nameInput.input.nativeElement;
+            if (element) {
+              element.focus();
+            }
+          }
+        }, 0);
+      }
+    );
   }
 
   languageChanged() {
