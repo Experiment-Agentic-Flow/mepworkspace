@@ -16,6 +16,7 @@ describe('AddNewManufacturerComponent', () => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
       handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {}
     });
 
     TestBed.configureTestingModule({

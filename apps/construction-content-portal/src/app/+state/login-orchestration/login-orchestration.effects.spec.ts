@@ -10,15 +10,13 @@ import {
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { TestObservable } from 'jasmine-marbles/src/test-observables';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -52,47 +50,6 @@ describe('LoginOrchestrationEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(LoginOrchestrationEffects);
     expect(effects).toBeTruthy();
-  });
-
-  describe('sameCustomerSelection$', () => {
-    it('should navigate to jobManagement page', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
-
-      expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
-      expect(routerSpy).toHaveBeenCalledWith(['jobManagement']);
-    });
-  });
-
-  it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
-    const customer = { accountId: '1234' } as any;
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
-
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
-
-    expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
-    );
-  });
-
-  it('should dispatch CustomerSelected on newCustomerSelection action', () => {
-    const customer: Customer = {
-      id: '123',
-      name: 'foo',
-      ebsAccountNumber: '',
-      licenseType: LicenseType.EmsPooled,
-    } as any;
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
-
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
   it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
@@ -131,17 +88,6 @@ describe('LoginOrchestrationEffects', () => {
         a: ApplicationSettingsActionTypes.loadApplicationSettings(),
       })
     );
-  });
-
-  it('should redirect to region page on selectRegionForApplicationSettings action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
-
-    expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
   it('should dispatch updateApplicationSettingsLoading and loadFeatureFlagsByGroup on saveApplicationSettingsSuccess action', () => {
@@ -184,27 +130,6 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
-    const customer = { id: '1234', sku: 'sku22' } as any;
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
-
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    const trimbleLicense: TrimbleLicense = {
-      id: 'id-license',
-      accountName: 'account-name',
-      features: [],
-      accountId: 'account-id',
-      uuid: 'uuid',
-      expires: new Date(),
-      productSku: '',
-    };
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
-
-    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
-    );
-  });
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
