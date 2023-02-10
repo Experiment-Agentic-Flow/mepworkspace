@@ -12,7 +12,7 @@ import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, ContractorLis
     >
     <div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
       <div class="icon-wrapper">
-      <a id="edit{{ cell.rowIndex }}" (click)="onEditClick()"><img src="/assets/images/edit.svg" /></a>
+      <a id="edit{{ cell.rowIndex }}" (click)="onEditClick(cell.data)"><img src="/assets/images/edit.svg" /></a>
       <dx-tooltip target="#edit{{ cell.rowIndex }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
         <div *dxTemplate="let data of 'content'">
           <p>{{ t('editRelationship') }}</p>
@@ -57,9 +57,10 @@ export class ContractorActionsCellTemplateComponent {
     this.manageContractorsFacade.openUploadPopUp(uploadPopupRequest);
   }
 
-  onEditClick() {
+  onEditClick(data: ContractorList) {
     const editPopupRequest: EditPopupRequest = {
-      flag: true
+      flag: true,
+      data
     };
     this.manageContractorsFacade.openEditPopUp(editPopupRequest);
   }

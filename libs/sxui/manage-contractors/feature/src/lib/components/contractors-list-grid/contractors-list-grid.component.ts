@@ -178,11 +178,4 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     }
     return true;
   }
-  
-  onEditPopUpClose() {
-    const editPopupRequest: EditPopupRequest = {
-      flag: false
-    };
-    this.manageContractorsFacade.closeEditPopUp(editPopupRequest);
-  }
 }
