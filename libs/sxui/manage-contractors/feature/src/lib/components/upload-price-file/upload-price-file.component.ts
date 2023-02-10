@@ -14,6 +14,7 @@ import mockData from './../../assets/json/mockdata.json';
 export class UploadPriceFileComponent implements OnInit {
   isUploadPopupVisible$: Observable<boolean>;
   priceColumnsList: any;
+  public uploadedFile = [];
 
   constructor(
     private manageContractorsFacade: ManageContractorsFacade
@@ -31,4 +32,27 @@ export class UploadPriceFileComponent implements OnInit {
     this.manageContractorsFacade.closeUploadPopUp(uploadPopupRequest);
   }
   
+  public clearEvent(event: any): void {
+    event.target.value = '';
+  }
+
+  public fileHandler(event: any): void {
+    this.uploadedFile = [];
+    const file: File = event.target.files[0];
+    this.uploadedFile.push(file);
+  }
+
+  public onFileDropped(event: any): void {
+    this.uploadedFile = [];
+    const file: File = event[0];
+    this.uploadedFile.push(file);
+  }
+
+  public onRemoveFile(): void {
+    this.uploadedFile = [];
+  }
+
+  mousewheel(e: any) { 
+    e.stopPropagation();
+  }
 }
