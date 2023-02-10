@@ -33,6 +33,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
     saveUserSettings() {},
+    updateUserSettings(){}
   };
 
   const sharedUserSettingsDataAccessStateServiceStub = {
@@ -402,5 +403,14 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
       expect(sharedUserSettingsFacadeStub.saveUserSettings).toHaveBeenCalled();
     });
+  });
+  it('should call sharedUserSettingsFacade.updateUserSettings', () => {
+    const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
+    spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings').and.callThrough();
+
+    const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+    subject.updateUserSettings('property', 'value');
+
+    expect(sharedUserSettingsFacadeStub.updateUserSettings).toHaveBeenCalled();
   });
 });

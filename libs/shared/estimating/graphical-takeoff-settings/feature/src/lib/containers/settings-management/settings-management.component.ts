@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -8,7 +9,6 @@ import {
 import { combineLatest, Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { Location } from '@angular/common';
 
 @Component({
   selector: 'mep-settings-management',
@@ -125,6 +125,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     this.setTabIndex();
   }
+
   goBack() {
     this.location.back();
   }
@@ -137,35 +138,19 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onCanvasSettingsChanged(event) {
-    this.canvasSettingsData = event.value?.canvasSettings;
-    this.saveSettings();
+    this.stateService.updateUserSettings('canvasSettings', event.value?.canvasSettings);
   }
 
   onPolarSettingsChanged(event) {
-    this.polarSettingsData = event.value?.polarSettings;
-    this.saveSettings();
+    this.stateService.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 
   onPerformanceSettingsChanged(event) {
-    this.performanceSettingsData = event.value?.performanceSettings;
-    this.saveSettings();
+    this.stateService.updateUserSettings('performanceSettings', event.value?.performanceSettings);
   }
 
   onSaveKeyboardShortcuts({ keyboardShortcuts }) {
-    this.keyboardShortcuts = keyboardShortcuts;
-    this.saveSettings();
-  }
-
-  saveSettings() {
-    const objectToSave = {
-      canvasSettings: {
-        ...this.canvasSettingsData,
-        polarSettings: { ...this.polarSettingsData },
-      },
-      performanceSettings: this.performanceSettingsData,
-      keyboardShortcuts: this.keyboardShortcuts,
-    };
-    this.stateService.saveUserSettings(objectToSave);
+    this.stateService.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
   }
 
   ngOnDestroy(): void {
