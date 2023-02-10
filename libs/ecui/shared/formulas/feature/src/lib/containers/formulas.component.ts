@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { Formula, Variable} from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaDto, Variable} from '@hcworkspace/ecui/shared/formulas/model';
 import { Subject } from 'rxjs';
-import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
@@ -107,7 +106,9 @@ export class FormulasComponent implements OnInit, OnDestroy {
 
   duplicatedFormula(formulaToDuplicate: Formula) {
     const duplicateFormula = FormulasComponent.clone(formulaToDuplicate);
-    duplicateFormula.name = this.getDuplicateFormulaDescription(formulaToDuplicate.name);
+    duplicateFormula.name = FieldUtils.getCopyOfName(formulaToDuplicate.name, this.allFormulas.map(e => e.name), 
+      FormulaDto.constraints.name.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
+
     const localizationMessage = this.translation.translate('formulas.duplicateSuccess');
       this.formulaRepository.add(duplicateFormula).subscribe(
         (result) => {         
@@ -248,35 +249,6 @@ export class FormulasComponent implements OnInit, OnDestroy {
       this._snackbarService.entry !== undefined
       /*&& this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo*/
     );
-  }
-
-  getDuplicateFormulaDescription(duplicateFormulaDescription: string): string {
-    let formulaName =
-      duplicateFormulaDescription.indexOf('Copy') === -1
-        ? 'Copy of ' + duplicateFormulaDescription
-        : duplicateFormulaDescription;
-    if (formulaName.indexOf('Copy') > -1) {
-      let number = 1;
-      let isFormulaAlreadyAvailable = this.allFormulas.findIndex(formula => formula.name === formulaName);
-      if (isFormulaAlreadyAvailable > -1) {
-        formulaName = formulaName.replace('Copy of', 'Copy ' + number.toString() + ' of');
-        const descArray = formulaName.split(' ');
-
-        if (formulaName.indexOf('Copy of') === -1) number = +descArray[1];
-        while (number) {
-          isFormulaAlreadyAvailable = this.allFormulas.findIndex(formula => formula.name === formulaName);
-          if (isFormulaAlreadyAvailable > -1) {
-            number++;
-          } else {
-            break;
-          }
-          descArray[1] = FormatParse.getFormattedNumberText(number, '');
-          formulaName = descArray.join(' ');
-        }
-      }
-    }
-
-    return formulaName;
   }
 
   static clone(formula: Formula): Formula {

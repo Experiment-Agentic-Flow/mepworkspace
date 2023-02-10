@@ -1,6 +1,7 @@
 using analyticsPortal_e2e.Helper;
 using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,7 @@ namespace analyticsPortal_e2e.Steps
     private readonly DataHelper _dataHelper;
     private readonly UICommonPage _uICommonPage;
     private readonly ModusPageHelper _modusPageHelper;
+    private readonly HelpPage _helpPage;
     string testRole;
     List<bool> pageLoaded;
     List<string> tileElement;
@@ -30,6 +32,7 @@ namespace analyticsPortal_e2e.Steps
     List<string> pageText;
     private string modalOpened;
     List<string> modalText;
+    private WaitHelper _waitHelper;
 
     public HelpFeatureSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
@@ -38,6 +41,7 @@ namespace analyticsPortal_e2e.Steps
       _uICommonPage = new UICommonPage(_webDriverManager);
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _modusPageHelper = new ModusPageHelper(_webDriverManager, output);
+      _helpPage = new HelpPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _output = output;
       pageLoaded = new List<bool>();
@@ -46,12 +50,13 @@ namespace analyticsPortal_e2e.Steps
       modalOpened = "";
       modalText = new List<string>();
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"User opens the Help page")]
     public void GivenUserOpensTheHelpPage()
     {
-      Thread.Sleep(2000);
+      _waitHelper.PowerNap("large");
       _modusNavHelper.NavigateToPage("Help");
       if (testRole == "Manufacturer")
         pageLoaded.Add(_modusNavHelper.VerifyPageLoaded("HelpMFG"));
@@ -65,14 +70,14 @@ namespace analyticsPortal_e2e.Steps
     public void WhenReadTheTextFromEachTileOnHelpPage()
     {
       // Capture tile names, text description for all tiles on HELP page - for each User role
-      pageLoaded.ForEach(p => _output.WriteLine("---- Step 3, pageLoaded= " + p.ToString()));
-      pageTitles = _modusPageHelper.GetAllHelpPageTitles();
+      pageLoaded.ForEach(p => _output.WriteLine("----  pageLoaded= " + p.ToString()));
+      pageTitles = _helpPage.GetAllTitles();
       foreach (var title in pageTitles)
       {
         _output.WriteLine("titles >" + title + "<");
       }
 
-      pageText = _modusPageHelper.GetAllHelpTextDescriptions();
+      pageText = _helpPage.GetAllTextDescriptions();
       foreach (var textDescription in pageText)
       {
         _output.WriteLine("text >" + textDescription + "<");
@@ -99,9 +104,9 @@ namespace analyticsPortal_e2e.Steps
     [When(@"Click button: Open Contact Information")]
     public void WhenClickButtonOpenContactInformation()
     {
-      _modusPageHelper.ClickContactInformationButton();
+      _helpPage.ClickContactInfoButton();
       modalOpened = "ContactInformation";
-      Thread.Sleep(500);
+      _waitHelper.PowerNap("medium");
     }
 
     [Then(@"Verify the expected modal opens")]
@@ -120,12 +125,12 @@ namespace analyticsPortal_e2e.Steps
         }
         List<string> modalData = _dataHelper.GetModalText("ContactInformation");
         modalLinks = modalText.ToHashSet().SetEquals(modalData);
-        _modusPageHelper.ClickContactInfoCloseButton();
+        _helpPage.ClickContactInfoCloseButton();
       }
  
       Assert.True(modalLinks);
       Assert.True(modalResult);
-      Thread.Sleep(500);
+      _waitHelper.PowerNap("medium");
     }
 
     [When(@"Click button: Show My Profile")]

@@ -34,9 +34,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { HelpComponent } from './help/help.component';
 import { HomeComponent } from './home/home.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { MessagesComponent } from './messages/messages.component';
 import { NgModule } from '@angular/core';
-import { NotificationsComponent } from './notifications/notifications.component';
 import { PageNotFoundComponent } from './shared/page-not-found/page-not-found.component';
 import { PaginationModule } from 'ngx-bootstrap/pagination';
 import { PopoverModule } from 'ngx-bootstrap/popover';
@@ -48,7 +46,6 @@ import { SharedDataSharingUtilModule } from '@hcworkspace/shared/data-sharing/ut
 import { SortableModule } from 'ngx-bootstrap/sortable';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
 import { SuccessMessageComponent } from './shared/success-message/success-message.component';
-import { SubscriptionsComponent } from './home/components/subscriptions/subscriptions.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { TermsComponent } from './home/components/terms/terms.component';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
@@ -73,18 +70,10 @@ import { CommonModule } from '@angular/common';
 import { RefreshTokenComponent } from './shared/refresh-token/refresh-token.component';
 import { ErrorComponent } from './shared/error/error.component';
 import { TermsOfServiceComponent } from './shared/terms-of-service/terms-of-service.component';
-import { SubscriptionShellComponent } from './home/components/subscriptions/subscription-shell/subscription-shell.component';
 import { ChooseCompanyComponent } from './shared/profile/choose-company/choose-company.component';
-import { ContactsComponent } from './contacts/contacts.component';
-import { ContactDetailComponent } from './contacts/components/contact-detail/contact-detail.component';
-// eslint-disable-next-line max-len
-import { SuggestedConnectionDetailComponent } from './contacts/components/suggested-connection-detail/suggested-connection-detail.component';
-import { FilterPipe } from './pipes/list-filter.pipe';
 import { HotToastModule } from '@ngneat/hot-toast';
 import { HomeDefaultComponent } from './home/components/home-default/home-default.component';
 import { HomeManufacturerComponent } from './home/components/home-manufacturer/home-manufacturer.component';
-import { ReportsDefaultComponent } from './reports/components/reports-default/reports-default.component';
-import { ReportsTabbedComponent } from './reports/components/reports-tabbed/reports-tabbed.component';
 import { dataSharingConfig } from 'apps/analytics-portal/src/app/module-configs/data-sharing.config';
 import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/profiles.service';
 import { DataSharingWrapperComponent } from './data-sharing-wrapper/data-sharing-wrapper.component';
@@ -103,14 +92,11 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     CustomScrollDirective,
     HelpComponent,
     HomeComponent,
-    MessagesComponent,
-    NotificationsComponent,
     PageNotFoundComponent,
     ProfileComponent,
     ReportsComponent,
     SpinnerComponent,
     SuccessMessageComponent,
-    SubscriptionsComponent,
     TermsComponent,
     UnauthenticatedHeaderComponent,
     UnauthenticatedFooterComponent,
@@ -126,17 +112,10 @@ import { ForecastReportComponent } from './forecast/report/forecast-report.compo
     RefreshTokenComponent,
     ErrorComponent,
     TermsOfServiceComponent,
-    SubscriptionShellComponent,
     ChooseCompanyComponent,
-    ContactsComponent,
-    SuggestedConnectionDetailComponent,
-    ContactDetailComponent,
-    FilterPipe,
     SortAlerts,
     HomeDefaultComponent,
     HomeManufacturerComponent,
-    ReportsDefaultComponent,
-    ReportsTabbedComponent,
     DataSharingWrapperComponent,
     AlertsComponent,
     AlertSetupComponent,
