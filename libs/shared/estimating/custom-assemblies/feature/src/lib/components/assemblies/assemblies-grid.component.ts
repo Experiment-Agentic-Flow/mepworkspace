@@ -66,7 +66,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.assembliesLoaded = false;
       if (folder) {
         this.isSpinnerVisible = true;
-        this.setupDataSource(this.selectedFolderId);
+        this.assembliesFacade.loadAssemblies(this.selectedFolderId);
         this.folderNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInFolder', {
           folder: folder.folderName,
         });
@@ -83,6 +83,23 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.mepGrid?.dxGrid.instance.selectRows([selectedAssembly?.id], false);
       this.selectedAssemblyId = selectedAssembly?.id;
     });
+
+    this.assembliesFacade.assemblies$.pipe(
+      takeUntil(this.unsubscribe$),
+      withLatestFrom(this.assembliesFacade.selectedAssembly$))
+      .subscribe(([assemblies, selectedAssembly]) => {
+        this.assembliesLoaded = true;
+        this.hasAssemblies = assemblies?.length > 0;
+        this.gridOptions.dataSource = assemblies;
+        const hasSelectedKey = selectedAssembly && assemblies.filter((item) => item.id === selectedAssembly.id).length > 0;
+        if (hasSelectedKey) {
+          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
+        } else {
+          this.gridOptions.selectedRowKeys = [];
+          this.assembliesFacade.selectAssembly(null);
+        }
+        this.isSpinnerVisible = false;
+      })
   }
 
   deleteSelectedAssembly(assemblyId: string) {
@@ -144,26 +161,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.isSpinnerVisible = false;
         }
       );
-  }
-
-  setupDataSource(folderId) {
-    this.assembliesService
-      .getAssemblies(folderId)
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.selectedAssembly$))
-      .subscribe(([data, selectedAssembly]) => {
-        this.assembliesLoaded = true;
-        this.hasAssemblies = data?.length > 0;
-        this.gridOptions.dataSource = data;
-        const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
-        if (hasSelectedKey) {
-          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
-        } else {
-          this.gridOptions.selectedRowKeys = [];
-          this.assembliesFacade.selectAssembly(null);
-        }
-
-        this.isSpinnerVisible = false;
-      });
   }
 
   private clearDataSource() {

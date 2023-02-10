@@ -171,4 +171,25 @@ describe('Assemblies Selectors', () => {
       });
     });
   });
+
+  describe('getAllAssemblies()', () => {
+    it("should return the initial 'assemblies' array", () => {
+      const expectedAssemblies = [];
+
+      const result = assembliesQuery.getAllAssemblies(storeState);
+
+      expect(result).toEqual(expectedAssemblies);
+    });
+
+    it("should return the 'assemblies' array", () => {
+      const expectedAssemblies = [
+        { id: '851826', path: 'Folder/Drummer', assetName: 'Drum Assembly' },
+        { id: '476952', path: 'electrical/Cable', assetName: 'Cable Assembly' },
+      ] as Assembly[];
+      storeState.assemblies.assemblies = expectedAssemblies;
+      const result = assembliesQuery.getAllAssemblies(storeState);
+
+      expect(result).toEqual(expectedAssemblies);
+    });
+  });
 });

@@ -22,6 +22,7 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
+  assemblies: Assembly[];
 }
 
 export interface AssembliesPartialState {
@@ -39,6 +40,7 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isAssemblyMoved: false,
   isCreatorInitialized: false,
+  assemblies: [],
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -278,7 +280,17 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.clearInMemoryDatabase, (state) => ({
     ...state,
     isCreatorInitialized: false,
-  }))
+  })),
+  on(AssembliesActions.loadAssembliesSuccess, (state, action) => ({
+    ...state,
+    assemblies: action.assemblies,
+  })),
+
+  on(AssembliesActions.loadAssembliesFailure, (state, action) => ({
+    ...state,
+    assemblies: [],
+    error: action.error,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
