@@ -12,6 +12,7 @@ export interface ManageContractorsState {
   assignPopupVisible: boolean;
   assignPopupData: ContractorList
   uploadPopupVisible: boolean;
+  editPopupVisible: boolean;
 }
 
 export interface ManageContractorsPartialState {
@@ -23,7 +24,8 @@ export const initialManageContractorsState: ManageContractorsState = {
   loaded: false,
   assignPopupVisible: false,
   assignPopupData: null,
-  uploadPopupVisible: false
+  uploadPopupVisible: false,
+  editPopupVisible: false
 };
 
 const reducer = createReducer(
@@ -36,10 +38,38 @@ const reducer = createReducer(
     };
   }),
 
+  on(ManageContractorsActions.closeAssignPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.assignPopupRequest.flag
+    };
+  }),
+
   on(ManageContractorsActions.openUploadPopUp, (state, action) => {
     return {
       ...state,
-      assignPopupVisible: action.uploadPopupRequest.flag,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.openEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag
     };
   }),
 );
