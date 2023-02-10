@@ -65,8 +65,8 @@
                     [dataSource]="branchesList"
                     displayExpr="name"
                     valueExpr="id"
-                    [value]="getSelectedBranch(branchesList)"
-                    [disabled]="getDisabledStatus(branchesList)"
+                    [value]="getStatusOrValue(branchesList,false)"
+                    [disabled]="getStatusOrValue(branchesList,true)"
                   ></dx-select-box>
                 </div>
               </div>

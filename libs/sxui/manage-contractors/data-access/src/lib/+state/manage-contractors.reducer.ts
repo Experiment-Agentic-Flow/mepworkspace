@@ -1,4 +1,4 @@
-import { ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
@@ -10,8 +10,8 @@ export interface ManageContractorsState {
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
-  assignPopupData: ContractorList;
-  editRelationShipData: ContractorList;
+  assignPopupData: Contractor;
+  editRelationShipData: Contractor;
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
 }

@@ -1,12 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { EditRelationshipComponent } from './edit-relationship.component';
-import { ContractorStatusEnum } from '../../../../../model/src/lib/models/contractor-status.enum';
-import { ManageContractorsFacade } from '../../../../../data-access/src/lib/+state/manage-contractors.facade';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ContractorList } from '../../../../../model/src/lib/models/contractors-list.model';
-import { ReactiveFormsModule, FormsModule, FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { Contractor, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 
 describe('EditRelationshipComponent', () => {
   let component: EditRelationshipComponent;
@@ -29,7 +27,7 @@ describe('EditRelationshipComponent', () => {
       expectedValue: 'rejected',
     },
   ];
-  const mockData: ContractorList = {
+  const mockData: Contractor = {
     branch: 'Branch Name',
     address: 'Address',
     contractorName: 'Trade Service Contract',
@@ -120,26 +118,24 @@ describe('EditRelationshipComponent', () => {
     });
   });
 
-  describe('getDisabledStatus', () => {
+  describe('getStatusOrValue', () => {
     it('should get disable status', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'getDisabledStatus').and.callThrough();
-      const result = component.getDisabledStatus(branchesListMockData);
+      spyOn(component, 'getStatusOrValue').and.callThrough();
+      const result = component.getStatusOrValue(branchesListMockData,true);
       expect(result).toEqual(true);
     });
-  });
 
-  describe('getSelectedBranch', () => {
     it('should select branch', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'getSelectedBranch').and.callThrough();
-      const result = component.getSelectedBranch(branchesListMockData);
+      spyOn(component, 'getStatusOrValue').and.callThrough();
+      const result = component.getStatusOrValue(branchesListMockData,false);
       expect(result).toEqual(branchesListMockData[0].id);
     });
   });
-
+  
   describe('onEditPopUpClose', () => {
     it(`should close edit popup`, () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
@@ -150,23 +146,23 @@ describe('EditRelationshipComponent', () => {
   });
 
   describe('onCategoryChange', () => {
-      it(`should add account number field`, () => {       
-        const fixture = TestBed.createComponent(EditRelationshipComponent);
-        const component = fixture.componentInstance; 
-        component.editRelationShipForm = new FormBuilder().group({});        
-        spyOn(component, 'onCategoryChange').and.callThrough();
-        const result = component.onCategoryChange('Pricing');
-        component.editRelationShipForm.addControl('accountNumber', new FormControl());
-        fixture.detectChanges();
-      });
-      it(`should delete account number field`, () => {       
-        const fixture = TestBed.createComponent(EditRelationshipComponent);
-        const component = fixture.componentInstance; 
-        component.editRelationShipForm = new FormBuilder().group({});        
-        spyOn(component, 'onCategoryChange').and.callThrough();
-        const result = component.onCategoryChange('Ordering');
-        component.editRelationShipForm.removeControl('accountNumber');
-        fixture.detectChanges();
-      });
+    it(`should add account number field`, () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+      component.editRelationShipForm = new FormBuilder().group({});
+      spyOn(component, 'onCategoryChange').and.callThrough();
+      const result = component.onCategoryChange('Pricing');
+      component.editRelationShipForm.addControl('accountNumber', new FormControl());
+      fixture.detectChanges();
     });
+    it(`should delete account number field`, () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+      component.editRelationShipForm = new FormBuilder().group({});
+      spyOn(component, 'onCategoryChange').and.callThrough();
+      const result = component.onCategoryChange('Ordering');
+      component.editRelationShipForm.removeControl('accountNumber');
+      fixture.detectChanges();
+    });
+  });
 });

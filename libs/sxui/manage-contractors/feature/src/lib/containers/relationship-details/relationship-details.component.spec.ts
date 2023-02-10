@@ -5,8 +5,8 @@ import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { ContractorStatusEnum, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
-import { ManageContractorsFacade } from '../../../../../data-access/src/lib/+state/manage-contractors.facade';
+import { ContractorStatusEnum, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 describe('RelationshipDetailsComponent', () => {
   let component: RelationshipDetailsComponent;
@@ -28,7 +28,7 @@ describe('RelationshipDetailsComponent', () => {
     companyName: 'Trade Service',
     contactPerson: 'Hunter Wagner',
     supplierCompanyName: 'Innominds Distributor 1',
-  } as ContractorList;
+  } as Contractor;
 
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {

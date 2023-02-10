@@ -1,4 +1,4 @@
-export interface PriceList {
+export interface Branch {
     id: number;
     name: string
   }
