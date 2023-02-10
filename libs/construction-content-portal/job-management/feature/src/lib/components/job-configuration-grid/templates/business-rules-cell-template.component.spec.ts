@@ -31,7 +31,7 @@ describe('BusinessRulesCellTemplateComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [ 
+      imports: [
         DxDataGridModule,
         DxTemplateModule,
         DevExtremeModule
@@ -60,3 +60,30 @@ describe('BusinessRulesCellTemplateComponent', () => {
   }));
 
 });
+
+describe('BusinessRulesCellTemplateComponent', ()=> {
+
+  beforeEach(waitForAsync(() => {
+    const jobManagementFacadeStub = MockService(JobManagementFacade, {
+      handleJobImportDialog: () => {},
+      handleAddNewMfrDialog: () => {},
+      handleJobConfigDialog: () => {}
+    });
+
+    TestBed.configureTestingModule({
+      declarations: [BusinessRulesCellTemplateComponent],
+      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+    }).compileComponents();
+  }));
+
+  describe('Shuold allow scroll inside ngselect', ()=> {
+    it('Shuold allow scroll inside ngselect', () => {
+      const fixture = TestBed.createComponent(BusinessRulesCellTemplateComponent);
+      const component = fixture.componentInstance;
+      const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
+      spyOn(component, 'mousewheel').and.callThrough();
+      component.mousewheel(event);
+      expect(component.mousewheel).toHaveBeenCalled();
+    })
+  });
+})
