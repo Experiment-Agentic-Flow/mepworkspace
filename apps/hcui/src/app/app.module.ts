@@ -231,7 +231,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { AssetManager } from '@trimble-creator/assembly';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -505,7 +505,8 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: SharedAssemblyLibrarySearchStateServiceInterface, useExisting: AssemblyLibrarySearchStateService },
     {
       provide: AssetManagerConfig,
-      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
+      useFactory: () =>
+        new AssetManager(env.environment.assetsURI, env.environment.topazURI.replace('/consumer/v3', '')),
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {
