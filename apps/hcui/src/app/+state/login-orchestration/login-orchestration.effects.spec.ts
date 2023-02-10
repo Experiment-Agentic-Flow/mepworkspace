@@ -3,35 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
-import {
-  LicenseLoadError,
-  CustomerSelected,
-  CustomerLoadError,
-  CustomerSelectedError,
-  LicenseFacade,
-  SameCustomerSelection,
-  NewCustomerSelection,
-  NoCustomerAvailable,
-  CheckoutLicense,
-  CustomerClaimAdded,
-  LicenseCheckedOut,
-  RequestInitialFeatureFlags,
-  InitialFeatureFlagSuccess,
-  FeatureFlagsByGroupSuccess,
-  LoadFeatureFlagsByGroup,
-  FeatureFlagError,
-  CustomerFacade,
-} from '@hcworkspace/hcui/hcui-license/data-access';
-import {
-  clearApplicationSettings,
-  applicationSettingsFailure,
-  ApplicationSettingsFacade,
-  updateApplicationSettingsLoading,
-  selectRegionForApplicationSettings,
-  saveApplicationSettingsSuccess,
-  loadApplicationSettings,
-  loadApplicationSettingsSuccess,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
@@ -62,7 +36,7 @@ import {
 } from '@hcworkspace/hcui/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { Customer, TrimbleLicense, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -90,6 +64,7 @@ describe('LoginOrchestrationEffects', () => {
       get sku$() {
         return EMPTY;
       },
+      customer$: EMPTY
     };
 
     const mcaaFacadeStub = {
@@ -142,12 +117,22 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('Redirects', () => {
-    it('should redirect to api error on customer load error', () => {
+    it('should redirect to api error page on load license failure', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      const customerLoadError: CustomerLoadError = new CustomerLoadError('id');
-      actions$ = hot('a', { a: customerLoadError });
+      actions$ = hot('a', { a: LicenseActions.loadLicenseFailure({ error: '' }) });
+
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+    });
+
+    it('should redirect to api error on load customers to select failure', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      actions$ = hot('a', { a: CustomerActions.LoadCustomersToSelectFailure({ error: '' }) });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
@@ -155,53 +140,28 @@ describe('LoginOrchestrationEffects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to api error on customer select error', () => {
+    it('should redirect to api error page on load feature flags failure', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      const customerSelectError: CustomerSelectedError = new CustomerSelectedError('id');
-      actions$ = hot('a', { a: customerSelectError });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-      expect(subject.userAccessError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-    });
-
-    it('should redirect to api error page on license load error', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-
-      const licenseLoadError: LicenseLoadError = new LicenseLoadError('id');
-      actions$ = hot('a', { a: licenseLoadError });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-      expect(subject.userAccessError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-    });
-
-    it('should redirect to api error page on feature flag error', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-
-      const featureFlagError: FeatureFlagError = new FeatureFlagError();
-      actions$ = hot('a', { a: featureFlagError });
+      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsFailure({ error: '' }) });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
-        hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+        hot('a', { a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to api error page on application settings error', () => {
+    it('should redirect to api error page on application settings failure', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      actions$ = hot('a', { a: applicationSettingsFailure });
+      actions$ = hot('a', { a: ApplicationSettingsActionTypes.applicationSettingsFailure({ error: '' }) });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
-        hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+        hot('a', { a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
       );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
@@ -212,9 +172,9 @@ describe('LoginOrchestrationEffects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new SameCustomerSelection() });
+    actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
-    expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: new SameCustomerSelection() }));
+    expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
@@ -223,9 +183,9 @@ describe('LoginOrchestrationEffects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new NoCustomerAvailable() });
+    actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
 
-    expect(subject.invalidLicense$).toBeObservable(actions$);
+    expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
     expect(routerSpy).toHaveBeenCalledWith(['invalidLicense']);
   });
 
@@ -233,12 +193,12 @@ describe('LoginOrchestrationEffects', () => {
     const customer = <any>{ accountId: '1234' };
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new NewCustomerSelection(customer) });
+    actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer: customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer: customer }) }));
   });
 
-  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
 
@@ -246,10 +206,10 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
-    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
+    expect(subject.clearApplicationSettings$).toBeObservable(hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() }));
   });
 
-  it('should dispatch CheckoutLicense on TermsActions.acceptedTermsSuccess action', () => {
+  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
 
@@ -257,31 +217,25 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
-    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
-  });
-
-  it('should dispatch clearApplicationSettings on LicenseCheckedOut action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
-
-    expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: clearApplicationSettings() }));
+    expect(subject.clearApplicationSettings$).toBeObservable(hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() }));
   });
 
   it('should dispatch GetSession on clearApplicationSettings action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: clearApplicationSettings() });
+    actions$ = hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() });
 
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
+  it('should dispatch RequestInitialFeatureFlags, RequestLoadUserSettings and loadScales on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
     actions$ = hot('a', { a: new SessionAcquired() });
-    expect(subject.fetchFlags$).toBeObservable(
+
+    expect(subject.loadFeatureFlags$).toBeObservable(
       hot('(abc)', {
-        a: new RequestInitialFeatureFlags(),
+        a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
       })
@@ -293,7 +247,7 @@ describe('LoginOrchestrationEffects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: selectRegionForApplicationSettings() });
+    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);
@@ -315,7 +269,7 @@ describe('LoginOrchestrationEffects', () => {
 
         const payload = 'UK';
         actions$ = hot('a', {
-          a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
         });
 
         const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -323,8 +277,8 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.fetchFlagsByRegion$).toBeObservable(
           hot('(abcd)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: new LoadFeatureFlagsByGroup(payload),
-            c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+            c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             d: AssembliesActions.createFolderStructure(),
           })
         );
@@ -348,7 +302,7 @@ describe('LoginOrchestrationEffects', () => {
 
           const payload = 'UK';
           actions$ = hot('a', {
-            a: saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+            a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
           });
 
           const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -356,8 +310,8 @@ describe('LoginOrchestrationEffects', () => {
           expect(subject.fetchFlagsByRegion$).toBeObservable(
             hot('(abc)', {
               a: OrchestrationActions.sendGainsightInfo(),
-              b: new LoadFeatureFlagsByGroup(payload),
-              c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+              b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             })
           );
         });
@@ -377,7 +331,7 @@ describe('LoginOrchestrationEffects', () => {
 
         const payload = 'UK';
         actions$ = hot('a', {
-          a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+          a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
         });
 
         const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -385,8 +339,8 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.fetchFlagsByRegion$).toBeObservable(
           hot('(abcd)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: new LoadFeatureFlagsByGroup(payload),
-            c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+            b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+            c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             d: AssembliesActions.createFolderStructure(),
           })
         );
@@ -409,7 +363,7 @@ describe('LoginOrchestrationEffects', () => {
 
           const payload = 'UK';
           actions$ = hot('a', {
-            a: loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
+            a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: { region: payload } as ApplicationSettings }),
           });
 
           const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -417,8 +371,8 @@ describe('LoginOrchestrationEffects', () => {
           expect(subject.fetchFlagsByRegion$).toBeObservable(
             hot('(abc)', {
               a: OrchestrationActions.sendGainsightInfo(),
-              b: new LoadFeatureFlagsByGroup(payload),
-              c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+              b: LicenseActions.loadFeatureFlagsByGroup({ region: payload }),
+              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
             })
           );
         });
@@ -434,38 +388,41 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
 
     expect(subject.navigateToHome$).toBeObservable(
-      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+      hot('a', { a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
     );
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch loadWbsReferenceData action', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_FeatureFlag: true }) });
+      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: <any>{ TruEst_FeatureFlag: true } }) });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.featureFlagsByGroupSuccess$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData() }));
     });
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus with sku and getByTag payload on CustomerClaimAdded action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  it('should dispatch TermsActions.getAcceptanceTermsStatus with sku and getByTag payload on loadLicenseSuccess action', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
     const sku = 'sku';
+    customerFacade.customer$ = of(<any>{ sku: sku });
+
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const getByTag = true;
 
-    actions$ = hot('a', { a: new CustomerClaimAdded(sku) });
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: <any>{} }) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus(sku, getByTag) })
     );
   });
 
-  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
+  it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
+    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({ flags: <any>{} }) });
 
-    expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
+    expect(subject.loadSettings$).toBeObservable(hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() }));
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
@@ -568,7 +525,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sendGainSightInfo', () => {
-    it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token 
+    it(`should setup the Gainsight with customer details and set the first name and last name with values from the token
     and set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
@@ -948,5 +905,22 @@ describe('LoginOrchestrationEffects', () => {
         })
       );
     });
+  });
+
+  it('should dispatch loadLicense with accountId and licenseType payload on CustomerSelected action', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    const customer: Customer = <any>{
+      accountId: '1243',
+      licenseType: LicenseType.EmsNamed
+    };
+    customerFacade.customer$ = of(customer);
+
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected({ customer: customer }) });
+
+    expect(subject.loadLicense$).toBeObservable(
+      hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
+    );
   });
 });
