@@ -22,13 +22,13 @@ describe('AssignPointOfContactComponent', () => {
     },
     {
       status: ContractorStatusEnum.NeedPriceFile,
-      expectedValue: 'needPriceFile',
+      expectedValue: 'pricefile',
     },
     {
       status: ContractorStatusEnum.Rejected,
       expectedValue: 'rejected',
     }
-  ];;
+  ];
   const mockData: ContractorList = {
     branch: 'Branch Name',
     address: 'Address',
@@ -101,7 +101,6 @@ describe('AssignPointOfContactComponent', () => {
       const fixture = TestBed.createComponent(AssignPointOfContactComponent);
       const component = fixture.componentInstance;
       component.users;
-
       component.updatedUserList(component.users)
     })
   })

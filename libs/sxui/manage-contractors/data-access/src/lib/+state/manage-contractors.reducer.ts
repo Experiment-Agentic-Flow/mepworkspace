@@ -10,7 +10,8 @@ export interface ManageContractorsState {
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
-  assignPopupData: ContractorList
+  assignPopupData: ContractorList;
+  editRelationShipData: ContractorList;
   uploadPopupVisible: boolean;
   editPopupVisible: boolean;
 }
@@ -25,7 +26,8 @@ export const initialManageContractorsState: ManageContractorsState = {
   assignPopupVisible: false,
   assignPopupData: null,
   uploadPopupVisible: false,
-  editPopupVisible: false
+  editPopupVisible: false,
+  editRelationShipData: null
 };
 
 const reducer = createReducer(
@@ -62,7 +64,8 @@ const reducer = createReducer(
   on(ManageContractorsActions.openEditPopUp, (state, action) => {
     return {
       ...state,
-      editPopupVisible: action.editPopupRequest.flag
+      editPopupVisible: action.editPopupRequest.flag,
+      editRelationShipData:action.editPopupRequest.data
     };
   }),
 

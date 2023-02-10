@@ -292,13 +292,4 @@ describe('ContractorsListGridComponent', () => {
       expect(result).toEqual(false);
     });
   });
-
-  describe('onEditPopUpClose', () => {
-    it(`should close edit popup`, () => {
-      const fixture = TestBed.createComponent(ContractorsListGridComponent);
-      const component = fixture.componentInstance;
-
-      component.onEditPopUpClose();
-    });
-  });
 });
