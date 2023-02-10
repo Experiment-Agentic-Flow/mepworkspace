@@ -115,4 +115,17 @@ describe('ManageContractors Reducer', () => {
       expect(result.assignPopupData).toEqual(contractorsMockData);
     });
   });
+
+  describe('edit Relationship data', () => {
+    it('should get edit Relationship data', () => {
+      const action = ManageContractorsActions.openEditPopUp({ editPopupRequest: mockRequest1 });
+
+      const result = manageContractorsReducer(
+        { editPopupVisible: mockRequest1.flag, editRelationShipData: mockRequest1.data } as ManageContractorsState,
+        action
+      );
+
+      expect(result.editRelationShipData).toEqual(contractorsMockData);
+    });
+  });
 });
