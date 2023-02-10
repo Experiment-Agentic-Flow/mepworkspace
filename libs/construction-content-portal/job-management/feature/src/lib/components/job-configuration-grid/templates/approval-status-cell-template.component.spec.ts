@@ -74,15 +74,14 @@ describe('ApprovalStatusCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  describe('Should change approval status', ()=> {
-    it('should change the approval status', () => {
-      let cell = {data: {approvalStatus: true}}
-      const fixture = TestBed.createComponent(ApprovalStatusCellTemplateComponent);
-      const component = fixture.componentInstance;
-  
-      spyOn(component, 'approvalStatus').and.callThrough();
-      component.approvalStatus(cell);
-      expect(component.approvalStatus).toHaveBeenCalled();
-    })
+  it('should change the approval status', () => {
+    let cell = {data: {approvalStatus: true}}
+    const fixture = TestBed.createComponent(ApprovalStatusCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    spyOn(component, 'approvalStatus').and.callThrough();
+    component.approvalStatus(cell);
+    expect(component.approvalStatus).toHaveBeenCalled();
   });
-})
+
+});

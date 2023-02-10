@@ -76,14 +76,13 @@ describe('MappedToCellTemplateComponent', ()=> {
     }).compileComponents();
   }));
 
-  describe('Should  allow scroll inside ngselect', ()=> {
-    it('Should  allow scroll inside ngselect', () => {
-      const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
-      const component = fixture.componentInstance;
-      const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
-      spyOn(component, 'mousewheel').and.callThrough();
-      component.mousewheel(event);
-      expect(component.mousewheel).toHaveBeenCalled();
-    })
+  it('Should allow scroll inside ngselect', () => {
+    const fixture = TestBed.createComponent(MappedToCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const event = { stopPropagation: () => {}, preventDefault: () =>  {} } as MouseEvent;
+    spyOn(component, 'mousewheel').and.callThrough();
+    component.mousewheel(event);
+    expect(component.mousewheel).toHaveBeenCalled();
   });
-})
+
+});
