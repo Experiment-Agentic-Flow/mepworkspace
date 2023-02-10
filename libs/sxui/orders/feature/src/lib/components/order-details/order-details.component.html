@@ -313,14 +313,14 @@
                 [attr.data-test-checkbox]="'same-address'"
                 id="same-address-checkbox"
                 name="sameAddress"
-                formControlName="sameAddress"
+                (onValueChanged)="onSameAddressCheckChange($event)"
                 [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
               ></dx-check-box>
 
               <div class="theme-input-label">{{ t('sameAddress') }}</div>
             </div>
 
-            <mep-sxui-order-delivery-details></mep-sxui-order-delivery-details>
+            <mep-sxui-order-delivery-details [sameAddressIsCheck]="sameAddressIsCheck"></mep-sxui-order-delivery-details>
           </div>
         </div>
       </div>
