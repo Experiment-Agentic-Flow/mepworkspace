@@ -40,19 +40,6 @@
     </a>
   </li>
 
-  <li *ngIf="showContactsFeature && isElligibleCustomerRoleContacts">
-    <a
-      class="nav-link"
-      routerLink="/contacts"
-      [routerLinkActiveOptions]="{ exact: true }"
-      routerLinkActive="active"
-      (click)="closeSidebar()"
-    >
-      <span class="left-nav-icon"><i class="material-icons">people</i></span>
-      Contacts
-    </a>
-  </li>
-
   <li *ngIf="isElligibleCustomerRoleAlerts">
     <a
       class="nav-link"

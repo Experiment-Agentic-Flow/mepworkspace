@@ -23,7 +23,7 @@ class WrapperComponent {
 
 describe('ContractorActionsWrapperComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
+    localizeNumber() { },
   };
 
   beforeEach(waitForAsync(() => {
@@ -32,14 +32,11 @@ describe('ContractorActionsWrapperComponent', () => {
       closeAssignPopUp: () => {},
       openUploadPopUp: () => {},
       closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        DxDataGridModule,
-        DxTemplateModule,
-        DxTooltipModule,
-      ],
+      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, DxTooltipModule],
       declarations: [ContractorActionsCellTemplateComponent, WrapperComponent],
       providers: [
         {
@@ -70,8 +67,8 @@ describe('ContractorActionsWrapperComponent', () => {
 });
 
 describe('ContractorActionsTemplateComponent', () => {
-  const translocoLocaleServiceStub = <any> {
-    localizeNumber() {},
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() { },
   };
 
   beforeEach(
@@ -81,6 +78,8 @@ describe('ContractorActionsTemplateComponent', () => {
         closeAssignPopUp: () => {},
         openUploadPopUp: () => {},
         closeUploadPopUp: () => {},
+        openEditPopUp: () => {},
+        closeEditPopUp: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -88,21 +87,48 @@ describe('ContractorActionsTemplateComponent', () => {
         providers: [
           {
             provide: TranslocoLocaleService,
-            useFactory: () => translocoLocaleServiceStub
+            useFactory: () => translocoLocaleServiceStub,
           },
           { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        ]
+        ],
       }).compileComponents();
-    })
-  );
+    }));
 
   describe('onAssignClick', () => {
-      it(`should open assign popup`, () => {
-        const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
-        const component = fixture.componentInstance;
+    it(`should open assign popup`, () => {
+      const data = {
+        branch: 'Branch Name',
+        address: 'Address',
+        contractorName: 'Trade Service Contract',
+        user: 'Peter Smith',
+        companyAddress: 'Rancho Bernard',
+        status: 'Rejected',
+        statusDate: '2012-04-30T02:15:12.356Z',
+        priceColumn: 'Test YE',
+        requestedDate: '2012-04-30T02:15:12.356Z',
+        companyCode: 5535,
+        accountNumber: 83473873334,
+        contractorEmail: 'hwagnertsc@mail.com',
+        contractorPhone: '9843843344',
+        phone: '(608) 698-9077',
+        companyName: 'Trade Service',
+        contactPerson: 'Hunter Wagner',
+        supplierCompanyName: 'Innominds Distributor 1',
+        users: [
+          {
+            userName: 'User Name 1',
+            notificationFlag: true,
+            attachmentFlag: true,
+            id: 1,
+            imageSrc: '/assets/images/profile.svg',
+          },
+        ],
+      };
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
 
-        component.onAssignClick();
-      });
+      component.onAssignClick(data);
+    });
   });
 
   describe('onUploadClick', () => {
@@ -112,6 +138,15 @@ describe('ContractorActionsTemplateComponent', () => {
 
       component.onUploadClick();
     });
-});
+  });
+
+  describe('onEditClick', () => {
+    it(`should open edit popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onEditClick();
+    });
+  });
 
 });

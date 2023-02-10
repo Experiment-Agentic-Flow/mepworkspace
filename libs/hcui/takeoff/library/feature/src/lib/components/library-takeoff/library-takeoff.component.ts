@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -14,6 +14,8 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
 export class LibraryTakeoffComponent implements OnInit {
   @Input() panelHeight = 'calc(100vh - 86px)';
   @Input() panelTopPosition: string = '39px';
+
+  @Output() takeoffCancelled = new EventEmitter<void>();
 
   contentSearchOptions = new ContentSearchOptions();
 
@@ -34,6 +36,10 @@ export class LibraryTakeoffComponent implements OnInit {
     this.stateService.searchProviderConfigs$
       .pipe(take(1))
       .subscribe((configs) => (this.contentSearchOptions.providers = configs));
+  }
+
+  onCancelClicked() {
+    this.takeoffCancelled.emit();
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
