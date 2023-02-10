@@ -219,18 +219,17 @@ describe('EntityDetailsComponent', () => {
   });
 
   it('should focus camera to the default position', () => {
-    component.viewer.camera.quaternion = new Quaternion(FloatType, FloatType, FloatType, FloatType);
-    spyOn(component.viewer.camera, 'fitToView').and.callThrough();
+    component.viewer.camera.quaternion = new Quaternion(Math.random(), Math.random(), Math.random(), Math.random());
+    spyOn(component.viewer.camera, 'fitToView');
 
-    (component as any).focusCamera();
+    component.focusCamera();
 
     expect(component.viewer.camera.fitToView).toHaveBeenCalled;
 
-    const quaternion = new Quaternion(0.55, 0.228, 0.307, 0.742);
-    expect(component.viewer.camera.quaternion.x).toBeCloseTo(quaternion.x, 0.05);
-    expect(component.viewer.camera.quaternion.y).toBeCloseTo(quaternion.y, 0.05);
-    expect(component.viewer.camera.quaternion.z).toBeCloseTo(quaternion.z, 0.05);
-    expect(component.viewer.camera.quaternion.w).toBeCloseTo(quaternion.w, 0.05);
+    expect(component.viewer.camera.quaternion.x).toBe(0.55);
+    expect(component.viewer.camera.quaternion.y).toBe(0.228);
+    expect(component.viewer.camera.quaternion.z).toBe(0.307);
+    expect(component.viewer.camera.quaternion.w).toBe(0.742);
   });
 
   it('unloadWeb3DViewer - unload throws error', () => {
