@@ -18,6 +18,7 @@ export class LicenseFacade {
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureTopazDiscoveryUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscoveryUK));
+  isEmsV4$ = this.store.select(licenseQuery.getEmsV4Flag);
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
