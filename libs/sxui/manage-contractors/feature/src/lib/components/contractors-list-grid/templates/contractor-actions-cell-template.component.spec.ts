@@ -28,10 +28,12 @@ describe('ContractorActionsWrapperComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => { },
-      closeAssignPopUp: () => { },
-      openUploadPopUp: () => { },
-      closeUploadPopUp: () => { },
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule, DxTooltipModule],
@@ -72,10 +74,12 @@ describe('ContractorActionsTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-        openAssignPopUp: () => { },
-        closeAssignPopUp: () => { },
-        openUploadPopUp: () => { },
-        closeUploadPopUp: () => { },
+        openAssignPopUp: () => {},
+        closeAssignPopUp: () => {},
+        openUploadPopUp: () => {},
+        closeUploadPopUp: () => {},
+        openEditPopUp: () => {},
+        closeEditPopUp: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -133,6 +137,15 @@ describe('ContractorActionsTemplateComponent', () => {
       const component = fixture.componentInstance;
 
       component.onUploadClick();
+    });
+  });
+
+  describe('onEditClick', () => {
+    it(`should open edit popup`, () => {
+      const fixture = TestBed.createComponent(ContractorActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+
+      component.onEditClick();
     });
   });
 

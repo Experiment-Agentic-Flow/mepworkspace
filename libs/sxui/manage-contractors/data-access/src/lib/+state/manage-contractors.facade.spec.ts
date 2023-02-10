@@ -5,7 +5,7 @@ import { ManageContractorsFacade } from './manage-contractors.facade';
 import {
   ManageContractorsState,
 } from './manage-contractors.reducer';
-import { AssignPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 interface TestSchema {
@@ -93,6 +93,42 @@ describe('ManageContractorsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         ManageContractorsActions.closeUploadPopUp({
           uploadPopupRequest
+        })
+      );
+    })
+  })
+
+  describe('edit popup: ', () => {
+    it('should dispatch an action to open edit popup', () => {
+      const editPopupRequest = <EditPopupRequest> {
+        flag: true
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.openEditPopUp(editPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.openEditPopUp({
+          editPopupRequest
+        })
+      );
+    });
+
+    it('should dispatch an action to close edit popup', () => {
+      const editPopupRequest = <EditPopupRequest> {
+        flag: false
+      }
+
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ManageContractorsFacade);
+      subject.closeEditPopUp(editPopupRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ManageContractorsActions.closeEditPopUp({
+          editPopupRequest
         })
       );
     })
