@@ -45,7 +45,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         return 'pending';
 
       case ContractorStatusEnum.NeedPriceFile:
-        return 'needPriceFile';
+        return 'pricefile';
 
       case ContractorStatusEnum.Rejected:
         return 'rejected';
