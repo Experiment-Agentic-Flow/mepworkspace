@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-import { ContractorList, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorList, EditPopupRequest, UploadPopupRequest, ContractorStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import mockData from './../../assets/json/mockdata.json';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { Observable } from 'rxjs';
@@ -32,6 +32,8 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   clickedRowData: ContractorList;
   isAssignPopupVisible$: Observable<boolean>;
   isUploadPopupVisible$: Observable<boolean>;
+  isEditPopupVisible$: Observable<boolean>;
+  
   branchesList: DataSource;
   companiesList: DataSource;
   statusList: DataSource;
@@ -63,6 +65,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     });
     this.isAssignPopupVisible$ = this.manageContractorsFacade.isAssignPopupVisible$;
     this.isUploadPopupVisible$ = this.manageContractorsFacade.isUploadPopupVisible$;
+    this.isEditPopupVisible$ = this.manageContractorsFacade.isEditPopupVisible$;
     this.branchesList = this.getDataSource(mockData.branchesListMockData);
     this.companiesList = this.getDataSource(mockData.companiesListMockData);
     this.statusList = this.getDataSource(this.getStatusArray());
@@ -72,7 +75,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
   ngAfterContentChecked() {
     this.cdref.detectChanges();
   }
-
+  
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing!.mode = 'cell';
@@ -107,7 +110,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
       flag: false,
       data: null
     };
-    this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
+    this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
   }
 
   onUploadPopUpClose() {
@@ -174,5 +177,12 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
       return false;
     }
     return true;
+  }
+  
+  onEditPopUpClose() {
+    const editPopupRequest: EditPopupRequest = {
+      flag: false
+    };
+    this.manageContractorsFacade.closeEditPopUp(editPopupRequest);
   }
 }
