@@ -86,7 +86,7 @@ export class ContractorsListGridComponent implements OnInit, AfterContentChecked
     this.gridOptions.onCellClick = this.onCellClick;
     this.gridOptions.noDataText = `${this.translocoService.translate('manageContractors.contractorsListGrid.noData')}`;
     this.gridOptions.dataSource = this.filteredContractors;
-    this.gridOptions.sorting.mode = 'single';
+    this.gridOptions.sorting.mode = 'multiple';
   }
 
   onCellClick = (e: CellClickEvent) => {
