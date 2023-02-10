@@ -5,14 +5,45 @@ import { ManageContractorsFacade } from './manage-contractors.facade';
 import {
   ManageContractorsState,
 } from './manage-contractors.reducer';
-import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest } from '@hcworkspace/sxui/manage-contractors/model';
+import { AssignPopupRequest, EditPopupRequest, UploadPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
+import * as ManageContractorsSelectors from './manage-contractors.selectors';
+import { EMPTY, of } from 'rxjs';
 interface TestSchema {
   manageContractors: ManageContractorsState;
 }
 
 describe('ManageContractorsFacade', () => {
+  const contractorsMockData = {
+    branch: 'TSC',
+    address: 'San Diego CA9',
+    contractorName: 'TSC IAN JOSLIN',
+    user: 'Kelly Test',
+    companyAddress: 'San Diego CA',
+    status: 'Approved',
+    statusDate: '2012-04-30T02:15:12.356Z',
+    priceColumn: 'Price',
+    requestedDate: '2012-04-30T02:15:12.356Z',
+    companyCode: 5535,
+    accountNumber: 83473873334,
+    contractorEmail: 'hwagnertsc@mail.com',
+    contractorPhone: '9843843344',
+    phone: '(608) 698-9077',
+    companyName: 'Trade Service',
+    contactPerson: 'Hunter Wagner',
+    supplierCompanyName: 'Innominds Distributor 1',
+    users: [
+      {
+        userName: 'User Name',
+        notificationFlag: true,
+        attachmentFlag: true,
+        id: 1,
+        imageSrc: '/assets/images/profile.svg',
+      },
+    ],
+  } as Contractor;
+  let store: MockStore<ManageContractorsState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -133,4 +164,23 @@ describe('ManageContractorsFacade', () => {
       );
     })
   })
+
+  describe('editRelationShipData$', () => {
+    it('should return relatioShip data', () => {
+      const store = TestBed.inject(Store);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === ManageContractorsSelectors.getRelationShipData) {
+          return of(contractorsMockData);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(ManageContractorsFacade);
+      const emits = [];
+      subject.editRelationShipData$.subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual(contractorsMockData);
+    });
+  });
 });

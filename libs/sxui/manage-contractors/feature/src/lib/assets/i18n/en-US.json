@@ -38,6 +38,7 @@
         "myCompanyBranch": "My Company Branch",
         "userToAssign": "Select User to Assign",
         "typeOrSelect": "Type or Select",
-        "editRelationship":"Edit Relationship"
+        "editRelationship":"Edit Relationship",
+        "companyBranch":"Company Branch"
     }
 }
