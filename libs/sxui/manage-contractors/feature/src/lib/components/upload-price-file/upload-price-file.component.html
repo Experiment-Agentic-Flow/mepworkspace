@@ -1,6 +1,6 @@
 <dx-popup
-  [width]="575"
-  [height]="400"
+  [width]="625"
+  [height]="'auto'"
   [dragEnabled]="false"
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
@@ -34,19 +34,59 @@
                 [ngModelOptions]="{ standalone: true }"
                 placeholder="select price"
                 class="price-column-dropdown"
+                (mousewheel)="mousewheel($event)"
+                [appendTo]="'body'"
               >
+              <ng-template ng-footer-tmp>
+                <button class="t-button ghost-button">
+                  <i class="ticons ticons-add small-icon"></i>
+                  <span>Add New Price Column</span>
+                </button>
+              </ng-template>
               </ng-select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fx-layout-row">
+        <div class="container dropContainer" (emitFiles)="onFileDropped($event)" mepDragDrop [files]="uploadedFile">
+          <div class="dropzone">
+            <div><i class="modus-icons">cloud_upload</i></div>
+            Drag files here or
+            <input type="file" (change)="fileHandler($event)" (click)="clearEvent($event)" />
+            <label>browse</label>
+            to upload.
+          </div>
+        </div>
+      </div>
+      <div class="fx-layout-row">
+        <div *ngIf="uploadedFile.length > 0" class="file-info-wrapper">
+          <div class="file-info" *ngFor="let file of uploadedFile; let i = index">
+            <div class="d-flex">
+              <div class="d-flex file-info-name">
+                <div class="file-info-name1">{{ file.name }}</div>
+              </div>
+              <div class="file-info-icon" (click)="onRemoveFile()"><i class="fa fa-times" aria-hidden="true"></i></div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-secondary" id="btnCancelProject">Cancel</button>
+
+  <dxi-toolbar-item
+    toolbar="bottom"
+    location="before"
+    text="*File will be scheduled for processing. Processing will start within next 24 hours."
+    cssClass="toolbar-hint-text"
+  >
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-primary" id="btnCreateProject">Submit</button>
+    <button type="button" class="btn btn-outline-dark" (click)="onUploadPopUpClose()">Cancel</button>
+  </dxi-toolbar-item>
+
+  <dxi-toolbar-item toolbar="bottom" location="after">
+    <button type="button" class="btn btn-primary">Submit</button>
   </dxi-toolbar-item>
 </dx-popup>
