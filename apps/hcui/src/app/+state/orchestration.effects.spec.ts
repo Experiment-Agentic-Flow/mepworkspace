@@ -672,54 +672,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  // describe('updateLicenseAccessToken$', () => {
-  //   it('should update the license access token when a token refresh occurs', () => {
-  //     const licenseService = TestBed.inject(RestLicenseService);
-  //     licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
-
-  //     const licenseFacade = TestBed.inject(LicenseFacade);
-  //     licenseFacade.license$ = of(<any>{ id: 'license-id' });
-  //     licenseFacade.loaded$ = of(true);
-
-  //     const actionsSource$ = new ReplaySubject(1);
-  //     actionsSource$.next(
-  //       new TokenRefreshSuccess({
-  //         refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
-  //         expiredToken: <any>{ accessToken: 'old-access-token' },
-  //       })
-  //     );
-  //     actions$ = actionsSource$.asObservable();
-
-  //     const subject = TestBed.inject(OrchestrationEffects);
-  //     subject.updateLicenseAccessToken$.subscribe();
-
-  //     expect(licenseService.updateAccessToken).toHaveBeenCalledWith('old-access-token');
-  //   });
-
-  //   it('should NOT attempt to update the license access token when a token refresh occurs and no license has been checked out', () => {
-  //     const licenseService = TestBed.inject(RestLicenseService);
-  //     licenseService.updateAccessToken = jasmine.createSpy('updateAccessToken').and.returnValue(of());
-
-  //     const licenseFacade = TestBed.inject(LicenseFacade);
-  //     licenseFacade.license$ = of(<any>{ id: 'license-id' });
-  //     licenseFacade.loaded$ = of(false);
-
-  //     const actionsSource$ = new ReplaySubject(1);
-  //     actionsSource$.next(
-  //       new TokenRefreshSuccess({
-  //         refreshedToken: <any>{ accessToken: 'refreshed-access-token' },
-  //         expiredToken: <any>{ accessToken: 'old-access-token' },
-  //       })
-  //     );
-  //     actions$ = actionsSource$.asObservable();
-
-  //     const subject = TestBed.inject(OrchestrationEffects);
-  //     subject.updateLicenseAccessToken$.subscribe();
-
-  //     expect(licenseService.updateAccessToken).not.toHaveBeenCalled();
-  //   });
-  // });
-
   describe('updateEstimates$', () => {
     it('should dispatch [Estimates] EstimatesUpdated action on [Estimates] EstimatesLoaded when workBreakdownTreeList is empty', () => {
       const expectedWbsReferenceData = [
