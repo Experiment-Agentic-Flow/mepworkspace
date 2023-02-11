@@ -3,15 +3,28 @@
       <div class="create-job-container-zone">
           <div class="select-mfr">
               <label>{{ t('manufacturerName')}}*</label>
-              <dx-select-box
-                [dataSource]="manufacturersList"
-                displayExpr="name"
-                valueExpr="name"
-                [searchEnabled]="true"
-                formControlName="selectMfr"
-                (onValueChanged)="selectedMfr($event)"
-                ngDefaultControl
-              ></dx-select-box>
+              <div id="modalContainer">
+                <ng-select
+                  (mousewheel)="mousewheel($event)"
+                  class="create-job-dropdown"
+                  [items]="manufacturersList"
+                  bindLabel="name"
+                  [multiple]="false"
+                  [clearable]="false"
+                  [searchable]="true"
+                  (change)="selectedMfr($event)"
+                  [appendTo]="'body'"
+                  formControlName="selectMfr"
+                  placeholder="{{ t('selectMfr') }}"
+                  >
+                  <ng-template ng-footer-tmp>
+                    <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewMfrDialogOpen()">
+                      <i class="ticons ticons-add small-icon"></i>
+                      <span>{{t('addMfr')}}</span>
+                    </button>
+                  </ng-template>
+                </ng-select>
+              </div>
           </div>
           <div *ngIf="mfrSelected" class="container dropContainer" (emitFiles)="onFileDropped($event)" mepDragDrop [files]="uploadedFile">
               <div class="dropzone">
@@ -39,7 +52,7 @@
           <!-- If file is .xlsx, .xls -->
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'xlsx' || this.fileType ==='xls')" class="row-column-excel">
             <div class="form-group row-column-excel-row">
-                <label for="Input1">{{t('selectRow')}}*</label>
+                <label>{{t('selectRow')}}*</label>
                 <dx-select-box
                   [dataSource]="rowOptions"
                   displayExpr="name"
@@ -49,7 +62,7 @@
               ></dx-select-box>
             </div>
             <div class="form-group row-column-excel-column">
-                <label for="Input1">{{t('selectColumn')}}*</label>
+                <label>{{t('selectColumn')}}*</label>
                 <dx-select-box
                   [dataSource]="columnOptions"
                   displayExpr="name"
@@ -65,11 +78,11 @@
               <div class="form-group row-column-txt-rowNumber">
                 <div class="form-group">
                   <label>{{ t('rowNumber')}}*</label>
-                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                  <input type="number" class="form-control" placeholder="{{t('enterNumber')}}" formControlName="rowNumber">
                 </div>
               </div>
               <div class="form-group row-column-txt-row">
-                <label for="Input1">{{t('rowDelimeter')}}*</label>
+                <label>{{t('rowDelimeter')}}*</label>
                 <dx-select-box
                   [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
@@ -79,7 +92,7 @@
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-txt-column">
-                <label for="Input1">{{t('columnDelimeter')}}*</label>
+                <label>{{t('columnDelimeter')}}*</label>
                 <dx-select-box
                   [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
@@ -95,11 +108,11 @@
             <div class="form-group row-column-txt-rowNumber">
                 <div class="form-group">
                   <label>{{ t('rowNumber')}}*</label>
-                  <input type="number" class="form-control" id="Input1" placeholder="Enter Number" formControlName="rowNumber">
+                  <input type="number" class="form-control" placeholder="{{t('enterNumber')}}" formControlName="rowNumber">
                 </div>
               </div>
               <div class="form-group row-column-csv-row">
-                <label for="Input1">{{t('rowDelimeter')}}*</label>
+                <label>{{t('rowDelimeter')}}*</label>
                 <dx-select-box
                   [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
@@ -109,7 +122,7 @@
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-csv-column">
-                <label for="Input1">{{t('columnDelimeter')}}*</label>
+                <label>{{t('columnDelimeter')}}*</label>
                 <dx-select-box
                   [dataSource]="delimiterOptions"
                   [searchEnabled]="false"
@@ -124,7 +137,7 @@
           <div class="additional-details" *ngIf="mfrSelected && uploadedFile.length > 0">
               <div class="additional-details-row1">
                 <div class="form-group additional-details-row1-d1">
-                    <label for="Input1">{{t('encoding')}}</label>
+                    <label>{{t('encoding')}}</label>
                     <dx-select-box
                       [dataSource]="encodingList"
                       [searchEnabled]="false"
@@ -132,7 +145,7 @@
                     ></dx-select-box>
                   </div>
                   <div class="form-group additional-details-row1-d2">
-                    <label for="Input1">{{t('locale')}}</label>
+                    <label>{{t('locale')}}</label>
                     <dx-select-box
                       [dataSource]="localeList"
                       [searchEnabled]="false"
@@ -142,7 +155,7 @@
               </div>
               <div class="additional-details-row2">
                 <div class="form-group additional-details-row2-d1">
-                    <label for="Input1">{{t('language')}}</label>
+                    <label>{{t('language')}}</label>
                     <dx-select-box
                       [dataSource]="languageList"
                       [searchEnabled]="false"
@@ -150,7 +163,7 @@
                     ></dx-select-box>
                   </div>
                   <div class="form-group additional-details-row2-d2">
-                    <label for="Input1">{{t('country')}}</label>
+                    <label>{{t('country')}}</label>
                     <dx-select-box
                       [dataSource]="countryList"
                       [searchEnabled]="false"
@@ -163,7 +176,6 @@
           <!-- Footer -->
           <div class="upload-container-btns">
               <button type="submit" (click)="onAddNewMfrDialogClose()" class="btn btn-outline-dark">{{t('cancel')}}</button>
-              <button type="submit" (click)="onAddNewMfrDialogOpen()" class="btn btn-secondary add-new-mfr">{{t('createMfr')}}</button>
               <button id="uploadJob" type="submit" [disabled]="!manufacturerForm.valid || !enableUpload" class="btn btn-primary">
                 {{t('uploadJob')}}
               </button>
