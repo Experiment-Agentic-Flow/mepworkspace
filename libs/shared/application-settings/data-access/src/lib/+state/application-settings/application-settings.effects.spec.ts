@@ -140,7 +140,7 @@ describe('ApplicationSettingsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should return SetDefaultIndustrySetting action when the result from service has a region but no industry', () => {
+    it('should return SetDefaultIndustrySetting action with industry default to Mechanical when the result from service has a region but no industry', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -157,8 +157,15 @@ describe('ApplicationSettingsEffects', () => {
       let resultData: any = null;
       subject.loadApplicationSettings$.subscribe((result) => (resultData = result));
 
+      const expectedDefaultSettings: ApplicationSettings = <any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Mechanical,
+        tenant: '',
+        regionSettings: '',
+        isEditMode: false,
+      };
       expect(resultData).toEqual(
-        ApplicationSettingsActions.setDefaultIndustrySettings({ applicationSettings: toReturnData })
+        ApplicationSettingsActions.setDefaultIndustrySettings({ applicationSettings: expectedDefaultSettings })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -367,19 +374,6 @@ describe('ApplicationSettingsEffects', () => {
 
   describe('updateIndustrySettings$', () => {
     it('should return SaveApplicationSettings action with industry default to Mechanical', () => {
-      const settings: ApplicationSettings = <any>{
-        region: 'UK',
-        industry: undefined,
-        tenant: 'customer accountId',
-        regionSettings: <any>{},
-        isEditMode: false,
-      };
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      actions$ = of(ApplicationSettingsActions.setDefaultIndustrySettings({ applicationSettings: settings }));
-      const resultActions = [];
-      subject.updateIndustrySettings$.subscribe((d) => resultActions.push(d));
-
       const expectedSettings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
@@ -387,6 +381,11 @@ describe('ApplicationSettingsEffects', () => {
         regionSettings: <any>{},
         isEditMode: false,
       };
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      actions$ = of(ApplicationSettingsActions.setDefaultIndustrySettings({ applicationSettings: expectedSettings }));
+      const resultActions = [];
+      subject.updateIndustrySettings$.subscribe((d) => resultActions.push(d));
 
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(

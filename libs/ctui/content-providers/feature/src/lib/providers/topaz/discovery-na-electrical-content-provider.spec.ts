@@ -16,6 +16,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelSourcesTemplateComponent } from '../../templates/model-sources-template.component';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let translationLoaded: boolean;
@@ -122,7 +123,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       translationLoaded = true;
       const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
 
-      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, []);
+      const expectedAdapter = new DiscoverySearchAdapter(undefined, undefined, [], []);
       const searchAdapterFactorySpy = spyOn(searchAdapterFactory, 'createAdapter').and.returnValue(expectedAdapter);
 
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
@@ -298,7 +299,7 @@ describe('Discovery NA Electrical Content Provider', () => {
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
 
         expect(item).toEqual({
-          catalog: Catalog.TopazNaElectrical,
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           catalogNumber: 'catalog-number-1',
           itemDescription: 'item-description-1',
           itemId: 'id-1',
