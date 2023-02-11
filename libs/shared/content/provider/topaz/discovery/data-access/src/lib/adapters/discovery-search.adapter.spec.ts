@@ -52,7 +52,7 @@ describe('DiscoverySearchAdapter', () => {
       providers: [
         {
           provide: DiscoverySearchAdapter,
-          useFactory: () => new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters),
+          useFactory: () => new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters, []),
         },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
@@ -425,10 +425,10 @@ describe('DiscoverySearchAdapter', () => {
     describe('loadResultFilters', () => {
       it('should load result filters', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
-        subject.resultFilterFields = [
-          { fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' },
-          { fieldKey: 'productClass', fieldDescription: 'Item Type' },
-          { fieldKey: 'componentName', fieldDescription: 'Size' },
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
         ];
         const searchOptions = {
           filters: [],
@@ -482,7 +482,7 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should handle the size returned result filter items', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
-        subject.resultFilterFields = [{ fieldKey: 'componentName', fieldDescription: 'Size' }];
+        subject.resultFilters = [{ filterProperty: 'componentName', filterHeading: 'Size' }];
         const searchOptions = {
           filters: [],
           search: {
@@ -518,10 +518,10 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should sort returned result filter items', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
-        subject.resultFilterFields = [
-          { fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' },
-          { fieldKey: 'productClass', fieldDescription: 'Item Type' },
-          { fieldKey: 'componentName', fieldDescription: 'Size' },
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
         ];
         const searchOptions = {
           filters: [],
@@ -591,7 +591,7 @@ describe('DiscoverySearchAdapter', () => {
           const errorToastSpyOn = spyOn(toastService, 'error');
           const error = { status: 400, error: { errors: { '': ['error'] } } };
           const subject = TestBed.inject(DiscoverySearchAdapter);
-          subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+          subject.resultFilters = [{ filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' }];
           const searchOptions = {
             filters: [],
             search: {
@@ -619,7 +619,7 @@ describe('DiscoverySearchAdapter', () => {
           const errorToastSpyOn = spyOn(toastService, 'error');
           const error = { status: 500 };
           const subject = TestBed.inject(DiscoverySearchAdapter);
-          subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+          subject.resultFilters = [{ filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' }];
           const searchOptions = {
             filters: [],
             search: {
