@@ -12,22 +12,21 @@ import { MEPFormTemplateDirective } from '../../directives/mep-form-template.dir
   styleUrls: ['./takeoff-panel.component.scss'],
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
+  @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelHeight: string = 'calc(100vh - 86px)';
   @Input() panelWidth: string = '382';
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() title: string = '';
-
-  @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
+  
+  private unsubscribe$ = new Subject();
 
   get detailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
   }
 
   isOpen = false;
-
-  private unsubscribe$ = new Subject();
   takeoffPanelForm: FormGroup;
 
   constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
@@ -42,19 +41,21 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     });
 
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.handlePanelClosed();
+      this.handlePanelCancelled();
     });
   }
 
   onPanelCloseClicked() {
-    this.handlePanelClosed();
+    this.takeoffPanelFacade.takeoffPanelClosed();
+    this.showBusy = false;
+    this.isOpen = false;
   }
 
   onCancelButtonClicked() {
-    this.handlePanelClosed();
+    this.handlePanelCancelled();
   }
 
-  private handlePanelClosed() {
+  private handlePanelCancelled() {
     this.takeoffPanelFacade.takeoffPanelCancelled();
     this.showBusy = false;
     this.isOpen = false;
@@ -73,7 +74,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.takeoffPanelFacade.takeoffPanelClosed();
     this.unsubscribe$.next();
   }
 }

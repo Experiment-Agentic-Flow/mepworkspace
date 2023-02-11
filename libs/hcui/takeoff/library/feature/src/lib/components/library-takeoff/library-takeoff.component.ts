@@ -5,7 +5,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { HcuiTakeoffLibraryFeatureStateService } from '../../../application-services/state.service';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-library-takeoff',

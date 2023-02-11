@@ -25,11 +25,11 @@ describe('ItemCatalogNumberComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should display a translated field label', () => {
+  it('should display a translated field heading', () => {
     const fixture = setupFixture();   
     const fieldLabel = fixture.debugElement.query(By.css(`[data-test-label='itemCatalogNumber']`)).nativeElement as HTMLLabelElement;
 
-    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.takeoffItemCatalogNumber.catalogNumber');
+    expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemCatalogNumber.catalogNumber');
   });
 
   it('should display the inputted catalog number', () => {
@@ -40,5 +40,15 @@ describe('ItemCatalogNumberComponent', () => {
     const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemCatalogNumber']`)).nativeElement as HTMLDivElement;
 
     expect(textElement.textContent).toEqual('item-catalog-number');
+  });
+
+  it('should display "--" when no catalog number exists', () => {
+    const fixture = setupFixture();
+    fixture.detectChanges();
+
+    const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemCatalogNumber']`))
+      .nativeElement as HTMLDivElement;
+
+    expect(textElement.textContent).toEqual('--');
   });
 });
