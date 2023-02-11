@@ -1,5 +1,5 @@
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { createReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, createReducer, INIT, MetaReducer, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import {
   contentSelected,
@@ -95,3 +95,14 @@ export const sharedTakeoffReducer = createReducer(
     };
   })
 );
+
+const takeoffFinishedType = takeoffPanelClosed.type || takeoffPanelCancelled.type
+export const resetFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
+  return (state: T, action: Action) => {
+    if (action?.type === takeoffFinishedType) {
+      return reducer(undefined, { type: INIT });
+    }
+    return reducer(state, action);
+  };
+};
+export const metaReducers: MetaReducer[] = [resetFeatureState];

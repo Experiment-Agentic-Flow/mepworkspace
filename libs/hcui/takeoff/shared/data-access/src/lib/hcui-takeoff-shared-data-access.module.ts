@@ -3,12 +3,12 @@ import { NgModule } from '@angular/core';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SharedTakeoffEffects } from './+state/shared-takeoff.effects';
-import { sharedTakeoffReducer, SHARED_TAKEOFF_FEATURE_KEY } from './+state/shared-takeoff.reducer';
+import { metaReducers, sharedTakeoffReducer, SHARED_TAKEOFF_FEATURE_KEY } from './+state/shared-takeoff.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(SHARED_TAKEOFF_FEATURE_KEY, sharedTakeoffReducer),
+    StoreModule.forFeature(SHARED_TAKEOFF_FEATURE_KEY, sharedTakeoffReducer, { metaReducers }),
     EffectsModule.forFeature([SharedTakeoffEffects]),
   ],
 })
