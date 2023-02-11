@@ -3,8 +3,8 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import * as TakeoffActions from './shared-takeoff.actions';
-import * as TakeoffQuery from './shared-takeoff.selectors';
+import * as TakeoffActions from '../shared-takeoff.actions';
+import * as TakeoffQuery from '../shared-takeoff.selectors';
 
 @Injectable({ providedIn: 'any' })
 export class TakeoffMeasureFacade {
