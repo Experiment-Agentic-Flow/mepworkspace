@@ -96,13 +96,13 @@ export const sharedTakeoffReducer = createReducer(
   })
 );
 
-const takeoffFinishedType = takeoffPanelClosed.type || takeoffPanelCancelled.type
-export const resetFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
+const clearStateActions = [takeoffPanelClosed.type, takeoffPanelCancelled.type] as string[];
+export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {
-    if (action?.type === takeoffFinishedType) {
+    if (clearStateActions.includes(action?.type)) {
       return reducer(undefined, { type: INIT });
     }
     return reducer(state, action);
   };
 };
-export const metaReducers: MetaReducer[] = [resetFeatureState];
+export const metaReducers: MetaReducer[] = [clearFeatureState];
