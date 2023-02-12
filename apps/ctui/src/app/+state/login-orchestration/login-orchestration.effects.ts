@@ -40,7 +40,7 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActions.loadInitialFeatureFlags())
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags()])
     )
   );
 
