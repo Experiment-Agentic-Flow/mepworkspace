@@ -2488,7 +2488,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         // SaveAs cancelled, so undo view if changed
         if (view.changedByUser) {
           // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
-          // this.restoreView(view);
+          // MEPTW-4429
+          if (this.viewToChange && this.selectedEstimateViewId !== this.viewToChange) {
+              this.restoreView(view);
+          }
           // Edited view is restored, so reset its conditions
           this.chipHelper.resetConditions();
         }
