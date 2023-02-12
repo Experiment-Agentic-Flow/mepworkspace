@@ -73,6 +73,7 @@ import {
   AssembliesGuard,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
+  AssembliesResolver  
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { InvalidLicenseComponent } from '@hcworkspace/shared/platform/mep-license/feature';
@@ -291,6 +292,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
     },
+    resolve: { AssembliesResolver },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
@@ -329,7 +331,7 @@ const appRoutes: Routes = [
       takeoffGuard: { redirectTo: 'ticksheet' },
       menuType: menuType.estimates,
       menuItemIds: ['menuTakeoff'],
-    },
+    },    
   },
   {
     path: 'ticksheet',
@@ -394,6 +396,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesResolver
     },
   },
   {

@@ -1,6 +1,6 @@
 import { AssembliesConfig } from '../config/assemblies.config';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
@@ -20,6 +20,28 @@ export class AssembliesService {
     const subFolders = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
     return this.httpClient
       .post<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/create-structure`, { subFolders })
+      .pipe(
+        map((items) => {
+          const newItems = items.map((assemblyFolder) =>
+            this.mapAssemblyFolderResponseToAssemblyFolder(assemblyFolder, null)
+          );
+          return newItems;
+        })
+      );
+  }
+
+  getRootFolders(): Observable<AssemblyFolder[]> {
+    const subFolders = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
+    let params = new HttpParams();
+    subFolders.forEach(subfolder => {
+      if (params.has('subfolders')) {
+        params.set('params', subfolder)
+      } else {
+        params.append('params', subfolder)
+      }
+    })
+    return this.httpClient
+      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/root-folders`, {params})
       .pipe(
         map((items) => {
           const newItems = items.map((assemblyFolder) =>
