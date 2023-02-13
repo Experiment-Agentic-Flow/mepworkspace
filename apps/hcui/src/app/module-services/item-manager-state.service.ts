@@ -8,6 +8,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { map, withLatestFrom } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -48,7 +49,7 @@ export class ItemManagerStateService extends StateService {
     this.accessCraftTableEnabled$ = featureFlagData$.pipe(
       withLatestFrom(license$),
       map(([featureData, license]) => {
-        return featureData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1;
+        return featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1;
       })
     );
   }
