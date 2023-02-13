@@ -29,7 +29,7 @@ export class EditRelationshipComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.editRelationShipForm = this.formBuilder.group({
-      companyBranchName: new FormControl('1', [Validators.required, Validators.maxLength(5)]),
+      companyBranchName: new FormControl(null, [Validators.required, Validators.maxLength(50)]),
       categoryType: new FormControl(null, [Validators.required]),
       priceColumn: new FormControl(null, [Validators.required]),
     });
