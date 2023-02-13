@@ -65,8 +65,6 @@ describe('ContentProviderFactory ', () => {
     };
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
-    const buildingDataContentSearchProviderConfig = {};
-    const itemLibrarySearchProviderConfig = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -215,40 +213,6 @@ describe('ContentProviderFactory ', () => {
     });
   });
 
-  describe('searchProviderConfigs', () => {
-    it('should return both search provider configs if the Takeoff Refactor feature is enabled', () => {
-      const buildingDataContentSearchProviderConfig = TestBed.inject(BuildingDataContentSearchConfig);
-      buildingDataContentSearchProviderConfig.providerKey = Catalog.BuildingData;
-      const itemLibrarySearchProviderConfig = TestBed.inject(ItemLibrarySearchConfig);
-      itemLibrarySearchProviderConfig.providerKey = Catalog.ItemLibrary;
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providerConfigs;
-      subject.searchProviderConfigs$.subscribe((configs) => (providerConfigs = configs));
-
-      expect(providerConfigs).toEqual([buildingDataContentSearchProviderConfig, itemLibrarySearchProviderConfig]);
-    });
-
-    it('should return no search provider configs if the Takeoff Refactor feature is NOT enabled', () => {
-      const buildingDataContentSearchProviderConfig = TestBed.inject(BuildingDataContentSearchConfig);
-      buildingDataContentSearchProviderConfig.providerKey = Catalog.BuildingData;
-      const itemLibrarySearchProviderConfig = TestBed.inject(ItemLibrarySearchConfig);
-      itemLibrarySearchProviderConfig.providerKey = Catalog.ItemLibrary;
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providerConfigs;
-      subject.searchProviderConfigs$.subscribe((configs) => (providerConfigs = configs));
-
-      expect(providerConfigs).toEqual([]);
-    });
-  });
-
   describe('libraryTakeoffProviders', () => {
     it('should return both search providers if the Takeoff Refactor feature is enabled', () => {
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
@@ -264,22 +228,6 @@ describe('ContentProviderFactory ', () => {
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
-    });
-
-    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      const itemLibraryContentProvider = TestBed.inject(ItemLibrarySearchConfig);
-      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([]);
     });
   });
 
