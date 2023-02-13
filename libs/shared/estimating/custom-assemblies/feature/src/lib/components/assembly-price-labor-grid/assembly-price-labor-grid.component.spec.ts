@@ -4,6 +4,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
@@ -42,7 +43,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [AssemblyPriceLaborGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {

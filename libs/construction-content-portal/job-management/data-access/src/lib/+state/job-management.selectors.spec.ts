@@ -31,4 +31,24 @@ describe('JobManagement Selectors', () => {
     });
   });
 
+  describe('isJobConfigDialogVisible', () => {
+    it('should return popup visibleflag', () => {
+      const data = {
+        name: "Signify",
+        flag: true
+      };
+      state = {
+        jobManagement: {
+          ...initialJobManagementState,
+          jobConfigDialog: {
+            name: "Signify",
+            flag: true
+          }
+        }
+      }
+      const result = JobManagementSelectors.isJobConfigDialogVisible(state);
+      expect(result).toEqual(data);
+    });
+  });
+
 });
