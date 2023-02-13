@@ -748,6 +748,7 @@ export class CanvasManager {
 
       ActiveCanvas.processEvent.select = false;
       const oldObjects = ActiveCanvas.canvas.getObjects();
+      var editingStickyId = (oldObjects as any[]).find((obj: any) => obj.groupType === 'stickyNote' && obj.isEditing === true)?.id;
       ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
@@ -760,6 +761,13 @@ export class CanvasManager {
       this.toggleShadows(Config.renderShadows);
 
       this.selectObjectsByIds(defaultSelectedIds);
+
+      if(editingStickyId) {
+        var editingSticky = enlivenedObjects.find(obj => obj.id === editingStickyId);
+        editingSticky.cursorColor = "black";
+        editingSticky.enterEditing();
+        editingSticky.selectAll(); 
+      }
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
