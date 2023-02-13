@@ -7,5 +7,5 @@ export const mepLicenseConfig: HcuiLicenseConfig = {
   licenseURI: environment.licenseURI,
   licenseURIv2: environment.licenseURIv2,
   estimateURI: environment.estimateURI,
-  trimbleEcom: environment.trimbleEcom,
+  trimbleEcom: environment.trimbleEcom
 };

@@ -1,3 +1,4 @@
+import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ManageContractorsActions from './manage-contractors.actions';
@@ -9,7 +10,10 @@ export interface ManageContractorsState {
   loaded: boolean; // has the ManageContractors list been loaded
   error?: string | null; // last known error (if any)
   assignPopupVisible: boolean;
+  assignPopupData: Contractor;
+  editRelationShipData: Contractor;
   uploadPopupVisible: boolean;
+  editPopupVisible: boolean;
 }
 
 export interface ManageContractorsPartialState {
@@ -20,7 +24,10 @@ export const initialManageContractorsState: ManageContractorsState = {
   // set initial required properties
   loaded: false,
   assignPopupVisible: false,
-  uploadPopupVisible: false
+  assignPopupData: null,
+  uploadPopupVisible: false,
+  editPopupVisible: false,
+  editRelationShipData: null
 };
 
 const reducer = createReducer(
@@ -29,13 +36,43 @@ const reducer = createReducer(
     return {
       ...state,
       assignPopupVisible: action.assignPopupRequest.flag,
+      assignPopupData: action.assignPopupRequest.data
+    };
+  }),
+
+  on(ManageContractorsActions.closeAssignPopUp, (state, action) => {
+    return {
+      ...state,
+      assignPopupVisible: action.assignPopupRequest.flag
     };
   }),
 
   on(ManageContractorsActions.openUploadPopUp, (state, action) => {
     return {
       ...state,
-      assignPopupVisible: action.uploadPopupRequest.flag,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.closeUploadPopUp, (state, action) => {
+    return {
+      ...state,
+      uploadPopupVisible: action.uploadPopupRequest.flag
+    };
+  }),
+
+  on(ManageContractorsActions.openEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag,
+      editRelationShipData:action.editPopupRequest.data
+    };
+  }),
+
+  on(ManageContractorsActions.closeEditPopUp, (state, action) => {
+    return {
+      ...state,
+      editPopupVisible: action.editPopupRequest.flag
     };
   }),
 );

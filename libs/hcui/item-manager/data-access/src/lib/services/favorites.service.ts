@@ -9,14 +9,9 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class FavoritesService {
-  private currentRegion: Region;
-  private isTopazDiscoveryEnabled: boolean;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private stateService: StateService) {
-    this.stateService.region$.pipe(take(1)).subscribe((region) => (this.currentRegion = region));
-    this.stateService.isTopazDiscoveryEnabled$
-      .pipe(take(1))
-      .subscribe((isEnabled) => (this.isTopazDiscoveryEnabled = isEnabled));
+    
   }
 
   addFavoriteListItemFromContentSearch(favoriteId: string, searchItem: any, sortOrder: number) {
@@ -40,19 +35,9 @@ export class FavoritesService {
       case Catalog.Assemblies:
         this.createAssembliesFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
-      case Catalog.TopazNaElectrical:
-        if (this.isTopazDiscoveryEnabled) {
-          this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
-          break;
-        } else {
-          if (this.currentRegion === 'CA') {
-            this.createTopazCaFavoriteItem(favoriteId, searchItem.data, sortOrder);
-            break;
-          }
-          this.createTopazUsFavoriteItem(favoriteId, searchItem.data, sortOrder);
-          break;
-        }
-
+      case Catalog.TopazComponent:
+        this.createDiscoveryFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
       case Catalog.AssemblyLibrary:
         this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
@@ -105,36 +90,6 @@ export class FavoritesService {
     this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createTopazUsFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
-    const favoriteListItem: FavoriteItemViewModel = <any>{
-      sourceId: searchItemData.fittingEntryID,
-      source: Catalog.TopazNaElectrical,
-      sortOrder: sortOrder,
-      description: searchItemData.longDescription,
-      manufacturer: searchItemData.manufacturerName,
-      catalogNumber: searchItemData.usCatalogueNumber,
-      itemType: searchItemData.itemType,
-      size: searchItemData.size,
-    };
-
-    this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
-  }
-
-  private createTopazCaFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
-    const favoriteListItem: FavoriteItemViewModel = <any>{
-      sourceId: searchItemData.fittingEntryID,
-      source: Catalog.TopazNaElectrical,
-      sortOrder: sortOrder,
-      description: searchItemData.longDescription,
-      manufacturer: searchItemData.manufacturerName,
-      catalogNumber: searchItemData.canCatalogueNumber,
-      itemType: searchItemData.itemType,
-      size: searchItemData.size,
-    };
-
-    this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
-  }
-
   private createItemLibraryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
       sourceId: searchItemData.id,
@@ -180,10 +135,10 @@ export class FavoritesService {
     this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
-  private createDiscoveryNAElectricalFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+  private createDiscoveryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
       sourceId: searchItemData.id,
-      source: Catalog.TopazNaElectrical,
+      source: Catalog.TopazComponent,
       sortOrder: sortOrder,
       description: searchItemData.itemDescription,
       manufacturer: searchItemData.manufacturerName,

@@ -44,6 +44,7 @@ import {
   SetDrawingsListFilterText,
   SaveDrawingOverlay,
   GetDrawingOverlays,
+  DeleteDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -698,6 +699,19 @@ describe('DrawingsFacade', () => {
       subject.getDrawingOverlays(mockid);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new GetDrawingOverlays(mockid));
+    })
+  });
+
+  describe('deleteDrawingOverlay', ()=>{
+    it('should dispatch deleteDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockid = 'test-id';
+
+      subject.deleteDrawingOverlay(mockid);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawingOverlay(mockid));
     })
   });
 });

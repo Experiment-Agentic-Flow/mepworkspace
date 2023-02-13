@@ -1,7 +1,5 @@
-using hcui_e2e.Helpers.Contacts;
-using hcui_e2e.Pages.Contacts;
+using MEP.automation.core.Helpers;
 using MEP.automation.project.Pages;
-using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -11,43 +9,50 @@ namespace hcui_e2e.Steps.ProjectsSteps
   public class CreateProjectPopUpFeatureSteps
   {
     private ProjectsPage _projectsPage;
-    private CreateProjectPopUpPage _createProjectsPopUpPage;
+    private CreateProjectPopUpPage _createProjectPopUpPage;
+    private WaitHelper _waitHelper;
 
-    public CreateProjectPopUpFeatureSteps(ProjectsPage projectsPage,
-      CreateProjectPopUpPage createProjectPopUpPage)
+    public CreateProjectPopUpFeatureSteps(ProjectsPage projectsPage, CreateProjectPopUpPage createProjectPopUpPage, WaitHelper waitHelper)
     {
       _projectsPage = projectsPage;
-      _createProjectsPopUpPage = createProjectPopUpPage;
+      _createProjectPopUpPage = createProjectPopUpPage;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the estimator clicks on Create Project button")]
     public void WhenTheEstimatorClicksOnCreateProjectButton()
     {
+      _projectsPage.WaitUntilBigBlueSpinnerIsNotVisible();
       _projectsPage.ClickCreateProjectButton();
+      _waitHelper.PowerNap();
+      _createProjectPopUpPage.WaitUntilCancelButtonIsVisible();
     }
 
     [Then(@"a pop up dialogue is displayed")]
     public void ThenAPopUpDialogueIsDisplayed()
     {
-      Assert.True(_createProjectsPopUpPage.IsCreateProjectPopUpDisplayed());
+      Assert.True(_createProjectPopUpPage.IsCreateProjectPopUpDisplayed());
     }
 
     [Then(@"Title of the pop up is ""(.*)""")]
     public void ThenTitleOfThePopUpIs(string p0)
     {
-      Assert.Equal("Create Project", _createProjectsPopUpPage.GetCreateProjectPopUpTitle());
+      Assert.Equal("Create Project", _createProjectPopUpPage.GetCreateProjectPopUpTitle());
     }
 
     [When(@"clicks on cancel button on the pop up")]
     public void WhenClicksOnCancelButtonOnThePopUp()
     {
-      _createProjectsPopUpPage.ClickCancelButton();
+      _createProjectPopUpPage.WaitUntilCreateProjectPopUpIsVisible();
+      _createProjectPopUpPage.WaitUntilCancelButtonIsVisible();
+      _createProjectPopUpPage.ClickCancelButton();
+      _createProjectPopUpPage.WaitUntilCreateProjectPopUpIsNotVisible();
     }
 
     [Then(@"a pop up dialogue is closed")]
     public void ThenAPopUpDialogueIsClosed()
     {
-      Assert.False(_createProjectsPopUpPage.IsCreateProjectPopUpDisplayed());
+      Assert.True(_createProjectPopUpPage.IsCreateProjectPopUpNotDisplayed());
     }
   }
 }
