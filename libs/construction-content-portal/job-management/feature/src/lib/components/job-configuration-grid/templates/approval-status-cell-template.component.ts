@@ -10,13 +10,13 @@ import { Component } from '@angular/core';
       class="approval-status"
       >
       <button
-        [ngClass]="!cell.data.approvalStatus ? 'close-icon-reject': 'close-icon'" 
+        [ngClass]="!cell.data.approvalStatus ? 'close-icon-reject': 'close-icon'"
         (click)="approvalStatus(cell)"
         >
         <i class="modus-icons">close</i>
       </button>
       <button
-        [ngClass]="cell.data.approvalStatus ? 'check-icon-approve': 'close-icon'"
+        [ngClass]="cell.data.approvalStatus ? 'check-icon-approve': 'check-icon'"
         (click)="approvalStatus(cell)"
         >
         <i class="modus-icons">check</i>

@@ -50,24 +50,24 @@
     .check-icon{
       margin-top: 5px;
       color: $col_gray_11;
-      margin-left: 10px;
+      margin-left: 12px;
     }
 
     .close-icon-reject{
       margin-top: 5px;
       height: 30px;
       width: 30px;
-      color: #DA212C;
-      background: $col_red_pale;
+      color: $col_red_1;
+      background: $col_red_pale;;
       border-radius: 4px;
     }
 
     .check-icon-approve{
       margin-top: 5px;
-      color: #349C44;
+      color: $col_green_1;
       height: 30px;
       width: 30px;
-      background: $col_red_pale;
+      background: $col_green_pale;
       border-radius: 4px;
       margin-left: 10px;
     }
