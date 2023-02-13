@@ -45,9 +45,8 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
     return validationResult;
   }
 
-  writeValue(sizes: string[]): void {
-    this.sizes = sizes;
-    this.selectedSize = undefined;
+  writeValue(size: string): void {
+    this.selectedSize = size;
   }
 
   registerOnChange(fn: any): void {
@@ -60,7 +59,7 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator {
 
   onSizeSelectionChanged(size) {
     this.selectedSize = size;
-    this.onChange();
+    this.onChange(this.selectedSize);
   }
 
   onSizeSelectionFocused() {

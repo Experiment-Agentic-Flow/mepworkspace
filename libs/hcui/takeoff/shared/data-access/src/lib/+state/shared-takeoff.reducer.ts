@@ -11,6 +11,7 @@ import {
   takeoffLengthUpdated,
   takeoffPanelCancelled,
   takeoffPanelClosed,
+  takeoffPanelDestroyed,
 } from './shared-takeoff.actions';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
@@ -96,7 +97,7 @@ export const sharedTakeoffReducer = createReducer(
   })
 );
 
-const clearStateActions = [takeoffPanelClosed.type, takeoffPanelCancelled.type] as string[];
+const clearStateActions = [takeoffPanelDestroyed.type] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {
     if (clearStateActions.includes(action?.type)) {
@@ -105,4 +106,3 @@ export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
     return reducer(state, action);
   };
 };
-export const metaReducers: MetaReducer[] = [clearFeatureState];

@@ -74,6 +74,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.takeoffPanelFacade.takeoffPanelDestroyed();
     this.unsubscribe$.next();
   }
 }

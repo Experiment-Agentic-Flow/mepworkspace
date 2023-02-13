@@ -94,26 +94,33 @@ describe('LibraryTakeoffPanelComponent', () => {
     expect(catalogComponent.catalogNumber).toBe(expectedCatalogNo);
   });
 
-  it('should display item size', () => {
-    const fixture = setupFixture();
-    const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
+  describe('Item Size', () => {
+    it('should display item size', () => {
+      const fixture = setupFixture();
+      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
+  
+      expect(sizeComponent).not.toBeNull();
+    });
 
-    expect(sizeComponent).not.toBeNull();
-  });
+    it('should configure the available sizes', () => {
+      const availableSizes = ['size-a', 'size-b'];
+      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
+      libraryFacade.availableSizes$ = of([...availableSizes])
+      const fixture = setupFixture();
+      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
+  
+      expect(sizeComponent.sizes).toEqual(availableSizes)
+    });
 
-  it('should add item size to the form', () => {
-    const sizesSource = new Subject<string[]>();
+    it('should update state when a size selection is made', () => {
+      const selectedSize = 'size-a';
+      const libraryFacade = TestBed.inject(LibraryTakeoffFacade);
+      const sizeSelectedSpy = spyOn(libraryFacade, 'sizeSelected')
 
-    const expectedSizes = ['size-a', 'size-b'];
-    const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-    libraryTakeoffFacade.availableSizes$ = sizesSource.asObservable();
+      const fixture = setupFixture();
+      fixture.componentInstance.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: true });
 
-    const fixture = setupFixture();
-
-    const setValueSpy = jasmine.createSpy('setValue');
-    fixture.componentInstance.takeoffForm.controls.sizes.setValue = setValueSpy;
-    sizesSource.next(expectedSizes);
-
-    expect(setValueSpy).toHaveBeenCalledWith(expectedSizes);
+      expect(sizeSelectedSpy).toHaveBeenCalledWith(selectedSize);
+    });
   });
 });

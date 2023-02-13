@@ -135,7 +135,7 @@ describe('SharedTakeoffReducer', () => {
   });
 
   describe('Metareducer clearFeatureState', () => {
-    [SharedTakeoffAction.takeoffPanelCancelled, SharedTakeoffAction.takeoffPanelClosed].forEach((clearAction) => {
+    [SharedTakeoffAction.takeoffPanelDestroyed].forEach((clearAction) => {
       it('should clear the state when a clear state action type is received', () => {
         const populatedState = cloneDeep(state) as SharedTakeoffState;
         populatedState.activeTakeoff = { id: 'id' } as any;

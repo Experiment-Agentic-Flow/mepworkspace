@@ -19,6 +19,8 @@ export const takeoffPanelCancelled = createAction('[Shared Takeoff] Takeoff Pane
 
 export const takeoffPanelClosed = createAction('[Shared Takeoff] Takeoff Panel Closed');
 
+export const takeoffPanelDestroyed = createAction('[Shared Takeoff] Takeoff Panel Destroyed');
+
 export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',
   props<{ takeoff: Takeoff }>()
