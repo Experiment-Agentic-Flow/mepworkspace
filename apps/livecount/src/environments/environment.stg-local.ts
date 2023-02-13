@@ -1,5 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment: IEnvironment = {
   envType: 'stg',
@@ -20,6 +21,7 @@ export const environment: IEnvironment = {
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
 
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
@@ -83,6 +85,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

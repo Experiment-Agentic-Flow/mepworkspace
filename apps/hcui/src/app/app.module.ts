@@ -108,6 +108,7 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import {
   HcuiWbsDataAccessModule,
@@ -164,6 +165,7 @@ import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworks
 import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
   AssetManagerConfig,
   SharedAssembliesDataAccessModule,
@@ -320,6 +322,7 @@ import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
+import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 import { LicenseStateService } from './module-services/license-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
@@ -357,8 +360,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
-import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { LibraryTakeoffStateService } from './module-services/library-takeoff-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -517,6 +518,7 @@ import { LibraryTakeoffStateService } from './module-services/library-takeoff-st
     },
   ],
   imports: [
+    SharedEstimatingContentProviderTopazComponentFeatureModule,
     SharedLegacyUtilsCommonModule,
     BrowserModule,
     HttpClientModule,

@@ -34,9 +34,11 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.stateService.searchProviderConfigs$
-      .pipe(take(1))
-      .subscribe((configs) => (this.contentSearchOptions.providers = configs));
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.stateService.searchProviderConfigs$.pipe(take(1)).subscribe((configs) => {
+      this.contentSearchOptions.providers = configs;
+    });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {

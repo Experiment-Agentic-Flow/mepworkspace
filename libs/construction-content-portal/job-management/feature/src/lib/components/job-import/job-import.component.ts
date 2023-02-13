@@ -36,7 +36,7 @@ export class JobImportComponent implements OnInit {
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
     this.manufacturerForm = this.fb.group({
-      selectMfr: ['', Validators.required],
+      selectMfr: [null, Validators.required],
       rowRange: ['', Validators.required],
       columnRange: ['', Validators.required],
       rowNumber: ['1'],
@@ -110,7 +110,7 @@ export class JobImportComponent implements OnInit {
   }
 
   public selectedMfr(event: any) {
-    if (event.value == null || event.value == '') {
+    if (event === null || event === '') {
       this.mfrSelected = false;
       this.uploadedFile = [];
       this.fileTypeFlag = false;
@@ -125,5 +125,9 @@ export class JobImportComponent implements OnInit {
 
   public onAddNewMfrDialogClose(): void {
     this.jobManagamentFacade.handleJobImportDialog(false);
+  }
+
+  public mousewheel(event: any) {
+    event.stopPropagation();
   }
 }

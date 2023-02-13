@@ -24,12 +24,12 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
-  resultFilterFields: Array<{ fieldKey: string; fieldDescription: string }> = [];
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private toastService: MepToastService,
-    private contentFilters: Array<DiscoveryPropertyFilter>
+    private providerFilters: Array<DiscoveryPropertyFilter>,
+    public resultFilters: Array<{ filterProperty: string; filterHeading: string }>
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -74,17 +74,17 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   loadResultFilters(searchText: string): Observable<Array<ResultFilterCategory>> {
     const searchOptions = this.getSearchOptions(searchText);
 
-    if (!(this.resultFilterFields?.length > 0)) {
+    if (!(this.resultFilters?.length > 0)) {
       return throwError('Result filter fields are required.');
     }
 
-    const fields = this.resultFilterFields.map((field) => field.fieldKey);
+    const fields = this.resultFilters.map((field) => field.filterProperty);
 
     return this.discoverySearchService.getResultFilters(fields, searchOptions).pipe(
       map((response) => {
         const resultFilters: Array<ResultFilterCategory> = response.items.map((item) => ({
           filterKey: item.identifier,
-          filterTitle: this.resultFilterFields.find((field) => field.fieldKey === item.identifier).fieldDescription,
+          filterTitle: this.resultFilters.find((field) => field.filterProperty === item.identifier).filterHeading,
           filterItems: item.item.valueCounts
             .map((valueCount) =>
               item.identifier.toLocaleLowerCase() === 'componentname'
@@ -134,7 +134,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   ): Observable<any[]> {
     let classificationToLoad: string;
     const searchOptions = <DiscoverySearchFilter>{
-      filters: [...this.contentFilters],
+      filters: [...this.providerFilters],
     };
 
     if (categoryValue) {
@@ -199,7 +199,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
 
   private getSearchOptions(searchText: string, filters: Array<DiscoveryPropertyFilter> = []) {
     return {
-      filters: [...this.contentFilters, ...filters],
+      filters: [...this.providerFilters, ...filters],
       search: {
         mode: 'end',
         text: searchText,
