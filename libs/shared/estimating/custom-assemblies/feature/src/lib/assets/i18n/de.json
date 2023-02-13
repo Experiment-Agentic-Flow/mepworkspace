@@ -63,7 +63,7 @@
     "nameLabel": "Baugruppenname",
     "namePlaceholder": "Name eingeben",
     "priceLaborLabel": "Preise und Arbeitskosten",
-    "assemblyUnitPrice": "Preis pro Baugruppe Einheit ($)",
+    "assemblyUnitPrice": "Preis pro Baugruppe Einheit",
     "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
   },
   "assembliesFoldersTree": {

@@ -47,6 +47,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       userSettings$: of(),
       IsUserSettingsLoaded$: of(true),
       saveUserSettings() {},
+      updateUserSettings() {},
     };
 
     sharedUserSettingsDataAccessStateServiceStub = {
@@ -228,6 +229,14 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       inputData.canvasSettings.showOutline = null;
       inputData.canvasSettings.outlineColor = null;
       inputData.canvasSettings.strokeWidth = null;
+      inputData.canvasSettings.polarSettings = null;
+      inputData.canvasSettings.showOnCanvas = null;
+
+      inputData.performanceSettings.cacheDuration = null;
+      inputData.performanceSettings.isKeepCaching = null;
+      inputData.performanceSettings.isSkip = null;
+      inputData.performanceSettings.performanceLevel = null;
+      inputData.performanceSettings.useCaching = null;
 
       const expectedData = { ...defaultData };
       expectedData.keyboardShortcuts = {};
@@ -253,6 +262,16 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       subject.saveUserSettings(<any>{});
 
       expect(sharedUserSettingsFacadeStub.saveUserSettings).toHaveBeenCalled();
+    });
+
+    it('should call sharedUserSettingsFacade.updateUserSettings', () => {
+      const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
+      spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings').and.callThrough();
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+      subject.updateUserSettings('property', 'value');
+
+      expect(sharedUserSettingsFacadeStub.updateUserSettings).toHaveBeenCalled();
     });
   });
 
