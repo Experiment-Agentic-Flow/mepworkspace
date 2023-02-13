@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -6,8 +6,21 @@ import { Router } from '@angular/router';
   templateUrl: './xng-breadcrumb-template.component.html',
   styleUrls: ['./xng-breadcrumb-template.component.scss'],
 })
-export class XngBreadcrumbTemplateComponent {
-  constructor(private router: Router) {}
+export class XngBreadcrumbTemplateComponent implements OnChanges {
+  constructor(private router: Router) {
+    // this.router.routeReuseStrategy.shouldReuseRoute = () => false;
+    this.router.onSameUrlNavigation = 'reload';
+  }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (typeof changes.breadCrumbs.currentValue === 'string') {
+      this.breadCrumbs = [
+        {
+          routeTranslationKey: changes.breadCrumbs.currentValue,
+        },
+      ];
+    }
+    console.log(this.breadCrumbs);
+  }
 
   @Input() breadCrumbs: any;
 

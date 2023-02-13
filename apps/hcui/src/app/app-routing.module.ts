@@ -482,10 +482,15 @@ const appRoutes: Routes = [
     children: estimateCloseoutRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
     },
+    resolve: { breadcrumbData: BreadcrumbRoutingResolver },
   },
   {
     path: 'licenseExpired',
@@ -515,8 +520,8 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
-      isSidebarShown: false
-    }
+      isSidebarShown: false,
+    },
   },
   {
     path: 'uicommon',
