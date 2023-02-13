@@ -63,7 +63,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject.setFleets(crewsOrFleets);
         subject.setEquipmentRateTables(rateTables);
         subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
-
+        //To Do: add assertion. All variables are private, So couldn't add anything.
     });
 
     it("set and get Labor Equipments Rate Table Columns", () => {
@@ -89,15 +89,16 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         const keyQuantityTypes = [{ id: "1", name: "KQT 1" }];
         subject.setKeyQuantityTypes(keyQuantityTypes);
 
+        let item = { id: '1', keyQuantityType: 'KQT 1', code: '1', costItemsByCode: {labor: {code: '1'}} };
+
         subject.setInitialValue({ id: '1' }, "keyQuantityType");
         subject.setInitialValue({ id: '1' }, "costItemsByCode.labor.code");
-        subject.setInitialValue({ id: '1' }, "code");
+        subject.setInitialValue(item, "code");
 
-        expect(subject.getInitialValue({ id: '1' }, "formulaId")).toEqual('');
-        expect(subject.getInitialValue({ id: '1' }, "keyQuantityType")).toEqual('');
-        expect(subject.getInitialValue({ id: '1' }, "costItemsByCode.labor.code")).toBeUndefined();
-        expect(subject.getInitialValue({ id: '1' }, "code")).toBeUndefined();
-
+        expect(subject.getInitialValue(item, "formulaId")).toEqual('');
+        expect(subject.getInitialValue(item, "keyQuantityType")).toEqual('KQT 1');
+        expect(subject.getInitialValue(item, "costItemsByCode.labor.code")).toEqual('1');
+        expect(subject.getInitialValue(item, "code")).toBeUndefined();
     });
 
     it("on Auto Complete Selected", () => {
