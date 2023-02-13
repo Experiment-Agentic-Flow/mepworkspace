@@ -17,19 +17,11 @@ const mapToDiscoveryItem = (response: DiscoveryItemResponse): DiscoveryItem => {
   discoveryItem.measureType = response.attributes.measureType;
   discoveryItem.size = componentSize(response);
 
-  discoveryItem.componentGroup = response.componentGroup;
-  discoveryItem.productType = response.product.type;
-  discoveryItem.productLine = response.product.line;
-  discoveryItem.materialName = response.attributes.material;
-
   const priceLaborDetail = determinePriceLaborDetail(response);
   discoveryItem.laborHours = priceLaborDetail.laborHours;
   discoveryItem.laborQuantity = priceLaborDetail.laborQuantity;
   discoveryItem.priceQuantity = priceLaborDetail.priceQuantity;
   discoveryItem.unitPrice = priceLaborDetail.unitPrice;
-  discoveryItem.laborUnit = priceLaborDetail.laborUnit;
-  discoveryItem.currency = priceLaborDetail.currency;
-  discoveryItem.pricePerUnit = priceLaborDetail.pricePerUnit;
 
   discoveryItem.modelSources = determineModelSources(response);
 
@@ -120,4 +112,9 @@ const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   return sources;
 };
 
-export const discoveryItemMapper = { mapToDiscoveryItem, determinePriceLaborDetail, componentSize };
+export const discoveryItemMapper = {
+  mapToDiscoveryItem,
+  determinePriceLaborDetail,
+  componentSize,
+  determineModelSources,
+};
