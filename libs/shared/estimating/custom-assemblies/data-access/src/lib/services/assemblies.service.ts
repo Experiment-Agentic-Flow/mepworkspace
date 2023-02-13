@@ -17,7 +17,7 @@ export class AssembliesService {
   constructor(@Inject(AssembliesConfig) private assembliesConfig: AssembliesConfig, private httpClient: HttpClient) {}
 
   createFolderStructure(): Observable<AssemblyFolder[]> {
-    const subFolders = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
+    const subFolders = this.getIndustriesSubFolders();
     return this.httpClient
       .post<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/create-structure`, { subFolders })
       .pipe(
@@ -31,17 +31,15 @@ export class AssembliesService {
   }
 
   getRootFolders(): Observable<AssemblyFolder[]> {
-    const subFolders = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
+    const subFolders = this.getIndustriesSubFolders();
+
     let params = new HttpParams();
-    subFolders.forEach(subfolder => {
-      if (params.has('subfolders')) {
-        params.set('params', subfolder)
-      } else {
-        params.append('params', subfolder)
-      }
-    })
+    subFolders.forEach((subfolder) => {
+      params = params.append('SubFolders', subfolder);
+    });
+
     return this.httpClient
-      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/root-folders`, {params})
+      .get<AssemblyFolderResponse[]>(`${this.assembliesConfig.assetURI}/folders/root-folders`, { params })
       .pipe(
         map((items) => {
           const newItems = items.map((assemblyFolder) =>
@@ -50,6 +48,10 @@ export class AssembliesService {
           return newItems;
         })
       );
+  }
+
+  private getIndustriesSubFolders(): string[] {
+    return [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
   }
 
   getFoldersByParentId(parentId: string): Observable<AssemblyFolder[]> {
