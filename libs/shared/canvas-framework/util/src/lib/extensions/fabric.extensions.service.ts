@@ -47,5 +47,13 @@ declare global {
       cancelAnimFrame(animFrameId);
       requestAnimFrame(callback: FrameRequestCallback): number;
     }
+    interface Image {
+      calcACoords(): {
+        tl: fabric.Point;
+        tr: fabric.Point;
+        bl: fabric.Point;
+        br: fabric.Point;
+      };
+    }
   }
 }

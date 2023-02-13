@@ -4,7 +4,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MockService } from 'ng-mocks';
-
 import { JobConfigurationComponent } from './job-configuration.component';
 
 describe('JobConfigurationComponent', () => {
@@ -34,4 +33,110 @@ describe('JobConfigurationComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('Should count number of User Inputs and Suggested Maps', () => {
+    let mockData1 = [
+      {
+        "ID": 1,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 2,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "Suggested Map",
+        "approvalStatus": true
+      },
+      {
+        "ID": 3,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 4,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      }
+    ];
+    let mockData2 = [
+      {
+        "ID": 1,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 2,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "Suggested Map",
+        "approvalStatus": true
+      },
+      {
+        "ID": 3,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "User Input",
+        "approvalStatus": true
+      },
+      {
+        "ID": 4,
+        "importedFileHeader": "U.P.C",
+        "sampleValue": "44624619834",
+        "mappedTo": "",
+        "businessRule": "",
+        "notes": "",
+        "mapStatus": "Suggested Map",
+        "approvalStatus": true
+      }
+    ];
+    it('Should count no.of User Inputs', () => {
+      let count = 0;
+      mockData1.forEach(el=> {
+        if(el.mapStatus === "User Input") {
+          count++;
+        }
+      })
+      expect(count).toEqual(3);
+    });
+    it('Should count no.of Suggested Maps', () => {
+      let count = 0;
+      mockData2.forEach(el=> {
+        if(el.mapStatus === "Suggested Map") {
+          count++;
+        }
+      })
+      expect(count).toEqual(2);
+    });
+  })
+
 });
