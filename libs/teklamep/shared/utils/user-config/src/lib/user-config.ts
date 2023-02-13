@@ -278,19 +278,14 @@ export class UserConfig {
     const wpfContentJson = 'contentJson';
     const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
-    let openModeClientKey = undefined;
+    let openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam];
 
-    // this validation is used for backwards comaptibility UFP
     if (window[this.inputObjectName][wpfOpenModeDescriptionUrlParam]) {
       openModeClientKey = window[this.inputObjectName][wpfOpenModeDescriptionUrlParam];
-    } else {
-      openModeClientKey = window[this.inputObjectName][wpfOpenModeUrlParam];
     }
 
-    this.openMode =
-      openModeClientKey === undefined || openModeClientKey === ''
-        ? OpenMode.ForFlowpaths
-        : (openModeClientKey.toString().toLowerCase() as OpenMode);
+    this.openMode = openModeClientKey
+      ? (openModeClientKey.toString().toLowerCase() as OpenMode) : OpenMode.ForFlowpaths;
 
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
