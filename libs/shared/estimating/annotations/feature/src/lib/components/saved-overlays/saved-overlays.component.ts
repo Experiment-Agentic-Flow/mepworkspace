@@ -5,30 +5,36 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
 })
-export class SavedOverlaysComponent implements OnInit {
+export class SavedOverlaysComponent {
   @Input() savedOverlays: any[]
 
   @Output() compareDrawingClicked = new EventEmitter();
-
+  @Output() deleteClicked = new EventEmitter();
+  @Output() showOverlayClicked = new EventEmitter<{
+    show: boolean,
+    overlayId: string
+  }>();
+  
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
   currentOverlay;
-
+  lastItemClicked;
   
   constructor() {
   }
 
-  ngOnInit() {
-    
-  }
-
-  useAsBackgroundClicked(e){
+  useAsBackgroundClicked(e,itemId){
     this.toggleInProgress = false;
     if (this.currentOverlay && this.currentOverlay !== e.component){
       this.currentOverlay.option('value',false);
     }
     this.currentOverlay = e.component;
+
+    //Only emit when its the actual item that was clicked not when the toggle is changed programatically
+    if (itemId && itemId === this.lastItemClicked){
+      this.showOverlayClicked.emit({show: e.value, overlayId: itemId});
+    }
   }
 
   onSelectionChanged(e){
@@ -61,12 +67,13 @@ export class SavedOverlaysComponent implements OnInit {
     });
   }
 
-  onToggleClick(e){
+  onToggleClick(e, itemId){
     this.toggleInProgress = true;
+    this.lastItemClicked = itemId;
   }
 
   onDeleteClicked(){
-
+    this.deleteClicked.emit(this.selectedKeys[0])
   }
 
   onExportOverlayClicked(){

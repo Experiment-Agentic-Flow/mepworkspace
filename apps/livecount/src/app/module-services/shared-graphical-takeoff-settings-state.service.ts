@@ -62,20 +62,32 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
             ...userSettings,
             canvasSettings: {
               ...userSettings.canvasSettings,
-              verticalLength: !!userSettings.canvasSettings.verticalLength
+              verticalLength: !!userSettings.canvasSettings?.verticalLength
                 ? userSettings.canvasSettings.verticalLength
                 : defaultData.canvasSettings.verticalLength,
               showSegmentLength:
-                userSettings.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
+                userSettings.canvasSettings?.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength,
               showVerticalLength:
-                userSettings.canvasSettings.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
-              showPointText: userSettings.canvasSettings.showPointText ?? defaultData.canvasSettings.showPointText,
-              adderValue: userSettings.canvasSettings.adderValue ?? defaultData.canvasSettings.adderValue,
-              showOutline: userSettings.canvasSettings.showOutline ?? defaultData.canvasSettings.showOutline,
-              outlineColor: userSettings.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
-              strokeWidth: userSettings.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+                userSettings.canvasSettings?.showVerticalLength ?? defaultData.canvasSettings.showVerticalLength,
+              showPointText: userSettings.canvasSettings?.showPointText ?? defaultData.canvasSettings.showPointText,
+              adderValue: userSettings.canvasSettings?.adderValue ?? defaultData.canvasSettings.adderValue,
+              showOutline: userSettings.canvasSettings?.showOutline ?? defaultData.canvasSettings.showOutline,
+              outlineColor: userSettings.canvasSettings?.outlineColor ?? defaultData.canvasSettings.outlineColor,
+              strokeWidth: userSettings.canvasSettings?.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+              polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
             },
             keyboardShortcuts,
+            performanceSettings: {
+              ...userSettings.performanceSettings,
+              performanceLevel:
+                userSettings.performanceSettings?.performanceLevel ?? defaultData.performanceSettings.performanceLevel,
+              useCaching: userSettings.performanceSettings?.useCaching ?? defaultData.performanceSettings.useCaching,
+              isSkip: userSettings.performanceSettings?.isSkip ?? defaultData.performanceSettings.isSkip,
+              isKeepCaching:
+                userSettings.performanceSettings?.isKeepCaching ?? defaultData.performanceSettings.isKeepCaching,
+              cacheDuration:
+                userSettings.performanceSettings?.cacheDuration ?? defaultData.performanceSettings.cacheDuration,
+            },
           };
         }
         const result = settings ?? { ...defaultData, keyboardShortcuts: defaultShortcuts };
@@ -132,5 +144,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   public saveUserSettings(settings) {
     this.sharedUserSettingsFacade.saveUserSettings(settings);
+  }
+
+  updateUserSettings(propertyPath: string, data: any) {
+    this.sharedUserSettingsFacade.updateUserSettings(propertyPath, data);
   }
 }

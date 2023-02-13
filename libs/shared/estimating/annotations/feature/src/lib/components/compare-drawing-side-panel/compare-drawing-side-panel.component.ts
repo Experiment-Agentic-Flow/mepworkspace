@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { SetToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -15,11 +15,20 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
+  @Output() showOverlayClicked = new EventEmitter<{
+    show: boolean,
+    overlayId: string
+  }>();
 
   private readonly unsubscribe = new Subject();
   savedOverlays$: Observable<DrawingOverlay[]>;
+  savedOverlays: DrawingOverlay[];
+  currentOverlay: DrawingOverlay;
 
-  constructor(private stateService: StateService) {
+  constructor(
+    private stateService: StateService,
+    private canvasManager: CanvasManager
+  ) {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
@@ -27,10 +36,11 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     this.savedOverlays$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-        return savedOverlays.filter(
+        this.savedOverlays = savedOverlays.filter(
           (overlay) =>
             overlay.initialDrawingId === selectedDrawing.id || overlay.revisedDrawingId === selectedDrawing.id
         );
+        return this.savedOverlays;
       })
     );
   }
@@ -45,5 +55,24 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
   onCompareDrawingsButtonClicked() {
     this.compareDrawingClicked.emit();
+  }
+
+  onDeleteClicked(e){
+    if (this.currentOverlay?.id === e.id){
+      this.canvasManager.removeOverlayImage();
+    }
+    this.stateService.deleteDrawingOverlay(e.id);
+  }
+  
+  onShowOverlayClicked(e){
+    const overlay = this.savedOverlays.find(x => x.id === e.overlayId)
+    if (overlay && e.show === true){
+      this.canvasManager.setOverlayImage(overlay);
+      this.currentOverlay = overlay;
+    }
+    else{
+      this.canvasManager.removeOverlayImage();
+      this.currentOverlay = null;
+    }
   }
 }
