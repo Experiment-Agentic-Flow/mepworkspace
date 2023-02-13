@@ -5,11 +5,13 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { EMPTY, of, Subject } from 'rxjs';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../../application-services/state.service';
 import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
+  let sharedTakeoffFacade: any;
+
   beforeEach(waitForAsync(() => {
     const translocoServiceStub = {
       translateObject() {},
@@ -26,7 +28,10 @@ describe('LibraryTakeoffComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    sharedTakeoffFacade = {
+      takeoffContentSelected() {},
+      cancelTakeoff$: new Subject(),
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -50,6 +55,7 @@ describe('LibraryTakeoffComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffComponent);
     const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
   });
 

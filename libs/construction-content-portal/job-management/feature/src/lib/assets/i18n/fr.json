@@ -81,6 +81,9 @@
     "dateFormat": "MM/DD/YYYY",
     "select": "Select...",
     "enter": "Enter...",
-    "addNewProperty": "Add New Property"
+    "addNewProperty": "Add New Property",
+    "cancel": "Cancel",
+    "save": "Save",
+    "submit": "Submit"
   }
 }

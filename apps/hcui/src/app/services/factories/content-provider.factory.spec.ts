@@ -65,8 +65,6 @@ describe('ContentProviderFactory ', () => {
     };
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
-    const buildingDataContentSearchProviderConfig = {};
-    const itemLibrarySearchProviderConfig = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -157,7 +155,7 @@ describe('ContentProviderFactory ', () => {
       { featureCraftTableAssembly: false, features: [FEA_MEP_CRAFTTABLE] },
       { featureCraftTableAssembly: true, features: ['FEA-MEP-TEST'] },
     ].forEach((testCase) =>
-      it('should only return trimble assemblies content provider if craft table assemblies is not enabled or SKU is not FEA-MEP-CRAFTTABLE  ', () => {
+      it('should only return Trimble assemblies content provider if craft table assemblies is not enabled or SKU is not FEA-MEP-CRAFTTABLE  ', () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const assemblyLibraryContentProvider = TestBed.inject(AssemblyLibraryContentProvider);
@@ -212,6 +210,24 @@ describe('ContentProviderFactory ', () => {
       subject.hvacContentProviders$.subscribe((providers) => (hvacProviders = providers));
 
       expect(hvacProviders).toEqual([]);
+    });
+  });
+
+  describe('libraryTakeoffProviders', () => {
+    it('should return both search providers if the Takeoff Refactor feature is enabled', () => {
+      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
+      buildingDataContentProvider.providerKey = Catalog.BuildingData;
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevRefactorTakeoff$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
     });
   });
 
