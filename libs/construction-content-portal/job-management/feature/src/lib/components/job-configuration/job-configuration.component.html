@@ -77,6 +77,42 @@
       <div class="job-config-grid">
         <mep-job-configuration-grid></mep-job-configuration-grid>
       </div>
+      <div class="job-config-footer d-flex">
+        <div>
+          <dx-button
+            class="cancel-btn"
+            stylingMode="outlined"
+            type="default"
+            text="{{t('cancel')}}"
+            height="35px"
+            width="87px"
+            (click)="onJobConfigDialogClose()"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="save-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('save')}}"
+            height="35px"
+            width="87px"
+          >
+          </dx-button>
+        </div>
+        <div>
+          <dx-button
+            class="submit-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('submit')}}"
+            height="35px"
+            width="100px"
+          >
+          </dx-button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
