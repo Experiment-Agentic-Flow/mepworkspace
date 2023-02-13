@@ -30,7 +30,6 @@ import { environment } from '../../../../environments/environment';
 })
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
-  public showMessagesFeature = false;
   public isElligibleCustomerRoleAlerts = false;
   public isElligibleForecastCustomer = false;
 
