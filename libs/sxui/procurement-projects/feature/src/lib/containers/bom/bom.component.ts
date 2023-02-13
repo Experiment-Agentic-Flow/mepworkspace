@@ -38,9 +38,10 @@ export class BomComponent implements OnInit, OnDestroy {
     this.selectedBom$ = this.projectsFacade.bom$;
   }
 
-  onCreateOrdersSuccess() {
+  onCreateOrdersSuccess(orderIds: string[]) {
     this.bomBreadcrumbsService.breadcrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
       this.router.navigate(['/orders'], {
+        queryParams: { orderIds: orderIds },
         state: {
           breadCrumbs: [...breadCrumbs],
         },
