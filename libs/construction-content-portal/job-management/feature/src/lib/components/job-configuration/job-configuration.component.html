@@ -23,14 +23,18 @@
         </div>
         <div class="col-xl-2">
           <label for="Input1">{{ t('primaryKey') }}*</label>
-          <dx-select-box
-            [dataSource]="importedFileHeaders"
-            displayExpr="importedFileHeader"
-            valueExpr="ID"
-            [searchEnabled]="true"
+          <ng-select
+            class="primary-key"
+            [items]="importedFileHeaders"
+            bindLabel="importedFileHeader"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="true"
+            [appendTo]="'body'"
             [(ngModel)]="primaryKey"
-            ngDefaultControl
-          ></dx-select-box>
+            placeholder="{{t('select')}}"
+          >
+        </ng-select>
         </div>
         <div class="col-xl-2 add-new-header">
           <dx-button
@@ -43,18 +47,7 @@
           >
           </dx-button>
         </div>
-        <div class="col-xl-2 add-new-map">
-          <dx-button
-            class="download-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('mappedTo') }}"
-            height="35px"
-            width="160px"
-          >
-          </dx-button>
-        </div>
-        <div class="col-xl-4 source-file">
+        <div class="col-xl-6 source-file">
           <dx-button
             class="download-btn"
             stylingMode="outlined"
