@@ -2488,7 +2488,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         // SaveAs cancelled, so undo view if changed
         if (view.changedByUser) {
           // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
-          // this.restoreView(view);
+          // MEPTW-4429
+          if (this.viewToChange && this.selectedEstimateViewId !== this.viewToChange) {
+              this.restoreView(view);
+          }
           // Edited view is restored, so reset its conditions
           this.chipHelper.resetConditions();
         }
@@ -3130,7 +3133,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let newValue: number;
       // EstimateItem.initialize sets takeoffQuantity already
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const convertedValue = this.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
+      const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
 
       //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
       if (convertedValue) {
@@ -3172,25 +3175,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             estimateDataAccess.updateItem(estimateItem.typeId, estimateItem, EstimateItem.nameof('passTable'), {}, changeMethod);
       */
     }
-  }
-
-  doUnitConversion(value: number, fromUnit: string, toUnit: string): number {
-    let result: number;
-
-    result = value;
-    if (fromUnit !== toUnit) {
-      const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
-      const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
-
-      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
-        result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
-      } else {
-        // TODO: display an error to the user
-        result = undefined;
-      }
-    }
-
-    return result;
   }
 
   setEstimateItemFieldInfoDisplayCategories() {

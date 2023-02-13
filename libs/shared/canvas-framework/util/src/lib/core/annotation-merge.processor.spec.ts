@@ -19,7 +19,7 @@ describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
-  let annotationObject: AnnotationObjectInfo;
+  let annotationObjectInfo: AnnotationObjectInfo;
   let pendingSelectionManager: PendingSelectionManager;
   let toastService: ToastService;
 
@@ -36,7 +36,8 @@ describe('AnnotationMergeProcessor', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    annotationObject = MockService(AnnotationObjectInfo);
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
@@ -45,7 +46,7 @@ describe('AnnotationMergeProcessor', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Utilities, useValue: utilities },
-        { provide: AnnotationObjectInfo, useValue: annotationObject },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
       ],
     }).inject(AnnotationMergeProcessor);
@@ -88,7 +89,7 @@ describe('AnnotationMergeProcessor', () => {
 
   describe('isMergeSelectionValid()', () => {
     it('should return false if the first group is null', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(null, [{ id: 'group2' }]);
 
@@ -96,7 +97,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the first group is an empty array', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid([], [{ id: 'group2' }]);
 
@@ -104,7 +105,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the second group is null', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid([{ id: 'group1' }], null);
 
@@ -112,7 +113,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the second group is an empty array', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid([{ id: 'group1' }], []);
 
@@ -120,7 +121,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the first groups groupId is the same as the second groups groupId', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1' }],
@@ -133,7 +134,7 @@ describe('AnnotationMergeProcessor', () => {
     it('should create warning toast with message if the first groups groupId is the same as the second groups groupId', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1' }],
@@ -146,7 +147,7 @@ describe('AnnotationMergeProcessor', () => {
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
@@ -160,7 +161,7 @@ describe('AnnotationMergeProcessor', () => {
     it('should return true if verifying pointGroup against searchResults', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
@@ -174,7 +175,7 @@ describe('AnnotationMergeProcessor', () => {
     it('should create warning toast with message if both the groups that are selected is linked annotations', () => {
       const toastMock = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastMock, 'warning');
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', takeoffId: '1' }],
@@ -185,7 +186,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the first group selected doesnt support the merge', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.callFake((group) => {
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.callFake((group) => {
         return group.id === 'group2';
       });
 
@@ -198,7 +199,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the second group selected doesnt support the merge', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.callFake((group) => {
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.callFake((group) => {
         return group.id === 'group1';
       });
 
@@ -211,7 +212,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return true a both groups are valid', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
