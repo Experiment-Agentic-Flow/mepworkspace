@@ -121,10 +121,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.clearInMemoryDatabase());
   }
 
-  // createFolderStructure() {
-  //   this.store.dispatch(AssembliesActions.createFolderStructure());
-  // }
-
   getRootFolders() {
     this.store.dispatch(AssembliesActions.getRootFolders());
   }

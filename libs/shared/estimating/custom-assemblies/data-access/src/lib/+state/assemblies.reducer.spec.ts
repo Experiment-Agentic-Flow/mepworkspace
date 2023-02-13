@@ -24,6 +24,7 @@ describe('Assemblies Reducer', () => {
       isSpinnerVisible: false,
       isAssemblyMoved: false,
       isCreatorInitialized: false,
+      isRootFoldersLoaded: false,
     };
   });
 
@@ -726,7 +727,7 @@ describe('Assemblies Reducer', () => {
       });
 
       const newState = reducer(initialState, loadFoldersAction);
-      expect(newState).toEqual({ ...initialState, folders: expectedFolders });
+      expect(newState).toEqual({ ...initialState, folders: expectedFolders, isRootFoldersLoaded: true });
     });
   });
   describe('moveFolderSuccess', () => {
@@ -1016,5 +1017,4 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({ ...initialState, isCreatorInitialized: false });
     });
   });
-
 });

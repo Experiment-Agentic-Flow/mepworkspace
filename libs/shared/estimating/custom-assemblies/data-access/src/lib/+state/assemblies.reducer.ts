@@ -22,7 +22,7 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isAssemblyMoved: boolean;
   isCreatorInitialized: boolean;
-  rootFoldersLoaded: boolean
+  isRootFoldersLoaded: boolean;  
 }
 
 export interface AssembliesPartialState {
@@ -40,7 +40,7 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isAssemblyMoved: false,
   isCreatorInitialized: false,
-  rootFoldersLoaded : false
+  isRootFoldersLoaded: false,
 };
 
 function getChildren(folderId: string, folders: AssemblyFolder[]): AssemblyFolder[] {
@@ -66,14 +66,14 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.createFolderStructureSuccess, (state, action) => {
     return {
       ...state,
-      rootFoldersLoaded:true,
+      isRootFoldersLoaded: true,
       folders: action.folders,
     };
   }),
   on(AssembliesActions.getRootFoldersSuccess, (state, action) => {
     return {
       ...state,
-      rootFoldersLoaded:true,
+      isRootFoldersLoaded: true,
       folders: action.folders,
     };
   }),
