@@ -16,6 +16,23 @@ import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 
+//TODO: after discovery refactors, check if can use a common model
+function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
+  const topazItem: TopazItem = {
+    id: item.id,
+    itemDescription: item.longDescription,
+    size: item.size,
+    price: item.usPrice ?? 0,
+    labor: item.trimbleLabor ?? 0,
+    priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
+    laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
+    measureType: item.measureType as MeasureType,
+    hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
+  };
+
+  return topazItem;
+}
+
 @Injectable()
 export class AssembliesEffects {
   constructor(
@@ -182,7 +199,6 @@ export class AssembliesEffects {
     )
   );
 
-
   createAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.createAssembly),
@@ -339,21 +355,4 @@ export class AssembliesEffects {
       )
     )
   );
-}
-
-//TODO: after discovery refactors, check if can use a common model
-function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
-  const topazItem: TopazItem = {
-    id: item.id,
-    itemDescription: item.longDescription,
-    size: item.size,
-    price: item.usPrice ?? 0,
-    labor: item.trimbleLabor ?? 0,
-    priceUnit: item.priceQuantity ? item.priceQuantity : item.laborQuantity ? item.laborQuantity : 1,
-    laborUnit: item.laborQuantity ? item.laborQuantity : item.priceQuantity ? item.priceQuantity : 1,
-    measureType: item.measureType as MeasureType,
-    hasMateria3DImage: item.modelSources.find((cont) => cont === 'materia') !== undefined,
-  };
-
-  return topazItem;
 }
