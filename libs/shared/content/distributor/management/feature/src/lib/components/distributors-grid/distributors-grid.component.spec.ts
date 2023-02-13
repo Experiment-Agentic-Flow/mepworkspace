@@ -136,10 +136,12 @@ describe('DistributorsGridComponent', () => {
                 {
                   distributorId: '1',
                   name: '1',
+                  status: 'Approved'
                 },
                 {
                   distributorId: '2',
                   name: '2',
+                  status: 'Approved'
                 },
               ],
               pageSize: 1,
@@ -154,10 +156,12 @@ describe('DistributorsGridComponent', () => {
               {
                 distributorId: '1',
                 name: '1',
+                status: 'Approved'
               },
               {
                 distributorId: '2',
                 name: '2',
+                status: 'Approved'
               },
             ],
             totalCount: 2,

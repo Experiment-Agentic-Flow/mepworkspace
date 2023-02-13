@@ -24,4 +24,5 @@ export abstract class StateService {
   abstract userSettings$: Observable<any>;
 
   abstract saveUserSettings(settings);
+  abstract updateUserSettings(propertyPath: string, data: any);
 }

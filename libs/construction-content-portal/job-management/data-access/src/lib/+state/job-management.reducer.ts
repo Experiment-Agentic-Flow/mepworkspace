@@ -1,3 +1,4 @@
+import { JobConfigDialog } from './../../../../model/src/lib/models/job-config-dialog.model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
 
@@ -9,6 +10,7 @@ export interface JobManagementState {
   error?: string | null; // last known error (if any)
   jobImportDialogFlag: boolean;
   adddNewMfrDialogFlag: boolean;
+  jobConfigDialog: JobConfigDialog;
 }
 
 export interface JobManagementPartialState {
@@ -18,13 +20,18 @@ export interface JobManagementPartialState {
 export const initialJobManagementState: JobManagementState = {
   loaded: false,
   jobImportDialogFlag: false,
-  adddNewMfrDialogFlag: false
+  adddNewMfrDialogFlag: false,
+  jobConfigDialog: {
+    name: "",
+    flag: false
+  }
 };
 
 const reducer = createReducer(
   initialJobManagementState,
   on(JobManagementActions.handleJobImportDialog, (state, action) => ({ ...state, jobImportDialogFlag: action.flag })),
-  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, adddNewMfrDialogFlag: action.flag }))
+  on(JobManagementActions.handleAddNewMfrDialog, (state, action) => ({ ...state, adddNewMfrDialogFlag: action.flag })),
+  on(JobManagementActions.handleJobConfigDialog, (state, action) => ({ ...state, jobConfigDialog: action.JobConfigDialog }))
 );
 
 export function jobManagementReducer(state: JobManagementState | undefined, action: Action) {
