@@ -1,3 +1,4 @@
+<div *transloco="let t; read: 'manageContractors.contractorsListGrid'">
 <dx-popup
   [width]="575"
   [height]="400"
@@ -5,14 +6,14 @@
   [closeOnOutsideClick]="true"
   [showCloseButton]="true"
   id="edit-popup"
-  title="Edit Relationship"
+  title="{{t('editRelationship')}}"
   [visible]="isEditPopupVisible$ | async"
   contentTemplate="popup-content"
   [wrapperAttr]="{ class: 'edit-relationship-wrap' }"
   (onHiding)="onEditPopUpClose()"
 >
   <div *dxTemplate="let data of 'popup-content'">
-    <div id="edit-relationship-container" class="" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+    <div id="edit-relationship-container">
       <div class="fx-layout-column">
         <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="editRelationShipForm">
           <div class="fx-layout-row">
@@ -65,7 +66,7 @@
                     [dataSource]="branchesList"
                     displayExpr="name"
                     valueExpr="id"
-                    placeholder="Select"
+                    placeholder="{{t('select')}}"
                     formControlName="companyBranchName"
                     [value]="getStatusOrValue(branchesList,false)"
                     [disabled]="getStatusOrValue(branchesList,true)"
@@ -98,7 +99,7 @@
                   [dataSource]="priceColumnsList"
                   displayExpr="name"
                   valueExpr="id"
-                  placeholder="Select"
+                  placeholder="{{t('select')}}"
                   formControlName="priceColumn"
                 ></dx-select-box>
                 </div>
@@ -111,7 +112,7 @@
                   <div>
                     <dx-text-box
                       maxLength="50"
-                      placeholder="Enter account number"
+                      placeholder="{{t('enterAccountNumber')}}"
                       formControlName="accountNumber"
                     ></dx-text-box>
                   </div>
@@ -124,10 +125,11 @@
     </div>
   </div>
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-outline" id="btnCancelProject" (click)="onEditPopUpClose()">Cancel</button>
+    <button class="theme-button-outline" id="btnCancelProject" (click)="onEditPopUpClose()">{{t('cancel')}}</button>
   </dxi-toolbar-item>
 
   <dxi-toolbar-item toolbar="bottom" location="after">
-    <button class="theme-button-primary" id="btnCreateProject">Submit</button>
+    <button class="theme-button-primary" id="btnCreateProject">{{t('submit')}}</button>
   </dxi-toolbar-item>
 </dx-popup>
+</div>
