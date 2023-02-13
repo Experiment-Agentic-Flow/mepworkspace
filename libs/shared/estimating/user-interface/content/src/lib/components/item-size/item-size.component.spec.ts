@@ -153,24 +153,13 @@ describe('ItemSizeComponent', () => {
       expect(selectPlaceholder.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemSize.placeHolder');
     });
 
-    it('should clear the currently selected size when the configured sizes change via the sizes input', () => {
+    it('should clear the currently selected size when the available sizes change via the sizes input', () => {
       const fixture = setupFixture();
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
       fixture.componentInstance.onSizeSelectionChanged('size-a');
 
       fixture.componentInstance.ngOnChanges({ sizes: { } } as any);
-
-      expect(fixture.componentInstance.selectedSize).toBeUndefined();
-    });
-
-    it('should clear the currently selected size when the configured sizes change via the CVA interface', () => {
-      const fixture = setupFixture();
-      fixture.componentInstance.sizes = ['size-a', 'size-b'];
-      fixture.componentInstance.onSizeSelectionChanged('size-a');
-      fixture.detectChanges();
-
-      fixture.componentInstance.writeValue([]);
 
       expect(fixture.componentInstance.selectedSize).toBeUndefined();
     });
@@ -195,23 +184,24 @@ describe('ItemSizeComponent', () => {
       expect(accessors).toContain(fixture.componentInstance);
     });
 
-    it('should write incomming values to the sizes input', () => {
+    it('should write incomming size value to the selectedSize', () => {
       const fixture = setupFixture();
-      fixture.componentInstance.writeValue(['size-a', 'size-b']);
+      fixture.componentInstance.writeValue('size-a');
       fixture.detectChanges();
   
-      expect(fixture.componentInstance.sizes).toEqual(['size-a', 'size-b']);
+      expect(fixture.componentInstance.selectedSize).toEqual('size-a');
     });
 
-    it('should fire the onChange event when size selection occurs', () => {
+    it('should fire the onChange event when size selection occurs with the size that was selected', () => {
+      const selectedSize = 'size-a';
       const onChangeSpy = jasmine.createSpy('onChange');
       const fixture = setupFixture();
       fixture.componentInstance.registerOnChange(onChangeSpy);
       fixture.detectChanges();
 
-      fixture.componentInstance.onSizeSelectionChanged('');
+      fixture.componentInstance.onSizeSelectionChanged(selectedSize);
   
-      expect(onChangeSpy).toHaveBeenCalled();
+      expect(onChangeSpy).toHaveBeenCalledWith(selectedSize);
     });
 
     it('should fire the onTouch event when size selection is focused', () => {

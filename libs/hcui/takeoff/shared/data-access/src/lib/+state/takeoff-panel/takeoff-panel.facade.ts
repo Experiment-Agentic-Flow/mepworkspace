@@ -25,4 +25,8 @@ export class TakeoffPanelFacade {
   takeoffPanelClosed() {
     this.store.dispatch(TakeoffActions.takeoffPanelClosed());
   }
+
+  takeoffPanelDestroyed() {
+    this.store.dispatch(TakeoffActions.takeoffPanelDestroyed());
+  }
 }

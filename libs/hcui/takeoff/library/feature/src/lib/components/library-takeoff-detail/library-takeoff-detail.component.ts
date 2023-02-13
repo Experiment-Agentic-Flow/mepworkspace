@@ -3,7 +3,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -14,26 +14,33 @@ import { takeUntil } from 'rxjs/operators';
 export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject();
-  takeoff: ActiveTakeoff;
+  takeoffDetail: ActiveTakeoff;
+  availableSizes$: Observable<string[]>;
 
-  constructor(
-    private libraryTakeoffFacade: LibraryTakeoffFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade
-  ) {}
-
-  ngOnInit(): void {
-    this.takeoffForm.addControl('sizes', new FormControl<string[]>([]));
-
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
-      this.takeoff = activeTakeoff;
-    });
-
-    this.libraryTakeoffFacade.availableSizes$.pipe(takeUntil(this.isDestroyed$)).subscribe((sizes) => {
-      this.takeoffForm.controls.sizes.setValue(sizes);
-    });
-  }
+  constructor(private libraryTakeoffFacade: LibraryTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   ngOnDestroy() {
     this.isDestroyed$.next();
+  }
+
+  ngOnInit(): void {
+    this.setupTakeoffForm();
+    this.updateTakeoffOnFormEdits();
+
+    this.availableSizes$ = this.libraryTakeoffFacade.availableSizes$;
+
+    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
+      this.takeoffDetail = activeTakeoff;
+    });
+  }
+
+  private setupTakeoffForm() {
+    this.takeoffForm.addControl('size', new FormControl<string>(''));
+  }
+
+  private updateTakeoffOnFormEdits() {
+    this.takeoffForm.controls.size.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((size) => {
+      this.libraryTakeoffFacade.sizeSelected(size);
+    });
   }
 }
