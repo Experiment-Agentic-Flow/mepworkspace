@@ -171,4 +171,15 @@ describe('Assemblies Selectors', () => {
       });
     });
   });
+
+  describe('isRootFoldersLoaded', () => {
+    [true, false].forEach((value) => {
+      it('should get the status for root folders', () => {
+        storeState.assemblies.isRootFoldersLoaded = value;
+
+        const result = assembliesQuery.getRootFolderLoaded(storeState);
+        expect(result).toEqual(value);
+      });
+    });
+  });
 });
