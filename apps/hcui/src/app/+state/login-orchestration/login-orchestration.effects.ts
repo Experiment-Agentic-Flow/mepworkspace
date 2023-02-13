@@ -30,7 +30,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CustomerActions, LicenseActions, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
@@ -181,7 +181,7 @@ export class LoginOrchestrationEffects {
       ofType(ApplicationSettingsActionTypes.loadApplicationSettingsSuccess, ApplicationSettingsActionTypes.saveApplicationSettingsSuccess),
       withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
       mergeMap(([action, featureFlagData, license]) => {
-        if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1) {
+        if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
           return [
             OrchestrationActions.sendGainsightInfo(),
             LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),

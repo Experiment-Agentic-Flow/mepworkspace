@@ -369,6 +369,14 @@ describe('AppComponent', () => {
     expect(routerSpy).toHaveBeenCalledWith([menuLink]);
   });
 
+  it('should not navigate to menu if menu link is undefined', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.clickMenu('en.libraries.costLibraries.title', undefined);
+    expect(routerSpy).not.toHaveBeenCalled();
+  });
+
   it('menu onKeyExpandCollapse press using enter key', () => {
     component.isMenuExpanded = true;
     component.onKeyExpandCollapse({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);

@@ -6,7 +6,7 @@ import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/g
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
@@ -102,12 +102,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)
     );
-    this.isEUContent$ = licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
-    );
-    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.applicationSettings$.pipe(
-      pluck('estimationSettings', 'defaultMeasurementUnits')
-    );
+    this.isEUContent$ = of(true);
+
+    this.defaultMeasurementUnits$ = of('UsScale');
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts)
     );

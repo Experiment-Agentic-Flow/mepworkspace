@@ -35,7 +35,10 @@
     "cancel": "Cancel",
     "uploadJob": "Upload Job",
     "fileNotSupported": "File not supported",
-    "createMfr": "Create New Manufacturer"
+    "createMfr": "Create New Manufacturer",
+    "addMfr": "Add New Manufacturer",
+    "selectMfr": "Select Manufacturer",
+    "enterNumber": "Enter Number"
   },
   "addNewManufacturer": {
     "create": "Create New Manufacturer",
@@ -75,6 +78,9 @@
     "sourceFile": "Source File",
     "userInput": "User Input",
     "suggested": "Suggested Map",
-    "dateFormat": "MM/DD/YYYY"
+    "dateFormat": "MM/DD/YYYY",
+    "select": "Select...",
+    "enter": "Enter...",
+    "addNewProperty": "Add New Property"
   }
 }
