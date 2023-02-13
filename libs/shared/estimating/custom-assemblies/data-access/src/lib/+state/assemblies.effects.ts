@@ -343,22 +343,22 @@ export class AssembliesEffects {
     )
   );
 
-
   getRootFolders$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssembliesActions.getRootFolders),
-    switchMap(() =>
-      this.assembliesService.getRootFolders().pipe(
-        map((folders) => {
-          return AssembliesActions.getRootFoldersSuccess({folders});
-        }),
-        catchError((error) => {
-          this.toastService.error(error.message);
-          return of(AssembliesActions.getRootFoldersFailure({ error }));
-        })
+    this.actions$.pipe(
+      ofType(AssembliesActions.getRootFolders),
+      switchMap(() =>
+        this.assembliesService.getRootFolders().pipe(
+          map((folders) => {
+            return AssembliesActions.getRootFoldersSuccess({ folders });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.getRootFoldersFailure({ error }));
+          })
+        )
       )
     )
-  ))
+  );
 }
 
 //TODO: after discovery refactors, check if can use a common model
