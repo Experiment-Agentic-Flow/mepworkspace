@@ -10,7 +10,7 @@
         ],
         "parserOptions": {
           "project": [
-            "libs/ecui/twineui/formula-engine/data-access/tsconfig.*?.json"
+            "libs/ecui/shared/formula-engine/feature/tsconfig.*?.json"
           ]
         },
         "extends": [
