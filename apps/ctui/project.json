@@ -152,6 +152,27 @@
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/ctui/src/environments/environment.ts",
+              "with": "apps/ctui/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         }
       },
       "outputs": ["{options.outputPath}"],
@@ -171,6 +192,9 @@
         },
         "prod": {
           "browserTarget": "ctui:build:prod"
+        },
+        "prod-eu": {
+          "browserTarget": "ctui:build:prod-eu"
         }
       }
     },

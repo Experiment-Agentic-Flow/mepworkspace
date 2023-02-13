@@ -11,6 +11,7 @@ export class OrderDeliveryDetailsComponent implements OnInit {
   @Input() sameAddressIsCheck: EventEmitter<boolean>;
 
   orderDeliveryForm: FormGroup;
+  isShippingForm = false;
 
   get countryControl() {
     return this.orderDeliveryForm?.get('country');
@@ -55,13 +56,17 @@ export class OrderDeliveryDetailsComponent implements OnInit {
   }
 
   setupFormStatus() {
-    this.sameAddressIsCheck?.subscribe((event) => {
-      if(event === true) {
-        this.orderDeliveryForm.disable();
-        this.orderDeliveryForm.reset();
-      } else {
-        this.orderDeliveryForm.enable();
-      }
-    });
+    if(this.sameAddressIsCheck) {
+      this.isShippingForm = true;
+
+      this.sameAddressIsCheck.subscribe((event) => {
+        if(event === true) {
+          this.orderDeliveryForm.disable();
+          this.orderDeliveryForm.reset();
+        } else {
+          this.orderDeliveryForm.enable();
+        }
+      });
+    }
   }
 }
