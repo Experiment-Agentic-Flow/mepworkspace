@@ -47,10 +47,12 @@ describe('ContractorsListGridComponent', () => {
     });
 
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
-      openAssignPopUp: () => { },
-      closeAssignPopUp: () => { },
-      openUploadPopUp: () => { },
-      closeUploadPopUp: () => { },
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -106,6 +108,11 @@ describe('ContractorsListGridComponent', () => {
     it('should set the "No Data" message when there is no data available', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
+    });
+
+    it('should set the sorting mode to multiple', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
     });
   });
 
@@ -290,5 +297,4 @@ describe('ContractorsListGridComponent', () => {
       expect(result).toEqual(false);
     });
   });
-
 });

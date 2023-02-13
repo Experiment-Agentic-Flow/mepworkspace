@@ -406,6 +406,7 @@ describe(LabEqRateTableComponent.name, () => {
 
   it("should updateBaseRateColumnRow", () => {
     let br = new BaseRateColumn();
+    br.id = '123';
     component.baseRateColumnRows.push(new BaseRateColumnRow(br));
     component.baseRateColumnRows[0].nameLogic = new TextInputLogic();
     component.baseRateColumnRows[0].nameLogic.value = "hello";
@@ -428,6 +429,31 @@ describe(LabEqRateTableComponent.name, () => {
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
     component.changeUserRateColumnName(component.userRateColumnRows[0]);
     expect(component.userRateColumnRows[0].name).toBe("hello");
+
+
+    let ur = new UserRateColumn();
+    ur.id = '123';
+    ur.name = 'name';
+    ur.sumTo = ['test id'];
+    ur.applyTo = 'ur1';
+    ur.valueType = 'Percent';
+    let userRateColumn = new UserRateColumnRow(ur);
+    component.userRateColumnRows.push(userRateColumn);
+    let rtDto = new LabEqRateTableDto();
+    rtDto.userRateColumns = [br, ur];
+    let baseRateColumn = new BaseRateColumn();
+    baseRateColumn.id = 'test id';
+    baseRateColumn.name = 'test id';
+    rtDto.baseRateColumns = [baseRateColumn];
+    component.labEqRateTable = new LabEqRateTable(rtDto, "", LabEqType.Labor);
+    component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'applyTo'});
+    expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].applyTo).toEqual('ur1');
+
+    component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'valueType'});
+    expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].valueType).toEqual('Percent');
+
+    component.updateUserRateColumnRow({row: component.userRateColumnRows[1], fieldName: 'sumTo'});
+    expect(component.labEqRateTable.labEqRateTableDto.userRateColumns[1].sumTo).toEqual(['test id']);
   });
 
   it("should deleteUserRateColumnRow", () => {
@@ -454,11 +480,13 @@ describe(LabEqRateTableComponent.name, () => {
 
     brRow.validateNameKey();
     brRow.validateNameBlur();
+    brRow.id = '123';
     brRow.name = "hello " + brRow.name;
     let label= brRow.label;
 
     urRow.validateNameBlur();
     urRow.validateNameKey();
+    urRow.id = 'test id';
     urRow.name = "hello " + urRow.name;
     urRow.value = urRow.value + 1;
     urRow.isPercent = ! urRow.isPercent;
