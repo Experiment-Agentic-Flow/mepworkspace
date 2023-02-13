@@ -13,15 +13,12 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
+
   isDestroyed$ = new Subject();
   takeoffDetail: ActiveTakeoff;
   availableSizes$: Observable<string[]>;
 
   constructor(private libraryTakeoffFacade: LibraryTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
-
-  ngOnDestroy() {
-    this.isDestroyed$.next();
-  }
 
   ngOnInit(): void {
     this.setupTakeoffForm();
@@ -42,5 +39,9 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
     this.takeoffForm.controls.size.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((size) => {
       this.libraryTakeoffFacade.sizeSelected(size);
     });
+  }
+
+  ngOnDestroy() {
+    this.isDestroyed$.next();
   }
 }
