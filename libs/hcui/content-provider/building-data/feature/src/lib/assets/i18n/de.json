@@ -1,0 +1,12 @@
+{
+  "columns": {
+    "catalogueNumber": "Katalognummer",
+    "installType": "Installationstyp",
+    "longDescription": "Artikel Bezeichnung",
+    "manufacturerName": "Hersteller",
+    "materialName": "Material",
+    "product": "Elementtyp",
+    "productLine": "Produktlinie"
+  },
+  "providerName": "Trade Service"
+}
