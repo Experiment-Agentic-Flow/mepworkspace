@@ -52,6 +52,10 @@ namespace analyticsPortal_e2e.Helper
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForPowerBILoadingImageToClose();    
           break;
+        case "HomeMFGbasic":
+          _uICommonPage.ClickHomeButton();
+          _waitHelper.WaitUntilUrlContains("home");
+          break;
         case "HomeINT":                                    
         case "HomeCTR":                                     
           _uICommonPage.ClickHomeButton();
@@ -72,10 +76,14 @@ namespace analyticsPortal_e2e.Helper
           _contactsPage.WaitForGettingContactsModalToBeVisible();
           _contactsPage.WaitForGettingContactsModalToClose();
           break;
-        case "Alerts":
+        case "AlertsMFG":
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
           _alertsPage.WaitForGettingAlertsModalToClose();
+          break;
+        case "AlertsMFGbasic":
+          _uICommonPage.ClickAlertsButton();
+          _waitHelper.WaitUntilUrlContains("alerts");
           break;
         case "Help":
         case "HelpMFG":
@@ -101,6 +109,9 @@ namespace analyticsPortal_e2e.Helper
         case "HomeMFG":
           result = _homePage.IsAnalyticsScoreReportsDisplayed();
           break;
+        case "HomeMFGbasic":
+          result = _homePage.IsMFGBasicSummaryReportsDisplayed();
+          break;
         case "HomeCTR":
           result = _homePage.IsGoToReportsButtonDisplayed();
           break;
@@ -108,7 +119,7 @@ namespace analyticsPortal_e2e.Helper
           result = _homePage.IsShowAboutInfoButtonDisplayed();          
           break;
         case "ReportsMFG":
-          result = _reportsPage.IsAdsTabDisplayed();
+          result = _reportsPage.IsContentHealthTabDisplayed();
           break;
         case "ReportsCTR":
           result = _reportsPage.IsSysQueTabDisplayed();
@@ -119,8 +130,11 @@ namespace analyticsPortal_e2e.Helper
         case "Contacts":
           result = _contactsPage.IsContactsPageDisplayed();
           break;
-        case "Alerts":
-          result = _alertsPage.IsAlertsPageDisplayed();
+        case "AlertsMFG":
+          result = _alertsPage.IsAlertsPageDisplayed("AlertsMFG");
+          break;
+        case "AlertsMFGbasic":
+          result = _alertsPage.IsAlertsPageDisplayed("AlertsMFGbasic");
           break;
         case "HelpMFG":
         case "HelpCTR":
@@ -151,6 +165,10 @@ namespace analyticsPortal_e2e.Helper
         case "Manufacturer":
           _waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
           _output.WriteLine("~~~ Wait for default page - Home");
+          break;
+        case "ManufacturerBasic":
+          _waitHelper.WaitUntilUrlContains("reports/contentHealth", Times.MINUTE);
+          _output.WriteLine("~~~ Wait for default page - Reports/ContentHealth tab");
           break;
         default:
           _output.WriteLine("~~~ Invalid page");
