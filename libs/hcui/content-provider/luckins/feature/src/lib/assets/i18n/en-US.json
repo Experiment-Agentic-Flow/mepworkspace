@@ -1,0 +1,12 @@
+{
+  "columns": {
+    "catalogueNumber": "Catalog Number",
+    "description": "Item Description",
+    "manufacturer": "Manufacturer",
+    "finish": "Material",
+    "price": "Price (£)",
+    "per": "Price Unit",
+    "size": "Size"
+  },
+  "providerName": "Luckins"
+}
