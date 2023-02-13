@@ -1,7 +1,5 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { StateService } from '../../application-services/state.service';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-annotation-style',
@@ -10,11 +8,7 @@ import { Observable } from 'rxjs';
   encapsulation: ViewEncapsulation.Emulated,
 })
 export class AnnotationStyleComponent implements OnInit {
-  enableStyles$: Observable<Boolean>;
-
-  constructor(private stateService: StateService, public annotationsFacade: AnnotationsFacade) {
-    this.enableStyles$ = stateService.featureStyles$;
-  }
+  constructor(public annotationsFacade: AnnotationsFacade) {}
 
   ngOnInit(): void {}
 
