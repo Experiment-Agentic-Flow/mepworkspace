@@ -1,0 +1,16 @@
+{
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/job-analysis/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/job-analysis/feature/src/test.ts",
+        "tsConfig": "libs/sxui/job-analysis/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/job-analysis/feature/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}
