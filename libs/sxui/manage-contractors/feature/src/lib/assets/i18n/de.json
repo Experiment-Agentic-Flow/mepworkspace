@@ -37,6 +37,8 @@
         "allBranches": "All Branches",
         "myCompanyBranch": "My Company Branch",
         "userToAssign": "Select User to Assign",
-        "typeOrSelect": "Type or Select"
+        "typeOrSelect": "Type or Select",
+        "editRelationship":"Edit Relationship",
+        "companyBranch":"Company Branch"
     }
 }

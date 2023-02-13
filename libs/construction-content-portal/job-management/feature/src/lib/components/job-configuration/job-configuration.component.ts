@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ImportedFileHeader } from '@hcworkspace/construction-content-portal/job-management/model';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
+import mockData from './../../assets/json/jobConfigurationMock1.json';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
@@ -12,11 +13,23 @@ export class JobConfigurationComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement.jobConfiguration';
   public importedFileHeaders: ImportedFileHeader[];
   public primaryKey: string;
+  public userInputCount: number = 0;
+  public suggestedMapCount: number = 0;
 
   constructor() { }
 
   ngOnInit(): void {
     this.importedFileHeaders = importedFileHeaders;
+    mockData.forEach(el=> {
+      switch(el.mapStatus) {
+        case 'User Input':
+          this.userInputCount++;
+          break;
+        case 'Suggested Map':
+          this.suggestedMapCount++;
+          break;
+      }
+    })
   }
 
 }
