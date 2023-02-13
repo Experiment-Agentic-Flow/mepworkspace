@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { Subject } from 'rxjs';
@@ -7,15 +7,10 @@ import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component'
 
 describe('LibraryTakeoffPanelComponent', () => {
   let sharedTakeoffFacade: any;
-  let takeoffPanelFacade: any;
 
   beforeEach(waitForAsync(() => {
     sharedTakeoffFacade = {
       activeTakeoff$: new Subject(),
-    };
-
-    takeoffPanelFacade = {
-      cancelTakeoff$: new Subject(),
     };
 
     TestBed.configureTestingModule({
@@ -23,7 +18,6 @@ describe('LibraryTakeoffPanelComponent', () => {
       declarations: [LibraryTakeoffPanelComponent],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
-        { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         Store,
       ],
     }).compileComponents();
