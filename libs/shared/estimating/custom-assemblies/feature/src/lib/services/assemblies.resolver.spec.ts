@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { AssembliesResolver } from '../assemblies.resolver';
+import { AssembliesResolver } from './assemblies.resolver';
 
 describe('AssembliesResolver', () => {
   let resolver: AssembliesResolver;

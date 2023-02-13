@@ -397,7 +397,6 @@ describe('AssembliesEffects', () => {
     });
   });
 
-
   describe('addAssemblyItemIn3D$', () => {
     it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
@@ -981,6 +980,50 @@ describe('AssembliesEffects', () => {
       expect(effect.clearInMemoryDatabase$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseFailure({ error: 'error' }) })
       );
+    });
+  });
+
+  describe('getRootFolders$', () => {
+    it('should dispatch getRootFoldersSuccess on success and call service to getRootFolders', () => {
+      const assembliesService = TestBed.inject(AssembliesService);
+
+      const foldersResponse = [
+        {
+          id: '123',
+          path: 'Folder',
+        },
+        {
+          id: '1234',
+          path: 'Folder1',
+        },
+      ] as AssemblyFolder[];
+
+      const serviceSpy = spyOn(assembliesService, 'getRootFolders').and.returnValue(of(foldersResponse));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.getRootFolders$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.getRootFoldersSuccess({ folders: foldersResponse }) })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch getRootFoldersFailure on error', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getRootFolders').and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.getRootFolders$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.getRootFoldersFailure({ error: 'error' }) })
+      );
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
