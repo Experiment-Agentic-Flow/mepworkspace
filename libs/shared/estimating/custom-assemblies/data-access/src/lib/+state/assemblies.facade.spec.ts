@@ -29,6 +29,7 @@ describe('AssembliesFacade', () => {
     isSpinnerVisible: false,
     isAssemblyMoved: false,
     isCreatorInitialized: false,
+    isRootFoldersLoaded: false
   };
 
   const router: Router = {

@@ -7,7 +7,7 @@ const getAllFolders = createSelector(getAssembliesState, (state) => state.folder
 const getRootFolders = createSelector(getAssembliesState, (state) => {
   return state.folders.filter((item) => !Boolean(item.parentId));
 });
-const getRootFolderLoaded = createSelector(getAssembliesState, (state) => state.rootFoldersLoaded);
+const getRootFolderLoaded = createSelector(getAssembliesState, (state) => state.isRootFoldersLoaded);
 
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
@@ -30,6 +30,6 @@ export const assembliesQuery = {
   getTopazItems,
   getIsSpinnerVisible,
   getIsAssemblyMoved,
-  getIsCreatorInitialized, 
+  getIsCreatorInitialized,
   getRootFolderLoaded,
 };

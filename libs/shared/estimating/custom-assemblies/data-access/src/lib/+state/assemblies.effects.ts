@@ -109,13 +109,9 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.createFolderStructure),
       switchMap((_) => {
-        return this.assembliesService.createFolderStructure().pipe(
-          map((folders) => AssembliesActions.createFolderStructureSuccess({ folders })),
-          catchError((error) => {
-            this.toastService.error(error.message);
-            return of(AssembliesActions.createFolderStructureFailure());
-          })
-        );
+        return this.assembliesService
+          .createFolderStructure()
+          .pipe(map((folders) => AssembliesActions.createFolderStructureSuccess({ folders })));
       })
     )
   );

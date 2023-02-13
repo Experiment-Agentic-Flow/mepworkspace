@@ -34,7 +34,6 @@ export const createFolderStructureSuccess = createAction(
   '[Assemblies] Create Folder Structure Success',
   props<{ folders: AssemblyFolder[] }>()
 );
-export const createFolderStructureFailure = createAction('[Assemblies] Create Folder Structure Failure');
 
 export const getRootFolders = createAction('[Assemblies] Get Root Folders');
 export const getRootFoldersSuccess = createAction(
