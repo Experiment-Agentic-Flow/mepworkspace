@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { BuildingDataSearchAdapter } from '@hcworkspace/hcui/content-provider/building-data/data-access';
+import { LuckinsSearchAdapter } from '@hcworkspace/hcui/content-providers/luckins/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
@@ -13,7 +13,7 @@ export class LuckinsSearchConfigFactory {
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private searchAdapter: BuildingDataSearchAdapter,
+    private searchAdapter: LuckinsSearchAdapter,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory
   ) {
