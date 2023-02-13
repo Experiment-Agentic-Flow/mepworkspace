@@ -117,10 +117,8 @@ interface IEnvironmentFeatures {
   polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  styles: boolean;
   annotationProperties: boolean;
   drawingExport: boolean;
-  layers: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
