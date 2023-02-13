@@ -4,6 +4,8 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { BreadcrumbService } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'mep-labor',
@@ -40,7 +42,10 @@ export class LaborComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private stateService: CloseoutStateService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade,
+    private breadcrumbService: BreadcrumbService,
+    // private _route: ActivatedRoute,
+    // private _router: Router
   ) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;
@@ -67,6 +72,13 @@ export class LaborComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // this.breadcrumbService.set('estimate-closeout/labor', {
+    //   label: [
+    //     {
+    //       routeTranslationKey: 'labor',
+    //     },
+    //   ] as any,
+    // });
     this.closeoutFacade.DirectLaborTotalsShow(false);
     this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe((landedLabor) => {
       this.isLaborLanded = landedLabor;
@@ -125,6 +137,40 @@ export class LaborComponent implements OnInit, OnDestroy {
     this.closeoutFacade.DirectLaborTotalsShow(false);
     switch (component) {
       case 'mep-crewrate': {
+        this.breadcrumbService.set('estimate-closeout/labor', {
+          label: [
+            {
+              routeTranslationKey: 'labor',
+              path: 'estimate-closeout/labor',
+            },
+            {
+              routeTranslationKey: 'directLabor',
+            },
+          ] as any,
+        });
+        // changes the route without moving from the current view or
+        // triggering a navigation event,
+        // this._router.navigate([], {
+        //   relativeTo: this._router.url as any,
+        //   queryParams: {
+        //     laborChild: 'direct-labor',
+        //   },
+        //   queryParamsHandling: 'merge',
+        //   // preserve the existing query params in the route
+        //   skipLocationChange: false,
+        //   // do not trigger navigation
+        // });
+        // this.breadcrumbService.set(this._router.url, {
+        //   label: [
+        //     {
+        //       routeTranslationKey: 'labor',
+        //       path: 'estimate-closeout/labor',
+        //     },
+        //     {
+        //       routeTranslationKey: 'directLabor',
+        //     },
+        //   ] as any,
+        // });
         this.directLaborMenuVisible = false;
         this.crewRateVisible = true;
 
@@ -143,6 +189,18 @@ export class LaborComponent implements OnInit, OnDestroy {
         break;
       }
       case 'mep-indirectlabor': {
+        this.breadcrumbService.set('estimate-closeout/labor', {
+          label: [
+            {
+              routeTranslationKey: 'labor',
+              path: 'estimate-closeout/labor',
+            },
+            {
+              routeTranslationKey: 'indirectLabor',
+            },
+          ] as any,
+        });
+
         this.directLaborMenuVisible = false;
         this.crewRateVisible = false;
 
@@ -161,6 +219,18 @@ export class LaborComponent implements OnInit, OnDestroy {
         break;
       }
       case 'mep-breakmaster': {
+        this.breadcrumbService.set('estimate-closeout/labor', {
+          label: [
+            {
+              routeTranslationKey: 'labor',
+              path: 'estimate-closeout/labor',
+            },
+            {
+              routeTranslationKey: 'breakdownFactoring',
+            },
+          ] as any,
+        });
+
         this.crewRateVisible = false;
         this.directLaborMenuVisible = false;
 
@@ -179,6 +249,14 @@ export class LaborComponent implements OnInit, OnDestroy {
         break;
       }
       case 'mep-labor': {
+        this.breadcrumbService.set('estimate-closeout/labor', {
+          label: [
+            {
+              routeTranslationKey: 'labor',
+            },
+          ] as any,
+        });
+
         this.directLaborMenuVisible = true;
         this.crewRateVisible = false;
 

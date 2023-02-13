@@ -81,7 +81,15 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return [
+                {
+                  routeTranslationKey: 'labor',
+                },
+              ];
+            }
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuLabor', 'menuCloseout'],
@@ -96,7 +104,15 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return [
+                {
+                  routeTranslationKey: 'rentalEquipment',
+                },
+              ];
+            },
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
@@ -111,7 +127,15 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return [
+                {
+                  routeTranslationKey: 'generalExpenses',
+                },
+              ];
+            },
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
@@ -126,7 +150,15 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return [
+                {
+                  routeTranslationKey: 'subContractors',
+                },
+              ];
+            },
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuSubContractors', 'menuCloseout'],
@@ -141,7 +173,15 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         ],
         data: {
-          breadcrumb: { skip: true },
+          breadcrumb: {
+            label: (breadcrumb, activatedRouteSnapshot) => {
+              return [
+                {
+                  routeTranslationKey: 'finalPricing',
+                },
+              ];
+            },
+          },
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: menuType.estimates,
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
@@ -173,7 +213,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     TranslocoLocaleModule.forRoot(),
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
-    SharedUserInterfaceAutoSelectModule
+    SharedUserInterfaceAutoSelectModule,
   ],
   declarations: [
     CloseoutComponent,
@@ -216,7 +256,7 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutGeneralExpensesComponent,
     EstimateCloseoutSubContractorsComponent,
     EstimateCloseoutFinalPricingComponent,
-    WorkBreakdownCategoryColorDirective
+    WorkBreakdownCategoryColorDirective,
   ],
 })
 export class HcuiCloseoutFeatureModule {}
