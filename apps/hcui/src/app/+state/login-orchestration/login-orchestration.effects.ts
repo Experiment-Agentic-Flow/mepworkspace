@@ -36,9 +36,8 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -203,7 +202,7 @@ export class LoginOrchestrationEffects {
       ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
       withLatestFrom(this.licenseFacade.featureFlagData$, this.licenseFacade.license$),
       mergeMap(([action, featureFlagData, license]) => {
-        if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1) {
+        if (featureFlagData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
           return [
             OrchestrationActions.sendGainsightInfo(),
             new LoadFeatureFlagsByGroup(action.applicationSettings.region),
@@ -299,7 +298,6 @@ export class LoginOrchestrationEffects {
       map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
     )
   );
-
 
   workBehindFeatureFlagDone$ = createEffect(() =>
     this.actions$.pipe(

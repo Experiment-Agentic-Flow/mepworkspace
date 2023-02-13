@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
@@ -28,12 +29,16 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
 
 describe('DrawingCompareSidePanelComponent', () => {
   let stateServiceMock: StateService;
+  let canvasManager: CanvasManager;
   
   beforeEach(async () => {
+    canvasManager = MockService(CanvasManager);
+
     stateServiceMock = <any>{
       selectedEstimateId$: of('estimate-id'),
       drawingOverlays$: of([]),
-      selectedDrawing: of(<any>{id: "1234"})
+      selectedDrawing: of(<any>{id: "1234"}),
+      deleteDrawingOverlay(){}
     };
 
     await TestBed.configureTestingModule({
@@ -46,7 +51,8 @@ describe('DrawingCompareSidePanelComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceMock }
+        { provide: StateService, useFactory: () => stateServiceMock },
+        { provide: CanvasManager, useFactory: () => canvasManager }
       ],
     }).compileComponents();
   });
@@ -187,4 +193,84 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
     
   });
+
+  describe('onShowOverlayClicked', () => {
+    it('should find the overlay to show from a list of overlays and call setOverlayImage if the overlay is to be shown and set current overlay to the overlay to be shown', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = null;
+      spyOn(canvasManager,"setOverlayImage");
+      spyOn(canvasManager,"removeOverlayImage");
+      component.savedOverlays = <any>[{id: "123", name: "Test1"},{id: "456", name: "Test2"}];
+
+      component.onShowOverlayClicked({show: true,overlayId: "456"});
+
+      expect(canvasManager.setOverlayImage).toHaveBeenCalledWith(<any>{id: "456", name: "Test2"});
+      expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+      expect(component.currentOverlay).toEqual(<any>{id: "456", name: "Test2"});
+    });
+
+    it('should remove the current overlay image if show is false and set current overlay to null', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = <any>{id: "123456789"}
+      spyOn(canvasManager,"setOverlayImage");
+      spyOn(canvasManager,"removeOverlayImage");
+      component.savedOverlays = <any>[{id: "123", name: "Test1"},{id: "456", name: "Test2"}];
+
+      component.onShowOverlayClicked({show: false,overlayId: "456"});
+
+      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+      expect(component.currentOverlay).toBeNull();
+    });
+
+    it('should remove the current overlay image if the overlay to show is not in the list of saved overlays and set current overlay to null', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = <any>{id: "123456789"}
+      spyOn(canvasManager,"setOverlayImage");
+      spyOn(canvasManager,"removeOverlayImage");
+      component.savedOverlays = <any>[{id: "123", name: "Test1"},{id: "456", name: "Test2"}];
+
+      component.onShowOverlayClicked({show: true,overlayId: "789"});
+
+      expect(canvasManager.setOverlayImage).not.toHaveBeenCalled();
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+      expect(component.currentOverlay).toBeNull();
+    });    
+  });
+
+  describe('onDeleteClicked', () => {
+    it('should delete the drawing overlay', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,"deleteDrawingOverlay");
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = null;
+      spyOn(canvasManager,"removeOverlayImage");
+
+      component.onDeleteClicked({id: "456"});
+
+      expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
+      expect(stateService.deleteDrawingOverlay).toHaveBeenCalledWith("456");
+
+    });
+
+    it('should first clear the overlay from the screen if currently being viewed before then deleting the drawing overlay', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService,"deleteDrawingOverlay");
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      component.currentOverlay = <any>{id: "456"};
+      spyOn(canvasManager,"removeOverlayImage");
+
+      component.onDeleteClicked({id: "456"});
+
+      expect(canvasManager.removeOverlayImage).toHaveBeenCalled();
+      expect(stateService.deleteDrawingOverlay).toHaveBeenCalledWith("456");
+
+    });
+  });
+
 });

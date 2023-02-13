@@ -235,4 +235,8 @@ export class SharedAnnotationStateService extends StateService {
   public getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  }
 }

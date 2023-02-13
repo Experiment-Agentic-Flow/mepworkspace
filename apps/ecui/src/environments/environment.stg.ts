@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'stg',
@@ -16,6 +16,7 @@ export const environment = {
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/V3',
+  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   takeoffURI: 'https://stg-services.trimbleplatform.ninja/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://stg-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff',
@@ -121,6 +122,7 @@ export const environment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   },
 };
 

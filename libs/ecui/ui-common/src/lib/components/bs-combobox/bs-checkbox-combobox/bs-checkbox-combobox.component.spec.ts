@@ -119,7 +119,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     expect(component.checkedItemIds.length).toEqual(0);
 
     component.itemsSource =[];
-    component.setIncludeSelectAllOption = "All";
+    component.setIncludeSelectAllOption = {id:"All", name: 'All'};
     expect(component.selectAllItem).toBeDefined();
     expect(component.itemsSource.length).toBe(1);
   });

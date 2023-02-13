@@ -33,9 +33,11 @@ export class LibraryTakeoffComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.stateService.searchProviderConfigs$
-      .pipe(take(1))
-      .subscribe((configs) => (this.contentSearchOptions.providers = configs));
+    this.contentSearchOptions.actions.addSearchItem.text =
+      this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.stateService.searchProviderConfigs$.pipe(take(1)).subscribe((configs) => {
+      this.contentSearchOptions.providers = configs;
+    });
   }
 
   onCancelClicked() {

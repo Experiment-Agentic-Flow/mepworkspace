@@ -130,4 +130,21 @@ describe('LicenseFacade', () => {
     facade.sameCustomerSelection();
     expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.sameCustomerSelection());
   });
+
+  [true, false].forEach((value) => {
+    it('isEmsV4$ should return flagEMS4 FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getEmsV4Flag) {
+          return of(value);
+        }
+        return EMPTY;
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.isEmsV4$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });
