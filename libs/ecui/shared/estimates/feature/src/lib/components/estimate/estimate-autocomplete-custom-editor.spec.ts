@@ -1,6 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -25,7 +24,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
 
     beforeEach(() => {
         subject = new EstimateAutoCompleteCustomEditor(() => { return true; }, undefined);
-        let costTypes = [{ code: "labor", name: "Labor", costCategory: CostCategory.Labor }, { code: "equip", name: "Equipment", costCategory: CostCategory.Equipment }];
+        let costTypes = [{ code: "labor", name: "Labor", costCategory: CostCategory.Labor }, { code: "equip", name: "equip", costCategory: CostCategory.Equipment }];
         subject.setCostTypes(costTypes);
 
     });
@@ -67,22 +66,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
 
     });
 
-    // it("should set and get labor/equipment databases", () => {
-
-    //     let databases = [{ id: "1", name: "db1", type: LabEqType.Labor }];
-    //     subject.setLaborDatabases(databases);
-
-    //     databases = [{ id: "1", name: "db1", type: LabEqType.Equipment }];
-    //     subject.setEquipmentDatabases(databases);
-
-    // });
-
-    // it("should filter By Labor Equipment Rate Table Name", () => {
-    //     subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Labor);
-    //     subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Equipment);
-    // });
-
-    it("getLabEqRateTableColumns", () => {
+    it("set and get Labor Equipments Rate Table Columns", () => {
         let brc = { id: '1', name: "brt1" };
         const rateTables = [{ id: '1', databaseId: "001", name: "rate table 1", baseRateColumns: [brc, brc] }];
 
@@ -123,7 +107,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         let formulas = [formula];
 
         subject.setFormulas(formulas);
-        let item = { id: '1', formulaId:'1', keyQuantityType:'kqt', code: '111' } as any;
+        let item = { id: '1', formulaId: '1', keyQuantityType: 'kqt', code: '111' } as any;
 
         subject.setInitialValue(item, "formulaId");
         let suggest = new SuggestionSelection();
@@ -136,9 +120,9 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         suggest.suggestion = new NameSearchType({ name: "new" });
         subject.onAutoCompleteSelected(suggest, item, "keyQuantityType");
 
-        suggest.suggestion = new CodeAndNameSearchType({code:'1',name:'db1'}, 'test');
+        suggest.suggestion = new CodeAndNameSearchType({ code: '1', name: 'db1' }, 'test');
         subject.setInitialValue(item, "costItemsByCode.labor.code");
-        
+
         let databases = [{ id: "1", name: "db1", type: LabEqType.Labor }];
         subject.setLaborDatabases(databases);
 
@@ -151,7 +135,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject.filterByLabEqDatabaseId("001", LabEqType.Labor);
         subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
 
-        let spy = spyOn(subject,'applyUserChange');
+        let spy = spyOn(subject, 'applyUserChange');
 
         subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.code");
         subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.labEqRateTableColumnName");
@@ -165,19 +149,23 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         expect(spy).toHaveBeenCalledTimes(8);
     });
 
-    it("on Auto Complete Entered", () => {
+    it("on Auto Complete Entered - labor", () => {
         const formula = new Formula();
         formula.id = "1";
+        formula.name = "formula";
         let formulas = [formula];
 
         subject.setFormulas(formulas);
-        let item = { id: '1', formulaId:'1', keyQuantityType: 'KQT 1' , costItemsByCode: {labor: { code: '001'}} };
+        let item = { id: '1', formulaId: '1', keyQuantityType: 'KQT 1', costItemsByCode: { labor: { code: '001', labEqRateTableColumnName: 'Rate Table Column Name', labEqRateTableName: 'Rate Table Name' , labEqDatabaseName: 'Database Name' } }, };
         subject.setInitialValue(item, "formulaId");
         subject.onAutoCompleteEntered(item, "formulaId");
 
         const keyQuantityTypes = [{ id: "1", name: "KQT 1" }];
         subject.setKeyQuantityTypes(keyQuantityTypes);
-        subject.setInitialValue(item, "keyQuantityType");
+
+        let suggest = new SuggestionSelection();
+        suggest.suggestion = new FormulaSearchType(new Formula(), "test");
+        subject.onAutoCompleteSelected(suggest, item, "keyQuantityType");
         subject.onAutoCompleteEntered(item, "keyQuantityType");
 
         subject.setInitialValue(item, "costItemsByCode.labor.code");
@@ -192,7 +180,11 @@ describe('EstimateAutoCompleteCustomEditor', () => {
 
         subject.filterByLabEqDatabaseId("001", LabEqType.Labor);
         subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
-        let spy = spyOn(subject,'applyUserChange');
+        let spy = spyOn(subject, 'applyUserChange');
+
+        subject.setInitialValue(item, "costItemsByCode.labor.labEqRateTableColumnName");
+        subject.setInitialValue(item, "costItemsByCode.labor.labEqRateTableName");
+        subject.setInitialValue(item, "costItemsByCode.labor.labEqDatabaseName");
 
         subject.onAutoCompleteEntered(item, "costItemsByCode.labor.code");
         subject.onAutoCompleteEntered(item, "costItemsByCode.labor.labEqRateTableColumnName");
@@ -205,7 +197,52 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqDatabaseName");
         subject.onAutoCompleteEntered(item, "name");
 
-        expect(spy).toHaveBeenCalledTimes(7);
+        expect(spy).toHaveBeenCalledTimes(4);
+    });
+
+    it("on Auto Complete Entered - equipment", () => {
+        const formula = new Formula();
+        formula.id = "1";
+        let formulas = [formula];
+
+        subject.setFormulas(formulas);
+        let item = { id: '1', formulaId: '1', keyQuantityType: 'KQT 1', costItemsByCode: { equip: { code: '001', labEqRateTableColumnName: 'Rate Table Column Name', labEqRateTableName: 'Rate Table Name' , labEqDatabaseName: 'Database Name' } }, };
+        subject.setInitialValue(item, "formulaId");
+        subject.onAutoCompleteEntered(item, "formulaId");
+
+        const keyQuantityTypes = [{ id: "1", name: "KQT 1" }];
+        subject.setKeyQuantityTypes(keyQuantityTypes);
+        
+        let suggest = new SuggestionSelection();
+        suggest.suggestion = new FormulaSearchType(new Formula(), "test");
+        subject.onAutoCompleteSelected(suggest, item, "keyQuantityType");
+        subject.onAutoCompleteEntered(item, "keyQuantityType");
+
+        subject.setInitialValue(item, "costItemsByCode.equip.code");
+        let databases = [{ id: "1", name: "db1", type: LabEqType.Labor }];
+        subject.setLaborDatabases(databases);
+
+        databases = [{ id: "1", name: "db1", type: LabEqType.Equipment }];
+        subject.setEquipmentDatabases(databases);
+
+        subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Labor);
+        subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Equipment);
+
+        subject.filterByLabEqDatabaseId("001", LabEqType.Labor);
+        subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
+        let spy = spyOn(subject, 'applyUserChange');
+
+        subject.setInitialValue(item, "costItemsByCode.equip.labEqRateTableColumnName");
+        subject.setInitialValue(item, "costItemsByCode.equip.labEqRateTableName");
+        subject.setInitialValue(item, "costItemsByCode.equip.labEqDatabaseName");
+
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.code");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqRateTableColumnName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqRateTableName");
+        subject.onAutoCompleteEntered(item, "costItemsByCode.equip.labEqDatabaseName");
+        subject.onAutoCompleteEntered(item, "name");
+
+        expect(spy).toHaveBeenCalledTimes(0);
     });
 
     it("should reload Suggestions", () => {
@@ -216,14 +253,14 @@ describe('EstimateAutoCompleteCustomEditor', () => {
         const costType = new CostType("estId", "ctId", "labor", "labor");
         costType.costCategory = CostCategory.Labor;
         estimateItem.estimate.costTypes.add(costType);
-        estimateItem.costItemsByCode= {"labor": new CostItem('1','1')};
+        estimateItem.costItemsByCode = { "labor": new CostItem('1', '1') };
 
-        let spy = spyOn(subject,"filterByLabEqDatabaseId");
+        let spy = spyOn(subject, "filterByLabEqDatabaseId");
         subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
         expect(spy).toHaveBeenCalled();
 
         subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.labEqRateTableColumnName");
         expect(spy).toHaveBeenCalled();
-        
+
     })
 });
